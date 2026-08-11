@@ -109,7 +109,7 @@ public sealed partial class SlowOnDamageSystem : EntitySystem
     }
 }
 
-[ByRefEvent, GenericEvent]
+[ByRefEvent]
 public record struct ModifySlowOnDamageSpeedEvent(float Speed) : IInventoryRelayEvent
 {
     public SlotFlags TargetSlots => SlotFlags.WITHOUT_POCKET;

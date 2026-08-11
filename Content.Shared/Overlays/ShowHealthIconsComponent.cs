@@ -1,4 +1,5 @@
 using Content.Shared.Damage.Prototypes;
+using Content.Shared.Inventory.Events;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 
@@ -7,9 +8,9 @@ namespace Content.Shared.Overlays;
 /// <summary>
 /// This component allows you to see health status icons above damageable mobs.
 /// </summary>
-[RegisterComponent, NetworkedComponent, GenericEvent]
+[RegisterComponent, NetworkedComponent]
 [AutoGenerateComponentState(true)]
-public sealed partial class ShowHealthIconsComponent : Component
+public sealed partial class ShowHealthIconsComponent : Component, IEquipmentHudComponent
 {
     /// <summary>
     /// Displays health status icons of the damage containers.

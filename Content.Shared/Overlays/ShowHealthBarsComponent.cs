@@ -1,4 +1,5 @@
 using Content.Shared.Damage.Prototypes;
+using Content.Shared.Inventory.Events;
 using Content.Shared.StatusIcon;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
@@ -8,9 +9,9 @@ namespace Content.Shared.Overlays;
 /// <summary>
 /// This component allows you to see health bars above damageable mobs.
 /// </summary>
-[RegisterComponent, NetworkedComponent, GenericEvent]
+[RegisterComponent, NetworkedComponent]
 [AutoGenerateComponentState(true)]
-public sealed partial class ShowHealthBarsComponent : Component
+public sealed partial class ShowHealthBarsComponent : Component, IEquipmentHudComponent
 {
     /// <summary>
     /// Displays health bars of the damage containers.

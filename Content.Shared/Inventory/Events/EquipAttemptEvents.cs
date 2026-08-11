@@ -1,6 +1,5 @@
 namespace Content.Shared.Inventory.Events;
 
-[GenericEvent]
 public abstract class EquipAttemptBase(EntityUid user, EntityUid equipTarget, EntityUid equipment,
     SlotDefinition slotDefinition) : CancellableEntityEventArgs, IInventoryRelayEvent
 {
@@ -41,20 +40,17 @@ public abstract class EquipAttemptBase(EntityUid user, EntityUid equipTarget, En
 /// <summary>
 /// Raised on the item that is being equipped.
 /// </summary>
-[GenericEvent]
 public sealed class BeingEquippedAttemptEvent(EntityUid user, EntityUid equipTarget, EntityUid equipment,
     SlotDefinition slotDefinition) : EquipAttemptBase(user, equipTarget, equipment, slotDefinition);
 
 /// <summary>
 /// Raised on the entity that is equipping an item.
 /// </summary>
-[GenericEvent]
 public sealed class IsEquippingAttemptEvent(EntityUid user, EntityUid equipTarget, EntityUid equipment,
     SlotDefinition slotDefinition) : EquipAttemptBase(user, equipTarget, equipment, slotDefinition);
 
 /// <summary>
 /// Raised on the entity on who item is being equipped.
 /// </summary>
-[GenericEvent]
 public sealed class IsEquippingTargetAttemptEvent(EntityUid user, EntityUid equipTarget, EntityUid equipment,
     SlotDefinition slotDefinition) : EquipAttemptBase(user, equipTarget, equipment, slotDefinition);

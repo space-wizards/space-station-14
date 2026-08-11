@@ -71,7 +71,6 @@ public sealed class VoiceMaskAccentToggleMessage : BoundUserInterfaceMessage;
 /// <param name=="Mask">The voice mask that was turned on</param>
 /// <param name=="Source">The entity that owns the voice mask</param>
 /// <param name=="Active">The new value of the voice mask</param>
-[GenericEvent]
 public sealed class VoiceMaskToggledEvent(EntityUid mask, EntityUid source, bool active) : IInventoryRelayEvent
 {
     public EntityUid Mask = mask;

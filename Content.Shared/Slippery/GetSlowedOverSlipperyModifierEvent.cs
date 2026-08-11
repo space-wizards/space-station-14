@@ -2,7 +2,7 @@ using Content.Shared.Inventory;
 
 namespace Content.Shared.Slippery;
 
-[ByRefEvent, GenericEvent]
+[ByRefEvent]
 public record struct GetSlowedOverSlipperyModifierEvent() : IInventoryRelayEvent
 {
     SlotFlags IInventoryRelayEvent.TargetSlots => ~SlotFlags.POCKET;
