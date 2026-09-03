@@ -1,3 +1,4 @@
+using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.FixedPoint;
 using Content.Shared.StatusEffectNew.Components;
@@ -14,6 +15,7 @@ namespace Content.Shared.Chemistry.Components;
 /// This should really just be a vehicle for touch reactions but that requires deep refactors.
 /// </remarks>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[Access(typeof(ApplicatorBottleSystem))]
 public sealed partial class ReagentApplicatorComponent : Component
 {
     /// <summary>

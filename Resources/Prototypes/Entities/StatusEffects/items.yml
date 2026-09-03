@@ -1,0 +1,34 @@
+- type: entity
+  abstract: true
+  parent: StatusEffectBase
+  id: ItemStatusEffectBase
+  components:
+  - type: StatusEffect
+    whitelist:
+      components:
+      - Item
+
+- type: entity
+  abstract: true
+  parent: ItemStatusEffectBase
+  id: ItemStatusEffectDebuff
+  components:
+  - type: RejuvenateRemovedStatusEffect
+
+#region Buffs
+
+#endregion
+#region Debuffs
+
+- type: entity
+  parent: ItemStatusEffectDebuff
+  id: GluedStatusEffect
+  name: glued
+  components:
+  - type: StickyItemStatusEffect
+  - type: ModifyNameStatusEffect
+    locId: status-effect-modify-name-glued-prefix
+  - type: ExaminableStatusEffect
+    messageId: status-effect-examine-glued
+
+#endregion
