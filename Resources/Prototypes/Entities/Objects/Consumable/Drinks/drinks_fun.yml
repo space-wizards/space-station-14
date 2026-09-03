@@ -20,7 +20,19 @@
     solution: drink
 
 - type: entity
-  parent: BaseSqueezeBottle
+  abstract: true
+  id: BaseGlueApplicator
+  components:
+  - type: ReagentApplicator
+    status: GluedStatusEffect
+    reagent: SpaceGlue
+    verbText: glue-verb-text
+    verbTooltip: glue-verb-message
+    success: glue-success
+    failure: glue-failure
+
+- type: entity
+  parent: [ BaseSqueezeBottle, BaseGlueApplicator ]
   id: DrinkSpaceGlue
   name: space glue tube
   description: High performance glue intended for maintenance of extremely complex mechanical equipment. DON'T DRINK!
@@ -32,7 +44,6 @@
       reagents:
       - ReagentId: SpaceGlue
         Quantity: 60
-  - type: Glue
 
 - type: entity
   parent: BaseSqueezeBottle
