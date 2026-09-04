@@ -1,3 +1,4 @@
+using Content.Shared.ContainerStick;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Events;
 using Content.Shared.Destructible;
@@ -8,7 +9,6 @@ using Content.Shared.Slippery;
 using Content.Shared.StatusEffect;
 using Content.Shared.StatusEffectNew;
 using Content.Shared.StatusEffectNew.Components;
-using Content.Shared.StickyItem;
 
 namespace Content.Shared.Damage.Systems;
 
@@ -65,9 +65,9 @@ public abstract partial class SharedGodmodeSystem : EntitySystem
     }
 
     [SubscribeLocalEvent]
-    private void OnGluedEffectAttemptEvent(Entity<GodmodeComponent> entity, ref GluedEffectAttemptEvent args)
+    private void OnUnstickAttemptEvent(Entity<GodmodeComponent> entity, ref UnstickAttemptEvent args)
     {
-        args.Cancelled = true;
+        args.Unstick = true;
     }
 
     [SubscribeLocalEvent]

@@ -25,7 +25,7 @@
   id: GluedStatusEffect
   name: glued
   components:
-  - type: StickyItemStatusEffect
+  - type: ContainerStickStatusEffect
   - type: ModifyNameStatusEffect
     locId: status-effect-modify-name-glued-prefix
   - type: ExaminableStatusEffect

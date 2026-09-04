@@ -110,7 +110,7 @@
   - type: BypassInteractionChecks
   - type: ExplosionResistance
     damageCoefficient: 0
-  - type: GluedImmune
+  - type: ContainerStickImmune
   - type: LubedImmune
 
 - type: entity
