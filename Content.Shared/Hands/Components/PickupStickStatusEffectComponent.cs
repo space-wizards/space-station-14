@@ -5,14 +5,14 @@ using Robust.Shared.GameStates;
 namespace Content.Shared.Hands.Components;
 
 /// <summary>
-/// Entities afflicted by this component get stuck in containers and can't be removed!
+/// Entities afflicted by this component get stuck in hands and can't be removed!
 /// </summary>
 [RegisterComponent, NetworkedComponent]
 [Access(typeof(PickupStatusEffectSystem))]
 public sealed partial class PickupStickStatusEffectComponent : Component
 {
     /// <summary>
-    /// Popup played when the entity slips out of its container.
+    /// Popup played when the entity gets stuck.
     /// </summary>
     /// <value> Parameters passed in:
     /// <list type="bullet">
@@ -25,7 +25,7 @@ public sealed partial class PickupStickStatusEffectComponent : Component
 }
 
 /// <summary>
-/// Raised on the containing entity and the entity picking up something sticky.
+/// Raised on the entity picking up something sticky.
 /// </summary>
 /// <seealso cref="PickupStickStatusEffectComponent"/>
 [ByRefEvent]
@@ -34,7 +34,7 @@ public record struct GluedEffectAttemptEvent() : IInventoryRelayEvent
     public SlotFlags TargetSlots { get; } = SlotFlags.GLOVES;
 
     /// <summary>
-    /// If true, the entity will be released from the container.
+    /// If true, the entity won't get stuck to the hand.
     /// </summary>
     public bool Cancelled;
 }
