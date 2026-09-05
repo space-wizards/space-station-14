@@ -1,13 +1,15 @@
+using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Inventory;
 using Robust.Shared.GameStates;
 
-namespace Content.Shared.Containers.ContainerStick;
+namespace Content.Shared.Hands.Components;
+
 /// <summary>
 /// Entities afflicted by this component get stuck in containers and can't be removed!
 /// </summary>
 [RegisterComponent, NetworkedComponent]
-[Access(typeof(ContainerStickStatusEffectSystem))]
-public sealed partial class ContainerStickStatusEffectComponent : Component
+[Access(typeof(PickupStatusEffectSystem))]
+public sealed partial class PickupStickStatusEffectComponent : Component
 {
     /// <summary>
     /// Popup played when the entity slips out of its container.
@@ -25,7 +27,7 @@ public sealed partial class ContainerStickStatusEffectComponent : Component
 /// <summary>
 /// Raised on the containing entity and the entity picking up something sticky.
 /// </summary>
-/// <seealso cref="ContainerStickStatusEffectComponent"/>
+/// <seealso cref="PickupStickStatusEffectComponent"/>
 [ByRefEvent]
 public record struct GluedEffectAttemptEvent() : IInventoryRelayEvent
 {

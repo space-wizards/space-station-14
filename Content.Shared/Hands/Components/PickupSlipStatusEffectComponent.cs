@@ -1,15 +1,15 @@
+using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Inventory;
-using Robust.Shared.Containers;
 using Robust.Shared.GameStates;
 
-namespace Content.Shared.Containers.ContainerSlip;
+namespace Content.Shared.Hands.Components;
 
 /// <summary>
 /// Entities afflicted by this component refused to be placed in containers (like hands!).
 /// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
-[Access(typeof(ContainerSlipStatusEffectSystem))]
-public sealed partial class ContainerSlipStatusEffectComponent : Component
+[Access(typeof(PickupStatusEffectSystem))]
+public sealed partial class PickupSlipStatusEffectComponent : Component
 {
     /// <summary>
     /// The velocity the lubed item will be thrown at.
@@ -33,7 +33,7 @@ public sealed partial class ContainerSlipStatusEffectComponent : Component
 /// <summary>
 /// Raised on the containing entity and the entity picking up something slippery.
 /// </summary>
-/// <seealso cref="ContainerSlipStatusEffectComponent"/>
+/// <seealso cref="PickupSlipStatusEffectComponent"/>
 [ByRefEvent]
 public record struct LubedEffectAttemptEvent() : IInventoryRelayEvent
 {

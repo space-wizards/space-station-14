@@ -1,8 +1,7 @@
-using Content.Shared.Containers.ContainerSlip;
-using Content.Shared.Containers.ContainerStick;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Events;
 using Content.Shared.Destructible;
+using Content.Shared.Hands.Components;
 using Content.Shared.Nutrition;
 using Content.Shared.Rejuvenate;
 using Content.Shared.Slippery;

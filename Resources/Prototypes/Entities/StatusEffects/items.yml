@@ -25,7 +25,7 @@
   id: GluedStatusEffect
   name: glued
   components:
-  - type: ContainerStickStatusEffect
+  - type: PickupStickStatusEffect
   - type: ModifyNameStatusEffect
     locId: status-effect-modify-name-glued-prefix
   - type: ExaminableStatusEffect
@@ -36,7 +36,7 @@
   id: LubedStatusEffect
   name: lubed
   components:
-  - type: ContainerSlipStatusEffect
+  - type: PickupSlipStatusEffect
   - type: ModifyNameStatusEffect
     locId: status-effect-modify-name-lubed-prefix
   - type: ExaminableStatusEffect

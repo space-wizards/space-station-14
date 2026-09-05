@@ -110,8 +110,8 @@
   - type: BypassInteractionChecks
   - type: ExplosionResistance
     damageCoefficient: 0
-  - type: ContainerStickImmune
-  - type: ContainerSlipImmune
+  - type: PickupStickImmune
+  - type: PickupSlipImmune
 
 - type: entity
   abstract: true
