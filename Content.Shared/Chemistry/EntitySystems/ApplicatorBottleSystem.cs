@@ -78,7 +78,7 @@ public sealed partial class ApplicatorBottleSystem : EntitySystem
         }
 
         // Passed all checks, now actually apply the status
-        var quantity = _solutionContainer.RemoveReagent(solutionEntity.Value, entity.Comp.Reagent, entity.Comp.ConsumptionUnit);
+        var quantity = _solutionContainer.RemoveReagent(solutionEntity.Value, entity.Comp.Reagent, entity.Comp.Consumption);
         _status.TryAddStatusEffectDuration(target, entity.Comp.Status, quantity.Double() * entity.Comp.DurationPerUnit);
 
         _adminLogger.Add(

@@ -70,6 +70,7 @@ public sealed partial class StatusEffectsSystem
         SubscribeLocalEvent<StatusEffectContainerComponent, SelfBeforeInjectEvent>(RelayStatusEffectEvent);
 
         SubscribeLocalEvent<StatusEffectContainerComponent, CatchAttemptEvent>(RefRelayStatusEffectEvent);
+        SubscribeLocalEvent<StatusEffectContainerComponent, ContainerGettingInsertedAttemptEvent>(RelayStatusEffectEvent);
         SubscribeLocalEvent<StatusEffectContainerComponent, ContainerGettingRemovedAttemptEvent>(RelayStatusEffectEvent);
         SubscribeLocalEvent<StatusEffectContainerComponent, EntGotRemovedFromContainerMessage>(RelayStatusEffectEvent);
         SubscribeLocalEvent<StatusEffectContainerComponent, GettingPickedUpAttemptEvent>(RelayStatusEffectEvent);

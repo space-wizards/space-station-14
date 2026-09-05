@@ -31,4 +31,15 @@
   - type: ExaminableStatusEffect
     messageId: status-effect-examine-glued
 
+- type: entity
+  parent: ItemStatusEffectDebuff
+  id: LubedStatusEffect
+  name: lubed
+  components:
+  - type: ContainerSlipStatusEffect
+  - type: ModifyNameStatusEffect
+    locId: status-effect-modify-name-lubed-prefix
+  - type: ExaminableStatusEffect
+    messageId: status-effect-examine-lubed
+
 #endregion

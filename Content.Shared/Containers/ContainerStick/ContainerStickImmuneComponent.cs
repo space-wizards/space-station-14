@@ -1,6 +1,6 @@
 using Robust.Shared.GameStates;
 
-namespace Content.Shared.ContainerStick;
+namespace Content.Shared.Containers.ContainerStick;
 
 /// <summary>
 /// This component indicates the entity ignores <see cref="ContainerStickStatusEffectComponent"/>.

@@ -1,8 +1,8 @@
-using Content.Shared.ContainerStick;
+using Content.Shared.Containers.ContainerSlip;
+using Content.Shared.Containers.ContainerStick;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Events;
 using Content.Shared.Destructible;
-using Content.Shared.Lube;
 using Content.Shared.Nutrition;
 using Content.Shared.Rejuvenate;
 using Content.Shared.Slippery;
@@ -65,7 +65,7 @@ public abstract partial class SharedGodmodeSystem : EntitySystem
     }
 
     [SubscribeLocalEvent]
-    private void OnUnstickAttemptEvent(Entity<GodmodeComponent> entity, ref UnstickAttemptEvent args)
+    private void OnUnstickAttemptEvent(Entity<GodmodeComponent> entity, ref GluedEffectAttemptEvent args)
     {
         args.Unstick = true;
     }

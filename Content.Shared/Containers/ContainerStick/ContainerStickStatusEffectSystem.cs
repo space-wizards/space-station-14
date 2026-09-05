@@ -4,7 +4,7 @@ using Content.Shared.StatusEffectNew;
 using Robust.Shared.Containers;
 using Robust.Shared.Timing;
 
-namespace Content.Shared.ContainerStick;
+namespace Content.Shared.Containers.ContainerStick;
 
 /// <summary>
 /// Manager for <see cref="ContainerStickStatusEffectComponent"/>.
@@ -16,7 +16,7 @@ public sealed partial class ContainerStickStatusEffectSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnPickupAttemptEvent(Entity<ContainerStickStatusEffectComponent> status, ref StatusEffectRelayedEvent<GettingPickedUpAttemptEvent> args)
     {
-        var ev = new UnstickAttemptEvent();
+        var ev = new GluedEffectAttemptEvent();
         RaiseLocalEvent(args.Args.User, ref ev);
 
         if (ev.Unstick)
@@ -32,7 +32,7 @@ public sealed partial class ContainerStickStatusEffectSystem : EntitySystem
         if (status.Comp.ForcePickup) // An entity with immunity is picking this up
             return;
 
-        var ev = new UnstickAttemptEvent();
+        var ev = new GluedEffectAttemptEvent();
         RaiseLocalEvent(args.Args.Container.Owner, ref ev);
 
         if (ev.Unstick)
@@ -49,13 +49,13 @@ public sealed partial class ContainerStickStatusEffectSystem : EntitySystem
     }
 
     [SubscribeLocalEvent]
-    private void OnUnstickAttemptEvent(Entity<ContainerStickImmuneComponent> entity, ref UnstickAttemptEvent args)
+    private void OnUnstickAttemptEvent(Entity<ContainerStickImmuneComponent> entity, ref GluedEffectAttemptEvent args)
     {
         args.Unstick = true;
     }
 
     [SubscribeLocalEvent]
-    private void OnUnstickEffectAttemptEvent(Entity<ContainerStickImmuneComponent> entity, ref InventoryRelayedEvent<UnstickAttemptEvent> args)
+    private void OnUnstickEffectAttemptEvent(Entity<ContainerStickImmuneComponent> entity, ref InventoryRelayedEvent<GluedEffectAttemptEvent> args)
     {
         OnUnstickAttemptEvent(entity, ref args.Args);
     }

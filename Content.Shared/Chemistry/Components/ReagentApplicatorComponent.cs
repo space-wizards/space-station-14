@@ -40,7 +40,7 @@ public sealed partial class ReagentApplicatorComponent : Component
     /// Reagent consumption per use.
     /// </summary>
     [DataField, AutoNetworkedField]
-    public FixedPoint2 ConsumptionUnit = FixedPoint2.New(10);
+    public FixedPoint2 Consumption = FixedPoint2.New(10);
 
     /// <summary>
     /// Duration per unit.

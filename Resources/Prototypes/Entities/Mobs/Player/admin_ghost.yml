@@ -111,7 +111,7 @@
   - type: ExplosionResistance
     damageCoefficient: 0
   - type: ContainerStickImmune
-  - type: LubedImmune
+  - type: ContainerSlipImmune
 
 - type: entity
   abstract: true

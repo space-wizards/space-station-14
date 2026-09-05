@@ -119,7 +119,7 @@
     solution: drink
 
 - type: entity
-  parent: [SolutionSmall, DrinkBase]
+  parent: [SolutionSmall, DrinkBase, BaseLubeApplicator]
   id: CrazyLube
   name: crazy lube
   description: A bottle of super slipery crazy lube manufactured by Honk! Co.
@@ -144,7 +144,6 @@
         enum.OpenableVisuals.Layer:
           True: {state: "icon_open"}
           False: {state: "icon"}
-  - type: Lube
   - type: TrashOnSolutionEmpty
     solution: drink
 
