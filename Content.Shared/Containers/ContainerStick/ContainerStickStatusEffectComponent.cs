@@ -1,5 +1,4 @@
 using Content.Shared.Inventory;
-using Robust.Shared.Containers;
 using Robust.Shared.GameStates;
 
 namespace Content.Shared.Containers.ContainerStick;
@@ -11,10 +10,16 @@ namespace Content.Shared.Containers.ContainerStick;
 public sealed partial class ContainerStickStatusEffectComponent : Component
 {
     /// <summary>
-    /// If true, the check in <see cref="ContainerGettingRemovedAttemptEvent"/> is skipped.
+    /// Popup played when the entity slips out of its container.
     /// </summary>
-    /// <remarks>Used so that an entity attempting to pick up a stuck item can be checked for <see cref="ContainerStickImmuneComponent"/>.</remarks>
-    public bool ForcePickup;
+    /// <value> Parameters passed in:
+    /// <list type="bullet">
+    ///     <item><c>entity</c> - The entity sticking.</item>
+    ///     <item><c>container</c> - The entity it's sticking to.</item>
+    /// </list>
+    /// </value>
+    [DataField]
+    public LocId StuckPopup = "container-stick-status-effect";
 }
 
 /// <summary>
@@ -29,5 +34,5 @@ public record struct GluedEffectAttemptEvent() : IInventoryRelayEvent
     /// <summary>
     /// If true, the entity will be released from the container.
     /// </summary>
-    public bool Unstick;
+    public bool Cancelled;
 }

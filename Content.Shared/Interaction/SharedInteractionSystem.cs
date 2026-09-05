@@ -22,6 +22,7 @@ using Content.Shared.Movement.Systems;
 using Content.Shared.Physics;
 using Content.Shared.Players.RateLimiting;
 using Content.Shared.Popups;
+using Content.Shared.StatusEffectNew;
 using Content.Shared.Storage;
 using Content.Shared.Strip;
 using Content.Shared.Tag;
@@ -218,6 +219,15 @@ namespace Content.Shared.Interaction
                 args.Cancel();
         }
 
+        [SubscribeLocalEvent]
+        private void OnUnequip(Entity<UnremoveableStatusEffectComponent> status, ref StatusEffectRelayedEvent<ContainerGettingRemovedAttemptEvent> args)
+        {
+            // don't prevent the server state for the container from being applied to the client correctly
+            // otherwise this will cause an error if the client predicts adding UnremoveableComponent
+            if (!_gameTiming.ApplyingState)
+                args.Args.Cancel();
+        }
+
         /// <summary>
         ///     If item has DeleteOnDrop true then item will be deleted if removed from inventory, if it is false then item
         ///     loses Unremoveable when removed from inventory (gibbing).
@@ -233,6 +243,18 @@ namespace Content.Shared.Interaction
                 PredictedQueueDel(uid);
         }
 
+        [SubscribeLocalEvent]
+        private void OnUnequip(Entity<UnremoveableStatusEffectComponent> status, ref StatusEffectRelayedEvent<GotUnequippedEvent> args)
+        {
+            if (_gameTiming.ApplyingState)
+                return; // The changes are already networked with the same gamestate as the container event.
+
+            if (!status.Comp.DeleteOnDrop)
+                RemCompDeferred<UnremoveableStatusEffectComponent>(status);
+            else
+                PredictedQueueDel(status);
+        }
+
         private void OnUnequipHand(EntityUid uid, UnremoveableComponent item, GotUnequippedHandEvent args)
         {
             if (_gameTiming.ApplyingState)
@@ -242,6 +264,18 @@ namespace Content.Shared.Interaction
                 RemCompDeferred<UnremoveableComponent>(uid);
             else
                 PredictedQueueDel(uid);
+        }
+
+        [SubscribeLocalEvent]
+        private void OnUnequipHand(Entity<UnremoveableStatusEffectComponent> status, ref StatusEffectRelayedEvent<GotUnequippedHandEvent> args)
+        {
+            if (_gameTiming.ApplyingState)
+                return; // The changes are already networked with the same gamestate as the container event.
+
+            if (!status.Comp.DeleteOnDrop)
+                RemCompDeferred<UnremoveableStatusEffectComponent>(status);
+            else
+                PredictedQueueDel(status);
         }
 
         private void OnDropped(EntityUid uid, UnremoveableComponent item, DroppedEvent args)
@@ -256,6 +290,21 @@ namespace Content.Shared.Interaction
             else
                 PredictedQueueDel(uid);
         }
+
+        [SubscribeLocalEvent]
+        private void OnDropped(Entity<UnremoveableStatusEffectComponent> status, ref StatusEffectRelayedEvent<DroppedEvent> args)
+        {
+            if (_gameTiming.ApplyingState)
+                return; // The changes are already networked with the same gamestate as the container event.
+            // Other than the two cases above this is not a container event, but adding and removing hands is networked similarly
+            // and removing hands causes items to be dropped.
+
+            if (!status.Comp.DeleteOnDrop)
+                RemCompDeferred<UnremoveableStatusEffectComponent>(status);
+            else
+                PredictedQueueDel(status);
+        }
+
 
         private bool HandleTryPullObject(ICommonSession? session, EntityCoordinates coords, EntityUid uid)
         {

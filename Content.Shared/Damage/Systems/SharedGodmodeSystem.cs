@@ -65,13 +65,13 @@ public abstract partial class SharedGodmodeSystem : EntitySystem
     }
 
     [SubscribeLocalEvent]
-    private void OnUnstickAttemptEvent(Entity<GodmodeComponent> entity, ref GluedEffectAttemptEvent args)
+    private void OnGluedEffectAttemptEvent(Entity<GodmodeComponent> entity, ref GluedEffectAttemptEvent args)
     {
-        args.Unstick = true;
+        args.Cancelled = true;
     }
 
     [SubscribeLocalEvent]
-    private void OnGluedEffectAttemptEvent(Entity<GodmodeComponent> entity, ref LubedEffectAttemptEvent args)
+    private void OnLubedEffectAttemptEvent(Entity<GodmodeComponent> entity, ref LubedEffectAttemptEvent args)
     {
         args.Cancelled = true;
     }

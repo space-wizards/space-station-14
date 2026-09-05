@@ -7,4 +7,4 @@ status-effect-examine-temporary-blindness = [color=lightblue]{CAPITALIZE(POSS-AD
 
 # Items
 status-effect-examine-glued = [color=lightblue]{CAPITALIZE(SUBJECT($target))} looks extremely sticky.[/color]
-status-effect-examine-lubed = [color=lightblue]{CAPITALIZE(SUBJECT($target))} looks impossible to contain.[/color]
+status-effect-examine-lubed = [color=lightblue]{CAPITALIZE(SUBJECT($target))} looks impossible to pickup.[/color]

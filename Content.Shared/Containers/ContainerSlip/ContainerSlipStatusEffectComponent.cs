@@ -16,6 +16,18 @@ public sealed partial class ContainerSlipStatusEffectComponent : Component
     /// </summary>
     [DataField, AutoNetworkedField]
     public float SlipStrength = 10.0f;
+
+    /// <summary>
+    /// Popup played when the entity slips out of its container.
+    /// </summary>
+    /// <value> Parameters passed in:
+    /// <list type="bullet">
+    ///     <item><c>entity</c> - The entity slipping.</item>
+    ///     <item><c>container</c> - The entity it's slipping from.</item>
+    /// </list>
+    /// </value>
+    [DataField]
+        public LocId SlippedPopup = "container-slip-status-effect";
 }
 
 /// <summary>

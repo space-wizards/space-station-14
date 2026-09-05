@@ -1,8 +1,9 @@
+using Content.Shared.Hands;
+using Content.Shared.Interaction.Components;
 using Content.Shared.Inventory;
-using Content.Shared.Item;
+using Content.Shared.Popups;
 using Content.Shared.StatusEffectNew;
 using Robust.Shared.Containers;
-using Robust.Shared.Timing;
 
 namespace Content.Shared.Containers.ContainerStick;
 
@@ -11,52 +12,34 @@ namespace Content.Shared.Containers.ContainerStick;
 /// </summary>
 public sealed partial class ContainerStickStatusEffectSystem : EntitySystem
 {
-    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
 
     [SubscribeLocalEvent]
-    private void OnPickupAttemptEvent(Entity<ContainerStickStatusEffectComponent> status, ref StatusEffectRelayedEvent<GettingPickedUpAttemptEvent> args)
+    private void OnGotInserted(Entity<ContainerStickStatusEffectComponent> status, ref StatusEffectRelayedEvent<GotEquippedHandEvent> args)
     {
-        var ev = new GluedEffectAttemptEvent();
-        RaiseLocalEvent(args.Args.User, ref ev);
+        var attemptEv = new GluedEffectAttemptEvent();
+        RaiseLocalEvent(args.Args.User, ref attemptEv);
 
-        if (ev.Unstick)
-            status.Comp.ForcePickup = true;
+        if (attemptEv.Cancelled)
+            return; // Entity is immune to stickiness
+
+        var comp = EnsureComp<UnremoveableStatusEffectComponent>(status);
+        comp.DeleteOnDrop = false;
+
+        _popup.PopupEntity(
+            Loc.GetString(status.Comp.StuckPopup, ("entity", args.AppliedTo), ("container", args.Args.User)),
+            args.AppliedTo);
     }
 
     [SubscribeLocalEvent]
-    private void OnRemovedAttempt(Entity<ContainerStickStatusEffectComponent> status, ref StatusEffectRelayedEvent<ContainerGettingRemovedAttemptEvent> args)
+    private void OnGluedEffectAttemptEvent(Entity<ContainerStickImmuneComponent> entity, ref GluedEffectAttemptEvent args)
     {
-        if (_timing.ApplyingState)
-            return;
-
-        if (status.Comp.ForcePickup) // An entity with immunity is picking this up
-            return;
-
-        var ev = new GluedEffectAttemptEvent();
-        RaiseLocalEvent(args.Args.Container.Owner, ref ev);
-
-        if (ev.Unstick)
-            return;
-
-        // The container isn't immune to getting stuck
-        args.Args.Cancel();
+        args.Cancelled = true;
     }
 
     [SubscribeLocalEvent]
-    private void OnEntGotRemoved(Entity<ContainerStickStatusEffectComponent> status, ref StatusEffectRelayedEvent<EntGotRemovedFromContainerMessage> args)
+    private void OnGluedEffectAttemptEvent(Entity<ContainerStickImmuneComponent> entity, ref InventoryRelayedEvent<GluedEffectAttemptEvent> args)
     {
-        status.Comp.ForcePickup = false; // Reset for the next pickup attempt
-    }
-
-    [SubscribeLocalEvent]
-    private void OnUnstickAttemptEvent(Entity<ContainerStickImmuneComponent> entity, ref GluedEffectAttemptEvent args)
-    {
-        args.Unstick = true;
-    }
-
-    [SubscribeLocalEvent]
-    private void OnUnstickEffectAttemptEvent(Entity<ContainerStickImmuneComponent> entity, ref InventoryRelayedEvent<GluedEffectAttemptEvent> args)
-    {
-        OnUnstickAttemptEvent(entity, ref args.Args);
+        OnGluedEffectAttemptEvent(entity, ref args.Args);
     }
 }
