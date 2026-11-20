@@ -13,7 +13,7 @@ namespace Content.Server.Mech.Systems;
 /// </summary>
 public sealed partial class MechEquipmentSystem : EntitySystem
 {
-    [Dependency] private MechSystem _mech = default!;
+    [Dependency] private ServerMechSystem _mech = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private PopupSystem _popup = default!;
     [Dependency] private EntityWhitelistSystem _whitelistSystem = default!;
