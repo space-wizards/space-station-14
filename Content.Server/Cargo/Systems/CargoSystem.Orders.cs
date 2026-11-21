@@ -1,12 +1,13 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Content.Server.Cargo.Components;
+using Content.Server.CartridgeLoader.Cartridges;
 using Content.Shared.Cargo;
 using Content.Shared.Cargo.BUI;
 using Content.Shared.Cargo.Components;
 using Content.Shared.Cargo.Events;
 using Content.Shared.Cargo.Prototypes;
-using Content.Shared.Coordinates;
+using Content.Shared.CartridgeLoader;
 using Content.Shared.Database;
 using Content.Shared.Emag.Systems;
 using Content.Shared.Interaction;
@@ -24,6 +25,8 @@ public sealed partial class CargoSystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private EmagSystem _emag = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private CargoAppCartridgeSystem _cargoAppCartridge = default!;
+    [Dependency] private CartridgeLoaderSystem _cartridgeLoaderSystem = default!;
 
     [SubscribeLocalEvent]
     private void OnInit(Entity<CargoOrderConsoleComponent> ent, ref ComponentInit args)
@@ -98,6 +101,14 @@ public sealed partial class CargoSystem
             return;
         }
 
+        var pdaEvent = new NewOrderAddedEvent(Loc.GetString("cargo-pda-notification-message", ("requester", args.Requester), ("product", "stuff"), ("reason", args.Reason)));
+        var query = EntityQueryEnumerator<CargoAppCartridgeComponent>();
+
+        while (query.MoveNext(out var readerUid, out _))
+        {
+            RaiseLocalEvent(readerUid, ref pdaEvent);
+        }
+
         var id = GenerateOrderId(orderDatabase);
         var order = new CargoOrderData(id, product, args.Amount, args.Requester, args.Reason, ent.Comp.Account);
         if (!TryAddOrder(stationUid.Value, order, orderDatabase))
@@ -112,6 +123,20 @@ public sealed partial class CargoSystem
             LogImpact.Low,
             $"{ToPrettyString(player):user} added order [orderId:{order.OrderId}, quantity:{order.OrderQuantity}, product:{order.Product}, requester:{order.Requester}, reason:{order.Reason}]"
         );
+    }
+
+    [SubscribeLocalEvent]
+    private void OnNewOrderAdded(Entity<CargoAppCartridgeComponent> ent, ref NewOrderAddedEvent args)
+    {
+        if (Comp<CartridgeComponent>(ent).LoaderUid is not { } loaderUid)
+            return;
+
+        _cargoAppCartridge.UpdateUiState(ent, loaderUid, ent.Comp);
+
+        _cartridgeLoaderSystem.SendNotification(
+            loaderUid,
+            Loc.GetString("cargo-pda-notification-header"),
+            args.Message);
     }
 
     [SubscribeLocalEvent]
@@ -630,7 +655,7 @@ public sealed partial class CargoSystem
     /// Gets orders relevant to the given account.
     /// The primary account sees all orders on the station, other accounts only their own.
     /// </summary>
-    private List<CargoOrderData> RelevantOrders(
+    public List<CargoOrderData> RelevantOrders(
         Entity<StationCargoOrderDatabaseComponent> station,
         ProtoId<CargoAccountPrototype> account,
         bool? approved = null,
