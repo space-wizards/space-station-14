@@ -3,6 +3,7 @@ using Content.Shared.EntityTable.EntitySelectors;
 using Content.Shared.NPC.Prototypes;
 using Robust.Shared.Audio;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
 
 namespace Content.Server.Dragon;
@@ -23,7 +24,7 @@ public sealed partial class DragonSpawnRiftAbilityComponent : Component
     /// When any rift is destroyed how long is the dragon weakened for
     /// </summary>
     [DataField]
-    public float WeakenedDuration = 120f;
+    public TimeSpan WeakenedDuration = TimeSpan.FromSeconds(120f);
 
     /// <summary>
     /// How much the dragons movement slows while weakened
@@ -47,13 +48,13 @@ public sealed partial class DragonSpawnRiftAbilityComponent : Component
     /// How long it takes for a new spawn to be added.
     /// </summary>
     [DataField]
-    public float SpawnCooldown = 30f;
+    public TimeSpan SpawnCooldown = TimeSpan.FromSeconds(30f);
 
-    [DataField, AutoNetworkedField, AutoPausedField]
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
     public TimeSpan TimeToSpawnNextRiftBy = TimeSpan.Zero;
 
     [DataField]
-    public float TimeToFinishRift = 300f;
+    public TimeSpan TimeToFinishRift = TimeSpan.FromSeconds(300f);
 
     /// <summary>
     /// NPC faction to re-add after being zombified.

@@ -1,6 +1,7 @@
 using Content.Shared.Dragon;
 using Content.Shared.EntityTable.EntitySelectors;
 using Robust.Shared.Audio;
+using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
 namespace Content.Server.Dragon;
 
@@ -13,23 +14,23 @@ public sealed partial class DragonRiftComponent : SharedDragonRiftComponent
     [DataField]
     public EntityUid? Dragon;
 
-    [DataField, AutoNetworkedField, AutoPausedField]
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
     public TimeSpan FinishTime = TimeSpan.Zero;
 
     [DataField]
-    public float TimeToFinish = 300f;
+    public TimeSpan TimeToFinish = TimeSpan.FromSeconds(300f);
 
     /// <summary>
     /// Accumulation of the spawn timer.
     /// </summary>
-    [DataField, AutoNetworkedField, AutoPausedField]
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
     public TimeSpan NextSpawn = TimeSpan.Zero;
 
     /// <summary>
     /// How long it takes for a new spawn to be added.
     /// </summary>
     [DataField]
-    public float SpawnCooldown = 30f;
+    public TimeSpan SpawnCooldown = TimeSpan.FromSeconds(30f);
 
     /// <summary>
     /// The table of entities to consider for spawning. One will be picked every spawn.

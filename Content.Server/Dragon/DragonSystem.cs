@@ -76,7 +76,7 @@ public sealed partial class DragonSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnInit(Entity<DragonSpawnRiftAbilityComponent> ent, ref MapInitEvent args)
     {
-        ent.Comp.TimeToSpawnNextRiftBy = _timing.CurTime + TimeSpan.FromSeconds(ent.Comp.TimeToFinishRift);
+        ent.Comp.TimeToSpawnNextRiftBy = _timing.CurTime + ent.Comp.TimeToFinishRift;
     }
 
     [SubscribeLocalEvent]
@@ -131,7 +131,7 @@ public sealed partial class DragonSystem : EntitySystem
             return;
         }
 
-        ent.Comp.TimeToSpawnNextRiftBy = _timing.CurTime + TimeSpan.FromSeconds(ent.Comp.TimeToFinishRift);
+        ent.Comp.TimeToSpawnNextRiftBy = _timing.CurTime + ent.Comp.TimeToFinishRift;
 
         var position = _transform.GetWorldPosition(xform);
 
@@ -140,9 +140,9 @@ public sealed partial class DragonSystem : EntitySystem
         ent.Comp.Rifts.Add(carpUid);
         var riftComp = EnsureComp<DragonRiftComponent>(carpUid);
         riftComp.Dragon = dragon;
-        riftComp.FinishTime = _timing.CurTime + TimeSpan.FromSeconds(ent.Comp.TimeToFinishRift);
+        riftComp.FinishTime = _timing.CurTime + ent.Comp.TimeToFinishRift;
         riftComp.TimeToFinish = ent.Comp.TimeToFinishRift;
-        riftComp.NextSpawn = _timing.CurTime + TimeSpan.FromSeconds(ent.Comp.SpawnCooldown);
+        riftComp.NextSpawn = _timing.CurTime + ent.Comp.SpawnCooldown;
         riftComp.SpawnCooldown = ent.Comp.SpawnCooldown;
         riftComp.Spawn = ent.Comp.Spawn ?? riftComp.Spawn;
         riftComp.AnnouncementSound = ent.Comp.AnnouncementSound;
@@ -263,7 +263,7 @@ public sealed partial class DragonSystem : EntitySystem
         if (comp == null)
             return;
 
-        _movementMod.TryUpdateMovementSpeedModDuration(uid, MovementModStatusSystem.StatusEffectWeakened, TimeSpan.FromSeconds(comp.WeakenedDuration), comp.WeakenedSlowdown);
+        _movementMod.TryUpdateMovementSpeedModDuration(uid, MovementModStatusSystem.StatusEffectWeakened, comp.WeakenedDuration, comp.WeakenedSlowdown);
         _popup.PopupEntity(Loc.GetString("carp-rift-destroyed"), uid, uid);
     }
 }

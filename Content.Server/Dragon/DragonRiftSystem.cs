@@ -50,7 +50,7 @@ public sealed partial class DragonRiftSystem : EntitySystem
         var query = EntityQueryEnumerator<DragonRiftComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var comp, out var xform))
         {
-            if (comp.State != DragonRiftState.Finished && comp.FinishTime >= _timing.CurTime)
+            if (comp.State != DragonRiftState.Finished && comp.FinishTime < _timing.CurTime)
             {
                 // TODO: When we get autocall you can buff if the rift finishes / 3 rifts are up
                 // for now they just keep 3 rifts up.
@@ -63,7 +63,7 @@ public sealed partial class DragonRiftSystem : EntitySystem
                 Dirty(uid, comp);
             }
 
-            if (comp.State < DragonRiftState.AlmostFinished && comp.FinishTime - TimeSpan.FromSeconds(comp.TimeToFinish / 2) > _timing.CurTime)
+            if (comp.State < DragonRiftState.AlmostFinished && comp.FinishTime - comp.TimeToFinish / 2 < _timing.CurTime)
             {
                 comp.State = DragonRiftState.AlmostFinished;
                 Dirty(uid, comp);
@@ -77,7 +77,7 @@ public sealed partial class DragonRiftSystem : EntitySystem
 
             if (_timing.CurTime > comp.NextSpawn)
             {
-                comp.NextSpawn = _timing.CurTime + TimeSpan.FromSeconds(comp.SpawnCooldown);
+                comp.NextSpawn = _timing.CurTime + comp.SpawnCooldown;
 
                 foreach (var spawn in _entityTable.GetSpawns(comp.Spawn))
                 {
@@ -101,7 +101,7 @@ public sealed partial class DragonRiftSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnExamined(Entity<DragonRiftComponent> ent, ref ExaminedEvent args)
     {
-        args.PushMarkup(Loc.GetString("carp-rift-examine", ("percentage", Math.Round(1 - (ent.Comp.FinishTime - _timing.CurTime) / TimeSpan.FromSeconds(ent.Comp.TimeToFinish) * 100d))));
+        args.PushMarkup(Loc.GetString("carp-rift-examine", ("percentage", Math.Round((_timing.CurTime - ent.Comp.FinishTime + ent.Comp.TimeToFinish) / ent.Comp.TimeToFinish * 100d))));
     }
 
     [SubscribeLocalEvent]
