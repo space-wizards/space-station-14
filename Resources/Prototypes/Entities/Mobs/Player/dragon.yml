@@ -264,7 +264,6 @@
         failPopup: carp-rift-space-proximity
 
 
-
 - type: entity
   parent: BaseAction
   id: ActionDevour
