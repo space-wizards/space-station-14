@@ -62,7 +62,10 @@ public sealed partial class NearbyTilesPercentConditionSystem : EntityConditionS
             matchingTileCount++;
         }
 
-        args.Result = tileCount > 0 && matchingTileCount / (float) tileCount >= args.Condition.Percent;
+        if (args.Condition.InclusiveEquals)
+            args.Result = tileCount > 0 && matchingTileCount / (float) tileCount >= args.Condition.Percent;
+        else
+            args.Result = tileCount > 0 && matchingTileCount / (float) tileCount > args.Condition.Percent;
     }
 }
 
@@ -72,6 +75,9 @@ public sealed partial class NearbyTilesPercentCondition : EntityConditionBase<Ne
 {
     [DataField]
     public bool IgnoreAnchored;
+
+    [DataField]
+    public bool InclusiveEquals = true;
 
     [DataField(required: true)]
     public float Percent;

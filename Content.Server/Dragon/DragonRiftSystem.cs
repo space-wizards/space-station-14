@@ -6,7 +6,6 @@ using Content.Shared.Damage.Components;
 using Content.Shared.Dragon;
 using Content.Shared.EntityTable;
 using Content.Shared.Examine;
-using Content.Shared.Movement.Systems;
 using Content.Shared.Pinpointer;
 using Content.Shared.Sprite;
 using Content.Shared.StatusEffectNew;
@@ -15,6 +14,7 @@ using Robust.Shared.GameStates;
 using Robust.Shared.Map;
 using Robust.Shared.Player;
 using Robust.Shared.Serialization.Manager;
+using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 
 namespace Content.Server.Dragon;
@@ -32,17 +32,9 @@ public sealed partial class DragonRiftSystem : EntitySystem
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private EntityTableSystem _entityTable = default!;
     [Dependency] private StatusEffectsSystem _status = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
-    public override void Initialize()
-    {
-        base.Initialize();
-
-        SubscribeLocalEvent<DragonRiftComponent, ComponentGetState>(OnGetState);
-        SubscribeLocalEvent<DragonRiftComponent, ExaminedEvent>(OnExamined);
-        SubscribeLocalEvent<DragonRiftComponent, AnchorStateChangedEvent>(OnAnchorChange);
-        SubscribeLocalEvent<DragonRiftComponent, ComponentShutdown>(OnShutdown);
-    }
-
+    [SubscribeLocalEvent]
     private void OnGetState(Entity<DragonRiftComponent> ent, ref ComponentGetState args)
     {
         args.State = new DragonRiftComponentState
@@ -58,7 +50,7 @@ public sealed partial class DragonRiftSystem : EntitySystem
         var query = EntityQueryEnumerator<DragonRiftComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var comp, out var xform))
         {
-            if (comp.State != DragonRiftState.Finished && comp.Accumulator >= comp.MaxAccumulator)
+            if (comp.State != DragonRiftState.Finished && comp.FinishTime >= _timing.CurTime)
             {
                 // TODO: When we get autocall you can buff if the rift finishes / 3 rifts are up
                 // for now they just keep 3 rifts up.
@@ -66,19 +58,12 @@ public sealed partial class DragonRiftSystem : EntitySystem
                 if (comp.Dragon != null)
                     _dragon.RiftCharged(comp.Dragon.Value);
 
-                comp.Accumulator = comp.MaxAccumulator;
                 RemComp<DamageableComponent>(uid);
                 comp.State = DragonRiftState.Finished;
                 Dirty(uid, comp);
             }
-            else if (comp.State != DragonRiftState.Finished)
-            {
-                comp.Accumulator += frameTime;
-            }
 
-            comp.SpawnAccumulator += frameTime;
-
-            if (comp.State < DragonRiftState.AlmostFinished && comp.Accumulator > comp.MaxAccumulator / 2f)
+            if (comp.State < DragonRiftState.AlmostFinished && comp.FinishTime - TimeSpan.FromSeconds(comp.TimeToFinish / 2) > _timing.CurTime)
             {
                 comp.State = DragonRiftState.AlmostFinished;
                 Dirty(uid, comp);
@@ -86,17 +71,17 @@ public sealed partial class DragonRiftSystem : EntitySystem
                 var msg = Loc.GetString("carp-rift-warning",
                     ("location", FormattedMessage.RemoveMarkupOrThrow(_navMap.GetNearestBeaconString((uid, xform)))));
                 _chat.DispatchGlobalAnnouncement(msg, playSound: false, colorOverride: Color.Red);
-                _audio.PlayGlobal("/Audio/Misc/notice1.ogg", Filter.Broadcast(), true);
+                _audio.PlayGlobal(comp.AnnouncementSound, Filter.Broadcast(), true);
                 _navMap.SetBeaconEnabled(uid, true);
             }
 
-            if (comp.SpawnAccumulator > comp.SpawnCooldown)
+            if (_timing.CurTime > comp.NextSpawn)
             {
-                comp.SpawnAccumulator -= comp.SpawnCooldown;
+                comp.NextSpawn = _timing.CurTime + TimeSpan.FromSeconds(comp.SpawnCooldown);
 
                 foreach (var spawn in _entityTable.GetSpawns(comp.Spawn))
                 {
-                    var ent = Spawn(spawn, xform.Coordinates);
+                    var ent = SpawnAtPosition(spawn, xform.Coordinates);
 
                     // Update their look to match the leader.
                     if (TryComp<RandomSpriteComponent>(comp.Dragon, out var randomSprite))
@@ -113,25 +98,25 @@ public sealed partial class DragonRiftSystem : EntitySystem
         }
     }
 
-    private void OnExamined(EntityUid uid, DragonRiftComponent component, ExaminedEvent args)
+    [SubscribeLocalEvent]
+    private void OnExamined(Entity<DragonRiftComponent> ent, ref ExaminedEvent args)
     {
-        args.PushMarkup(Loc.GetString("carp-rift-examine", ("percentage", MathF.Round(component.Accumulator / component.MaxAccumulator * 100))));
+        args.PushMarkup(Loc.GetString("carp-rift-examine", ("percentage", Math.Round(1 - (ent.Comp.FinishTime - _timing.CurTime) / TimeSpan.FromSeconds(ent.Comp.TimeToFinish) * 100d))));
     }
 
-    private void OnAnchorChange(EntityUid uid, DragonRiftComponent component, ref AnchorStateChangedEvent args)
+    [SubscribeLocalEvent]
+    private void OnAnchorChange(Entity<DragonRiftComponent> ent, ref AnchorStateChangedEvent args)
     {
-        if (!args.Anchored && component.State == DragonRiftState.Charging)
+        if (!args.Anchored && ent.Comp.State == DragonRiftState.Charging)
         {
-            QueueDel(uid);
+            QueueDel(ent.Owner);
         }
     }
 
-    private void OnShutdown(EntityUid uid, DragonRiftComponent comp, ref ComponentShutdown args)
+    [SubscribeLocalEvent]
+    private void OnShutdown(Entity<DragonRiftComponent> ent, ref ComponentShutdown args)
     {
-        if (!TryComp<DragonComponent>(comp.Dragon, out var dragon)
-            || _status.HasStatusEffect(uid, MovementModStatusSystem.StatusEffectWeakened))
-            return;
-
-        _dragon.RiftDestroyed(comp.Dragon.Value, dragon);
+        if (ent.Comp.Dragon != null)
+            _dragon.RiftDestroyed(ent.Comp.Dragon.Value);
     }
 }
