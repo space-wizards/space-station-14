@@ -134,6 +134,7 @@ public sealed partial class DragonSystem : EntitySystem
 
         ent.Comp.TimeToSpawnNextRiftBy = _timing.CurTime
             + (ent.Comp.TimeToPlaceRift > ent.Comp.TimeToFinishRift ? ent.Comp.TimeToPlaceRift : ent.Comp.TimeToFinishRift)
+        // To prevent overlap
             + TimeSpan.FromSeconds(1);
 
         var position = _transform.GetWorldPosition(xform);
