@@ -230,6 +230,8 @@ public sealed partial class DragonSystem : EntitySystem
         if (!Resolve(ent, ref ent.Comp))
             return;
 
+        ent.Comp.TimeToSpawnNextRiftBy = _timing.CurTime + ent.Comp.TimeToFinishRift;
+
         if (!TryComp<ActionComponent>(ent, out var actionComp) || actionComp.AttachedEntity == null)
             return;
 
@@ -251,16 +253,19 @@ public sealed partial class DragonSystem : EntitySystem
     /// </summary>
     public void RiftDestroyed(EntityUid uid)
     {
-        if (_status.HasStatusEffect(uid, MovementModStatusSystem.StatusEffectWeakened))
-            return;
-
         DragonSpawnRiftAbilityComponent? comp = null;
         foreach (var action in _actions.GetActions(uid))
         {
             if (TryComp(action.Owner, out comp))
                 continue;
         }
+
         if (comp == null)
+            return;
+
+        comp.TimeToSpawnNextRiftBy = _timing.CurTime + comp.TimeToFinishRift;
+
+        if (_status.HasStatusEffect(uid, MovementModStatusSystem.StatusEffectWeakened))
             return;
 
         _movementMod.TryUpdateMovementSpeedModDuration(uid, MovementModStatusSystem.StatusEffectWeakened, comp.WeakenedDuration, comp.WeakenedSlowdown);
