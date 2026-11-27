@@ -30,7 +30,8 @@ public sealed partial class NearbyTilesPercentConditionSystem : EntityConditionS
 
         var tiles = _map.GetTilesIntersecting(entity.Comp.GridUid.Value,
             grid,
-            new Circle(_transform.GetWorldPosition(entity.Comp), args.Condition.Range));
+            new Circle(_transform.GetWorldPosition(entity.Comp), args.Condition.Range),
+            ignoreEmpty: args.Condition.IgnoreEmpty);
 
         foreach (var tile in tiles)
         {
@@ -75,6 +76,9 @@ public sealed partial class NearbyTilesPercentCondition : EntityConditionBase<Ne
 {
     [DataField]
     public bool IgnoreAnchored;
+
+    [DataField]
+    public bool IgnoreEmpty = true;
 
     [DataField]
     public bool InclusiveEquals = true;

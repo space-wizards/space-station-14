@@ -100,7 +100,7 @@ public sealed partial class DragonSystem : EntitySystem
     private void OnSpawnRift(Entity<DragonSpawnRiftAbilityComponent> ent, ref DragonSpawnRiftActionEvent args)
     {
         if (!TryComp<ActionComponent>(ent, out var actionComp)
-            || !TryComp<DragonComponent>(actionComp.AttachedEntity, out var dragonComp))
+            || actionComp.AttachedEntity == null)
             return;
 
         var dragon = actionComp.AttachedEntity.Value;
@@ -125,19 +125,16 @@ public sealed partial class DragonSystem : EntitySystem
 
         var xform = Transform(dragon);
 
-        // Have to be on a grid fam
-        if (!TryComp<MapGridComponent>(xform.GridUid, out var grid))
-        {
-            _popup.PopupEntity(Loc.GetString("carp-rift-anchor"), dragon, dragon);
-            return;
-        }
-
         ent.Comp.TimeToSpawnNextRiftBy = _timing.CurTime
             + (ent.Comp.TimeToPlaceRift > ent.Comp.TimeToFinishRift ? ent.Comp.TimeToPlaceRift : ent.Comp.TimeToFinishRift)
         // To prevent overlap
             + TimeSpan.FromSeconds(1);
 
         var position = _transform.GetWorldPosition(xform);
+
+        // no loc as checked in action
+        if (xform.GridUid == null)
+            return;
 
         var carpUid = Spawn(ent.Comp.RiftPrototype, new MapCoordinates(position, xform.MapID), rotation: Transform(xform.GridUid.Value).LocalRotation);
 
