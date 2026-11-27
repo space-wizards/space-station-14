@@ -132,7 +132,9 @@ public sealed partial class DragonSystem : EntitySystem
             return;
         }
 
-        ent.Comp.TimeToSpawnNextRiftBy = _timing.CurTime + (ent.Comp.TimeToPlaceRift > ent.Comp.TimeToFinishRift ? ent.Comp.TimeToPlaceRift : ent.Comp.TimeToFinishRift);
+        ent.Comp.TimeToSpawnNextRiftBy = _timing.CurTime
+            + (ent.Comp.TimeToPlaceRift > ent.Comp.TimeToFinishRift ? ent.Comp.TimeToPlaceRift : ent.Comp.TimeToFinishRift)
+            + TimeSpan.FromSeconds(1);
 
         var position = _transform.GetWorldPosition(xform);
 
@@ -226,17 +228,21 @@ public sealed partial class DragonSystem : EntitySystem
     /// <summary>
     /// Increment the dragon role's charged rift count.
     /// </summary>
-    public void RiftCharged(Entity<DragonSpawnRiftAbilityComponent?> ent)
+    public void RiftCharged(EntityUid uid)
     {
-        if (!Resolve(ent, ref ent.Comp))
+        DragonSpawnRiftAbilityComponent? comp = null;
+        foreach (var action in _actions.GetActions(uid))
+        {
+            if (TryComp(action.Owner, out comp))
+                continue;
+        }
+
+        if (comp == null)
             return;
 
-        ent.Comp.TimeToSpawnNextRiftBy = _timing.CurTime + ent.Comp.TimeToFinishRift;
+        comp.TimeToSpawnNextRiftBy = _timing.CurTime + comp.TimeToFinishRift;
 
-        if (!TryComp<ActionComponent>(ent, out var actionComp) || actionComp.AttachedEntity == null)
-            return;
-
-        if (!_mind.TryGetMind(actionComp.AttachedEntity.Value, out _, out var mind))
+        if (!_mind.TryGetMind(uid, out _, out var mind))
             return;
 
         foreach (var objId in mind.Objectives)
