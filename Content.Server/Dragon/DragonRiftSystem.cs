@@ -31,7 +31,6 @@ public sealed partial class DragonRiftSystem : EntitySystem
     [Dependency] private NPCSystem _npc = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private EntityTableSystem _entityTable = default!;
-    [Dependency] private StatusEffectsSystem _status = default!;
     [Dependency] private IGameTiming _timing = default!;
 
     [SubscribeLocalEvent]

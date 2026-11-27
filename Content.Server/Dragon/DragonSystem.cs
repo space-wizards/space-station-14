@@ -32,9 +32,6 @@ public sealed partial class DragonSystem : EntitySystem
     [Dependency] private SharedActionsSystem _actions = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
-    [Dependency] private SharedMapSystem _map = default!;
-    [Dependency] private MobStateSystem _mobState = default!;
-    [Dependency] private TurfSystem _turf = default!;
     [Dependency] private GibbingSystem _gibbing = default!;
     [Dependency] private SmokeSystem _smoke = default!;
     [Dependency] private StatusEffectsSystem _status = default!;
@@ -56,6 +53,10 @@ public sealed partial class DragonSystem : EntitySystem
 
             // If there's an active rift don't accumulate.
             if (_timing.CurTime < comp.TimeToSpawnNextRiftBy)
+                continue;
+
+            // This should only trigger on the final tick, maybe the tick before if the two timer are slightly out of sync.
+            if (TryComp<DragonRiftComponent>(comp.Rifts[^1], out var rift) && rift.State != DragonRiftState.Finished)
                 continue;
 
             if (!TryComp<ActionComponent>(uid, out var actionComp)
@@ -131,7 +132,7 @@ public sealed partial class DragonSystem : EntitySystem
             return;
         }
 
-        ent.Comp.TimeToSpawnNextRiftBy = _timing.CurTime + ent.Comp.TimeToFinishRift;
+        ent.Comp.TimeToSpawnNextRiftBy = _timing.CurTime + (ent.Comp.TimeToPlaceRift > ent.Comp.TimeToFinishRift ? ent.Comp.TimeToPlaceRift : ent.Comp.TimeToFinishRift);
 
         var position = _transform.GetWorldPosition(xform);
 

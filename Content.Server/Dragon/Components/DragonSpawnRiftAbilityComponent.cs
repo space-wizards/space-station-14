@@ -54,9 +54,12 @@ public sealed partial class DragonSpawnRiftAbilityComponent : Component
     public TimeSpan TimeToSpawnNextRiftBy = TimeSpan.Zero;
 
     [DataField]
+    public TimeSpan TimeToPlaceRift = TimeSpan.FromSeconds(300f);
+
+    [DataField]
     public TimeSpan TimeToFinishRift = TimeSpan.FromSeconds(300f);
 
-    /// <summary>
+   /// <summary>
     /// NPC faction to re-add after being zombified.
     /// Prevents zombie dragon from being attacked by its own carp.
     /// </summary>
