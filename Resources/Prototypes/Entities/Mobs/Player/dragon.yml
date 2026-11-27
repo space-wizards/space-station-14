@@ -247,13 +247,9 @@
     failPopupType: SmallCaution
     requirements:
       Performer:
-      - condition: !type:NearbyComponentsCondition
+      - condition: !type:InSpaceCondition
           inverted: true
-          count: 1
-          range: 15
-          components:
-          - type: DragonRift
-        failPopup: carp-rift-proximity
+        failPopup: carp-rift-anchor
       - condition: !type:NearbyTilesPercentCondition
           inverted: true
           percent: 0
@@ -262,7 +258,13 @@
           tiles:
           - Space
         failPopup: carp-rift-space-proximity
-
+      - condition: !type:NearbyComponentsCondition
+          inverted: true
+          count: 1
+          range: 15
+          components:
+          - type: DragonRift
+        failPopup: carp-rift-proximity
 
 - type: entity
   parent: BaseAction
