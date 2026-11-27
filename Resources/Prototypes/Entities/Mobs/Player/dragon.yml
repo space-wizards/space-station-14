@@ -244,23 +244,25 @@
     event: !type:DragonSpawnRiftActionEvent
   - type: DragonSpawnRiftAbility
   - type: ActionRequirements
-    failPopup: carp-rift-proximity
     failPopupType: SmallCaution
-    conditions:
+    requirements:
       Performer:
-      - !type:NearbyComponentsCondition
-        inverted: true
-        count: 1
-        range: 15
-        components:
-        - type: DragonRift
-      - !type:NearbyTilesPercentCondition
-        inverted: true
-        percent: 0
-        range: 2
-        inclusiveEquals: false
-        tiles:
-        - Space
+      - condition: !type:NearbyComponentsCondition
+          inverted: true
+          count: 1
+          range: 15
+          components:
+          - type: DragonRift
+        failPopup: carp-rift-proximity
+      - condition: !type:NearbyTilesPercentCondition
+          inverted: true
+          percent: 0
+          range: 2
+          inclusiveEquals: false
+          tiles:
+          - Space
+        failPopup: carp-rift-space-proximity
+
 
 
 - type: entity
