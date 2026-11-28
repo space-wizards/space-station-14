@@ -23,12 +23,12 @@ public sealed partial class StealthSystem : SharedStealthSystem
 
         _shader = ProtoMan.Index(Shader).InstanceUnique();
 
-        SubscribeLocalEvent<StealthComponent, ComponentShutdown>(OnShutdown);
-        SubscribeLocalEvent<StealthComponent, ComponentStartup>(OnStartup);
-        SubscribeLocalEvent<StealthComponent, BeforePostShaderRenderEvent>(OnShaderRender);
+        SubscribeLocalEvent<InStealthComponent, ComponentShutdown>(OnShutdown);
+        SubscribeLocalEvent<InStealthComponent, ComponentStartup>(OnStartup);
+        SubscribeLocalEvent<InStealthComponent, BeforePostShaderRenderEvent>(OnShaderRender);
     }
 
-    public override void SetEnabled(EntityUid uid, bool value, StealthComponent? component = null)
+    public override void SetEnabled(EntityUid uid, bool value, InStealthComponent? component = null)
     {
         if (!Resolve(uid, ref component) || component.Enabled == value)
             return;
@@ -37,7 +37,7 @@ public sealed partial class StealthSystem : SharedStealthSystem
         SetShader(uid, value, component);
     }
 
-    private void SetShader(EntityUid uid, bool enabled, StealthComponent? component = null, SpriteComponent? sprite = null)
+    private void SetShader(EntityUid uid, bool enabled, InStealthComponent? component = null, SpriteComponent? sprite = null)
     {
         if (!Resolve(uid, ref component, ref sprite, false))
             return;
@@ -71,18 +71,18 @@ public sealed partial class StealthSystem : SharedStealthSystem
         }
     }
 
-    private void OnStartup(EntityUid uid, StealthComponent component, ComponentStartup args)
+    private void OnStartup(EntityUid uid, InStealthComponent component, ComponentStartup args)
     {
         SetShader(uid, component.Enabled, component);
     }
 
-    private void OnShutdown(EntityUid uid, StealthComponent component, ComponentShutdown args)
+    private void OnShutdown(EntityUid uid, InStealthComponent component, ComponentShutdown args)
     {
         if (!Terminating(uid))
             SetShader(uid, false, component);
     }
 
-    private void OnShaderRender(EntityUid uid, StealthComponent component, BeforePostShaderRenderEvent args)
+    private void OnShaderRender(EntityUid uid, InStealthComponent component, BeforePostShaderRenderEvent args)
     {
         // Distortion effect uses screen coordinates. If a player moves, the entities appear to move on screen. this
         // makes the distortion very noticeable.

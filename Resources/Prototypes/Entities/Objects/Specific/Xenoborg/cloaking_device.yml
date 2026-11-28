@@ -14,6 +14,7 @@
     - type: Stealth
       minVisibility: 0.1
       lastVisibility: 0.1
+      innate: true
   - type: PowerCellDraw
     drawRate: 3.6 # 100 seconds
   - type: ToggleCellDraw
@@ -42,5 +43,6 @@
     - type: Stealth
       minVisibility: -1
       lastVisibility: -1
+      innate: true
   - type: PowerCellDraw
     drawRate: 12 # 30 seconds
