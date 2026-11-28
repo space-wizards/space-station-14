@@ -35,6 +35,7 @@ using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using Robust.Shared.Network;
 using PullableComponent = Content.Shared.Movement.Pulling.Components.PullableComponent;
 
 namespace Content.Shared.Cuffs;
@@ -42,7 +43,7 @@ namespace Content.Shared.Cuffs;
 public abstract partial class SharedCuffableSystem : EntitySystem
 {
     [Dependency] private ISharedAdminLogManager _adminLog = default!;
-    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private INetManager _net = default!;
     [Dependency] private ActionBlockerSystem _actionBlocker = default!;
     [Dependency] private AlertsSystem _alerts = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
@@ -329,9 +330,6 @@ public abstract partial class SharedCuffableSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnAddCuffDoAfter(Entity<HandcuffComponent> cuff, ref AddCuffDoAfterEvent args)
     {
-        if (_timing.ApplyingState)
-            return;
-
         if (args.Handled || !TryComp<CuffableComponent>(args.Args.Target, out var cuffable))
             return;
 
@@ -700,7 +698,7 @@ public abstract partial class SharedCuffableSystem : EntitySystem
     [PublicAPI]
     public void Uncuff(Entity<CuffableComponent?> target, EntityUid? user, Entity<HandcuffComponent?> cuffsToRemove)
     {
-        if (_timing.ApplyingState || !Resolve(target, ref target.Comp) || !Resolve(cuffsToRemove, ref cuffsToRemove.Comp))
+        if (!Resolve(target, ref target.Comp) || !Resolve(cuffsToRemove, ref cuffsToRemove.Comp))
             return;
 
         if (!cuffsToRemove.Comp.Used || cuffsToRemove.Comp.Removing || TerminatingOrDeleted(cuffsToRemove) || TerminatingOrDeleted(target))
@@ -722,9 +720,13 @@ public abstract partial class SharedCuffableSystem : EntitySystem
 
         if (cuffsToRemove.Comp.BreakOnRemove)
         {
-            QueueDel(cuffsToRemove);
-            var trash = PredictedSpawnAtPosition(cuffsToRemove.Comp.BrokenPrototype, Transform(cuffsToRemove).Coordinates);
-            _hands.PickupOrDrop(user, trash);
+            // Interacting with the client-side spawned entity, such as making them spark upon uncuffing could cause mispredicts.
+            if (_net.IsServer)
+            {
+                QueueDel(cuffsToRemove);
+                var trash = SpawnAtPosition(cuffsToRemove.Comp.BrokenPrototype, Transform(cuffsToRemove).Coordinates);
+                _hands.PickupOrDrop(user, trash);
+            }
         }
         else
         {
