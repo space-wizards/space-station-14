@@ -17,7 +17,7 @@ public sealed partial class InStealthComponent : Component
     /// <summary>
     /// Whether or not the entity previously had an interaction outline prior to cloaking.
     /// </summary>
-    [DataField]
+    [DataField] // Only client cares about it, do not network
     public bool HadOutline;
 
     /// <summary>
