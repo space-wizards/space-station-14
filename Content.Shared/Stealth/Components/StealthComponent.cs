@@ -1,6 +1,4 @@
 using Robust.Shared.GameStates;
-using Robust.Shared.Serialization;
-using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
 namespace Content.Shared.Stealth.Components;
 
@@ -59,18 +57,18 @@ public sealed partial class StealthComponent : Component
     /// <summary>
     /// Whether the visibility of the target entity should change based on movement.
     /// </summary>
-    [DataField]
+    [DataField, AutoNetworkedField]
     public bool ChangeOnMovement = true;
 
     /// <summary>
     /// Rate that effects how fast an entity's visibility passively changes.
     /// </summary>
-    [DataField]
+    [DataField, AutoNetworkedField]
     public float PassiveVisibilityRate = -0.15f;
 
     /// <summary>
     /// Rate for movement induced visibility changes. Scales with distance moved.
     /// </summary>
-    [DataField]
+    [DataField, AutoNetworkedField]
     public float MovementVisibilityRate = 0.2f;
 }

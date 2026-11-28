@@ -10,6 +10,7 @@ namespace Content.Shared.Stealth.Components;
 /// It also turns the entity invisible.
 /// </summary>
 [RegisterComponent, NetworkedComponent]
+[AutoGenerateComponentState(fieldDeltas: true)]
 [Access(typeof(StealthSystem))]
 public sealed partial class InStealthComponent : Component
 {
@@ -22,7 +23,7 @@ public sealed partial class InStealthComponent : Component
     /// <summary>
     /// Minimum visibility before the entity becomes unexaminable (and thus no longer appears on context menus).
     /// </summary>
-    [DataField]
+    [DataField, AutoNetworkedField]
     public float ExamineThreshold = 0.5f;
 
     /// <summary>
@@ -31,7 +32,7 @@ public sealed partial class InStealthComponent : Component
     /// get the actual current visibility, use <see cref="SharedStealthSystem.GetVisibility(EntityUid, StealthComponent?)"/>
     /// If you don't have anything else updating the stealth, this will just stay at a constant value, which can be useful.
     /// </summary>
-    [DataField]
+    [DataField, AutoNetworkedField]
     [Access(typeof(StealthSystem), Other = AccessPermissions.None)]
     public float LastVisibility = 1;
 
@@ -39,25 +40,25 @@ public sealed partial class InStealthComponent : Component
     /// Time at which <see cref="LastVisibility"/> was set. Null implies the entity is currently paused and not
     /// accumulating any visibility change.
     /// </summary>
-    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer))]
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField]
     public TimeSpan? LastUpdated;
 
     /// <summary>
     /// Minimum visibility. Note that the visual effect caps out at -1, but this value is allowed to be larger or smaller.
     /// </summary>
-    [DataField]
+    [DataField, AutoNetworkedField]
     public float MinVisibility = -1f;
 
     /// <summary>
     /// Maximum visibility. Note that the visual effect caps out at +1, but this value is allowed to be larger or smaller.
     /// </summary>
-    [DataField]
+    [DataField, AutoNetworkedField]
     public float MaxVisibility = 1.5f;
 
     /// <summary>
     /// The frequency of the shimmer effect. 0 disables the shimmering, leaving only a static distortion.
     /// </summary>
-    [DataField]
+    [DataField, AutoNetworkedField]
     public float ShimmerFrequency = 1f;
 
     /// <summary>
@@ -69,26 +70,18 @@ public sealed partial class InStealthComponent : Component
     /// <summary>
     /// Whether the visibility of the target entity should change based on movement.
     /// </summary>
-    [DataField]
+    [DataField, AutoNetworkedField]
     public bool ChangeOnMovement;
 
     /// <summary>
     /// Rate that effects how fast an entity's visibility passively changes.
     /// </summary>
-    [DataField]
+    [DataField, AutoNetworkedField]
     public float PassiveVisibilityRate = -0.15f;
 
     /// <summary>
     /// Rate for movement induced visibility changes. Scales with distance moved.
     /// </summary>
-    [DataField]
+    [DataField, AutoNetworkedField]
     public float MovementVisibilityRate = 0.2f;
-}
-
-[Serializable, NetSerializable]
-public sealed class InStealthComponentState(float stealthLevel, TimeSpan? lastUpdated, float shimmerFrequency) : ComponentState
-{
-    public readonly float Visibility = stealthLevel;
-    public readonly TimeSpan? LastUpdated = lastUpdated;
-    public readonly float ShimmerFrequency = shimmerFrequency;
 }

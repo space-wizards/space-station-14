@@ -8,7 +8,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Client.Stealth;
 
-public sealed partial class CientStealthSystem : StealthSystem
+public sealed partial class ClientStealthSystem : StealthSystem
 {
     private static readonly ProtoId<ShaderPrototype> Shader = "Stealth";
 

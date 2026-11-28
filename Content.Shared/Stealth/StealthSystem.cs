@@ -4,7 +4,6 @@ using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.StatusEffectNew;
 using Content.Shared.Stealth.Components;
-using Robust.Shared.GameStates;
 using Robust.Shared.Timing;
 
 namespace Content.Shared.Stealth;
@@ -18,8 +17,6 @@ public abstract partial class StealthSystem : EntitySystem
     {
         base.Initialize();
 
-        SubscribeLocalEvent<InStealthComponent, ComponentGetState>(OnStealthGetState);
-        SubscribeLocalEvent<InStealthComponent, ComponentHandleState>(OnStealthHandleState);
         SubscribeLocalEvent<InStealthComponent, MoveEvent>(OnMove);
         SubscribeLocalEvent<InStealthComponent, GetVisibilityModifiersEvent>(OnGetVisibilityModifiers);
         SubscribeLocalEvent<InStealthComponent, EntityPausedEvent>(OnPaused);
@@ -35,6 +32,20 @@ public abstract partial class StealthSystem : EntitySystem
     {
         if (ent.Comp.Innate)
             RefreshStealth(ent);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnStealthStatusApplied(Entity<StealthComponent> ent, ref StatusEffectAppliedEvent args)
+    {
+        if (!ent.Comp.Innate)
+            RefreshStealth(args.Target);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnStealthStatusRemoved(Entity<StealthComponent> ent, ref StatusEffectRemovedEvent args)
+    {
+        if (!ent.Comp.Innate)
+            RefreshStealth(args.Target);
     }
 
     private void OnExamineAttempt(EntityUid uid, InStealthComponent component, ExamineAttemptEvent args)
@@ -85,13 +96,14 @@ public abstract partial class StealthSystem : EntitySystem
     {
         component.LastVisibility = GetVisibility(uid, component);
         component.LastUpdated = null;
-        Dirty(uid, component);
+        DirtyField(uid, component, nameof(InStealthComponent.LastVisibility));
+        DirtyField(uid, component, nameof(InStealthComponent.LastUpdated));
     }
 
     private void OnUnpaused(EntityUid uid, InStealthComponent component, ref EntityUnpausedEvent args)
     {
         component.LastUpdated = _timing.CurTime;
-        Dirty(uid, component);
+        DirtyField(uid, component, nameof(InStealthComponent.LastUpdated));
     }
 
     protected virtual void OnInit(EntityUid uid, InStealthComponent component, ComponentInit args)
@@ -100,21 +112,7 @@ public abstract partial class StealthSystem : EntitySystem
             return;
 
         component.LastUpdated = _timing.CurTime;
-    }
-
-    private void OnStealthGetState(EntityUid uid, InStealthComponent component, ref ComponentGetState args)
-    {
-        args.State = new InStealthComponentState(component.LastVisibility, component.LastUpdated, component.ShimmerFrequency);
-    }
-
-    private void OnStealthHandleState(EntityUid uid, InStealthComponent component, ref ComponentHandleState args)
-    {
-        if (args.Current is not InStealthComponentState cast)
-            return;
-
-        component.LastVisibility = cast.Visibility;
-        component.LastUpdated = cast.LastUpdated;
-        component.ShimmerFrequency = cast.ShimmerFrequency;
+        DirtyField(uid, component, nameof(InStealthComponent.LastUpdated));
     }
 
     private void OnMove(EntityUid uid, InStealthComponent component, ref MoveEvent args)
@@ -190,7 +188,8 @@ public abstract partial class StealthSystem : EntitySystem
         }
 
         component.LastVisibility = Math.Clamp(component.LastVisibility + delta, component.MinVisibility, component.MaxVisibility);
-        Dirty(uid, component);
+        DirtyField(uid, component, nameof(InStealthComponent.LastVisibility));
+        DirtyField(uid, component, nameof(InStealthComponent.LastUpdated));
     }
 
     /// <summary>
@@ -206,7 +205,8 @@ public abstract partial class StealthSystem : EntitySystem
         if (component.LastUpdated != null)
             component.LastUpdated = _timing.CurTime;
 
-        Dirty(uid, component);
+        DirtyField(uid, component, nameof(InStealthComponent.LastVisibility));
+        DirtyField(uid, component, nameof(InStealthComponent.LastUpdated));
     }
 
     /// <summary>
@@ -261,7 +261,7 @@ public abstract partial class StealthSystem : EntitySystem
 
         if (ev.Entities.Count > 0 && GetBestStealthValues(ev.Entities) is { } best)
         {
-            var comp = new InStealthComponent();
+            EnsureComp<InStealthComponent>(uid, out var comp);
             comp.MaxVisibility = best.MaxVisibility;
             comp.MinVisibility = best.MinVisibility;
             comp.ShimmerFrequency = best.ShimmerFrequency;
@@ -269,10 +269,13 @@ public abstract partial class StealthSystem : EntitySystem
             comp.ChangeOnMovement = best.ChangeOnMovement;
             comp.MovementVisibilityRate = best.MovementVisibilityRate;
             comp.PassiveVisibilityRate = best.PassiveVisibilityRate;
-            AddComp(uid, comp);
+            Dirty(uid, comp);
         }
         else
-            RemCompDeferred<InStealthComponent>(uid);
+        {
+            if (HasComp<InStealthComponent>(uid))
+                RemCompDeferred<InStealthComponent>(uid);
+        }
     }
 
     private StealthComponent? GetBestStealthValues(List<Entity<StealthComponent>> list)
@@ -291,7 +294,7 @@ public abstract partial class StealthSystem : EntitySystem
             bestValues.MaxVisibility = bestValues.MaxVisibility < comp.MaxVisibility ? bestValues.MaxVisibility : comp.MaxVisibility;
             bestValues.ShimmerFrequency = bestValues.ShimmerFrequency < comp.ShimmerFrequency ? bestValues.ShimmerFrequency : comp.ShimmerFrequency;
 
-            bestValues.PassiveVisibilityRate = bestValues.PassiveVisibilityRate > comp.PassiveVisibilityRate ? bestValues.PassiveVisibilityRate : comp.PassiveVisibilityRate;
+            bestValues.PassiveVisibilityRate = bestValues.PassiveVisibilityRate < comp.PassiveVisibilityRate ? bestValues.PassiveVisibilityRate : comp.PassiveVisibilityRate;
             bestValues.MovementVisibilityRate = bestValues.MovementVisibilityRate < comp.MovementVisibilityRate ? bestValues.MovementVisibilityRate : comp.MovementVisibilityRate;
             bestValues.ChangeOnMovement |= comp.ChangeOnMovement;
         }
