@@ -17,15 +17,12 @@ public sealed partial class HolidayCondition : EntityTableCondition
     [DataField(required: true)]
     public ProtoId<HolidayPrototype> Holiday;
 
-    private static HolidaySystem? _holiday;
-
+    /// <inheritdoc />
     protected override bool EvaluateImplementation(EntityTableSelector root,
         IEntityManager entMan,
         IPrototypeManager proto,
         EntityTableContext ctx)
     {
-        _holiday ??= entMan.System<HolidaySystem>();
-
-        return _holiday.IsCurrentlyHoliday(Holiday);
+        return entMan.System<HolidaySystem>().IsCurrentlyHoliday(Holiday);
     }
 }
