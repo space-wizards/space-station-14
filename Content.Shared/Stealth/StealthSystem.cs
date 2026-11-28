@@ -1,5 +1,7 @@
 using Content.Shared.Examine;
+using Content.Shared.Hands;
 using Content.Shared.Inventory;
+using Content.Shared.Inventory.Events;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.StatusEffectNew;
@@ -14,7 +16,14 @@ public abstract partial class StealthSystem : EntitySystem
     [Dependency] private MobStateSystem _mobState = default!;
 
     [SubscribeLocalEvent]
-    private void OnInStealthInit(Entity<StealthComponent> ent, ref MapInitEvent args)
+    private void OnStealthInit(Entity<StealthComponent> ent, ref MapInitEvent args)
+    {
+        if (ent.Comp.Innate)
+            RefreshStealth(ent);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnStealthShutdown(Entity<StealthComponent> ent, ref ComponentShutdown args)
     {
         if (ent.Comp.Innate)
             RefreshStealth(ent);
@@ -35,6 +44,33 @@ public abstract partial class StealthSystem : EntitySystem
             RefreshStealth(args.Target);
     }
 
+    [SubscribeLocalEvent]
+    private void OnGotEquipped(Entity<StealthComponent> ent, ref GotEquippedEvent args)
+    {
+        if (!ent.Comp.Innate)
+            RefreshStealth(args.EquipTarget);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnGotUnequipped(Entity<StealthComponent> ent, ref GotUnequippedEvent args)
+    {
+        if (!ent.Comp.Innate)
+            RefreshStealth(args.EquipTarget);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnGotEquippedHand(Entity<StealthComponent> ent, ref GotEquippedHandEvent args)
+    {
+        if (!ent.Comp.Innate)
+            RefreshStealth(args.User);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnGotUnequippedHand(Entity<StealthComponent> ent, ref GotUnequippedHandEvent args)
+    {
+        if (!ent.Comp.Innate)
+            RefreshStealth(args.User);
+    }
     #endregion
 
     [SubscribeLocalEvent]
