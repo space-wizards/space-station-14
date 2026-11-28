@@ -23,9 +23,3 @@ public abstract partial class MechSystem
         args = ev.Args;
     }
 }
-
-[ByRefEvent]
-public record struct MechPilotRelayedEvent<TEvent>(TEvent Args)
-{
-    public TEvent Args = Args;
-}

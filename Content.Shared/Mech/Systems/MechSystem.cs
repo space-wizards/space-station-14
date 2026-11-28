@@ -1,7 +1,6 @@
 using Content.Shared.Actions;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Destructible;
-using Content.Shared.DoAfter;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Components;
 using Content.Shared.Mech.Components;
@@ -15,7 +14,6 @@ using Content.Shared.Weapons.Melee;
 using Content.Shared.Whitelist;
 using Robust.Shared.Containers;
 using Robust.Shared.Network;
-using Robust.Shared.Serialization;
 using Robust.Shared.Timing;
 
 namespace Content.Shared.Mech.Systems;
@@ -241,10 +239,3 @@ public abstract partial class MechSystem : EntitySystem
             _userInterface.CloseUi(ent.Owner, MechUiKey.Key);
     }
 }
-
-/// <summary>
-/// Event raised when the battery is successfully removed from the mech,
-/// on both success and failure
-/// </summary>
-[Serializable, NetSerializable]
-public sealed partial class RemoveBatteryEvent : SimpleDoAfterEvent;

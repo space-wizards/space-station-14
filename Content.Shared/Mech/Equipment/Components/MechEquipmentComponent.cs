@@ -1,6 +1,4 @@
-using Content.Shared.DoAfter;
 using Content.Shared.Mech.Components;
-using Robust.Shared.Serialization;
 
 namespace Content.Shared.Mech.Equipment.Components;
 
@@ -20,22 +18,3 @@ public sealed partial class MechEquipmentComponent : Component
     /// </summary>
     [ViewVariables] public EntityUid? EquipmentOwner;
 }
-
-/// <summary>
-/// Raised on the equipment when the installation is finished successfully
-/// </summary>
-public sealed class MechEquipmentInstallFinished(EntityUid mech) : EntityEventArgs
-{
-    public EntityUid Mech = mech;
-}
-
-/// <summary>
-/// Raised on the equipment when the installation fails.
-/// </summary>
-public sealed class MechEquipmentInstallCancelled : EntityEventArgs;
-
-[Serializable, NetSerializable]
-public sealed partial class GrabberDoAfterEvent : SimpleDoAfterEvent;
-
-[Serializable, NetSerializable]
-public sealed partial class InsertEquipmentEvent : SimpleDoAfterEvent;
