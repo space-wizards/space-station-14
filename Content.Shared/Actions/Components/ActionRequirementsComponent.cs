@@ -21,13 +21,6 @@ public sealed partial class ActionRequirementsComponent : Component
     public Dictionary<ActionRequirementTarget, ActionRequirementCondition[]> Requirements = new();
 
     /// <summary>
-    /// What entity conditions the related entities need to meet for the action to count as valid.
-    /// Can be used, for example, to check if the performer has enough satiation.
-    /// </summary>
-    [DataField, Obsolete("Use the Requirements field instead, the indentation is different")]
-    public Dictionary<ActionRequirementTarget, EntityCondition[]> Conditions = new();
-
-    /// <summary>
     /// Effects to use on the related entities AFTER the action is successfully performed.
     /// Can be used, for example, to spend satiation after the action is performed.
     /// </summary>
@@ -37,12 +30,14 @@ public sealed partial class ActionRequirementsComponent : Component
     /// <summary>
     /// The text to show to the performer about why their action failed.
     /// Gets "Performer", "Target" and "Action" passed into it as identities.
+    /// This will be overridden by <see cref="ActionRequirementCondition.FailPopup"/>.
     /// </summary>
     [DataField]
-    public LocId? FailPopup = null;
+    public LocId? FailPopup;
 
     /// <summary>
     /// The type the popup for the performer should be.
+    /// This will be overridden by <see cref="ActionRequirementCondition.FailPopupType"/>.
     /// </summary>
     [DataField]
     public PopupType FailPopupType = PopupType.Small;

@@ -41,7 +41,7 @@ public sealed partial class ActionRequirementsSystem : EntitySystem
 
         foreach (var condition in targetConditions)
         {
-            if (!_conditions.TryCondition(args.User, condition.Condition))
+            if (!_conditions.TryCondition(args.Target.Value, condition.Condition))
             {
                 DoCancel(ent, target, user, ref args, failPopup: condition.FailPopup, failPopupType: condition.FailPopupType);
                 return;
@@ -69,7 +69,7 @@ public sealed partial class ActionRequirementsSystem : EntitySystem
 
     private ActionRequirementCondition[] GetConditions(Entity<ActionRequirementsComponent> ent, ActionRequirementTarget target)
     {
-        var conditions = ent.Comp.Conditions
+        var requirements = ent.Comp.Requirements
             .Where(x => x.Key.HasFlag(target))
             .SelectMany(x => x.Value)
             .Select(x => new ActionRequirementCondition { Condition = x });
@@ -78,16 +78,16 @@ public sealed partial class ActionRequirementsSystem : EntitySystem
             .Where(x => x.Key.HasFlag(target))
             .SelectMany(x => x.Value);
 
-        return conditions.Concat(requirements).ToArray();
+        return requirements.ToArray();
     }
 
     private EntityEffect[] GetEffects(Entity<ActionRequirementsComponent> ent, ActionRequirementTarget target)
     {
-        var conditions = ent.Comp.Effects
+        var effects = ent.Comp.Effects
             .Where(x => x.Key.HasFlag(target))
             .SelectMany(x => x.Value);
 
-        return conditions.ToArray();
+        return effects.ToArray();
     }
 
     private void DoCancel(Entity<ActionRequirementsComponent> ent, EntityUid target, EntityUid user, ref ActionAttemptEvent args, LocId? failPopup = null, PopupType? failPopupType = null)
