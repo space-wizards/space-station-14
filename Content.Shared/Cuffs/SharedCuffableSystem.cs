@@ -1,5 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
-using System.Linq;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Administration.Components;
 using Content.Shared.Administration.Logs;
@@ -35,6 +33,8 @@ using Robust.Shared.Player;
 using Robust.Shared.Serialization;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
+using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 using PullableComponent = Content.Shared.Movement.Pulling.Components.PullableComponent;
 
 namespace Content.Shared.Cuffs;
@@ -332,30 +332,30 @@ public abstract partial class SharedCuffableSystem : EntitySystem
         if (_timing.ApplyingState)
             return;
 
-        var user = args.Args.User;
-
-        if (!TryComp<CuffableComponent>(args.Args.Target, out var cuffable))
+        if (args.Handled || !TryComp<CuffableComponent>(args.Args.Target, out var cuffable))
             return;
 
-        var target = args.Args.Target.Value;
-
-        if (args.Handled)
-            return;
         args.Handled = true;
 
+        var target = args.Args.Target.Value;
+        var user = args.Args.User;
         if (!args.Cancelled && TryAddNewCuffs(target, user, cuff, cuffable))
         {
             cuff.Comp.Used = true;
             Dirty(cuff);
             _audio.PlayPredicted(cuff.Comp.EndCuffSound, cuff, user);
 
-            var popupText = (user == target)
+            var popupText = user == target
                 ? "handcuff-component-cuff-self-observer-success-message"
                 : "handcuff-component-cuff-observer-success-message";
-            _popup.PopupEntity(Loc.GetString(popupText,
-                    ("user", Identity.Name(user, EntityManager)), ("target", Identity.Entity(target, EntityManager))),
-                target, Filter.Pvs(target, entityManager: EntityManager)
-                    .RemoveWhere(e => e.AttachedEntity == target || e.AttachedEntity == user), true);
+            var popupLocalized = Loc.GetString(
+                popupText,
+                ("user", Identity.Name(user, EntityManager)),
+                ("target", Identity.Entity(target, EntityManager))
+            );
+            var popupFilter = Filter.Pvs(target, entityManager: EntityManager)
+                                    .RemoveWhere(e => e.AttachedEntity == target || e.AttachedEntity == user);
+            _popup.PopupEntity(popupLocalized, target, popupFilter, true);
 
             if (target == user)
             {
