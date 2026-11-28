@@ -2136,7 +2136,6 @@ entities:
       parent: 1
       pos: 6.5,9.5
     - type: Stealth
-      lastVisibility: 1.5
       enabled: False
     - type: EntityStorage
       open: True

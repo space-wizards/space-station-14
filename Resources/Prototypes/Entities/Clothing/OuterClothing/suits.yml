@@ -153,7 +153,7 @@
   - type: ComponentToggler
     parent: true
     components:
-    - type: Stealth
+    - type: Stealth # TODO: Make this not a component toggler! Relay via event instead!
       innate: true
       minVisibility: 0.1
       lastVisibility: 0.1

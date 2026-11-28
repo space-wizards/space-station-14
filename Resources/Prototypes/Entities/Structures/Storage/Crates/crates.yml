@@ -884,7 +884,6 @@
   suffix: Stealth
   components:
   - type: Stealth
-    innate: true
     shimmerFrequency: 0.05
     passiveVisibilityRate: -0.10
     movementVisibilityRate: 0.10

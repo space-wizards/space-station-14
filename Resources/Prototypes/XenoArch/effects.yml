@@ -755,7 +755,6 @@
   - type: XAEApplyComponents
     components:
     - type: Stealth
-      innate: true
       passiveVisibilityRate: -0.10
       movementVisibilityRate: 0.10
 
