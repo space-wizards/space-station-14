@@ -77,11 +77,11 @@ public abstract partial class SharedCardboardBoxSystem : EntitySystem
     private void AfterStorageClosed(Entity<CardboardBoxComponent> ent, ref StorageAfterCloseEvent args)
     {
         // If this box has a stealth/chameleon effect, enable the stealth effect.
-        if (!TryComp<StealthComponent>(ent, out var stealth) || !TryComp<InStealthComponent>(ent, out var inStealth))
+        if (!TryComp<StealthComponent>(ent, out var stealth))
             return;
 
-        _stealth.SetVisibility(ent, stealth.MaxVisibility, inStealth);
         _stealth.SetEnabled(ent, true, stealth);
+        _stealth.SetVisibility(ent, stealth.MaxVisibility);
     }
 
     [SubscribeLocalEvent]

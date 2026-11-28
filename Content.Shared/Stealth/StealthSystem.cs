@@ -288,6 +288,13 @@ public abstract partial class StealthSystem : EntitySystem
             comp.ChangeOnMovement = best.ChangeOnMovement;
             comp.MovementVisibilityRate = best.MovementVisibilityRate;
             comp.PassiveVisibilityRate = best.PassiveVisibilityRate;
+
+            // Our stealth is not affected by movement, and we force visibility onto the entity, so we set it.
+            // Setting visibility when we are affected by movement on every refresh is kinda ass because itll just flash us as visible briefly.
+            // So we only set it if our stealth is not affected by movement.
+            if (!comp.ChangeOnMovement && best.Visibility != null)
+                SetVisibility(uid, best.Visibility.Value, comp);
+
             Dirty(uid, comp);
         }
         else
@@ -313,10 +320,14 @@ public abstract partial class StealthSystem : EntitySystem
         {
             var comp = ent.Comp;
 
+            if (comp.Prioritized) // Ignore everything. Just use the prioritized one instead.
+                return comp;
+
             bestValues.ExamineThreshold = bestValues.ExamineThreshold < comp.ExamineThreshold ? bestValues.ExamineThreshold : comp.ExamineThreshold;
             bestValues.MinVisibility = bestValues.MinVisibility < comp.MinVisibility ? bestValues.MinVisibility : comp.MinVisibility;
             bestValues.MaxVisibility = bestValues.MaxVisibility < comp.MaxVisibility ? bestValues.MaxVisibility : comp.MaxVisibility;
             bestValues.ShimmerFrequency = bestValues.ShimmerFrequency < comp.ShimmerFrequency ? bestValues.ShimmerFrequency : comp.ShimmerFrequency;
+            bestValues.Visibility = bestValues.Visibility < comp.Visibility ? bestValues.Visibility : comp.Visibility;
 
             bestValues.PassiveVisibilityRate = bestValues.PassiveVisibilityRate < comp.PassiveVisibilityRate ? bestValues.PassiveVisibilityRate : comp.PassiveVisibilityRate;
             bestValues.MovementVisibilityRate = bestValues.MovementVisibilityRate < comp.MovementVisibilityRate ? bestValues.MovementVisibilityRate : comp.MovementVisibilityRate;

@@ -55,6 +55,13 @@ public sealed partial class StealthComponent : Component
     public float ShimmerFrequency = 1f;
 
     /// <summary>
+    /// Forced visibility to be granted by this component.
+    /// Applies to the entity if <see cref="ChangeOnMovement"/> is false.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public float? Visibility;
+
+    /// <summary>
     /// Whether the visibility of the target entity should change based on movement.
     /// </summary>
     [DataField, AutoNetworkedField]
@@ -71,4 +78,12 @@ public sealed partial class StealthComponent : Component
     /// </summary>
     [DataField, AutoNetworkedField]
     public float MovementVisibilityRate = 0.2f;
+
+    /// <summary>
+    /// Whether this component takes priority over other sources of stealth.
+    /// If several sources grant stealth, it will override all other.
+    /// If several sources have priority, the first will be picked instead.
+    /// </summary>
+    [DataField]
+    public bool Prioritized;
 }
