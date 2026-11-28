@@ -12,9 +12,8 @@
     parent: true
     components:
     - type: Stealth # TODO: Make this not a component toggler! Relay via event instead.
-      innate: true
       minVisibility: 0.1
-      lastVisibility: 0.1
+      visibility: 0.1
       changeOnMovement: false
   - type: PowerCellDraw
     drawRate: 3.6 # 100 seconds
@@ -42,9 +41,8 @@
     parent: true
     components:
     - type: Stealth # TODO: Make this not a component toggler. Relay via event instead.
-      innate: true
       minVisibility: -1
-      lastVisibility: -1
+      visibility: -1
       changeOnMovement: false
   - type: PowerCellDraw
     drawRate: 12 # 30 seconds
