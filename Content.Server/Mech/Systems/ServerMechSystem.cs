@@ -65,7 +65,7 @@ public sealed partial class ServerMechSystem : MechSystem
         if (args.Container != component.BatterySlot || !TryComp<BatteryComponent>(args.Entity, out var battery))
             return;
 
-        component.Energy = _battery.GetCharge((args.Entity, battery));
+        component.Energy = _battery.GetCharge(args.Entity).Charge;
         component.MaxEnergy = battery.MaxCharge;
 
         Dirty(uid, component);
@@ -170,9 +170,9 @@ public sealed partial class ServerMechSystem : MechSystem
         if (!TryComp<BatteryComponent>(battery, out var batteryComp))
             return false;
 
-        _battery.SetCharge((battery.Value, batteryComp), _battery.GetCharge((battery.Value, batteryComp)) + delta.Float());
+        _battery.SetCharge((battery.Value, batteryComp), _battery.GetCharge(battery.Value).Charge + delta.Float());
         // TODO: Power cells are predicted now, so no need to duplicate the charge level
-        var charge = _battery.GetCharge((battery.Value, batteryComp));
+        var charge = _battery.GetCharge(battery.Value).Charge;
         if (charge != component.Energy) //if there's a discrepency, we have to resync them
         {
             Log.Debug($"Battery charge was not equal to mech charge. Battery {charge}. Mech {component.Energy}");
@@ -192,7 +192,7 @@ public sealed partial class ServerMechSystem : MechSystem
             return;
 
         _container.Insert(toInsert, component.BatterySlot);
-        component.Energy = _battery.GetCharge((toInsert, battery));
+        component.Energy = _battery.GetCharge(toInsert).Charge;
         component.MaxEnergy = battery.MaxCharge;
 
         Vehicle.RefreshCanRun(uid);
