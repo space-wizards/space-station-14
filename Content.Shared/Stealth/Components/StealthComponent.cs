@@ -8,11 +8,10 @@ namespace Content.Shared.Stealth.Components;
 /// Add this component to an entity that you want to be cloaked.
 /// It overlays a shader on the entity to give them an invisibility cloaked effect.
 /// It also turns the entity invisible.
-/// Use other components (like StealthOnMove) to modify this component's visibility based on certain conditions.
 /// </summary>
 [RegisterComponent, NetworkedComponent]
 [AutoGenerateComponentState]
-[Access(typeof(SharedStealthSystem))]
+[Access(typeof(StealthSystem))]
 public sealed partial class StealthComponent : Component
 {
     /// <summary>
@@ -31,7 +30,7 @@ public sealed partial class StealthComponent : Component
     /// Whether this stealth affects the entity this component belongs to.
     /// </summary>
     [DataField, AutoNetworkedField]
-    public bool Innate;
+    public bool Innate = true;
 
     /// <summary>
     /// Minimum visibility before the entity becomes unexaminable (and thus no longer appears on context menus).
@@ -56,4 +55,22 @@ public sealed partial class StealthComponent : Component
     /// </summary>
     [DataField, AutoNetworkedField]
     public float ShimmerFrequency = 1f;
+
+    /// <summary>
+    /// Whether the visibility of the target entity should change based on movement.
+    /// </summary>
+    [DataField]
+    public bool ChangeOnMovement = true;
+
+    /// <summary>
+    /// Rate that effects how fast an entity's visibility passively changes.
+    /// </summary>
+    [DataField]
+    public float PassiveVisibilityRate = -0.15f;
+
+    /// <summary>
+    /// Rate for movement induced visibility changes. Scales with distance moved.
+    /// </summary>
+    [DataField]
+    public float MovementVisibilityRate = 0.2f;
 }

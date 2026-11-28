@@ -2,4 +2,4 @@ using Content.Shared.Stealth;
 
 namespace Content.Server.Stealth;
 
-public sealed partial class StealthSystem : SharedStealthSystem;
+public sealed partial class ServerStealthSystem : StealthSystem;

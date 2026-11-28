@@ -8,24 +8,11 @@ namespace Content.Shared.Stealth.Components;
 /// Add this component to an entity that you want to be cloaked.
 /// It overlays a shader on the entity to give them an invisibility cloaked effect.
 /// It also turns the entity invisible.
-/// Use other components (like StealthOnMove) to modify this component's visibility based on certain conditions.
 /// </summary>
 [RegisterComponent, NetworkedComponent]
-[Access(typeof(SharedStealthSystem))]
+[Access(typeof(StealthSystem))]
 public sealed partial class InStealthComponent : Component
 {
-    /// <summary>
-    /// Whether or not the stealth effect should currently be applied.
-    /// </summary>
-    [DataField]
-    public bool Enabled = true;
-
-    /// <summary>
-    /// The creature will continue invisible at death.
-    /// </summary>
-    [DataField]
-    public bool EnabledOnDeath = true;
-
     /// <summary>
     /// Whether or not the entity previously had an interaction outline prior to cloaking.
     /// </summary>
@@ -45,7 +32,7 @@ public sealed partial class InStealthComponent : Component
     /// If you don't have anything else updating the stealth, this will just stay at a constant value, which can be useful.
     /// </summary>
     [DataField]
-    [Access(typeof(SharedStealthSystem), Other = AccessPermissions.None)]
+    [Access(typeof(StealthSystem), Other = AccessPermissions.None)]
     public float LastVisibility = 1;
 
     /// <summary>
@@ -78,13 +65,30 @@ public sealed partial class InStealthComponent : Component
     /// </summary>
     [DataField]
     public string ExaminedDesc = "stealth-visual-effect";
+
+    /// <summary>
+    /// Whether the visibility of the target entity should change based on movement.
+    /// </summary>
+    [DataField]
+    public bool ChangeOnMovement;
+
+    /// <summary>
+    /// Rate that effects how fast an entity's visibility passively changes.
+    /// </summary>
+    [DataField]
+    public float PassiveVisibilityRate = -0.15f;
+
+    /// <summary>
+    /// Rate for movement induced visibility changes. Scales with distance moved.
+    /// </summary>
+    [DataField]
+    public float MovementVisibilityRate = 0.2f;
 }
 
 [Serializable, NetSerializable]
-public sealed class InStealthComponentState(float stealthLevel, TimeSpan? lastUpdated, bool enabled, float shimmerFrequency) : ComponentState
+public sealed class InStealthComponentState(float stealthLevel, TimeSpan? lastUpdated, float shimmerFrequency) : ComponentState
 {
     public readonly float Visibility = stealthLevel;
     public readonly TimeSpan? LastUpdated = lastUpdated;
-    public readonly bool Enabled = enabled;
     public readonly float ShimmerFrequency = shimmerFrequency;
 }

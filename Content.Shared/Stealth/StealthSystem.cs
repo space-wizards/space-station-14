@@ -2,14 +2,14 @@ using Content.Shared.Examine;
 using Content.Shared.Inventory;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
-using Content.Shared.Overlays;
+using Content.Shared.StatusEffectNew;
 using Content.Shared.Stealth.Components;
 using Robust.Shared.GameStates;
 using Robust.Shared.Timing;
 
 namespace Content.Shared.Stealth;
 
-public abstract partial class SharedStealthSystem : EntitySystem
+public abstract partial class StealthSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private MobStateSystem _mobState = default!;
@@ -20,8 +20,8 @@ public abstract partial class SharedStealthSystem : EntitySystem
 
         SubscribeLocalEvent<InStealthComponent, ComponentGetState>(OnStealthGetState);
         SubscribeLocalEvent<InStealthComponent, ComponentHandleState>(OnStealthHandleState);
-        SubscribeLocalEvent<StealthOnMoveComponent, MoveEvent>(OnMove);
-        SubscribeLocalEvent<StealthOnMoveComponent, GetVisibilityModifiersEvent>(OnGetVisibilityModifiers);
+        SubscribeLocalEvent<InStealthComponent, MoveEvent>(OnMove);
+        SubscribeLocalEvent<InStealthComponent, GetVisibilityModifiersEvent>(OnGetVisibilityModifiers);
         SubscribeLocalEvent<InStealthComponent, EntityPausedEvent>(OnPaused);
         SubscribeLocalEvent<InStealthComponent, EntityUnpausedEvent>(OnUnpaused);
         SubscribeLocalEvent<InStealthComponent, ComponentInit>(OnInit);
@@ -39,7 +39,7 @@ public abstract partial class SharedStealthSystem : EntitySystem
 
     private void OnExamineAttempt(EntityUid uid, InStealthComponent component, ExamineAttemptEvent args)
     {
-        if (!component.Enabled || GetVisibility(uid, component) > component.ExamineThreshold)
+        if (GetVisibility(uid, component) > component.ExamineThreshold)
             return;
 
         // Don't block examine for owner or children of the cloaked entity.
@@ -58,31 +58,27 @@ public abstract partial class SharedStealthSystem : EntitySystem
 
     private void OnExamined(EntityUid uid, InStealthComponent component, ExaminedEvent args)
     {
-        if (component.Enabled)
-            args.PushMarkup(Loc.GetString(component.ExaminedDesc, ("target", uid)));
+        args.PushMarkup(Loc.GetString(component.ExaminedDesc, ("target", uid)));
     }
 
-    public virtual void SetEnabled(EntityUid uid, bool value, InStealthComponent? component = null)
+    public virtual void SetEnabled(EntityUid uid, bool value, StealthComponent? component = null)
     {
         if (!Resolve(uid, ref component, false) || component.Enabled == value)
             return;
 
         component.Enabled = value;
         Dirty(uid, component);
+
+        if (component.Innate)
+            RefreshStealth(uid);
     }
 
     private void OnMobStateChanged(EntityUid uid, InStealthComponent component, MobStateChangedEvent args)
     {
         if (args.NewMobState == MobState.Dead)
         {
-            component.Enabled = component.EnabledOnDeath;
+            RefreshStealth(uid);
         }
-        else
-        {
-            component.Enabled = true;
-        }
-
-        Dirty(uid, component);
     }
 
     private void OnPaused(EntityUid uid, InStealthComponent component, ref EntityPausedEvent args)
@@ -108,7 +104,7 @@ public abstract partial class SharedStealthSystem : EntitySystem
 
     private void OnStealthGetState(EntityUid uid, InStealthComponent component, ref ComponentGetState args)
     {
-        args.State = new InStealthComponentState(component.LastVisibility, component.LastUpdated, component.Enabled, component.ShimmerFrequency);
+        args.State = new InStealthComponentState(component.LastVisibility, component.LastUpdated, component.ShimmerFrequency);
     }
 
     private void OnStealthHandleState(EntityUid uid, InStealthComponent component, ref ComponentHandleState args)
@@ -116,15 +112,14 @@ public abstract partial class SharedStealthSystem : EntitySystem
         if (args.Current is not InStealthComponentState cast)
             return;
 
-        SetEnabled(uid, cast.Enabled, component);
         component.LastVisibility = cast.Visibility;
         component.LastUpdated = cast.LastUpdated;
         component.ShimmerFrequency = cast.ShimmerFrequency;
     }
 
-    private void OnMove(EntityUid uid, StealthOnMoveComponent component, ref MoveEvent args)
+    private void OnMove(EntityUid uid, InStealthComponent component, ref MoveEvent args)
     {
-        if (_timing.ApplyingState)
+        if (_timing.ApplyingState || !component.ChangeOnMovement)
             return;
 
         if (args.NewPosition.EntityId != args.OldPosition.EntityId)
@@ -134,10 +129,49 @@ public abstract partial class SharedStealthSystem : EntitySystem
         ModifyVisibility(uid, delta);
     }
 
-    private void OnGetVisibilityModifiers(EntityUid uid, StealthOnMoveComponent component, GetVisibilityModifiersEvent args)
+    private void OnGetVisibilityModifiers(EntityUid uid, InStealthComponent component, GetVisibilityModifiersEvent args)
     {
+        if (!component.ChangeOnMovement)
+            return;
+
         var mod = args.SecondsSinceUpdate * component.PassiveVisibilityRate;
         args.FlatModifier += mod;
+    }
+
+    [SubscribeLocalEvent]
+    private void OnRefreshStealth(Entity<StealthComponent> ent, ref RefreshStealthEvent args)
+    {
+        if (!ent.Comp.Enabled)
+            return;
+
+        if (!ent.Comp.EnabledOnDeath && _mobState.IsDead(args.Target))
+            return;
+
+        args.Entities.Add(ent);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnRefreshStealth(Entity<StealthComponent> ent, ref StatusEffectRelayedEvent<RefreshStealthEvent> args)
+    {
+        if (!ent.Comp.Enabled)
+            return;
+
+        if (!ent.Comp.EnabledOnDeath && _mobState.IsDead(args.Args.Target))
+            return;
+
+        args.Args.Entities.Add(ent);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnRefreshStealth(Entity<StealthComponent> ent, ref InventoryRelayedEvent<RefreshStealthEvent> args)
+    {
+        if (!ent.Comp.Enabled)
+            return;
+
+        if (!ent.Comp.EnabledOnDeath && _mobState.IsDead(args.Args.Target))
+            return;
+
+        args.Args.Entities.Add(ent);
     }
 
     /// <summary>
@@ -184,7 +218,7 @@ public abstract partial class SharedStealthSystem : EntitySystem
     /// maximum stealth value if it is currently disabled.</returns>
     public float GetVisibility(EntityUid uid, InStealthComponent? component = null)
     {
-        if (!Resolve(uid, ref component) || !component.Enabled)
+        if (!Resolve(uid, ref component))
             return 1;
 
         if (component.LastUpdated == null)
@@ -222,18 +256,26 @@ public abstract partial class SharedStealthSystem : EntitySystem
 
     public void RefreshStealth(EntityUid uid)
     {
-        var ev = new RefreshStealthEvent();
+        var ev = new RefreshStealthEvent(uid);
         RaiseLocalEvent(uid, ref ev);
 
-        if (ev.Entities.Count > 0 && GetBestStealthValues(uid, ev.Entities) is { } best)
+        if (ev.Entities.Count > 0 && GetBestStealthValues(ev.Entities) is { } best)
         {
-            AddComp(uid, best);
+            var comp = new InStealthComponent();
+            comp.MaxVisibility = best.MaxVisibility;
+            comp.MinVisibility = best.MinVisibility;
+            comp.ShimmerFrequency = best.ShimmerFrequency;
+
+            comp.ChangeOnMovement = best.ChangeOnMovement;
+            comp.MovementVisibilityRate = best.MovementVisibilityRate;
+            comp.PassiveVisibilityRate = best.PassiveVisibilityRate;
+            AddComp(uid, comp);
         }
         else
             RemCompDeferred<InStealthComponent>(uid);
     }
 
-    private StealthComponent? GetBestStealthValues(EntityUid target, List<Entity<StealthComponent>> list)
+    private StealthComponent? GetBestStealthValues(List<Entity<StealthComponent>> list)
     {
         if (list.Count == 0)
             return null;
@@ -244,25 +286,23 @@ public abstract partial class SharedStealthSystem : EntitySystem
         {
             var comp = ent.Comp;
 
-            if (!comp.Enabled)
-                continue;
-
-            if (!comp.EnabledOnDeath && _mobState.IsDead(target))
-                continue;
-
             bestValues.ExamineThreshold = bestValues.ExamineThreshold < comp.ExamineThreshold ? bestValues.ExamineThreshold : comp.ExamineThreshold;
             bestValues.MinVisibility = bestValues.MinVisibility < comp.MinVisibility ? bestValues.MinVisibility : comp.MinVisibility;
             bestValues.MaxVisibility = bestValues.MaxVisibility < comp.MaxVisibility ? bestValues.MaxVisibility : comp.MaxVisibility;
             bestValues.ShimmerFrequency = bestValues.ShimmerFrequency < comp.ShimmerFrequency ? bestValues.ShimmerFrequency : comp.ShimmerFrequency;
+
+            bestValues.PassiveVisibilityRate = bestValues.PassiveVisibilityRate > comp.PassiveVisibilityRate ? bestValues.PassiveVisibilityRate : comp.PassiveVisibilityRate;
+            bestValues.MovementVisibilityRate = bestValues.MovementVisibilityRate < comp.MovementVisibilityRate ? bestValues.MovementVisibilityRate : comp.MovementVisibilityRate;
+            bestValues.ChangeOnMovement |= comp.ChangeOnMovement;
         }
 
         return bestValues;
     }
+}
 
-    [ByRefEvent]
-    public record struct RefreshStealthEvent(EntityUid Target) : IInventoryRelayEvent
-    {
-        public SlotFlags TargetSlots => SlotFlags.WITHOUT_POCKET;
-        public List<Entity<StealthComponent>> Entities = new();
-    }
+[ByRefEvent]
+public record struct RefreshStealthEvent(EntityUid Target) : IInventoryRelayEvent
+{
+    public SlotFlags TargetSlots => SlotFlags.WITHOUT_POCKET;
+    public List<Entity<StealthComponent>> Entities = new();
 }

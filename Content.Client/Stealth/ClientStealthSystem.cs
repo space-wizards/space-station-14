@@ -8,7 +8,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Client.Stealth;
 
-public sealed partial class StealthSystem : SharedStealthSystem
+public sealed partial class CientStealthSystem : StealthSystem
 {
     private static readonly ProtoId<ShaderPrototype> Shader = "Stealth";
 
@@ -28,13 +28,13 @@ public sealed partial class StealthSystem : SharedStealthSystem
         SubscribeLocalEvent<InStealthComponent, BeforePostShaderRenderEvent>(OnShaderRender);
     }
 
-    public override void SetEnabled(EntityUid uid, bool value, InStealthComponent? component = null)
+    public override void SetEnabled(EntityUid uid, bool value, StealthComponent? component = null)
     {
         if (!Resolve(uid, ref component) || component.Enabled == value)
             return;
 
         base.SetEnabled(uid, value, component);
-        SetShader(uid, value, component);
+        SetShader(uid, value);
     }
 
     private void SetShader(EntityUid uid, bool enabled, InStealthComponent? component = null, SpriteComponent? sprite = null)
@@ -73,7 +73,7 @@ public sealed partial class StealthSystem : SharedStealthSystem
 
     private void OnStartup(EntityUid uid, InStealthComponent component, ComponentStartup args)
     {
-        SetShader(uid, component.Enabled, component);
+        SetShader(uid, true, component);
     }
 
     private void OnShutdown(EntityUid uid, InStealthComponent component, ref ComponentShutdown args)

@@ -12,9 +12,10 @@
     parent: true
     components:
     - type: Stealth
+      innate: true
       minVisibility: 0.1
       lastVisibility: 0.1
-      innate: true
+      changeOnMovement: false
   - type: PowerCellDraw
     drawRate: 3.6 # 100 seconds
   - type: ToggleCellDraw
@@ -41,8 +42,9 @@
     parent: true
     components:
     - type: Stealth
+      innate: true
       minVisibility: -1
       lastVisibility: -1
-      innate: true
+      changeOnMovement: false
   - type: PowerCellDraw
     drawRate: 12 # 30 seconds
