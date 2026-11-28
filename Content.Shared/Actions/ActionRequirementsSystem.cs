@@ -71,11 +71,6 @@ public sealed partial class ActionRequirementsSystem : EntitySystem
     {
         var requirements = ent.Comp.Requirements
             .Where(x => x.Key.HasFlag(target))
-            .SelectMany(x => x.Value)
-            .Select(x => new ActionRequirementCondition { Condition = x });
-
-        var requirements = ent.Comp.Requirements
-            .Where(x => x.Key.HasFlag(target))
             .SelectMany(x => x.Value);
 
         return requirements.ToArray();
