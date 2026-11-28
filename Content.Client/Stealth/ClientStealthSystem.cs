@@ -22,10 +22,6 @@ public sealed partial class ClientStealthSystem : StealthSystem
         base.Initialize();
 
         _shader = ProtoMan.Index(Shader).InstanceUnique();
-
-        SubscribeLocalEvent<InStealthComponent, ComponentShutdown>(OnShutdown);
-        SubscribeLocalEvent<InStealthComponent, ComponentStartup>(OnStartup);
-        SubscribeLocalEvent<InStealthComponent, BeforePostShaderRenderEvent>(OnShaderRender);
     }
 
     public override void SetEnabled(EntityUid uid, bool value, StealthComponent? component = null)
@@ -71,17 +67,20 @@ public sealed partial class ClientStealthSystem : StealthSystem
         }
     }
 
+    [SubscribeLocalEvent]
     private void OnStartup(EntityUid uid, InStealthComponent component, ComponentStartup args)
     {
         SetShader(uid, true, component);
     }
 
+    [SubscribeLocalEvent]
     private void OnShutdown(EntityUid uid, InStealthComponent component, ref ComponentShutdown args)
     {
         if (args.LifeStage != EntityLifeStage.Terminating)
             SetShader(uid, false, component);
     }
 
+    [SubscribeLocalEvent]
     private void OnShaderRender(EntityUid uid, InStealthComponent component, BeforePostShaderRenderEvent args)
     {
         // Distortion effect uses screen coordinates. If a player moves, the entities appear to move on screen. this

@@ -5,7 +5,8 @@ using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 namespace Content.Shared.Stealth.Components;
 
 /// <summary>
-/// Add this component to an entity that you want to be cloaked.
+/// Marker component on an entity that is cloaked.
+/// It caches stealth values from entities with <see cref="StealthComponent"/>.
 /// It overlays a shader on the entity to give them an invisibility cloaked effect.
 /// It also turns the entity invisible.
 /// </summary>

@@ -13,20 +13,6 @@ public abstract partial class StealthSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private MobStateSystem _mobState = default!;
 
-    public override void Initialize()
-    {
-        base.Initialize();
-
-        SubscribeLocalEvent<InStealthComponent, MoveEvent>(OnMove);
-        SubscribeLocalEvent<InStealthComponent, GetVisibilityModifiersEvent>(OnGetVisibilityModifiers);
-        SubscribeLocalEvent<InStealthComponent, EntityPausedEvent>(OnPaused);
-        SubscribeLocalEvent<InStealthComponent, EntityUnpausedEvent>(OnUnpaused);
-        SubscribeLocalEvent<InStealthComponent, ComponentInit>(OnInit);
-        SubscribeLocalEvent<InStealthComponent, ExamineAttemptEvent>(OnExamineAttempt);
-        SubscribeLocalEvent<InStealthComponent, ExaminedEvent>(OnExamined);
-        SubscribeLocalEvent<InStealthComponent, MobStateChangedEvent>(OnMobStateChanged);
-    }
-
     [SubscribeLocalEvent]
     private void OnInStealthInit(Entity<StealthComponent> ent, ref MapInitEvent args)
     {
@@ -34,6 +20,7 @@ public abstract partial class StealthSystem : EntitySystem
             RefreshStealth(ent);
     }
 
+    #region Sources
     [SubscribeLocalEvent]
     private void OnStealthStatusApplied(Entity<StealthComponent> ent, ref StatusEffectAppliedEvent args)
     {
@@ -48,6 +35,9 @@ public abstract partial class StealthSystem : EntitySystem
             RefreshStealth(args.Target);
     }
 
+    #endregion
+
+    [SubscribeLocalEvent]
     private void OnExamineAttempt(EntityUid uid, InStealthComponent component, ExamineAttemptEvent args)
     {
         if (GetVisibility(uid, component) > component.ExamineThreshold)
@@ -67,6 +57,7 @@ public abstract partial class StealthSystem : EntitySystem
         args.Cancel();
     }
 
+    [SubscribeLocalEvent]
     private void OnExamined(EntityUid uid, InStealthComponent component, ExaminedEvent args)
     {
         args.PushMarkup(Loc.GetString(component.ExaminedDesc, ("target", uid)));
@@ -84,6 +75,7 @@ public abstract partial class StealthSystem : EntitySystem
             RefreshStealth(uid);
     }
 
+    [SubscribeLocalEvent]
     private void OnMobStateChanged(EntityUid uid, InStealthComponent component, MobStateChangedEvent args)
     {
         if (args.NewMobState == MobState.Dead)
@@ -92,50 +84,56 @@ public abstract partial class StealthSystem : EntitySystem
         }
     }
 
-    private void OnPaused(EntityUid uid, InStealthComponent component, ref EntityPausedEvent args)
+    [SubscribeLocalEvent]
+    private void OnPaused(Entity<InStealthComponent> ent, ref EntityPausedEvent args)
     {
-        component.LastVisibility = GetVisibility(uid, component);
-        component.LastUpdated = null;
-        DirtyField(uid, component, nameof(InStealthComponent.LastVisibility));
-        DirtyField(uid, component, nameof(InStealthComponent.LastUpdated));
+        ent.Comp.LastVisibility = GetVisibility(ent, ent.Comp);
+        ent.Comp.LastUpdated = null;
+        DirtyField(ent, ent.Comp, nameof(InStealthComponent.LastVisibility));
+        DirtyField(ent, ent.Comp, nameof(InStealthComponent.LastUpdated));
     }
 
-    private void OnUnpaused(EntityUid uid, InStealthComponent component, ref EntityUnpausedEvent args)
+    [SubscribeLocalEvent]
+    private void OnUnpaused(Entity<InStealthComponent> ent, ref EntityUnpausedEvent args)
     {
-        component.LastUpdated = _timing.CurTime;
-        DirtyField(uid, component, nameof(InStealthComponent.LastUpdated));
+        ent.Comp.LastUpdated = _timing.CurTime;
+        DirtyField(ent, ent.Comp, nameof(InStealthComponent.LastUpdated));
     }
 
-    protected virtual void OnInit(EntityUid uid, InStealthComponent component, ComponentInit args)
+    [SubscribeLocalEvent]
+    protected virtual void OnInit(Entity<InStealthComponent> ent, ref ComponentInit args)
     {
-        if (component.LastUpdated != null || Paused(uid))
+        if (ent.Comp.LastUpdated != null || Paused(ent))
             return;
 
-        component.LastUpdated = _timing.CurTime;
-        DirtyField(uid, component, nameof(InStealthComponent.LastUpdated));
+        ent.Comp.LastUpdated = _timing.CurTime;
+        DirtyField(ent, ent.Comp, nameof(InStealthComponent.LastUpdated));
     }
 
-    private void OnMove(EntityUid uid, InStealthComponent component, ref MoveEvent args)
+    [SubscribeLocalEvent]
+    private void OnMove(Entity<InStealthComponent> ent, ref MoveEvent args)
     {
-        if (_timing.ApplyingState || !component.ChangeOnMovement)
+        if (_timing.ApplyingState || !ent.Comp.ChangeOnMovement)
             return;
 
         if (args.NewPosition.EntityId != args.OldPosition.EntityId)
             return;
 
-        var delta = component.MovementVisibilityRate * (args.NewPosition.Position - args.OldPosition.Position).Length();
-        ModifyVisibility(uid, delta);
+        var delta = ent.Comp.MovementVisibilityRate * (args.NewPosition.Position - args.OldPosition.Position).Length();
+        ModifyVisibility(ent, delta);
     }
 
-    private void OnGetVisibilityModifiers(EntityUid uid, InStealthComponent component, GetVisibilityModifiersEvent args)
+    [SubscribeLocalEvent]
+    private void OnGetVisibilityModifiers(Entity<InStealthComponent> ent, ref GetVisibilityModifiersEvent args)
     {
-        if (!component.ChangeOnMovement)
+        if (!ent.Comp.ChangeOnMovement)
             return;
 
-        var mod = args.SecondsSinceUpdate * component.PassiveVisibilityRate;
+        var mod = args.SecondsSinceUpdate * ent.Comp.PassiveVisibilityRate;
         args.FlatModifier += mod;
     }
 
+    #region Refresh
     [SubscribeLocalEvent]
     private void OnRefreshStealth(Entity<StealthComponent> ent, ref RefreshStealthEvent args)
     {
@@ -172,8 +170,10 @@ public abstract partial class StealthSystem : EntitySystem
         args.Args.Entities.Add(ent);
     }
 
+    #endregion
+
     /// <summary>
-    /// Modifies the visibility based on the delta provided.
+    /// Modifies the visibility for a stealthed entity based on the delta provided.
     /// </summary>
     /// <param name="delta">The delta to be used in visibility calculation.</param>
     public void ModifyVisibility(EntityUid uid, float delta, InStealthComponent? component = null)
@@ -193,7 +193,7 @@ public abstract partial class StealthSystem : EntitySystem
     }
 
     /// <summary>
-    /// Sets the visibility directly with no modifications
+    /// Sets the visibility for a stealthed entity directly with no modifications
     /// </summary>
     /// <param name="value">The value to set the visibility to. -1 is fully invisible, 1 is fully visible</param>
     public void SetVisibility(EntityUid uid, float value, InStealthComponent? component = null)
@@ -210,7 +210,7 @@ public abstract partial class StealthSystem : EntitySystem
     }
 
     /// <summary>
-    /// Gets the current visibility from the <see cref="StealthComponent"/>
+    /// Gets the current visibility from the <see cref="InStealthComponent"/>
     /// Use this instead of getting LastVisibility from the component directly.
     /// </summary>
     /// <returns>Returns a calculation that accounts for any stealth change that happened since last update, otherwise
@@ -233,27 +233,10 @@ public abstract partial class StealthSystem : EntitySystem
     }
 
     /// <summary>
-    ///     Used to run through any stealth effecting components on the entity.
+    /// Refreshes the stealth on an entity, fetching new values from status effects, inventory slots, etc.
+    /// You need to call this when you expect an entity to gain or lose stealth.
     /// </summary>
-    private sealed class GetVisibilityModifiersEvent : EntityEventArgs
-    {
-        public readonly InStealthComponent Stealth;
-        public readonly float SecondsSinceUpdate;
-
-        /// <summary>
-        ///     Calculate this and add to it. Do not divide, multiply, or overwrite.
-        ///     The sum will be added to the stealth component's visibility.
-        /// </summary>
-        public float FlatModifier;
-
-        public GetVisibilityModifiersEvent(EntityUid uid, InStealthComponent stealth, float secondsSinceUpdate, float flatModifier)
-        {
-            Stealth = stealth;
-            SecondsSinceUpdate = secondsSinceUpdate;
-            FlatModifier = flatModifier;
-        }
-    }
-
+    /// <param name="uid">The entity to refresh the stealth for.</param>
     public void RefreshStealth(EntityUid uid)
     {
         var ev = new RefreshStealthEvent(uid);
@@ -278,6 +261,11 @@ public abstract partial class StealthSystem : EntitySystem
         }
     }
 
+    /// <summary>
+    /// Returns the best values for stealth based on a list of entities with <see cref="StealthComponent"/>
+    /// </summary>
+    /// <param name="list">The list of entities.</param>
+    /// <returns>A new component, containing the best attributes from the entities in the list.</returns>
     private StealthComponent? GetBestStealthValues(List<Entity<StealthComponent>> list)
     {
         if (list.Count == 0)
@@ -303,6 +291,32 @@ public abstract partial class StealthSystem : EntitySystem
     }
 }
 
+/// <summary>
+///     Used to run through any stealth effecting components on the entity.
+/// </summary>
+public sealed class GetVisibilityModifiersEvent : EntityEventArgs
+{
+    public readonly InStealthComponent Stealth;
+    public readonly float SecondsSinceUpdate;
+
+    /// <summary>
+    ///     Calculate this and add to it. Do not divide, multiply, or overwrite.
+    ///     The sum will be added to the stealth component's visibility.
+    /// </summary>
+    public float FlatModifier;
+
+    public GetVisibilityModifiersEvent(EntityUid uid, InStealthComponent stealth, float secondsSinceUpdate, float flatModifier)
+    {
+        Stealth = stealth;
+        SecondsSinceUpdate = secondsSinceUpdate;
+        FlatModifier = flatModifier;
+    }
+}
+
+/// <summary>
+/// Used to gather the strongest stealth attributes from other entities, such as inventory items or status effects.
+/// </summary>
+/// <param name="Target">The entity we are refreshing stealth for.</param>
 [ByRefEvent]
 public record struct RefreshStealthEvent(EntityUid Target) : IInventoryRelayEvent
 {

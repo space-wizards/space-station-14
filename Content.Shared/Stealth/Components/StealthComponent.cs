@@ -3,9 +3,8 @@ using Robust.Shared.GameStates;
 namespace Content.Shared.Stealth.Components;
 
 /// <summary>
-/// Add this component to an entity that you want to be cloaked.
-/// It overlays a shader on the entity to give them an invisibility cloaked effect.
-/// It also turns the entity invisible.
+/// Marks this entity as able to provide stealth to either itself or another entity.
+/// Works via caching values in <see cref="InStealthComponent"/>
 /// </summary>
 [RegisterComponent, NetworkedComponent]
 [AutoGenerateComponentState]
@@ -19,13 +18,14 @@ public sealed partial class StealthComponent : Component
     public bool Enabled = true;
 
     /// <summary>
-    /// The creature will continue invisible at death.
+    /// The creature will continue being invisible at death.
     /// </summary>
     [DataField, AutoNetworkedField]
     public bool EnabledOnDeath = true;
 
     /// <summary>
     /// Whether this stealth affects the entity this component belongs to.
+    /// If false, it instead applies to other entities.
     /// </summary>
     [DataField, AutoNetworkedField]
     public bool Innate = true;
