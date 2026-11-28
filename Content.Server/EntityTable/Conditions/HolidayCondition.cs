@@ -12,7 +12,7 @@ namespace Content.Server.EntityTable.Conditions;
 public sealed partial class HolidayCondition : EntityTableCondition
 {
     /// <summary>
-    /// Maximum amount of time the round could go on for this condition to pass.
+    /// The holiday to check.
     /// </summary>
     [DataField(required: true)]
     public ProtoId<HolidayPrototype> Holiday;
