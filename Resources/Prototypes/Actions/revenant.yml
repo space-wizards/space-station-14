@@ -18,14 +18,15 @@
     layers:
     - texture: Interface/Actions/defile.png
   - type: ActionRequirements
-    failPopup: revenant-not-enough-essence
     failPopupType: SmallCaution
-    conditions:
+    requirements:
       Performer:
-      - !type:SatiationCondition
-        satiationType: Essence
-        min: 30
-      - !type:NotInsideWallCondition
+      - condition: !type:SatiationCondition
+          satiationType: Essence
+          min: 30
+        failPopup: revenant-not-enough-essence
+      - condition: !type:NotInsideWallCondition
+        failPopup: revenant-in-solid
     effects:
       Performer:
       - !type:Satiate
@@ -54,14 +55,15 @@
     layers:
     - texture: Interface/Actions/overloadlight.png
   - type: ActionRequirements
-    failPopup: revenant-not-enough-essence
     failPopupType: SmallCaution
-    conditions:
+    requirements:
       Performer:
-      - !type:SatiationCondition
-        satiationType: Essence
-        min: 40
-      - !type:NotInsideWallCondition
+      - condition: !type:SatiationCondition
+          satiationType: Essence
+          min: 40
+        failPopup: revenant-not-enough-essence
+      - condition: !type:NotInsideWallCondition
+        failPopup: revenant-in-solid
     effects:
       Performer:
       - !type:Satiate
@@ -89,14 +91,15 @@
     layers:
     - texture: Interface/Actions/malfunction.png
   - type: ActionRequirements
-    failPopup: revenant-not-enough-essence
     failPopupType: SmallCaution
-    conditions:
+    requirements:
       Performer:
-      - !type:SatiationCondition
-        satiationType: Essence
-        min: 60
-      - !type:NotInsideWallCondition
+      - condition: !type:SatiationCondition
+          satiationType: Essence
+          min: 60
+        failPopup: revenant-not-enough-essence
+      - condition: !type:NotInsideWallCondition
+        failPopup: revenant-in-solid
     effects:
       Performer:
       - !type:Satiate
