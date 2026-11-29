@@ -14,11 +14,11 @@
 #files: ^[^\s"']*_AA[\/_].*
 
 repos:
--   repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v6.0.0
-    hooks:
-    -   id: mixed-line-ending # Ensures no CRLF
-    -   id: end-of-file-fixer # Ensures text files end with a newline
-    -   id: trailing-whitespace # Cleans up newlines and spaces
-        args: [--markdown-linebreak-ext=md] # Ensures double space breaks don't get clobbered
-    -   id: fix-byte-order-marker # Ensures no BOMs
+- repo: https://github.com/pre-commit/pre-commit-hooks
+  rev: v6.0.0
+  hooks:
+  - id: mixed-line-ending # Ensures no CRLF
+  - id: end-of-file-fixer # Ensures text files end with a newline
+  - id: trailing-whitespace # Cleans up newlines and spaces
+    args: [--markdown-linebreak-ext=md] # Ensures double space breaks don't get clobbered
+  - id: fix-byte-order-marker # Ensures no BOMs
