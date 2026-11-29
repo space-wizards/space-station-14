@@ -164,6 +164,7 @@
     maxVisibility: 1.2
     passiveVisibilityRate: -0.37
     movementVisibilityRate: 0.20
+    prioritized: true
 
 # Complex Effects
 
@@ -219,3 +220,4 @@
     maxVisibility: 1.2
     passiveVisibilityRate: -0.37
     movementVisibilityRate: 0.20
+    prioritized: true

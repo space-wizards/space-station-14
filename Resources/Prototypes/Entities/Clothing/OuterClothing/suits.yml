@@ -159,6 +159,7 @@
       lastVisibility: 0.1
       shimmerFrequency: 0.05
       changeOnMovement: false
+      prioritized: true
   - type: PowerCellDraw
     drawRate: 1.8 # 200 seconds on the default cell
   - type: ToggleCellDraw

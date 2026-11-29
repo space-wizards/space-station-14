@@ -91,7 +91,6 @@
     - type: CardboardBox
       quiet: true
     - type: Stealth
-      innate: true
       hadOutline: true
       shimmerFrequency: 0.05
       passiveVisibilityRate: -1 # very useful for going around the station concealed, if you start jitterstrafing you get seen

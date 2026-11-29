@@ -7,7 +7,7 @@ namespace Content.Shared.Stealth.Components;
 /// Works via caching values in <see cref="InStealthComponent"/>
 /// </summary>
 [RegisterComponent, NetworkedComponent]
-[AutoGenerateComponentState]
+[AutoGenerateComponentState(raiseAfterAutoHandleState: true)]
 [Access(typeof(StealthSystem))]
 public sealed partial class StealthComponent : Component
 {
@@ -84,6 +84,6 @@ public sealed partial class StealthComponent : Component
     /// If several sources grant stealth, it will override all other.
     /// If several sources have priority, the first will be picked instead.
     /// </summary>
-    [DataField]
+    [DataField, AutoNetworkedField]
     public bool Prioritized;
 }

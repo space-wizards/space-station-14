@@ -30,7 +30,7 @@ public sealed partial class InStealthComponent : Component
     /// <summary>
     /// Last set level of visibility. The visual effect ranges from 1 (fully visible) and -1 (fully hidden). Values
     /// outside of this range simply act as a buffer for the visual effect (i.e., a delay before turning invisible). To
-    /// get the actual current visibility, use <see cref="SharedStealthSystem.GetVisibility(EntityUid, StealthComponent?)"/>
+    /// get the actual current visibility, use <see cref="StealthSystem.GetVisibility(EntityUid, InStealthComponent?)"/>
     /// If you don't have anything else updating the stealth, this will just stay at a constant value, which can be useful.
     /// </summary>
     [DataField, AutoNetworkedField]

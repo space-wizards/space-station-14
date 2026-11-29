@@ -15,6 +15,7 @@
       minVisibility: 0.1
       visibility: 0.1
       changeOnMovement: false
+      prioritized: true
   - type: PowerCellDraw
     drawRate: 3.6 # 100 seconds
   - type: ToggleCellDraw
@@ -44,5 +45,6 @@
       minVisibility: -1
       visibility: -1
       changeOnMovement: false
+      prioritized: true
   - type: PowerCellDraw
     drawRate: 12 # 30 seconds

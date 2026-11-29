@@ -29,6 +29,13 @@ public abstract partial class StealthSystem : EntitySystem
             RefreshStealth(ent);
     }
 
+    [SubscribeLocalEvent]
+    private void OnStealthState(Entity<StealthComponent> ent, ref AfterAutoHandleStateEvent args)
+    {
+        if (ent.Comp.Innate)
+            RefreshStealth(ent);
+    }
+
     #region Sources
     [SubscribeLocalEvent]
     private void OnStealthStatusApplied(Entity<StealthComponent> ent, ref StatusEffectAppliedEvent args)
@@ -173,7 +180,7 @@ public abstract partial class StealthSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnRefreshStealth(Entity<StealthComponent> ent, ref RefreshStealthEvent args)
     {
-        if (!ent.Comp.Enabled)
+        if (!ent.Comp.Enabled || ent.Comp.LifeStage > ComponentLifeStage.Running)
             return;
 
         if (!ent.Comp.EnabledOnDeath && _mobState.IsDead(args.Target))
@@ -185,7 +192,7 @@ public abstract partial class StealthSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnRefreshStealth(Entity<StealthComponent> ent, ref StatusEffectRelayedEvent<RefreshStealthEvent> args)
     {
-        if (!ent.Comp.Enabled)
+        if (!ent.Comp.Enabled || ent.Comp.LifeStage > ComponentLifeStage.Running)
             return;
 
         if (!ent.Comp.EnabledOnDeath && _mobState.IsDead(args.Args.Target))
@@ -197,7 +204,7 @@ public abstract partial class StealthSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnRefreshStealth(Entity<StealthComponent> ent, ref InventoryRelayedEvent<RefreshStealthEvent> args)
     {
-        if (!ent.Comp.Enabled)
+        if (!ent.Comp.Enabled || ent.Comp.LifeStage > ComponentLifeStage.Running)
             return;
 
         if (!ent.Comp.EnabledOnDeath && _mobState.IsDead(args.Args.Target))
@@ -275,6 +282,9 @@ public abstract partial class StealthSystem : EntitySystem
     /// <param name="uid">The entity to refresh the stealth for.</param>
     public void RefreshStealth(EntityUid uid)
     {
+        if (_timing.ApplyingState)
+            return;
+
         var ev = new RefreshStealthEvent(uid);
         RaiseLocalEvent(uid, ref ev);
 
@@ -315,6 +325,11 @@ public abstract partial class StealthSystem : EntitySystem
             return null;
 
         var bestValues = new StealthComponent();
+
+        // The "worst" option is not changing on movement, and we search for the best option
+        // So we assume the worst and hope for the best :)
+        // I mean... It is not the "worst" for the player, but certainly the "worst" to code around if we assume it was "best"
+        bestValues.ChangeOnMovement = false;
 
         foreach (var ent in list)
         {
