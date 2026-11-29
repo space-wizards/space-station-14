@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Numerics;
+using Content.Client.Stylesheets;
 using Content.Shared.Input;
 using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
@@ -342,6 +343,22 @@ public class RadialMenuButton : RadialMenuButtonBase
     public string? TargetLayerControlName { get; set; }
 
     /// <summary>
+    /// Flag for marking this option as 'currently active'.
+    /// </summary>
+    public bool IsActive
+    {
+        get;
+        set
+        {
+            field = value;
+            if (value)
+                AddStylePseudoClass(StyleClass.Positive);
+            else
+                RemoveStylePseudoClass(StyleClass.Positive);
+        }
+    }
+
+    /// <summary>
     /// A simple texture button that can move the user to a different layer within a radial menu
     /// </summary>
     public RadialMenuButton()
@@ -681,6 +698,9 @@ public class RadialMenuButtonWithSector : RadialMenuButton, IRadialMenuItemWithS
             default:
                 throw new ArgumentOutOfRangeException();
         }
+
+        if (IsActive)
+            AddStylePseudoClass(StyleClass.Positive);
     }
 }
 

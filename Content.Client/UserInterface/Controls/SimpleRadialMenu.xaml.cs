@@ -148,8 +148,7 @@ public sealed partial class SimpleRadialMenu : RadialMenu
             ? ConvertToButtonWithSector(model, settings)
             : new RadialMenuButton();
 
-        if (model.IsActive)
-            button.AddStyleClass(StyleClass.Positive);
+        button.IsActive = model.IsActive;
 
         if (model.StyleClass != null)
             button.AddStyleClass(model.StyleClass);

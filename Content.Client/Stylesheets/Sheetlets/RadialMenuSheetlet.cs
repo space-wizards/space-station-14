@@ -48,11 +48,10 @@ public sealed class RadialMenuSheetlet<T> : Sheetlet<T> where T: PalettedStylesh
                 .Prop(RadialMenuButtonWithSector.StylePropertyBorderColor, new Color(87, 91, 127, 128)),
 
             E<RadialMenuButtonWithSector>()
-                .Class(StyleClass.Positive)
+                .Pseudo(StyleClass.Positive)
                 .Prop(RadialMenuButtonWithSector.StylePropertyBackgroundColor, positivePalette.Element.WithAlpha(128)),
             E<RadialMenuButtonWithSector>()
-                .Class(StyleClass.Positive)
-                .PseudoHovered()
+                .Pseudo(StyleClass.Positive, ContainerButton.StylePseudoClassHover)
                 .Prop(RadialMenuButtonWithSector.StylePropertyBackgroundColor, positivePalette.HoveredElement.WithAlpha(128)),
 
             E<RadialMenuButtonWithSector>()
