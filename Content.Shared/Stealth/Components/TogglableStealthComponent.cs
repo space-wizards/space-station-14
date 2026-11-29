@@ -3,8 +3,7 @@ using Robust.Shared.GameStates;
 namespace Content.Shared.Stealth.Components;
 
 /// <summary>
-/// Marks this entity as able to provide stealth to either itself or another entity.
-/// Works via caching values in <see cref="InStealthComponent"/>
+/// Means this entity's <see cref="StealthComponent"/> can be toggled via things such as <see cref="ItemToggleComponent"/>.
 /// </summary>
 [RegisterComponent, NetworkedComponent]
 [AutoGenerateComponentState]

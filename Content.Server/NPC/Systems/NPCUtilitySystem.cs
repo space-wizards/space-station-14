@@ -286,7 +286,7 @@ public sealed partial class NPCUtilitySystem : EntitySystem
             case TargetIsVisibleCon:
             {
                 if (!TryComp(targetUid, out InStealthComponent? stealth))
-                    return 1f; // If there is no StealthComponent, we see it.
+                    return 1f; // If there is no InStealthComponent, we see it.
 
                 // Checking the visibility level
                 var visibility = _stealth.GetVisibility(targetUid, stealth);

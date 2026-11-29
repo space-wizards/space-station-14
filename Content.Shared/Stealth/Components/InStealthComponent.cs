@@ -5,7 +5,7 @@ using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 namespace Content.Shared.Stealth.Components;
 
 /// <summary>
-/// Marker component on an entity that is cloaked.
+/// Means the entity with this component is currently cloaked.
 /// It caches stealth values from entities with <see cref="StealthComponent"/>.
 /// It overlays a shader on the entity to give them an invisibility cloaked effect.
 /// It also turns the entity invisible.

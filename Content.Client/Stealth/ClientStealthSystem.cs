@@ -24,6 +24,7 @@ public sealed partial class ClientStealthSystem : StealthSystem
         _shader = ProtoMan.Index(Shader).InstanceUnique();
     }
 
+    /// <inheritdoc/>
     public override void SetEnabled(EntityUid uid, bool value, StealthComponent? component = null)
     {
         if (!Resolve(uid, ref component) || component.Enabled == value)

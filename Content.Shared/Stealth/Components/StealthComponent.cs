@@ -7,7 +7,7 @@ namespace Content.Shared.Stealth.Components;
 /// Works via caching values in <see cref="InStealthComponent"/>
 /// </summary>
 [RegisterComponent, NetworkedComponent]
-[AutoGenerateComponentState(raiseAfterAutoHandleState: true)]
+[AutoGenerateComponentState]
 [Access(typeof(StealthSystem))]
 public sealed partial class StealthComponent : Component
 {

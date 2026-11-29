@@ -1,10 +1,7 @@
 using Content.Shared.Examine;
-using Content.Shared.Hands;
 using Content.Shared.Inventory;
-using Content.Shared.Inventory.Events;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
-using Content.Shared.StatusEffectNew;
 using Content.Shared.Stealth.Components;
 using Robust.Shared.Timing;
 
@@ -24,13 +21,6 @@ public abstract partial class StealthSystem : EntitySystem
 
     [SubscribeLocalEvent]
     private void OnStealthShutdown(Entity<StealthComponent> ent, ref ComponentShutdown args)
-    {
-        if (ent.Comp.Innate)
-            RefreshStealth(ent);
-    }
-
-    [SubscribeLocalEvent]
-    private void OnStealthState(Entity<StealthComponent> ent, ref AfterAutoHandleStateEvent args)
     {
         if (ent.Comp.Innate)
             RefreshStealth(ent);
@@ -62,6 +52,13 @@ public abstract partial class StealthSystem : EntitySystem
         args.PushMarkup(Loc.GetString(component.ExaminedDesc, ("target", uid)));
     }
 
+    /// <summary>
+    /// Enables or disables the <see cref="StealthComponent"/> on an entity.
+    /// If the stealth is innate, it is also refreshed.
+    /// </summary>
+    /// <param name="uid">The entity to toggle the component on.</param>
+    /// <param name="value">Whether to toggle on or off.</param>
+    /// <param name="component">The component, which gets resolved.</param>
     public virtual void SetEnabled(EntityUid uid, bool value, StealthComponent? component = null)
     {
         if (!Resolve(uid, ref component, false) || component.Enabled == value)
@@ -77,10 +74,7 @@ public abstract partial class StealthSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnMobStateChanged(EntityUid uid, InStealthComponent component, MobStateChangedEvent args)
     {
-        if (args.NewMobState == MobState.Dead)
-        {
-            RefreshStealth(uid);
-        }
+        RefreshStealth(uid);
     }
 
     [SubscribeLocalEvent]
@@ -208,6 +202,7 @@ public abstract partial class StealthSystem : EntitySystem
         if (ev.Entities.Count > 0 && GetBestStealthValues(ev.Entities) is { } best)
         {
             EnsureComp<InStealthComponent>(uid, out var comp);
+            comp.ExamineThreshold = best.ExamineThreshold;
             comp.MaxVisibility = best.MaxVisibility;
             comp.MinVisibility = best.MinVisibility;
             comp.ShimmerFrequency = best.ShimmerFrequency;
@@ -255,14 +250,14 @@ public abstract partial class StealthSystem : EntitySystem
             if (comp.Prioritized) // Ignore everything. Just use the prioritized one instead.
                 return comp;
 
-            bestValues.ExamineThreshold = bestValues.ExamineThreshold < comp.ExamineThreshold ? bestValues.ExamineThreshold : comp.ExamineThreshold;
-            bestValues.MinVisibility = bestValues.MinVisibility < comp.MinVisibility ? bestValues.MinVisibility : comp.MinVisibility;
-            bestValues.MaxVisibility = bestValues.MaxVisibility < comp.MaxVisibility ? bestValues.MaxVisibility : comp.MaxVisibility;
-            bestValues.ShimmerFrequency = bestValues.ShimmerFrequency < comp.ShimmerFrequency ? bestValues.ShimmerFrequency : comp.ShimmerFrequency;
-            bestValues.Visibility = bestValues.Visibility < comp.Visibility ? bestValues.Visibility : comp.Visibility;
+            bestValues.ExamineThreshold = Math.Min(bestValues.ExamineThreshold, comp.ExamineThreshold);
+            bestValues.MinVisibility = Math.Min(bestValues.MinVisibility, comp.MinVisibility);
+            bestValues.MaxVisibility = Math.Min(bestValues.MaxVisibility, comp.MaxVisibility);
+            bestValues.ShimmerFrequency = Math.Min(bestValues.ShimmerFrequency, comp.ShimmerFrequency);
+            bestValues.Visibility = bestValues.Visibility < comp.Visibility ? bestValues.Visibility : comp.Visibility; // Cannot check Math.Min here since these are nullable and might end up being null afterward too.
 
-            bestValues.PassiveVisibilityRate = bestValues.PassiveVisibilityRate < comp.PassiveVisibilityRate ? bestValues.PassiveVisibilityRate : comp.PassiveVisibilityRate;
-            bestValues.MovementVisibilityRate = bestValues.MovementVisibilityRate < comp.MovementVisibilityRate ? bestValues.MovementVisibilityRate : comp.MovementVisibilityRate;
+            bestValues.PassiveVisibilityRate = Math.Min(bestValues.PassiveVisibilityRate, comp.PassiveVisibilityRate);
+            bestValues.MovementVisibilityRate = Math.Min(bestValues.MovementVisibilityRate, comp.MovementVisibilityRate);
             bestValues.ChangeOnMovement |= comp.ChangeOnMovement;
         }
 

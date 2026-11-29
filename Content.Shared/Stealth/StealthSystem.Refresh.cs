@@ -12,6 +12,32 @@ public abstract partial class StealthSystem
     [SubscribeLocalEvent]
     private void OnRefreshStealth(Entity<StealthComponent> ent, ref RefreshStealthEvent args)
     {
+        TryAddToRefreshEvent(ent, ref args);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnRefreshStealth(Entity<StealthComponent> ent, ref StatusEffectRelayedEvent<RefreshStealthEvent> args)
+    {
+        TryAddToRefreshEvent(ent, ref args.Args);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnRefreshStealth(Entity<StealthComponent> ent, ref InventoryRelayedEvent<RefreshStealthEvent> args)
+    {
+        TryAddToRefreshEvent(ent, ref args.Args);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnRefreshStealth(Entity<StealthComponent> ent, ref HeldRelayedEvent<RefreshStealthEvent> args)
+    {
+        TryAddToRefreshEvent(ent, ref args.Args);
+    }
+
+    /// <summary>
+    /// Adds an entity to a <see cref="RefreshStealthEvent"/>.
+    /// </summary>
+    private void TryAddToRefreshEvent(Entity<StealthComponent> ent, ref RefreshStealthEvent args)
+    {
         if (!ent.Comp.Enabled || ent.Comp.LifeStage > ComponentLifeStage.Running)
             return;
 
@@ -20,85 +46,53 @@ public abstract partial class StealthSystem
 
         args.Entities.Add(ent);
     }
-
-    [SubscribeLocalEvent]
-    private void OnRefreshStealth(Entity<StealthComponent> ent, ref StatusEffectRelayedEvent<RefreshStealthEvent> args)
-    {
-        if (!ent.Comp.Enabled || ent.Comp.LifeStage > ComponentLifeStage.Running)
-            return;
-
-        if (!ent.Comp.EnabledOnDeath && _mobState.IsDead(args.Args.Target))
-            return;
-
-        args.Args.Entities.Add(ent);
-    }
-
-    [SubscribeLocalEvent]
-    private void OnRefreshStealth(Entity<StealthComponent> ent, ref InventoryRelayedEvent<RefreshStealthEvent> args)
-    {
-        if (!ent.Comp.Enabled || ent.Comp.LifeStage > ComponentLifeStage.Running)
-            return;
-
-        if (!ent.Comp.EnabledOnDeath && _mobState.IsDead(args.Args.Target))
-            return;
-
-        args.Args.Entities.Add(ent);
-    }
-
-    [SubscribeLocalEvent]
-    private void OnRefreshStealth(Entity<StealthComponent> ent, ref HeldRelayedEvent<RefreshStealthEvent> args)
-    {
-        if (!ent.Comp.Enabled || ent.Comp.LifeStage > ComponentLifeStage.Running)
-            return;
-
-        if (!ent.Comp.EnabledOnDeath && _mobState.IsDead(args.Args.Target))
-            return;
-
-        args.Args.Entities.Add(ent);
-    }
     #endregion
 
     #region Refresh Methods
     [SubscribeLocalEvent]
     private void OnStealthStatusApplied(Entity<StealthComponent> ent, ref StatusEffectAppliedEvent args)
     {
-        if (!ent.Comp.Innate)
-            RefreshStealth(args.Target);
+        TryRefreshStealthForTarget(ent, args.Target);
     }
 
     [SubscribeLocalEvent]
     private void OnStealthStatusRemoved(Entity<StealthComponent> ent, ref StatusEffectRemovedEvent args)
     {
-        if (!ent.Comp.Innate)
-            RefreshStealth(args.Target);
+        TryRefreshStealthForTarget(ent, args.Target);
     }
 
     [SubscribeLocalEvent]
     private void OnGotEquipped(Entity<StealthComponent> ent, ref GotEquippedEvent args)
     {
-        if (!ent.Comp.Innate)
-            RefreshStealth(args.EquipTarget);
+        TryRefreshStealthForTarget(ent, args.EquipTarget);
     }
 
     [SubscribeLocalEvent]
     private void OnGotUnequipped(Entity<StealthComponent> ent, ref GotUnequippedEvent args)
     {
-        if (!ent.Comp.Innate)
-            RefreshStealth(args.EquipTarget);
+        TryRefreshStealthForTarget(ent, args.EquipTarget);
     }
 
     [SubscribeLocalEvent]
     private void OnGotEquippedHand(Entity<StealthComponent> ent, ref GotEquippedHandEvent args)
     {
-        if (!ent.Comp.Innate)
-            RefreshStealth(args.User);
+        TryRefreshStealthForTarget(ent, args.User);
     }
 
     [SubscribeLocalEvent]
     private void OnGotUnequippedHand(Entity<StealthComponent> ent, ref GotUnequippedHandEvent args)
     {
+        TryRefreshStealthForTarget(ent, args.User);
+    }
+
+    /// <summary>
+    /// Conditionally refreshes the stealth for an entity.
+    /// This should not be public, call <see cref="RefreshStealth"/> directly instead.
+    /// </summary>
+    private void TryRefreshStealthForTarget(Entity<StealthComponent> ent, EntityUid target)
+    {
         if (!ent.Comp.Innate)
-            RefreshStealth(args.User);
+            RefreshStealth(target);
     }
     #endregion
 }
