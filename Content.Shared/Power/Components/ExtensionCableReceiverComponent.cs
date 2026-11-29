@@ -37,3 +37,19 @@ public sealed partial class ExtensionCableReceiverComponent : Component
     [DataField]
     public string ExtensionStatePrefix = "extensioncable_";
 }
+
+public enum PathSegment
+{
+    None = 0,
+    StartUp = 1,
+    StartDown = 2,
+    StartLeft = 3,
+    StartRight = 4,
+
+    BendDownLeft = 5,
+    BendDownRight = 6,
+    BendUpRight = 7,
+    BendUpLeft = 8,
+    Vertical = 9,
+    Horizontal = 10
+}

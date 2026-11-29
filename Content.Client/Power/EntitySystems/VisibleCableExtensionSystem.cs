@@ -66,12 +66,16 @@ public sealed partial class VisibleCableExtensionSystem : EntitySystem
 
         var cab_list = GetPath4Dir(receiverXform.LocalPosition, providerXform.LocalPosition);
 
-        foreach (var (cord, mask) in cab_list)
+        for (int i = 0; i < cab_list.Count; i++)
         {
-            var spawnPos = new EntityCoordinates(gridUid, cord);
+            var spawnPos = new EntityCoordinates(gridUid, cab_list[i]);
             var effect = SpawnAtPosition(ExtensionLVProtoId, spawnPos);
             if (_spriteQuery.TryComp(effect, out var sprite))
             {
+                var mask = CalculateMask(i, cab_list);
+                if (mask == PathSegment.None)
+                    continue;
+
                 _sprite.LayerSetRsiState((effect, sprite), 0, $"{ent.Comp.ExtensionStatePrefix}{(int)mask}");
                 _sprite.SetColor((effect, sprite), ent.Comp.CableColor);
             }
@@ -80,7 +84,52 @@ public sealed partial class VisibleCableExtensionSystem : EntitySystem
 
     }
 
-    public static List<(Vector2, int)> GetPath4Dir(Vector2 start, Vector2 end)
+    private PathSegment CalculateMask(int v, List<Vector2> cab_list)
+    {
+        if (cab_list.Count < 2)
+            return PathSegment.None;
+
+        // Start tile: direction toward the next tile
+        if (v == 0)
+            return GetEndMask(cab_list[1] - cab_list[0]);
+
+        // End tile: direction back toward the previous tile
+        if (v == cab_list.Count - 1)
+            return GetEndMask(cab_list[v - 1] - cab_list[v]);
+
+        // Middle tiles: vectors from current tile to both neighbors
+        var toPrev = cab_list[v - 1] - cab_list[v];
+        var toNext = cab_list[v + 1] - cab_list[v];
+
+        // Straight segments
+        if (toPrev.Y == 0 && toNext.Y == 0)
+            return PathSegment.Horizontal;
+
+        if (toPrev.X == 0 && toNext.X == 0)
+            return PathSegment.Vertical;
+
+        // Bends: combine both neighbor directions
+        var combined = toPrev + toNext;
+
+        if (combined.X > 0 && combined.Y > 0) return PathSegment.BendUpRight;
+        if (combined.X < 0 && combined.Y > 0) return PathSegment.BendUpLeft;
+        if (combined.X > 0 && combined.Y < 0) return PathSegment.BendDownRight;
+        if (combined.X < 0 && combined.Y < 0) return PathSegment.BendDownLeft;
+
+        return PathSegment.None;
+    }
+
+    private static PathSegment GetEndMask(Vector2 dir)
+    {
+        if (dir.Y > 0) return PathSegment.StartUp;
+        if (dir.Y < 0) return PathSegment.StartDown;
+        if (dir.X < 0) return PathSegment.StartLeft;
+        if (dir.X > 0) return PathSegment.StartRight;
+
+        return PathSegment.None;
+    }
+
+    public static List<Vector2> GetPath4Dir(Vector2 start, Vector2 end)
     {
         int x = (int)(start.X - 0.5f);
         int y = (int)(start.Y - 0.5f);
@@ -93,9 +142,9 @@ public sealed partial class VisibleCableExtensionSystem : EntitySystem
         int stepY = Math.Sign(endY - y);
 
         int totalSteps = dx + dy;
-        var path = new List<(Vector2, int)> (totalSteps + 1)
+        var path = new List<Vector2>(totalSteps + 1)
         {
-            (new Vector2(x + 0.5f, y + 0.5f), 3)
+            new Vector2(x + 0.5f, y + 0.5f)
         };
 
         int ix = 0;
@@ -114,7 +163,7 @@ public sealed partial class VisibleCableExtensionSystem : EntitySystem
                 iy++;
             }
 
-            path.Add((new Vector2(x + 0.5f, y + 0.5f), 4));
+            path.Add(new Vector2(x + 0.5f, y + 0.5f));
         }
 
         return path;
