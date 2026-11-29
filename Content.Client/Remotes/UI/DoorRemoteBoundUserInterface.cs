@@ -35,7 +35,7 @@ public sealed class DoorRemoteBoundUserInterface(EntityUid owner, Enum uiKey) : 
             {
                 IconSpecifier = RadialMenuIconSpecifier.With(modeOption.Icon),
                 ToolTip = Loc.GetString(modeOption.Tooltip),
-                StyleClass = modeOption.Mode == selectedMode ? StyleClass.RadialMenuButtonSelected : null,
+                IsActive = modeOption.Mode == selectedMode,
                 Order = i
             };
             options.Add(option);

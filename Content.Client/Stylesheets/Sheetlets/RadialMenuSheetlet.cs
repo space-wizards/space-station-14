@@ -33,7 +33,7 @@ public sealed class RadialMenuSheetlet<T> : Sheetlet<T> where T: PalettedStylesh
                 .Prop(TextureButton.StylePropertyTexture, btnNormalTex),
             E<TextureButton>()
                 .Class("RadialMenuButton")
-                .Pseudo(TextureButton.StylePseudoClassHover)
+                .PseudoHovered()
                 .Prop(TextureButton.StylePropertyTexture, btnHoverTex),
 
             E<RadialMenuButtonWithSector>()
@@ -43,24 +43,24 @@ public sealed class RadialMenuSheetlet<T> : Sheetlet<T> where T: PalettedStylesh
                 // but its really non-trivial to calculate...
                 .Prop(RadialMenuButtonWithSector.StylePropertySeparatorColor, new Color(128, 128, 128, 128)),
             E<RadialMenuButtonWithSector>()
-                .Pseudo(TextureButton.StylePseudoClassHover)
+                .PseudoHovered()
                 .Prop(RadialMenuButtonWithSector.StylePropertyBackgroundColor, primaryPalette.HoveredElement.WithAlpha(128))
                 .Prop(RadialMenuButtonWithSector.StylePropertyBorderColor, new Color(87, 91, 127, 128)),
 
             E<RadialMenuButtonWithSector>()
-                .Class(StyleClass.RadialMenuButtonSelected)
+                .Class(StyleClass.Positive)
                 .Prop(RadialMenuButtonWithSector.StylePropertyBackgroundColor, positivePalette.Element.WithAlpha(128)),
             E<RadialMenuButtonWithSector>()
-                .Class(StyleClass.RadialMenuButtonSelected)
-                .Pseudo(TextureButton.StylePseudoClassHover)
+                .Class(StyleClass.Positive)
+                .PseudoHovered()
                 .Prop(RadialMenuButtonWithSector.StylePropertyBackgroundColor, positivePalette.HoveredElement.WithAlpha(128)),
 
             E<RadialMenuButtonWithSector>()
-                .Class(StyleClass.RadialMenuButtonDisabled)
+                .Class(StyleClass.Negative)
                 .Prop(RadialMenuButtonWithSector.StylePropertyBackgroundColor, slate.Element.WithAlpha(128)),
             E<RadialMenuButtonWithSector>()
-                .Class(StyleClass.RadialMenuButtonDisabled)
-                .Pseudo(TextureButton.StylePseudoClassHover)
+                .Class(StyleClass.Negative)
+                .PseudoHovered()
                 .Prop(RadialMenuButtonWithSector.StylePropertyBackgroundColor, slate.HoveredElement.WithAlpha(128)),
 
             E<TextureButton>()
@@ -68,7 +68,7 @@ public sealed class RadialMenuSheetlet<T> : Sheetlet<T> where T: PalettedStylesh
                 .Prop(TextureButton.StylePropertyTexture, closeNormalTex),
             E<TextureButton>()
                 .Class("RadialMenuCloseButton")
-                .Pseudo(TextureButton.StylePseudoClassHover)
+                .PseudoHovered()
                 .Prop(TextureButton.StylePropertyTexture, closeHoverTex),
 
             E<TextureButton>()
@@ -76,7 +76,7 @@ public sealed class RadialMenuSheetlet<T> : Sheetlet<T> where T: PalettedStylesh
                 .Prop(TextureButton.StylePropertyTexture, backNormalTex),
             E<TextureButton>()
                 .Class("RadialMenuBackButton")
-                .Pseudo(TextureButton.StylePseudoClassHover)
+                .PseudoHovered()
                 .Prop(TextureButton.StylePropertyTexture, backHoverTex),
         ];
     }
