@@ -241,13 +241,3 @@
   - type: PointLight
     radius: 6.0
     color: "#fffb00"
-
-# Makes the creature immune to pressure damage.
-- type: entity
-  parent: MobStatusEffectBase
-  id: StatusEffectStealth
-  name: stealth
-  components:
-  - type: Stealth
-    innate: false
-    changeOnMovement: true
