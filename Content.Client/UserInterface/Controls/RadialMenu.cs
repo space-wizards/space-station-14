@@ -430,6 +430,7 @@ public class RadialMenuButtonWithSector : RadialMenuButton, IRadialMenuItemWithS
 
     public const string StylePropertyBackgroundColor = "radial-menu-background-color";
     public const string StylePropertyBorderColor = "radial-menu-border-color";
+    public const string StylePropertySeparatorColor = "radial-menu-separator-color";
 
     private Color ActualBackgroundColor =>
         Color.ToSrgb(
@@ -439,6 +440,16 @@ public class RadialMenuButtonWithSector : RadialMenuButton, IRadialMenuItemWithS
     private Color ActualBorderColor =>
         Color.ToSrgb(
             StylePropertyDefault(StylePropertyBorderColor, new Color())
+        );
+
+    /// <summary>
+    /// Color for separator lines between radial button segments (<see cref="ActualBackgroundColor"/>
+    /// is color for outer/inner borders of button segments). Separator lines overlaps with sectors background,
+    /// so it needs to be of color which would produce border color as a blend.
+    /// </summary>
+    private Color ActualSeparatorColor =>
+        Color.ToSrgb(
+            StylePropertyDefault(StylePropertySeparatorColor, new Color())
         );
 
     /// <summary>
@@ -453,12 +464,6 @@ public class RadialMenuButtonWithSector : RadialMenuButton, IRadialMenuItemWithS
     /// Marker, that control should render background of all sector. Is true by default.
     /// </summary>
     public bool DrawBackground { get; set; } = true;
-
-    /// <summary>
-    /// Color of separator lines.
-    /// Separator lines are used to visually separate sector of radial menu items.
-    /// </summary>
-    public Color SeparatorColor { get; set; } = new Color(128, 128, 128, 128);
 
     /// <inheritdoc />
     float IRadialMenuItemWithSector.AngleSectorFrom
@@ -526,7 +531,7 @@ public class RadialMenuButtonWithSector : RadialMenuButton, IRadialMenuItemWithS
 
         if (!_isWholeCircle && DrawBorder)
         {
-            DrawSeparatorLines(handle, containerCenter, _innerRadius * UIScale, _outerRadius * UIScale, angleFrom, angleTo, SeparatorColor);
+            DrawSeparatorLines(handle, containerCenter, _innerRadius * UIScale, _outerRadius * UIScale, angleFrom, angleTo, ActualSeparatorColor);
         }
     }
 
