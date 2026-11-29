@@ -64,6 +64,8 @@ public static class StyleClass
     public const string ButtonSquare = "ButtonSquare";
     public const string ButtonSmall = "ButtonSmall";
     public const string ButtonBig = "ButtonBig";
+    public const string RadialMenuButtonSelected = "RadialMenuButtonSelected";
+    public const string RadialMenuButtonDisabled = "RadialMenuButtonDisabled";
 
     public const string CrossButtonRed = "CrossButtonRed";
     public const string RefreshButton = "RefreshButton";

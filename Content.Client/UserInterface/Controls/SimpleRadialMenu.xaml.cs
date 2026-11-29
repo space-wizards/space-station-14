@@ -146,6 +146,9 @@ public sealed partial class SimpleRadialMenu : RadialMenu
         var button = settings.UseSectors
             ? ConvertToButtonWithSector(model, settings)
             : new RadialMenuButton();
+        if (model.StyleClass != null)
+            button.AddStyleClass(model.StyleClass);
+
         button.SetSize = new Vector2(64f, 64f);
         button.ToolTip = model.ToolTip;
         var imageControl = model.IconSpecifier switch
@@ -223,16 +226,6 @@ public sealed partial class SimpleRadialMenu : RadialMenu
             DrawBorder = settings.DisplayBorders,
             DrawBackground = !settings.NoBackground
         };
-        if (model.BackgroundColor.HasValue)
-        {
-            button.BackgroundColor = model.BackgroundColor.Value;
-        }
-
-        if (model.HoverBackgroundColor.HasValue)
-        {
-            button.HoverBackgroundColor = model.HoverBackgroundColor.Value;
-        }
-
         return button;
     }
 
@@ -350,17 +343,8 @@ public abstract class RadialMenuOptionBase
     /// </summary>
     public int? Order { get; init; }
 
-    /// <summary>
-    /// Color for button background.
-    /// Is used only with sector radial (<see cref="SimpleRadialMenuSettings.UseSectors"/>).
-    /// </summary>
-    public Color? BackgroundColor { get; set; }
-
-    /// <summary>
-    /// Color for button background when it is hovered.
-    /// Is used only with sector radial (<see cref="SimpleRadialMenuSettings.UseSectors"/>).
-    /// </summary>
-    public Color? HoverBackgroundColor { get; set; }
+    /// <summary>Style class applied to the radial menu button.</summary>
+    public string? StyleClass { get; set; }
 
     /// <summary>
     /// Specifier that describes icon to be used for radial menu button.

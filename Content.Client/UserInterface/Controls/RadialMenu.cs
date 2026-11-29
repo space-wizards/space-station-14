@@ -428,17 +428,24 @@ public class RadialMenuButtonWithSector : RadialMenuButton, IRadialMenuItemWithS
     private bool _isWholeCircle;
     private Vector2? _parentCenter;
 
-    private Color _backgroundColorSrgb = Color.ToSrgb(new Color(70, 73, 102, 128));
-    private Color _hoverBackgroundColorSrgb = Color.ToSrgb(new Color(87, 91, 127, 128));
-    private Color _borderColorSrgb = Color.ToSrgb(new Color(173, 216, 230, 70));
-    private Color _hoverBorderColorSrgb = Color.ToSrgb(new Color(87, 91, 127, 128));
+    public const string StylePropertyBackgroundColor = "radial-menu-background-color";
+    public const string StylePropertyBorderColor = "radial-menu-border-color";
+
+    private Color ActualBackgroundColor =>
+        Color.ToSrgb(
+            StylePropertyDefault(StylePropertyBackgroundColor, new Color())
+        );
+
+    private Color ActualBorderColor =>
+        Color.ToSrgb(
+            StylePropertyDefault(StylePropertyBorderColor, new Color())
+        );
 
     /// <summary>
     /// Marker, that controls if border of segment should be rendered. Is false by default.
     /// </summary>
     /// <remarks>
-    /// By default color of border is same as color of background. Use <see cref="BorderColor"/>
-    /// and <see cref="HoverBorderColor"/> to change it.
+    /// Border colors are controlled by <see cref="StylePropertyBorderColor"/>.
     /// </remarks>
     public bool DrawBorder { get; set; } = false;
 
@@ -446,42 +453,6 @@ public class RadialMenuButtonWithSector : RadialMenuButton, IRadialMenuItemWithS
     /// Marker, that control should render background of all sector. Is true by default.
     /// </summary>
     public bool DrawBackground { get; set; } = true;
-
-    /// <summary>
-    /// Color of background in non-hovered state. Accepts RGB color, works with sRGB for DrawPrimitive internally.
-    /// </summary>
-    public Color BackgroundColor
-    {
-        get => Color.FromSrgb(_backgroundColorSrgb);
-        set => _backgroundColorSrgb = Color.ToSrgb(value);
-    }
-
-    /// <summary>
-    /// Color of background in hovered state. Accepts RGB color, works with sRGB for DrawPrimitive internally.
-    /// </summary>
-    public Color HoverBackgroundColor
-    {
-        get => Color.FromSrgb(_hoverBackgroundColorSrgb);
-        set => _hoverBackgroundColorSrgb = Color.ToSrgb(value);
-    }
-
-    /// <summary>
-    /// Color of button border. Accepts RGB color, works with sRGB for DrawPrimitive internally.
-    /// </summary>
-    public Color BorderColor
-    {
-        get => Color.FromSrgb(_borderColorSrgb);
-        set => _borderColorSrgb = Color.ToSrgb(value);
-    }
-
-    /// <summary>
-    /// Color of button border when button is hovered. Accepts RGB color, works with sRGB for DrawPrimitive internally.
-    /// </summary>
-    public Color HoverBorderColor
-    {
-        get => Color.FromSrgb(_hoverBorderColorSrgb);
-        set => _hoverBorderColorSrgb = Color.ToSrgb(value);
-    }
 
     /// <summary>
     /// Color of separator lines.
@@ -545,19 +516,12 @@ public class RadialMenuButtonWithSector : RadialMenuButton, IRadialMenuItemWithS
         var angleTo = _angleSectorTo + _angleOffset;
         if (DrawBackground)
         {
-            var segmentColor = DrawMode == DrawModeEnum.Hover
-                ? _hoverBackgroundColorSrgb
-                : _backgroundColorSrgb;
-
-            DrawAnnulusSector(handle, containerCenter, _innerRadius * UIScale, _outerRadius * UIScale, angleFrom, angleTo, segmentColor);
+            DrawAnnulusSector(handle, containerCenter, _innerRadius * UIScale, _outerRadius * UIScale, angleFrom, angleTo, ActualBackgroundColor);
         }
 
         if (DrawBorder)
         {
-            var borderColor = DrawMode == DrawModeEnum.Hover
-                ? _hoverBorderColorSrgb
-                : _borderColorSrgb;
-            DrawAnnulusSector(handle, containerCenter, _innerRadius * UIScale, _outerRadius * UIScale, angleFrom, angleTo, borderColor, false);
+            DrawAnnulusSector(handle, containerCenter, _innerRadius * UIScale, _outerRadius * UIScale, angleFrom, angleTo, ActualBorderColor, false);
         }
 
         if (!_isWholeCircle && DrawBorder)
@@ -690,6 +654,28 @@ public class RadialMenuButtonWithSector : RadialMenuButton, IRadialMenuItemWithS
     private static bool IsWholeCircle(float angleSectorFrom, float angleSectorTo)
     {
         return new Angle(angleSectorFrom).EqualsApprox(new Angle(angleSectorTo));
+    }
+
+    // TODO: pray to engine maintainers to move this into ButtonBase.
+    protected override void DrawModeChanged()
+    {
+        switch (DrawMode)
+        {
+            case DrawModeEnum.Normal:
+                SetOnlyStylePseudoClass(ContainerButton.StylePseudoClassNormal);
+                break;
+            case DrawModeEnum.Pressed:
+                SetOnlyStylePseudoClass(ContainerButton.StylePseudoClassPressed);
+                break;
+            case DrawModeEnum.Hover:
+                SetOnlyStylePseudoClass(ContainerButton.StylePseudoClassHover);
+                break;
+            case DrawModeEnum.Disabled:
+                SetOnlyStylePseudoClass(ContainerButton.StylePseudoClassDisabled);
+                break;
+            default:
+                throw new ArgumentOutOfRangeException();
+        }
     }
 }
 
