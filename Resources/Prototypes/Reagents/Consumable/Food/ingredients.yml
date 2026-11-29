@@ -338,19 +338,3 @@
     amount: 1
   - !type:PlantAdjustLowHeatTolerance
     amount: 1
-
-- type: reagent
-  id: Stealthizine
-  name: Stealthizine
-  group: Foods
-  desc: You get it
-  physicalDesc: invisible
-  flavor: spicy
-  color: "#fffb00"
-  metabolisms:
-    Digestion:
-      effects:
-      - !type:ModifyStatusEffect
-        effectProto: StatusEffectStealth
-        time: 30
-        type: Update

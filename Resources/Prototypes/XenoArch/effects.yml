@@ -56,7 +56,7 @@
     - id: XenoArtifactMagnetNegative
       weight: 2
     - id: XenoArtifactStealth
-      weight: 1
+      weight: 9999
     - id: XenoArtifactRareMaterialSpawnSilver
       weight: 1.8 # amount is laughable
     - id: XenoArtifactRareMaterialSpawnPlasma

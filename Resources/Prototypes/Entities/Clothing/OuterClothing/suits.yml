@@ -150,16 +150,15 @@
   - type: ToggleClothing
     action: ActionTogglePhaseCloak
     disableOnUnequip: true
-  - type: ComponentToggler
-    parent: true
-    components:
-    - type: Stealth # TODO: Make this not a component toggler! Relay via event instead!
-      innate: true
-      minVisibility: 0.1
-      lastVisibility: 0.1
-      shimmerFrequency: 0.05
-      changeOnMovement: false
-      prioritized: true
+  - type: TogglableStealth
+  - type: Stealth
+    enabled: false
+    innate: false # We grant the stealth to the ninja, not the suit.
+    minVisibility: 0.1
+    visibility: 0.1
+    shimmerFrequency: 0.05
+    changeOnMovement: false
+    prioritized: true
   - type: PowerCellDraw
     drawRate: 1.8 # 200 seconds on the default cell
   - type: ToggleCellDraw
