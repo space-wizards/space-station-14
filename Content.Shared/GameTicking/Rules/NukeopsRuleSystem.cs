@@ -85,4 +85,3 @@ public readonly struct NukeopsTargetStationSelectedEvent(EntityUid ruleEntity, E
     /// </summary>
     public readonly EntityUid? TargetStation = targetStation;
 }
-
