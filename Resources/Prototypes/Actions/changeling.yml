@@ -584,7 +584,7 @@
   parent: BaseDoAfterAction
   id: ActionChangelingRapidRecovery
   name: Rapid Recovery
-  description: "Rapidly closes our wounds, but is a bit loud and makes you jitter, while weakening you for a short period of time after use.\nCan be used while unconscious or cuffed. \n\nRequires 10 Chemicals."
+  description: "Rapidly closes our wounds and purges chemicals out of our bloodstream. It is painful and weakens us. \n\nRequires 10 Chemicals."
   components:
   - type: Action
     useDelay: 1
@@ -597,17 +597,24 @@
     layers:
     - state: fleshmend
   - type: ActionRequirements
-    failPopup: changeling-not-enough-chemicals
-    failPopupType: SmallCaution
     requirements:
       Performer:
+      - condition: !type:WhitelistCondition
+          blacklist:
+            components:
+            - ChangelingHorror # A bit arbitrary, but horror form already heals this and more. Maybe won't be neccessary, just need to keep an eye on it.
+        failPopup: changeling-rapid-recovery-in-horror-form
+        failPopupType: SmallCaution
       - condition: !type:SatiationCondition
           satiationType: Chemicals
           min: 10
+        failPopup: changeling-not-enough-chemicals
+        failPopupType: SmallCaution
       - condition: !type:MobStateCondition
           mobstate: Dead
           inverted: true
         failPopup: changeling-rapid-recovery-dead
+        failPopupType: SmallCaution
     effects:
       Performer:
       - !type:Satiate
@@ -619,6 +626,7 @@
     breakOnMove: false
     breakOnDamage: false
     requireCanInteract: false
+    hidden: true # We already play a sound and jitter.
     repeat: true
   - type: InstantAction
     event: !type:EntityEffectInstantActionEvent
@@ -628,19 +636,20 @@
     - !type:EvenHealthChange
       damage:
         Burn: -2
-        Toxin: -5
-        Airloss: -5
+        Toxin: -4
+        Airloss: -4
         Brute: -6
-        Genetic: -4
     - !type:ModifyBleed
       amount: -2
+    - !type:ModifyBloodLevel
+      amount: 10
     - !type:Jitter
     - !type:ModifyStatusEffect
       effectProto: StatusEffectFrail # Reduced combat viability
-      time: 16
+      time: 15
       type: Update
     - !type:CleanBloodstream
-      cleanseRate: 10
+      cleanseRate: 5
     - !type:PlaySound
       sound:
-        collection: gib
+        path: /Audio/Effects/lightburn.ogg # Good god please grant us more SFX
