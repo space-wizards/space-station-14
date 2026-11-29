@@ -35,6 +35,7 @@ public abstract partial class SharedGrapplingGunSystem : VirtualController
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedGravitySystem _gravity = default!;
     [Dependency] private SharedContainerSystem _container = default!;
+    [Dependency] private EntityRelationsSystem _relations = default!;
 
     /// <summary>
     /// Name of the joint between a grappling gun and its hook.
@@ -392,7 +393,7 @@ public abstract partial class SharedGrapplingGunSystem : VirtualController
         {
             // We null-coalesce here because playing the sound again will cause it to become eternally stuck playing
             if (!entity.Comp.Stream.HasValue)
-                SetRelation(entity.Owner, ref entity.Comp.Stream, _audio.PlayPredicted(entity.Comp.ReelSound, entity.Owner, user)?.Entity);
+                _relations.SetRelation(entity.Owner, ref entity.Comp.Stream, _audio.PlayPredicted(entity.Comp.ReelSound, entity.Owner, user)?.Entity);
         }
         else if (!value && entity.Comp.Stream.HasValue && Timing.IsFirstTimePredicted)
         {

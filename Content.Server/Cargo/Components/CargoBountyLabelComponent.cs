@@ -22,5 +22,5 @@ public sealed partial class CargoBountyLabelComponent : Component
     /// The Station System to check and remove bounties from
     /// </summary>
     [DataField, AutoRelationField]
-    public EntityRelation AssociatedStationId;
+    public EntityUid? AssociatedStationId;
 }

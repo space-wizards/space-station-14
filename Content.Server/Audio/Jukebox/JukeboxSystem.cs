@@ -13,6 +13,7 @@ namespace Content.Server.Audio.Jukebox;
 public sealed partial class JukeboxSystem : SharedJukeboxSystem
 {
     [Dependency] private AppearanceSystem _appearanceSystem = default!;
+    [Dependency] private EntityRelationsSystem _relations = default!;
 
     public override void Initialize()
     {
@@ -161,7 +162,7 @@ public sealed partial class JukeboxSystem : SharedJukeboxSystem
             }
 
             var audio = Audio.PlayPvs(jukeboxProto.Path, ent, AudioParams.Default.WithMaxDistance(10f))?.Entity;
-            SetRelation(ent.Owner, ref ent.Comp.AudioStream, audio);
+            _relations.SetRelation(ent.Owner, ref ent.Comp.AudioStream, audio);
             Dirty(ent);
         }
         return true;
@@ -200,6 +201,6 @@ public sealed partial class JukeboxSystem : SharedJukeboxSystem
         if (!Resolve(entity, ref entity.Comp))
             return;
 
-        Audio.SetPlaybackPosition(entity.Comp.AudioStream.Entity, songTime);
+        Audio.SetPlaybackPosition(entity.Comp.AudioStream, songTime);
     }
 }

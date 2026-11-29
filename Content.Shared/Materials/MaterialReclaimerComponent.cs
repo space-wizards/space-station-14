@@ -133,7 +133,7 @@ public sealed partial class MaterialReclaimerComponent : Component
     public TimeSpan SoundCooldown = TimeSpan.FromSeconds(0.8f);
 
     [DataField, AutoRelationField]
-    public EntityRelation Stream;
+    public EntityUid? Stream;
 
     /// <summary>
     /// A counter of how many items have been processed

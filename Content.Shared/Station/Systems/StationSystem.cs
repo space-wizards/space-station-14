@@ -65,10 +65,10 @@ public abstract partial class StationSystem : EntitySystem
         var count = 0;
         foreach (var gridUid in ent.Comp.Grids)
         {
-            if (!TryComp<MapGridComponent>(gridUid.Entity, out var grid))
+            if (!TryComp<MapGridComponent>(gridUid, out var grid))
                 continue;
 
-            count += Map.GetAllTiles(gridUid.Entity.Value, grid).Count();
+            count += Map.GetAllTiles(gridUid, grid).Count();
         }
 
         return count;
@@ -175,10 +175,7 @@ public abstract partial class StationSystem : EntitySystem
         {
             foreach (var grid in data.Grids)
             {
-                if (grid.Entity == null)
-                    continue;
-
-                if (Transform(grid.Entity.Value).MapID == map)
+                if (Transform(grid).MapID == map)
                 {
                     return uid;
                 }
@@ -296,7 +293,7 @@ public abstract partial class StationSystem : EntitySystem
             // Check if the player is directly on any station grid
             var gridUid = xform.GridUid;
 
-            if (gridUid != null && HasRelation(dataComponent.Grids, gridUid.Value))
+            if (gridUid != null && dataComponent.Grids.Contains(gridUid.Value))
             {
                 filter.AddPlayer(session);
                 continue;
@@ -338,7 +335,7 @@ public abstract partial class StationSystem : EntitySystem
             if (onlyCountLargestGrid && GetLargestGrid(uid) == entityParent)
                 return true;
 
-            if (!onlyCountLargestGrid && HasRelation(stationDataComp.Grids, entityParent))
+            if (!onlyCountLargestGrid && stationDataComp.Grids.Contains(entityParent))
                 return true;
         }
 

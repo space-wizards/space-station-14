@@ -19,6 +19,7 @@ namespace Content.Server.StationEvents.Events;
 public sealed partial class PowerGridCheckRule : StationEventSystem<PowerGridCheckRuleComponent>
 {
     [Dependency] private ApcSystem _apc = default!;
+    [Dependency] private EntityRelationsSystem _relations = default!;
 
     protected override void Started(Entity<PowerGridCheckRuleComponent, GameRuleComponent> ent, ref GameRuleStartedEvent args)
     {
@@ -30,7 +31,7 @@ public sealed partial class PowerGridCheckRule : StationEventSystem<PowerGridChe
 
         var powerGridCheck = ent.Comp1;
 
-        SetRelation(ent.Owner, ref powerGridCheck.AffectedStation, chosenStation.Value.Owner);
+        _relations.SetRelation(ent.Owner, ref powerGridCheck.AffectedStation, chosenStation.Value.Owner);
         var largestGrid = Station.GetLargestGrid(chosenStation.Value.AsNullable());
         if (largestGrid is null)
             return;
@@ -44,7 +45,7 @@ public sealed partial class PowerGridCheckRule : StationEventSystem<PowerGridChe
             if (apcTransform.GridUid != largestGrid)
                 continue;
 
-            AddRelation(ent.Owner, powerGridCheck.Powered, apcUid.Owner);
+            _relations.AddRelation(ent.Owner, powerGridCheck.Powered, apcUid.Owner);
         }
 
         RobustRandom.Shuffle(powerGridCheck.Powered);
@@ -67,7 +68,7 @@ public sealed partial class PowerGridCheckRule : StationEventSystem<PowerGridChe
             return;
 
         _apc.ApcToggleBreaker(apcUid, apcComp);
-        AddRelation(rule.Value.Owner, rule.Value.Comp.Unpowered, apcUid);
+        _relations.AddRelation(rule.Value.Owner, rule.Value.Comp.Unpowered, apcUid);
     }
 
     [SubscribeLocalEvent]
@@ -91,13 +92,13 @@ public sealed partial class PowerGridCheckRule : StationEventSystem<PowerGridChe
         var activeRules = AllEntityQuery<PowerGridCheckRuleComponent, ActiveGameRuleComponent>();
         while (activeRules.MoveNext(out var ruleUid, out var powerGridRule, out _))
         {
-            if (powerGridRule.AffectedStation.Entity == null)
+            if (powerGridRule.AffectedStation == null)
                 continue;
 
             if (stationMemberComp.Station != powerGridRule.AffectedStation)
                 continue;
 
-            var largestGrid = Station.GetLargestGrid(powerGridRule.AffectedStation.Entity.Value);
+            var largestGrid = Station.GetLargestGrid(powerGridRule.AffectedStation.Value);
 
             if (largestGrid == null)
                 continue;
@@ -118,14 +119,11 @@ public sealed partial class PowerGridCheckRule : StationEventSystem<PowerGridChe
 
         foreach (var entity in rule.Comp.Unpowered)
         {
-            if (entity.Entity == null)
-                continue;
-
-            if (!TryComp<ApcComponent>(entity.Entity.Value, out var apcComponent))
+            if (!TryComp<ApcComponent>(entity, out var apcComponent))
                 continue;
 
             if (!apcComponent.MainBreakerEnabled)
-                _apc.ApcToggleBreaker(entity.Entity.Value, apcComponent);
+                _apc.ApcToggleBreaker(entity, apcComponent);
         }
 
         // Can't use the default EndAudio
@@ -137,7 +135,7 @@ public sealed partial class PowerGridCheckRule : StationEventSystem<PowerGridChe
             Audio.PlayGlobal(rule.Comp.PowerOnSound, Filter.Broadcast(), true);
         },
             rule.Comp.AnnounceCancelToken.Token);
-        ClearRelations(rule.Owner, rule.Comp.Unpowered);
+        _relations.ClearRelations(rule.Owner, rule.Comp.Unpowered);
     }
 
     protected override void ActiveTick(EntityUid uid, PowerGridCheckRuleComponent component, GameRuleComponent gameRule, float frameTime)
@@ -158,17 +156,15 @@ public sealed partial class PowerGridCheckRule : StationEventSystem<PowerGridChe
                 break;
 
             var selected = component.Powered[^1];
-            if (selected.Entity == null)
-                continue;
-
-            if (TryComp<ApcComponent>(selected.Entity.Value, out var apcComponent))
+            if (TryComp<ApcComponent>(selected, out var apcComponent))
             {
                 if (apcComponent.MainBreakerEnabled)
-                    _apc.ApcToggleBreaker(selected.Entity.Value, apcComponent);
+                    _apc.ApcToggleBreaker(selected, apcComponent);
             }
 
-            AddRelation(uid, component.Unpowered, selected.Entity.Value);
-            ClearRelation(uid, ref selected);
+            _relations.AddRelation(uid, component.Unpowered, selected);
+            EntityUid? copy = selected;
+            _relations.ClearRelation(uid, ref copy);
             component.Powered.Remove(selected);
         }
     }

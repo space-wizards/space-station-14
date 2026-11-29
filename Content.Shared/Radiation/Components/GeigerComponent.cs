@@ -83,7 +83,7 @@ public sealed partial class GeigerComponent : Component
     ///     Played only for current user.
     /// </summary>
     [DataField, AutoRelationField]
-    public EntityRelation Stream;
+    public EntityUid? Stream;
 
     /// <summary>
     ///     Mark true if the audio should be heard by everyone around the device

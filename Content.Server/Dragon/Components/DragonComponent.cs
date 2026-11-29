@@ -13,7 +13,7 @@ namespace Content.Server.Dragon
         /// If we have active rifts.
         /// </summary>
         [DataField, AutoRelationField]
-        public List<EntityRelation> Rifts = new();
+        public List<EntityUid> Rifts = new();
 
         public bool Weakened => WeakenedAccumulator > 0f;
 

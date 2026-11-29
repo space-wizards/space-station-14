@@ -36,6 +36,7 @@ public abstract partial class SharedMaterialReclaimerSystem : EntitySystem
     [Dependency] protected IGameTiming Timing = default!;
     [Dependency] protected SharedAmbientSoundSystem AmbientSound = default!;
     [Dependency] protected SharedContainerSystem Container = default!;
+    [Dependency] private EntityRelationsSystem _relations = default!;
 
     [Dependency] private EntityQuery<MaterialReclaimerComponent> _materialReclaimerQuery;
     [Dependency] private EntityQuery<SolutionTransferComponent> _solutionTransferQuery;
@@ -144,7 +145,7 @@ public abstract partial class SharedMaterialReclaimerSystem : EntitySystem
 
         if (Timing.CurTime > component.NextSound)
         {
-            SetRelation(uid, ref component.Stream, _audio.PlayPredicted(component.Sound, uid, user)?.Entity);
+            _relations.SetRelation(uid, ref component.Stream, _audio.PlayPredicted(component.Sound, uid, user)?.Entity);
             component.NextSound = Timing.CurTime + component.SoundCooldown;
         }
 

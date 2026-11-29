@@ -11,7 +11,7 @@ public sealed partial class DragonRiftComponent : SharedDragonRiftComponent
     /// Dragon that spawned this rift.
     /// </summary>
     [DataField, AutoRelationField]
-    public EntityRelation Dragon;
+    public EntityUid? Dragon;
 
     /// <summary>
     /// How long the rift has been active.

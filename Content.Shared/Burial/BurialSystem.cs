@@ -18,6 +18,7 @@ public sealed partial class BurialSystem : EntitySystem
     [Dependency] private SharedAudioSystem _audioSystem = default!;
     [Dependency] private SharedPopupSystem _popupSystem = default!;
     [Dependency] private ActionBlockerSystem _actionBlocker = default!;
+    [Dependency] private EntityRelationsSystem _relations = default!;
 
     public override void Initialize()
     {
@@ -51,7 +52,7 @@ public sealed partial class BurialSystem : EntitySystem
             };
 
             if (!component.Stream.HasValue)
-                SetRelation(uid, ref component.Stream, _audioSystem.PlayPredicted(component.DigSound, uid, args.User)?.Entity);
+                _relations.SetRelation(uid, ref component.Stream, _audioSystem.PlayPredicted(component.DigSound, uid, args.User)?.Entity);
 
             if (!_doAfterSystem.TryStartDoAfter(doAfterEventArgs))
             {
@@ -174,7 +175,7 @@ public sealed partial class BurialSystem : EntitySystem
 
 
         if (!component.Stream.HasValue)
-            SetRelation(uid, ref component.Stream, _audioSystem.PlayPredicted(component.DigSound, uid, args.Entity)?.Entity);
+            _relations.SetRelation(uid, ref component.Stream, _audioSystem.PlayPredicted(component.DigSound, uid, args.Entity)?.Entity);
 
         if (!_doAfterSystem.TryStartDoAfter(doAfterEventArgs, out component.HandDiggingDoAfter))
         {

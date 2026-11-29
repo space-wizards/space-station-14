@@ -108,5 +108,5 @@ public sealed partial class GrapplingGunComponent : Component
     /// Entity UID for the audio stream, which plays <see cref="ReelSound"/>.
     /// </summary>
     [DataField, AutoRelationField]
-    public EntityRelation Stream;
+    public EntityUid? Stream;
 }

@@ -22,6 +22,7 @@ public sealed partial class WeatherSystem : SharedWeatherSystem
     [Dependency] private MapSystem _mapSystem = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private EntityRelationsSystem _relations = default!;
 
     [Dependency] private EntityQuery<AudioComponent> _audioQuery = default!;
     [Dependency] private EntityQuery<MapGridComponent> _gridQuery = default!;
@@ -68,7 +69,7 @@ public sealed partial class WeatherSystem : SharedWeatherSystem
             if (!weather.Stream.HasValue)
             {
                 var sound = _audio.PlayGlobal(weather.Sound, Filter.Local(), true)?.Entity;
-                SetRelation(uid, ref weather.Stream, sound);
+                _relations.SetRelation(uid, ref weather.Stream, sound);
             }
 
             if (!_audioQuery.TryComp(weather.Stream, out var audio))

@@ -10,7 +10,7 @@ namespace Content.Shared.Shuttles.Components;
 public sealed partial class StationArrivalsComponent : Component
 {
     [DataField, AutoRelationField]
-    public EntityRelation Shuttle;
+    public EntityUid? Shuttle;
 
     [DataField]
     public ResPath ShuttlePath = new("/Maps/Shuttles/arrivals.yml");

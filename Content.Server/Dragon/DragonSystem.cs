@@ -34,6 +34,7 @@ public sealed partial class DragonSystem : EntitySystem
     [Dependency] private TurfSystem _turf = default!;
     [Dependency] private GibbingSystem _gibbing = default!;
     [Dependency] private SmokeSystem _smoke = default!;
+    [Dependency] private EntityRelationsSystem _relations = default!;
 
     [Dependency] private EntityQuery<CarpRiftsConditionComponent> _carpRiftsConditionQuery = default!;
 
@@ -166,8 +167,8 @@ public sealed partial class DragonSystem : EntitySystem
 
         var carpUid = Spawn(component.RiftPrototype, new MapCoordinates(position, xform.MapID), rotation: Transform(xform.GridUid.Value).LocalRotation);
 
-        AddRelation(uid, component.Rifts, carpUid);
-        SetRelation(carpUid, ref Comp<DragonRiftComponent>(carpUid).Dragon, uid);
+        _relations.AddRelation(uid, component.Rifts, carpUid);
+        _relations.SetRelation(carpUid, ref Comp<DragonRiftComponent>(carpUid).Dragon, uid);
     }
 
     // TODO: just make this a move speed modifier component???

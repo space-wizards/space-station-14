@@ -26,6 +26,7 @@ public sealed partial class CargoSystem
     [Dependency] private ContainerSystem _container = default!;
     [Dependency] private NameIdentifierSystem _nameIdentifier = default!;
     [Dependency] private EntityWhitelistSystem _whitelistSys = default!;
+    [Dependency] private EntityRelationsSystem _relations = default!;
 
     [Dependency] private EntityQuery<StackComponent> _stackQuery = default!;
     [Dependency] private EntityQuery<ContainerManagerComponent> _containerManagerQuery = default!;
@@ -111,7 +112,7 @@ public sealed partial class CargoSystem
             return;
 
         label.Id = bounty.Id;
-        SetRelation(uid, ref label.AssociatedStationId, stationId);
+        _relations.SetRelation(uid, ref label.AssociatedStationId, stationId);
         var msg = new FormattedMessage();
         msg.AddMarkupOrThrow(Loc.GetString("bounty-manifest-header", ("id", bounty.Id)));
         msg.PushNewline();
@@ -141,7 +142,7 @@ public sealed partial class CargoSystem
         if (!_container.TryGetContainingContainer((uid, null, null), out var container) || container.ID != LabelSystem.ContainerName)
             return;
 
-        if (component.AssociatedStationId.Entity is not { } station || !TryComp<StationCargoBountyDatabaseComponent>(station, out var database))
+        if (component.AssociatedStationId is not { } station || !TryComp<StationCargoBountyDatabaseComponent>(station, out var database))
             return;
 
         if (database.CheckedBounties.Contains(component.Id))
@@ -169,7 +170,7 @@ public sealed partial class CargoSystem
             if (!TryGetBountyLabel(sold, out _, out var component))
                 continue;
 
-            if (component.AssociatedStationId.Entity is not { } station || !TryGetBountyFromId(station, component.Id, out var bounty))
+            if (component.AssociatedStationId is not { } station || !TryGetBountyFromId(station, component.Id, out var bounty))
             {
                 continue;
             }
@@ -246,7 +247,7 @@ public sealed partial class CargoSystem
             return false;
         }
 
-        var station = component.AssociatedStationId.Entity;
+        var station = component.AssociatedStationId;
         if (station == null)
         {
             bountyEntities = new();

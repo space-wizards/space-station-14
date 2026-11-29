@@ -249,10 +249,10 @@ public sealed partial class ShuttleSystem
 
                     if (TryComp<StationMemberComponent>(xform.GridUid, out var stationMember))
                     {
-                        if (stationMember.Station.Entity == null)
+                        if (stationMember.Station == null)
                             return;
 
-                        _station.AddGridToStation(stationMember.Station.Entity.Value, grid.Value);
+                        _station.AddGridToStation(stationMember.Station.Value, grid.Value);
                     }
 
                     valid = true;

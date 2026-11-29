@@ -44,5 +44,5 @@ public sealed partial class ParacusiaComponent : Component
     public TimeSpan NextIncidentTime;
 
     [DataField, AutoRelationField]
-    public EntityRelation Stream;
+    public EntityUid? Stream;
 }

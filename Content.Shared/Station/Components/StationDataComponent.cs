@@ -29,5 +29,5 @@ public sealed partial class StationDataComponent : Component
     /// List of all grids this station is part of.
     /// </summary>
     [DataField, AutoNetworkedField, AutoRelationField]
-    public HashSet<EntityRelation> Grids = new();
+    public HashSet<EntityUid> Grids = new();
 }

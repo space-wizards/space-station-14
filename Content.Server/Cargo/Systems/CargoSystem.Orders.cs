@@ -781,13 +781,10 @@ public sealed partial class CargoSystem
     {
         foreach (var gridUid in data.Grids)
         {
-            if (gridUid.Entity == null)
-                continue;
-
             if (!_tradeStationQuery.HasComponent(gridUid))
                 continue;
 
-            ents.Add(gridUid.Entity.Value);
+            ents.Add(gridUid);
         }
     }
 

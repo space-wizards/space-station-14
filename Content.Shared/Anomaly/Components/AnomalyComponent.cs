@@ -194,7 +194,7 @@ public sealed partial class AnomalyComponent : Component
     /// vessels cannot connect to the same anomaly.
     /// </summary>
     [DataField, AutoRelationField]
-    public EntityRelation ConnectedVessel;
+    public EntityUid? ConnectedVessel;
 
     /// <summary>
     /// The minimum amount of research points generated per second

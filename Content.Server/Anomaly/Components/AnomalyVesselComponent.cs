@@ -18,7 +18,7 @@ public sealed partial class AnomalyVesselComponent : Component
     /// The anomaly that the vessel is storing.
     /// </summary>
     [DataField, AutoRelationField]
-    public EntityRelation Anomaly;
+    public EntityUid? Anomaly;
 
     /// <summary>
     /// A multiplier applied to the amount of points generated.

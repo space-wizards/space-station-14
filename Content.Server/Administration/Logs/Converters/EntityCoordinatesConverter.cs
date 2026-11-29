@@ -47,9 +47,9 @@ public sealed class EntityCoordinatesConverter : AdminLogConverter<EntityCoordin
             writer.WriteNumber("mapId", mapComponent.MapId.GetHashCode());
             writer.WriteBoolean("mapPaused", mapComponent.MapPaused);
         }
-        if (entities.TryGetComponent(value, out StationMemberComponent? stationMemberComponent) && stationMemberComponent.Station.Entity != null)
+        if (entities.TryGetComponent(value, out StationMemberComponent? stationMemberComponent) && stationMemberComponent.Station != null)
         {
-            WriteEntityInfo(writer, stationMemberComponent.Station.Entity.Value, entities, "stationMember");
+            WriteEntityInfo(writer, stationMemberComponent.Station.Value, entities, "stationMember");
         }
 
         writer.WriteEndObject();

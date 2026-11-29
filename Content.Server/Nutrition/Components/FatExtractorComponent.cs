@@ -63,7 +63,7 @@ public sealed partial class FatExtractorComponent : Component
     public SoundSpecifier? ProcessSound;
 
     [DataField, AutoRelationField]
-    public EntityRelation Stream;
+    public EntityUid? Stream;
 
     /// <summary>
     /// A minium hunger threshold for extracting nutrition, as specified by a <see cref="SatiationPrototype.Thresholds"/>.

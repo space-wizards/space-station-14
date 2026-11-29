@@ -9,7 +9,7 @@ namespace Content.Shared.Shuttles.Components;
 public sealed partial class ArrivalsShuttleComponent : Component
 {
     [DataField, AutoRelationField]
-    public EntityRelation Station;
+    public EntityUid? Station;
 
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer))]
     [AutoPausedField]

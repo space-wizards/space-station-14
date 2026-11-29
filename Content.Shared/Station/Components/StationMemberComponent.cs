@@ -13,5 +13,5 @@ public sealed partial class StationMemberComponent : Component
     /// Station that this grid is a part of.
     /// </summary>
     [DataField, AutoNetworkedField, AutoRelationField]
-    public EntityRelation Station;
+    public EntityUid? Station;
 }

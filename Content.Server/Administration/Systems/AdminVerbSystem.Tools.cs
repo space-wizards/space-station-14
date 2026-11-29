@@ -777,10 +777,7 @@ public sealed partial class AdminVerbSystem
         {
             foreach (var gridRelation in station.Grids)
             {
-                if (gridRelation.Entity == null)
-                    continue;
-
-                var enumerator = Transform(gridRelation.Entity.Value).ChildEnumerator;
+                var enumerator = Transform(gridRelation).ChildEnumerator;
                 while (enumerator.MoveNext(out var ent))
                 {
                     yield return ent;

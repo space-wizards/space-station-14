@@ -13,7 +13,7 @@ public sealed partial class JukeboxComponent : Component
     public ProtoId<JukeboxPrototype>? SelectedSongId;
 
     [DataField, AutoNetworkedField, AutoRelationField]
-    public EntityRelation AudioStream;
+    public EntityUid? AudioStream;
 
     /// <summary>
     /// RSI state for the jukebox being on.

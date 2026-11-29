@@ -99,10 +99,7 @@ public sealed partial class ShuttleSystem
         // Add all grid maps as ftl destinations that anyone can FTL to.
         foreach (var gridUid in ev.Station.Comp.Grids)
         {
-            if (gridUid.Entity == null)
-                continue;
-
-            var gridXform = Transform(gridUid.Entity.Value);
+            var gridXform = Transform(gridUid);
             if (gridXform.MapUid == null)
             {
                 continue;

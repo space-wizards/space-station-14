@@ -36,7 +36,7 @@ public sealed partial class GraveComponent : Component
     public bool DiggingComplete = false;
 
     [DataField, AutoRelationField]
-    public EntityRelation Stream;
+    public EntityUid? Stream;
 
     /// <summary>
     /// Auto-networked field to track shovel digging.

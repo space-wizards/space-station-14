@@ -64,10 +64,7 @@ public sealed class StationsCommand : ToolshedCommand
 
     [CommandImplementation("grids")]
     public IEnumerable<EntityUid> Grids([PipedArgument] EntityUid input)
-        => Comp<StationDataComponent>(input)
-            .Grids
-            .Where(x => x.Entity != null)
-            .Select(x => x.Entity!.Value);
+        => Comp<StationDataComponent>(input).Grids;
 
     [CommandImplementation("grids")]
     public IEnumerable<EntityUid> Grids([PipedArgument] IEnumerable<EntityUid> input)

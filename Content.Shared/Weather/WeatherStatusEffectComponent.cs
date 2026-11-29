@@ -43,5 +43,5 @@ public sealed partial class WeatherStatusEffectComponent : Component
     /// Not used on the server.
     /// </summary>
     [DataField, AutoRelationField]
-    public EntityRelation Stream;
+    public EntityUid? Stream;
 }

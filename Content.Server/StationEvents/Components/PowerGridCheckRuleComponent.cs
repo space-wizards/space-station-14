@@ -29,19 +29,19 @@ public sealed partial class PowerGridCheckRuleComponent : Component
     /// Station affected by the power grid event.
     /// </summary>
     [DataField, AutoRelationField]
-    public EntityRelation AffectedStation;
+    public EntityUid? AffectedStation;
 
     /// <summary>
     /// List of APC entities that will be sequentially turned off during the event.
     /// </summary>
     [DataField, AutoRelationField]
-    public List<EntityRelation> Powered = new();
+    public List<EntityUid> Powered = new();
 
     /// <summary>
     /// List of APC entities that have been turned off.
     /// </summary>
     [DataField, AutoRelationField]
-    public List<EntityRelation> Unpowered = new();
+    public List<EntityUid> Unpowered = new();
 
     /// <summary>
     /// Time delay in seconds before starting to turn off APCs.
