@@ -51,4 +51,4 @@ changeling-catalog-fleshtomb-desc = Preserve a corpse in a fleshy prison, slowly
                                     Gives a small bonus if the corpse was never in a fleshtomb before.
 
 changeling-catalog-rapid-recovery-name = Rapid Recovery [EXPERIMENTAL]
-changeling-catalog-rapid-recovery-desc = Rapidly heals your wounds and purges your bloodstream of chemicals, but isn't silent and weakens you for some time. Can be used while unconscious or cuffed.
+changeling-catalog-rapid-recovery-desc = Rapidly spends chemicals to heal wounds and purge reagents from your bloodstream. Causes jittering and increases damage taken temporarily. Can be used while unconscious or cuffed.
