@@ -80,7 +80,7 @@ public sealed partial class PaperSystem : EntitySystem
 
     private void OnExamined(Entity<PaperComponent> entity, ref ExaminedEvent args)
     {
-        if (!args.IsInDetailsRange)
+        if (!args.IsInDetailsRange || entity.Comp.Examinable == false)
             return;
 
         using (args.PushGroup(nameof(PaperComponent)))

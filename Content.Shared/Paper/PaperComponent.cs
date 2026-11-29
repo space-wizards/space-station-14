@@ -32,6 +32,12 @@ public sealed partial class PaperComponent : Component
     [DataField("sound")]
     public SoundSpecifier? Sound { get; private set; } = new SoundCollectionSpecifier("PaperScribbles", AudioParams.Default.WithVariation(0.1f));
 
+    /// <summary>
+    /// Whether to inform the user that the paper has text and stamps when examining the paper.
+    /// </summary>
+    [DataField]
+    public bool Examinable = true;
+
     [Serializable, NetSerializable]
     public sealed class PaperBoundUserInterfaceState : BoundUserInterfaceState
     {

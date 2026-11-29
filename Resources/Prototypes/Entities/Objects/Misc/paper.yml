@@ -101,9 +101,6 @@
   - type: PaperVisualizer
   - type: PaperVisuals
   - type: StationAiWhitelist
-  - type: WhitelistChameleon
-    tags:
-    - WhitelistChameleonPapercraft
 
 - type: entity
   name: paper scrap

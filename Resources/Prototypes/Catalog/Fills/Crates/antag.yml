@@ -68,11 +68,11 @@
     tags:
     - WhitelistChameleonCrate #no WhitelistChameleon so won't appear
 
-- type: entity
+- type: entity # this crate is randomly chameleoned on spawn, and also transfers access of that initialised crate to appear as it
   parent: CrateChameleon
-  id: CrateChameleonRandom # this crate is randomly chameleoned on spawn, and also transfers access of that initialised crate to appear as it
+  id: CrateChameleonRandom
   name: chameleon crate
-  suffix: One-Off, Chameleon's Access
+  suffix: Random, Inherits Access
   components:
   - type: ChameleonClothing
     affectedByEmp: false
@@ -103,18 +103,33 @@
 
 - type: entity
   parent: [BasePaper, SelectableLock]
-  id: ChameleonPaper
-  name: paper
+  id: PaperChameleon
+  name: holopaper
+  description: Chameleonic paper capable of being shaped to mimic almost anything. Pre-programmed with a list of known contraband.
   suffix: Chameleon
   components:
   - type: Sprite
     sprite: Objects/Misc/bureaucracy.rsi
     layers:
     - state: paper
+  - type: Clothing # some non-clothing items are wearable, EG: Guns
+    quickEquip: false
+    slots:
+      - Back
+      - Belt
+      - SuitStorage
+  - type: Item
+    sprite: Objects/Misc/bureaucracy.rsi
+    size: Tiny
+    inhandVisuals:
+      left:
+      - state: paper-inhand-left
+      right:
+      - state: paper-inhand-right
   - type: ChameleonClothing
     slot: [NONE]
-    default: Paper
     requireTag: WhitelistChameleonPapercraft
+    default: PaperChameleon
     copySize: true
   - type: UserInterface
     interfaces:
@@ -126,5 +141,9 @@
     key: enum.PaperUiKey.Key
     requiresComplex: false
   - type: Paper
+    content: syndicate-business-card-base
+    examinable: false
   - type: PaperVisuals
-
+  - type: WhitelistChameleon
+    tags:
+    - WhitelistChameleonPapercraft

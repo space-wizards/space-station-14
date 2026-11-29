@@ -3,6 +3,7 @@ using Content.Shared.Clothing.EntitySystems;
 using Content.Shared.Emp;
 using Content.Shared.IdentityManagement;
 using Content.Shared.IdentityManagement.Components;
+using Content.Shared.Inventory;
 using Robust.Shared.Random;
 using Robust.Shared.Prototypes;
 
@@ -56,7 +57,7 @@ public sealed partial class ChameleonClothingSystem : SharedChameleonClothingSys
         if (string.IsNullOrEmpty(protoId) || !ProtoMan.TryIndex(protoId, out EntityPrototype? proto))
             return;
 
-        if (validate && !IsValidTarget(proto, component.Slot, component.RequireTag))
+        if (validate && !IsValidTarget(proto, component.Slot, component.RequireTag, component.Slot != SlotFlags.NONE))
             return;
 
         component.Default = protoId;

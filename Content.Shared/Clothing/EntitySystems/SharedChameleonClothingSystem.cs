@@ -103,8 +103,14 @@ public abstract partial class SharedChameleonClothingSystem : EntitySystem
 
     protected void UpdateSize(EntityUid uid, EntityPrototype proto)
     {
-        if (!TryComp(uid, out ItemComponent? itemComp) || !proto.TryComp(out ItemComponent? itemProto, Factory))
+        if (!TryComp(uid, out ItemComponent? itemComp))
             return;
+
+        if (!proto.TryComp(out ItemComponent? itemProto, Factory))
+        {
+            _itemSystem.SetSize(uid, "Colossal", itemComp); //if target is not an item, make it colossal
+            return;
+        }
 
         _itemSystem.SetSize(uid, itemProto.Size, itemComp);
         _itemSystem.SetShape(uid, itemProto.Shape, itemComp);
@@ -207,7 +213,7 @@ public abstract partial class SharedChameleonClothingSystem : EntitySystem
     /// <summary>
     ///     Check if this entity prototype is valid target for chameleon item.
     /// </summary>
-    public bool IsValidTarget(EntityPrototype proto, SlotFlags chameleonSlot = SlotFlags.NONE, string? requiredTag = null)
+    public bool IsValidTarget(EntityPrototype proto, SlotFlags chameleonSlot = SlotFlags.NONE, string? requiredTag = null, bool? isClothing = null)
     {
         // check if entity is valid
         if (proto.Abstract || proto.HideSpawnMenu)
@@ -223,8 +229,14 @@ public abstract partial class SharedChameleonClothingSystem : EntitySystem
         if (requiredTag != null && !(tag != null && _tag.HasTag(tag, requiredTag) || whitelist != null && HasTag(whitelist, requiredTag)))
             return false;
 
-        // check if it's valid clothing
-        if (proto.TryComp(out ClothingComponent? clothing, Factory) && !clothing.Slots.HasFlag(chameleonSlot))
+        proto.TryComp(out ClothingComponent? clothing, Factory);
+
+        // if limiting to only clothing, do not allow non clothing or clothing without slots or clothing that does not match the assigned slot
+        if (isClothing == true && (clothing == null || clothing.Slots == SlotFlags.NONE || !clothing.Slots.HasFlag(chameleonSlot)))
+            return false;
+
+        // if not allowing clothing but item has clothing component, check to make sure its SlotFlag is only NONE or has SUITSTORAGE (EG: weapons which can be worn on the back)
+        if (isClothing == false && clothing != null && !(clothing.Slots == SlotFlags.NONE || clothing.Slots.HasFlag(SlotFlags.SUITSTORAGE)))
             return false;
 
         return true;
@@ -240,7 +252,7 @@ public abstract partial class SharedChameleonClothingSystem : EntitySystem
         {
             foreach (var proto in _data[slot])
             {
-                if (IsValidTarget(ProtoMan.Index(proto), slot, tag))
+                if (IsValidTarget(ProtoMan.Index(proto), slot, tag, slot != SlotFlags.NONE))
                     validTargets.Add(proto);
             }
         }
