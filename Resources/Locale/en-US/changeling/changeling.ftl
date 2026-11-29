@@ -71,7 +71,6 @@ changeling-fleshtomb-not-dead = We can only entomb a corpse.
 changeling-rapid-recovery-dead = We aren't strong enough.
 changeling-rapid-recovery-in-horror-form = Our form is already rapidly healing.
 
-
 # other
 changeling-action-fail-generic = We cannot do this right now.
 changeling-paused-map-name = Changeling identity storage map
