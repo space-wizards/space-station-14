@@ -1,6 +1,6 @@
 # antag selection
 roles-antag-changeling-name = Changeling
-roles-antag-changeling-objective = A intelligent predator that assumes the identities of its victims.
+roles-antag-changeling-objective = Use shapeshifting and mutations to hide among the crew and devour them unnoticed.
 
 # devour
 changeling-devour-attempt-failed-cannot-devour = We cannot devour this!
@@ -64,11 +64,19 @@ changeling-fake-mindshield-disabled = We stop emitting fake mindshield waves.
 # chemicals
 changeling-not-enough-chemicals = We don't have enough Chemicals.
 
+# fleshtomb
+changeling-fleshtomb-not-dead = We can only entomb a corpse.
+
+# rapid recovery
+changeling-rapid-recovery-dead = We aren't strong enough.
+changeling-rapid-recovery-in-horror-form = Our form is already rapidly healing.
+
 # other
 changeling-action-fail-generic = We cannot do this right now.
 changeling-paused-map-name = Changeling identity storage map
 changeling-cocoon-success = We encase {THE($target)} in a fleshy tomb.
 changeling-cocoon-doafter = [color=red]{ CAPITALIZE(SUBJECT($user)) } { CONJUGATE-BE($user) } covering { THE($target) } in a fleshy mass![/color]
+changeling-rapid-recovery-doafter = [color=red]{ CAPITALIZE(POSS-ADJ($user)) } flesh is writhing and convulsing! [/color]
 
 # horror transformation
 changeling-horror-alert-time-name = Remaining time
