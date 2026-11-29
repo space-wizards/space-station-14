@@ -4,7 +4,6 @@ using System.Numerics;
 namespace Content.Shared.Power.Components;
 
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
-//[Access(typeof(ExtensionCableSystem))] TODO do the access control and fix comments here
 public sealed partial class ExtensionCableReceiverComponent : Component
 {
     /// <summary>
@@ -32,16 +31,15 @@ public sealed partial class ExtensionCableReceiverComponent : Component
     public int ReceptionRange = 3;
 
     /// <summary>
-    /// The max distance from a <see cref="ExtensionCableProviderComponent"/> that this can receive power from.
+    /// List of client side extension cords, one for every tile of extension cord
     /// </summary>
     [DataField]
     public List<EntityUid?> ExtensionCordsEntity = new();
 
-    [DataField]
-    //public Color CableColor = Color.LightGreen;
-    public Color CableColor = Color.Green.WithAlpha(0.4f);
-
-    [DataField]
+    /// <summary>
+    /// prefix for extensioncable textures
+    /// </summary>
+    [DataField(readOnly: true)]
     public string ExtensionStatePrefix = "extensioncable_";
 }
 

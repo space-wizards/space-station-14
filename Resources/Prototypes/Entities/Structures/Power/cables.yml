@@ -274,6 +274,7 @@
     sprite: Structures/Power/Cables/extension_cable.rsi
     state: extensioncable_1
     drawdepth: LowFloors
+    color: "#00800066"
   - type: Appearance
     netsync: false
   - type: SubFloorHide

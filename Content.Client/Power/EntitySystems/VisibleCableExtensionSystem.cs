@@ -1,18 +1,13 @@
-using Content.Client.SubFloor;
 using Content.Shared.Power.Components;
 using Robust.Client.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 using System.Numerics;
-using static Content.Shared.Fax.AdminFaxEuiMsg;
 
 namespace Content.Client.Power.VisibleCableExtension;
 
-//TODO it's a bad aproach to make this clientside
-// just make it shared, PVS is hell
-
 /// <summary>
-/// Spawns a client-side visual line between an <see cref="ExtensionCableReceiverComponent"/>
+/// Spawns a client-side only extension cable between an <see cref="ExtensionCableReceiverComponent"/>
 /// and its connected <see cref="ExtensionCableReceiverComponent.Provider"/>.
 /// </summary>
 public sealed partial class VisibleCableExtensionSystem : EntitySystem
@@ -24,41 +19,32 @@ public sealed partial class VisibleCableExtensionSystem : EntitySystem
     [Dependency] private EntityQuery<SpriteComponent> _spriteQuery = default!;
 
     [SubscribeLocalEvent]
-    private void OnAfterAutoHandleState(Entity<ExtensionCableReceiverComponent> ent, ref AfterAutoHandleStateEvent args)
-    {
-        UpdateCable(ent);
-    }
+    private void OnAfterAutoHandleState(Entity<ExtensionCableReceiverComponent> ent, ref AfterAutoHandleStateEvent args) => UpdateCable(ent);
 
     [SubscribeLocalEvent]
-    private void OnAnchorStateChangedEvent(Entity<ExtensionCableReceiverComponent> ent, ref AnchorStateChangedEvent args)
-    {
-        UpdateCable(ent);
-    }
+    private void OnAnchorStateChangedEvent(Entity<ExtensionCableReceiverComponent> ent, ref AnchorStateChangedEvent args) => UpdateCable(ent);
+
+    [SubscribeLocalEvent]
+    private void OnShutdown(Entity<ExtensionCableReceiverComponent> ent, ref ComponentShutdown args) => ClearOldEnts(ent);
 
     /// <summary>
-    /// Spawns and stretches <see cref="ExtensionLVProtoId"/> between the power receiver and its provider.
+    /// Spawns <see cref="ExtensionLVProtoId"/> between the power receiver and its provider.
     /// </summary>
     private void UpdateCable(Entity<ExtensionCableReceiverComponent> ent)
     {
-        foreach (var cord in ent.Comp.ExtensionCordsEntity)
-            QueueDel(cord);
-        ent.Comp.ExtensionCordsEntity.Clear();
+        ClearOldEnts(ent);
 
-        if (!_xformQuery.TryComp(ent, out var receiverXform))
-            return;
+        var xform = Transform(ent);
 
-        if (receiverXform.GridUid is not { } gridUid)
-            return;
-
-        if (!receiverXform.Anchored)
+        if (xform == null || xform.GridUid is not { } gridUid || !xform.Anchored)
             return;
 
         if (ent.Comp.ProviderOffset.Length() <= 0.001f)
             return;
 
-        var cab_list = GetPath4Dir(receiverXform.LocalPosition, ent.Comp.ProviderOffset);
+        var cab_list = GetPath4Dir(xform.LocalPosition, ent.Comp.ProviderOffset);
 
-        for (int i = 0; i < cab_list.Count; i++)
+        for (var i = 0; i < cab_list.Count; i++)
         {
             var spawnPos = new EntityCoordinates(gridUid, cab_list[i]);
             var effect = SpawnAtPosition(ExtensionLVProtoId, spawnPos);
@@ -67,13 +53,10 @@ public sealed partial class VisibleCableExtensionSystem : EntitySystem
                 var mask = CalculateMask(i, cab_list);
                 if (mask == PathSegment.None)
                     continue;
-
                 _sprite.LayerSetRsiState((effect, sprite), 0, $"{ent.Comp.ExtensionStatePrefix}{(int)mask}");
-                _sprite.SetColor((effect, sprite), ent.Comp.CableColor);
             }
             ent.Comp.ExtensionCordsEntity.Add(effect);
         }
-
     }
 
     private PathSegment CalculateMask(int v, List<Vector2> cab_list)
@@ -100,7 +83,7 @@ public sealed partial class VisibleCableExtensionSystem : EntitySystem
         if (toPrev.X == 0 && toNext.X == 0)
             return PathSegment.Vertical;
 
-        // Bends: combine both neighbor directions
+        // Bend corner cable segments
         var combined = toPrev + toNext;
 
         if (combined.X > 0 && combined.Y > 0) return PathSegment.BendUpRight;
@@ -122,7 +105,8 @@ public sealed partial class VisibleCableExtensionSystem : EntitySystem
     }
 
     /// <summary>
-    /// Spawns and stretches <see cref="ExtensionLVProtoId"/> between the power receiver and its provider.
+    /// calculates a list of tile positions between a start and end.
+    /// Start is LocalPosition of the receiver, end is the relative offset from receiver to provider.
     /// </summary>
     public static List<Vector2> GetPath4Dir(Vector2 start, Vector2 relativeEnd)
     {
@@ -165,8 +149,7 @@ public sealed partial class VisibleCableExtensionSystem : EntitySystem
         return path;
     }
 
-    [SubscribeLocalEvent]
-    private void OnShutdown(Entity<ExtensionCableReceiverComponent> ent, ref ComponentShutdown args)
+    private void ClearOldEnts(Entity<ExtensionCableReceiverComponent> ent)
     {
         foreach (var cord in ent.Comp.ExtensionCordsEntity)
             QueueDel(cord);
