@@ -1,3 +1,4 @@
+using System.Linq;
 using Content.Shared.Examine;
 using Content.Shared.Inventory;
 using Content.Shared.Mobs;
@@ -236,7 +237,7 @@ public abstract partial class StealthSystem : EntitySystem
         if (list.Count == 0)
             return null;
 
-        var bestValues = new StealthComponent();
+        var bestValues = list.First().Comp;
 
         // The "worst" option is not changing on movement, and we search for the best option
         // So we assume the worst and hope for the best :)
