@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Numerics;
 using Content.Server.Power.Components;
 using Content.Shared.Power.Components;
 using Robust.Shared.Map.Components;
@@ -63,11 +64,10 @@ public sealed partial class ExtensionCableSystem : EntitySystem
             if (!_cableProviderQuery.TryComp(receiver.Comp.Provider, out var comProvider))
                 continue;
             comProvider!.LinkedReceivers.Remove(receiver);
-            receiver.Comp.Provider = provider;
+            SetProvider(receiver, provider);
             provider.Comp.LinkedReceivers.Add(receiver);
             RaiseLocalEvent(receiver, new ProviderConnectedEvent(provider), broadcast: false);
             RaiseLocalEvent(provider, new ReceiverConnectedEvent(receiver), broadcast: false);
-            Dirty(receiver);
         }
     }
 
@@ -88,8 +88,7 @@ public sealed partial class ExtensionCableSystem : EntitySystem
         {
             if (!_cableReceiverQuery.TryComp(receiverId, out var comReceiver))
                 continue;
-            comReceiver!.Provider = null;
-            Dirty(receiverId!, comReceiver);
+            SetProvider((receiverId, comReceiver), null);
             RaiseLocalEvent(receiverId, new ProviderDisconnectedEvent(provider), broadcast: false);
             RaiseLocalEvent(providerId, new ReceiverDisconnectedEvent((receiverId, comReceiver)), broadcast: false);
         }
@@ -138,6 +137,16 @@ public sealed partial class ExtensionCableSystem : EntitySystem
         }
     }
 
+    private void SetProvider(Entity<ExtensionCableReceiverComponent> ent, EntityUid? provider)
+    {
+        ent.Comp.Provider = provider;
+        if (provider == null)
+            ent.Comp.ProviderOffset = Vector2.Zero;
+        else
+            ent.Comp.ProviderOffset = Transform(provider.Value).LocalPosition - Transform(ent.Owner).LocalPosition;
+        Dirty(ent);
+    }
+
     #endregion
 
     #region Receiver
@@ -148,8 +157,7 @@ public sealed partial class ExtensionCableSystem : EntitySystem
             return;
 
         var providerId = receiver.Provider;
-        receiver.Provider = null;
-        Dirty(uid, receiver);
+        SetProvider((uid, receiver), null);
 
         if (providerId != null && _cableProviderQuery.TryComp(providerId, out var comProvider))
         {
@@ -216,8 +224,7 @@ public sealed partial class ExtensionCableSystem : EntitySystem
             comProvider.LinkedReceivers.Remove(receiver);
         }
 
-        receiver.Comp.Provider = null;
-        Dirty(receiver);
+        SetProvider(receiver, null);
     }
 
     private void TryFindAndSetProvider(Entity<ExtensionCableReceiverComponent> receiver, TransformComponent? xform = null)
@@ -229,11 +236,11 @@ public sealed partial class ExtensionCableSystem : EntitySystem
         if (!TryFindAvailableProvider(uid, receiver.Comp.ReceptionRange, out var provider, xform))
             return;
 
-        receiver.Comp.Provider = provider;
+        SetProvider(receiver, provider);
+
         provider.Value.Comp.LinkedReceivers.Add(receiver);
         RaiseLocalEvent(uid, new ProviderConnectedEvent(provider), broadcast: false);
         RaiseLocalEvent(provider.Value, new ReceiverConnectedEvent((uid, receiver)), broadcast: false);
-        Dirty(receiver);
     }
 
     private bool TryFindAvailableProvider(EntityUid owner, float range, [NotNullWhen(true)] out Entity<ExtensionCableProviderComponent>? foundProvider, TransformComponent? xform = null)

@@ -34,7 +34,6 @@ public sealed partial class VisibleCableExtensionSystem : EntitySystem
     {
         UpdateCable(ent);
     }
-    private static readonly float LvCableOffset = 0.22f;
 
     /// <summary>
     /// Spawns and stretches <see cref="ExtensionLVProtoId"/> between the power receiver and its provider.
@@ -45,26 +44,19 @@ public sealed partial class VisibleCableExtensionSystem : EntitySystem
             QueueDel(cord);
         ent.Comp.ExtensionCordsEntity.Clear();
 
-        if (ent.Comp.Provider is not { } providerUid || TerminatingOrDeleted(providerUid))
+        if (!_xformQuery.TryComp(ent, out var receiverXform))
             return;
 
-        if (!_xformQuery.TryComp(ent, out var receiverXform) ||
-            !_xformQuery.TryComp(providerUid, out var providerXform))
-            return;
-
-        if (receiverXform.GridUid is not { } gridUid || gridUid != providerXform.GridUid)
+        if (receiverXform.GridUid is not { } gridUid)
             return;
 
         if (!receiverXform.Anchored)
             return;
 
-        var diff = receiverXform.LocalPosition - providerXform.LocalPosition;
-        var angle = diff.ToAngle();
-        var distance = diff.Length();
-        if (distance <= 0.001f)
+        if (ent.Comp.ProviderOffset.Length() <= 0.001f)
             return;
 
-        var cab_list = GetPath4Dir(receiverXform.LocalPosition, providerXform.LocalPosition);
+        var cab_list = GetPath4Dir(receiverXform.LocalPosition, ent.Comp.ProviderOffset);
 
         for (int i = 0; i < cab_list.Count; i++)
         {
@@ -129,22 +121,26 @@ public sealed partial class VisibleCableExtensionSystem : EntitySystem
         return PathSegment.None;
     }
 
-    public static List<Vector2> GetPath4Dir(Vector2 start, Vector2 end)
+    /// <summary>
+    /// Spawns and stretches <see cref="ExtensionLVProtoId"/> between the power receiver and its provider.
+    /// </summary>
+    public static List<Vector2> GetPath4Dir(Vector2 start, Vector2 relativeEnd)
     {
-        int x = (int)(start.X - 0.5f);
-        int y = (int)(start.Y - 0.5f);
-        int endX = (int)(end.X - 0.5f);
-        int endY = (int)(end.Y - 0.5f);
+        int x = (int)MathF.Floor(start.X);
+        int y = (int)MathF.Floor(start.Y);
 
-        int dx = Math.Abs(endX - x);
-        int dy = Math.Abs(endY - y);
-        int stepX = Math.Sign(endX - x);
-        int stepY = Math.Sign(endY - y);
+        int deltaX = (int)MathF.Round(relativeEnd.X);
+        int deltaY = (int)MathF.Round(relativeEnd.Y);
+
+        int dx = Math.Abs(deltaX);
+        int dy = Math.Abs(deltaY);
+        int stepX = Math.Sign(deltaX);
+        int stepY = Math.Sign(deltaY);
 
         int totalSteps = dx + dy;
         var path = new List<Vector2>(totalSteps + 1)
         {
-            new Vector2(x + 0.5f, y + 0.5f)
+            start
         };
 
         int ix = 0;

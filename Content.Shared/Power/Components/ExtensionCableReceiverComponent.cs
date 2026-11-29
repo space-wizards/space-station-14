@@ -1,4 +1,5 @@
 using Robust.Shared.GameStates;
+using System.Numerics;
 
 namespace Content.Shared.Power.Components;
 
@@ -9,8 +10,14 @@ public sealed partial class ExtensionCableReceiverComponent : Component
     /// <summary>
     /// <see cref="ExtensionCableProviderComponent"/> that is supplying power to this entity.
     /// </summary>
-    [DataField, AutoNetworkedField]
+    [DataField]
     public EntityUid? Provider;
+
+    /// <summary>
+    /// <see cref="ExtensionCableProviderComponent"/> that is supplying power to this entity.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public Vector2 ProviderOffset;
 
     /// <summary>
     /// Is power this entity in the state to receive power.
