@@ -35,7 +35,7 @@ public sealed partial class InStealthComponent : Component
     /// </summary>
     [DataField, AutoNetworkedField]
     [Access(typeof(StealthSystem), Other = AccessPermissions.None)]
-    public float LastVisibility = 1;
+    public float LastVisibility = 1f;
 
     /// <summary>
     /// Time at which <see cref="LastVisibility"/> was set. Null implies the entity is currently paused and not
