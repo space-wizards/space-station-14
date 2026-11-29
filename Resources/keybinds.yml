@@ -159,7 +159,8 @@ binds:
   mod1: Control
 - function: EditorCopyObject
   type: State
-  key: P
+  key: MouseMiddle
+  mod1: Alt
 - function: SwapHands
   type: State
   key: X
