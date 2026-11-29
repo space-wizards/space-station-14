@@ -176,7 +176,8 @@ public sealed partial class MetabolizerSystem : EntitySystem
         var rand = SharedRandomExtensions.PredictedRandom(_gameTiming, GetNetEntity(ent), GetNetEntity(solutionOwner));
         rand.Shuffle(list);
 
-        var isDead = _mobStateSystem.IsDead(solutionOwner.Value);
+        var actualEntity = ent.Comp2?.Body ?? solutionOwner.Value;
+        var isDead = _mobStateSystem.IsDead(actualEntity);
 
         int reagents = 0;
         foreach (var (reagent, quantity) in list)
@@ -223,8 +224,6 @@ public sealed partial class MetabolizerSystem : EntitySystem
             // still remove reagents
             if (isDead && !proto.WorksOnTheDead)
                 continue;
-
-            var actualEntity = ent.Comp2?.Body ?? solutionOwner.Value;
 
             // do all effects, if conditions apply
             foreach (var effect in entry.Effects)
