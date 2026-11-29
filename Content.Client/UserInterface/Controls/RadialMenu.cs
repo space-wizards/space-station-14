@@ -331,6 +331,8 @@ public sealed class RadialMenuOuterAreaButton : RadialMenuButtonBase
 [Virtual]
 public class RadialMenuButton : RadialMenuButtonBase
 {
+    public const string PseudoClassActive = "positive";
+
     /// <summary>
     /// Upon clicking this button the radial menu will be moved to the layer of this control.
     /// </summary>
@@ -345,16 +347,16 @@ public class RadialMenuButton : RadialMenuButtonBase
     /// <summary>
     /// Flag for marking this option as 'currently active'.
     /// </summary>
-    public bool IsActive
+    public bool IsSelected
     {
         get;
         set
         {
             field = value;
             if (value)
-                AddStylePseudoClass(StyleClass.Positive);
+                AddStylePseudoClass(PseudoClassActive);
             else
-                RemoveStylePseudoClass(StyleClass.Positive);
+                RemoveStylePseudoClass(PseudoClassActive);
         }
     }
 
@@ -699,7 +701,7 @@ public class RadialMenuButtonWithSector : RadialMenuButton, IRadialMenuItemWithS
                 throw new ArgumentOutOfRangeException();
         }
 
-        if (IsActive)
+        if (IsSelected)
             AddStylePseudoClass(StyleClass.Positive);
     }
 }

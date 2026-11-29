@@ -148,10 +148,12 @@ public sealed partial class SimpleRadialMenu : RadialMenu
             ? ConvertToButtonWithSector(model, settings)
             : new RadialMenuButton();
 
-        button.IsActive = model.IsActive;
+        button.IsSelected = model.IsSelected;
 
-        if (model.StyleClass != null)
-            button.AddStyleClass(model.StyleClass);
+        foreach (var styleClassToAdd in model.StyleClasses)
+        {
+            button.AddStyleClass(styleClassToAdd);
+        }
 
         button.SetSize = new Vector2(64f, 64f);
         button.ToolTip = model.ToolTip;
@@ -335,6 +337,8 @@ public sealed record RadialMenuEntityPrototypeIconSpecifier(EntProtoId ProtoId) 
 /// <summary> Container for common options for radial menu button. </summary>
 public abstract class RadialMenuOptionBase
 {
+    private List<string>? _styleClasses;
+
     /// <summary>
     /// Tooltip to be displayed when button is hovered.
     /// Used for ordering if no order is given.
@@ -347,8 +351,8 @@ public abstract class RadialMenuOptionBase
     /// </summary>
     public int? Order { get; init; }
 
-    /// <summary>Style class applied to the radial menu button.</summary>
-    public string? StyleClass { get; set; }
+    /// <summary> Style classes to be applied to the radial menu button. </summary>
+    public IReadOnlyCollection<string> StyleClasses => _styleClasses ?? [];
 
     /// <summary>
     /// Specifier that describes icon to be used for radial menu button.
@@ -358,7 +362,15 @@ public abstract class RadialMenuOptionBase
     /// <summary>
     /// Marker, that button should have 'active' background color.
     /// </summary>
-    public bool IsActive { get; set; }
+    public bool IsSelected { get; set; }
+
+    /// <summary> Adds StyleClass that will be applied to radial button control. </summary>
+    public void AddStyleClass(string styleClass)
+    {
+        _styleClasses ??= [];
+
+        _styleClasses.Add(styleClass);
+    }
 }
 
 /// <summary> Base type for model of radial menu button with some action on button pressed. </summary>

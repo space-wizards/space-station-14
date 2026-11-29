@@ -65,7 +65,7 @@ public sealed partial class ChangelingTransformBoundUserInterface(EntityUid owne
             {
                 IconSpecifier = RadialMenuIconSpecifier.With(identity.Identity.Value),
                 ToolTip = Loc.GetString("changeling-transform-bui-select-entity", ("entity", identity.Identity)),
-                IsActive = currentIdentity == identity.Identity
+                IsSelected = currentIdentity == identity.Identity
             };
             buttons.Add(option);
 
@@ -82,8 +82,10 @@ public sealed partial class ChangelingTransformBoundUserInterface(EntityUid owne
                 ToolTip = (currentIdentity == identity.Identity)
                     ? Loc.GetString("changeling-transform-bui-drop-identity-cannot-drop")
                     : Loc.GetString("changeling-transform-bui-drop-identity-entity", ("entity", identity.Identity)),
-                StyleClass = droppable ? null : StyleClass.Negative,
             };
+            if(droppable)
+                dropOption.AddStyleClass(StyleClass.Negative);
+
             dropButtons.Add(dropOption);
         }
 

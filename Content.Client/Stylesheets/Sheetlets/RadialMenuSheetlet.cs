@@ -1,4 +1,3 @@
-using Content.Client.Stylesheets.Palette;
 using Content.Client.Stylesheets.SheetletConfigs;
 using Content.Client.Stylesheets.Stylesheets;
 using Content.Client.UserInterface.Controls;
@@ -24,7 +23,7 @@ public sealed class RadialMenuSheetlet<T> : Sheetlet<T> where T: PalettedStylesh
 
         var primaryPalette = sheet.PrimaryPalette;
         var positivePalette = sheet.PositivePalette;
-        var slate = Palettes.Slate;
+        var secondaryPalette = sheet.SecondaryPalette;
         return
         [
             // TODO: UNHARDCODE
@@ -48,19 +47,19 @@ public sealed class RadialMenuSheetlet<T> : Sheetlet<T> where T: PalettedStylesh
                 .Prop(RadialMenuButtonWithSector.StylePropertyBorderColor, new Color(87, 91, 127, 128)),
 
             E<RadialMenuButtonWithSector>()
-                .Pseudo(StyleClass.Positive)
+                .Pseudo(RadialMenuButton.PseudoClassActive)
                 .Prop(RadialMenuButtonWithSector.StylePropertyBackgroundColor, positivePalette.Element.WithAlpha(128)),
             E<RadialMenuButtonWithSector>()
-                .Pseudo(StyleClass.Positive, ContainerButton.StylePseudoClassHover)
+                .Pseudo(RadialMenuButton.PseudoClassActive, ContainerButton.StylePseudoClassHover)
                 .Prop(RadialMenuButtonWithSector.StylePropertyBackgroundColor, positivePalette.HoveredElement.WithAlpha(128)),
 
             E<RadialMenuButtonWithSector>()
                 .Class(StyleClass.Negative)
-                .Prop(RadialMenuButtonWithSector.StylePropertyBackgroundColor, slate.Element.WithAlpha(128)),
+                .Prop(RadialMenuButtonWithSector.StylePropertyBackgroundColor, secondaryPalette.Element.WithAlpha(128)),
             E<RadialMenuButtonWithSector>()
                 .Class(StyleClass.Negative)
                 .PseudoHovered()
-                .Prop(RadialMenuButtonWithSector.StylePropertyBackgroundColor, slate.HoveredElement.WithAlpha(128)),
+                .Prop(RadialMenuButtonWithSector.StylePropertyBackgroundColor, secondaryPalette.HoveredElement.WithAlpha(128)),
 
             E<TextureButton>()
                 .Class("RadialMenuCloseButton")
