@@ -2,6 +2,7 @@ using Content.Shared.Audio;
 using Content.Shared.Body.Components;
 using Content.Shared.Botany.Items.Components;
 using Content.Shared.Chemistry.EntitySystems;
+using Content.Shared.Clothing.Components;
 using Content.Shared.Construction.Components;
 using Content.Shared.DoAfter;
 using Content.Shared.DragDrop;
@@ -200,10 +201,7 @@ public abstract partial class BiomassReclaimerSystem : EntitySystem
         Dirty(ent.Owner, active);
         PlayStartupSound(ent);
 
-        foreach (var item in _inventory.GetHandOrInventoryEntities(toProcess.Owner))
-        {
-            _transform.DropNextTo(item, ent.Owner);
-        }
+        _inventory.DropAllEntitiesInHandOrInventory(toProcess.Owner);
 
         QueueDel(toProcess);
     }
