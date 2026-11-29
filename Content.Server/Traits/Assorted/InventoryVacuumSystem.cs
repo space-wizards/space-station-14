@@ -33,6 +33,12 @@ public sealed partial class InventoryVacuumSystem : EntitySystem
     /// </summary>
     private static readonly HashSet<string> TargetItemContainerSlotWhitelist = ["back", "belt"];
 
+    [SubscribeLocalEvent]
+    private void OnComponentInit(Entity<InventoryVacuumComponent> ent, ref ComponentInit args)
+    {
+        ent.Comp.NextStealAttempt = _gameTiming.CurTime;
+    }
+
 
     public override void Update(float frameTime)
     {
@@ -102,7 +108,8 @@ public sealed partial class InventoryVacuumSystem : EntitySystem
             var targetItemContainers = _containerSystem.GetAllContainers(targetItemCandidate);
             if (slot is not null
                 && TargetItemContainerSlotWhitelist.Contains(slot.Name)
-                && targetItemContainers.Any())
+                && targetItemContainers.Any()
+                && targetItemContainers.First().Count > 0)
             {
                 var candidateContainer = targetItemContainers.First();
                 targetItem = _random.Pick(candidateContainer.ContainedEntities);
@@ -128,7 +135,7 @@ public sealed partial class InventoryVacuumSystem : EntitySystem
                     }
                 }
 
-                if (_handsSystem.TryPickupAnyHand(ent, targetItem.Value))
+                if (_handsSystem.TryPickupAnyHand(ent, targetItem.Value, animate: false))
                 {
                     return targetItem;
                 }
