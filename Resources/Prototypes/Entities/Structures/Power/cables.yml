@@ -266,16 +266,17 @@
 
 - type: entity
   id: VisibleCableExtensionLV
+  categories: [ HideSpawnMenu ]
   components:
   - type: Transform
     anchored: true
   - type: Sprite
     sprite: Structures/Power/Cables/extension_cable.rsi
-    state: extensioncable_3
-    color: LightGreen
-    drawdepth: ThinWire
+    state: extensioncable_1
+    drawdepth: LowFloors
   - type: Appearance
     netsync: false
   - type: SubFloorHide
-  - type: Visibility
-    layer: 1
+  - type: Tag
+    tags:
+    - HideContextMenu

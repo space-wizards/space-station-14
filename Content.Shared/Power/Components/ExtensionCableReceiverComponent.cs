@@ -31,8 +31,8 @@ public sealed partial class ExtensionCableReceiverComponent : Component
     public List<EntityUid?> ExtensionCordsEntity = new();
 
     [DataField]
-    public Color CableColor = Color.LightGreen;
-    //public Color CableColor = Color.Green.WithAlpha(0.4f); TODO change to this before release
+    //public Color CableColor = Color.LightGreen;
+    public Color CableColor = Color.Green.WithAlpha(0.4f);
 
     [DataField]
     public string ExtensionStatePrefix = "extensioncable_";
