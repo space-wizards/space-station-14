@@ -3,7 +3,7 @@ using Robust.Shared.GameStates;
 namespace Content.Shared.Power.Components;
 
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
-//[Access(typeof(ExtensionCableSystem))]
+//[Access(typeof(ExtensionCableSystem))] TODO do the access control and fix comments here
 public sealed partial class ExtensionCableReceiverComponent : Component
 {
     /// <summary>
@@ -28,5 +28,12 @@ public sealed partial class ExtensionCableReceiverComponent : Component
     /// The max distance from a <see cref="ExtensionCableProviderComponent"/> that this can receive power from.
     /// </summary>
     [DataField]
-    public EntityUid? ExtensionCordEntity;
+    public List<EntityUid?> ExtensionCordsEntity = new();
+
+    [DataField]
+    public Color CableColor = Color.LightGreen;
+    //public Color CableColor = Color.Green.WithAlpha(0.4f); TODO change to this before release
+
+    [DataField]
+    public string ExtensionStatePrefix = "extensioncable_";
 }

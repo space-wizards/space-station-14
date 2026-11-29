@@ -271,8 +271,8 @@
     anchored: true
   - type: Sprite
     sprite: Structures/Power/Cables/extension_cable.rsi
-    state: ext_cable
-    color: Green
+    state: extensioncable_3
+    color: LightGreen
     drawdepth: ThinWire
   - type: Appearance
     netsync: false

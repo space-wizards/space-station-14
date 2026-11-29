@@ -4,6 +4,7 @@ using Robust.Client.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 using System.Numerics;
+using static Content.Shared.Fax.AdminFaxEuiMsg;
 
 namespace Content.Client.Power.VisibleCableExtension;
 
@@ -40,8 +41,9 @@ public sealed partial class VisibleCableExtensionSystem : EntitySystem
     /// </summary>
     private void UpdateCable(Entity<ExtensionCableReceiverComponent> ent)
     {
-        QueueDel(ent.Comp.ExtensionCordEntity);
-        ent.Comp.ExtensionCordEntity = null;
+        foreach (var cord in ent.Comp.ExtensionCordsEntity)
+            QueueDel(cord);
+        ent.Comp.ExtensionCordsEntity.Clear();
 
         if (ent.Comp.Provider is not { } providerUid || TerminatingOrDeleted(providerUid))
             return;
@@ -62,39 +64,67 @@ public sealed partial class VisibleCableExtensionSystem : EntitySystem
         if (distance <= 0.001f)
             return;
 
-        var spawnPos = new EntityCoordinates(gridUid, providerXform.LocalPosition);
-        var effect = SpawnAtPosition(ExtensionLVProtoId, spawnPos);
+        var cab_list = GetPath4Dir(receiverXform.LocalPosition, providerXform.LocalPosition);
 
-        var extraOffset = OffsetForDirection(angle);
-        var adjustedDistance = MathF.Max(0.001f, distance + extraOffset);
-        var centerDist = (distance - extraOffset) * 0.5f;
-
-        if (_spriteQuery.TryComp(effect, out var sprite))
+        foreach (var (cord, mask) in cab_list)
         {
-            _sprite.SetScale((effect, sprite), new Vector2(adjustedDistance, 1f));
-            _sprite.SetRotation((effect, sprite), angle);
-            _sprite.SetOffset((effect, sprite), diff / distance * centerDist);
+            var spawnPos = new EntityCoordinates(gridUid, cord);
+            var effect = SpawnAtPosition(ExtensionLVProtoId, spawnPos);
+            if (_spriteQuery.TryComp(effect, out var sprite))
+            {
+                _sprite.LayerSetRsiState((effect, sprite), 0, $"{ent.Comp.ExtensionStatePrefix}{(int)mask}");
+                _sprite.SetColor((effect, sprite), ent.Comp.CableColor);
+            }
+            ent.Comp.ExtensionCordsEntity.Add(effect);
         }
 
-        ent.Comp.ExtensionCordEntity = effect;
     }
 
-    /// <summary>
-    /// LV cables sit slightly off-center on a tile; offsets the start so the extension stretches from the LV cable.
-    /// </summary>
-    private static float OffsetForDirection(Angle angle)
+    public static List<(Vector2, int)> GetPath4Dir(Vector2 start, Vector2 end)
     {
-        return angle.GetCardinalDir() switch
+        int x = (int)(start.X - 0.5f);
+        int y = (int)(start.Y - 0.5f);
+        int endX = (int)(end.X - 0.5f);
+        int endY = (int)(end.Y - 0.5f);
+
+        int dx = Math.Abs(endX - x);
+        int dy = Math.Abs(endY - y);
+        int stepX = Math.Sign(endX - x);
+        int stepY = Math.Sign(endY - y);
+
+        int totalSteps = dx + dy;
+        var path = new List<(Vector2, int)> (totalSteps + 1)
         {
-            Direction.South or Direction.West => LvCableOffset,
-            Direction.North or Direction.East => -LvCableOffset,
-            _ => 0f,
+            (new Vector2(x + 0.5f, y + 0.5f), 3)
         };
+
+        int ix = 0;
+        int iy = 0;
+
+        for (int i = 0; i < totalSteps; i++)
+        {
+            if ((2 * ix + 1) * dy < (2 * iy + 1) * dx)
+            {
+                x += stepX;
+                ix++;
+            }
+            else
+            {
+                y += stepY;
+                iy++;
+            }
+
+            path.Add((new Vector2(x + 0.5f, y + 0.5f), 4));
+        }
+
+        return path;
     }
 
     [SubscribeLocalEvent]
     private void OnShutdown(Entity<ExtensionCableReceiverComponent> ent, ref ComponentShutdown args)
     {
-        QueueDel(ent.Comp.ExtensionCordEntity);
+        foreach (var cord in ent.Comp.ExtensionCordsEntity)
+            QueueDel(cord);
+        ent.Comp.ExtensionCordsEntity.Clear();
     }
 }
