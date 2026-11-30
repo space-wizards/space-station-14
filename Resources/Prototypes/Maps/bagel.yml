@@ -16,7 +16,7 @@
           emergencyShuttlePath: /Maps/Shuttles/emergency_lox.yml
         - type: StationJobs
           availableJobs:
-            # TOTAL: 66 job slots
+            # TOTAL: 68 job slots
             # Command (7)
             Captain: [ 1, 1 ]
             HeadOfPersonnel: [ 1, 1 ]
@@ -34,9 +34,9 @@
             Librarian: [ 0, 1 ]
             ServiceWorker: [ 0, 2 ]
             Reporter: [ 0, 2 ]
-            # Engineering (8)
-            AtmosphericTechnician: [ 1, 2 ]
-            StationEngineer: [ 2, 4 ]
+            # Engineering (10)
+            AtmosphericTechnician: [ 2, 3 ]
+            StationEngineer: [ 2, 5 ]
             TechnicalAssistant: [ 0, 2 ]
             # Medical (8)
             Chemist: [ 1, 2 ]
