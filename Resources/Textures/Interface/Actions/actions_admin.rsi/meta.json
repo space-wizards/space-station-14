@@ -11,7 +11,7 @@
 			"name": "cargo_interface"
 		},
 		{
-			"name": "solars_interface"
+			"name": "solar_interface"
 		}
 	]
 }
