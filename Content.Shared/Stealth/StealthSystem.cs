@@ -77,12 +77,12 @@ public abstract partial class StealthSystem : EntitySystem
     /// Forcefully refreshes stealth on the target entity or its parent.
     /// Meant for internal use.
     /// </summary>
-    private void RefreshTargetStealth(Entity<StealthComponent> source, EntityUid? target)
+    private void RefreshTargetStealth(Entity<StealthComponent> source, EntityUid? target = null)
     {
         if (target != null)
         {
             // If target is provided just refresh it for the target.
-            RefreshStealth(source);
+            RefreshStealth(target.Value);
         }
         else if (source.Comp.Innate)
         {
