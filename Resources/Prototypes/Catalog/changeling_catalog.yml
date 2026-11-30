@@ -241,3 +241,17 @@
   - !type:ListingLimitedStockCondition
     stock: 1
   productAction: ActionChangelingFleshtomb
+
+- type: listing
+  id: ChangelingRapidRecovery
+  name: changeling-catalog-rapid-recovery-name
+  description: changeling-catalog-rapid-recovery-desc
+  applyToMob: true
+  cost:
+    ChangelingDNA: 10
+  categories:
+  - ChangelingStoreUtility
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+  productAction: ActionChangelingRapidRecovery
