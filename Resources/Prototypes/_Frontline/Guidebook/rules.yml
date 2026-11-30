@@ -1,0 +1,5 @@
+- type: guideEntry
+  id: FrontlineRuleset
+  name: guide-entry-rules
+  priority: 0
+  text: "/ServerInfo/_Frontline/Guidebook/ServerRules/FrontlineRules.xml"
