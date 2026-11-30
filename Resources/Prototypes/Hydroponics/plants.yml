@@ -2710,8 +2710,14 @@
     name: seeds-sunflower-name
     packetPrototype: SunflowerSeeds
     productPrototypes: [ FoodSunflower ]
-    mutationPrototypes: [ SolarflowerPlants, ShadowflowerPlants ]
   - type: Plant
+    mutationOverrides:
+      ChangeSpecies:
+        prototype: ChangeSpecies
+        effect: !type:PlantMutateSpeciesChange
+          speciesOptions:
+          - prototype: SolarflowerPlants
+          - prototype: ShadowflowerPlants
     lifespan: 20
     maturation: 6
     production: 6
