@@ -66,7 +66,7 @@ public sealed partial class InStealthComponent : Component
     /// Localization string for how you'd like to describe this effect.
     /// </summary>
     [DataField]
-    public string ExaminedDesc = "stealth-visual-effect";
+    public LocId? ExaminedDesc = "stealth-visual-effect";
 
     /// <summary>
     /// Whether the visibility of the target entity should change based on movement.

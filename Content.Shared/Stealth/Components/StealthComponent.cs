@@ -37,6 +37,12 @@ public sealed partial class StealthComponent : Component
     public float ExamineThreshold = 0.5f;
 
     /// <summary>
+    /// Localization string for how you'd like to describe this effect.
+    /// </summary>
+    [DataField]
+    public LocId? ExaminedDesc = "stealth-visual-effect";
+
+    /// <summary>
     /// Minimum visibility. Note that the visual effect caps out at -1, but this value is allowed to be larger or smaller.
     /// </summary>
     [DataField, AutoNetworkedField]

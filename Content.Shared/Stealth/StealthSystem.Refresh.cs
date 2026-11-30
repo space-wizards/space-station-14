@@ -38,6 +38,10 @@ public abstract partial class StealthSystem
     /// </summary>
     private void TryAddToRefreshEvent(Entity<StealthComponent> ent, ref RefreshStealthEvent args)
     {
+        // This stealth only cares about itself, so we shouldn't refresh it for others.
+        if (ent.Owner != args.Target && ent.Comp.Innate)
+            return;
+
         if (!ent.Comp.Enabled || ent.Comp.LifeStage > ComponentLifeStage.Running)
             return;
 

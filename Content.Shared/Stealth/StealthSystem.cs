@@ -48,9 +48,10 @@ public abstract partial class StealthSystem : EntitySystem
     }
 
     [SubscribeLocalEvent]
-    private void OnExamined(EntityUid uid, InStealthComponent component, ExaminedEvent args)
+    private void OnExamined(Entity<InStealthComponent> ent, ref ExaminedEvent args)
     {
-        args.PushMarkup(Loc.GetString(component.ExaminedDesc, ("target", uid)));
+        if (ent.Comp.ExaminedDesc != null)
+            args.PushMarkup(Loc.GetString(ent.Comp.ExaminedDesc, ("target", ent)));
     }
 
     /// <summary>
@@ -232,24 +233,25 @@ public abstract partial class StealthSystem : EntitySystem
     /// </summary>
     /// <param name="list">The list of entities.</param>
     /// <returns>A new component, containing the best attributes from the entities in the list.</returns>
-    private StealthComponent? GetBestStealthValues(List<Entity<StealthComponent>> list)
+    private StealthData? GetBestStealthValues(List<Entity<StealthComponent>> list)
     {
         if (list.Count == 0)
             return null;
 
-        var bestValues = list.First().Comp;
-
-        // The "worst" option is not changing on movement, and we search for the best option
-        // So we assume the worst and hope for the best :)
-        // I mean... It is not the "worst" for the player, but certainly the "worst" to code around if we assume it was "best"
-        bestValues.ChangeOnMovement = false;
+        var bestValues = new StealthData(list.First().Comp);
 
         foreach (var ent in list)
         {
             var comp = ent.Comp;
 
             if (comp.Prioritized) // Ignore everything. Just use the prioritized one instead.
-                return comp;
+                return new StealthData(comp);
+
+            if (comp.ExamineThreshold < bestValues.ExamineThreshold)
+            {
+                bestValues.ExamineThreshold = comp.ExamineThreshold;
+                bestValues.ExaminedDesc = comp.ExaminedDesc;
+            }
 
             bestValues.ExamineThreshold = Math.Min(bestValues.ExamineThreshold, comp.ExamineThreshold);
             bestValues.MinVisibility = Math.Min(bestValues.MinVisibility, comp.MinVisibility);
@@ -259,6 +261,10 @@ public abstract partial class StealthSystem : EntitySystem
 
             bestValues.PassiveVisibilityRate = Math.Min(bestValues.PassiveVisibilityRate, comp.PassiveVisibilityRate);
             bestValues.MovementVisibilityRate = Math.Min(bestValues.MovementVisibilityRate, comp.MovementVisibilityRate);
+
+            // The "worst" option is not changing on movement, and we search for the best option
+            // So we assume the worst and hope for the best :)
+            // I mean... It is not the "worst" for the player, but certainly the "worst" to code around if we assume it was "best"
             bestValues.ChangeOnMovement |= comp.ChangeOnMovement;
         }
 
@@ -285,6 +291,41 @@ public sealed class GetVisibilityModifiersEvent : EntityEventArgs
         Stealth = stealth;
         SecondsSinceUpdate = secondsSinceUpdate;
         FlatModifier = flatModifier;
+    }
+}
+
+/// <summary>
+/// Just used to neatly pass around stealth data.
+/// </summary>
+[DataDefinition]
+public sealed partial class StealthData // Not used in the actual component because itd cause a huge breaking change and dirtying all of this data would be very expensive on every refresh.
+{
+    public float ExamineThreshold;
+    public LocId? ExaminedDesc;
+    public float MinVisibility;
+    public float MaxVisibility;
+    public float ShimmerFrequency;
+    public float? Visibility;
+    public float PassiveVisibilityRate;
+    public float MovementVisibilityRate;
+    public bool ChangeOnMovement;
+
+    public StealthData(StealthComponent comp)
+    {
+        CopyFromStealth(comp);
+    }
+
+    public void CopyFromStealth(StealthComponent comp)
+    {
+        ExamineThreshold = comp.ExamineThreshold;
+        ExaminedDesc = comp.ExaminedDesc;
+        MinVisibility = comp.MinVisibility;
+        MaxVisibility = comp.MaxVisibility;
+        ShimmerFrequency = comp.ShimmerFrequency;
+        Visibility = comp.Visibility;
+        PassiveVisibilityRate = comp.PassiveVisibilityRate;
+        MovementVisibilityRate = comp.MovementVisibilityRate;
+        ChangeOnMovement = comp.ChangeOnMovement;
     }
 }
 
