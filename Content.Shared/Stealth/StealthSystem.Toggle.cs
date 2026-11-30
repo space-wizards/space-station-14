@@ -11,10 +11,9 @@ public abstract partial class StealthSystem
         if (!ent.Comp.ItemToggle)
             return;
 
-        if (!TryComp<StealthComponent>(ent, out var stealth) || args.User == null)
+        if (!TryComp<StealthComponent>(ent, out var stealth))
             return;
 
         SetEnabled(ent, args.Activated, stealth);
-        RefreshStealth(args.User.Value);
     }
 }

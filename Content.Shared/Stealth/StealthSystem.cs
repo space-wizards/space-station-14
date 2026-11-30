@@ -4,6 +4,7 @@ using Content.Shared.Inventory;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Stealth.Components;
+using Robust.Shared.Containers;
 using Robust.Shared.Serialization;
 using Robust.Shared.Timing;
 
@@ -13,19 +14,18 @@ public abstract partial class StealthSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private SharedContainerSystem _container = default!;
 
     [SubscribeLocalEvent]
     private void OnStealthInit(Entity<StealthComponent> ent, ref MapInitEvent args)
     {
-        if (ent.Comp.Innate)
-            RefreshStealth(ent);
+        RefreshTargetStealth(ent);
     }
 
     [SubscribeLocalEvent]
     private void OnStealthShutdown(Entity<StealthComponent> ent, ref ComponentShutdown args)
     {
-        if (ent.Comp.Innate)
-            RefreshStealth(ent);
+        RefreshTargetStealth(ent);
     }
 
     [SubscribeLocalEvent]
@@ -70,8 +70,25 @@ public abstract partial class StealthSystem : EntitySystem
         component.Enabled = value;
         Dirty(uid, component);
 
-        if (component.Innate)
-            RefreshStealth(uid);
+        RefreshTargetStealth((uid, component));
+    }
+
+    /// <summary>
+    /// Forcefully refreshes stealth on the target entity or its parent.
+    /// Meant for internal use.
+    /// </summary>
+    private void RefreshTargetStealth(Entity<StealthComponent> source)
+    {
+        if (source.Comp.Innate)
+        {
+            RefreshStealth(source);
+        }
+        else if(_container.TryGetContainingContainer(source.Owner, out var container))
+        {
+            // If not innate, refresh the parent entity. 99% of the time it will be the entity holding the item/owning the status effect etc.
+            // And if someone, somehow, somewhere makes an external entity grant stealth it will almost definitely need special handling anyway.
+            RefreshStealth(container.Owner);
+        }
     }
 
     [SubscribeLocalEvent]
@@ -196,7 +213,7 @@ public abstract partial class StealthSystem : EntitySystem
     /// <param name="uid">The entity to refresh the stealth for.</param>
     public void RefreshStealth(EntityUid uid)
     {
-        if (_timing.ApplyingState)
+        if (_timing.ApplyingState || TerminatingOrDeleted(uid))
             return;
 
         var ev = new RefreshStealthEvent(uid);
@@ -205,6 +222,9 @@ public abstract partial class StealthSystem : EntitySystem
         if (ev.Entities.Count > 0 && GetBestStealthValues(ev.Entities) is { } best)
         {
             EnsureComp<InStealthComponent>(uid, out var comp);
+
+            var prevMovement = comp.Data.ChangeOnMovement;
+
             comp.Data.ExamineThreshold = best.ExamineThreshold;
             comp.Data.MaxVisibility = best.MaxVisibility;
             comp.Data.MinVisibility = best.MinVisibility;
@@ -215,11 +235,9 @@ public abstract partial class StealthSystem : EntitySystem
             comp.Data.PassiveVisibilityRate = best.PassiveVisibilityRate;
             comp.Data.Visibility = best.Visibility; // Doesn't actually do anything but copying it over for safekeeping. This is actually handled by InStealthComponent.LastVisibility.
 
-            // Our stealth is not affected by movement, and we force visibility onto the entity, so we set it.
-            // Setting visibility when we are affected by movement on every refresh is kinda ass because itll just flash us as visible briefly.
-            // So we only set it if our stealth is not affected by movement.
-            if (!comp.Data.ChangeOnMovement && best.Visibility != null)
-                SetVisibility(uid, best.Visibility.Value, comp);
+            // Only change visibility if we actually changed between movement-based and not-movement-based modes.
+            if (prevMovement != comp.Data.ChangeOnMovement)
+                SetVisibility(uid, best.Visibility ?? comp.Data.MaxVisibility, comp);
 
             DirtyField(uid, comp, nameof(InStealthComponent.Data));
         }
