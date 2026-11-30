@@ -154,11 +154,12 @@
   - type: Stealth
     enabled: false
     innate: false # We grant the stealth to the ninja, not the suit.
-    minVisibility: 0.1
-    visibility: 0.1
-    shimmerFrequency: 0.05
-    changeOnMovement: false
     prioritized: true
+    data:
+      minVisibility: 0.1
+      visibility: 0.1
+      shimmerFrequency: 0.05
+      changeOnMovement: false
   - type: PowerCellDraw
     drawRate: 1.8 # 200 seconds on the default cell
   - type: ToggleCellDraw

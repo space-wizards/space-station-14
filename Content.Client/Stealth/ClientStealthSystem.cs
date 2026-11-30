@@ -103,7 +103,7 @@ public sealed partial class ClientStealthSystem : StealthSystem
 
         _shader.SetParameter("reference", reference);
         _shader.SetParameter("visibility", visibility);
-        _shader.SetParameter("shimmer_frequency", component.ShimmerFrequency);
+        _shader.SetParameter("shimmer_frequency", component.Data.ShimmerFrequency);
 
         visibility = MathF.Max(0, visibility);
         _sprite.SetColor((uid, args.Sprite), new Color(visibility, visibility, 1, 1));

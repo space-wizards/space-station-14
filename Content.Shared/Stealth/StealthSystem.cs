@@ -4,6 +4,7 @@ using Content.Shared.Inventory;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Stealth.Components;
+using Robust.Shared.Serialization;
 using Robust.Shared.Timing;
 
 namespace Content.Shared.Stealth;
@@ -30,7 +31,7 @@ public abstract partial class StealthSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnExamineAttempt(EntityUid uid, InStealthComponent component, ExamineAttemptEvent args)
     {
-        if (GetVisibility(uid, component) > component.ExamineThreshold)
+        if (GetVisibility(uid, component) > component.Data.ExamineThreshold)
             return;
 
         // Don't block examine for owner or children of the cloaked entity.
@@ -50,8 +51,8 @@ public abstract partial class StealthSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnExamined(Entity<InStealthComponent> ent, ref ExaminedEvent args)
     {
-        if (ent.Comp.ExaminedDesc != null)
-            args.PushMarkup(Loc.GetString(ent.Comp.ExaminedDesc, ("target", ent)));
+        if (ent.Comp.Data.ExaminedDesc != null)
+            args.PushMarkup(Loc.GetString(ent.Comp.Data.ExaminedDesc, ("target", ent)));
     }
 
     /// <summary>
@@ -108,23 +109,23 @@ public abstract partial class StealthSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnMove(Entity<InStealthComponent> ent, ref MoveEvent args)
     {
-        if (_timing.ApplyingState || !ent.Comp.ChangeOnMovement)
+        if (_timing.ApplyingState || !ent.Comp.Data.ChangeOnMovement)
             return;
 
         if (args.NewPosition.EntityId != args.OldPosition.EntityId)
             return;
 
-        var delta = ent.Comp.MovementVisibilityRate * (args.NewPosition.Position - args.OldPosition.Position).Length();
+        var delta = ent.Comp.Data.MovementVisibilityRate * (args.NewPosition.Position - args.OldPosition.Position).Length();
         ModifyVisibility(ent, delta);
     }
 
     [SubscribeLocalEvent]
     private void OnGetVisibilityModifiers(Entity<InStealthComponent> ent, ref GetVisibilityModifiersEvent args)
     {
-        if (!ent.Comp.ChangeOnMovement)
+        if (!ent.Comp.Data.ChangeOnMovement)
             return;
 
-        var mod = args.SecondsSinceUpdate * ent.Comp.PassiveVisibilityRate;
+        var mod = args.SecondsSinceUpdate * ent.Comp.Data.PassiveVisibilityRate;
         args.FlatModifier += mod;
     }
 
@@ -143,7 +144,7 @@ public abstract partial class StealthSystem : EntitySystem
             component.LastUpdated = _timing.CurTime;
         }
 
-        component.LastVisibility = Math.Clamp(component.LastVisibility + delta, component.MinVisibility, component.MaxVisibility);
+        component.LastVisibility = Math.Clamp(component.LastVisibility + delta, component.Data.MinVisibility, component.Data.MaxVisibility);
         DirtyField(uid, component, nameof(InStealthComponent.LastVisibility));
         DirtyField(uid, component, nameof(InStealthComponent.LastUpdated));
     }
@@ -157,7 +158,7 @@ public abstract partial class StealthSystem : EntitySystem
         if (!Resolve(uid, ref component))
             return;
 
-        component.LastVisibility = Math.Clamp(value, component.MinVisibility, component.MaxVisibility);
+        component.LastVisibility = Math.Clamp(value, component.Data.MinVisibility, component.Data.MaxVisibility);
         if (component.LastUpdated != null)
             component.LastUpdated = _timing.CurTime;
 
@@ -185,7 +186,7 @@ public abstract partial class StealthSystem : EntitySystem
         var ev = new GetVisibilityModifiersEvent(uid, component, (float) deltaTime.TotalSeconds, 0f);
         RaiseLocalEvent(uid, ev, false);
 
-        return Math.Clamp(component.LastVisibility + ev.FlatModifier, component.MinVisibility, component.MaxVisibility);
+        return Math.Clamp(component.LastVisibility + ev.FlatModifier, component.Data.MinVisibility, component.Data.MaxVisibility);
     }
 
     /// <summary>
@@ -204,22 +205,23 @@ public abstract partial class StealthSystem : EntitySystem
         if (ev.Entities.Count > 0 && GetBestStealthValues(ev.Entities) is { } best)
         {
             EnsureComp<InStealthComponent>(uid, out var comp);
-            comp.ExamineThreshold = best.ExamineThreshold;
-            comp.MaxVisibility = best.MaxVisibility;
-            comp.MinVisibility = best.MinVisibility;
-            comp.ShimmerFrequency = best.ShimmerFrequency;
+            comp.Data.ExamineThreshold = best.ExamineThreshold;
+            comp.Data.MaxVisibility = best.MaxVisibility;
+            comp.Data.MinVisibility = best.MinVisibility;
+            comp.Data.ShimmerFrequency = best.ShimmerFrequency;
 
-            comp.ChangeOnMovement = best.ChangeOnMovement;
-            comp.MovementVisibilityRate = best.MovementVisibilityRate;
-            comp.PassiveVisibilityRate = best.PassiveVisibilityRate;
+            comp.Data.ChangeOnMovement = best.ChangeOnMovement;
+            comp.Data.MovementVisibilityRate = best.MovementVisibilityRate;
+            comp.Data.PassiveVisibilityRate = best.PassiveVisibilityRate;
+            comp.Data.Visibility = best.Visibility; // Doesn't actually do anything but copying it over for safekeeping. This is actually handled by InStealthComponent.LastVisibility.
 
             // Our stealth is not affected by movement, and we force visibility onto the entity, so we set it.
             // Setting visibility when we are affected by movement on every refresh is kinda ass because itll just flash us as visible briefly.
             // So we only set it if our stealth is not affected by movement.
-            if (!comp.ChangeOnMovement && best.Visibility != null)
+            if (!comp.Data.ChangeOnMovement && best.Visibility != null)
                 SetVisibility(uid, best.Visibility.Value, comp);
 
-            Dirty(uid, comp);
+            DirtyField(uid, comp, nameof(InStealthComponent.Data));
         }
         else
         {
@@ -238,34 +240,38 @@ public abstract partial class StealthSystem : EntitySystem
         if (list.Count == 0)
             return null;
 
-        var bestValues = new StealthData(list.First().Comp);
+        var bestValues = list.First().Comp.Data;
 
         foreach (var ent in list)
         {
             var comp = ent.Comp;
 
             if (comp.Prioritized) // Ignore everything. Just use the prioritized one instead.
-                return new StealthData(comp);
+                return comp.Data;
 
-            if (comp.ExamineThreshold < bestValues.ExamineThreshold)
+            if (comp.Data.ExamineThreshold < bestValues.ExamineThreshold)
             {
-                bestValues.ExamineThreshold = comp.ExamineThreshold;
-                bestValues.ExaminedDesc = comp.ExaminedDesc;
+                bestValues.ExamineThreshold = comp.Data.ExamineThreshold;
+                bestValues.ExaminedDesc = comp.Data.ExaminedDesc;
             }
 
-            bestValues.ExamineThreshold = Math.Min(bestValues.ExamineThreshold, comp.ExamineThreshold);
-            bestValues.MinVisibility = Math.Min(bestValues.MinVisibility, comp.MinVisibility);
-            bestValues.MaxVisibility = Math.Min(bestValues.MaxVisibility, comp.MaxVisibility);
-            bestValues.ShimmerFrequency = Math.Min(bestValues.ShimmerFrequency, comp.ShimmerFrequency);
-            bestValues.Visibility = bestValues.Visibility < comp.Visibility ? bestValues.Visibility : comp.Visibility; // Cannot check Math.Min here since these are nullable and might end up being null afterward too.
+            bestValues.ExamineThreshold = Math.Min(bestValues.ExamineThreshold, comp.Data.ExamineThreshold);
+            bestValues.MinVisibility = Math.Min(bestValues.MinVisibility, comp.Data.MinVisibility);
+            bestValues.MaxVisibility = Math.Min(bestValues.MaxVisibility, comp.Data.MaxVisibility);
+            bestValues.ShimmerFrequency = Math.Min(bestValues.ShimmerFrequency, comp.Data.ShimmerFrequency);
 
-            bestValues.PassiveVisibilityRate = Math.Min(bestValues.PassiveVisibilityRate, comp.PassiveVisibilityRate);
-            bestValues.MovementVisibilityRate = Math.Min(bestValues.MovementVisibilityRate, comp.MovementVisibilityRate);
+            bestValues.PassiveVisibilityRate = Math.Min(bestValues.PassiveVisibilityRate, comp.Data.PassiveVisibilityRate);
+            bestValues.MovementVisibilityRate = Math.Min(bestValues.MovementVisibilityRate, comp.Data.MovementVisibilityRate);
 
-            // The "worst" option is not changing on movement, and we search for the best option
-            // So we assume the worst and hope for the best :)
-            // I mean... It is not the "worst" for the player, but certainly the "worst" to code around if we assume it was "best"
-            bestValues.ChangeOnMovement |= comp.ChangeOnMovement;
+            // Setting these two separately makes no sense.
+            // So we only care for copying them if you have a set visibility that doesn't change on movement.
+            if (comp.Data.Visibility != null && !comp.Data.ChangeOnMovement)
+            {
+                // If we already have a value, pick between said value and the new one.
+                // If we don't, just pick between the incoming value twice.
+                bestValues.Visibility = Math.Min(bestValues.Visibility ?? comp.Data.Visibility.Value, comp.Data.Visibility.Value);
+                bestValues.ChangeOnMovement = comp.Data.ChangeOnMovement;
+            }
         }
 
         return bestValues;
@@ -295,37 +301,70 @@ public sealed class GetVisibilityModifiersEvent : EntityEventArgs
 }
 
 /// <summary>
-/// Just used to neatly pass around stealth data.
+/// Used to neatly store and pass around stealth data.
 /// </summary>
 [DataDefinition]
-public sealed partial class StealthData // Not used in the actual component because itd cause a huge breaking change and dirtying all of this data would be very expensive on every refresh.
+[Serializable, NetSerializable]
+public partial record struct StealthData
 {
-    public float ExamineThreshold;
-    public LocId? ExaminedDesc;
-    public float MinVisibility;
-    public float MaxVisibility;
-    public float ShimmerFrequency;
+    /// <summary>
+    /// Minimum visibility before the entity becomes unexaminable (and thus no longer appears on context menus).
+    /// </summary>
+    [DataField]
+    public float ExamineThreshold = 0.5f;
+
+    /// <summary>
+    /// Localization string for how you'd like to describe this effect.
+    /// </summary>
+    [DataField]
+    public LocId? ExaminedDesc = "stealth-visual-effect";
+
+    /// <summary>
+    /// Minimum visibility. Note that the visual effect caps out at -1, but this value is allowed to be larger or smaller.
+    /// </summary>
+    [DataField]
+    public float MinVisibility = -1f;
+
+    /// <summary>
+    /// Maximum visibility. Note that the visual effect caps out at +1, but this value is allowed to be larger or smaller.
+    /// </summary>
+    [DataField]
+    public float MaxVisibility = 1.5f;
+
+    /// <summary>
+    /// The frequency of the shimmer effect. 0 disables the shimmering, leaving only a static distortion.
+    /// </summary>
+    [DataField]
+    public float ShimmerFrequency = 1f;
+
+    /// <summary>
+    /// Forced visibility to be granted by this component.
+    /// Applies to the entity if <see cref="ChangeOnMovement"/> is false.
+    /// </summary>
+    [DataField]
     public float? Visibility;
-    public float PassiveVisibilityRate;
-    public float MovementVisibilityRate;
-    public bool ChangeOnMovement;
 
-    public StealthData(StealthComponent comp)
-    {
-        CopyFromStealth(comp);
-    }
+    /// <summary>
+    /// Whether the visibility of the target entity should change based on movement.
+    /// </summary>
+    [DataField]
+    public bool ChangeOnMovement = true;
 
-    public void CopyFromStealth(StealthComponent comp)
+    /// <summary>
+    /// Rate that effects how fast an entity's visibility passively changes.
+    /// </summary>
+    [DataField]
+    public float PassiveVisibilityRate = -0.15f;
+
+    /// <summary>
+    /// Rate for movement induced visibility changes. Scales with distance moved.
+    /// </summary>
+    [DataField]
+    public float MovementVisibilityRate = 0.2f;
+
+    public StealthData()
     {
-        ExamineThreshold = comp.ExamineThreshold;
-        ExaminedDesc = comp.ExaminedDesc;
-        MinVisibility = comp.MinVisibility;
-        MaxVisibility = comp.MaxVisibility;
-        ShimmerFrequency = comp.ShimmerFrequency;
-        Visibility = comp.Visibility;
-        PassiveVisibilityRate = comp.PassiveVisibilityRate;
-        MovementVisibilityRate = comp.MovementVisibilityRate;
-        ChangeOnMovement = comp.ChangeOnMovement;
+
     }
 }
 

@@ -81,7 +81,7 @@ public abstract partial class SharedCardboardBoxSystem : EntitySystem
             return;
 
         _stealth.SetEnabled(ent, true, stealth);
-        _stealth.SetVisibility(ent, stealth.MaxVisibility);
+        _stealth.SetVisibility(ent, stealth.Data.MaxVisibility);
     }
 
     [SubscribeLocalEvent]

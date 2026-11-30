@@ -12,10 +12,11 @@
   - type: Stealth
     enabled: false
     innate: false
-    minVisibility: 0.1
-    visibility: 0.1
-    changeOnMovement: false
     prioritized: true
+    data:
+      minVisibility: 0.1
+      visibility: 0.1
+      changeOnMovement: false
   - type: PowerCellDraw
     drawRate: 3.6 # 100 seconds
   - type: ToggleCellDraw
@@ -39,7 +40,8 @@
   description: A device that allows Xenoborgs to go truly invisible.
   components:
   - type: Stealth
-    minVisibility: -1
-    visibility: -1
+    data:
+      minVisibility: -1
+      visibility: -1
   - type: PowerCellDraw
     drawRate: 12 # 30 seconds

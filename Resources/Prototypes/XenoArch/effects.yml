@@ -756,8 +756,9 @@
     components:
     - type: Stealth
       prioritized: true
-      passiveVisibilityRate: -0.10
-      movementVisibilityRate: 0.10
+      data:
+        passiveVisibilityRate: -0.10
+        movementVisibilityRate: 0.10
 
 - type: entity
   parent: BaseXenoArtifactEffect
