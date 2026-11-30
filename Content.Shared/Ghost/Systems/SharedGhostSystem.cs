@@ -131,7 +131,6 @@ public abstract partial class SharedGhostSystem : EntitySystem
 
         if (_admin.IsAdmin(ent) || !_tag.HasTag(args.Target, FollowerSystem.PreventGhostnadoWarpTag)) //tag is used on any ghost that shouldn't be teleported to
             args.Handled = true;
-            return; // Prevents warping to admins
 
         if (!args.Pure)
             _follower.StartFollowingEntity(ent, args.Target);
