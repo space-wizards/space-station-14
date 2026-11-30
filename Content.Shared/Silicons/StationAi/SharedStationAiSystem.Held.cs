@@ -174,6 +174,9 @@ public abstract partial class SharedStationAiSystem
 
         var target = args.Target;
 
+        if (!_interaction.InRangeUnobstructed(ent.Owner, target))
+            return;
+
         var isOpen = _uiSystem.IsUiOpen(target, AiUi.Key, user);
 
         var verb = new AlternativeVerb
