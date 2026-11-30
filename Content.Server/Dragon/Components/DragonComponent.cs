@@ -10,7 +10,7 @@ namespace Content.Server.Dragon
     public sealed partial class DragonComponent : Component
     {
         /// <summary>
-        /// If we have active rifts.
+        /// A list of active rifts.
         /// </summary>
         [DataField, AutoRelationField]
         public List<EntityUid> Rifts = new();
