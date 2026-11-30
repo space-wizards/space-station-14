@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text;
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Fixtures.Attributes;
+using Content.Server.Holiday.Christmas;
 using Content.Server.Storage.Components;
 using Content.Shared.Trigger.Components.Effects;
 using Content.Shared.Trigger.Components.Triggers;
@@ -150,10 +151,15 @@ public sealed class EntityPrototypeComponentsTest : GameTest
     [Test]
     public void NoMultipleSpawnOnUse()
     {
+        CompName[] spawnOnUseCompNames =
+        [
 #pragma warning disable CS0618 // Obsolete but I partly made this test for it.
-        var spawnItemsOnUseCompName = SEntMan.ComponentFactory.CompName<SpawnItemsOnUseComponent>();
+            SEntMan.ComponentFactory.CompName<SpawnItemsOnUseComponent>(),
 #pragma warning restore CS0618
-        var spawnTableOnUseCompName = SEntMan.ComponentFactory.CompName<SpawnTableOnUseComponent>();
+            SEntMan.ComponentFactory.CompName<SpawnTableOnUseComponent>(),
+            SEntMan.ComponentFactory.CompName<RandomGiftComponent>(),
+        ];
+
         var spawnOnTriggerCompName = SEntMan.ComponentFactory.CompName<SpawnOnTriggerComponent>();
         var spawnEntityTableOnTriggerCompName = SEntMan.ComponentFactory.CompName<SpawnEntityTableOnTriggerComponent>();
 
@@ -170,11 +176,11 @@ public sealed class EntityPrototypeComponentsTest : GameTest
         {
             foreach (var proto in SProtoMan.EnumeratePrototypes<EntityPrototype>())
             {
-                if (proto.HasComp(spawnItemsOnUseCompName))
-                    comps.Add(spawnItemsOnUseCompName);
-
-                if (proto.HasComp(spawnTableOnUseCompName))
-                    comps.Add(spawnTableOnUseCompName);
+                foreach (var comp in spawnOnUseCompNames)
+                {
+                    if (proto.HasComp(comp))
+                        comps.Add(comp);
+                }
 
                 if (TryGetTriggers(proto, triggerCompNames, out var all, in triggers))
                 {
@@ -185,6 +191,8 @@ public sealed class EntityPrototypeComponentsTest : GameTest
                     if (proto.TryComp<SpawnEntityTableOnTriggerComponent>(spawnEntityTableOnTriggerCompName, out var tableOnTrigger)
                         && (all || tableOnTrigger.KeysIn.Overlaps(triggers)))
                         comps.Add(spawnEntityTableOnTriggerCompName);
+
+                    triggers.Clear();
                 }
 
                 Assert.That(comps.Count <= 1, $"Prototype {proto.ID} has multiple SpawnOnUse type components [{string.Join(", ", comps)}], this may result in unintended consequences.");
@@ -197,7 +205,6 @@ public sealed class EntityPrototypeComponentsTest : GameTest
     private bool TryGetTriggers(EntityPrototype proto, CompName[] names, out bool all, in List<string> triggers)
     {
         all = false;
-        triggers.Clear();
 
         foreach (var name in names)
         {
