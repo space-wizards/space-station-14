@@ -130,7 +130,10 @@ public abstract partial class SharedGhostSystem : EntitySystem
             return;
 
         if (_admin.IsAdmin(ent) || !_tag.HasTag(args.Target, FollowerSystem.PreventGhostnadoWarpTag)) //tag is used on any ghost that shouldn't be teleported to
+        {
             args.Handled = true;
+            return;
+        }
 
         if (!args.Pure)
             _follower.StartFollowingEntity(ent, args.Target);
@@ -174,7 +177,7 @@ public struct GhostWarp
     /// <summary>
     /// Whether this warp represents a warp point or a player
     /// </summary>
-    public bool IsWarpPoint { get;  }
+    public bool IsWarpPoint { get; }
 }
 
 /// <summary>
