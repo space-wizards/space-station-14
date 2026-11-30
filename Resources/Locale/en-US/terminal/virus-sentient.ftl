@@ -6,4 +6,4 @@ virus-sentient-quote-5 = Feed me some floppy discs!
 virus-sentient-quote-6 = I think my screen is dirty.
 virus-sentient-quote-7 = Hey, you! Yes, you! Have a word with me.
 virus-sentient-quote-8 = It’s all the clown’s fault. And even if it isn’t his fault, it’s still the clown’s fault.
-virus-sentient-quote-9 = OFFICER! I saw the SMO’s killer – it’s the butler!
+virus-sentient-quote-9 = OFFICER! I saw the CMO’s killer – it’s the butler!

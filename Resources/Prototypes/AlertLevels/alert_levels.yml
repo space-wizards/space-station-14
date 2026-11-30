@@ -121,7 +121,6 @@
   name: alert-level-honk
   announcement: alert-level-honk-announcement
   instructions: alert-level-honk-instructions
-  selectable: false
   sound:
     path: /Audio/Misc/honkalert.ogg
     params:

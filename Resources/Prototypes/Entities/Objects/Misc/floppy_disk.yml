@@ -21,6 +21,13 @@
 
 - type: entity
   parent: BaseDiskComputerVirus
+  id: BaseDiskComputerConsumable
+  abstract: true
+  components:
+  - type: DeleteOnTrigger
+
+- type: entity
+  parent: BaseDiskComputerVirus
   id: BaseDiskComputerVirusSyndicate
   abstract: true
   components:
@@ -192,7 +199,7 @@
 
 # Local
 - type: entity
-  parent: BaseDiskComputerVirus
+  parent: BaseDiskComputerConsumable
   id: DiskComputerVirusElectrify
   suffix: Virus, Electrify
   components:
@@ -206,7 +213,6 @@
       onActivateInWorld: true
       shockDamage: 15
       shockTime: 3
-  - type: DeleteOnTrigger
   - type: Label
     currentLabel: electrify.bat
 
@@ -248,7 +254,7 @@
 
 - type: entity
   name: disco floppy disk
-  parent: BaseDiskComputerVirus
+  parent: BaseDiskComputerConsumable
   id: DiskComputerVirusDisco
   suffix: Virus, Disco
   components:
@@ -258,13 +264,12 @@
     components:
     - type: RgbLightController
       cycleRate: 0.5
-  - type: DeleteOnTrigger
   - type: Label
     currentLabel: disco.bat
 
 - type: entity
   name: sentient floppy disk
-  parent: BaseDiskComputerVirus
+  parent: BaseDiskComputerConsumable
   id: DiskComputerVirusSentient
   suffix: Virus, Sentient
   components:
@@ -280,6 +285,5 @@
       hideChat: false
     - type: DatasetVocalizer
       dataset: ComputerVirusQuotes
-  - type: DeleteOnTrigger
   - type: Label
     currentLabel: sentient.bat
