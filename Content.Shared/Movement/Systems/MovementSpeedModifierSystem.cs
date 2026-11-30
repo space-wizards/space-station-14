@@ -285,7 +285,7 @@ namespace Content.Shared.Movement.Systems
         {
             Acceleration *= acceleration;
         }
-        
+
         public SlotFlags TargetSlots => ~SlotFlags.POCKET;
     }
 }
