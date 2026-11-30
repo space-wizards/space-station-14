@@ -81,7 +81,7 @@ jobs:
             -f title="${NEW_TITLE}" -f state=open --jq '.number')
           echo "Created milestone '${NEW_TITLE}' (#${NEW_NUMBER})."
 
-          # Close the current milestone 
+          # Close the current milestone
           if [[ -n "${CURRENT_NUMBER}" ]]; then
             gh api --method PATCH "repos/${REPO}/milestones/${CURRENT_NUMBER}" -f state=closed >/dev/null
             echo "Closed milestone '${CURRENT_TITLE}' (#${CURRENT_NUMBER})."
