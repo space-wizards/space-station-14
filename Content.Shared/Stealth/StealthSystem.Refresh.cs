@@ -1,3 +1,4 @@
+using Content.Shared.Actions;
 using Content.Shared.Hands;
 using Content.Shared.Inventory;
 using Content.Shared.Inventory.Events;
@@ -13,6 +14,12 @@ public abstract partial class StealthSystem
     private void OnRefreshStealth(Entity<StealthComponent> ent, ref RefreshStealthEvent args)
     {
         TryAddToRefreshEvent(ent, ref args);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnRefreshStealth(Entity<StealthComponent> ent, ref ActionRelayedEvent<RefreshStealthEvent> args)
+    {
+        TryAddToRefreshEvent(ent, ref args.Args);
     }
 
     [SubscribeLocalEvent]
@@ -53,6 +60,18 @@ public abstract partial class StealthSystem
     #endregion
 
     #region Refresh Methods
+    [SubscribeLocalEvent]
+    private void OnActionGotAdded(Entity<StealthComponent> ent, ref ActionGotAddedEvent args)
+    {
+        RefreshTargetStealth(ent, args.Container);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnActionGotRemoved(Entity<StealthComponent> ent, ref ActionGotRemovedEvent args)
+    {
+        RefreshTargetStealth(ent, args.Container);
+    }
+
     [SubscribeLocalEvent]
     private void OnStealthStatusApplied(Entity<StealthComponent> ent, ref StatusEffectAppliedEvent args)
     {

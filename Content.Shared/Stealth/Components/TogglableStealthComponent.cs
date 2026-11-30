@@ -15,4 +15,10 @@ public sealed partial class TogglableStealthComponent : Component
     /// </summary>
     [DataField, AutoNetworkedField]
     public bool ItemToggle = true;
+
+    /// <summary>
+    /// Whether stealth should be toggled via <see cref="ActionToggledEvent"/>.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public bool ActionToggle;
 }

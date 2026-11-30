@@ -653,3 +653,51 @@
     - !type:PlaySound
       sound:
         path: /Audio/Effects/lightburn.ogg # Good god please grant us more SFX
+
+- type: entity
+  parent: BaseAction
+  id: ActionChangelingChameleonSkin
+  name: Chameleon Skin
+  description: "Become invisible lol. \n\nRequires whatever Chemicals."
+  components:
+  - type: Action
+    useDelay: 5
+    raiseOnAction: true
+    checkCanInteract: false
+    checkConsciousness: false
+  - type: Sprite
+    sprite: Interface/Actions/changeling2.rsi
+    layers:
+    - state: "invis_off"
+      map: [ "enum.ActionVisuals.Icon" ]
+    - state: "invis_on"
+      map: [ "enum.ActionVisuals.IconToggled" ]
+  - type: ActionRequirements
+    failPopup: changeling-not-enough-chemicals
+    failPopupType: SmallCaution
+    requirements:
+      Performer:
+      - condition: !type:SatiationCondition
+          satiationType: Chemicals
+          min: 5
+    effects:
+      Performer:
+      - !type:Satiate
+        satiationType: Chemicals
+        factor: -5
+  - type: TogglableStealth
+    itemToggle: false
+    actionToggle: true
+  - type: Stealth
+    enabled: false
+    innate: false
+    prioritized: true
+    data:
+      maxVisibility: 0.5
+      minVisibility: -0.5
+      shimmerFrequency: 0.05
+      changeOnMovement: true
+      passiveVisibilityRate: -0.2
+      movementVisibilityRate: 0.15
+  - type: InstantAction
+    event: !type:ToggleActionEvent
