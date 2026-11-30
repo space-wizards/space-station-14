@@ -331,7 +331,7 @@ public sealed class RadialMenuOuterAreaButton : RadialMenuButtonBase
 [Virtual]
 public class RadialMenuButton : RadialMenuButtonBase
 {
-    public const string PseudoClassActive = "positive";
+    public const string PseudoClassActive = "active";
 
     /// <summary>
     /// Upon clicking this button the radial menu will be moved to the layer of this control.
@@ -702,7 +702,7 @@ public class RadialMenuButtonWithSector : RadialMenuButton, IRadialMenuItemWithS
         }
 
         if (IsSelected)
-            AddStylePseudoClass(StyleClass.Positive);
+            AddStylePseudoClass(PseudoClassActive);
     }
 }
 
