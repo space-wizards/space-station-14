@@ -24,23 +24,13 @@ public sealed partial class ClientStealthSystem : StealthSystem
         _shader = ProtoMan.Index(Shader).InstanceUnique();
     }
 
-    /// <inheritdoc/>
-    public override void SetEnabled(EntityUid uid, bool value, StealthComponent? component = null)
-    {
-        if (!Resolve(uid, ref component) || component.Enabled == value)
-            return;
-
-        base.SetEnabled(uid, value, component);
-        SetShader(uid, value);
-    }
-
     private void SetShader(EntityUid uid, bool enabled, InStealthComponent? component = null, SpriteComponent? sprite = null)
     {
         if (!Resolve(uid, ref component, ref sprite, false))
             return;
 
         _sprite.SetColor((uid, sprite), Color.White);
-        if (enabled)
+        if (enabled && !_sprite.HasPostShader(uid,  ContentPostShaderIds.Stealth))
         {
             _sprite.SetPostShader((uid, sprite), new SpriteComponent.PostShaderArgs(ContentPostShaderIds.Stealth, _shader)
             {
@@ -49,22 +39,20 @@ public sealed partial class ClientStealthSystem : StealthSystem
                 Before = ContentPostShaderIds.BeforeOutlines,
             });
         }
-        else
+        else if (!enabled && _sprite.HasPostShader(uid,  ContentPostShaderIds.Stealth))
         {
             _sprite.RemovePostShader((uid, sprite), ContentPostShaderIds.Stealth);
         }
 
         if (enabled)
         {
-            component.HadOutline = RemCompDeferred<InteractionOutlineComponent>(uid);
+            if (HasComp<InteractionOutlineComponent>(uid))
+                component.HadOutline |= RemCompDeferred<InteractionOutlineComponent>(uid);
         }
-        else
+        else if (component.HadOutline && !TerminatingOrDeleted(uid))
         {
-            if (component.HadOutline && !TerminatingOrDeleted(uid))
-            {
-                EnsureComp<InteractionOutlineComponent>(uid);
-                component.HadOutline = false;
-            }
+            EnsureComp<InteractionOutlineComponent>(uid);
+            component.HadOutline = false;
         }
     }
 
