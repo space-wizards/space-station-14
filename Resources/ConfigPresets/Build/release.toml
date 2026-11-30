@@ -1,0 +1,4 @@
+# Frontline begin - Load frontline specific settings
+[config]
+presets = "_Frontline/core"
+# Frontline end

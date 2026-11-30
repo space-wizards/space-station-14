@@ -238,6 +238,11 @@ namespace Content.Server.Entry
 #if DEBUG
             Load(CCVars.ConfigPresetDebug, "debug");
 #endif
+// Frontline begin - Our core config files should get loaded in release mode too
+#if RELEASE
+            Load(CCVars.ConfigPresetDebug, "release");
+#endif
+// Frontline end
 
 #pragma warning disable CS8321
             void Load(CVarDef<bool> cVar, string name)

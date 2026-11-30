@@ -1,4 +1,9 @@
-﻿[game]
+﻿# Frontline begin - Load frontline specific settings
+[config]
+presets = "_Frontline/core,_Frontline/development"
+# Frontline end
+
+[game]
 # Straight in-game baby
 lobbyenabled = false
 # Dev map for faster loading & convenience
