@@ -285,6 +285,7 @@ namespace Content.Shared.Movement.Systems
         {
             Acceleration *= acceleration;
         }
-        SlotFlags IInventoryRelayEvent.TargetSlots =>  ~SlotFlags.POCKET;
+        
+        public SlotFlags TargetSlots => ~SlotFlags.POCKET;
     }
 }
