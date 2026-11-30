@@ -8,7 +8,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Client.Stealth;
 
-public sealed partial class StealthSystem : SharedStealthSystem
+public sealed partial class ClientStealthSystem : StealthSystem
 {
     private static readonly ProtoId<ShaderPrototype> Shader = "Stealth";
 
@@ -22,28 +22,15 @@ public sealed partial class StealthSystem : SharedStealthSystem
         base.Initialize();
 
         _shader = ProtoMan.Index(Shader).InstanceUnique();
-
-        SubscribeLocalEvent<StealthComponent, ComponentShutdown>(OnShutdown);
-        SubscribeLocalEvent<StealthComponent, ComponentStartup>(OnStartup);
-        SubscribeLocalEvent<StealthComponent, BeforePostShaderRenderEvent>(OnShaderRender);
     }
 
-    public override void SetEnabled(EntityUid uid, bool value, StealthComponent? component = null)
-    {
-        if (!Resolve(uid, ref component) || component.Enabled == value)
-            return;
-
-        base.SetEnabled(uid, value, component);
-        SetShader(uid, value, component);
-    }
-
-    private void SetShader(EntityUid uid, bool enabled, StealthComponent? component = null, SpriteComponent? sprite = null)
+    private void SetShader(EntityUid uid, bool enabled, InStealthComponent? component = null, SpriteComponent? sprite = null)
     {
         if (!Resolve(uid, ref component, ref sprite, false))
             return;
 
         _sprite.SetColor((uid, sprite), Color.White);
-        if (enabled)
+        if (enabled && !_sprite.HasPostShader(uid,  ContentPostShaderIds.Stealth))
         {
             _sprite.SetPostShader((uid, sprite), new SpriteComponent.PostShaderArgs(ContentPostShaderIds.Stealth, _shader)
             {
@@ -52,37 +39,38 @@ public sealed partial class StealthSystem : SharedStealthSystem
                 Before = ContentPostShaderIds.BeforeOutlines,
             });
         }
-        else
+        else if (!enabled && _sprite.HasPostShader(uid,  ContentPostShaderIds.Stealth))
         {
             _sprite.RemovePostShader((uid, sprite), ContentPostShaderIds.Stealth);
         }
 
         if (enabled)
         {
-            component.HadOutline = RemCompDeferred<InteractionOutlineComponent>(uid);
+            if (HasComp<InteractionOutlineComponent>(uid))
+                component.HadOutline |= RemCompDeferred<InteractionOutlineComponent>(uid);
         }
-        else
+        else if (component.HadOutline && !TerminatingOrDeleted(uid))
         {
-            if (component.HadOutline && !TerminatingOrDeleted(uid))
-            {
-                EnsureComp<InteractionOutlineComponent>(uid);
-                component.HadOutline = false;
-            }
+            EnsureComp<InteractionOutlineComponent>(uid);
+            component.HadOutline = false;
         }
     }
 
-    private void OnStartup(EntityUid uid, StealthComponent component, ComponentStartup args)
+    [SubscribeLocalEvent]
+    private void OnStartup(EntityUid uid, InStealthComponent component, ComponentStartup args)
     {
-        SetShader(uid, component.Enabled, component);
+        SetShader(uid, true, component);
     }
 
-    private void OnShutdown(EntityUid uid, StealthComponent component, ref ComponentShutdown args)
+    [SubscribeLocalEvent]
+    private void OnShutdown(EntityUid uid, InStealthComponent component, ref ComponentShutdown args)
     {
         if (args.LifeStage != EntityLifeStage.Terminating)
             SetShader(uid, false, component);
     }
 
-    private void OnShaderRender(EntityUid uid, StealthComponent component, BeforePostShaderRenderEvent args)
+    [SubscribeLocalEvent]
+    private void OnShaderRender(EntityUid uid, InStealthComponent component, BeforePostShaderRenderEvent args)
     {
         // Distortion effect uses screen coordinates. If a player moves, the entities appear to move on screen. this
         // makes the distortion very noticeable.
@@ -103,7 +91,7 @@ public sealed partial class StealthSystem : SharedStealthSystem
 
         _shader.SetParameter("reference", reference);
         _shader.SetParameter("visibility", visibility);
-        _shader.SetParameter("shimmer_frequency", component.ShimmerFrequency);
+        _shader.SetParameter("shimmer_frequency", component.Data.ShimmerFrequency);
 
         visibility = MathF.Max(0, visibility);
         _sprite.SetColor((uid, args.Sprite), new Color(visibility, visibility, 1, 1));
