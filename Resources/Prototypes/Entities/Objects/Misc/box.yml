@@ -75,3 +75,26 @@
       Cloth: 25
   - type: StaticPrice
     price: 15
+
+- type: entity
+  parent: BaseStorageItem
+  id: FloppyDiskBox
+  name: floppy disk case
+  description: A compact plastic case designed to safely store and transport floppy disks.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/diskcases.rsi
+    state: icon_cc
+  - type: Item
+    size: Normal
+  - type: Storage
+    grid:
+    - 0,0,3,1
+    maxItemSize: Small
+    whitelist:
+      tags:
+      - ComputerFloppyDisk
+  - type: PhysicalComposition
+    materialComposition:
+      Plastic: 20
+  - type: Appearance

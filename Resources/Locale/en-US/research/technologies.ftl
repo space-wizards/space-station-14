@@ -76,6 +76,7 @@ research-technology-advanced-spray = Advanced Spray
 research-technology-launcher-syringe = Syringe Gun
 research-technology-bluespace-cargo-transport = Bluespace Cargo Transport
 research-technology-clowning-utilities = Clowning Utilities
+research-technology-computer-disks = Modified Data Storage Media
 research-technology-quantum-fiber-weaving = Quantum Fiber Weaving
 research-technology-bluespace-chemistry = Bluespace Chemistry
 research-technology-packaged-lights = Efficient Lamp Production

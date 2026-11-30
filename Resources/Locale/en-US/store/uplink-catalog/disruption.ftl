@@ -53,3 +53,33 @@ uplink-singularity-beacon-desc = A device that attracts singularities. Has to be
 
 uplink-cameraBug-name = Camera bug
 uplink-cameraBug-desc = A portable device that allows you to view the station through the lens of the station's camera systems.
+
+uplink-virus-breaker-flip-name = Virus breaker_flip.bat
+uplink-virus-breaker-flip-desc = A floppy disc containing a virus, used on the "Power Monitoring Console". It disrupts and cuts off the power supply to the station, triggering a false announcement about a power problem.
+
+uplink-virus-clerical-error-name = Virus clerical_error.bat
+uplink-virus-clerical-error-desc = A floppy disk containing a virus, used on the "Station Record Console". It hacks into the station’s staff attendance systems and deletes records, triggering a false announcement about a problem.
+
+uplink-virus-gas-leak-name = Virus gas_leak.bat
+uplink-virus-gas-leak-desc = A floppy disc containing a virus, used on the "Atmos Monitoring Console". It hacks into the gas pipeline control systems, causing a gas leak and generating a false announcement about a gas pipeline rupture.
+
+uplink-virus-power-grid-check-name = Virus power_check.bat
+uplink-virus-power-grid-check-desc = A floppy disc containing a virus, used on the "Power Monitoring Console". It hacks into the station’s power system and causes numerous APC to shut down, triggering a false announcement about a problem with the APC.
+
+uplink-virus-vent-clog-name = Virus vent_clog.bat
+uplink-virus-vent-clog-desc = A floppy disc containing a virus, used on the "Atmos Monitoring Console". The virus infiltrates the station’s gas pipeline control system, causing the ventilation system to release foam and triggering a false announcement of a fault.
+
+uplink-virus-greytide-low-name = Virus greytide1.sh
+uplink-virus-greytide-low-desc = A floppy disc containing a virus, used on the "Atmos Alerts Computer". The virus hacks into the system that controls the departmental gates, opening and closing them. Unfortunately, it is impossible to conceal the intrusion into the systems. It is a low-level virus.
+
+uplink-virus-greytide-medium-name = Virus greytide2.sh
+uplink-virus-greytide-medium-desc = A floppy disc containing a virus, used on the "Atmos Alerts Computer". The virus hacks into the system that controls the departmental gates, opening and closing them. Unfortunately, it is impossible to conceal the intrusion into the systems. It is a medium-level virus.
+
+uplink-virus-greytide-high-name = Virus greytide3.sh
+uplink-virus-greytide-high-desc = A floppy disc containing a virus, used on the "Atmos Alerts Computer". The virus hacks into the system that controls the departmental gates, opening and closing them. Unfortunately, it is impossible to conceal the intrusion into the systems. It is a high-level virus.
+
+uplink-virus-greytide-nuke-name = Virus nuketide.sh
+uplink-virus-greytide-nuke-desc = A floppy disc containing a virus, used on the "Atmos Alerts Computer". A modified Greytide virus designed for special operations at NT stations. Unlike the harmless original, it also hacks into the airlocks leading into space.
+
+uplink-virus-electrify-name = Virus electrify.bat
+uplink-virus-electrify-desc = A floppy disc containing a virus, used on any console. It causes a breakdown in the wiring insulation and disconnects the console’s earth connection. This results in an electric shock upon contact.

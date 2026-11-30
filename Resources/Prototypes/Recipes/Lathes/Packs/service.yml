@@ -27,6 +27,7 @@
   - Holoprojector
   - WetFloorSign
   - WireBrush
+  - FloppyDiskBox
 
 - type: latheRecipePack
   id: ServiceBoardsStatic
@@ -88,3 +89,10 @@
   - ReagentGrinderIndustrialMachineCircuitboard
   - JukeboxCircuitBoard
   - DawInstrumentMachineCircuitboard
+
+- type: latheRecipePack
+  id: ComputerDisks
+  recipes:
+  - DiskComputerVirusDisco
+  - DiskComputerVirusSentient
+  - DiskComputerVirusClownKeyboard

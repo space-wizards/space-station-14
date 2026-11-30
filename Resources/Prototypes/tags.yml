@@ -373,6 +373,9 @@
   id: CoordinatesDisk # Storage whitelist: DiskCase
 
 - type: Tag
+  id: ComputerFloppyDisk # Storage whitelist: BaseComputer
+
+- type: Tag
   id: CorgiWearable # inventory_template whitelist tag: lets corgis wear a clothing item with this tag in the inventory slot the tag is used in.
 
 - type: Tag #Ohioans die happy

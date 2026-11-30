@@ -62,9 +62,23 @@
     containers:
       board: !type:Container
         ents: []
+      floppy_slot: !type:ContainerSlot {}
   - type: LightningTarget
     priority: 1
   - type: RequireProjectileTarget
+  - type: ItemSlots
+    slots:
+      floppy_slot:
+        name: name-floppy-drive
+        insertOnInteract: true
+        ejectOnInteract: false
+        insertSound:
+          path: /Audio/Machines/terminal_insert_disc.ogg
+        ejectSound:
+          path: /Audio/Machines/terminal_insert_disc.ogg
+        whitelist:
+          tags:
+            - ComputerFloppyDisk
   - type: Electrified
     enabled: false
     usesApcPower: true

@@ -115,3 +115,19 @@
   instructions: alert-level-unknown-instructions
   selectable: false
   color: Gray
+
+- type: alertLevel
+  id: Honk
+  name: alert-level-honk
+  announcement: alert-level-honk-announcement
+  instructions: alert-level-honk-instructions
+  selectable: false
+  sound:
+    path: /Audio/Misc/honkalert.ogg
+    params:
+      volume: -4
+  disableSelection: true
+  color: HotPink
+  emergencyLightColor: HotPink
+  forceEnableEmergencyLights: true
+  shuttleTime: 600
