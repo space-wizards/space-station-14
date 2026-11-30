@@ -1,7 +1,7 @@
 - type: entity
   parent: MarkerBase
-  id: LightMaker
-  name: Light Maker
+  id: VirtualLight
+  name: Virtual Light
   components:
   - type: PointLight
     color: "#FFE4CE" # 5000K color temp
