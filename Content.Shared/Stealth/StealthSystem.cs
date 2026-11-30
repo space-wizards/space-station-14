@@ -77,13 +77,19 @@ public abstract partial class StealthSystem : EntitySystem
     /// Forcefully refreshes stealth on the target entity or its parent.
     /// Meant for internal use.
     /// </summary>
-    private void RefreshTargetStealth(Entity<StealthComponent> source)
+    private void RefreshTargetStealth(Entity<StealthComponent> source, EntityUid? target)
     {
-        if (source.Comp.Innate)
+        if (target != null)
         {
+            // If target is provided just refresh it for the target.
             RefreshStealth(source);
         }
-        else if(_container.TryGetContainingContainer(source.Owner, out var container))
+        else if (source.Comp.Innate)
+        {
+            // If target isn't provided and stealth is innate just refresh it for the source.
+            RefreshStealth(source);
+        }
+        else if (_container.TryGetContainingContainer(source.Owner, out var container))
         {
             // If not innate, refresh the parent entity. 99% of the time it will be the entity holding the item/owning the status effect etc.
             // And if someone, somehow, somewhere makes an external entity grant stealth it will almost definitely need special handling anyway.

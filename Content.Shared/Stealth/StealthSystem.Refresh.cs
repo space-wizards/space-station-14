@@ -56,47 +56,37 @@ public abstract partial class StealthSystem
     [SubscribeLocalEvent]
     private void OnStealthStatusApplied(Entity<StealthComponent> ent, ref StatusEffectAppliedEvent args)
     {
-        TryRefreshStealthForTarget(ent, args.Target);
+        RefreshTargetStealth(ent, args.Target);
     }
 
     [SubscribeLocalEvent]
     private void OnStealthStatusRemoved(Entity<StealthComponent> ent, ref StatusEffectRemovedEvent args)
     {
-        TryRefreshStealthForTarget(ent, args.Target);
+        RefreshTargetStealth(ent, args.Target);
     }
 
     [SubscribeLocalEvent]
     private void OnGotEquipped(Entity<StealthComponent> ent, ref GotEquippedEvent args)
     {
-        TryRefreshStealthForTarget(ent, args.EquipTarget);
+        RefreshTargetStealth(ent, args.EquipTarget);
     }
 
     [SubscribeLocalEvent]
     private void OnGotUnequipped(Entity<StealthComponent> ent, ref GotUnequippedEvent args)
     {
-        TryRefreshStealthForTarget(ent, args.EquipTarget);
+        RefreshTargetStealth(ent, args.EquipTarget);
     }
 
     [SubscribeLocalEvent]
     private void OnGotEquippedHand(Entity<StealthComponent> ent, ref GotEquippedHandEvent args)
     {
-        TryRefreshStealthForTarget(ent, args.User);
+        RefreshTargetStealth(ent, args.User);
     }
 
     [SubscribeLocalEvent]
     private void OnGotUnequippedHand(Entity<StealthComponent> ent, ref GotUnequippedHandEvent args)
     {
-        TryRefreshStealthForTarget(ent, args.User);
-    }
-
-    /// <summary>
-    /// Conditionally refreshes the stealth for an entity.
-    /// This should not be public, call <see cref="RefreshStealth"/> directly instead.
-    /// </summary>
-    private void TryRefreshStealthForTarget(Entity<StealthComponent> ent, EntityUid target)
-    {
-        if (!ent.Comp.Innate)
-            RefreshStealth(target);
+        RefreshTargetStealth(ent, args.User);
     }
     #endregion
 }
