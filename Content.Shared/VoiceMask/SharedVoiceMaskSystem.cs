@@ -78,5 +78,5 @@ public sealed class VoiceMaskToggledEvent(EntityUid mask, EntityUid source, bool
 
     public bool Active = active;
 
-    SlotFlags IInventoryRelayEvent.TargetSlots => SlotFlags.WITHOUT_POCKET;
+    public SlotFlags TargetSlots => SlotFlags.WITHOUT_POCKET;
 }

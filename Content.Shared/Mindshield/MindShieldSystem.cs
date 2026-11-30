@@ -124,7 +124,7 @@ public sealed partial class MindShieldSystem : EntitySystem
 /// Raised in order to get whether an entity is mindshielded visually, mechanically or both.
 /// </summary>
 [ByRefEvent]
-public sealed class GetMindShieldStatusEvent : EntityEventArgs, IInventoryRelayEvent, IInventoryRelayAfterImplantEvent
+public sealed class GetMindShieldStatusEvent : EntityEventArgs, IInventoryRelayAfterImplantEvent
 {
     public SlotFlags TargetSlots => SlotFlags.WITHOUT_POCKET;
     /// <summary>

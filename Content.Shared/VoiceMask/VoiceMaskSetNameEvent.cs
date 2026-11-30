@@ -1,4 +1,4 @@
-using Content.Shared.Actions;
+﻿using Content.Shared.Actions;
 using Content.Shared.Inventory;
 
 namespace Content.Shared.VoiceMask;
@@ -16,5 +16,5 @@ public sealed partial class VoiceMaskSetNameEvent : InstantActionEvent
 [ByRefEvent]
 public readonly record struct VoiceMaskNameUpdatedEvent(Entity<VoiceMaskComponent> VoiceMask, string? OldName, string NewName) : IInventoryRelayEvent
 {
-    SlotFlags IInventoryRelayEvent.TargetSlots => SlotFlags.WITHOUT_POCKET;
+    public SlotFlags TargetSlots => SlotFlags.WITHOUT_POCKET;
 }

@@ -33,5 +33,5 @@ public record struct GetEyeOffsetAttemptEvent(bool Cancelled);
 [ByRefEvent]
 public record struct GetEyeOffsetRelayedEvent(Vector2 Offset = default) : IInventoryRelayEvent
 {
-    SlotFlags IInventoryRelayEvent.TargetSlots => ~(SlotFlags.POCKET & SlotFlags.SUITSTORAGE);
+    public SlotFlags TargetSlots => ~(SlotFlags.POCKET & SlotFlags.SUITSTORAGE);
 }

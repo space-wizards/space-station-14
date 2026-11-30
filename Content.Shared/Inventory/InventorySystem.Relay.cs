@@ -5,8 +5,10 @@ namespace Content.Shared.Inventory;
 
 public partial class InventorySystem
 {
-    [SubscribeLocalEvent]
-    public void RelayEvent<T>(Entity<InventoryComponent> inventory, ref T args) where T : IInventoryRelayEvent
+    /// <summary>
+    /// Relays an <see cref="IBaseInventoryRelayEvent"/> to the target inventory slots.
+    /// </summary>
+    public void RelayEvent<T>(Entity<InventoryComponent> inventory, ref T args) where T : IBaseInventoryRelayEvent
     {
         if (args.TargetSlots == SlotFlags.NONE)
             return;
@@ -21,8 +23,30 @@ public partial class InventorySystem
         // args = ev.Args;
     }
 
+    /// <summary>
+    /// Event relay with default ordering.
+    /// </summary>
+    [SubscribeLocalEvent]
+    public void RelayEventBasic<T>(Entity<InventoryComponent> inventory, ref T args) where T : IInventoryRelayEvent
+    {
+        if (args.TargetSlots == SlotFlags.NONE)
+            return;
+
+        var ev = new InventoryRelayedEvent<T>(args, inventory.Owner);
+        var enumerator = new InventorySlotEnumerator(inventory, args.TargetSlots);
+        while (enumerator.NextItem(out var item))
+        {
+            RaiseLocalEvent(item, ref ev);
+        }
+
+        // args = ev.Args;
+    }
+
+    /// <summary>
+    /// Event relay that runs after <see cref="SharedSubdermalImplantSystem"/>.
+    /// </summary>
     [SubscribeLocalEvent(after: [typeof(SharedSubdermalImplantSystem)])]
-    private void RelayEventAfterImplant<T>(Entity<InventoryComponent> inventory, ref T args) where T : IInventoryRelayEvent, IInventoryRelayAfterImplantEvent
+    private void RelayEventAfterImplant<T>(Entity<InventoryComponent> inventory, ref T args) where T : IInventoryRelayAfterImplantEvent
     {
         RelayEvent(inventory, ref args);
     }
@@ -76,9 +100,9 @@ public interface IClothingSlots
 }
 
 /// <summary>
-///     Events that should be relayed to inventory slots should implement this interface.
+///     The base interface for all inventory event relay interfaces with different orderings.
 /// </summary>
-public interface IInventoryRelayEvent
+public interface IBaseInventoryRelayEvent
 {
     /// <summary>
     ///     What inventory slots should this event be relayed to, if any?
@@ -87,10 +111,17 @@ public interface IInventoryRelayEvent
     ///     In general you may want to exclude <see cref="SlotFlags.POCKET"/>, given that those items are not truly
     ///     "equipped" by the user.
     /// </remarks>
-    public SlotFlags TargetSlots { get; }
+    SlotFlags TargetSlots { get; }
 }
 
 /// <summary>
-/// Marker interface added to events that should run after <see cref="SharedSubdermalImplantSystem"/>.
+///     Events that should be relayed to inventory slots should implement this interface.
+///     This is used for default event ordering.
 /// </summary>
-public interface IInventoryRelayAfterImplantEvent;
+public interface IInventoryRelayEvent : IBaseInventoryRelayEvent;
+
+/// <summary>
+///     Events that should be relayed to inventory slots should implement this interface.
+///     The subscriptions are ordered to run after <see cref="SharedSubdermalImplantSystem"/>.
+/// </summary>
+public interface IInventoryRelayAfterImplantEvent : IBaseInventoryRelayEvent;

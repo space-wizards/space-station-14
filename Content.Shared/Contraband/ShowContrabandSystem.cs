@@ -23,5 +23,5 @@ public sealed partial class ShowContrabandSystem : EntitySystem
 [ByRefEvent]
 public record struct GetContrabandDetailsEvent(bool CanShowContraband = false) : IInventoryRelayEvent
 {
-    SlotFlags IInventoryRelayEvent.TargetSlots => SlotFlags.EYES;
+    public SlotFlags TargetSlots => SlotFlags.EYES;
 }
