@@ -174,7 +174,7 @@ public abstract partial class SharedStationAiSystem
 
         var target = args.Target;
 
-        if (!_interaction.InRangeUnobstructed(ent.Owner, target))
+        if (!_interaction.InRangeUnobstructed(user, target))
             return;
 
         var isOpen = _uiSystem.IsUiOpen(target, AiUi.Key, user);
