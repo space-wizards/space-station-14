@@ -141,7 +141,7 @@
   - type: InstantAction
     event: !type:ToggleIntrinsicUIEvent { key: enum.SolarControlConsoleUiKey.Key }
   - type: Sprite
-    sprite: Interface/Actions/admin_actions.rsi
+    sprite: Interface/Actions/actions_admin.rsi
     layers:
     - state: solar_interface
 
@@ -190,7 +190,7 @@
   - type: InstantAction
     event: !type:ToggleIntrinsicUIEvent { key: enum.CargoConsoleUiKey.Orders }
   - type: Sprite
-    sprite: Interface/Actions/admin_actions.rsi
+    sprite: Interface/Actions/actions_admin.rsi
     layers:
     - state: cargo_interface
 
