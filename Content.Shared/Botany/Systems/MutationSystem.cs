@@ -5,6 +5,7 @@ using Content.Shared.Botany.Traits.Components;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.EntityConditions;
 using Content.Shared.EntityEffects;
+using Content.Shared.EntityEffects.Effects.Botany;
 using JetBrains.Annotations;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
@@ -48,6 +49,27 @@ public sealed partial class PlantMutationSystem : EntitySystem
             plantOverride?.Description ?? mutation.Description ?? prototype.Description,
             plantOverride?.Effect ?? mutation.Effect ?? prototype.Effect,
             plantOverride?.Conditions ?? mutation.Conditions ?? prototype.Conditions);
+    }
+
+    /// <summary>
+    /// Lists species this plant can mutate into.
+    /// </summary>
+    [PublicAPI]
+    public static HashSet<EntProtoId> GetSpeciesMutationTargets(PlantComponent plant)
+    {
+        var targets = new HashSet<EntProtoId>();
+        foreach (var mutation in plant.MutationOverrides.Values)
+        {
+            if (mutation.Effect is not PlantMutateSpeciesChange effect)
+                continue;
+
+            foreach (var option in effect.SpeciesOptions)
+            {
+                targets.Add(option.Prototype);
+            }
+        }
+
+        return targets;
     }
 
     /// <summary>
