@@ -78,7 +78,6 @@ public interface IClothingSlots
 /// <summary>
 ///     Events that should be relayed to inventory slots should implement this interface.
 /// </summary>
-[GenericEvent]
 public interface IInventoryRelayEvent
 {
     /// <summary>

@@ -24,5 +24,5 @@ public sealed partial class ShowHealthBarsComponent : Component, IEquipmentHudCo
     };
 
     [DataField]
-    public ProtoId<HealthIconPrototype>? HealthStatusIcon = "HealthIconFine";
+    public ProtoId<StatusIconPrototype>? HealthStatusIcon = "HealthIconFine";
 }
