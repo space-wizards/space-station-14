@@ -465,7 +465,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: Nocturine
-        Quantity: 100
+        Quantity: 200
   - type: PointLight
     color: "#128e80"
   - type: Sprite
