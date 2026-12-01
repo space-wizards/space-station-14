@@ -50,5 +50,5 @@ changeling-catalog-fleshtomb-desc = Preserve a corpse in a fleshy prison, slowly
 
                                     Gives a small bonus if the corpse was never in a fleshtomb before.
 
-changeling-health-care-sense-name = Health Sense
+changeling-health-care-sense-name = Health Sense [EXPERIMENTAL]
 changeling-health-care-sense-desc = Allows you to see at a glance the health state of everyone around you as if you were wearing a medHUD.
