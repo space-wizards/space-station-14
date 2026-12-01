@@ -256,7 +256,8 @@
     stock: 1
   productAction: ActionChangelingRapidRecovery
 
-id: ChangelingHealthCareSense # the changeling detects that USA citizens are very unhealthy
+- type: listing
+  id: ChangelingHealthCareSense # the changeling detects that USA citizens are very unhealthy
   name: changeling-health-care-sense-name
   description: changeling-health-care-sense-desc
   icon: { sprite: /Textures/Interface/Actions/changeling2.rsi, state: health_care }
