@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Shared.Chemistry;
 using Content.Shared.Examine;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
@@ -27,11 +28,9 @@ public abstract partial class SharedStackSystem : EntitySystem
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedStorageSystem _storage = default!;
+    [Dependency] private SharedUserInterfaceSystem _ui = default!;
 
     [Dependency] private EntityQuery<StackComponent> _stackQuery;
-
-    // TODO: These should be in the prototype.
-    public static readonly int[] DefaultSplitAmounts = { 1, 5, 10, 20, 30, 50 };
 
     public override void Initialize()
     {
@@ -146,6 +145,12 @@ public abstract partial class SharedStackSystem : EntitySystem
     }
 
     [SubscribeLocalEvent]
+    private void OnStackSplittedMessage(Entity<StackComponent> ent, ref StackSplitMessage message)
+    {
+        UserSplit(ent, message.Actor, message.Amount);
+    }
+
+    [SubscribeLocalEvent]
     private void OnBeforeEaten(Entity<StackComponent> eaten, ref BeforeIngestedEvent args)
     {
         if (args.Cancelled)
@@ -193,7 +198,8 @@ public abstract partial class SharedStackSystem : EntitySystem
         var user = args.User; // Can't pass ref events into verbs
 
         var priority = 0;
-        foreach (var amount in DefaultSplitAmounts)
+        var amounts = ProtoMan.Index(ent.Comp.StackTypeId).SplitAmounts;
+        foreach (var amount in amounts)
         {
             if (amount > ent.Comp.Count)
                 continue;
@@ -221,6 +227,17 @@ public abstract partial class SharedStackSystem : EntitySystem
             Priority = ent.Comp.HalfOnAltInteract ? 1 : priority - 1,
         };
         args.Verbs.Add(halve);
+
+        args.Verbs.Add(new AlternativeVerb()
+        {
+            Text = Loc.GetString("comp-stack-split-custom"),
+            Category = VerbCategory.Split,
+            Act = () =>
+            {
+                _ui.OpenUi(ent.Owner, TransferAmountUiKey.Key, user);
+            },
+            Priority = 1
+        });
     }
 
     #endregion

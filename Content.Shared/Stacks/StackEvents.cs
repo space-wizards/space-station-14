@@ -1,3 +1,5 @@
+using Robust.Shared.Serialization;
+
 namespace Content.Shared.Stacks;
 
 /// <summary>
@@ -17,3 +19,12 @@ public readonly record struct StackSplitEvent(EntityUid NewId, EntityUid? User);
 /// <param name="Amount">The amount in the stack transferred from the donor to the recipient</param>
 [ByRefEvent]
 public readonly record struct StackMergeEvent(EntityUid Donor, EntityUid Recipient, int Amount);
+
+/// <summary>
+///     Message sent by the user interface to ask the reagent dispenser to eject a container
+/// </summary>
+[Serializable, NetSerializable]
+public sealed class StackSplitMessage(int amount) : BoundUserInterfaceMessage
+{
+    public readonly int Amount = amount;
+}

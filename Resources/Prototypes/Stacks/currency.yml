@@ -9,3 +9,4 @@
   name: stack-credit
   icon: { sprite: /Textures/Objects/Economy/cash.rsi, state: cash }
   spawn: SpaceCash
+  splitAmounts: [1, 50, 100, 250, 500, 1000, 2500, 5000]
