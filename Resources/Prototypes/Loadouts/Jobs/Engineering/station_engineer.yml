@@ -5,11 +5,6 @@
   - !type:JobRequirementLoadoutEffect
     requirement:
       !type:RoleTimeRequirement
-      role: JobAtmosphericTechnician
-      time: 6h
-  - !type:JobRequirementLoadoutEffect
-    requirement:
-      !type:RoleTimeRequirement
       role: JobStationEngineer
       time: 6h
   - !type:JobRequirementLoadoutEffect
@@ -126,7 +121,7 @@
   id: AtmosphericsTechnicianPDA
   equipment:
     id: AtmosPDA
-    
+
 - type: loadout
   id: SeniorEngineerPDA
   effects:
