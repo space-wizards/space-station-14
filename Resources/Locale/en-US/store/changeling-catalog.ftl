@@ -55,5 +55,5 @@ changeling-catalog-rapid-recovery-desc = Rapidly spends chemicals to heal wounds
                                          Causes jittering and increases damage taken temporarily. Can be used while unconscious or cuffed.
 
 changeling-catalog-chameleon-skin-name = Chameleon Skin
-changeling-catalog-chameleon-skin-desc = Passively drains chemicals to make you invisible. Allows to become fully invisible when standing still and partially invisible when moving.
+changeling-catalog-chameleon-skin-desc = Allows you to become fully invisible when standing still and partially invisible when moving. Passively drains chemicals.
                                          Can be used while unconscious or cuffed.

@@ -658,7 +658,7 @@
   parent: BaseAction
   id: ActionChangelingChameleonSkin
   name: Chameleon Skin
-  description: "Augments our skin pigmentation to fit in with the environment, becoming invisible. \n\nDrains 1.5 Chemicals per second."
+  description: "Augments the color of our body to fit in with the environment, becoming invisible. \n\nDrains 1.5 Chemicals per second."
   components:
   - type: Action
     useDelay: 5
@@ -699,8 +699,8 @@
     innate: false
     prioritized: true
     data:
-      maxVisibility: 0.2
-      minVisibility: -0.2
+      maxVisibility: 0.25
+      minVisibility: -0.25
       shimmerFrequency: 0
       changeOnMovement: true
       passiveVisibilityRate: -0.2
