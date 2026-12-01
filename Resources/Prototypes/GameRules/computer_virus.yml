@@ -37,7 +37,7 @@
     minimumMolesPerSecond: 200
     maximumMolesPerSecond: 300
     minimumGas: 3000
-    maximumGas: 5000
+    maximumGas: 4500
     sparkChance: 0.1
 
 - type: entity

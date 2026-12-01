@@ -351,7 +351,7 @@
   name: uplink-virus-greytide-medium-name
   description: uplink-virus-greytide-medium-desc
   productEntity: DiskComputerVirusGreytideVirusMedium
-  discountCategory: rareDiscounts
+  discountCategory: veryRareDiscounts
   discountDownTo:
     Telecrystal: 2
   cost:
@@ -364,9 +364,6 @@
   name: uplink-virus-greytide-high-name
   description: uplink-virus-greytide-high-desc
   productEntity: DiskComputerVirusGreytideVirusHigh
-  discountCategory: veryRareDiscounts
-  discountDownTo:
-    Telecrystal: 4
   cost:
     Telecrystal: 5
   categories:
