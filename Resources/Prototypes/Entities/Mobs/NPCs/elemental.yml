@@ -528,7 +528,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: Toxin
-        Quantity: 100
+        Quantity: 200
   - type: PointLight
     color: "#cf3600"
   - type: Sprite
