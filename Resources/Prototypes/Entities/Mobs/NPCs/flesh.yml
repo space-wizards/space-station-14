@@ -251,7 +251,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: Blood
-        Quantity: 100
+        Quantity: 200
   - type: CombatMode
   - type: MeleeWeapon
     soundHit:
