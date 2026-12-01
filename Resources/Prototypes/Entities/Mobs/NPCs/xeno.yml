@@ -502,7 +502,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: FluorosulfuricAcid
-        Quantity: 600
+        Quantity: 1200
   - type: MeleeWeapon
     altDisarm: false
     angle: 0
