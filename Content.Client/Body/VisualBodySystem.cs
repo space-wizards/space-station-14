@@ -340,7 +340,7 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
             applied.Add(marking);
         }
 
-        ent.Comp.AppliedMarkings = applied;
+        ent.Comp.AppliedMarkingsByTarget[target.Owner] = applied; // Offbrand
     }
 
     /// <summary>
