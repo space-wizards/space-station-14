@@ -330,7 +330,7 @@
       bloodReferenceSolution:
         reagents:
         - ReagentId: Cryoxadone
-          Quantity: 200
+          Quantity: 400
     - type: Fixtures
       fixtures:
         fix1:
