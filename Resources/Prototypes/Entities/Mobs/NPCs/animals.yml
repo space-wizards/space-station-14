@@ -53,7 +53,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: Blood
-        Quantity: 50
+        Quantity: 100
   - type: ReplacementAccent
     accent: mouse
   - type: MeleeWeapon
