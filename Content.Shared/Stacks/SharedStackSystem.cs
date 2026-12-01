@@ -198,7 +198,8 @@ public abstract partial class SharedStackSystem : EntitySystem
         var user = args.User; // Can't pass ref events into verbs
 
         var priority = 0;
-        var amounts = ProtoMan.Index(ent.Comp.StackTypeId).SplitAmounts;
+        var stack = ProtoMan.Index(ent.Comp.StackTypeId);
+        var amounts = stack.SplitAmounts;
         foreach (var amount in amounts)
         {
             if (amount > ent.Comp.Count)
@@ -228,7 +229,7 @@ public abstract partial class SharedStackSystem : EntitySystem
         };
         args.Verbs.Add(halve);
 
-        if (!ent.Comp.CustomSplitAmount)
+        if (!stack.CustomSplitAmount)
             return;
 
         args.Verbs.Add(new AlternativeVerb()

@@ -20,7 +20,7 @@ public sealed partial class SplitWindow : DefaultWindow
     public void SetBounds(int max)
     {
         _max = max;
-        MaximumAmount.Text = Loc.GetString("comp-solution-transfer-set-amount-max", ("amount", _max));
+        MaximumAmount.Text = Loc.GetString("comp-stack-split-amount-max", ("amount", _max));
     }
 
     private void OnValueChanged(LineEdit.LineEditEventArgs args)

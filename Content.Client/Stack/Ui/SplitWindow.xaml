@@ -1,14 +1,14 @@
 ﻿<DefaultWindow xmlns="https://spacestation14.io"
-            Title="{Loc 'ui-split-title'}"
+            Title="{Loc 'ui-stack-split-title'}"
             Resizable="False">
 
-    <BoxContainer Orientation="Vertical" SeparationOverride="4" MinSize="240 80">
+    <BoxContainer Orientation="Vertical" SeparationOverride="4" MinSize="180 80">
         <BoxContainer Orientation="Horizontal">
-            <LineEdit Name="AmountLineEdit" Access="Public" HorizontalExpand="True" PlaceHolder="{Loc 'ui-transfer-amount-line-edit-placeholder'}"/>
+            <LineEdit Name="AmountLineEdit" Access="Public" HorizontalExpand="True" PlaceHolder="{Loc 'ui-stack-split-line-edit-placeholder'}"/>
         </BoxContainer>
         <BoxContainer Orientation="Horizontal">
           <Label Name="MaximumAmount" Access="Public" />
         </BoxContainer>
-        <Button Name="ApplyButton" Access="Public" Text="{Loc 'ui-transfer-amount-apply'}"/>
+        <Button Name="ApplyButton" Access="Public" Text="{Loc 'ui-stack-apply'}"/>
     </BoxContainer>
 </DefaultWindow>
