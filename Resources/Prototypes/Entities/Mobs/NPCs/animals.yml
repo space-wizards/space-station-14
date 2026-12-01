@@ -197,7 +197,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: Blood
-        Quantity: 100
+        Quantity: 200
   - type: NpcFactionMember
     factions:
     - Passive
