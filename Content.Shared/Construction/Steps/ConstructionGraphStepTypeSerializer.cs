@@ -96,6 +96,9 @@ namespace Content.Shared.Construction.Steps
             if (type == typeof(PartAssemblyConstructionGraphStep))
                 return serializationManager.Read<PartAssemblyConstructionGraphStep>(node, hookCtx, context, notNullableOverride: true);
 
+            if (type == typeof(Content.Shared._Offbrand.Surgery.WhitelistConstructionGraphStep))
+                return serializationManager.Read<Content.Shared._Offbrand.Surgery.WhitelistConstructionGraphStep>(node, hookCtx, context, notNullableOverride: true);
+
             // See GetType above if you are adding new types
             throw new NotImplementedException();
         }
