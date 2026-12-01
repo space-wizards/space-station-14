@@ -69,4 +69,3 @@ public partial record struct StealthData
 
     }
 }
-
