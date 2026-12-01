@@ -23,7 +23,7 @@ jobs:
           set -euo pipefail
           export LC_ALL=C
 
-          # A release milestone carries the release date in its title, we search for pattern: `*2026-09`
+          # A release milestone carries the release date in its title, we search for pattern: `*YYYY-MM`
           MILESTONES=$(gh api --paginate "repos/${REPO}/milestones?state=open&per_page=100" \
             --jq '.[] | "\(.title)\t\(.number)"' \
             | awk -F'\t' '
