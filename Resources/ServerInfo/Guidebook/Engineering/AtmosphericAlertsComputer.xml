@@ -8,7 +8,7 @@
 
   It is a useful tool for quickly identifying areas that require attention.
 
-  The Atmospheric Alerts Computer is often found in Atmospherics, and is used by Atmospherics Technicians to monitor atmospheres across the entire station.
+  The Atmospheric Alerts Computer is often found in Atmospherics, and is used by Station Engineers to monitor atmospheres across the entire station.
   However, it is also a good indicator for general engineers to gauge station damage.
 
   The computer displays lists of Air Alarms in [color=orange]Warning[/color] and [color=red]Danger[/color] levels. Additionally, the computer displays the location of all air alarms, color-coded based on their current status.
