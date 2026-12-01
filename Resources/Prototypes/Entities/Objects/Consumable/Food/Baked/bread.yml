@@ -951,7 +951,7 @@
       - ReagentId: Protein
         Quantity: 20
       - ReagentId: Vitamin
-        Quantity: 20
+        Quantity: 40
   - type: Sprite
     noRot: true
     drawdepth: Mobs
