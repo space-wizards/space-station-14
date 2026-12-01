@@ -608,7 +608,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: NorepinephricAcid
-        Quantity: 100
+        Quantity: 200
   - type: PointLight
     color: "#96a8b5"
   - type: Sprite
