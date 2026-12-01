@@ -35,8 +35,7 @@
             Reporter: [ 0, 1 ]
             ServiceWorker: [ 0, 2 ]
             # Engineering (8)
-            AtmosphericTechnician: [ 1, 2 ]
-            StationEngineer: [ 2, 4 ]
+            StationEngineer: [ 3, 6 ]
             TechnicalAssistant: [ 0, 2 ]
             # Medical (10)
             Chemist: [ 1, 2 ]
