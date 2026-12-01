@@ -568,7 +568,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: Omnizine
-        Quantity: 100
+        Quantity: 200
   - type: PointLight
     color: "#fcf7f9"
   - type: Sprite
