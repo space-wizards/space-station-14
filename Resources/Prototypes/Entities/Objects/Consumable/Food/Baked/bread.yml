@@ -949,7 +949,7 @@
       - ReagentId: Nutriment
         Quantity: 20
       - ReagentId: Protein
-        Quantity: 20
+        Quantity: 40
       - ReagentId: Vitamin
         Quantity: 40
   - type: Sprite
