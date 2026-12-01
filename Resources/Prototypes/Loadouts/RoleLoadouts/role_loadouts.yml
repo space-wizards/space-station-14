@@ -324,19 +324,19 @@
   #- StationEngineerJobTrinkets
   - GroupSpeciesBreathTool
 
-- type: roleLoadout
-  id: JobAtmosphericTechnician
-  groups:
-  - GroupTankHarness
-  - AtmosphericTechnicianJumpsuit
-  - AtmosphericTechnicianBackpack
-  - AtmosphericTechnicianOuterClothing
-  - AtmosphericTechnicianShoes
-  - AssistiveItems
-  - SurvivalExtended
-  - Trinkets
+#- type: roleLoadout
+#  id: JobAtmosphericTechnician
+#  groups:
+#  - GroupTankHarness
+#  - AtmosphericTechnicianJumpsuit
+#  - AtmosphericTechnicianBackpack
+#  - AtmosphericTechnicianOuterClothing
+#  - AtmosphericTechnicianShoes
+#  - AssistiveItems
+#  - SurvivalExtended
+#  - Trinkets
   #- AtmosphericTechnicianJobTrinkets
-  - GroupSpeciesBreathTool
+#  - GroupSpeciesBreathTool
 
 # Science
 - type: roleLoadout
