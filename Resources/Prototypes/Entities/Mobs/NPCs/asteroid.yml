@@ -409,7 +409,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: Blood
-        Quantity: 200
+        Quantity: 400
   - type: NpcFactionMember
     factions:
     - SimpleHostile
