@@ -265,7 +265,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: UnstableMutagen
-        Quantity: 50
+        Quantity: 100
   - type: Solution
     solution:
       reagents:
