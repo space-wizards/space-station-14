@@ -139,14 +139,15 @@ jobs:
         PR_TITLE: Stable to master sync after publish
         PR_BODY: |
           Merges stable into master, and updates changelog if applicable
-          
-          When merging this PR, do not squash, do not use the merge queue. Do not delete Stable
+          .
+          When merging this PR, do not squash, do not use the merge queue. 
+          Do not delete Stable
       run: |
         if [ -z "$(gh pr list --repo "$GITHUB_REPOSITORY" --head stable --base master --state open --json number --jq '.[].number')" ]; then
           if [ "$DRY_RUN" = "true" ]; then
             gh pr create --dry-run --repo "$GITHUB_REPOSITORY" --base master --head stable --title "$PR_TITLE" --body "$PR_BODY"  || echo "::warning::DRY-RUN: PR would not be created (see gh output above)."
           else
-            gh pr create --repo "$GITHUB_REPOSITORY" --base master --head stable --title "$PR_TITLE" --body "$PR_BODY" 
+            gh pr create --repo "$GITHUB_REPOSITORY" --base master --head stable --title "$PR_TITLE" --body "$PR_BODY"
           fi
         else
           echo "Merge from stable to master PR already exist, skipping."
