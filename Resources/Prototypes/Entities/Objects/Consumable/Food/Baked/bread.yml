@@ -947,7 +947,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: Nutriment
-        Quantity: 20
+        Quantity: 40
       - ReagentId: Protein
         Quantity: 40
       - ReagentId: Vitamin
