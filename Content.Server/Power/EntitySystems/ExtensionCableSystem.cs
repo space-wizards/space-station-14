@@ -61,9 +61,8 @@ public sealed partial class ExtensionCableSystem : EntitySystem
 
         foreach (var receiver in FindAvailableReceivers(provider.Owner, provider.Comp.TransferRange))
         {
-            if (!_cableProviderQuery.TryComp(receiver.Comp.Provider, out var comProvider))
-                continue;
-            comProvider!.LinkedReceivers.Remove(receiver);
+            if (_cableProviderQuery.TryComp(receiver.Comp.Provider, out var comProvider))
+                comProvider!.LinkedReceivers.Remove(receiver);
             SetProvider(receiver, provider);
             provider.Comp.LinkedReceivers.Add(receiver);
             RaiseLocalEvent(receiver, new ProviderConnectedEvent(provider), broadcast: false);
@@ -139,6 +138,9 @@ public sealed partial class ExtensionCableSystem : EntitySystem
 
     private void SetProvider(Entity<ExtensionCableReceiverComponent> ent, EntityUid? provider)
     {
+        if (ent.Comp.Provider == provider)
+            return;
+
         ent.Comp.Provider = provider;
         if (provider == null)
             ent.Comp.ProviderOffset = Vector2.Zero;

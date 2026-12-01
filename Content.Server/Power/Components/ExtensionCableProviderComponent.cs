@@ -13,14 +13,14 @@ public sealed partial class ExtensionCableProviderComponent : Component
     public int TransferRange { get; set; } = 3;
 
     /// <summary>
-    /// List of power recivers connected to this cable.
+    /// List of power receivers connected to this cable.
     /// </summary>
-    [ViewVariables]
-    public List<EntityUid> LinkedReceivers { get; } = new();
+    [DataField]
+    public List<EntityUid> LinkedReceivers = new();
 
     /// <summary>
-    ///     If <see cref="ExtensionCableReceiverComponent"/>s should consider connecting to this.
+    /// If <see cref="ExtensionCableReceiverComponent"/>s should consider connecting to this.
     /// </summary>
-    [ViewVariables(VVAccess.ReadWrite)]
+    [DataField]
     public bool Connectable { get; set; } = true;
 }

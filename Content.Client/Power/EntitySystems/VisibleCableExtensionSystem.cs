@@ -25,14 +25,14 @@ public sealed partial class VisibleCableExtensionSystem : EntitySystem
     private void OnAnchorStateChangedEvent(Entity<ExtensionCableReceiverComponent> ent, ref AnchorStateChangedEvent args) => UpdateCable(ent);
 
     [SubscribeLocalEvent]
-    private void OnShutdown(Entity<ExtensionCableReceiverComponent> ent, ref ComponentShutdown args) => ClearOldEnts(ent);
+    private void OnShutdown(Entity<ExtensionCableReceiverComponent> ent, ref ComponentShutdown args) => DeleteOldExtensionCables(ent);
 
     /// <summary>
     /// Spawns <see cref="ExtensionLVProtoId"/> between the power receiver and its provider.
     /// </summary>
     private void UpdateCable(Entity<ExtensionCableReceiverComponent> ent)
     {
-        ClearOldEnts(ent);
+        DeleteOldExtensionCables(ent);
 
         var xform = Transform(ent);
 
@@ -46,13 +46,14 @@ public sealed partial class VisibleCableExtensionSystem : EntitySystem
 
         for (var i = 0; i < cab_list.Count; i++)
         {
+            var mask = CalculateMask(i, cab_list);
+            if (mask == PathSegment.None)
+                continue;
+
             var spawnPos = new EntityCoordinates(gridUid, cab_list[i]);
             var effect = SpawnAtPosition(ExtensionLVProtoId, spawnPos);
             if (_spriteQuery.TryComp(effect, out var sprite))
             {
-                var mask = CalculateMask(i, cab_list);
-                if (mask == PathSegment.None)
-                    continue;
                 _sprite.LayerSetRsiState((effect, sprite), 0, $"{ent.Comp.ExtensionStatePrefix}{(int)mask}");
             }
             ent.Comp.ExtensionCordsEntity.Add(effect);
@@ -149,7 +150,7 @@ public sealed partial class VisibleCableExtensionSystem : EntitySystem
         return path;
     }
 
-    private void ClearOldEnts(Entity<ExtensionCableReceiverComponent> ent)
+    private void DeleteOldExtensionCables(Entity<ExtensionCableReceiverComponent> ent)
     {
         foreach (var cord in ent.Comp.ExtensionCordsEntity)
             QueueDel(cord);

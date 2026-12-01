@@ -13,13 +13,13 @@ public sealed partial class ExtensionCableReceiverComponent : Component
     public EntityUid? Provider;
 
     /// <summary>
-    /// <see cref="ExtensionCableProviderComponent"/> that is supplying power to this entity.
+    /// Relative position of Provider from this receiver
     /// </summary>
     [DataField, AutoNetworkedField]
     public Vector2 ProviderOffset;
 
     /// <summary>
-    /// Is power this entity in the state to receive power.
+    /// Is this entity ready to receive power.
     /// </summary>
     [DataField]
     public bool Connectable = false;
@@ -33,16 +33,19 @@ public sealed partial class ExtensionCableReceiverComponent : Component
     /// <summary>
     /// List of client side extension cords, one for every tile of extension cord
     /// </summary>
-    [DataField]
-    public List<EntityUid?> ExtensionCordsEntity = new();
+    [ViewVariables(VVAccess.ReadOnly)]
+    public List<EntityUid> ExtensionCordsEntity = new();
 
     /// <summary>
-    /// prefix for extensioncable textures
+    /// prefix for extension cable textures
     /// </summary>
-    [DataField(readOnly: true)]
+    [ViewVariables(VVAccess.ReadOnly)]
     public string ExtensionStatePrefix = "extensioncable_";
 }
 
+/// <summary>
+/// Extensions cable texture names is ExtensionStatePrefix_ + number from this this enum
+/// </summary>
 public enum PathSegment
 {
     None = 0,

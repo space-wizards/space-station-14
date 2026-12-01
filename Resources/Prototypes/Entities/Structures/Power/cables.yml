@@ -266,7 +266,8 @@
 
 - type: entity
   id: VisibleCableExtensionLV
-  categories: [ HideSpawnMenu ]
+  categories: [ HideSpawnMenu, DoNotMap ]
+  save: false
   components:
   - type: Transform
     anchored: true
