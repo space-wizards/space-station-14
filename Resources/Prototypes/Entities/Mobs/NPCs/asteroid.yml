@@ -49,7 +49,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: Blood
-        Quantity: 350
+        Quantity: 700
   - type: MobThresholds
     thresholds:
       0: Alive
