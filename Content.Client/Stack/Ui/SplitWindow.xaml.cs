@@ -3,7 +3,7 @@ using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.CustomControls;
 using Robust.Client.UserInterface.XAML;
 
-namespace Content.Client.Chemistry.UI;
+namespace Content.Client.Stack.Ui;
 
 [GenerateTypedNameReferences]
 public sealed partial class SplitWindow : DefaultWindow
@@ -25,7 +25,7 @@ public sealed partial class SplitWindow : DefaultWindow
 
     private void OnValueChanged(LineEdit.LineEditEventArgs args)
     {
-        if (!int.TryParse(AmountLineEdit.Text, out var amount) || amount > _max || amount < Min)
+        if (!int.TryParse((string?)AmountLineEdit.Text, out var amount) || amount > _max || amount < Min)
             ApplyButton.Disabled = true;
         else
             ApplyButton.Disabled = false;

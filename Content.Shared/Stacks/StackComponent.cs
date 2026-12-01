@@ -97,6 +97,9 @@ public sealed partial class StackComponent : Component
     /// </summary>
     [DataField]
     public bool AnimatePickup = true;
+
+    [DataField]
+    public bool CustomSplitAmount;
 }
 
 [Serializable, NetSerializable]

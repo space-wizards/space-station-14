@@ -62,7 +62,7 @@
   - type: UserInterface
     interfaces:
       enum.TransferAmountUiKey.Key:
-        type: TransferAmountBoundUserInterface
+        type: SplitStackBoundUserInterface
   - type: DrawableSolution
     solution: tank
   - type: RefillableSolution

@@ -28,3 +28,9 @@ public sealed class StackSplitMessage(int amount) : BoundUserInterfaceMessage
 {
     public readonly int Amount = amount;
 }
+
+[Serializable, NetSerializable]
+public enum SplitAmountUiKey
+{
+    Key,
+}

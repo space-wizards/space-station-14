@@ -6,7 +6,7 @@ using Robust.Client.UserInterface;
 namespace Content.Client.Stack.Ui;
 
 [UsedImplicitly]
-public sealed class SplitBoundUserInterface(EntityUid owner, Enum uiKey) : BoundUserInterface(owner, uiKey)
+public sealed class SplitStackBoundUserInterface(EntityUid owner, Enum uiKey) : BoundUserInterface(owner, uiKey)
 {
     [ViewVariables] private SplitWindow? _window;
 

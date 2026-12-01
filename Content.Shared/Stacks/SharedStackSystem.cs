@@ -228,13 +228,16 @@ public abstract partial class SharedStackSystem : EntitySystem
         };
         args.Verbs.Add(halve);
 
+        if (!ent.Comp.CustomSplitAmount)
+            return;
+
         args.Verbs.Add(new AlternativeVerb()
         {
             Text = Loc.GetString("comp-stack-split-custom"),
             Category = VerbCategory.Split,
             Act = () =>
             {
-                _ui.OpenUi(ent.Owner, TransferAmountUiKey.Key, user);
+                _ui.OpenUi(ent.Owner, SplitAmountUiKey.Key, user);
             },
             Priority = 1
         });
