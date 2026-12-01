@@ -7,15 +7,15 @@ concurrency:
 on:
   workflow_dispatch:
     inputs:
+      version:
+        description: Optional version tag to apply to the released commit and push (used as-is, e.g. 'v2026.08.0'. See the last used version number at https://github.com/space-wizards/space-station-14/tags); adds no tag when empty.
+        required: false
+        type: string
       dry_run:
         description: Simulate a publish without any external side effects (no push, no PR, no CDN/Discord/RSS uploads, fail at the end to not clog list of successfu PRs because workflow relies on that).
         required: false
         default: false
         type: boolean
-      version:
-        description: Optional version tag to apply to the released commit and push (used as-is, e.g. 'v2026.08.0'. See the last used version number at https://github.com/space-wizards/space-station-14/tags); adds no tag when empty.
-        required: false
-        type: string
       skip_changelog_and_tag:
         description: Skip changelog generation, committing it and tagging sources. (ONLY use this if something failed and you need to bypass it).
         required: false
