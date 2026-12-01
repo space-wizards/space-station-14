@@ -139,7 +139,7 @@ jobs:
       run: |
         if [ -z "$(gh pr list --repo "$GITHUB_REPOSITORY" --head stable --base master --state open --json number --jq '.[].number')" ]; then
           if [ "$DRY_RUN" = "true" ]; then
-            gh pr create --dry-run --repo "$GITHUB_REPOSITORY" --base master --head stable --title ""Stable to master sync after publish" --body "Sync from release to master." || echo "::warning::DRY-RUN: PR would not be created (see gh output above)."
+            gh pr create --dry-run --repo "$GITHUB_REPOSITORY" --base master --head stable --title "Stable to master sync after publish" --body "Sync from release to master." || echo "::warning::DRY-RUN: PR would not be created (see gh output above)."
           else
             gh pr create --repo "$GITHUB_REPOSITORY" --base master --head stable --title ""Stable to master sync after publish" --body "Merge stable into master, and update changelog if applicable. Do not squash, do not use the merge queue. Do not delete Stable"
           fi
