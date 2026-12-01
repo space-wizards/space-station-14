@@ -13,7 +13,7 @@
       sprite: Clothing/Mask/gas.rsi
     - type: ChameleonClothing
       slot: [mask]
-      default: ClothingMaskGas
+      copyTarget: ClothingMaskGas
     - type: BreathMask
     - type: IdentityBlocker # need that for default ClothingMaskGas
     - type: HideLayerClothing

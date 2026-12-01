@@ -11,7 +11,7 @@
       sprite: Clothing/Back/Backpacks/backpack.rsi
     - type: ChameleonClothing
       slot: [back]
-      default: ClothingBackpack
+      copyTarget: ClothingBackpack
       requireTag: Backpack
     - type: UserInterface
       interfaces:

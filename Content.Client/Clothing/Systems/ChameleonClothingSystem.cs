@@ -12,7 +12,6 @@ public sealed partial class ChameleonClothingSystem : SharedChameleonClothingSys
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<ChameleonClothingComponent, AfterAutoHandleStateEvent>(HandleState);
 
         PrepareAllVariants();
         SubscribeLocalEvent<PrototypesReloadedEventArgs>(OnProtoReloaded);
@@ -24,6 +23,7 @@ public sealed partial class ChameleonClothingSystem : SharedChameleonClothingSys
             PrepareAllVariants();
     }
 
+    [SubscribeLocalEvent]
     private void HandleState(EntityUid uid, ChameleonClothingComponent component, ref AfterAutoHandleStateEvent args)
     {
         UpdateVisuals(uid, component);

@@ -56,8 +56,8 @@
           True: { visible: false }
           False: { visible: true }
   - type: ChameleonClothing
-    slot: [NONE]
-    default: CrateSecure
+    slot: [PREVENTEQUIP]
+    copyTarget: CrateSecure
     requireTag: WhitelistChameleonCrate
     canBeSetByController: false
   - type: UserInterface
@@ -102,6 +102,15 @@
     access: [["SyndicateAgent", "NuclearOperative"]]
 
 - type: entity
+  parent: Paper
+  id: PaperCopy
+  name: holopaper
+  components:
+  - type: WhitelistChameleon
+    tags:
+    - WhitelistChameleonPapercraft
+
+- type: entity
   parent: [BasePaper, SelectableLock]
   id: PaperChameleon
   name: holopaper
@@ -112,12 +121,6 @@
     sprite: Objects/Misc/bureaucracy.rsi
     layers:
     - state: paper
-  - type: Clothing # some non-clothing items are wearable, EG: Guns
-    quickEquip: false
-    slots:
-      - Back
-      - Belt
-      - SuitStorage
   - type: Item
     sprite: Objects/Misc/bureaucracy.rsi
     size: Tiny
@@ -126,10 +129,18 @@
       - state: paper-inhand-left
       right:
       - state: paper-inhand-right
+  - type: Clothing # some non-clothing items are wearable, EG: Guns
+    quickEquip: false
+    slots:
+    - SUITSTORAGE
+    - BACK
+    - BELT
   - type: ChameleonClothing
-    slot: [NONE]
+    slot:
+      - PREVENTEQUIP
+      - SUITSTORAGE
     requireTag: WhitelistChameleonPapercraft
-    default: PaperChameleon
+    copyTarget: PaperChameleon
     copySize: true
   - type: UserInterface
     interfaces:

@@ -16,19 +16,18 @@ public sealed partial class ChameleonClothingComponent : Component
 {
     /// <summary>
     ///     Filter possible chameleon options by their slot flag.
+    ///     Chameleon system will provide options that have any one of the flags
+    ///     For Non-Clothing items, use PREVENTEQUIP flag.
     /// </summary>
     [DataField(required: true)]
     public SlotFlags Slot;
 
     /// <summary>
     ///     The currently selected EntityPrototype ID that chameleon item is trying to mimic.
+    ///     Must be a validly chameleonable item or UI won't load. If null, copies itself.
     /// </summary>
-    /// <remarks>
-    ///     TODO: Rename this, the name "Default" is misleading.
-    ///     Also should not be required, just make null use its original sprites.
-    /// </remarks>
-    [DataField(required: true), AutoNetworkedField]
-    public EntProtoId? Default;
+    [DataField, AutoNetworkedField]
+    public EntProtoId? CopyTarget = null;
 
     /// <summary>
     ///     Current user that wears chameleon clothing.
@@ -98,7 +97,7 @@ public sealed partial class ChameleonClothingComponent : Component
     public List<EntProtoId>? InitialiseList;
 
     /// <summary>
-    /// Copy the size of the item being mimicked
+    /// Copy the size of the item being mimicked?
     /// </summary>
     [DataField]
     public bool CopySize = false;

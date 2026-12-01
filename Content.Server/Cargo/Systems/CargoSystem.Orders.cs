@@ -618,8 +618,8 @@ public sealed partial class CargoSystem
 
         var orderName = product.Name;
         if (TryComp<ChameleonClothingComponent>(item, out var chameleon) // Allow for stealth items to have their paperwork match what they look like
-            && !string.IsNullOrEmpty(chameleon.Default)
-            && ProtoMan.Resolve(chameleon.Default, out EntityPrototype? proto)
+            && !string.IsNullOrEmpty(chameleon.CopyTarget)
+            && ProtoMan.Resolve(chameleon.CopyTarget, out EntityPrototype? proto)
             && proto != null)
         {
             orderName = proto.Name;
