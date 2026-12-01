@@ -430,7 +430,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: Blood
-        Quantity: 150
+        Quantity: 300
   - type: Damageable
     damageModifierSet: Scale
   - type: Tag
