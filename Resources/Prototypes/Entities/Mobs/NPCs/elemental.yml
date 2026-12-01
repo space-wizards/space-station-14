@@ -588,7 +588,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: MuteToxin
-        Quantity: 100
+        Quantity: 200
   - type: PointLight
     color: "#0f0f0f"
   - type: Sprite
