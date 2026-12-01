@@ -9,7 +9,7 @@ public sealed partial class ExtensionCableReceiverComponent : Component
     /// <summary>
     /// <see cref="ExtensionCableProviderComponent"/> that is supplying power to this entity.
     /// </summary>
-    [DataField]
+    [ViewVariables]
     public EntityUid? Provider;
 
     /// <summary>
@@ -21,7 +21,7 @@ public sealed partial class ExtensionCableReceiverComponent : Component
     /// <summary>
     /// Is this entity ready to receive power.
     /// </summary>
-    [DataField]
+    [ViewVariables(VVAccess.ReadWrite)]
     public bool Connectable = false;
 
     /// <summary>
