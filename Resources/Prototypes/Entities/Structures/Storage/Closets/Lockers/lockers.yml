@@ -132,7 +132,7 @@
 - type: entity
   parent: LockerBase
   id: LockerAtmospherics
-  name: atmospheric technician's locker
+  name: atmospheric equipment locker
   components:
   - type: Appearance
   - type: EntityStorageVisuals

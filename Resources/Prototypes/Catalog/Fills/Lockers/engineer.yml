@@ -154,8 +154,6 @@
     - id: GasAnalyzer
     - id: MedkitOxygenFilled
     - id: HolofanProjector
-    - id: RCD
-    - id: RCDAmmo
     - id: AirGrenade
     - id: PlushieLizardJobAtmospherictechnician
       prob: 0.02

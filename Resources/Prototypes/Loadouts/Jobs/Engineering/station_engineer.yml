@@ -123,6 +123,11 @@
     id: EngineerPDA
 
 - type: loadout
+  id: AtmosphericsTechnicianPDA
+  equipment:
+    id: AtmosPDA
+    
+- type: loadout
   id: SeniorEngineerPDA
   effects:
   - !type:GroupLoadoutEffect
