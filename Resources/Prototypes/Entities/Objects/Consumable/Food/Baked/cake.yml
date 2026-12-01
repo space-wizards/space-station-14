@@ -1078,7 +1078,7 @@
       - ReagentId: Sugar
         Quantity: 80
       - ReagentId: Butter
-        Quantity: 20
+        Quantity: 40
   - type: Solution
     solution:
       reagents:
