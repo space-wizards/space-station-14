@@ -24,7 +24,8 @@ public sealed class AlertsComponentTests : GameTest
 
     private static readonly ProtoId<AlertPrototype> Debug1 = "Debug1";
     private static readonly ProtoId<AlertPrototype> Debug2 = "Debug2";
-    private static readonly ProtoId<AlertPrototype> HumanHealth = "HumanHealth";
+    private static readonly ProtoId<AlertPrototype> HeartRate = "HeartRate";
+
 
     [SidedDependency(Side.Client)] private IUserInterfaceManager _cUIManager = default!;
     [SidedDependency(Side.Server)] private IPlayerManager _sPlayerManager = default!;

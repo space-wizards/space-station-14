@@ -280,7 +280,7 @@ public sealed partial class ZombieSystem
         _damageable.SetDamageModifierSetId(target, "Zombie");
 
         // Begin Offbrand
-        var allProto = _protoManager.Index(AddOnAnyZombified);
+        var allProto = ProtoMan.Index(AddOnAnyZombified);
         EntityManager.RemoveComponents(target, allProto.Components);
         EntityManager.AddComponents(target, allProto.Components);
         // End Offbrand

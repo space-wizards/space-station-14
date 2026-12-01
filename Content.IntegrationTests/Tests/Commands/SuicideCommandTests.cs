@@ -106,39 +106,18 @@ public sealed class SuicideCommandTests : GameTest
     [Description("Tests that the suicide command will only deal as much damage to a player as will kill them.")]
     public async Task TestSuicideWhileDamaged()
     {
-        await using var pair = await PoolManager.GetServerClient(new PoolSettings
+        var player = ServerSession!.AttachedEntity!.Value;
+        var mind = _sMindSystem.GetMind(player);
+        Assume.That(mind, Is.Not.Null);
+
+        var mindComponent = SComp<MindComponent>(mind.Value);
+        var mobStateComp = SComp<MobStateComponent>(player);
+        var mobThresholdsComp = SComp<MobThresholdsComponent>(player);
+        var slashProto = SProtoMan.Index(DamageType);
+
+        await Server.WaitPost(() =>
         {
-            Connected = true,
-            Dirty = true,
-            DummyTicker = false
-        });
-        var server = pair.Server;
-        var consoleHost = server.ResolveDependency<IConsoleHost>();
-        var entManager = server.ResolveDependency<IEntityManager>();
-        var playerMan = server.ResolveDependency<IPlayerManager>();
-        var protoMan = server.ResolveDependency<IPrototypeManager>();
-
-        var damageableSystem = entManager.System<DamageableSystem>();
-        var mindSystem = entManager.System<SharedMindSystem>();
-        var mobStateSystem = entManager.System<MobStateSystem>();
-
-        // We need to know the player and whether they can be hurt, killed, and whether they have a mind
-        var player = playerMan.Sessions.First().AttachedEntity!.Value;
-        var mind = mindSystem.GetMind(player);
-
-        MindComponent mindComponent = default;
-        MobStateComponent mobStateComp = default;
-        MobThresholdsComponent mobThresholdsComp = default;
-        await server.WaitPost(() =>
-        {
-            if (mind != null)
-                mindComponent = entManager.GetComponent<MindComponent>(mind.Value);
-
-            mobStateComp = entManager.GetComponent<MobStateComponent>(player);
-            mobThresholdsComp = entManager.GetComponent<MobThresholdsComponent>(player);
-
-            var slashProto = protoMan.Index(DamageType);
-            damageableSystem.TryChangeDamage(player, new DamageSpecifier(slashProto, FixedPoint2.New(46.5)));
+            Assume.That(_sDamageableSystem.TryChangeDamage(player, new DamageSpecifier(slashProto, FixedPoint2.New(46.5))));
         });
 
         // Check that running the suicide command kills the player

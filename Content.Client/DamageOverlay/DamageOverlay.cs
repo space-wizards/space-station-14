@@ -79,6 +79,7 @@ public sealed partial class DamageOverlay : Overlay
         CritLevel = damageComp.CritLevel;
         OxygenLevel = damageComp.OxygenLevel;
         PainLevel = damageComp.PainLevel;
+        AlwaysRenderAll = damageComp.AlwaysRenderAll;
 
         /*
          * Here's the rundown:

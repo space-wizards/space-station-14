@@ -278,7 +278,8 @@
         - !type:MetabolizerTypeCondition
           type: [Plant]
           inverted: true
-      - !type:SatiateHunger
+      - !type:Satiate
+        satiationType: Hunger
         factor: 1
         conditions:
         - !type:MetabolizerTypeCondition

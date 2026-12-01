@@ -287,7 +287,10 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
 
             foreach (var marking in layerLimits.NudityDefault)
             {
-                yield return marking;
+                if (!ProtoMan.Resolve(marking, out var proto))
+                    continue;
+
+                yield return proto.AsMarking();
             }
         }
     }
@@ -571,8 +574,8 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
 
                 foreach (var sprite in proto.Sprites)
                 {
-                    DebugTools.Assert(sprite is SpriteSpecifier.Rsi);
-                    if (sprite is not SpriteSpecifier.Rsi rsi)
+                    DebugTools.Assert(sprite.Sprite is SpriteSpecifier.Rsi);
+                    if (sprite.Sprite is not SpriteSpecifier.Rsi rsi)
                         continue;
 
                     var layerId = $"{proto.ID}-{rsi.RsiState}";

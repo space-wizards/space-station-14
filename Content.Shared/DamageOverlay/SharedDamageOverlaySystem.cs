@@ -7,6 +7,7 @@ using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.StatusEffectNew;
 using Content.Shared.Traits.Assorted;
+using System.Linq;
 
 namespace Content.Shared.DamageOverlay;
 
@@ -74,20 +75,17 @@ public abstract partial class SharedDamageOverlaySystem : EntitySystem
         TryUpdateWoundableOverlays(entity);
     }
 
-    private void OnPotentiallyUpdateDamageOverlay(ref PotentiallyUpdateDamageOverlayEvent args)
+    private void OnPotentiallyUpdateDamageOverlay(Entity<DamageOverlayComponent> entity, ref PotentiallyUpdateDamageOverlayEvent args)
     {
-        if (args.Target != _playerManager.LocalEntity)
-            return;
-
-        UpdateOverlays(args.Target, null);
+        UpdateOverlays(entity, null);
     }
 
     private void TryUpdateWoundableOverlays(Entity<DamageOverlayComponent> entity)
     {
-        if (!EntityManager.TryGetComponent<PainComponent>(entity, out var pain) ||
-            !EntityManager.TryGetComponent<ShockThresholdsComponent>(entity, out var shockThresholds) ||
-            !EntityManager.TryGetComponent<BrainDamageThresholdsComponent>(entity, out var brainThresholds) ||
-            !EntityManager.TryGetComponent<PerfusionComponent>(entity, out var perfusion))
+        if (!TryComp<PainComponent>(entity, out var pain) ||
+            !TryComp<ShockThresholdsComponent>(entity, out var shockThresholds) ||
+            !TryComp<BrainDamageThresholdsComponent>(entity, out var brainThresholds) ||
+            !TryComp<PerfusionComponent>(entity, out var perfusion))
             return;
 
         entity.Comp.AlwaysRenderAll = true;

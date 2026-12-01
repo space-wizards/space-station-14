@@ -77,7 +77,7 @@ public sealed partial class ShowHealthIconsSystem : EquipmentHudSystem<ShowHealt
     {
         if (ent.Comp.CurrentState == MobState.Dead)
         {
-            return new() { _prototypeMan.Index(ent.Comp.DeadIcon) };
+            return new() { ProtoMan.Index(ent.Comp.DeadIcon) };
         }
 
         var current = ent.Comp.DisplayDamage;
@@ -87,48 +87,13 @@ public sealed partial class ShowHealthIconsSystem : EquipmentHudSystem<ShowHealt
         {
             var amount = ent.Comp.CriticalDamageIcons.Count;
             var idx = Math.Clamp((int)Math.Floor(amount - (amount / max.Double()) * current.Double()), 0, amount-1);
-            return new() { _prototypeMan.Index(ent.Comp.CriticalDamageIcons[idx]) };
+            return new() { ProtoMan.Index(ent.Comp.CriticalDamageIcons[idx]) };
         }
         else
         {
             var amount = ent.Comp.AliveDamageIcons.Count;
             var idx = Math.Clamp((int)Math.Floor(amount - (amount / max.Double()) * current.Double()), 0, amount-1);
-            return new() { _prototypeMan.Index(ent.Comp.AliveDamageIcons[idx]) };
-        }
-    }
-    // End Offbrand
-
-    // Begin Offbrand
-    private void OnGetStatusIconsEvent(Entity<BrainDamageThresholdsComponent> ent, ref GetStatusIconsEvent args)
-    {
-        if (!IsActive)
-            return;
-
-        var healthIcons = DecideBrainHealthIcons(ent);
-        args.StatusIcons.AddRange(healthIcons);
-    }
-
-    private List<StatusIconPrototype> DecideBrainHealthIcons(Entity<BrainDamageThresholdsComponent> ent)
-    {
-        if (ent.Comp.CurrentState == MobState.Dead)
-        {
-            return new() { _prototypeMan.Index(ent.Comp.DeadIcon) };
-        }
-
-        var current = ent.Comp.DisplayDamage;
-        var max = ent.Comp.DisplayMaxDamage;
-
-        if (ent.Comp.CurrentState == MobState.Critical || ent.Comp.DisplayOxygen == 0)
-        {
-            var amount = ent.Comp.CriticalDamageIcons.Count;
-            var idx = Math.Clamp((int)Math.Floor(amount - (amount / max.Double()) * current.Double()), 0, amount-1);
-            return new() { _prototypeMan.Index(ent.Comp.CriticalDamageIcons[idx]) };
-        }
-        else
-        {
-            var amount = ent.Comp.AliveDamageIcons.Count;
-            var idx = Math.Clamp((int)Math.Floor(amount - (amount / max.Double()) * current.Double()), 0, amount-1);
-            return new() { _prototypeMan.Index(ent.Comp.AliveDamageIcons[idx]) };
+            return new() { ProtoMan.Index(ent.Comp.AliveDamageIcons[idx]) };
         }
     }
     // End Offbrand

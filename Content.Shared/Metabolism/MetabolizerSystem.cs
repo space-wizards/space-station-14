@@ -316,7 +316,7 @@ public sealed partial class MetabolizerSystem : EntitySystem
                 continue;
 
             dirtied = true;
-            var proto = _prototypeManager.Index(reagent);
+            var proto = ProtoMan.Index(reagent);
             var actualEntity = ent.Comp2?.Body ?? solutionOwner.Value;
 
             if (proto.Metabolisms is null)
@@ -363,13 +363,13 @@ public sealed partial class MetabolizerSystem : EntitySystem
             if (oldReagent == reagent)
                 return false;
 
-            if (!_prototypeManager.TryIndex<ReagentPrototype>(oldReagent.Prototype, out var oldProto))
+            if (!ProtoMan.TryIndex<ReagentPrototype>(oldReagent.Prototype, out var oldProto))
                 continue;
 
             if (oldProto.Metabolisms is null || !oldProto.Metabolisms.Metabolisms.TryGetValue(oldStage, out var oldEntry) || oldEntry.Metabolites is null)
                 continue;
 
-            foreach (var (metabolite, ratio) in oldEntry.Metabolites)
+            foreach (var (metabolite, ratio) in oldEntry.Metabolites ?? new())
             {
                 if (metabolite == reagent.Prototype)
                     return false;

@@ -15,11 +15,11 @@ public sealed partial class CryostasisFactorSystem : EntitySystem
     {
         base.Initialize();
 
-        SubscribeLocalEvent<CryostasisFactorComponent, OnTemperatureChangeEvent>(OnTemperatureChange);
+        SubscribeLocalEvent<CryostasisFactorComponent, TemperatureChangedEvent>(OnTemperatureChange);
         SubscribeLocalEvent<CryostasisFactorComponent, GetMetabolicMultiplierEvent>(OnGetMetabolicMultiplier);
     }
 
-    private void OnTemperatureChange(Entity<CryostasisFactorComponent> ent, ref OnTemperatureChangeEvent args)
+    private void OnTemperatureChange(Entity<CryostasisFactorComponent> ent, ref TemperatureChangedEvent args)
     {
         _metabolizer.UpdateMetabolicMultiplier(ent);
     }
@@ -29,6 +29,6 @@ public sealed partial class CryostasisFactorSystem : EntitySystem
         if (!TryComp<TemperatureComponent>(ent, out var temp))
             return;
 
-        args.Multiplier *= Math.Max(ent.Comp.TemperatureCoefficient * temp.CurrentTemperature + ent.Comp.TemperatureConstant, 1);
+        args.Multiply(Math.Max(ent.Comp.TemperatureCoefficient * temp.Temperature + ent.Comp.TemperatureConstant, 1));
     }
 }

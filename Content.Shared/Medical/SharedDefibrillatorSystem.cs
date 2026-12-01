@@ -207,33 +207,16 @@ public abstract partial class SharedDefibrillatorSystem : EntitySystem
         {
             message = Loc.GetString(unrevivable.ReasonMessage);
         }
-        // Begin offbrand
-        else if (heartDefibrillatable is not null && _mobState.IsDead(target, targetMobState))
-        {
-            _chat.TrySendInGameICMessage(ent.Owner, Loc.GetString(heartDefibrillatable.TargetIsDead),
-                InGameICChatType.Speak, true);
-        }
-        else if (TryComp<UnrevivableComponent>(target, out var unrevivable))
-        {
-            message = Loc.GetString(unrevivable.ReasonMessage);
-        }
-        // Begin offbrand
-        else if (heartDefibrillatable is not null && _mobState.IsDead(target))
-        {
-            _chat.TrySendInGameICMessage(ent.Owner, Loc.GetString(heartDefibrillatable.TargetIsDead),
-                InGameICChatType.Speak, true);
-        }
         else if (heartDefibrillatable is not null)
         {
             var before = new BeforeTargetDefibrillatedEvent(new());
             RaiseLocalEvent(target, ref before);
 
-            foreach (var message in before.Messages)
+            foreach (var text in before.Messages)
             {
-                _chat.TrySendInGameICMessage(ent.Owner, Loc.GetString(message), InGameICChatType.Speak, true);
+                _chat.TrySendInGameICMessage(ent.Owner, Loc.GetString(text), InGameICChatType.Speak, true);
             }
         }
-        // End Offbrand
         else
         {
             TryComp<MobStateComponent>(target, out var targetMobState);
