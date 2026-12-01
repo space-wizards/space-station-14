@@ -548,7 +548,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: Napalm
-        Quantity: 100
+        Quantity: 200
   - type: PointLight
     color: "#FA00AF"
   - type: Sprite
