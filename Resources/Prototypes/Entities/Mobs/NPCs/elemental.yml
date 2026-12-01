@@ -648,7 +648,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: RobustHarvest
-        Quantity: 100
+        Quantity: 200
   - type: PointLight
     color: "#3e901c"
   - type: Sprite
