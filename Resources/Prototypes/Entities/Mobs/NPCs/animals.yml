@@ -142,7 +142,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: CopperBlood
-        Quantity: 50
+        Quantity: 100
   - type: Tag
     tags:
     - VimPilot
