@@ -442,7 +442,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: Pax
-        Quantity: 100
+        Quantity: 200
   - type: PointLight
     color: "#AAAAAA"
   - type: Sprite
