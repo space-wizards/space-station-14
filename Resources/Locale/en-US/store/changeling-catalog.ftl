@@ -49,3 +49,6 @@ changeling-catalog-fleshtomb-name = Fleshtomb
 changeling-catalog-fleshtomb-desc = Preserve a corpse in a fleshy prison, slowly harvesting their DNA. It is very fragile and must be preserved in proper atmosphere to not fall apart.
 
                                     Gives a small bonus if the corpse was never in a fleshtomb before.
+
+changeling-health-care-sense-name = Health Sense
+changeling-health-care-sense-desc = Allows you to see at a glance the health state of everyone around you as if you were wearing a medHUD.
