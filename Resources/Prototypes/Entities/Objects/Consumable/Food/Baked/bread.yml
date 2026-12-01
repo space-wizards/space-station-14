@@ -944,7 +944,7 @@
       - ReagentId: UncookedAnimalProteins
         Quantity: 25
   - type: Bloodstream
-    bloodReferenceSolution:
+    bloodReferenceSolution: #im doubling this, if i accidently did 2^2 by doing it twice then my mistake
       reagents:
       - ReagentId: Nutriment
         Quantity: 40
