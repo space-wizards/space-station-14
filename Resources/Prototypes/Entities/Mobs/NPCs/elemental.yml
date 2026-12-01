@@ -488,7 +488,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: THC
-        Quantity: 100
+        Quantity: 200
   - type: PointLight
     color: "#808080"
   - type: Sprite
