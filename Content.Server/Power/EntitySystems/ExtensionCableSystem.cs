@@ -102,7 +102,7 @@ public sealed partial class ExtensionCableSystem : EntitySystem
             if (!EntityManager.IsQueuedForDeletion(receiverId)
                 && MetaData(receiverId).EntityLifeStage <= EntityLifeStage.MapInitialized)
             {
-                TryFindAndSetProvider((receiverId, comReceiver!));
+                TryFindAndSetProvider((receiverId, comReceiver));
             }
         }
     }

@@ -6,46 +6,37 @@
     },
     "license": "CC-BY-SA-3.0",
     "copyright": "Taken from tgstation at commit https://github.com/tgstation/tgstation/commit/fcf375d7d9ce6ceed5c7face899725e5655ab640 modified by InsoPL",
-    "states": [
+    "states":
+    [
         {
             "name": "extensioncable_1"
-
         },
         {
             "name": "extensioncable_2"
-
         },
         {
             "name": "extensioncable_3"
-
         },
         {
             "name": "extensioncable_4"
-
         },
         {
             "name": "extensioncable_5"
-
         },
         {
             "name": "extensioncable_6"
-
         },
         {
             "name": "extensioncable_7"
-
         },
         {
             "name": "extensioncable_8"
-
         },
         {
             "name": "extensioncable_9"
-
         },
         {
             "name": "extensioncable_10"
-
         }
     ]
 }
