@@ -59,7 +59,7 @@ public partial record struct StealthData
     public float PassiveVisibilityRate = -0.15f;
 
     /// <summary>
-    /// Rate for movement induced visibility changes. Scales with distance moved.
+    /// Rate for movement induced visibility changes. Scales amount of tiles traveled.
     /// </summary>
     [DataField]
     public float MovementVisibilityRate = 0.2f;
