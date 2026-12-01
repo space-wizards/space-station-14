@@ -658,7 +658,7 @@
   parent: BaseAction
   id: ActionChangelingChameleonSkin
   name: Chameleon Skin
-  description: "Become invisible lol. \n\nRequires whatever Chemicals."
+  description: "Augments our skin pigmentation to fit in with the environment, becoming invisible. \n\nDrains 1.5 Chemicals per second."
   components:
   - type: Action
     useDelay: 5
@@ -679,12 +679,10 @@
       Performer:
       - condition: !type:SatiationCondition
           satiationType: Chemicals
-          min: 5
-    effects:
-      Performer:
-      - !type:Satiate
-        satiationType: Chemicals
-        factor: -5
+          min: 10 # We don't remove it, we just need some baseline to work with. It gets drained anyway.
+  - type: ActionDrainsSatiation
+    satiationType: Chemicals
+    amount: 1.5 # The base regen of chemicals is 0.5, so this makes it 1 chemical per 1 second.
   - type: TogglableStealth
     itemToggle: false
     actionToggle: true
@@ -693,9 +691,9 @@
     innate: false
     prioritized: true
     data:
-      maxVisibility: 0.5
-      minVisibility: -0.5
-      shimmerFrequency: 0.05
+      maxVisibility: 0.2
+      minVisibility: -0.2
+      shimmerFrequency: 0
       changeOnMovement: true
       passiveVisibilityRate: -0.2
       movementVisibilityRate: 0.15

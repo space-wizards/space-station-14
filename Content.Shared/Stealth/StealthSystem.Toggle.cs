@@ -40,7 +40,7 @@ public abstract partial class StealthSystem
     [SubscribeLocalEvent]
     private void OnActionToggled(Entity<TogglableStealthComponent> ent, ref ActionToggledEvent args)
     {
-        if (!ent.Comp.ActionToggle || !args.Activated)
+        if (!ent.Comp.ActionToggle || args.Activated)
             return;
 
         if (!TryComp<StealthComponent>(ent, out var stealth))
