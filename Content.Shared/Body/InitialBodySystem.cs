@@ -1,6 +1,7 @@
 using System.Numerics;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Prototypes; // Offbrand
 
 namespace Content.Shared.Body;
@@ -8,7 +9,7 @@ namespace Content.Shared.Body;
 public sealed partial class InitialBodySystem : EntitySystem
 {
     [Dependency] private SharedContainerSystem _container = default!;
-    [Dependency] private Content.Shared._Offbrand.Skeletons.OrganRelationSystem _organRelation = default!; // Offbrand
+    [Dependency] private OrganRelationSystem _organRelation = default!;
 
     public override void Initialize()
     {
@@ -33,9 +34,9 @@ public sealed partial class InitialBodySystem : EntitySystem
 
         var xform = Transform(ent);
         var coords = new EntityCoordinates(ent, Vector2.Zero);
-        var spawned = new Dictionary<ProtoId<OrganCategoryPrototype>, EntityUid>(); // Offbrand
+        var spawned = new Dictionary<ProtoId<OrganCategoryPrototype>, EntityUid>();
 
-        foreach (var (part, proto) in ent.Comp.Organs) // Offbrand
+        foreach (var (part, proto) in ent.Comp.Organs)
         {
             // TODO: When e#6192 is merged replace this all with TrySpawnInContainer...
             var spawn = Spawn(proto, coords);
@@ -44,13 +45,12 @@ public sealed partial class InitialBodySystem : EntitySystem
             {
                 Log.Error($"Entity {ToPrettyString(ent)} with a {nameof(InitialBodyComponent)} failed to insert an entity: {ToPrettyString(spawn)}.\n");
                 Del(spawn);
-                continue; // Offbrand
+                continue;
             }
 
-            spawned[part] = spawn; // Offbrand
+            spawned[part] = spawn;
         }
 
-        // Begin Offbrand
         if (ent.Comp.Relationships is null)
             return;
 
@@ -67,6 +67,5 @@ public sealed partial class InitialBodySystem : EntitySystem
                 _organRelation.Relate(parentUid, childUid);
             }
         }
-        // End Offbrand
     }
 }

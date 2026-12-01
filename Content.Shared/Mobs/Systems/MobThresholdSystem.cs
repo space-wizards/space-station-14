@@ -26,7 +26,6 @@ public sealed partial class MobThresholdSystem : EntitySystem
         SubscribeLocalEvent<MobThresholdsComponent, ComponentShutdown>(MobThresholdShutdown);
         SubscribeLocalEvent<MobThresholdsComponent, ComponentStartup>(MobThresholdStartup);
         SubscribeLocalEvent<MobThresholdsComponent, DamageChangedEvent>(OnDamaged);
-        SubscribeLocalEvent<MobThresholdsComponent, UpdateMobStateEvent>(OnUpdateMobState);
         SubscribeLocalEvent<MobThresholdsComponent, MobStateChangedEvent>(OnThresholdsMobState);
     }
 
@@ -39,7 +38,6 @@ public sealed partial class MobThresholdSystem : EntitySystem
         }
         args.State = new MobThresholdsComponentState(thresholds,
             component.TriggersAlerts,
-            component.CurrentThresholdState,
             component.StateAlertDict,
             component.ShowOverlays,
             component.AllowRevives);
@@ -51,7 +49,6 @@ public sealed partial class MobThresholdSystem : EntitySystem
             return;
         component.Thresholds = new SortedDictionary<FixedPoint2, MobState>(state.UnsortedThresholds);
         component.TriggersAlerts = state.TriggersAlerts;
-        component.CurrentThresholdState = state.CurrentThresholdState;
         component.AllowRevives = state.AllowRevives;
     }
 
@@ -356,19 +353,11 @@ public sealed partial class MobThresholdSystem : EntitySystem
         MobThresholdsComponent? thresholds = null,
         EntityUid? origin = null)
     {
-        if (!Resolve(target, ref mobState, ref thresholds) ||
-            mobState.CurrentState == newState)
-        {
+        if (!Resolve(target, ref mobState, ref thresholds) || mobState.CurrentState == newState)
             return;
-        }
 
         if (mobState.CurrentState != MobState.Dead || thresholds.AllowRevives)
-        {
-            thresholds.CurrentThresholdState = newState;
-            Dirty(target, thresholds);
-        }
-
-        _mobStateSystem.UpdateMobState(target, mobState, origin);
+            _mobStateSystem.ChangeMobState(target, newState, mobState, origin);
     }
 
     private void UpdateAlerts(EntityUid target, MobState currentMobState, MobThresholdsComponent? threshold = null,
@@ -451,22 +440,10 @@ public sealed partial class MobThresholdSystem : EntitySystem
     }
     // End Offbrand
 
-    private void MobThresholdShutdown(EntityUid target, MobThresholdsComponent component, ComponentShutdown args)
+    private void MobThresholdShutdown(EntityUid target, MobThresholdsComponent component, ref ComponentShutdown args)
     {
         if (component.TriggersAlerts)
             _alerts.ClearAlertCategory(target, component.HealthAlertCategory);
-    }
-
-    private void OnUpdateMobState(EntityUid target, MobThresholdsComponent component, ref UpdateMobStateEvent args)
-    {
-        if (!component.AllowRevives && component.CurrentThresholdState == MobState.Dead)
-        {
-            args.State = MobState.Dead;
-        }
-        else if (component.CurrentThresholdState != MobState.Invalid)
-        {
-            args.State = component.CurrentThresholdState;
-        }
     }
 
     private void UpdateAllEffects(Entity<MobThresholdsComponent, MobStateComponent?, DamageableComponent?> ent, MobState currentState)
