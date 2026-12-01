@@ -606,7 +606,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: Cryoxadone
-        Quantity: 30
+        Quantity: 60
   - type: CanEscapeInventory
   - type: MobPrice
     price: 50
