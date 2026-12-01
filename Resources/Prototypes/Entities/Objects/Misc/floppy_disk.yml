@@ -8,9 +8,7 @@
   - type: Sprite
     sprite: Objects/Misc/module.rsi
     layers:
-    - state: datadisk_base
-      map: [ "base" ]
-    - state: datadisk_label
+    - state: datadisk_icon
   - type: TriggerOnGotInsertedIntoContainer
     containerId: floppy_slot
   - type: PoweredTriggerCondition
@@ -34,13 +32,7 @@
   - type: Sprite
     sprite: Objects/Misc/module.rsi
     layers:
-    - state: datadisk_base
-      map: [ "base" ]
-      color: "#18191e"
-    - state: datadisk_label
-      color: "#39393f"
-    - state: datadisk_label_skull
-      color: "#c54f9a"
+    - state: datadisk_syndi_icon
   - type: OnStationTriggerCondition
     targetUser: true
   - type: DeleteOnTrigger
@@ -180,11 +172,7 @@
   - type: Sprite
     sprite: Objects/Misc/module.rsi
     layers:
-    - state: datadisk_base
-      map: [ "base" ]
-    - state: datadisk_label
-    - state: datadisk_label_skull
-      color: "#c54f9a"
+    - state: datadisk__icon
   - type: WhitelistTriggerCondition
     userWhitelist:
       components:
@@ -221,14 +209,6 @@
   id: DiskComputerVirusClownKeyboardSpecial
   suffix: Virus, ClownKeyboard, Reusable
   components:
-  - type: Sprite
-    sprite: Objects/Misc/module.rsi
-    layers:
-    - state: datadisk_base
-      map: [ "base" ]
-    - state: datadisk_label
-    - state: datadisk_label_skull
-      color: "#c54f9a"
   - type: AddComponentsOnTrigger
     targetUser: true
     removeExisting: true
