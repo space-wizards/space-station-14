@@ -137,8 +137,7 @@ public sealed partial class PlantChemicalsSystem : EntitySystem
         AddChemical(
             ent: ent,
             chemicalId: chemicalId,
-            min: FixedPoint2.Clamp(quantity / 5f, FixedPoint2.Epsilon, 1f), //Set the minimum to a fifth of the quantity to give some level of bad luck protection
-
+            min: FixedPoint2.Clamp(quantity / 5f, FixedPoint2.Epsilon, 1f), // Set the minimum to a fifth of the quantity to give some level of bad luck protection
             amount: amount,
             inherent: false
         );

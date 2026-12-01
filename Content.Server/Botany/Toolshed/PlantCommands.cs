@@ -185,7 +185,10 @@ public sealed partial class PlantCommand : ToolshedCommand
     {
         var seedProto = _prototypeManager.Index(seedPrototype);
         if (!seedProto.TryComp<SeedComponent>(out var seedComponent, _componentFactory))
+        {
+            ctx.ReportError(new PlantCommandError($"Prototype '{seedPrototype}' isn't a seed."));
             return null;
+        }
 
         var tray = Spawn(TrayPrototype, coordinates);
         if (!TryComp<PlantTrayComponent>(tray, out var trayComponent))
@@ -199,7 +202,7 @@ public sealed partial class PlantCommand : ToolshedCommand
         _plantTray ??= GetSys<PlantTraySystem>();
         _plantTray.PlantingPlantInTray((tray, trayComponent), plant);
 
-        if (!EntityManager.TryGetComponent(plant, out PlantComponent? plantComponent))
+        if (!EntityManager.TryGetComponent<PlantComponent>(plant, out var plantComponent))
             return null;
 
         return (plant, plantComponent);
@@ -316,7 +319,7 @@ public sealed partial class PlantCommand : ToolshedCommand
         /// <inheritdoc/>
         public override CompletionResult TryAutocomplete(ParserContext ctx, CommandArgument? arg)
         {
-            var hint = ToolshedCommand.GetArgHint(arg, typeof(ProtoId<EntityPrototype>));
+            var hint = ToolshedCommand.GetArgHint(arg, typeof(EntProtoId));
             var completionOptions = CompletionHelper.EntityPrototypes(ctx.GetWord(), SeedsCategoryId, _prototypeManager);
             return CompletionResult.FromHintOptions(completionOptions, hint);
         }

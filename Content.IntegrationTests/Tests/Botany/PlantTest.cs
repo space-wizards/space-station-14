@@ -168,7 +168,7 @@ public sealed class PlantTest : GameTest
 
         var plantComponent = entityManager.GetComponent<PlantComponent>(plant);
         var holder = entityManager.GetComponent<PlantHolderComponent>(plant);
-        var readyAge = (int)MathF.Ceiling(plantComponent.Maturation) + (int)MathF.Floor(plantComponent.Production) + 1;
+        var readyAge = _sPlant.GetNextHarvestAge((plant, plantComponent)) + 1;
         _sPlantHolder.AdjustsAge((plant, holder), readyAge - holder.Age);
         _sPlant.ForceUpdate((plant, plantComponent));
         Assert.That(holder.ReadyForHarvest, Is.True, $"Plant grown from {seed.ID} was not ready for harvest.");

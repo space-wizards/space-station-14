@@ -68,14 +68,8 @@ public sealed partial class PlantMutationSystem : EntitySystem
             return false;
 
         // If we already have the mutation don't apply it twice
-        if (mutation.Persists)
-        {
-            foreach (var existingMutation in ent.Comp.Mutations)
-            {
-                if (existingMutation.Name == mutation.Name)
-                    return false;
-            }
-        }
+        if (mutation.Persists && ent.Comp.Mutations.Any(existingMutation => existingMutation.Name == mutation.Name))
+            return false;
 
         ApplyMutation((ent, ent.Comp), mutation);
         if (raiseMutationChangedEvent)
