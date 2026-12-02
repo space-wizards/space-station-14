@@ -7,6 +7,7 @@ using Content.Server.NPC.Queries.Curves;
 using Content.Server.NPC.Queries.Queries;
 using Content.Server.Nutrition.Components;
 using Content.Shared.Atmos.Components;
+using Content.Shared.Body.Systems;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
@@ -61,6 +62,7 @@ public sealed partial class NPCUtilitySystem : EntitySystem
     [Dependency] private SatiationSystem _satiation = default!;
     [Dependency] private SharedStealthSystem _stealth = default!;
     [Dependency] private EntityQuery<PuddleComponent> _puddleQuery = default!;
+    [Dependency] private HealthSeveritySystem _severity = default!;
 
     private ObjectPool<HashSet<EntityUid>> _entPool =
         new DefaultObjectPool<HashSet<EntityUid>>(new SetPolicy<EntityUid>(), 256);
@@ -311,15 +313,11 @@ public sealed partial class NPCUtilitySystem : EntitySystem
             }
             case TargetHealthCon con:
             {
-                if (!TryComp(targetUid, out DamageableComponent? damage) || !TryComp(targetUid, out MobThresholdsComponent? threshold))
-                    return 0f;
+                short resolution = 100;
+                if (con.TargetState == MobState.Invalid)
+                    return 1f - (float)_severity.GetDamageSeverity(targetUid, resolution, MobState.Alive, failureState: resolution, severityWithinBand: true) / (float)resolution;
 
-                var totalDamage = _damageable.GetTotalDamage((targetUid, damage));
-                if (con.TargetState != MobState.Invalid && _thresholdSystem.TryGetPercentageForState(targetUid, con.TargetState, totalDamage, out var percentage, threshold))
-                    return Math.Clamp((float)(1 - percentage), 0f, 1f);
-                if (_thresholdSystem.TryGetIncapPercentage(targetUid, totalDamage, out var incapPercentage, threshold))
-                    return Math.Clamp((float)(1 - incapPercentage), 0f, 1f);
-                return 0f;
+                return 1f - (float)_severity.GetDamageSeverity(targetUid, resolution, con.TargetState, failureState: resolution, severityWithinBand: false) / (float)resolution;
             }
             case TargetInLOSCon:
             {
