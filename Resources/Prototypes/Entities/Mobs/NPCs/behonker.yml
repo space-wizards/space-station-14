@@ -121,7 +121,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: Laughter
-        Quantity: 300
+        Quantity: 600
 
 - type: entity
   parent: BaseMobBehonker
