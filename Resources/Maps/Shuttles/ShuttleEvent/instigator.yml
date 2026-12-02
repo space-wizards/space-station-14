@@ -243,13 +243,6 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 11.5,2.5
-    - type: Door
-      state: Opening
-      secondsUntilStateChange: -171.06258
-    - type: DeviceLinkSource
-      lastSignals:
-        DoorStatus: True
-        DoorBoltStatus: False
   - uid: 46
     components:
     - type: Transform
