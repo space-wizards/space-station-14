@@ -6,6 +6,7 @@ using Content.Shared.Botany.Traits;
 using Content.Shared.Botany.Traits.Components;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.EntityEffects;
+using Content.Shared.EntityEffects.Effects.Botany.PlantAttributes;
 using JetBrains.Annotations;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
@@ -50,12 +51,36 @@ public sealed partial class PlantMutationSystem : EntitySystem
                 var odds = mutation.BaseOdds * severity - triggers;
                 triggers++;
                 if (Random(Math.Min(odds, 1.0f)))
-                    _entityEffects.TryApplyEffect(ent, mutation.Effect);
+                    TryAddMutation(ent, mutation, false);
             }
         }
 
         var ev = new PlantMutationsChangedEvent(ent.Owner);
         RaiseLocalEvent(ref ev);
+    }
+
+    /// <summary>
+    /// Adds a specific mutation to a plant, applying its immediate plant effect and preventing duplicates.
+    /// </summary>
+    /// <returns>True if the mutation was applied.</returns>
+    [PublicAPI]
+    public bool TryAddMutation(Entity<PlantComponent?> ent, RandomPlantMutation mutation, bool raiseMutationChangedEvent = true)
+    {
+        if (!Resolve(ent, ref ent.Comp, false))
+            return false;
+
+        // If we already have the mutation don't apply it twice
+        if (mutation.Effect is PlantAddTrait addTrait && ent.Comp.Traits.Contains(addTrait.Trait))
+            return false;
+
+        _entityEffects.TryApplyEffect(ent, mutation.Effect);
+
+        if (raiseMutationChangedEvent)
+        {
+            var ev = new PlantMutationsChangedEvent(ent.Owner);
+            RaiseLocalEvent(ref ev);
+        }
+        return true;
     }
 
     /// <summary>

@@ -25,7 +25,7 @@ public sealed partial class RandomPlantMutation
     public string Name;
 
     /// <summary>
-    /// The EntityEffect applied to the plant when this mutation occurs.
+    /// The actual EntityEffect to apply to the target
     /// </summary>
     [DataField(required: true)]
     public EntityEffect Effect;
