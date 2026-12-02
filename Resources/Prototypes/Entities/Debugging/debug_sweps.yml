@@ -83,8 +83,6 @@
     capacity: 1000
   - type: Sprite
     sprite: Objects/Weapons/Guns/Ammunition/Magazine/Pistol/pistol_mag.rsi
-  - type: WhitelistChameleon
-    valid: false
 
 - type: entity
   id: BulletDebug
@@ -97,8 +95,6 @@
     damage:
       types:
         Blunt: 20000
-  - type: WhitelistChameleon
-    valid: false
 
 - type: entity
   id: CartridgeDebug
