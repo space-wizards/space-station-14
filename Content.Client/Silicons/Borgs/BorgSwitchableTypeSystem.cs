@@ -52,7 +52,7 @@ public sealed partial class BorgSwitchableTypeSystem : SharedBorgSwitchableTypeS
             };
 
             if (_rescache.TryGetResource(path, out RSIResource? rsi))
-                _sprite.SetBaseRsiWithLayers((entity, sprite), rsi.RSI, ref layers);
+                _sprite.SetBaseRsiWithLayers((entity, sprite), rsi.RSI, layers);
         }
 
         if (TryComp(entity, out BorgChassisComponent? chassis))
