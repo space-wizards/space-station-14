@@ -83,6 +83,7 @@ public sealed partial class ChameleonClothingComponent : Component
 
     /// <summary>
     /// Copy any access requirements the mimicked entity has (keeping anything that it started with).
+    /// Requires AccessReaderComponent to be present on the entity
     /// </summary>
     [DataField]
     public bool CopyAccessReader = false;
