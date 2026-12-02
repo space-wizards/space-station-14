@@ -257,9 +257,9 @@
   productAction: ActionChangelingRapidRecovery
 
 - type: listing
-  id: ChangelingHealthCareSense # the changeling detects that USA citizens are very unhealthy
-  name: changeling-health-sense-name
-  description: changeling-health-sense-desc
+  id: ChangelingHealthSense # Trust the space humanoid-devouring alien to be your doctor, it will end well.
+  name: changeling-catalog-health-sense-name
+  description: changeling-catalog-health-sense-desc
   icon: { sprite: /Textures/Interface/Actions/changeling2.rsi, state: health_sense }
   applyToMob: true
   cost:
@@ -269,4 +269,4 @@
   conditions:
   - !type:ListingLimitedStockCondition
     stock: 1
-  productComponents: ChangelingHealthCareSenseDummy
+  productComponents: ChangelingHealthSenseDummy
