@@ -102,15 +102,6 @@
     access: [["SyndicateAgent", "NuclearOperative"]]
 
 - type: entity
-  parent: Paper
-  id: PaperCopy
-  name: holopaper
-  components:
-  - type: WhitelistChameleon
-    tags:
-    - WhitelistChameleonPapercraft
-
-- type: entity
   parent: [BasePaper, SelectableLock]
   id: PaperChameleon
   name: holopaper
@@ -137,8 +128,8 @@
     - BELT
   - type: ChameleonClothing
     slot:
-      - PREVENTEQUIP
-      - SUITSTORAGE
+    - PREVENTEQUIP
+    - SUITSTORAGE
     requireTag: WhitelistChameleonPapercraft
     copyTarget: PaperChameleon
     copySize: true
