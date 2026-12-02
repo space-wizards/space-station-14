@@ -315,7 +315,7 @@ public sealed partial class NPCUtilitySystem : EntitySystem
             {
                 short resolution = 100;
                 if (con.TargetState == MobState.Invalid)
-                    return 1f - (float)_severity.GetDamageSeverity(targetUid, resolution, MobState.Alive, failureState: resolution, severityWithinBand: true) / (float)resolution;
+                    return 1f - (float)_severity.GetDamageSeverity(targetUid, resolution, MobState.Alive, failureState: resolution) / (float)resolution;
 
                 return 1f - (float)_severity.GetDamageSeverity(targetUid, resolution, con.TargetState, failureState: resolution, severityWithinBand: false) / (float)resolution;
             }
