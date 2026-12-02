@@ -45,7 +45,7 @@
             SecurityCadet: [ 0, 2 ]
             #supply 3
             CargoTechnician: [ 1, 3 ]
-            #civilian 3 + overflow
+            #civilian 2 + overflow
             Passenger: [ -1, -1 ]
             Clown: [ 0, 1 ]
             Mime: [ 0, 1 ]
