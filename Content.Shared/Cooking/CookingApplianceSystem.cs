@@ -36,7 +36,7 @@ public sealed partial class CookingApplianceSystem : EntitySystem
         if (heater.Setting == EntityHeaterSetting.Off)
             return;
         
-        _cooking.TryStartCooking(args.OtherEntity, ent.Comp.ApplianceType);
+        _cooking.TryStartTimer(args.OtherEntity, ent.Comp.ApplianceType);
     } 
 
     /// <summary>
@@ -47,7 +47,7 @@ public sealed partial class CookingApplianceSystem : EntitySystem
         if (!TryComp<CookingComponent>(args.OtherEntity, out _))
             return;
         
-        _cooking.StopCooking(args.OtherEntity);
+        _cooking.StopTimer(args.OtherEntity);
     }
     
     private void OnPowerChange(Entity<CookingApplianceComponent> ent, ref PowerChangedEvent args)
@@ -74,7 +74,7 @@ public sealed partial class CookingApplianceSystem : EntitySystem
             foreach (var item in placer.PlacedEntities)
             {
                 Log.Debug("try stop cooking");
-                _cooking.StopCooking(item);
+                _cooking.StopTimer(item);
             }
         }
         else
@@ -82,7 +82,7 @@ public sealed partial class CookingApplianceSystem : EntitySystem
             foreach (var item in placer.PlacedEntities)
             {
                 Log.Debug("try start cooking");
-                _cooking.TryStartCooking(item,type);
+                _cooking.TryStartTimer(item, type);
             }
         }
     }

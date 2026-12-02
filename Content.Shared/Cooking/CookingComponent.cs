@@ -1,3 +1,4 @@
+using Robust.Shared.Audio;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
 namespace Content.Shared.Cooking;
@@ -6,6 +7,10 @@ namespace Content.Shared.Cooking;
 [AutoGenerateComponentState, AutoGenerateComponentPause]
 public sealed partial class CookingComponent : Component
 {
+    
+    [DataField]
+    public Dictionary<string, Dictionary<string, int>> Recipes = new();
+    
     /// <summary>
     /// What appliance this needs for cooking
     /// </summary>
@@ -53,6 +58,9 @@ public sealed partial class CookingComponent : Component
     /// </summary>
     [DataField] 
     public float TimeBurntThreshold;
+    
+    [DataField]
+    public SoundSpecifier BurntSound = new SoundPathSpecifier("/Audio/Effects/lightburn.ogg");
     
     /// <summary>
     /// The next time this component will be updated
