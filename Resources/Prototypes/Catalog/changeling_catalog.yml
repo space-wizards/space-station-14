@@ -258,9 +258,9 @@
 
 - type: listing
   id: ChangelingHealthCareSense # the changeling detects that USA citizens are very unhealthy
-  name: changeling-health-care-sense-name
-  description: changeling-health-care-sense-desc
-  icon: { sprite: /Textures/Interface/Actions/changeling2.rsi, state: health_care }
+  name: changeling-health-sense-name
+  description: changeling-health-sense-desc
+  icon: { sprite: /Textures/Interface/Actions/changeling2.rsi, state: health_sense }
   applyToMob: true
   cost:
     ChangelingDNA: 5
