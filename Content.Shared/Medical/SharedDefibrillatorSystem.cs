@@ -97,11 +97,6 @@ public abstract partial class SharedDefibrillatorSystem : EntitySystem
         if (!_powerCell.HasActivatableCharge(ent.Owner, user: user, predicted: true))
             return false;
 
-        // Begin Offbrand
-        if (HasComp<PerfusionComponent>(target))
-            return true;
-        // End Offbrand
-
         return true;
     }
 

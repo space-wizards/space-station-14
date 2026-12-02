@@ -52,7 +52,6 @@ public sealed partial class BrainDamageThresholdsSystem : EntitySystem
         if (state == ent.Comp.CurrentState)
             return;
 
-
         Dirty(ent);
         _mobState.ChangeMobState(ent, state);
     }
