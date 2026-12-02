@@ -1,4 +1,3 @@
-#nullable enable
 using Content.IntegrationTests.Fixtures;
 
 namespace Content.IntegrationTests.Tests;
@@ -18,7 +17,6 @@ public sealed class StartupErrorsTest : GameTest
     [Test]
     public void TestNoStartupErrors()
     {
-        // Error logs get checked when the pair is returned after the test.
         Assert.That(Pair.Server.IsAlive && Pair.Client.IsAlive);
     }
 }
