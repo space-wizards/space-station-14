@@ -238,8 +238,8 @@
   </Table>
 
   ## Minor Crimes
-  - Warnings must be issued for a first offense of a Minor crime.
-  - If multiple minor crimes have been committed or the crime constitutes a repeat offense, then 5 minutes is the maximum sentence for a Minor crime (with the exception of Failure to Comply).
+  - Warnings should be issued for a first offense of a Minor crime.
+  - 5 minutes is the maximum sentence for a Minor crime.
   <Table Columns="4">
     <ColorBox>
       <Box>
@@ -268,12 +268,12 @@
     </ColorBox>
     <ColorBox>
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        To fail to comply with a lawful order from a commanding authority.
+        To fail to comply with a demotion or, as Security or Command, violate Space Law.
       </Box>
     </ColorBox>
     <ColorBox>
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        A person may only be charged with this crime if the relevant authority has made a complaint. Minor failures to follow Space Law by Command or Security are also included in this crime. A person may not be sentenced with Confinement for this crime, only Warning or Demotion.
+        This charge covers two unique cases. Both the first case – failure by a subordinate to comply with a legal demotion by a commanding authority – and the second case – a catch-all for any violation of Space Law by Security or Command not otherwise covered by this Crime List – should both preferably be met with Demotion, although any Standard Sentence may suffice.
       </Box>
     </ColorBox>
     <ColorBox>
@@ -699,7 +699,7 @@
     </ColorBox>
     <ColorBox>
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        This does not include breaking out due to threat of life or limb against the person.
+        This includes breaking out other people, as an Accessory charge, but does not include breaking out due to threat of life or limb against the detainee.
       </Box>
     </ColorBox>
     <ColorBox>
@@ -848,7 +848,7 @@
     <ColorBox>
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
         This covers any successful attempt to kill a member of the crew and prevent resuscitation.
-        If the victim was declared legally dead, but was able to be resuscitated, then it is only Attempted Murder. Eggshell skull doctrine applies here.
+        If the victim was declared legally dead, but was able to be resuscitated, then it is only Attempted Murder. A person is still fully liable for Murder if the victim was unrevivable due to unrelated circumstances.
       </Box>
     </ColorBox>
     <ColorBox>

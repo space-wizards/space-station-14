@@ -1,31 +1,10 @@
 ﻿<Document>
   # Space Law
-  Space Station 14 operates under NanoTrasen Space Law. All sentient beings aboard the station are required to follow these laws.
+  Space Station 14 operates under NanoTrasen Space Law. All sentient beings aboard the station are expected to follow these laws.
 
   Foreign invaders, such as nuclear operatives, ninjas, changelings, and pirates, are not protected by the rights given by this Space Law. Corporate traitors are not foreign invaders, as they have a residency contract with NanoTrasen.
 
   Security and Command are expected to be the bastions of space law, and as such are held to much higher standards.
-
-  ## Legal Definitions
-  A person may be detained, arrested, or imprisoned.
-  - A [color=#a4885c]detainee[/color] is someone who has been cuffed, or similarly movement-restricted by Security, but has not necessarily committed a crime. An example of this is a person stopped for contraband search and/or removal.
-  - An [color=#a4885c]arrestee[/color] is a detainee who has been charged with a crime under Space Law, but has not yet been sentenced.
-  - A [color=#a4885c]prisoner[/color] is a person who has been sentenced with a crime and who is currently serving a brig stay as punishment for that crime.
-
-  The general legal process – presuming that the person is guilty of a confinement-carrying crime – follows these stages:
-  - [color=#a4885c]Detention[/color] or [color=#a4885c]arrest[/color], where the person is stopped by Security personnel and brought to Security.
-  - [color=#a4885c]Sentencing[/color], where the arrestee's charges are read in full, and the person may object or bring forward contrary evidence.
-  - [color=#a4885c]Brig processing[/color], where the belongings of the prisoner, who has now been convicted, are stored as appropriate, and they are brought to the brig.
-  - [color=#a4885c]Confinement[/color], where the prisoner serves their sentence in the brig.
-  These stages together are termed as "being in custody".
-
-  A "category of crime" is a collection of crimes that have similar motivations and means. Under Space Law, they are the following:
-  [color=#a4885c]E[/color] – crimes against the judicial system,
-  [color=#a4885c]H[/color] – crimes of theft,
-  [color=#a4885c]D[/color] – crimes against the physical structure of the station,
-  [color=#a4885c]T[/color] – crimes of trespass,
-  [color=#a4885c]V[/color] – violent, harming crimes,
-  and [color=#a4885c]R[/color] – Crimes against the peace of the station.
 
   ## SolGov Bill of Rights Disclaimer
   All sentient people, including those in Security custody, retain certain rights under the SolGov bill of rights:
@@ -33,7 +12,7 @@
   - They have the right to adequate clothing, food, and water.
   - They have the right to life.
   - They have the right to bodily integrity.
-  - They have the right to shelter and physical safety. If the station brig is no longer safe, confinement must be established in another location.
+  - They have the right to shelter and physical safety.
 
   These rights are not inalienable and are subject to the balance of the rights of others. These rights are waived in the case of lawful Execution or DNR.
 
@@ -81,11 +60,11 @@
 
   The Captain has commanding authority over all groups below them, but should concern themself with the department heads. The department heads each have commanding authority over the staff of their own departments. The Captain, all department heads, and Security staff have commanding authority over non-staff crew.
 
-  Commanding authority may not breach Space Law, and may not force a crewmember to take unreasonable actions or actions that do not further the general goals of Space Station 14. In case of conflicting orders, the highest group in the list takes precedent.
+  A crewmember is allowed to deny any order from a commanding authority that they reasonably believe would violate Space Law. In case of conflicting orders, the highest commanding authority in the list takes precedent.
 
-  The Captain may promote any non-head staff member to the relevant department head, or any crewmember should the relevant department be completely unstaffed. Department heads may promote any crewmember to a position within their department. Staff may hold multi-departmental positions, such as Lawyer or Brig Medic.
+  The Captain may promote any non-head staff member to the relevant department head, or any crewmember if they are deemed a more suitable fit. Department heads may promote any crewmember to a position within their department. Staff may hold multi-departmental positions, such as Lawyer or Brig Medic.
 
-  Any authority to promote comes with the legal ability to demote should Failure to Comply be committed. Security is not required to preside over these cases unless other crimes have been committed.
+  Any authority to promote comes with the legal ability to demote should the subordinate fail to carry out reasonable, legal directives given by a commanding authority. Security is not required to preside over these cases unless other crimes have been committed.
 
   ### Captaincy
 
@@ -101,10 +80,10 @@
   Once either document has been produced, the Captain is demoted if a binding strict majority vote among all department heads affirms the relevant document.
 
   ### Implants
-  Security may submit any person to implant extraction procedures, as long as there is probable cause that they have implanted a specific illegal implant.
+  Security may subject any person to implant extraction procedures, as long as there is reasonable suspicion that they have implanted a specific illegal implant.
   The time taken to process implantation/extraction counts for the purpose of a confinement sentence, but a person may be detained over their sentence for the purpose of implant implantation/extraction.
 
-  Security may only submit people to implantation under the following circumstances:
+  Security may only subject people to implantation under the following circumstances:
 
   [color=#a4885c]Tracking Implants:[/color] Trackers may be applied to any suspect that has been convicted of a violent crime (the red crimes with a V category code).
 
@@ -112,13 +91,13 @@
 
   If, and only if, there is undeniable proof of ongoing mind control on the station, such as due to successful deconversion, the two the following statements apply:
 
-  - Security may submit any person to mindshield implantation.
+  - Security may subject any person to mindshield implantation.
   - If a person refuses to cooperate with the above or the implant fails to function, they should be charged with Refusal of Mental Shielding.
 
   ## Sentencing
   The Warden (or, if absent, the Head of Security) should be informed of all confinement sentences issued. The Captain, Head of Security, and Warden are responsible for ensuring that security officers issue appropriate sentences that comply with Space Law. If they are aware of an inappropriate sentence, including an excessively long one they must work to correct it.
 
-  The time described below for each confinement sentence is the maximum sentence, not a mandatory sentence. Prisoners cooperating with Security and on good behavior should have their sentences reduced. Severity of the crime committed should also factor into sentence reduction.
+  The punishment described for each Standard Sentence is the maximum sentence, not a mandatory sentence. Prisoners cooperating with Security and on good behavior should have their sentences reduced. Severity of the crime committed should also factor into sentence reduction.
 
   If a prisoner's confinement sentence extends past the time in the shift when the evacuation shuttle departs, the prisoner must either be brought on board the evacuation shuttle to the on-board cells, or their sentence must be commuted.
 
@@ -144,9 +123,30 @@
   These are the sentences that may be applied to any Capital crime. If the crime committed was Accessory, Attempt, or Intention to Commit, a Standard sentence may be applied instead.
   - [color=#a4885c]Permanent Confinement:[/color] Being permanently confined in the brig for the remaining duration of the shift. A prisoner is additionally eligible for permanent confinement if their confinement sentence would exceed 15 minutes.
   - [color=#a4885c]Execution:[/color] Within reason, a prisoner who has been sentenced to execution may pick how they wish to be executed. Common, reasonable, methods include death by firing line, lethal injection, exile, and high voltage electrocution. Alternatively or including, the convict's brain may be placed inside a cyborg – but this option is not permitted without the convict's consent. Execution may only be issued with the Captain's direct written approval.
-  - [color=#a4885c]DNR:[/color] A DNR (do not resuscitate) order is an alternative to execution.  If a convict is dead, the Captain may issue a written, indefinite, DNR order. Once a DNR has been placed, it is illegal to revive a person (carrying a crime of Obstruction of Justice).
+  - [color=#a4885c]Do Not Resuscitate:[/color] A Do Not Resuscitate (DNR) order is an alternative to execution.  If a convict is dead, the Captain may issue a written, indefinite, DNR order. Once a DNR has been placed, it is illegal to revive a person (carrying a crime of Obstruction of Justice).
 
-  In order to facilitate DNRs, and other situations in which the revival of a person would be inappropriate, the Captain or any Security staff may issue a verbal "delay resuscitation" (DR). While a DR is placed on a person, it is illegal to revive a person (carrying the same offense as a DNR). A person must be kept in a rot-preventing state while a DR is issued, and a DR expires after 10 minutes (another may not be placed during the same period of death).
+  In order to facilitate DNRs, and other situations in which the revival of a person would be inappropriate, the Captain or any Security staff may issue a "delay resuscitation" (DR). While a DR is placed on a person, it is illegal to revive a person (carrying the same offense as a DNR). A person must be kept in a state that will enable future resuscitation for the duration while a DR is issued, and a DR expires after 10 minutes (another may not be placed during the same period of death).
+
+  ## Legal Definitions
+  A person may be detained, arrested, or imprisoned.
+  - A [color=#a4885c]detainee[/color] is someone who has been cuffed, or similarly movement-restricted by Security, but has not necessarily committed a crime. An example of this is a person stopped for contraband search and/or removal.
+  - An [color=#a4885c]arrestee[/color] is a detainee who has been charged with a crime under Space Law, but has not yet been sentenced.
+  - A [color=#a4885c]prisoner[/color] is a person who has been sentenced with a crime and who is currently serving a brig stay as punishment for that crime.
+
+  The general legal process – presuming that the person is guilty of a confinement-carrying crime – follows these stages:
+  - [color=#a4885c]Detention[/color] or [color=#a4885c]arrest[/color], where the person is stopped by Security personnel and brought to Security.
+  - [color=#a4885c]Sentencing[/color], where the arrestee's charges are read in full, and the person may object or bring forward contrary evidence.
+  - [color=#a4885c]Brig processing[/color], where the belongings of the prisoner, who has now been convicted, are stored as appropriate, and they are brought to the brig.
+  - [color=#a4885c]Confinement[/color], where the prisoner serves their sentence in the brig.
+  These stages together are termed as "being in custody".
+
+  A "category of crime" is a collection of crimes that have similar motivations and means. Under Space Law, they are the following:
+  [color=#a4885c]E[/color] – crimes against the judicial system,
+  [color=#a4885c]H[/color] – crimes of theft,
+  [color=#a4885c]D[/color] – crimes against the physical structure of the station,
+  [color=#a4885c]T[/color] – crimes of trespass,
+  [color=#a4885c]V[/color] – violent, harming crimes,
+  and [color=#a4885c]R[/color] – Crimes against the peace of the station.
 
   ## Crime Listing
   - [textlink="Crime Listing" link="SpaceLawCrimeList"]
