@@ -50,6 +50,9 @@ changeling-catalog-fleshtomb-desc = Preserve a corpse in a fleshy prison, slowly
 
                                     Gives a small bonus if the corpse was never in a fleshtomb before.
 
+changeling-catalog-health-sense-name = Health Sense [EXPERIMENTAL]
+changeling-catalog-health-sense-desc = Allows you to perceive the health state of everyone around you as if you were wearing a Medical HUD.
+
 changeling-catalog-rapid-recovery-name = Rapid Recovery [EXPERIMENTAL]
 changeling-catalog-rapid-recovery-desc = Rapidly spends chemicals to heal wounds and purge reagents from your bloodstream. Exceptional at healing brute, terrible at healing burn.
                                          Causes jittering and increases damage taken temporarily. Can be used while unconscious or cuffed.
