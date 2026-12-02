@@ -267,7 +267,7 @@ public sealed partial class CargoSystem
         ProtoId<CargoAccountPrototype> account
     )
     {
-        return RelevantOrders(station, account, approved: true, onlyShowThisAccount: false).Sum(order => order.OrderQuantity - order.NumDispatched);
+        return RelevantOrders(station, account, approved: true).Sum(order => order.OrderQuantity - order.NumDispatched);
     }
 
     private bool OnSameMap(EntityUid uid, EntityUid? station)
