@@ -49,7 +49,6 @@ public sealed partial class BountyEntry : BoxContainer
         SkipButton.OnPressed += _ => OnSkipButtonPressed?.Invoke();
         ClaimButton.OnPressed += _ => OnClaimButtonPressed?.Invoke();
 
-
         for (var i = 0; i < statuses.Count; i++)
         {
             BountyStatusSelector.AddItem(Loc.GetString("bounty-console-status", ("status", statuses[i])), i);
