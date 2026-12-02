@@ -629,7 +629,7 @@ public abstract partial class InventorySystem
     /// </summary>
     /// <param name="ent">The inventory's owner.</param>
     /// <param name="forceUnequip">Whether to force unequipping all items, no matter what.</param>
-    /// <returns>Successfully unequipped items.</returns>
+    /// <returns>Successfully unequipped items. This value attempts to include every single unequipped item.</returns>
     public HashSet<EntityUid> TryUnequipAll(Entity<InventoryComponent?> ent, bool forceUnequip = true)
     {
         var unequippedItems = new HashSet<EntityUid>();
