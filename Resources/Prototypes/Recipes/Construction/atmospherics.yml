@@ -34,7 +34,6 @@
   parent: BaseGasDevice
   id: BaseGasUnary
   graph: GasUnary
-  placementMode: AlignAtmosPipeLayers
 
 - type: construction
   abstract: true

@@ -46,9 +46,6 @@ public sealed partial class VendingMachineSystem : SharedVendingMachineSystem
     protected override void OnEjectStateChanged(Entity<VendingMachineComponent?> entity, VendingMachineEjectComponent? ejectComponent = null)
     {
         TryUpdateVisualState(entity, ejectComponent);
-
-        if (TryGetOpenUi(entity.Owner, out var bui))
-            bui.UpdateAmounts();
     }
 
     [SubscribeLocalEvent]
@@ -90,9 +87,6 @@ public sealed partial class VendingMachineSystem : SharedVendingMachineSystem
     private void OnEjectHandleState(Entity<VendingMachineEjectComponent> entity, ref AfterAutoHandleStateEvent args)
     {
         TryUpdateVisualState(entity.Owner);
-
-        if (TryGetOpenUi(entity.Owner, out var bui))
-            bui.UpdateAmounts();
     }
 
     [SubscribeLocalEvent]

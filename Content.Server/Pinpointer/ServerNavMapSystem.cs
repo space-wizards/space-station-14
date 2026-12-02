@@ -288,7 +288,7 @@ public sealed partial class ServerNavMapSystem : NavMapSystem
 
     #region: Beacon functions
 
-    protected override void UpdateNavMapBeaconData(EntityUid uid, NavMapBeaconComponent component, TransformComponent? xform = null)
+    private void UpdateNavMapBeaconData(EntityUid uid, NavMapBeaconComponent component, TransformComponent? xform = null)
     {
         if (!Resolve(uid, ref xform))
             return;

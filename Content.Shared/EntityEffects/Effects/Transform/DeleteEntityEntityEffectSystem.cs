@@ -15,7 +15,10 @@ public sealed partial class DeleteEntityEntityEffectSystem : EntityEffectSystem<
     {
         if (args.Effect.DropInventory)
         {
-            _inventory.DropAllEntitiesInHandOrInventory(entity.Owner);
+            foreach (var item in _inventory.GetHandOrInventoryEntities(entity.Owner))
+            {
+                _transform.DropNextTo(item, entity.Owner);
+            }
         }
 
         QueueDel(entity);

@@ -16,7 +16,14 @@ public sealed partial class FireVisualizerSystem : VisualizerSystem<FireVisualsC
     [Dependency] private PointLightSystem _lights = default!;
     [Dependency] private DisplacementMapSystem _displacement = default!;
 
-    [SubscribeLocalEvent]
+    public override void Initialize()
+    {
+        base.Initialize();
+
+        SubscribeLocalEvent<FireVisualsComponent, ComponentInit>(OnComponentInit);
+        SubscribeLocalEvent<FireVisualsComponent, ComponentShutdown>(OnShutdown);
+    }
+
     private void OnShutdown(EntityUid uid, FireVisualsComponent component, ref ComponentShutdown args)
     {
         if (component.LightEntity != null)
@@ -34,8 +41,7 @@ public sealed partial class FireVisualizerSystem : VisualizerSystem<FireVisualsC
         }
     }
 
-    [SubscribeLocalEvent]
-    private void OnComponentStartup(EntityUid uid, FireVisualsComponent component, ComponentStartup args)
+    private void OnComponentInit(EntityUid uid, FireVisualsComponent component, ComponentInit args)
     {
         if (!TryComp<SpriteComponent>(uid, out var sprite) || !TryComp(uid, out AppearanceComponent? appearance))
             return;

@@ -47,7 +47,7 @@ public sealed class StatusEffectNewTest : InteractionTest
     private TimeSpan WiggleRoom => SGameTiming.TickPeriod * (int)(Ten / 2);
 
     #region Add new status effects (no delay)
-
+    
     /// <summary>
     /// Helper method to test the various methods which can be used to add a new status effect to an entity without a delay
     /// (these being TrySetStatusEffectDuration, TryAddStatusEffectDuration, and TryUpdateStatusEffectDuration).
@@ -145,7 +145,7 @@ public sealed class StatusEffectNewTest : InteractionTest
                 // B should start now, zero delay, and end 20 ticks from curtime
                 Assert.That(addStatusEffectMethod(SPlayer, StatusB, TwentyTicks, TimeSpan.Zero), Is.True, $"Calling {methodName} to add effect with zero delay returned false!" );
                 // C should start 10 ticks from now, and last 10 ticks (and end 20 ticks from curtime)
-                Assert.That(addStatusEffectMethod(SPlayer, StatusC, TenTicks, TenTicks), Is.True, $"Calling {methodName} to add effect with delay returned false!");
+                Assert.That(addStatusEffectMethod(SPlayer, StatusC, TenTicks, TenTicks), Is.True, $"Calling {methodName} to add effect with delay returned false!"); 
                 // D should start 10 ticks ago, and last thirty ticks (ending 20 ticks from curTime) - NEGATIVE DELAY!
                 Assert.That(addStatusEffectMethod(SPlayer, StatusD, ThirtyTicks, -TenTicks), Is.True, $"Calling {methodName} to add effect with negative delay returned false!");
             }
@@ -158,7 +158,7 @@ public sealed class StatusEffectNewTest : InteractionTest
         StatusEffectComponent compStatusB;
         StatusEffectComponent compStatusC;
         StatusEffectComponent compStatusD;
-
+        
         using (Assert.EnterMultipleScope())
         {
             // faffing around obtaining references
@@ -180,11 +180,11 @@ public sealed class StatusEffectNewTest : InteractionTest
 
             // assertions about initial state of the status effects
             Assert.That(timeA.StartEffectTime, Is.EqualTo(curTime).Within(WiggleRoom), "Status effect A start time is not currentTime! [null delay, 20 duration]");
-            Assert.That(timeA.EndEffectTime, Is.EqualTo(curTime + TwentyTicks).Within(WiggleRoom), "Status effect A [null delay, 20 duration] will not end twenty ticks from now");
+            Assert.That(timeA.EndEffectTime, Is.EqualTo(curTime + TwentyTicks).Within(WiggleRoom), "Status effect A [null delay, 20 duration] will not end twenty ticks from now"); 
             Assert.That(compStatusA!.Applied, Is.True, "Status effect A was not applied on the player, despite not having a delay [null delay, 20 duration]");
 
             Assert.That(timeB.StartEffectTime, Is.EqualTo(curTime).Within(WiggleRoom), "Status effect B start time is not currentTime! [zero delay, 20 duration]");
-            Assert.That(timeB.EndEffectTime, Is.EqualTo(curTime + TwentyTicks).Within(WiggleRoom), "Status effect B [zero delay, 20 duration] will not end twenty ticks from now");
+            Assert.That(timeB.EndEffectTime, Is.EqualTo(curTime + TwentyTicks).Within(WiggleRoom), "Status effect B [zero delay, 20 duration] will not end twenty ticks from now"); 
             Assert.That(compStatusB!.Applied, Is.True, "Status effect B was not applied on the player, despite having a delay of zero! [zero delay, 20 duration]");
 
             Assert.That(timeC.StartEffectTime, Is.EqualTo(curTime + TenTicks).Within(WiggleRoom), "Status effect C is not going to start after a delay of ten ticks [10 delay, 10 duration]");
@@ -192,7 +192,7 @@ public sealed class StatusEffectNewTest : InteractionTest
             Assert.That(compStatusC!.Applied, Is.False, "Status effect C was applied on the player, despite delay not being over. [10 delay, 10 duration]");
 
             Assert.That(timeD.StartEffectTime, Is.EqualTo(curTime - TenTicks).Within(WiggleRoom), "Status effect D start time was not 10 ticks ago! [-10 delay, 30 duration]");
-            Assert.That(timeD.EndEffectTime, Is.EqualTo(curTime + TwentyTicks).Within(WiggleRoom), "Status effect D will not end twenty ticks from now [-10 delay, 30 duration]");
+            Assert.That(timeD.EndEffectTime, Is.EqualTo(curTime + TwentyTicks).Within(WiggleRoom), "Status effect D will not end twenty ticks from now [-10 delay, 30 duration]"); 
             Assert.That(compStatusD!.Applied, Is.True, "Status effect D was not applied on the player, despite having a negative delay! [-10 delay, 30 duration]");
         }
 
@@ -294,7 +294,7 @@ public sealed class StatusEffectNewTest : InteractionTest
             Assert.That(statusTime.EndEffectTime, durationConstraint, $"End time of {statusProto.Id} is not {endTimeText}");
         }
     }
-
+    
     #region TryAddTime and TryRemoveTime
 
     [Test, Description("Testing TryAddTime to add status effect duration")]
@@ -321,7 +321,7 @@ public sealed class StatusEffectNewTest : InteractionTest
             }
         });
     }
-
+    
     [Test, Description("Testing TryAddTime to add status effect duration to indefinite status effects")]
     public async Task TryAddTime_Null()
     {
@@ -401,7 +401,7 @@ public sealed class StatusEffectNewTest : InteractionTest
         await Pair.RunUntilSynced();
         Assert.That(_sStatusSystem.TryGetStatusEffect(SPlayer, StatusD, out _), Is.False, "TryRemoveTime with null was supposed to remove the status effect; it was not removed.");
     }
-
+    
     [Test, Description("Testing TryRemoveTime to remove status effect duration from indefinite durations")]
     public async Task TryRemoveTime_Null()
     {
@@ -504,7 +504,7 @@ public sealed class StatusEffectNewTest : InteractionTest
     }
 
     #endregion TryAddTime and TryRemoveTime
-
+    
     #region TrySetDuration
 
     [Test, Description("Attempting to use TrySetDuration to add a new status effect (it should fail)")]
@@ -522,7 +522,7 @@ public sealed class StatusEffectNewTest : InteractionTest
             }
         });
     }
-
+    
     [Test, Description("Using TrySetDuration to adjust the duration of status effects without any delays attached to them")]
     public async Task TrySetDuration_NoDelay()
     {
@@ -609,7 +609,7 @@ public sealed class StatusEffectNewTest : InteractionTest
     #endregion TrySetDuration
 
     #region TrySetStatusEffectDuration
-
+    
     [Test, Description("Using TrySetStatusEffectDuration to adjust the duration of status effects")]
     public async Task TrySetStatusEffectDuration_NoDelay()
     {
@@ -785,7 +785,7 @@ public sealed class StatusEffectNewTest : InteractionTest
         //  * underlying `UpdateStatusEffectDelay` method rejects any delays longer than existing delay
         //  * however, this isn't factored in when calculating new effect end time - diff between current delay and desired delay is added to duration.
         //  is this intended behaviour?
-        //  this test has been written based on current implementation (in case any systems rely on this weird behaviour), please adjust if implementation changes
+        //  this test has been written based on current implementation (in case any systems rely on this weird behaviour), please adjust if implementation changes 
         var curTime = await SetupStatusesSameLength(delay20:true,duration20:true);
         await Server.WaitAssertion(() =>
         {
@@ -818,9 +818,9 @@ public sealed class StatusEffectNewTest : InteractionTest
     }
 
     #endregion
-
+    
     #region TryUpdateStatusEffectDuration
-
+    
     [Test, Description("Using TryUpdateStatusEffectDuration to decrease the duration of status effects (shouldn't do anything)")]
     public async Task TryUpdateStatusEffectDuration_NoDelay_Shorter()
     {
@@ -1014,7 +1014,7 @@ public sealed class StatusEffectNewTest : InteractionTest
         //  * underlying `UpdateStatusEffectDelay` method rejects any delays longer than existing delay
         //  * however, this isn't factored in when calculating new effect end time - diff between current delay and desired delay is added to duration.
         //  is this intended behaviour?
-        //  this test has been written based on current implementation (in case any systems rely on this weird behaviour), please adjust if implementation changes
+        //  this test has been written based on current implementation (in case any systems rely on this weird behaviour), please adjust if implementation changes 
         var curTime = await SetupStatusesSameLength(delay20:true,duration20:true);
         await Server.WaitAssertion(() =>
         {
@@ -1045,9 +1045,9 @@ public sealed class StatusEffectNewTest : InteractionTest
             }
         });
     }
-
+    
     #endregion
-
+    
     #region TryAddStatusEffectDuration
 
     [Test, Description("Testing TryAddStatusEffectDuration to add status effect duration")]
@@ -1074,7 +1074,7 @@ public sealed class StatusEffectNewTest : InteractionTest
             }
         });
     }
-
+    
     [Test, Description("Testing TryAddStatusEffectDuration to add status effect duration to indefinite status effects")]
     public async Task TryAddStatusEffectDuration_Null()
     {
@@ -1195,7 +1195,7 @@ public sealed class StatusEffectNewTest : InteractionTest
         //  * underlying `UpdateStatusEffectDelay` method rejects any delays longer than existing delay
         //  * however, this isn't factored in when calculating new effect end time - diff between current delay and desired delay is added to duration.
         //  is this intended behaviour?
-        //  this test has been written based on current implementation (in case any systems rely on this weird behaviour), please adjust if implementation changes
+        //  this test has been written based on current implementation (in case any systems rely on this weird behaviour), please adjust if implementation changes 
         var curTime = await SetupStatusesSameLength(delay20:true,duration20:true);
         await Server.WaitAssertion(() =>
         {
@@ -1209,9 +1209,9 @@ public sealed class StatusEffectNewTest : InteractionTest
                 // A. Calculated new end time should be 60 (30delay + 30length = 60). However, as 30delay > 20delay, current implementation is expected to leave delay as 20.
                 Assert.That(_sStatusSystem.TryGetTime(SPlayer, StatusA, out var timeA), Is.True, "Could not get time info for effect A");
                 Assert.That(timeA.StartEffectTime, Is.EqualTo(curTime + TwentyTicks).Within(WiggleRoom), "TryAddStatusEffectDuration passing 30 delay and +10 duration somehow overwrote the delay of 20 delay 20 duration Status A (current implementation should preserve the current shorter delay)");
-                Assert.That(timeA.EndEffectTime, Is.EqualTo(curTime + FiftyTicks).Within(WiggleRoom), "Overwriting duration of status effect A to a positive amount (20 delay 20duration + [30 delay, +10 duration] -> delay = min(20,30), end time = delay(20) + (20 + 10) = 50) did not result in 50-tick end time!");
+                Assert.That(timeA.EndEffectTime, Is.EqualTo(curTime + FiftyTicks).Within(WiggleRoom), "Overwriting duration of status effect A to a positive amount (20 delay 20duration + [30 delay, +10 duration] -> delay = min(20,30), end time = delay(20) + (20 + 10) = 50) did not result in 50-tick end time!"); 
 
-
+                
                 Assert.That(_sStatusSystem.TryGetTime(SPlayer, StatusB, out var timeB), Is.True, "Could not get time info for effect B");
                 Assert.That(timeB.StartEffectTime, Is.EqualTo(curTime + TwentyTicks).Within(WiggleRoom), "TryAddStatusEffectDuration passing 40 delay and +10 duration somehow overwrote the delay of 20 delay 20 duration Status B (current implementation should preserve the current shorter delay)");
                 Assert.That(timeB.EndEffectTime, Is.EqualTo(curTime + ThirtyTicks).Within(WiggleRoom), "TryAddStatusEffectDuration adding negative duration to status effect B (20 delay 20duration + [40 delay, -10 duration] -> delay = min(20,40), end time = delay(20) + (20 - 10) = 30) did not result in 30-tick end time!");

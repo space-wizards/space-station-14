@@ -8,38 +8,29 @@
                       HorizontalExpand="True">
             <BoxContainer Orientation="Horizontal">
                 <BoxContainer Orientation="Vertical" HorizontalExpand="True">
-                    <RichTextLabel Name="RewardLabel" />
-                    <RichTextLabel Name="ManifestLabel" />
-                    <RichTextLabel Name="StatusLabel" />
-                    <RichTextLabel Name="ClaimedByLabel"
-                                   MaxWidth="390" />
+                    <RichTextLabel Name="RewardLabel"/>
+                    <RichTextLabel Name="ManifestLabel"/>
                 </BoxContainer>
-                <BoxContainer Orientation="Vertical" MinWidth="200" HorizontalAlignment="Right">
-                    <BoxContainer Orientation="Horizontal">
+                <Control MinWidth="10"/>
+                <BoxContainer Orientation="Vertical" MinWidth="120">
+                    <BoxContainer Orientation="Horizontal" MinWidth="120">
                         <Button Name="PrintButton"
                                 Text="{Loc 'bounty-console-label-button-text'}"
-                                HorizontalExpand="True"
-                                StyleClasses="OpenBoth" />
+                                HorizontalExpand="False"
+                                HorizontalAlignment="Right"
+                                StyleClasses="OpenRight"/>
                         <Button Name="SkipButton"
                                 Text="{Loc 'bounty-console-skip-button-text'}"
-                                HorizontalExpand="True"
-                                StyleClasses="OpenLeft" />
-                    </BoxContainer>
-                    <BoxContainer Orientation="Horizontal">
-                        <Button Name="ClaimButton"
-                                Text="{Loc 'bounty-console-claim-button-text'}"
                                 HorizontalExpand="False"
-                                StyleClasses="OpenRight" />
-                        <OptionButton Name="BountyStatusSelector"
-                                      StyleClasses="OpenBoth"
-                                      HorizontalExpand="True" />
+                                HorizontalAlignment="Right"
+                                StyleClasses="OpenLeft"/>
                     </BoxContainer>
-                    <RichTextLabel Name="IdLabel" HorizontalAlignment="Right" Margin="0 0 5 0" />
+                    <RichTextLabel Name="IdLabel" HorizontalAlignment="Right" Margin="0 0 5 0"/>
                 </BoxContainer>
             </BoxContainer>
-            <controls:Separator StyleClasses="LowDivider" Margin="5 10 5 10" />
+            <controls:Separator StyleClasses="LowDivider" Margin="5 10 5 10"/>
             <BoxContainer>
-                <RichTextLabel Name="DescriptionLabel" />
+                <RichTextLabel Name="DescriptionLabel"/>
             </BoxContainer>
         </BoxContainer>
     </PanelContainer>

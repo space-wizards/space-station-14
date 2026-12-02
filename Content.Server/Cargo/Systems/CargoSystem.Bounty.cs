@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Content.Server.Cargo.Components;
 using Content.Server.NameIdentifier;
+using Content.Shared.Access.Components;
 using Content.Shared.Cargo;
 using Content.Shared.Cargo.Components;
 using Content.Shared.Cargo.Prototypes;
@@ -13,7 +14,6 @@ using Content.Shared.Stacks;
 using Content.Shared.Whitelist;
 using JetBrains.Annotations;
 using Robust.Server.Containers;
-using Robust.Shared.Audio;
 using Robust.Shared.Containers;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
@@ -38,8 +38,6 @@ public sealed partial class CargoSystem
         SubscribeLocalEvent<CargoBountyConsoleComponent, BoundUIOpenedEvent>(OnBountyConsoleOpened);
         SubscribeLocalEvent<CargoBountyConsoleComponent, BountyPrintLabelMessage>(OnPrintLabelMessage);
         SubscribeLocalEvent<CargoBountyConsoleComponent, BountySkipMessage>(OnSkipBountyMessage);
-        SubscribeLocalEvent<CargoBountyConsoleComponent, BountyClaimedMessage>(OnBountyClaimedMessage);
-        SubscribeLocalEvent<CargoBountyConsoleComponent, BountySetStatusMessage>(OnSetBountyStatusMessage);
         SubscribeLocalEvent<CargoBountyLabelComponent, PriceCalculationEvent>(OnGetBountyPrice);
         SubscribeLocalEvent<EntitySoldEvent>(OnSold);
         SubscribeLocalEvent<StationCargoBountyDatabaseComponent, MapInitEvent>(OnMapInit);
@@ -47,7 +45,12 @@ public sealed partial class CargoSystem
 
     private void OnBountyConsoleOpened(EntityUid uid, CargoBountyConsoleComponent component, BoundUIOpenedEvent args)
     {
-        UpdateBountyConsole((uid, null));
+        if (_station.GetOwningStation(uid) is not { } station ||
+            !TryComp<StationCargoBountyDatabaseComponent>(station, out var bountyDb))
+            return;
+
+        var untilNextSkip = bountyDb.NextSkipTime - Timing.CurTime;
+        _uiSystem.SetUiState(uid, CargoConsoleUiKey.Bounty, new CargoBountyConsoleState(bountyDb.Bounties, bountyDb.History, untilNextSkip));
     }
 
     private void OnPrintLabelMessage(EntityUid uid, CargoBountyConsoleComponent component, BountyPrintLabelMessage args)
@@ -61,7 +64,7 @@ public sealed partial class CargoSystem
         if (!TryGetBountyFromId(station, args.BountyId, out var bounty))
             return;
 
-        var label = SpawnAtPosition(component.BountyLabelId, Transform(uid).Coordinates);
+        var label = Spawn(component.BountyLabelId, Transform(uid).Coordinates);
         component.NextPrintTime = Timing.CurTime + component.PrintDelay;
         SetupBountyLabel(label, station, bounty.Value);
         _audio.PlayPvs(component.PrintSound, uid);
@@ -69,105 +72,37 @@ public sealed partial class CargoSystem
 
     private void OnSkipBountyMessage(EntityUid uid, CargoBountyConsoleComponent component, BountySkipMessage args)
     {
-        if (_station.GetOwningStation(uid) is not { } station || !TryComp<StationCargoBountyDatabaseComponent>(station, out var bountyDbComp))
+        if (_station.GetOwningStation(uid) is not { } station || !TryComp<StationCargoBountyDatabaseComponent>(station, out var db))
             return;
 
-        if (Timing.CurTime < bountyDbComp.NextSkipTime)
+        if (Timing.CurTime < db.NextSkipTime)
+            return;
+
+        if (!TryGetBountyFromId(station, args.BountyId, out var bounty))
             return;
 
         if (args.Actor is not { Valid: true } mob)
             return;
 
-        if (!_accessReaderSystem.IsAllowed(mob, uid))
+        if (TryComp<AccessReaderComponent>(uid, out var accessReaderComponent) &&
+            !_accessReaderSystem.IsAllowed(mob, uid, accessReaderComponent))
         {
-            PlayDenySound((uid, component));
+            if (Timing.CurTime >= component.NextDenySoundTime)
+            {
+                component.NextDenySoundTime = Timing.CurTime + component.DenySoundDelay;
+                _audio.PlayPvs(component.DenySound, uid);
+            }
             return;
         }
 
-        if (!TryRemoveBounty(station, args.BountyId, true, args.Actor))
+        if (!TryRemoveBounty(station, bounty.Value, true, args.Actor))
             return;
 
-        bountyDbComp.NextSkipTime = Timing.CurTime + bountyDbComp.SkipDelay;
         FillBountyDatabase(station);
+        db.NextSkipTime = Timing.CurTime + db.SkipDelay;
+        var untilNextSkip = db.NextSkipTime - Timing.CurTime;
+        _uiSystem.SetUiState(uid, CargoConsoleUiKey.Bounty, new CargoBountyConsoleState(db.Bounties, db.History, untilNextSkip));
         _audio.PlayPvs(component.SkipSound, uid);
-    }
-
-    private void OnSetBountyStatusMessage(Entity<CargoBountyConsoleComponent> ent, ref BountySetStatusMessage args)
-    {
-        if (args.Actor is not { Valid: true } actor)
-            return;
-
-        if (_station.GetOwningStation(ent.Owner) is not { } station
-            || !TryComp<StationCargoBountyDatabaseComponent>(station, out var bountyDbComp))
-            return;
-
-        if (Timing.CurTime < bountyDbComp.NextStatusUpdateTime)
-            return;
-
-        if (!TryGetBountyIndexFromId(station, args.BountyId, out var index, bountyDbComp))
-            return;
-
-        if (bountyDbComp.Statuses.Count == 0 || args.Status < 0 || bountyDbComp.Statuses.Count <= args.Status)
-            return;
-
-        var bounty = bountyDbComp.Bounties[index];
-        var status = bountyDbComp.Statuses[args.Status];
-        bountyDbComp.Bounties[index] = bounty with { Status = status };
-
-        bountyDbComp.NextStatusUpdateTime = Timing.CurTime + bountyDbComp.StatusUpdateDelay;
-
-        UpdateBountyConsoles();
-    }
-
-    private void OnBountyClaimedMessage(Entity<CargoBountyConsoleComponent> ent, ref BountyClaimedMessage args)
-    {
-        if (args.Actor is not { Valid: true } actor)
-            return;
-
-        if (_station.GetOwningStation(ent.Owner) is not { } station
-            || !TryComp<StationCargoBountyDatabaseComponent>(station, out var bountyDbComp))
-            return;
-
-        if (Timing.CurTime < bountyDbComp.NextClaimTime)
-            return;
-
-        if (!TryGetBountyIndexFromId(station, args.BountyId, out var index, bountyDbComp))
-            return;
-
-        if (_identity.GetIdentityShortInfo(actor, ent.Owner) is not { } name)
-        {
-            PlayDenySound(ent);
-            return;
-        }
-
-        var netEnt = GetNetEntity(actor);
-        var bounty = bountyDbComp.Bounties[index];
-
-        // Click same claimant to unclaim, otherwise replace current claimant.
-        var claimants = new List<KeyValuePair<NetEntity, string>>(bounty.Claimants);
-        SoundSpecifier? sound = null;
-        switch (claimants.FindIndex(e => e.Key == netEnt), claimants.Count)
-        {
-            case var (idx, _) when idx >= 0:
-                sound = ent.Comp.ClaimRemoveSound;
-                claimants.RemoveAt(idx);
-                break;
-            case (-1, var count) when count >= bountyDbComp.MaxClaimants:
-                sound = ent.Comp.ClaimAddRemoveSound;
-                claimants.RemoveAt(0);
-                claimants.Add(new(netEnt, name));
-                break;
-            case (-1, _):
-                sound = ent.Comp.ClaimAddSound;
-                claimants.Add(new(netEnt, name));
-                break;
-        }
-        bountyDbComp.Bounties[index] = bounty with { Claimants = claimants };
-        bountyDbComp.NextClaimTime = Timing.CurTime + bountyDbComp.ClaimDelay;
-
-        _audio.PlayPvs(sound, ent.Owner);
-
-        UpdateBountyConsoles();
     }
 
     public void SetupBountyLabel(EntityUid uid, EntityUid stationId, CargoBountyData bounty, PaperComponent? paper = null, CargoBountyLabelComponent? label = null)
@@ -244,7 +179,7 @@ public sealed partial class CargoSystem
                 continue;
             }
 
-            TryRemoveBounty(station, bounty.Value.Id, false);
+            TryRemoveBounty(station, bounty.Value, false);
             FillBountyDatabase(station);
             _adminLogger.Add(LogType.Action, LogImpact.Low, $"Bounty \"{bounty.Value.Bounty}\" (id:{bounty.Value.Id}) was fulfilled");
         }
@@ -494,76 +429,59 @@ public sealed partial class CargoSystem
             return false;
 
         _nameIdentifier.GenerateUniqueNameModifier(BountyNameIdentifierGroup, out var randomVal);
-
-        var defaultStatus = string.Empty;
-        if (component.Statuses.Count > 0)
-            defaultStatus = component.Statuses[0];
-
-        var newBounty = new CargoBountyData(bounty, defaultStatus, randomVal);
+        var newBounty = new CargoBountyData(bounty, randomVal);
         // This bounty id already exists! Probably because NameIdentifierSystem ran out of ids.
         if (component.Bounties.Any(b => b.Id == newBounty.Id))
         {
             Log.Error("Failed to add bounty {ID} because another one with the same ID already existed!", newBounty.Id);
             return false;
         }
-        component.Bounties.Add(newBounty);
+        component.Bounties.Add(new CargoBountyData(bounty, randomVal));
         _adminLogger.Add(LogType.Action, LogImpact.Low, $"Added bounty \"{bounty.ID}\" (id:{component.TotalBounties}) to station {ToPrettyString(uid)}");
         component.TotalBounties++;
         return true;
     }
 
-    /// <summary>
-    /// Tries to remove a bounty from the bounty list and add to the history
-    /// </summary>
-    /// <param name="ent"> Station entity and BountyDatabaseComponent</param>
-    /// <param name="bountyId"> Id of the removed bounty </param>
-    /// <param name="skipped"> Whether the bounty was skipped or completed </param>
-    /// <param name="actor"> EntityUid of the player who skipped the bounty </param>
-    /// <returns>True if the bounty was removed, otherwise false</returns>
     [PublicAPI]
-    public bool TryRemoveBounty(
-        Entity<StationCargoBountyDatabaseComponent?> ent,
-        string bountyId,
+    public bool TryRemoveBounty(Entity<StationCargoBountyDatabaseComponent?> ent,
+        string dataId,
         bool skipped,
-        EntityUid? actor = null
-    )
+        EntityUid? actor = null)
+    {
+        if (!TryGetBountyFromId(ent.Owner, dataId, out var data, ent.Comp))
+            return false;
+
+        return TryRemoveBounty(ent, data.Value, skipped, actor);
+    }
+
+    public bool TryRemoveBounty(Entity<StationCargoBountyDatabaseComponent?> ent,
+        CargoBountyData data,
+        bool skipped,
+        EntityUid? actor = null)
     {
         if (!Resolve(ent, ref ent.Comp))
             return false;
 
-        if (!TryGetBountyIndexFromId(ent, bountyId, out var index, ent.Comp))
-            return false;
+        for (var i = 0; i < ent.Comp.Bounties.Count; i++)
+        {
+            if (ent.Comp.Bounties[i].Id == data.Id)
+            {
+                string? actorName = null;
+                if (actor != null)
+                    actorName = _identity.GetIdentityShortInfo(actor.Value, ent.Owner);
 
-        string? actorName = null;
-        if (actor != null)
-            actorName = _identity.GetIdentityShortInfo(actor.Value, ent.Owner);
+                ent.Comp.History.Add(new CargoBountyHistoryData(data,
+                    skipped
+                        ? CargoBountyHistoryData.BountyResult.Skipped
+                        : CargoBountyHistoryData.BountyResult.Completed,
+                    Timing.CurTime,
+                    actorName));
+                ent.Comp.Bounties.RemoveAt(i);
+                return true;
+            }
+        }
 
-        ent.Comp.History.Add(
-            new CargoBountyHistoryData(
-                ent.Comp.Bounties[index],
-                skipped ? CargoBountyHistoryData.BountyResult.Skipped : CargoBountyHistoryData.BountyResult.Completed,
-                Timing.CurTime,
-                actorName
-            )
-        );
-        ent.Comp.Bounties.RemoveAt(index);
-        return true;
-    }
-
-    // Index is -1 when false
-    public bool TryGetBountyIndexFromId(
-        EntityUid uid,
-        string id,
-        out int index,
-        StationCargoBountyDatabaseComponent? component = null
-    )
-    {
-        index = -1;
-        if (!Resolve(uid, ref component))
-            return false;
-
-        index = component.Bounties.FindIndex(b => b.Id == id);
-        return index >= 0;
+        return false;
     }
 
     public bool TryGetBountyFromId(
@@ -576,11 +494,15 @@ public sealed partial class CargoSystem
         if (!Resolve(uid, ref component))
             return false;
 
-        if (!TryGetBountyIndexFromId(uid, id, out var index, component))
-            return false;
+        foreach (var bountyData in component.Bounties)
+        {
+            if (bountyData.Id != id)
+                continue;
+            bounty = bountyData;
+            break;
+        }
 
-        bounty = component.Bounties[index];
-        return true;
+        return bounty != null;
     }
 
     public void UpdateBountyConsoles()
@@ -588,18 +510,15 @@ public sealed partial class CargoSystem
         var query = EntityQueryEnumerator<CargoBountyConsoleComponent, UserInterfaceComponent>();
         while (query.MoveNext(out var uid, out _, out var ui))
         {
-            UpdateBountyConsole((uid, ui));
+            if (_station.GetOwningStation(uid) is not { } station ||
+                !TryComp<StationCargoBountyDatabaseComponent>(station, out var db))
+            {
+                continue;
+            }
+
+            var untilNextSkip = db.NextSkipTime - Timing.CurTime;
+            _uiSystem.SetUiState((uid, ui), CargoConsoleUiKey.Bounty, new CargoBountyConsoleState(db.Bounties, db.History, untilNextSkip));
         }
-    }
-
-    private void UpdateBountyConsole(Entity<UserInterfaceComponent?> ent)
-    {
-        if (_station.GetOwningStation(ent.Owner) is not { } station
-            || !TryComp<StationCargoBountyDatabaseComponent>(station, out var bountyDbComp))
-            return;
-
-        var untilNextSkip = bountyDbComp.NextSkipTime - Timing.CurTime;
-        _uiSystem.SetUiState(ent, CargoConsoleUiKey.Bounty, new CargoBountyConsoleState(bountyDbComp.Bounties, bountyDbComp.Statuses, bountyDbComp.History, untilNextSkip));
     }
 
     private void UpdateBounty()
@@ -609,14 +528,5 @@ public sealed partial class CargoSystem
         {
             bountyDatabase.CheckedBounties.Clear();
         }
-    }
-
-    private void PlayDenySound(Entity<CargoBountyConsoleComponent> ent)
-    {
-        if (Timing.CurTime < ent.Comp.NextDenySoundTime)
-            return;
-
-        ent.Comp.NextDenySoundTime = Timing.CurTime + ent.Comp.DenySoundDelay;
-        _audio.PlayPvs(ent.Comp.DenySound, ent.Owner);
     }
 }

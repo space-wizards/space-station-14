@@ -94,37 +94,16 @@ public sealed partial class PlantMutationSystem : EntitySystem
                 if (Random(Math.Min(odds, 1.0f)))
                 {
                     mutation ??= ResolveMutation(entry.Mutation, ent.Comp, ProtoMan);
-                    TryAddMutation(ent, mutation.Value, false);
+                    if (!_conditions.TryConditions(ent.Owner, mutation.Value.Conditions))
+                        continue;
+
+                    _entityEffects.TryApplyEffect(ent, mutation.Value.Effect);
                 }
             }
         }
 
         var ev = new PlantMutationsChangedEvent(ent.Owner);
         RaiseLocalEvent(ref ev);
-    }
-
-    /// <summary>
-    /// Applies a resolved mutation to a plant if its conditions pass.
-    /// </summary>
-    /// <returns>True if the mutation was applied.</returns>
-    [PublicAPI]
-    public bool TryAddMutation(Entity<PlantComponent?> ent, ResolvedPlantMutation mutation, bool raiseMutationChangedEvent = true)
-    {
-        if (!Resolve(ent, ref ent.Comp, false))
-            return false;
-
-        if (!_conditions.TryConditions(ent.Owner, mutation.Conditions))
-            return false;
-
-        if (!_entityEffects.TryApplyEffect(ent, mutation.Effect))
-            return false;
-
-        if (raiseMutationChangedEvent)
-        {
-            var ev = new PlantMutationsChangedEvent(ent.Owner);
-            RaiseLocalEvent(ref ev);
-        }
-        return true;
     }
 
     /// <summary>

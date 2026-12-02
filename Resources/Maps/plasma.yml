@@ -1,10 +1,10 @@
 meta:
   format: 7
   category: Map
-  engineVersion: 297.0.0
+  engineVersion: 293.0.1
   forkId: ""
   forkVersion: ""
-  time: 11/30/2026 19:09:33
+  time: 10/20/2026 20:38:43
   entityCount: 27223
 maps:
 - 1
@@ -7456,7 +7456,7 @@ entities:
       pos: -131.5,-45.5
     - type: Door
       state: Opening
-      secondsUntilStateChange: -101831.09
+      secondsUntilStateChange: -101696.93
     - type: DeviceLinkSource
       lastSignals:
         DoorStatus: True
@@ -132065,7 +132065,6 @@ entities:
     components:
     - type: Transform
       parent: 2
-      rot: 1.5707963267948966 rad
       pos: -31.5,-17.5
   - uid: 17745
     components:
@@ -136346,7 +136345,7 @@ entities:
       parent: 7826
     - type: Physics
       canCollide: False
-- proto: PlushieArachnid
+- proto: PlushieArachind
   entities:
   - uid: 20444
     components:
@@ -175614,7 +175613,7 @@ entities:
         DoorStatus: True
     - type: Door
       state: Opening
-      secondsUntilStateChange: -301937.9
+      secondsUntilStateChange: -301803.75
     - type: Airlock
       autoClose: False
   - uid: 23283
