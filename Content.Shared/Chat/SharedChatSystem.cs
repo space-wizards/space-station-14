@@ -388,10 +388,6 @@ public abstract partial class SharedChatSystem : EntitySystem
             return;
 
         var ev = new ClickEntityLinkEvent(target, false);
-        Log.Info("click message, raising local event:");
-        Log.Info(ent.Value.ToString());
-        Log.Info(ev.GetType().ToString());
-
         RaiseLocalEvent(ent.Value, ref ev);
     }
 
