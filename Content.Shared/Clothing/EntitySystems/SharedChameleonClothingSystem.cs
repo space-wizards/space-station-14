@@ -212,6 +212,8 @@ public abstract partial class SharedChameleonClothingSystem : EntitySystem
             _metaData.SetEntityDescription(uid, proto.Description, meta);
         }
 
+        UpdateSprite(uid, proto);
+
         // item sprite logic
         if (TryComp(uid, out ItemComponent? item) &&
             proto.TryComp(out ItemComponent? otherItem, Factory))
@@ -233,10 +235,6 @@ public abstract partial class SharedChameleonClothingSystem : EntitySystem
             _appearance.AppendData(appearanceOther, uid);
             Dirty(uid, appearance);
         }
-
-        // world sprite icon, this happens last as item sprite locations can be linked to the base sprite
-        // if this changes first, false errors can occur when an item is changed in hand between something that doesn't have inhand sprites and something that does.
-        UpdateSprite(uid, proto);
 
         // properly mark contraband
         if (proto.TryComp(out ContrabandComponent? contra, Factory))
@@ -417,26 +415,6 @@ public abstract partial class SharedChameleonClothingSystem : EntitySystem
                 }
                 _data[SlotFlags.PREVENTEQUIP].Add(proto.ID);
             }
-        }
-    }
-    public override void Update(float frameTime)
-    {
-        base.Update(frameTime);
-        // Randomize EMP-affected clothing
-        var query = EntityQueryEnumerator<EmpDisabledComponent, ChameleonClothingComponent>();
-        while (query.MoveNext(out var uid, out _, out var chameleon))
-        {
-            if (!chameleon.EmpContinuous)
-                continue;
-
-            if (_timing.CurTime < chameleon.NextEmpChange)
-                continue;
-
-            // randomly pick cloth element from available and apply it
-            var pick = GetRandomValidPrototype(chameleon.Slot, chameleon.RequireTag);
-            SetSelectedPrototype(uid, pick, component: chameleon);
-
-            chameleon.NextEmpChange += TimeSpan.FromSeconds(1f / chameleon.EmpChangeIntensity);
         }
     }
 }

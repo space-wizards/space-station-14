@@ -59,6 +59,7 @@
     slot: [PREVENTEQUIP]
     copyTarget: CrateSecure
     requireTag: WhitelistChameleonCrate
+    empChangeIntensity: 2
     canBeSetByController: false
   - type: UserInterface
     interfaces:
