@@ -38,8 +38,7 @@
     itemIconStyle: NoItem
     useDelay: 0.5
   - type: Sprite
-    sprite: Interface/Actions/actions_borg.rsi
     layers:
-    - state: dump-storage
+    - texture: Interface/VerbIcons/drop.svg.192dpi.png
   - type: InstantAction
     event: !type:DumpStorageActionEvent
