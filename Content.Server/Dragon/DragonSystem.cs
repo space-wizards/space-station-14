@@ -253,6 +253,9 @@ public sealed partial class DragonSystem : EntitySystem
         if (!Resolve(uid, ref comp))
             return;
 
+        if (_status.HasStatusEffect(uid, MovementModStatusSystem.StatusEffectWeakened))
+            return;
+
         _movementMod.TryUpdateMovementSpeedModDuration(uid, MovementModStatusSystem.StatusEffectWeakened, TimeSpan.FromSeconds(comp.WeakenedDuration), comp.WeakenedSlowdown);
         _popup.PopupEntity(Loc.GetString("carp-rift-destroyed"), uid, uid);
     }

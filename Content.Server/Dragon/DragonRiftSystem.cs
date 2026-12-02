@@ -128,8 +128,7 @@ public sealed partial class DragonRiftSystem : EntitySystem
 
     private void OnShutdown(EntityUid uid, DragonRiftComponent comp, ref ComponentShutdown args)
     {
-        if (!TryComp<DragonComponent>(comp.Dragon, out var dragon)
-            || _status.HasStatusEffect(uid, MovementModStatusSystem.StatusEffectWeakened))
+        if (!TryComp<DragonComponent>(comp.Dragon, out var dragon))
             return;
 
         _dragon.RiftDestroyed(comp.Dragon.Value, dragon);
