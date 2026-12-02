@@ -24,10 +24,10 @@ public readonly partial record struct CargoBountyData
     public ProtoId<CargoBountyPrototype> Bounty { get; init; } = string.Empty;
 
     /// <summary>
-    /// Character names of players who printed labels for this bounty.
+    /// Claimants of this bounty, mapping each claiming player's character name.
     /// </summary>
     [DataField]
-    public List<KeyValuePair<NetEntity, string>> CargoBountyClaimants { get; init; } = new();
+    public List<KeyValuePair<NetEntity, string>> Claimants { get; init; } = new();
 
     /// <summary>
     /// Current status of the bounty on the bounty computer.

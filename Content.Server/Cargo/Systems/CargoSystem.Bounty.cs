@@ -1,9 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
-using Content.Server.Access.Systems;
 using Content.Server.Cargo.Components;
 using Content.Server.NameIdentifier;
-using Content.Shared.Access.Components;
 using Content.Shared.Cargo;
 using Content.Shared.Cargo.Components;
 using Content.Shared.Cargo.Prototypes;
@@ -80,8 +78,7 @@ public sealed partial class CargoSystem
         if (args.Actor is not { Valid: true } mob)
             return;
 
-        if (TryComp<AccessReaderComponent>(uid, out var accessReaderComponent) &&
-            !_accessReaderSystem.IsAllowed(mob, uid, accessReaderComponent))
+        if (!_accessReaderSystem.IsAllowed(mob, uid))
         {
             PlayDenySound((uid, component));
             return;
@@ -137,7 +134,7 @@ public sealed partial class CargoSystem
         if (!TryGetBountyIndexFromId(station, args.BountyId, out var index, bountyDbComp))
             return;
 
-        if (_identity.GetIdentityShortInfo(args.Actor, ent.Owner) is not { } name)
+        if (_identity.GetIdentityShortInfo(actor, ent.Owner) is not { } name)
         {
             PlayDenySound(ent);
             return;
@@ -147,27 +144,28 @@ public sealed partial class CargoSystem
         var bounty = bountyDbComp.Bounties[index];
 
         // Click same claimant to unclaim, otherwise replace current claimant.
+        var claimants = new List<KeyValuePair<NetEntity, string>>(bounty.Claimants);
         SoundSpecifier? sound = null;
-        switch ((bounty.CargoBountyClaimants.FindIndex(e => e.Key == netEnt), bounty.CargoBountyClaimants.Count()))
+        switch (claimants.FindIndex(e => e.Key == netEnt), claimants.Count)
         {
-            case (var idx, _) when idx >= 0:
+            case var (idx, _) when idx >= 0:
                 sound = ent.Comp.ClaimRemoveSound;
-                bounty.CargoBountyClaimants.RemoveAt(idx);
+                claimants.RemoveAt(idx);
                 break;
             case (-1, var count) when count >= bountyDbComp.MaxClaimants:
                 sound = ent.Comp.ClaimAddRemoveSound;
-                bounty.CargoBountyClaimants.RemoveAt(0);
-                bounty.CargoBountyClaimants.Add(new(netEnt, name));
+                claimants.RemoveAt(0);
+                claimants.Add(new(netEnt, name));
                 break;
             case (-1, _):
                 sound = ent.Comp.ClaimAddSound;
-                bounty.CargoBountyClaimants.Add(new(netEnt, name));
+                claimants.Add(new(netEnt, name));
                 break;
         }
+        bountyDbComp.Bounties[index] = bounty with { Claimants = claimants };
         bountyDbComp.NextClaimTime = Timing.CurTime + bountyDbComp.ClaimDelay;
 
-        if (sound != null)
-            _audio.PlayPvs(sound, ent.Owner);
+        _audio.PlayPvs(sound, ent.Owner);
 
         UpdateBountyConsoles();
     }
@@ -519,9 +517,9 @@ public sealed partial class CargoSystem
     /// </summary>
     /// <param name="ent"> Station entity and BountyDatabaseComponent</param>
     /// <param name="bountyId"> Id of the removed bounty </param>
-    /// <param name="skipped"> Wether the bounty was skipped or completed </param>
+    /// <param name="skipped"> Whether the bounty was skipped or completed </param>
     /// <param name="actor"> EntityUid of the player who skipped the bounty </param>
-    /// <returns></returns>
+    /// <returns>True if the bounty was removed, otherwise false</returns>
     [PublicAPI]
     public bool TryRemoveBounty(
         Entity<StationCargoBountyDatabaseComponent?> ent,
@@ -615,10 +613,10 @@ public sealed partial class CargoSystem
 
     private void PlayDenySound(Entity<CargoBountyConsoleComponent> ent)
     {
-        if (_timing.CurTime < ent.Comp.NextDenySoundTime)
+        if (Timing.CurTime < ent.Comp.NextDenySoundTime)
             return;
 
-        ent.Comp.NextDenySoundTime = _timing.CurTime + ent.Comp.DenySoundDelay;
-        _audio.PlayPvs(_audio.ResolveSound(ent.Comp.DenySound), ent.Owner);
+        ent.Comp.NextDenySoundTime = Timing.CurTime + ent.Comp.DenySoundDelay;
+        _audio.PlayPvs(ent.Comp.DenySound, ent.Owner);
     }
 }

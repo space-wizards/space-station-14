@@ -76,64 +76,40 @@ public sealed partial class CargoBountyConsoleComponent : Component
 }
 
 [NetSerializable, Serializable]
-public sealed class CargoBountyConsoleState : BoundUserInterfaceState
+public sealed class CargoBountyConsoleState(
+    List<CargoBountyData> bounties,
+    List<string> statuses,
+    List<CargoBountyHistoryData> history,
+    TimeSpan untilNextSkip)
+    : BoundUserInterfaceState
 {
-    public List<CargoBountyData> Bounties;
-    public List<string> Statuses;
-    public List<CargoBountyHistoryData> History;
-    public TimeSpan UntilNextSkip;
-
-    public CargoBountyConsoleState(List<CargoBountyData> bounties, List<string> statuses, List<CargoBountyHistoryData> history, TimeSpan untilNextSkip)
-    {
-        Bounties = bounties;
-        Statuses = statuses;
-        History = history;
-        UntilNextSkip = untilNextSkip;
-    }
+    public List<CargoBountyData> Bounties = bounties;
+    public List<string> Statuses = statuses;
+    public List<CargoBountyHistoryData> History = history;
+    public TimeSpan UntilNextSkip = untilNextSkip;
 }
 
 [Serializable, NetSerializable]
-public sealed class BountyPrintLabelMessage : BoundUserInterfaceMessage
+public sealed class BountyPrintLabelMessage(string bountyId) : BoundUserInterfaceMessage
 {
-    public string BountyId;
-
-    public BountyPrintLabelMessage(string bountyId)
-    {
-        BountyId = bountyId;
-    }
+    public string BountyId = bountyId;
 }
 
 [Serializable, NetSerializable]
-public sealed class BountySkipMessage : BoundUserInterfaceMessage
+public sealed class BountySkipMessage(string bountyId) : BoundUserInterfaceMessage
 {
-    public string BountyId;
-
-    public BountySkipMessage(string bountyId)
-    {
-        BountyId = bountyId;
-    }
+    public string BountyId = bountyId;
 }
 
 [Serializable, NetSerializable]
-public sealed class BountyClaimedMessage : BoundUserInterfaceMessage
+public sealed class BountyClaimedMessage(string bountyId) : BoundUserInterfaceMessage
 {
-    public string BountyId;
-
-    public BountyClaimedMessage(string bountyId)
-    {
-        BountyId = bountyId;
-    }
+    public string BountyId = bountyId;
 }
 
 [Serializable, NetSerializable]
-public sealed class BountySetStatusMessage : BoundUserInterfaceMessage
+public sealed class BountySetStatusMessage(string bountyId, int status) : BoundUserInterfaceMessage
 {
-    public string BountyId;
-    public int Status;
-
-    public BountySetStatusMessage(string bountyId, int status)
-    {
-        BountyId = bountyId;
-        Status = status;
-    }
+    public string BountyId = bountyId;
+    public int Status = status;
 }

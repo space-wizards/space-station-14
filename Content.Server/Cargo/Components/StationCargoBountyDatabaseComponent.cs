@@ -8,7 +8,7 @@ namespace Content.Server.Cargo.Components;
 /// <summary>
 /// Stores all active cargo bounties for a particular station.
 /// </summary>
-[RegisterComponent]
+[RegisterComponent, AutoGenerateComponentPause]
 public sealed partial class StationCargoBountyDatabaseComponent : Component
 {
     /// <summary>
@@ -66,8 +66,8 @@ public sealed partial class StationCargoBountyDatabaseComponent : Component
     /// <summary>
     /// The time at which players will be able to skip the next bounty.
     /// </summary>
-    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer))]
-    public TimeSpan NextSkipTime = TimeSpan.Zero;
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
+    public TimeSpan NextSkipTime;
 
     /// <summary>
     /// The time between skipping bounties.
@@ -78,8 +78,8 @@ public sealed partial class StationCargoBountyDatabaseComponent : Component
     /// <summary>
     /// The time at which players will be able to register a claimant on a bounty again.
     /// </summary>
-    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer))]
-    public TimeSpan NextClaimTime = TimeSpan.Zero;
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
+    public TimeSpan NextClaimTime;
 
     /// <summary>
     /// The minimum time between claims.
