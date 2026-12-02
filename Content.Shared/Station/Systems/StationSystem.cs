@@ -173,9 +173,9 @@ public abstract partial class StationSystem : EntitySystem
         var query = EntityQueryEnumerator<StationDataComponent>();
         while (query.MoveNext(out var uid, out var data))
         {
-            foreach (var gridUid in data.Grids)
+            foreach (var grid in data.Grids)
             {
-                if (Transform(gridUid).MapID == map)
+                if (Transform(grid).MapID == map)
                 {
                     return uid;
                 }
@@ -292,6 +292,7 @@ public abstract partial class StationSystem : EntitySystem
 
             // Check if the player is directly on any station grid
             var gridUid = xform.GridUid;
+
             if (gridUid != null && dataComponent.Grids.Contains(gridUid.Value))
             {
                 filter.AddPlayer(session);

@@ -26,6 +26,7 @@ public sealed partial class CargoSystem
     [Dependency] private ContainerSystem _container = default!;
     [Dependency] private NameIdentifierSystem _nameIdentifier = default!;
     [Dependency] private EntityWhitelistSystem _whitelistSys = default!;
+    [Dependency] private EntityRelationsSystem _relations = default!;
 
     [Dependency] private EntityQuery<StackComponent> _stackQuery = default!;
     [Dependency] private EntityQuery<ContainerManagerComponent> _containerManagerQuery = default!;
@@ -176,7 +177,7 @@ public sealed partial class CargoSystem
             return;
 
         label.Id = bounty.Id;
-        label.AssociatedStationId = stationId;
+        _relations.SetRelation(uid, ref label.AssociatedStationId, stationId);
         var msg = new FormattedMessage();
         msg.AddMarkupOrThrow(Loc.GetString("bounty-manifest-header", ("id", bounty.Id)));
         msg.PushNewline();

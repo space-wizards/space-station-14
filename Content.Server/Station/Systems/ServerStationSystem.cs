@@ -30,6 +30,7 @@ public sealed partial class ServerStationSystem : Shared.Station.Systems.Station
     [Dependency] private AtmosphereSystem _atmos = default!;
     [Dependency] private ChatSystem _chatSystem = default!;
     [Dependency] private PvsOverrideSystem _pvsOverride = default!;
+    [Dependency] private EntityRelationsSystem _relations = default!;
 
     private ISawmill _sawmill = default!;
 
@@ -55,7 +56,8 @@ public sealed partial class ServerStationSystem : Shared.Station.Systems.Station
 
     private void OnStationSplitEvent(EntityUid uid, StationMemberComponent component, ref PostGridSplitEvent args)
     {
-        AddGridToStation(component.Station, args.Grid); // Add the new grid as a member.
+        if (component.Station != null)
+            AddGridToStation(component.Station.Value, args.Grid); // Add the new grid as a member.
     }
 
     private void OnStationGridDeleted(EntityUid uid, StationMemberComponent component, ref ComponentShutdown args)
@@ -63,8 +65,8 @@ public sealed partial class ServerStationSystem : Shared.Station.Systems.Station
         if (!TryComp<StationDataComponent>(component.Station, out var stationData))
             return;
 
-        stationData.Grids.Remove(uid);
-        Dirty(component.Station, stationData);
+        _relations.ClearRelation(component.Station.Value, stationData.Grids, uid);
+        Dirty(component.Station.Value, stationData);
     }
 
     public override void Shutdown()
@@ -238,8 +240,8 @@ public sealed partial class ServerStationSystem : Shared.Station.Systems.Station
             Meta.SetEntityName(mapGrid, name);
 
         var stationMember = EnsureComp<StationMemberComponent>(mapGrid);
-        stationMember.Station = station;
-        stationData.Grids.Add(mapGrid);
+        _relations.SetRelation(mapGrid, ref stationMember.Station, station);
+        _relations.AddRelation(station, stationData.Grids, mapGrid);
         Dirty(station, stationData);
         Dirty(mapGrid, stationMember);
 
@@ -264,7 +266,7 @@ public sealed partial class ServerStationSystem : Shared.Station.Systems.Station
             throw new ArgumentException("Tried to use a non-station entity as a station!", nameof(station));
 
         RemComp<StationMemberComponent>(mapGrid);
-        stationData.Grids.Remove(mapGrid);
+        _relations.ClearRelation(station, stationData.Grids, mapGrid);
         Dirty(station, stationData);
 
         RaiseLocalEvent(station, new StationGridRemovedEvent(mapGrid, station), true);

@@ -17,12 +17,10 @@ public sealed partial class AnomalySystem
 {
     private void InitializeVessel()
     {
-        SubscribeLocalEvent<AnomalyVesselComponent, ComponentShutdown>(OnVesselShutdown);
         SubscribeLocalEvent<AnomalyVesselComponent, MapInitEvent>(OnVesselMapInit);
         SubscribeLocalEvent<AnomalyVesselComponent, InteractUsingEvent>(OnVesselInteractUsing);
         SubscribeLocalEvent<AnomalyVesselComponent, ExaminedEvent>(OnExamined);
         SubscribeLocalEvent<AnomalyVesselComponent, ResearchServerGetPointsPerSecondEvent>(OnVesselGetPointsPerSecond);
-        SubscribeLocalEvent<AnomalyShutdownEvent>(OnVesselAnomalyShutdown);
     }
 
     private void OnExamined(EntityUid uid, AnomalyVesselComponent component, ExaminedEvent args)
@@ -33,17 +31,6 @@ public sealed partial class AnomalySystem
         args.PushText(component.Anomaly == null
             ? Loc.GetString("anomaly-vessel-component-not-assigned")
             : Loc.GetString("anomaly-vessel-component-assigned"));
-    }
-
-    private void OnVesselShutdown(EntityUid uid, AnomalyVesselComponent component, ref ComponentShutdown args)
-    {
-        if (component.Anomaly is not { } anomaly)
-            return;
-
-        if (!TryComp<AnomalyComponent>(anomaly, out var anomalyComp))
-            return;
-
-        anomalyComp.ConnectedVessel = null;
     }
 
     private void OnVesselMapInit(EntityUid uid, AnomalyVesselComponent component, MapInitEvent args)
@@ -63,8 +50,8 @@ public sealed partial class AnomalySystem
         if (!TryComp<AnomalyComponent>(anomaly, out var anomalyComponent) || anomalyComponent.ConnectedVessel != null)
             return;
 
-        component.Anomaly = scanner.ScannedAnomaly;
-        anomalyComponent.ConnectedVessel = uid;
+        _relations.SetRelation(uid, ref component.Anomaly, anomaly);
+        _relations.SetRelation(anomaly, ref anomalyComponent.ConnectedVessel, uid);
         _radiation.SetSourceEnabled(uid, true);
         UpdateVesselAppearance(uid,  component);
         Popup.PopupEntity(Loc.GetString("anomaly-vessel-component-anomaly-assigned"), uid);
@@ -78,34 +65,23 @@ public sealed partial class AnomalySystem
         args.Points += (int) (GetAnomalyPointValue(anomaly) * component.PointMultiplier);
     }
 
-    private void OnVesselAnomalyShutdown(ref AnomalyShutdownEvent args)
+    [SubscribeLocalEvent]
+    private void OnVesselAnomalyShutdown(Entity<AnomalyVesselComponent> ent, ref AnomalyShutdownEvent args)
     {
-        var query = EntityQueryEnumerator<AnomalyVesselComponent>();
-        while (query.MoveNext(out var ent, out var component))
-        {
-            if (args.Anomaly != component.Anomaly)
-                continue;
+        _relations.ClearRelation(ent.Owner, ref ent.Comp.Anomaly);
+        UpdateVesselAppearance(ent.Owner, ent.Comp);
+        _radiation.SetSourceEnabled(ent.Owner, false);
 
-            component.Anomaly = null;
-            UpdateVesselAppearance(ent,  component);
-            _radiation.SetSourceEnabled(ent, false);
+        if (!args.Supercritical)
+            return;
 
-            if (!args.Supercritical)
-                continue;
-            _explosion.TriggerExplosive(ent);
-        }
+        _explosion.TriggerExplosive(ent);
     }
 
-    private void OnVesselAnomalyStabilityChanged(ref AnomalyStabilityChangedEvent args)
+    [SubscribeLocalEvent]
+    private void OnVesselAnomalyStabilityChanged(Entity<AnomalyVesselComponent> ent, ref AnomalyStabilityChangedEvent args)
     {
-        var query = EntityQueryEnumerator<AnomalyVesselComponent>();
-        while (query.MoveNext(out var ent, out var component))
-        {
-            if (args.Anomaly != component.Anomaly)
-                continue;
-
-            UpdateVesselAppearance(ent,  component);
-        }
+        UpdateVesselAppearance(ent.Owner, ent.Comp);
     }
 
     /// <summary>

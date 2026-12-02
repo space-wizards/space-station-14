@@ -22,6 +22,7 @@ public sealed partial class SalvageSystem
      */
 
     [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private EntityRelationsSystem _relations = default!;
 
     private void InitializeRunner()
     {
@@ -155,7 +156,7 @@ public sealed partial class SalvageSystem
             else if (comp.Stream == null && remaining < audioLength)
             {
                 var audio = _audio.PlayPvs(comp.Sound, uid);
-                comp.Stream = audio?.Entity;
+                _relations.SetRelation(uid, ref comp.Stream, audio?.Entity);
                 _audio.SetMapAudio(audio);
                 comp.Stage = ExpeditionStage.MusicCountdown;
                 Dirty(uid, comp);

@@ -6,14 +6,13 @@ using Robust.Shared.Prototypes;
 namespace Content.Server.Dragon
 {
     // TODO: use timespans for logic
-    [RegisterComponent]
+    [RegisterComponent, AutoGenerateEntityRelations]
     public sealed partial class DragonComponent : Component
     {
-
         /// <summary>
-        /// If we have active rifts.
+        /// A list of active rifts.
         /// </summary>
-        [DataField]
+        [DataField, AutoRelationField]
         public List<EntityUid> Rifts = new();
 
         public bool Weakened => WeakenedAccumulator > 0f;
