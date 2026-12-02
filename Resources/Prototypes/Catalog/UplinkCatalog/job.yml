@@ -261,11 +261,11 @@
   description: uplink-virus-clown-alert-desc
   icon: { sprite: /Textures/Objects/Misc/module.rsi, state: datadisk_icon }
   productEntity: DiskComputerVirusClownAlert
-  discountCategory: veryRareDiscounts
+  discountCategory: rareDiscounts
   discountDownTo:
-    Telecrystal: 4
+    Telecrystal: 1
   cost:
-    Telecrystal: 6
+    Telecrystal: 2
   categories:
   - UplinkJob
   conditions:

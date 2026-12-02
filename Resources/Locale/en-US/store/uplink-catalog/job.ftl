@@ -44,4 +44,4 @@ uplink-briefcase-gun-name = Briefcase Gun
 uplink-briefcase-gun-desc = An indistinct briefcase with a highly compact C-20K mounted inside it. Careful not the grip the handle too tight!
 
 uplink-virus-clown-alert-name = Virus honk_alert.clown
-uplink-virus-clown-alert-desc = When this floppy disc is inserted into the "Communications Computer", a special Сode Honk alert level is raised, which cannot be reset using standard methods. Let the whole station know of the clowns’ triumph.
+uplink-virus-clown-alert-desc = When this floppy disc is inserted into the "Communications Computer", a special Сode Honk alert level is raised. Let the whole station know of the clowns’ triumph.

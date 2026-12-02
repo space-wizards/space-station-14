@@ -275,9 +275,9 @@
   productEntity: DiskComputerVirusBreakerFlip
   discountCategory: rareDiscounts
   discountDownTo:
-    Telecrystal: 2
-  cost:
     Telecrystal: 3
+  cost:
+    Telecrystal: 5
   categories:
   - UplinkDisruption
 
@@ -314,9 +314,9 @@
   productEntity: DiskComputerVirusPowerGridCheck
   discountCategory: rareDiscounts
   discountDownTo:
-    Telecrystal: 3
+    Telecrystal: 2
   cost:
-    Telecrystal: 4
+    Telecrystal: 3
   categories:
   - UplinkDisruption
 
@@ -338,9 +338,6 @@
   name: uplink-virus-greytide-low-name
   description: uplink-virus-greytide-low-desc
   productEntity: DiskComputerVirusGreytideVirusLow
-  discountCategory: rareDiscounts
-  discountDownTo:
-    Telecrystal: 1
   cost:
     Telecrystal: 2
   categories:
@@ -351,9 +348,6 @@
   name: uplink-virus-greytide-medium-name
   description: uplink-virus-greytide-medium-desc
   productEntity: DiskComputerVirusGreytideVirusMedium
-  discountCategory: veryRareDiscounts
-  discountDownTo:
-    Telecrystal: 2
   cost:
     Telecrystal: 3
   categories:
@@ -374,9 +368,6 @@
   name: uplink-virus-greytide-nuke-name
   description: uplink-virus-greytide-nuke-desc
   productEntity: DiskComputerVirusGreytideVirusNukeOps
-  discountCategory: veryRareDiscounts
-  discountDownTo:
-    Telecrystal: 6
   cost:
     Telecrystal: 8
   categories:
