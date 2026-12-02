@@ -71,11 +71,6 @@ public record struct FulfillCargoOrderEvent(Entity<StationDataComponent> Station
     public readonly CargoOrderData Order = Order;
 
     /// <summary>
-    /// The entity that is fulfilling the order, e.g. the telepad where an order will arrive.
-    /// </summary>
-    public EntityUid? FulfillmentEntity;
-
-    /// <summary>
     /// If this event has already been handled.
     /// </summary>
     public bool Handled = false;

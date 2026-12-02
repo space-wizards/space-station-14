@@ -86,7 +86,7 @@ public sealed partial class CargoSystem
             return;
 
         var stationUid = _station.GetOwningStation(ent.Owner);
-        if (!OnSameMap(ent.Owner, stationUid) 
+        if (!OnSameMap(ent.Owner, stationUid)
             || !TryGetOrderDatabase(stationUid, out var orderDatabase)
             || !ProtoMan.Resolve<CargoProductPrototype>(args.CargoProductId, out var product)
             || !GetAvailableProducts(ent).Contains(args.CargoProductId))
@@ -190,7 +190,6 @@ public sealed partial class CargoSystem
 
         var ev = new FulfillCargoOrderEvent((station.Value, stationData), order);
         RaiseLocalEvent(ref ev);
-        ev.FulfillmentEntity ??= station.Value;
 
         if (!ev.Handled)
         {
@@ -354,7 +353,7 @@ public sealed partial class CargoSystem
             return;
         }
 
-        if (!OnSameMap(ent.Owner, stationUid) 
+        if (!OnSameMap(ent.Owner, stationUid)
             || !TryGetOrderDatabase(stationUid, out var orderDatabase)
             || !ent.Comp.AllowedGroups.Contains(product.Group))
             return;
