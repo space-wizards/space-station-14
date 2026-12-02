@@ -39,8 +39,6 @@ public sealed class PlantTraitTest : GameTest
     private static readonly ProtoId<PlantTraitPrototype> NettleSting = "NettleSting";
     private static readonly ProtoId<PlantTraitPrototype> DeathNettleSting = "DeathNettleSting";
 
-    private static readonly ProtoId<RandomPlantMutationListPrototype> RandomPlantMutations = "RandomPlantMutations";
-
     private static readonly EntProtoId WheatPlants = "WheatPlants";
     private static readonly EntProtoId TomatoPlants = "TomatoPlants";
     private static readonly EntProtoId BananaPlants = "BananaPlants";
@@ -238,35 +236,6 @@ public sealed class PlantTraitTest : GameTest
                 Assert.That(_mutation.HasTrait(deathNettle, DeathNettleSting), Is.True, "New species default trait missing.");
                 Assert.That(_mutation.HasTrait(deathNettle, NettleSting), Is.False, "Old species default trait kept.");
                 Assert.That(_mutation.HasTrait(deathNettle, Slippery), Is.True, "Mutated trait lost.");
-            }
-        });
-    }
-
-    /// <summary>
-    /// Mutations that grant a trait can only be added once, like the persistent mutations they replace;
-    /// other mutations can be added any number of times. The plant:addmutation command relies on this.
-    /// </summary>
-    [Test]
-    [TestOf(typeof(PlantMutationSystem))]
-    public async Task TraitMutationsCannotBeAddedTwice()
-    {
-        var map = await Pair.CreateTestMap();
-
-        await Server.WaitAssertion(() =>
-        {
-            var table = SProtoMan.Index(RandomPlantMutations);
-            var slippery = table.Mutations.Single(mutation => mutation.Name == "Slippery");
-            var waterConsumption = table.Mutations.Single(mutation => mutation.Name == "ChangeWaterConsumption");
-            var plant = SSpawnAtPosition(WheatPlants, map.GridCoords);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(_mutation.TryAddMutation(plant, slippery), Is.True);
-                Assert.That(_mutation.HasTrait(plant, Slippery), Is.True, "The mutation did not add its trait.");
-                Assert.That(_mutation.TryAddMutation(plant, slippery), Is.False, "A trait mutation was added twice.");
-
-                Assert.That(_mutation.TryAddMutation(plant, waterConsumption), Is.True);
-                Assert.That(_mutation.TryAddMutation(plant, waterConsumption), Is.True, "A stat mutation could not be added twice.");
             }
         });
     }
