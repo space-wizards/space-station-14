@@ -106,7 +106,7 @@ public abstract partial class NavMapSystem : EntitySystem
         ent.Comp.Enabled = enabled;
         Dirty(ent);
         UpdateBeaconEnabledVisuals((ent.Owner, ent.Comp));
-
+        UpdateNavMapBeaconData(ent.Owner, ent.Comp);
     }
 
     /// <summary>
@@ -334,6 +334,10 @@ public abstract partial class NavMapSystem : EntitySystem
     }
 
     #endregion
+
+    protected virtual void UpdateNavMapBeaconData(EntityUid uid, NavMapBeaconComponent component, TransformComponent? xform = null)
+    {
+    }
 
     #region: System messages
 
