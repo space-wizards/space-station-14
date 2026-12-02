@@ -136,18 +136,19 @@ jobs:
     - name: Create PR from stable to master
       env:
         GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        PR_TITLE: Stable to master sync after publish
+        PR_TITLE: Stable to master sync after publish${{ inputs.version && format(' ({0})', inputs.version) || '' }}
+        PR_LABELS: "T: Backmerge PR"
         PR_BODY: |
-          Merges stable into master, and updates changelog if applicable
-          .
-          When merging this PR, do not squash, do not use the merge queue.
-          Do not delete Stable
+          Merges stable into master, and updates changelog if applicable.
+
+          When merging this PR, **DO NOT** squash, **DO NOT** use the merge queue.
+          **DO NOT** delete `Stable` branch after merging.
       run: |
         if [ -z "$(gh pr list --repo "$GITHUB_REPOSITORY" --head stable --base master --state open --json number --jq '.[].number')" ]; then
           if [ "$DRY_RUN" = "true" ]; then
-            gh pr create --dry-run --repo "$GITHUB_REPOSITORY" --base master --head stable --title "$PR_TITLE" --body "$PR_BODY"  || echo "::warning::DRY-RUN: PR would not be created (see gh output above)."
+            gh pr create --dry-run --repo "$GITHUB_REPOSITORY" --base master --head stable --title "$PR_TITLE" --body "$PR_BODY" --label "$PR_LABELS" || echo "::warning::DRY-RUN: PR would not be created (see gh output above)."
           else
-            gh pr create --repo "$GITHUB_REPOSITORY" --base master --head stable --title "$PR_TITLE" --body "$PR_BODY"
+            gh pr create --repo "$GITHUB_REPOSITORY" --base master --head stable --title "$PR_TITLE" --body "$PR_BODY" --label "$PR_LABELS"
           fi
         else
           echo "Merge from stable to master PR already exist, skipping."
