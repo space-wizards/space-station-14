@@ -1,14 +1,14 @@
-using Content.Shared.Species.Components;
 using Content.Shared.Actions;
 using Content.Shared.DoAfter;
-using Content.Shared.Popups;
-using Content.Shared.Stunnable;
+using Content.Shared.Inventory;
 using Content.Shared.Mind;
+using Content.Shared.Popups;
+using Content.Shared.Species.Components;
+using Content.Shared.Stunnable;
 using Content.Shared.Zombies;
 using Robust.Shared.Network;
 using Robust.Shared.Serialization;
 using Robust.Shared.Timing;
-using Content.Shared.Inventory;
 
 namespace Content.Shared.Species;
 
@@ -21,7 +21,7 @@ public sealed partial class ReformSystem : EntitySystem
     [Dependency] private SharedStunSystem _stunSystem = default!;
     [Dependency] private IGameTiming _gameTiming = default!;
     [Dependency] private SharedMindSystem _mindSystem = default!;
-   [Dependency] private InventorySystem _inventorySystem = default!;
+    [Dependency] private InventorySystem _inventorySystem = default!;
 
     public override void Initialize()
     {

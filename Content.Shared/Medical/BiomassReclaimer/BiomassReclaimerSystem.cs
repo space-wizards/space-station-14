@@ -2,7 +2,6 @@ using Content.Shared.Audio;
 using Content.Shared.Body.Components;
 using Content.Shared.Botany.Items.Components;
 using Content.Shared.Chemistry.EntitySystems;
-using Content.Shared.Clothing.Components;
 using Content.Shared.Construction.Components;
 using Content.Shared.DoAfter;
 using Content.Shared.DragDrop;
