@@ -475,8 +475,6 @@ public sealed partial class CargoSystem
         foreach (var trade in GetTradeStations(stationData))
         {
             var freePads = GetFreeCargoPallets(trade, BuySellType.Buy).ToList();
-            if (freePads.Count < order.OrderQuantity) //check if the station has enough free pallets
-                continue;
 
             _random.Shuffle(freePads);
             foreach (var pad in freePads)
@@ -640,11 +638,10 @@ public sealed partial class CargoSystem
         var ev = new FulfillCargoOrderEvent(station, order);
         RaiseLocalEvent(ref ev);
 
-        if (!ev.Handled || !TryGetNetEntity(ev.FulfillmentEntity, out var netEnt))
+        if (!ev.Handled || order.AssignedEntity == null )
             return false;
 
         order.Assigned = true;
-        order.AssignedEntity = netEnt;
         return true;
     }
 

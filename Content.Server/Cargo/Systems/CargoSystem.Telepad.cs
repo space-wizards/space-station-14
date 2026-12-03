@@ -57,6 +57,7 @@ public sealed partial class CargoSystem
             telepad.NextTeleport = Timing.CurTime + telepad.Delay;
             telepad.CurrentOrders.Add(args.Order);
             args.Handled = true;
+            args.Order.AssignedEntity = GetNetEntity(uid);
             return;
         }
     }
