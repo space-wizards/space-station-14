@@ -7,7 +7,7 @@
   - type: Transform
     noRot: true
   - type: Item
-    size: Normal
+    size: Small
     heldPrefix: rollerbed
   - type: Sprite
     sprite: Structures/Furniture/rollerbeds.rsi
@@ -31,11 +31,21 @@
     fixtures:
       fix1:
         shape:
-          !type:PhysShapeCircle
-          radius: 0.35
+          !type:PhysShapeAabb
+          bounds: "-0.25,-0.25,0.25,0.25"
         density: 20
         mask:
+        - ItemMask
+        restitution: 0.3  # fite me
+        friction: 0.2
+      unfolded:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.45
+        layer:
         - MobMask
+  - type: DynamicFoldable
+    fixtureId: unfolded
   - type: Damageable
   - type: Injurable
     damageContainer: Inorganic
