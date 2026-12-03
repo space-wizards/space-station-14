@@ -343,3 +343,11 @@
   materials:
     Plastic: 200
     Silver: 100
+
+- type: latheRecipe
+  id: DiskComputerAntivirusProtection
+  result: DiskComputerAntivirusProtection
+  completetime: 2
+  materials:
+    Plastic: 200
+    Silver: 100

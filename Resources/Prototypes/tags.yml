@@ -1517,6 +1517,9 @@
 - type: Tag
   id: UtilityKnife # Storage whitelist: BaseClothingBeltEngineering, BountyKnife
 
+- type: Tag
+  id: UnprotectedFromViruses # Storage whitelist: BaseComputer. Targeting whitelist: BaseDiskComputerVirus
+
 ## V ##
 
 - type: Tag

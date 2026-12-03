@@ -13,6 +13,10 @@
     containerId: floppy_slot
   - type: PoweredTriggerCondition
     targetUser: true
+  - type: WhitelistTriggerCondition
+    userWhitelist:
+      tags:
+      - UnprotectedFromViruses
   - type: PhysicalComposition
     materialComposition:
       Plastic: 20
@@ -68,6 +72,26 @@
     layers:
     - state: datadisk_syndi_icon
 
+# Antivirus protection
+- type: entity
+  name: antivirus floppy disk # A visual or text message is required to confirm that the antivirus software is installed on the computer
+  parent: BaseDiskComputerVirus
+  id: DiskComputerAntivirusProtection
+  description: A floppy disc containing NT Corporation’s patented universal anti-virus software. Antivirus software does not remove viruses that are already present.
+  suffix: Antivirus, Protection
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/module.rsi
+    layers:
+    - state: datadisk_nt_icon
+  - type: RemoveTagsOnTrigger
+    targetUser: true
+    tags:
+    - UnprotectedFromViruses
+  - type: DeleteOnTrigger
+  - type: Label
+    currentLabel: aviNT.bat
+
 # Events
 - type: entity
   parent: BaseDiskComputerVirusSyndicate
@@ -92,6 +116,8 @@
     userWhitelist:
       components:
       - GeneralStationRecordConsole
+      tags:
+      - UnprotectedFromViruses
   - type: AddGameRuleOnTrigger
     gameRule: VirusClericalError
   - type: Label
@@ -106,6 +132,8 @@
     userWhitelist:
       components:
       - AtmosMonitoringConsole
+      tags:
+      - UnprotectedFromViruses
   - type: AddGameRuleOnTrigger
     gameRule: VirusGasLeak
   - type: Label
@@ -120,6 +148,8 @@
     userWhitelist:
       components:
       - PowerMonitoringConsole
+      tags:
+      - UnprotectedFromViruses
   - type: AddGameRuleOnTrigger
     gameRule: VirusPowerGridCheck
   - type: Label
@@ -134,6 +164,8 @@
     userWhitelist:
       components:
       - AtmosMonitoringConsole
+      tags:
+      - UnprotectedFromViruses
   - type: AddGameRuleOnTrigger
     gameRule: VirusVentClog
   - type: Label
@@ -148,6 +180,8 @@
     userWhitelist:
       components:
       - AtmosAlertsComputer
+      tags:
+      - UnprotectedFromViruses
   - type: AddGameRuleOnTrigger
     gameRule: VirusGreytideVirusLow
   - type: Label
@@ -162,6 +196,8 @@
     userWhitelist:
       components:
       - AtmosAlertsComputer
+      tags:
+      - UnprotectedFromViruses
   - type: AddGameRuleOnTrigger
     gameRule: VirusGreytideVirusMedium
   - type: Label
@@ -176,6 +212,8 @@
     userWhitelist:
       components:
       - AtmosAlertsComputer
+      tags:
+      - UnprotectedFromViruses
   - type: AddGameRuleOnTrigger
     gameRule: VirusGreytideVirusHigh
   - type: Label
@@ -190,6 +228,8 @@
     userWhitelist:
       components:
       - AtmosAlertsComputer
+      tags:
+      - UnprotectedFromViruses
   - type: AddGameRuleOnTrigger
     gameRule: VirusGreytideVirusNukeOps
   - type: Label
@@ -208,6 +248,8 @@
     userWhitelist:
       components:
       - CommunicationsConsole
+      tags:
+      - UnprotectedFromViruses
   - type: AlertLevelChangeOnTrigger
     level: Honk
     playSound: true
