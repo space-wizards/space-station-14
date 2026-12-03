@@ -650,8 +650,25 @@ public sealed partial class CargoSystem
 
         if (onlyShowThisAccount || account != bank.PrimaryAccount)
             orders = station.Comp.Orders.Where(order => order.Account == account);
-        else
-            orders = station.Comp.Orders;
+        {
+            Dictionary<ProtoId<CargoAccountPrototype>, bool> cache = new();
+            List<CargoOrderData> orderList = new();
+            foreach (var order in station.Comp.Orders)
+            {
+                if (!cache.TryGetValue(order.Account, out var isHidden))
+                {
+                    if (!ProtoMan.Resolve(order.Account, out var accountPrototype))
+                        continue;
+
+                    isHidden = accountPrototype.IsHidden;
+                    cache[order.Account] = isHidden;
+                }
+                if (!isHidden)
+                    orderList.Add(order);
+            }
+            orders = orderList;
+        }
+
 
         return orders.Where(order => approved == null || order.Approved == approved).ToList();
     }
