@@ -19,7 +19,7 @@ public sealed partial class StationCargoOrderDatabaseComponent : Component
     public int Capacity = 20;
 
     /// <summary>
-    /// A dictionary containing every outstanding order on the system, indexed by account.
+    /// Every outstanding order on the station.
     /// </summary>
     [DataField]
     public List<CargoOrderData> Orders = new();

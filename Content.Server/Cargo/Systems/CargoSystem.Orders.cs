@@ -627,7 +627,8 @@ public sealed partial class CargoSystem
     }
 
     /// <summary>
-    /// Gets orders relevant to this account, i.e. orders on the account directly or orders on behalf of the account in the primary account.
+    /// Gets orders relevant to the given account.
+    /// The primary account sees all orders on the station, other accounts only their own.
     /// </summary>
     private List<CargoOrderData> RelevantOrders(
         Entity<StationCargoOrderDatabaseComponent> station,
