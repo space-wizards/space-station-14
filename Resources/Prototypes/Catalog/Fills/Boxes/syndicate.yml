@@ -127,5 +127,5 @@
     containers:
       storagebase: !type:AllSelector
         children:
-        - id: BaseDiskComputerEmptySyndicate
+        - id: DiskComputerEmptySyndicate
           amount: 4

@@ -44,7 +44,7 @@
 - type: entity
   name: floppy disk
   parent: BaseItem
-  id: BaseDiskComputerEmpty
+  id: DiskComputerEmpty
   description: A floppy disc containing data – despite its dated appearance, its storage capacity is truly impressive, and it is built to last a century.
   suffix: Empty
   components:
@@ -60,8 +60,8 @@
       - ComputerFloppyDisk
 
 - type: entity
-  parent: BaseDiskComputerEmpty
-  id: BaseDiskComputerEmptySyndicate
+  parent: DiskComputerEmpty
+  id: DiskComputerEmptySyndicate
   components:
   - type: Sprite
     sprite: Objects/Misc/module.rsi

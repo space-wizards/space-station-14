@@ -518,5 +518,5 @@
     containers:
       storagebase: !type:AllSelector
         children:
-        - id: BaseDiskComputerEmpty
+        - id: DiskComputerEmpty
           amount: 4
