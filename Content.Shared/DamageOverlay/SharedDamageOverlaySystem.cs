@@ -57,7 +57,6 @@ public abstract partial class SharedDamageOverlaySystem : EntitySystem
         DirtyField(entity, entity.Comp, nameof(DamageOverlayComponent.CritLevel));
     }
 
-    //TODO: Jezi: adjust oxygen and hp overlays to use appropriate systems once bodysim is implemented
     protected void UpdateOverlays(Entity<DamageOverlayComponent> entity,
         MobStateComponent? mobState = null,
         DamageableComponent? damageable = null,
