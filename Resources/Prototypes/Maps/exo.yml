@@ -2,7 +2,7 @@
   id: Exo
   mapName: 'Exo'
   mapPath: /Maps/exo.yml
-  minPlayers: 45
+  minPlayers: 0
   stations:
     Exo:
       stationProto: StandardNanotrasenStation

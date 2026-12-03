@@ -2,7 +2,7 @@
   id: Sushi
   mapName: 'Sushi Station'
   mapPath: /Maps/sushi.yml
-  minPlayers: 45
+  minPlayers: 0
   stations:
     Sushi:
       stationProto: StandardNanotrasenStation
