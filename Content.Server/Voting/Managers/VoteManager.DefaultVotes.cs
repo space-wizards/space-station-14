@@ -309,14 +309,13 @@ namespace Content.Server.Voting.Managers
                 var ticker = _entityManager.EntitySysManager.GetEntitySystem<ServerGameTicker>();
                 if (ticker.CanUpdateMap())
                 {
-                    if (_gameMapManager.CheckMapExists(picked.ID))
+                    if (_gameMapManager.TrySelectMap(picked.ID))
                     {
-                        _gameMapManager.SelectMap(picked.ID);
                         ticker.UpdateInfoText();
                     }
                     else
                     {
-                        _chatManager.DispatchServerAnnouncement(Loc.GetString("ui-vote-map-invalid", ("winner", picked.MapName)));
+                        _chatManager.DispatchServerAnnouncement(Loc.GetString("ui-vote-map-fail", ("winner", picked.MapName)));
                     }
                 }
                 else

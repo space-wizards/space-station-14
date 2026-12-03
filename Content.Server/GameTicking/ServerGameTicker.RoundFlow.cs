@@ -85,26 +85,9 @@ public sealed partial class ServerGameTicker
 
         var maps = new List<GameMapPrototype>();
 
-        // the map might have been force-set by something
-        // (i.e. votemap or forcemap)
-        var mainStationMap = _gameMapManager.GetSelectedMap();
-        if (mainStationMap == null)
-        {
-            // otherwise set the map using the config rules
-            _gameMapManager.SelectMapByConfigRules();
-            mainStationMap = _gameMapManager.GetSelectedMap();
-        }
+        var mainStationMap = _gameMapManager.EnsureMapAndQueue();
 
-        // Small chance the above could return no map.
-        // ideally SelectMapByConfigRules will always find a valid map
-        if (mainStationMap != null)
-        {
-            maps.Add(mainStationMap);
-        }
-        else
-        {
-            throw new Exception("invalid config; couldn't select a valid station map!");
-        }
+        maps.Add(mainStationMap);
 
         if (CurrentPreset?.MapPool != null &&
             ProtoMan.TryIndex(CurrentPreset.MapPool, out var pool) &&
@@ -828,7 +811,7 @@ public sealed partial class ServerGameTicker
     private void StartMapVote()
     {
         _autoVoteWaiting = false;
-        _voteManager.CreateStandardVote(null, StandardVoteType.Map)
+        _voteManager.CreateStandardVote(null, StandardVoteType.Map);
     }
 }
 
