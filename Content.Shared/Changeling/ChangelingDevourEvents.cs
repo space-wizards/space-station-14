@@ -58,4 +58,3 @@ public sealed partial class ChangelingDevourAttemptEvent : CancellableEntityEven
     /// </summary>
     public bool BreakOnDamage = true;
 }
-
