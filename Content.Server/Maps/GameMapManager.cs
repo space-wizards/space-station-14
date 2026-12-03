@@ -96,10 +96,14 @@ public sealed partial class GameMapManager : IGameMapManager
 
     public IEnumerable<GameMapPrototype> CurrentlyEligibleMaps()
     {
-        var maps = AllVotableMaps()
-            .Where(IsMapEligible)
-            .OrderByDescending(x => GetMapRotationQueuePriority(x.ID))
-            .ToArray();
+        var maps = _mapRotationEnabled
+            ? AllVotableMaps()
+                .Where(IsMapEligible)
+                .OrderByDescending(x => GetMapRotationQueuePriority(x.ID))
+                .ToArray()
+            : AllVotableMaps()
+                .Where(IsMapEligible)
+                .ToArray();
         return maps.Length == 0 ? AllMaps().Where(x => x.Fallback) : maps;
     }
 
@@ -180,7 +184,7 @@ public sealed partial class GameMapManager : IGameMapManager
         _selectedMap = map;
     }
 
-    [Obsolete("The selected map is automatically queued at roundstart. Use version without bool.")]
+    [Obsolete("The selected map is automatically queued at roundstart when needed. Use version without bool.")]
     public void SelectMapFromRotationQueue(bool markAsPlayed)
     {
         var map = GetFirstInRotationQueue();

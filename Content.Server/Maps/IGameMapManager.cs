@@ -72,7 +72,7 @@ public interface IGameMapManager
     /// <summary>
     /// Selects the map at the front of the rotation queue
     /// </summary>
-    [Obsolete("The selected map is automatically queued at roundstart. Use version without bool.")]
+    [Obsolete("The selected map is automatically queued at roundstart when needed. Use version without bool.")]
     void SelectMapFromRotationQueue(bool markAsPlayed);
 
     /// <summary>
