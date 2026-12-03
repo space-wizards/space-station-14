@@ -1,13 +1,13 @@
+using Content.Server.Mech.Systems;
 using Content.Server.Popups;
 using Content.Shared.DoAfter;
 using Content.Shared.Interaction;
-using Content.Shared.Mech;
 using Content.Shared.Mech.Components;
 using Content.Shared.Mech.Equipment.Components;
 using Content.Shared.Vehicle.Systems;
 using Content.Shared.Whitelist;
 
-namespace Content.Server.Mech.Systems;
+namespace Content.Shared.Mech.Systems;
 
 /// <summary>
 /// Handles the insertion of mech equipment into mechs.

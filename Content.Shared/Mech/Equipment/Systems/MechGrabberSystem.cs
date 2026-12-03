@@ -1,10 +1,8 @@
 using System.Linq;
 using Content.Server.Interaction;
-using Content.Server.Mech.Equipment.Components;
 using Content.Server.Mech.Systems;
 using Content.Shared.DoAfter;
 using Content.Shared.Interaction;
-using Content.Shared.Mech;
 using Content.Shared.Mech.Components;
 using Content.Shared.Mech.Equipment.Components;
 using Content.Shared.Mobs.Components;
@@ -17,7 +15,7 @@ using Robust.Shared.Map;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
 
-namespace Content.Server.Mech.Equipment.Systems;
+namespace Content.Shared.Mech.Equipment.Systems;
 
 /// <summary>
 /// Handles <see cref="MechGrabberComponent"/> and all related UI logic
