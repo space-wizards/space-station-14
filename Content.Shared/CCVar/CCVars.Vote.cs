@@ -44,7 +44,7 @@ public sealed partial class CCVars
     ///     Amount of maps to select for a vote. Ignored if zero or less.
     /// </summary>
     public static readonly CVarDef<int> VoteMapChoices =
-        CVarDef.Create("vote.map_choices", 3, CVar.SERVERONLY);
+        CVarDef.Create("vote.map_choices", 0, CVar.SERVERONLY);
 
     /// <summary>
     ///     The required ratio of the server that must agree for a restart round vote to go through.
