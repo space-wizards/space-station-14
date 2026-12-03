@@ -656,8 +656,8 @@
 
 - type: entity
   parent: BaseAction
-  id: ActionChangelingChameleonSkin
-  name: Chameleon Skin
+  id: ActionChangelingAdaptiveCamouflage
+  name: Adaptive Camouflage
   description: "Augments the color of our body to fit in with the environment, becoming invisible. \n\nDrains 1.5 Chemicals per second."
   components:
   - type: Action
@@ -681,7 +681,7 @@
           blacklist:
             components:
             - ChangelingHorror # An invisible horror form would be hilarious, but it is LOUD time, not YOU CANT SEE ME AND I EAT YOU time.
-        failPopup: changeling-chameleon-skin-in-horror-form
+        failPopup: changeling-adaptive-camouflage-in-horror-form
         failPopupType: SmallCaution
       - condition: !type:SatiationCondition
           satiationType: Chemicals

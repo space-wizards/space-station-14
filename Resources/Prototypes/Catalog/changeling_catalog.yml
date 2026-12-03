@@ -272,9 +272,9 @@
   productComponents: ChangelingHealthSenseDummy
 
 - type: listing
-  id: ChangelingChameleonSkin
-  name: changeling-catalog-chameleon-skin-name
-  description: changeling-catalog-chameleon-skin-desc
+  id: ChangelingAdaptiveCamouflage
+  name: changeling-catalog-adaptive-camouflage-name
+  description: changeling-catalog-adaptive-camouflage-desc
   applyToMob: true
   cost:
     ChangelingDNA: 15
@@ -283,4 +283,4 @@
   conditions:
   - !type:ListingLimitedStockCondition
     stock: 1
-  productAction: ActionChangelingChameleonSkin
+  productAction: ActionChangelingAdaptiveCamouflage
