@@ -1,9 +1,8 @@
-using Content.Server.Mech.Systems;
-using Content.Server.Popups;
 using Content.Shared.DoAfter;
 using Content.Shared.Interaction;
 using Content.Shared.Mech.Components;
 using Content.Shared.Mech.Equipment.Components;
+using Content.Shared.Popups;
 using Content.Shared.Vehicle.Systems;
 using Content.Shared.Whitelist;
 
@@ -14,9 +13,9 @@ namespace Content.Shared.Mech.Systems;
 /// </summary>
 public sealed partial class MechEquipmentSystem : EntitySystem
 {
-    [Dependency] private ServerMechSystem _mech = default!;
+    [Dependency] private MechSystem _mech = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
-    [Dependency] private PopupSystem _popup = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private EntityWhitelistSystem _whitelistSystem = default!;
     [Dependency] private VehicleSystem _vehicle = default!;
 

@@ -1,14 +1,12 @@
 using System.Linq;
-using Content.Server.Interaction;
-using Content.Server.Mech.Systems;
 using Content.Shared.DoAfter;
 using Content.Shared.Interaction;
 using Content.Shared.Mech.Components;
 using Content.Shared.Mech.Equipment.Components;
+using Content.Shared.Mech.Systems;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Vehicle.Systems;
 using Content.Shared.Wall;
-using Robust.Server.GameObjects;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
@@ -23,11 +21,11 @@ namespace Content.Shared.Mech.Equipment.Systems;
 public sealed partial class MechGrabberSystem : EntitySystem
 {
     [Dependency] private SharedContainerSystem _container = default!;
-    [Dependency] private ServerMechSystem _mech = default!;
+    [Dependency] private MechSystem _mech = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
-    [Dependency] private InteractionSystem _interaction = default!;
+    [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
-    [Dependency] private TransformSystem _transform = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private VehicleSystem _vehicle = default!;
 
     [SubscribeLocalEvent]
@@ -150,7 +148,7 @@ public sealed partial class MechGrabberSystem : EntitySystem
             return;
 
         args.Handled = true;
-        component.AudioStream = _audio.PlayPvs(component.GrabSound, uid)?.Entity;
+        component.AudioStream = _audio.PlayPredicted(component.GrabSound, uid, uid)?.Entity;
         var doAfterArgs = new DoAfterArgs(EntityManager, args.User, component.GrabDelay, new GrabberDoAfterEvent(), uid, target: target, used: uid)
         {
             BreakOnMove = true

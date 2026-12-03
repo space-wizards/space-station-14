@@ -2,6 +2,7 @@ using System.Numerics;
 using Content.Shared.DoAfter;
 using Robust.Shared.Audio;
 using Robust.Shared.Containers;
+using Robust.Shared.GameStates;
 
 namespace Content.Shared.Mech.Equipment.Components;
 
@@ -9,32 +10,32 @@ namespace Content.Shared.Mech.Equipment.Components;
 /// A piece of mech equipment that grabs entities and stores them
 /// inside of a container so large objects can be moved.
 /// </summary>
-[RegisterComponent]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class MechGrabberComponent : Component
 {
     /// <summary>
     /// The change in energy after each grab.
     /// </summary>
-    [DataField]
+    [DataField, AutoNetworkedField]
     public float GrabEnergyDelta = -30;
 
     /// <summary>
     /// How long does it take to grab something?
     /// </summary>
-    [DataField]
+    [DataField, AutoNetworkedField]
     public float GrabDelay = 2.5f;
 
     /// <summary>
     /// The offset from the mech when an item is dropped.
     /// This is here for things like lockers and vendors
     /// </summary>
-    [DataField]
+    [DataField, AutoNetworkedField]
     public Vector2 DepositOffset = new(0, -1);
 
     /// <summary>
     /// The maximum amount of items that can be fit in this grabber
     /// </summary>
-    [DataField]
+    [DataField, AutoNetworkedField]
     public int MaxContents = 10;
 
     /// <summary>
@@ -48,6 +49,6 @@ public sealed partial class MechGrabberComponent : Component
     [ViewVariables(VVAccess.ReadWrite)]
     public Container ItemContainer = default!;
 
-    [DataField, ViewVariables(VVAccess.ReadOnly)]
+    [NonSerialized, ViewVariables(VVAccess.ReadOnly)]
     public DoAfterId? DoAfter;
 }
