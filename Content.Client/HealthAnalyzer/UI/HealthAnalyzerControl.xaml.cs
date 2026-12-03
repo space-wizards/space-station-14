@@ -44,14 +44,16 @@ public sealed partial class HealthAnalyzerControl : BoxContainer
     } = null!;
 
     public bool HasPatient { get; private set; }
+    public bool? IsScanning { get; private set; }
+    public bool IsInRange => IsScanning ?? true;
 
-    public string? ScanModeText => State?.IsScanning == null
+    public string? ScanModeText => IsScanning == null
         ? Loc.GetString("health-analyzer-window-entity-unknown-text")
-        : State.IsScanning
+        : IsScanning == true
             ? Loc.GetString("health-analyzer-window-scan-mode-active")
             : Loc.GetString("health-analyzer-window-scan-mode-inactive");
 
-    public Color? ScanModeColor => State?.IsScanning == true ? Color.Green : Color.Red;
+    public Color? ScanModeColor => IsScanning == true ? Color.Green : Color.Red;
 
     public string? SpeciesText { get; private set; }
     public string? StatusText { get; private set; }
@@ -92,7 +94,7 @@ public sealed partial class HealthAnalyzerControl : BoxContainer
             if (!HasPatient)
                 return;
 
-            HasPatient = false;
+            IsScanning = false;
             OnPropertyChanged(string.Empty);
             return;
         }
@@ -106,6 +108,7 @@ public sealed partial class HealthAnalyzerControl : BoxContainer
             TemperatureText = $"{state.Temperature - Atmospherics.T0C:F1} °C ({state.Temperature:F1} K)";
 
         HasPatient = true;
+        IsScanning = state.IsScanning;
         SpeciesText = _entityManager.TryGetComponent<HumanoidProfileComponent>(target.Value, out var humanoidComponent)
             ? Loc.GetString(_prototypes.Index(humanoidComponent.Species).Name)
             : Loc.GetString("health-analyzer-window-entity-unknown-species-text");
