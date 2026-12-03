@@ -699,7 +699,7 @@
     innate: false
     prioritized: true
     data:
-      maxVisibility: 0.25
+      maxVisibility: 0.33
       minVisibility: -0.25
       shimmerFrequency: 0
       changeOnMovement: true
