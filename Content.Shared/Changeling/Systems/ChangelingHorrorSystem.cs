@@ -1,5 +1,3 @@
-using System.Diagnostics;
-using System.Linq;
 using System.Numerics;
 using Content.Shared.Actions;
 using Content.Shared.Alert;
@@ -39,7 +37,6 @@ public abstract partial class ChangelingHorrorSystem : EntitySystem
     [Dependency] private AlertsSystem _alerts = default!;
     [Dependency] private SharedEntityEffectsSystem _effects = default!;
     [Dependency] private InventorySystem _inventory = default!;
-    [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedContainerSystem _containers = default!;
 
     // constants
