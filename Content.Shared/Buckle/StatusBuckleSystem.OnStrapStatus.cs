@@ -53,7 +53,7 @@ public sealed partial class SharedBuckleSystem : EntitySystem
 
         foreach (var entity in strap.BuckledEntities)
         {
-            UpdateStatus(ent, entity);
+            UpdateStatus((ent.Owner, strap, ent.Comp), entity);
         }
     }
 }
