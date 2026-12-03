@@ -3,7 +3,7 @@
   mapName: 'Tram2'
   mapPath: /Maps/tram2.yml
   maxRandomOffset: 0
-  minPlayers: 0
+  minPlayers: 45
   stations:
     Tram2:
       stationProto: StandardNanotrasenStation
