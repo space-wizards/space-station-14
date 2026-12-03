@@ -314,9 +314,9 @@ public sealed partial class NPCUtilitySystem : EntitySystem
             case TargetHealthCon con:
             {
                 if (con.TargetState == MobState.Invalid)
-                    return 1f - _severity.GetDamagePercent(targetUid, MobState.Alive, failureState: 1);
+                    return 1f - _severity.GetDamagePercent(targetUid, MobState.Alive, failurePercent: 1);
 
-                return 1f - _severity.GetDamagePercent(targetUid, con.TargetState, failureState: 1, severityWithinBand: false);
+                return 1f - _severity.GetDamagePercent(targetUid, con.TargetState, failurePercent: 1, severityWithinBand: false);
             }
             case TargetInLOSCon:
             {
