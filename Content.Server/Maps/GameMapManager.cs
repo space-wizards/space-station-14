@@ -96,7 +96,10 @@ public sealed partial class GameMapManager : IGameMapManager
 
     public IEnumerable<GameMapPrototype> CurrentlyEligibleMaps()
     {
-        var maps = AllVotableMaps().Where(IsMapEligible).ToArray();
+        var maps = AllVotableMaps()
+            .Where(IsMapEligible)
+            .OrderByDescending(x => GetMapRotationQueuePriority(x.ID))
+            .ToArray();
         return maps.Length == 0 ? AllMaps().Where(x => x.Fallback) : maps;
     }
 
@@ -144,6 +147,10 @@ public sealed partial class GameMapManager : IGameMapManager
         if (!TryLookupMap(gameMap, out var map) || !IsMapEligible(map))
             return false;
         _selectedMap = map;
+
+        if (_mapRotationEnabled && _configSelectedMap == null)
+            EnqueueMap(map.ID);
+
         return true;
     }
 
@@ -152,6 +159,9 @@ public sealed partial class GameMapManager : IGameMapManager
         if (!TryLookupMap(gameMap, out var map))
             throw new ArgumentException($"The map \"{gameMap}\" is invalid!");
         _selectedMap = map;
+
+        if (_mapRotationEnabled && _configSelectedMap == null) // Doesn't queue when a map is forced, though if the forced map is removed after this will still be chosen
+            EnqueueMap(map.ID);
     }
 
     public void SelectMapRandom()
