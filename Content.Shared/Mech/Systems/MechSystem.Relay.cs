@@ -1,9 +1,9 @@
 using Content.Shared.Interaction.Events;
 using Content.Shared.Mech.Components;
 
-namespace Content.Shared.Mech.EntitySystems;
+namespace Content.Shared.Mech.Systems;
 
-public abstract partial class SharedMechSystem
+public abstract partial class MechSystem
 {
     [SubscribeLocalEvent]
     private void OnGettingAttackedAttempt(Entity<MechComponent> ent, ref GettingAttackedAttemptEvent args)
@@ -22,10 +22,4 @@ public abstract partial class SharedMechSystem
 
         args = ev.Args;
     }
-}
-
-[ByRefEvent]
-public record struct MechPilotRelayedEvent<TEvent>(TEvent Args)
-{
-    public TEvent Args = Args;
 }
