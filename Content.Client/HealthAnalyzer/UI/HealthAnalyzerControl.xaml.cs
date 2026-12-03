@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Numerics;
 using Content.Shared.Atmos;
@@ -32,6 +33,37 @@ public sealed partial class HealthAnalyzerControl : BoxContainer
     private readonly DamageableSystem _damageable;
     private readonly SpriteSystem _spriteSystem;
 
+    public HealthAnalyzerUiState? State
+    {
+        get;
+        private set
+        {
+            field = value;
+            OnPropertyChanged();
+        }
+    } = null!;
+
+    public bool HasPatient { get; private set; }
+
+    public string? ScanModeText => State?.IsScanning == null
+        ? Loc.GetString("health-analyzer-window-entity-unknown-text")
+        : State.IsScanning
+            ? Loc.GetString("health-analyzer-window-scan-mode-active")
+            : Loc.GetString("health-analyzer-window-scan-mode-inactive");
+
+    public Color? ScanModeColor => State?.IsScanning == true ? Color.Green : Color.Red;
+
+    public string? SpeciesText { get; private set; }
+    public string? StatusText { get; private set; }
+    public string? TemperatureText { get; private set; }
+
+    public string? BloodText => !float.IsNaN(State?.BloodLevel ?? float.NaN)
+        ? $"{State?.BloodLevel * 100:F1} %"
+        : Loc.GetString("health-analyzer-window-entity-unknown-value-text");
+
+    public string? DamageText { get; private set; }
+    public bool ShowAlerts => State != null && (State.Unrevivable || State.Bleeding);
+
     public HealthAnalyzerControl()
     {
         RobustXamlLoader.Load(this);
@@ -42,6 +74,9 @@ public sealed partial class HealthAnalyzerControl : BoxContainer
         _prototypes = dependencies.Resolve<IPrototypeManager>();
         _spriteSystem = _entityManager.System<SpriteSystem>();
         _damageable = _entityManager.System<DamageableSystem>();
+
+        TemperatureText = Loc.GetString("health-analyzer-window-entity-unknown-temperature-text");
+        DataContext = this;
     }
 
     /// <summary>
@@ -50,143 +85,65 @@ public sealed partial class HealthAnalyzerControl : BoxContainer
     /// <param name="state">The state that carries the information about the patient.</param>
     public void Populate(HealthAnalyzerUiState state)
     {
-        PopulateDataFields(state.TargetEntity, state.ScanMode, state.BloodLevel, state.Unrevivable, state.Bleeding);
-        if (!float.IsNaN(state.Temperature))
-            PopulateTemperature(state.TargetEntity, state.Temperature);
-    }
-
-    /// <summary>
-    /// Populates the UI directly.
-    /// </summary>
-    /// <param name="targetEntity">The entity being analyzed.</param>
-    /// <param name="scanMode">The current scanmode of the analyzer.</param>
-    /// <param name="bloodlevel">The bloodlevel of the entity.</param>
-    /// <param name="unrevivable">Whether this entity is revivable.</param>
-    /// <param name="bleeding">Whether this entity is bleeding.</param>
-    private void PopulateDataFields(NetEntity? targetEntity, bool scanMode, float bloodlevel, bool unrevivable, bool bleeding)
-    {
-        var target = _entityManager.GetEntity(targetEntity);
-
-        // If the entity has been deleted,
+        var target = _entityManager.GetEntity(state.TargetEntity);
         if (_entityManager.Deleted(target))
         {
-            // At the start, the health analyzer will have no entity. So we simply do nothing if it has never been used.
-            if (NoPatientDataText.Visible)
+            // Before the first scan there is no previous patient to show as out of range.
+            if (!HasPatient)
                 return;
-            // If the target is still null even though it was used, that means the target has been deleted.
-            ScanModeLabel.Text = Loc.GetString("health-analyzer-window-scan-mode-inactive");
-            ScanModeLabel.FontColorOverride = Color.Red;
-            SpriteView.Visible = false;
-            NoDataTex.Visible = true;
+
+            HasPatient = false;
+            OnPropertyChanged(string.Empty);
             return;
         }
-        NoPatientDataText.Visible = false;
 
-        // Scan Mode
-        ScanModeLabel.Text = scanMode
-            ? Loc.GetString("health-analyzer-window-scan-mode-active")
-            : Loc.GetString("health-analyzer-window-scan-mode-inactive");
-
-        ScanModeLabel.FontColorOverride = scanMode ? Color.Green : Color.Red;
-
-        // Patient Information
         SpriteView.SetEntity(target.Value);
-        SpriteView.Visible = scanMode;
-        NoDataTex.Visible = !SpriteView.Visible;
 
+        var name = FormatName(target);
+        NameLabel.SetMessage(name);
+
+        if (!float.IsNaN(state.Temperature))
+            TemperatureText = $"{state.Temperature - Atmospherics.T0C:F1} °C ({state.Temperature:F1} K)";
+
+        HasPatient = true;
+        SpeciesText = _entityManager.TryGetComponent<HumanoidProfileComponent>(target.Value, out var humanoidComponent)
+            ? Loc.GetString(_prototypes.Index(humanoidComponent.Species).Name)
+            : Loc.GetString("health-analyzer-window-entity-unknown-species-text");
+        StatusText = _entityManager.TryGetComponent<MobStateComponent>(target.Value, out var mobStateComponent)
+            ? GetStatus(mobStateComponent.CurrentState)
+            : GetStatus();
+
+        if (_entityManager.HasComponent<DamageableComponent>(target.Value))
+        {
+            DamageText = _damageable.GetTotalDamage(target.Value).ToString();
+            State = state;
+
+            var damageSortedGroups =
+                _damageable.GetDamagePerGroup(target.Value)
+                    .OrderByDescending(damage => damage.Value)
+                    .ToDictionary(x => x.Key, x => x.Value);
+            var damagePerType = _damageable.GetAllDamage(target.Value).DamageDict;
+            DrawDiagnosticGroups(damageSortedGroups, damagePerType);
+        }
+
+        OnPropertyChanged(string.Empty);
+    }
+
+    private FormattedMessage FormatName([DisallowNull] EntityUid? target)
+    {
         var name = new FormattedMessage();
         name.PushColor(Color.White);
         name.AddText(_entityManager.HasComponent<MetaDataComponent>(target.Value)
             ? Identity.Name(target.Value, _entityManager)
             : Loc.GetString("health-analyzer-window-entity-unknown-text"));
 
-        // If the scanned entity was changed, we need to reset the temperature label.
+        // Temperature is not predicted; keep the last reading unless the displayed patient changes.
         if (name.ToMarkup() != NameLabel.Text)
-            TemperatureLabel.Text = Loc.GetString("health-analyzer-window-entity-unknown-temperature-text");
-
-        NameLabel.SetMessage(name);
-
-        SpeciesLabel.Text =
-            _entityManager.TryGetComponent<HumanoidProfileComponent>(target.Value,
-                out var humanoidComponent)
-                ? Loc.GetString(_prototypes.Index(humanoidComponent.Species).Name)
-                : Loc.GetString("health-analyzer-window-entity-unknown-species-text");
-
-        // Basic Diagnostic
-        BloodLabel.Text = !float.IsNaN(bloodlevel)
-            ? $"{bloodlevel * 100:F1} %"
-            : Loc.GetString("health-analyzer-window-entity-unknown-value-text");
-
-        StatusLabel.Text =
-            _entityManager.TryGetComponent<MobStateComponent>(target.Value, out var mobStateComponent)
-                ? GetStatus(mobStateComponent.CurrentState)
-                : Loc.GetString("health-analyzer-window-entity-unknown-text");
-
-        if (!_entityManager.HasComponent<DamageableComponent>(target.Value))
-            return;
-
-        // Total Damage
-        DamageLabel.Text = _damageable.GetTotalDamage(target.Value).ToString();
-
-        // Alerts
-        var showAlerts = unrevivable || bleeding;
-
-        AlertsDivider.Visible = showAlerts;
-        AlertsContainer.Visible = showAlerts;
-
-        if (showAlerts)
-            AlertsContainer.RemoveAllChildren();
-
-        if (unrevivable)
-        {
-            AlertsContainer.AddChild(new RichTextLabel
-            {
-                Text = Loc.GetString("health-analyzer-window-entity-unrevivable-text"),
-                Margin = new Thickness(0, 4),
-                MaxWidth = 300,
-            });
-        }
-        if (bleeding)
-        {
-            AlertsContainer.AddChild(new RichTextLabel
-            {
-                Text = Loc.GetString("health-analyzer-window-entity-bleeding-text"),
-                Margin = new Thickness(0, 4),
-                MaxWidth = 300,
-            });
-        }
-
-        // Damage Groups
-        var damageSortedGroups =
-            _damageable.GetDamagePerGroup(target.Value)
-                .OrderByDescending(damage => damage.Value)
-                .ToDictionary(x => x.Key, x => x.Value);
-
-        var damagePerType = _damageable.GetAllDamage(target.Value).DamageDict;
-
-        DrawDiagnosticGroups(damageSortedGroups, damagePerType);
+            TemperatureText = Loc.GetString("health-analyzer-window-entity-unknown-temperature-text");
+        return name;
     }
 
-    /// <summary>
-    /// Populate the temperature label.
-    /// </summary>
-    /// <remarks>
-    /// This has been isolated in a method due to temperature not being predicted, while the rest is.
-    /// </remarks>
-    private void PopulateTemperature(NetEntity? targetEntity, float temperature)
-    {
-        var target = _entityManager.GetEntity(targetEntity);
-
-        // If the entity has been deleted.
-        if (_entityManager.Deleted(target))
-            return;
-
-        TemperatureLabel.Text = !float.IsNaN(temperature)
-            ? $"{temperature - Atmospherics.T0C:F1} °C ({temperature:F1} K)"
-            : Loc.GetString("health-analyzer-window-entity-unknown-temperature-text");
-    }
-
-    private static string GetStatus(MobState mobState)
+    private static string GetStatus(MobState? mobState = null)
     {
         return mobState switch
         {
@@ -199,7 +156,8 @@ public sealed partial class HealthAnalyzerControl : BoxContainer
 
     private void DrawDiagnosticGroups(
         Dictionary<ProtoId<DamageGroupPrototype>, FixedPoint2> groups,
-        IReadOnlyDictionary<ProtoId<DamageTypePrototype>, FixedPoint2> damageDict)
+        IReadOnlyDictionary<ProtoId<DamageTypePrototype>, FixedPoint2> damageDict
+    )
     {
         GroupsContainer.RemoveAllChildren();
 
