@@ -1,24 +1,13 @@
-using Content.Shared.DoAfter;
 using Content.Shared.Interaction;
-using Content.Shared.Mech.Components;
 using Content.Shared.Mech.Equipment.Components;
-using Content.Shared.Popups;
-using Content.Shared.Vehicle.Systems;
-using Content.Shared.Whitelist;
 
 namespace Content.Shared.Mech.Systems;
 
 /// <summary>
 /// Handles the insertion of mech equipment into mechs.
 /// </summary>
-public sealed partial class MechEquipmentSystem : EntitySystem
+public sealed partial class MechEquipmentSystem : MechInstallSystem
 {
-    [Dependency] private MechSystem _mech = default!;
-    [Dependency] private SharedDoAfterSystem _doAfter = default!;
-    [Dependency] private SharedPopupSystem _popup = default!;
-    [Dependency] private EntityWhitelistSystem _whitelistSystem = default!;
-    [Dependency] private VehicleSystem _vehicle = default!;
-
     [SubscribeLocalEvent]
     private void OnUsed(EntityUid uid, MechEquipmentComponent component, AfterInteractEvent args)
     {
@@ -26,13 +15,7 @@ public sealed partial class MechEquipmentSystem : EntitySystem
             return;
 
         var mech = args.Target.Value;
-        if (!TryComp<MechComponent>(mech, out var mechComp))
-            return;
-
-        if (mechComp.Broken)
-            return;
-
-        if (args.User == _vehicle.GetOperatorOrNull(mech))
+        if (!TryPrepareInstall(args.User, mech, out var mechComp) || mechComp == null)
             return;
 
         if (mechComp.EquipmentContainer.ContainedEntities.Count >= mechComp.MaxEquipmentAmount)
@@ -41,14 +24,8 @@ public sealed partial class MechEquipmentSystem : EntitySystem
         if (_whitelistSystem.IsWhitelistFail(mechComp.EquipmentWhitelist, args.Used))
             return;
 
-        _popup.PopupEntity(Loc.GetString("mech-equipment-begin-install", ("item", uid)), mech);
-
-        var doAfterEventArgs = new DoAfterArgs(EntityManager, args.User, component.InstallDuration, new InsertEquipmentEvent(), uid, target: mech, used: uid)
-        {
-            BreakOnMove = true,
-        };
-
-        _doAfter.TryStartDoAfter(doAfterEventArgs);
+        StartInstallDoAfter(args.User, uid, mech, component.InstallDuration, new InsertEquipmentEvent(),
+            Loc.GetString("mech-equipment-begin-install", ("item", uid)));
     }
 
     [SubscribeLocalEvent]
