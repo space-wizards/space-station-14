@@ -1,7 +1,7 @@
 namespace Content.Shared.Foldable;
 
 /// <summary>
-/// This is used for...
+/// Component that modifies fixtures of the entity on folding/unfolding.
 /// </summary>
 [RegisterComponent]
 public sealed partial class DynamicFoldableComponent : Component

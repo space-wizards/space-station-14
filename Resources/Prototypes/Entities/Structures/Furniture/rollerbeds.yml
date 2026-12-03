@@ -41,7 +41,7 @@
       unfolded:
         shape:
           !type:PhysShapeCircle
-          radius: 0.45
+          radius: 0.3
         mask:
         - TableMask
   - type: DynamicFoldable
