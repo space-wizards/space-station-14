@@ -2,7 +2,7 @@
   id: Elkridge
   mapName: 'Elkridge Depot'
   mapPath: /Maps/elkridge.yml
-  minPlayers: 20
+  minPlayers: 0
   maxPlayers: 44
   stations:
     Elkridge:

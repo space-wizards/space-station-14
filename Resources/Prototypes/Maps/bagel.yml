@@ -2,7 +2,7 @@
   id: Bagel
   mapName: 'Bagel Station'
   mapPath: /Maps/bagel.yml
-  minPlayers: 45 #removing max players since server already has a max doesnt matter
+  minPlayers: 0 #removing max players since server already has a max doesnt matter
   stations:
     Bagel:
       stationProto: StandardNanotrasenStation

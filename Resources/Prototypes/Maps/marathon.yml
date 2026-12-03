@@ -2,7 +2,7 @@
   id: Marathon
   mapName: 'Marathon Station'
   mapPath: /Maps/marathon.yml
-  minPlayers: 45
+  minPlayers: 0
   stations:
     Marathon:
       stationProto: StandardNanotrasenStation
