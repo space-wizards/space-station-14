@@ -1,6 +1,7 @@
 using Content.Shared.Buckle;
 using Content.Shared.Buckle.Components;
 using Content.Shared.Construction.EntitySystems;
+using Content.Shared.Interaction;
 using Content.Shared.Popups;
 using Content.Shared.Storage.Components;
 using Content.Shared.Verbs;
@@ -62,6 +63,12 @@ public sealed partial class FoldableSystem : EntitySystem
     {
         if (entity.Comp.IsFolded)
             args.Cancelled = true;
+    }
+
+    [SubscribeLocalEvent]
+    private void OnInteract(Entity<FoldableComponent> ent, ref InteractHandEvent args)
+    {
+        _buckle.TryBuckle(args.User, args.User, ent);
     }
 
     /// <summary>
