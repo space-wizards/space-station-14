@@ -3,8 +3,6 @@ using Content.Client.StatusIcon;
 using Content.Client.UserInterface.Systems;
 using Content.Shared.Body.Systems;
 using Content.Shared.Damage.Components;
-using Content.Shared.Damage.Systems;
-using Content.Shared.FixedPoint;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
@@ -28,11 +26,9 @@ public sealed class EntityHealthBarOverlay : Overlay
 
     private readonly SharedTransformSystem _transform;
     private readonly MobStateSystem _mobStateSystem;
-    private readonly MobThresholdSystem _mobThresholdSystem;
     private readonly StatusIconSystem _statusIconSystem;
     private readonly SpriteSystem _spriteSystem;
     private readonly ProgressColorSystem _progressColor;
-    private readonly DamageableSystem _damageable;
     private readonly HealthSeveritySystem _severity;
 
 
@@ -46,12 +42,10 @@ public sealed class EntityHealthBarOverlay : Overlay
         _prototype = prototype;
         _transform = _entManager.System<SharedTransformSystem>();
         _mobStateSystem = _entManager.System<MobStateSystem>();
-        _mobThresholdSystem = _entManager.System<MobThresholdSystem>();
         _statusIconSystem = _entManager.System<StatusIconSystem>();
         _spriteSystem = _entManager.System<SpriteSystem>();
         _progressColor = _entManager.System<ProgressColorSystem>();
-        _damageable = _entManager.System<DamageableSystem>();
-        _severity =  _entManager.System<HealthSeveritySystem>();
+        _severity = _entManager.System<HealthSeveritySystem>();
     }
 
     protected override void Draw(in OverlayDrawArgs args)
@@ -97,7 +91,7 @@ public sealed class EntityHealthBarOverlay : Overlay
 
             // we are all progressing towards death every day
             var testState = mobStateComponent.CurrentState > MobState.Alive ? MobState.Critical : MobState.Alive;
-            float severity = 1f - (float)_severity.GetDamagePercent(
+            float severity = 1f - _severity.GetDamagePercent(
                     (uid, mobStateComponent, mobThresholdsComponent, damageableComponent), testState);
 
             var worldPosition = _transform.GetWorldPosition(xform);
