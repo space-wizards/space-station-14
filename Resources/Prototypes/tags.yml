@@ -1571,6 +1571,9 @@
   id: WhitelistChameleonCrate # Chameleon key for Chameleon Crates
 
 - type: Tag
+  id: WhitelistChameleonPapercraft # Chameleon key for Chameleon Papercrafts
+
+- type: Tag
   id: Windoor # Used in ConstructionGraph "Windoor" to navigate between Windoor, PlasmaWindoor, and UraniumWindoor airlocks.
 
 - type: Tag

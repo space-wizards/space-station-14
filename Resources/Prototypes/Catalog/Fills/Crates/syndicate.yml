@@ -6,6 +6,9 @@
   components:
   - type: SurplusBundle
     totalPrice: 50
+  - type: WhitelistChameleon
+    tags:
+    - WhitelistChameleonCrate
 
 - type: entity
   parent: CrateSyndicate
@@ -30,3 +33,6 @@
   components:
   - type: SurplusBundle
     totalPrice: 125
+  - type: WhitelistChameleon
+    tags:
+    - WhitelistChameleonCrate
