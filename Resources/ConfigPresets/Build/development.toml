@@ -1,7 +1,6 @@
 ﻿[game]
 # Straight in-game baby
 lobbyenabled = false
-lobby_auto_vote = true
 # Dev map for faster loading & convenience
 map = "Dev"
 role_timers = false
@@ -35,10 +34,6 @@ auto_call_time = 0
 emergency = false
 arrivals = false
 preload_grids = false
-
-[vote]
-map_enabled = true
-map_choices = 6
 
 [afk]
 time = 0
