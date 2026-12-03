@@ -1,11 +1,11 @@
 meta:
   format: 7
   category: Grid
-  engineVersion: 289.0.0
+  engineVersion: 297.0.0
   forkId: ""
   forkVersion: ""
-  time: 09/10/2026 23:43:42
-  entityCount: 9833
+  time: 12/03/2026 16:36:18
+  entityCount: 9835
 maps: []
 grids:
 - 1668
@@ -25720,13 +25720,6 @@ entities:
     - type: Physics
       canCollide: False
     - type: InsideEntityStorage
-- proto: ClothingShoesBootsPerformer
-  entities:
-  - uid: 6084
-    components:
-    - type: Transform
-      parent: 1668
-      pos: -8.014507,-17.334332
 - proto: ClothingShoesBootsSpeed
   entities:
   - uid: 1543
@@ -25734,6 +25727,13 @@ entities:
     - type: Transform
       parent: 1668
       pos: -9.538566,5.4158797
+- proto: ClothingShoesBootsVirtualSinger
+  entities:
+  - uid: 6084
+    components:
+    - type: Transform
+      parent: 1668
+      pos: -8.014507,-17.334332
 - proto: ClothingShoesChameleonNoSlips
   entities:
   - uid: 145
@@ -25765,7 +25765,7 @@ entities:
       parent: 3239
     - type: Physics
       canCollide: False
-- proto: ClothingUniformJumpskirtPerformer
+- proto: ClothingUniformJumpskirtVirtualSinger
   entities:
   - uid: 6083
     components:
@@ -26156,11 +26156,11 @@ entities:
     - type: DeviceLinkSource
       linkedPorts:
         734:
-        - - MedicalScannerSender
-          - MedicalScannerReceiver
+        - source: MedicalScannerSender
+          sink: MedicalScannerReceiver
         733:
-        - - CloningPodSender
-          - CloningPodReceiver
+        - source: CloningPodSender
+          sink: CloningPodReceiver
 - proto: ComputerComms
   entities:
   - uid: 2821
@@ -29289,7 +29289,7 @@ entities:
     components:
     - type: Transform
       parent: 1668
-      pos: -22.5,29.5
+      pos: -21.497808,29.55716
 - proto: DrinkFlask
   entities:
   - uid: 1378
@@ -29819,7 +29819,7 @@ entities:
       parent: 1668
       rot: -1.5707963267948966 rad
       pos: -22.5,-11.5
-- proto: filingCabinetRandom
+- proto: FilingCabinetRandom
   entities:
   - uid: 1537
     components:
@@ -44907,7 +44907,7 @@ entities:
     - type: Transform
       parent: 1668
       pos: 8.511248,-21.41136
-- proto: hydroponicsTray
+- proto: HydroponicsTray
   entities:
   - uid: 983
     components:
@@ -46422,6 +46422,11 @@ entities:
     - type: Transform
       parent: 1668
       pos: -31.5,26.5
+  - uid: 9771
+    components:
+    - type: Transform
+      parent: 1668
+      pos: -22.5,30.5
 - proto: NoticeBoard
   entities:
   - uid: 4297
@@ -46513,6 +46518,11 @@ entities:
     - type: Transform
       parent: 1668
       pos: -31.5,20.5
+  - uid: 9770
+    components:
+    - type: Transform
+      parent: 1668
+      pos: -23.5,30.5
 - proto: PaintingAmogusTriptych
   entities:
   - uid: 2928
@@ -46942,7 +46952,7 @@ entities:
       pos: -0.5,-2.5
     missingComponents:
     - WarpPoint
-- proto: PlushieArachind
+- proto: PlushieArachnid
   entities:
   - uid: 9703
     components:
@@ -52700,40 +52710,40 @@ entities:
     - type: DeviceLinkSource
       linkedPorts:
         64:
-        - - On
-          - Open
-        - - Off
-          - Close
-        - - Status
-          - Toggle
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
+        - source: Status
+          sink: Toggle
         63:
-        - - On
-          - Open
-        - - Off
-          - Close
-        - - Status
-          - Toggle
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
+        - source: Status
+          sink: Toggle
         59:
-        - - On
-          - Open
-        - - Off
-          - Close
-        - - Status
-          - Toggle
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
+        - source: Status
+          sink: Toggle
         60:
-        - - On
-          - Open
-        - - Off
-          - Close
-        - - Status
-          - Toggle
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
+        - source: Status
+          sink: Toggle
         61:
-        - - On
-          - Open
-        - - Off
-          - Close
-        - - Status
-          - Toggle
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
+        - source: Status
+          sink: Toggle
   - uid: 603
     components:
     - type: MetaData
@@ -52744,40 +52754,40 @@ entities:
     - type: DeviceLinkSource
       linkedPorts:
         82:
-        - - On
-          - Open
-        - - Off
-          - Close
-        - - Status
-          - Toggle
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
+        - source: Status
+          sink: Toggle
         68:
-        - - On
-          - Open
-        - - Off
-          - Close
-        - - Status
-          - Toggle
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
+        - source: Status
+          sink: Toggle
         67:
-        - - On
-          - Open
-        - - Off
-          - Close
-        - - Status
-          - Toggle
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
+        - source: Status
+          sink: Toggle
         66:
-        - - On
-          - Open
-        - - Off
-          - Close
-        - - Status
-          - Toggle
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
+        - source: Status
+          sink: Toggle
         65:
-        - - On
-          - Open
-        - - Off
-          - Close
-        - - Status
-          - Toggle
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
+        - source: Status
+          sink: Toggle
   - uid: 9388
     components:
     - type: MetaData
@@ -52789,33 +52799,33 @@ entities:
     - type: DeviceLinkSource
       linkedPorts:
         4738:
-        - - On
-          - Open
-        - - Off
-          - Close
-        - - Status
-          - Toggle
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
+        - source: Status
+          sink: Toggle
         4737:
-        - - On
-          - Open
-        - - Off
-          - Close
-        - - Status
-          - Toggle
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
+        - source: Status
+          sink: Toggle
         4306:
-        - - On
-          - Open
-        - - Off
-          - Close
-        - - Status
-          - Toggle
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
+        - source: Status
+          sink: Toggle
         4305:
-        - - On
-          - Open
-        - - Off
-          - Close
-        - - Status
-          - Toggle
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
+        - source: Status
+          sink: Toggle
   - uid: 9389
     components:
     - type: MetaData
@@ -52827,33 +52837,33 @@ entities:
     - type: DeviceLinkSource
       linkedPorts:
         4739:
-        - - On
-          - Open
-        - - Off
-          - Close
-        - - Status
-          - Toggle
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
+        - source: Status
+          sink: Toggle
         4740:
-        - - On
-          - Open
-        - - Off
-          - Close
-        - - Status
-          - Toggle
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
+        - source: Status
+          sink: Toggle
         4741:
-        - - On
-          - Open
-        - - Off
-          - Close
-        - - Status
-          - Toggle
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
+        - source: Status
+          sink: Toggle
         4742:
-        - - On
-          - Open
-        - - Off
-          - Close
-        - - Status
-          - Toggle
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
+        - source: Status
+          sink: Toggle
 - proto: SignalSwitchDirectional
   entities:
   - uid: 336
@@ -52866,95 +52876,95 @@ entities:
     - type: DeviceLinkSource
       linkedPorts:
         332:
-        - - On
-          - Open
-        - - Off
-          - Close
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
         4756:
-        - - On
-          - Open
-        - - Off
-          - Close
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
         4755:
-        - - On
-          - Open
-        - - Off
-          - Close
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
         7172:
-        - - On
-          - Open
-        - - Off
-          - Close
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
         4754:
-        - - On
-          - Open
-        - - Off
-          - Close
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
         314:
-        - - On
-          - Open
-        - - Off
-          - Close
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
         315:
-        - - On
-          - Open
-        - - Off
-          - Close
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
         318:
-        - - On
-          - Open
-        - - Off
-          - Close
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
         319:
-        - - On
-          - Open
-        - - Off
-          - Close
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
         320:
-        - - On
-          - Open
-        - - Off
-          - Close
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
         4759:
-        - - On
-          - Open
-        - - Off
-          - Close
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
         4757:
-        - - On
-          - Open
-        - - Off
-          - Close
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
         6673:
-        - - On
-          - Open
-        - - Off
-          - Close
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
         6674:
-        - - On
-          - Open
-        - - Off
-          - Close
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
         326:
-        - - On
-          - Open
-        - - Off
-          - Close
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
         335:
-        - - On
-          - Open
-        - - Off
-          - Close
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
         334:
-        - - On
-          - Open
-        - - Off
-          - Close
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
         333:
-        - - On
-          - Open
-        - - Off
-          - Close
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
   - uid: 569
     components:
     - type: MetaData
@@ -52965,30 +52975,30 @@ entities:
     - type: DeviceLinkSource
       linkedPorts:
         568:
-        - - On
-          - Open
-        - - Off
-          - Close
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
         567:
-        - - On
-          - Open
-        - - Off
-          - Close
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
         566:
-        - - On
-          - Open
-        - - Off
-          - Close
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
         565:
-        - - On
-          - Open
-        - - Off
-          - Close
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
         564:
-        - - On
-          - Open
-        - - Off
-          - Close
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
   - uid: 570
     components:
     - type: MetaData
@@ -53000,30 +53010,30 @@ entities:
     - type: DeviceLinkSource
       linkedPorts:
         559:
-        - - On
-          - Open
-        - - Off
-          - Close
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
         560:
-        - - On
-          - Open
-        - - Off
-          - Close
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
         561:
-        - - On
-          - Open
-        - - Off
-          - Close
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
         562:
-        - - On
-          - Open
-        - - Off
-          - Close
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
         563:
-        - - On
-          - Open
-        - - Off
-          - Close
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
   - uid: 607
     components:
     - type: MetaData
@@ -53035,11 +53045,11 @@ entities:
     - type: DeviceLinkSource
       linkedPorts:
         554:
-        - - Status
-          - Toggle
+        - source: Status
+          sink: Toggle
         555:
-        - - Status
-          - Toggle
+        - source: Status
+          sink: Toggle
   - uid: 608
     components:
     - type: MetaData
@@ -53051,11 +53061,11 @@ entities:
     - type: DeviceLinkSource
       linkedPorts:
         578:
-        - - Status
-          - Toggle
+        - source: Status
+          sink: Toggle
         577:
-        - - Status
-          - Toggle
+        - source: Status
+          sink: Toggle
   - uid: 610
     components:
     - type: MetaData
@@ -53067,12 +53077,12 @@ entities:
     - type: DeviceLinkSource
       linkedPorts:
         211:
-        - - On
-          - Open
-        - - Off
-          - Close
-        - - Status
-          - Toggle
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
+        - source: Status
+          sink: Toggle
   - uid: 611
     components:
     - type: MetaData
@@ -53084,12 +53094,12 @@ entities:
     - type: DeviceLinkSource
       linkedPorts:
         210:
-        - - On
-          - Open
-        - - Off
-          - Close
-        - - Status
-          - Toggle
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
+        - source: Status
+          sink: Toggle
   - uid: 728
     components:
     - type: MetaData
@@ -53100,20 +53110,20 @@ entities:
     - type: DeviceLinkSource
       linkedPorts:
         731:
-        - - On
-          - Open
-        - - Off
-          - Close
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
         730:
-        - - On
-          - Open
-        - - Off
-          - Close
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
         729:
-        - - On
-          - Open
-        - - Off
-          - Close
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
   - uid: 1130
     components:
     - type: Transform
@@ -53123,26 +53133,26 @@ entities:
     - type: DeviceLinkSource
       linkedPorts:
         519:
-        - - On
-          - Open
-        - - Off
-          - Close
-        - - Status
-          - Toggle
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
+        - source: Status
+          sink: Toggle
         518:
-        - - On
-          - Open
-        - - Off
-          - Close
-        - - Status
-          - Toggle
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
+        - source: Status
+          sink: Toggle
         520:
-        - - On
-          - Open
-        - - Off
-          - Close
-        - - Status
-          - Toggle
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
+        - source: Status
+          sink: Toggle
   - uid: 1131
     components:
     - type: Transform
@@ -53152,26 +53162,26 @@ entities:
     - type: DeviceLinkSource
       linkedPorts:
         309:
-        - - On
-          - Open
-        - - Off
-          - Close
-        - - Status
-          - Toggle
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
+        - source: Status
+          sink: Toggle
         517:
-        - - On
-          - Open
-        - - Off
-          - Close
-        - - Status
-          - Toggle
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
+        - source: Status
+          sink: Toggle
         308:
-        - - On
-          - Open
-        - - Off
-          - Close
-        - - Status
-          - Toggle
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
+        - source: Status
+          sink: Toggle
   - uid: 1630
     components:
     - type: MetaData
@@ -53183,45 +53193,45 @@ entities:
     - type: DeviceLinkSource
       linkedPorts:
         1744:
-        - - On
-          - Forward
-        - - Off
-          - Off
+        - source: On
+          sink: Forward
+        - source: Off
+          sink: Off
         2085:
-        - - On
-          - Forward
-        - - Off
-          - Off
+        - source: On
+          sink: Forward
+        - source: Off
+          sink: Off
         1624:
-        - - On
-          - Forward
-        - - Off
-          - Off
+        - source: On
+          sink: Forward
+        - source: Off
+          sink: Off
         1625:
-        - - On
-          - Forward
-        - - Off
-          - Off
+        - source: On
+          sink: Forward
+        - source: Off
+          sink: Off
         1600:
-        - - On
-          - Forward
-        - - Off
-          - Off
+        - source: On
+          sink: Forward
+        - source: Off
+          sink: Off
         1626:
-        - - On
-          - Forward
-        - - Off
-          - Off
+        - source: On
+          sink: Forward
+        - source: Off
+          sink: Off
         1751:
-        - - On
-          - Forward
-        - - Off
-          - Off
+        - source: On
+          sink: Forward
+        - source: Off
+          sink: Off
         3520:
-        - - On
-          - Forward
-        - - Off
-          - Off
+        - source: On
+          sink: Forward
+        - source: Off
+          sink: Off
   - uid: 1728
     components:
     - type: Transform
@@ -53232,10 +53242,10 @@ entities:
     - type: DeviceLinkSource
       linkedPorts:
         1627:
-        - - On
-          - Forward
-        - - Off
-          - Off
+        - source: On
+          sink: Forward
+        - source: Off
+          sink: Off
       lastSignals:
         Status: True
   - uid: 2250
@@ -53247,25 +53257,25 @@ entities:
     - type: DeviceLinkSource
       linkedPorts:
         2247:
-        - - On
-          - Open
-        - - Off
-          - Close
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
         2246:
-        - - On
-          - Open
-        - - Off
-          - Close
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
         2248:
-        - - On
-          - Open
-        - - Off
-          - Close
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
         2249:
-        - - On
-          - Open
-        - - Off
-          - Close
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
   - uid: 2254
     components:
     - type: Transform
@@ -53275,25 +53285,25 @@ entities:
     - type: DeviceLinkSource
       linkedPorts:
         2257:
-        - - On
-          - Open
-        - - Off
-          - Close
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
         2256:
-        - - On
-          - Open
-        - - Off
-          - Close
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
         2253:
-        - - On
-          - Open
-        - - Off
-          - Close
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
         2252:
-        - - On
-          - Open
-        - - Off
-          - Close
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
   - uid: 2803
     components:
     - type: Transform
@@ -53302,15 +53312,15 @@ entities:
     - type: DeviceLinkSource
       linkedPorts:
         2805:
-        - - On
-          - Open
-        - - Off
-          - Close
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
         2804:
-        - - On
-          - Open
-        - - Off
-          - Close
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
   - uid: 3914
     components:
     - type: Transform
@@ -53320,19 +53330,19 @@ entities:
     - type: DeviceLinkSource
       linkedPorts:
         1589:
-        - - On
-          - Open
-        - - Off
-          - Close
-        - - Status
-          - Toggle
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
+        - source: Status
+          sink: Toggle
         1094:
-        - - On
-          - Open
-        - - Off
-          - Close
-        - - Status
-          - Toggle
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
+        - source: Status
+          sink: Toggle
   - uid: 4715
     components:
     - type: MetaData
@@ -53344,30 +53354,30 @@ entities:
     - type: DeviceLinkSource
       linkedPorts:
         4726:
-        - - On
-          - Open
-        - - Off
-          - Close
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
         4727:
-        - - On
-          - Open
-        - - Off
-          - Close
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
         4728:
-        - - On
-          - Open
-        - - Off
-          - Close
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
         4729:
-        - - On
-          - Open
-        - - Off
-          - Close
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
         4730:
-        - - On
-          - Open
-        - - Off
-          - Close
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
   - uid: 4716
     components:
     - type: MetaData
@@ -53379,82 +53389,82 @@ entities:
     - type: DeviceLinkSource
       linkedPorts:
         4119:
-        - - On
-          - Open
-        - - Off
-          - Close
-        - - Status
-          - Toggle
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
+        - source: Status
+          sink: Toggle
         4120:
-        - - On
-          - Open
-        - - Off
-          - Close
-        - - Status
-          - Toggle
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
+        - source: Status
+          sink: Toggle
         4121:
-        - - On
-          - Open
-        - - Off
-          - Close
-        - - Status
-          - Toggle
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
+        - source: Status
+          sink: Toggle
         4122:
-        - - On
-          - Open
-        - - Off
-          - Close
-        - - Status
-          - Toggle
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
+        - source: Status
+          sink: Toggle
         4123:
-        - - On
-          - Open
-        - - Off
-          - Close
-        - - Status
-          - Toggle
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
+        - source: Status
+          sink: Toggle
         4124:
-        - - On
-          - Open
-        - - Off
-          - Close
-        - - Status
-          - Toggle
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
+        - source: Status
+          sink: Toggle
         3913:
-        - - On
-          - Open
-        - - Off
-          - Close
-        - - Status
-          - Toggle
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
+        - source: Status
+          sink: Toggle
         3912:
-        - - On
-          - Open
-        - - Off
-          - Close
-        - - Status
-          - Toggle
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
+        - source: Status
+          sink: Toggle
         3243:
-        - - On
-          - Open
-        - - Off
-          - Close
-        - - Status
-          - Toggle
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
+        - source: Status
+          sink: Toggle
         2663:
-        - - On
-          - Open
-        - - Off
-          - Close
-        - - Status
-          - Toggle
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
+        - source: Status
+          sink: Toggle
         1615:
-        - - On
-          - Open
-        - - Off
-          - Close
-        - - Status
-          - Toggle
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
+        - source: Status
+          sink: Toggle
   - uid: 4717
     components:
     - type: MetaData
@@ -53466,30 +53476,30 @@ entities:
     - type: DeviceLinkSource
       linkedPorts:
         4743:
-        - - On
-          - Open
-        - - Off
-          - Close
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
         4744:
-        - - On
-          - Open
-        - - Off
-          - Close
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
         4745:
-        - - On
-          - Open
-        - - Off
-          - Close
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
         4746:
-        - - On
-          - Open
-        - - Off
-          - Close
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
         4747:
-        - - On
-          - Open
-        - - Off
-          - Close
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
   - uid: 9217
     components:
     - type: MetaData
@@ -53501,26 +53511,26 @@ entities:
     - type: DeviceLinkSource
       linkedPorts:
         4125:
-        - - On
-          - Open
-        - - Off
-          - Close
-        - - Status
-          - Toggle
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
+        - source: Status
+          sink: Toggle
         4158:
-        - - On
-          - Open
-        - - Off
-          - Close
-        - - Status
-          - Toggle
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
+        - source: Status
+          sink: Toggle
         4165:
-        - - On
-          - Open
-        - - Off
-          - Close
-        - - Status
-          - Toggle
+        - source: On
+          sink: Open
+        - source: Off
+          sink: Close
+        - source: Status
+          sink: Toggle
 - proto: SignArmory
   entities:
   - uid: 2163
@@ -58021,7 +58031,7 @@ entities:
     - type: Transform
       parent: 1668
       pos: -38.2898,9.5166025
-- proto: trayScanner
+- proto: TRayScanner
   entities:
   - uid: 6778
     components:
@@ -58069,68 +58079,68 @@ entities:
     - type: DeviceLinkSource
       linkedPorts:
         3646:
-        - - Left
-          - Reverse
-        - - Right
-          - Forward
-        - - Middle
-          - Off
+        - source: Left
+          sink: Reverse
+        - source: Right
+          sink: Forward
+        - source: Middle
+          sink: Off
         3654:
-        - - Left
-          - Reverse
-        - - Right
-          - Forward
-        - - Middle
-          - Off
+        - source: Left
+          sink: Reverse
+        - source: Right
+          sink: Forward
+        - source: Middle
+          sink: Off
         3638:
-        - - Left
-          - Reverse
-        - - Right
-          - Forward
-        - - Middle
-          - Off
+        - source: Left
+          sink: Reverse
+        - source: Right
+          sink: Forward
+        - source: Middle
+          sink: Off
         3662:
-        - - Left
-          - Reverse
-        - - Right
-          - Forward
-        - - Middle
-          - Off
+        - source: Left
+          sink: Reverse
+        - source: Right
+          sink: Forward
+        - source: Middle
+          sink: Off
         3649:
-        - - Left
-          - Reverse
-        - - Right
-          - Forward
-        - - Middle
-          - Off
+        - source: Left
+          sink: Reverse
+        - source: Right
+          sink: Forward
+        - source: Middle
+          sink: Off
         3651:
-        - - Left
-          - Reverse
-        - - Right
-          - Forward
-        - - Middle
-          - Off
+        - source: Left
+          sink: Reverse
+        - source: Right
+          sink: Forward
+        - source: Middle
+          sink: Off
         3645:
-        - - Left
-          - Reverse
-        - - Right
-          - Forward
-        - - Middle
-          - Off
+        - source: Left
+          sink: Reverse
+        - source: Right
+          sink: Forward
+        - source: Middle
+          sink: Off
         3644:
-        - - Left
-          - Reverse
-        - - Right
-          - Forward
-        - - Middle
-          - Off
+        - source: Left
+          sink: Reverse
+        - source: Right
+          sink: Forward
+        - source: Middle
+          sink: Off
         3663:
-        - - Left
-          - Reverse
-        - - Right
-          - Forward
-        - - Middle
-          - Off
+        - source: Left
+          sink: Reverse
+        - source: Right
+          sink: Forward
+        - source: Middle
+          sink: Off
   - uid: 3652
     components:
     - type: Transform
@@ -58139,68 +58149,68 @@ entities:
     - type: DeviceLinkSource
       linkedPorts:
         3659:
-        - - Left
-          - Reverse
-        - - Right
-          - Forward
-        - - Middle
-          - Off
+        - source: Left
+          sink: Reverse
+        - source: Right
+          sink: Forward
+        - source: Middle
+          sink: Off
         3653:
-        - - Left
-          - Reverse
-        - - Right
-          - Forward
-        - - Middle
-          - Off
+        - source: Left
+          sink: Reverse
+        - source: Right
+          sink: Forward
+        - source: Middle
+          sink: Off
         3656:
-        - - Left
-          - Reverse
-        - - Right
-          - Forward
-        - - Middle
-          - Off
+        - source: Left
+          sink: Reverse
+        - source: Right
+          sink: Forward
+        - source: Middle
+          sink: Off
         3647:
-        - - Left
-          - Reverse
-        - - Right
-          - Forward
-        - - Middle
-          - Off
+        - source: Left
+          sink: Reverse
+        - source: Right
+          sink: Forward
+        - source: Middle
+          sink: Off
         3650:
-        - - Left
-          - Reverse
-        - - Right
-          - Forward
-        - - Middle
-          - Off
+        - source: Left
+          sink: Reverse
+        - source: Right
+          sink: Forward
+        - source: Middle
+          sink: Off
         3657:
-        - - Left
-          - Reverse
-        - - Right
-          - Forward
-        - - Middle
-          - Off
+        - source: Left
+          sink: Reverse
+        - source: Right
+          sink: Forward
+        - source: Middle
+          sink: Off
         3655:
-        - - Left
-          - Reverse
-        - - Right
-          - Forward
-        - - Middle
-          - Off
+        - source: Left
+          sink: Reverse
+        - source: Right
+          sink: Forward
+        - source: Middle
+          sink: Off
         3658:
-        - - Left
-          - Reverse
-        - - Right
-          - Forward
-        - - Middle
-          - Off
+        - source: Left
+          sink: Reverse
+        - source: Right
+          sink: Forward
+        - source: Middle
+          sink: Off
         3264:
-        - - Left
-          - Reverse
-        - - Right
-          - Forward
-        - - Middle
-          - Off
+        - source: Left
+          sink: Reverse
+        - source: Right
+          sink: Forward
+        - source: Middle
+          sink: Off
   - uid: 9083
     components:
     - type: Transform
@@ -58209,12 +58219,12 @@ entities:
     - type: DeviceLinkSource
       linkedPorts:
         8745:
-        - - Left
-          - Reverse
-        - - Right
-          - Forward
-        - - Middle
-          - Off
+        - source: Left
+          sink: Reverse
+        - source: Right
+          sink: Forward
+        - source: Middle
+          sink: Off
 - proto: UraniumReinforcedWindowDirectional
   entities:
   - uid: 9601
