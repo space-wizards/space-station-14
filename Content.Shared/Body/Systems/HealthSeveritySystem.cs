@@ -35,33 +35,33 @@ public sealed partial class HealthSeveritySystem : EntitySystem
     }
 
     [PublicAPI]
-    public short GetDamageSeverity(Entity<MobStateComponent?, MobThresholdsComponent?, DamageableComponent?> ent, MobState targetMobState, int maxSeverity, short failureState = 0, bool severityWithinBand = true)
+    public short GetDamageSeverity(Entity<MobStateComponent?, MobThresholdsComponent?, DamageableComponent?> ent, MobState targetMobState, int maxSeverity, float failurePercent = 0f, bool severityWithinBand = true)
     {
-        return PercentageToSeverity(GetDamagePercent(ent, targetMobState, failureState: failureState, severityWithinBand: severityWithinBand), maxSeverity);
+        return PercentageToSeverity(GetDamagePercent(ent, targetMobState, failurePercent: failurePercent, severityWithinBand: severityWithinBand), maxSeverity);
     }
 
     [PublicAPI]
-    public float GetDamagePercent(Entity<MobStateComponent?, MobThresholdsComponent?, DamageableComponent?> ent, MobState targetMobState, short failureState = 0, bool severityWithinBand = true)
+    public float GetDamagePercent(Entity<MobStateComponent?, MobThresholdsComponent?, DamageableComponent?> ent, MobState targetMobState, float failurePercent = 0, bool severityWithinBand = true)
     {
         if (targetMobState == MobState.Invalid)
-            return failureState;
+            return failurePercent;
 
         if (!Resolve(ent, ref ent.Comp1) || !Resolve(ent, ref ent.Comp2) || !Resolve(ent, ref ent.Comp3))
-            return failureState;
+            return failurePercent;
 
         if (!_mobStateSystem.HasState(ent, targetMobState))
-            return failureState;
+            return failurePercent;
 
         if (ent.Comp1.CurrentState != targetMobState)
-            return (short)(ent.Comp1.CurrentState < targetMobState ? 0 : 1f);
+            return ent.Comp1.CurrentState < targetMobState ? 0f : 1f;
 
         if (!_mobThresholdSystem.TryGetNextState(ent, targetMobState, out var nextState, ent.Comp2))
-            return failureState;
+            return failurePercent;
 
         var totalDamage = _damageable.GetTotalDamage((ent.Owner, ent.Comp3));
 
         if (!_mobThresholdSystem.TryGetThresholdForState(ent, nextState.Value, out var threshold, ent.Comp2))
-            return failureState;
+            return failurePercent;
 
         FixedPoint2? targetThreshold = null;
         if (severityWithinBand)
@@ -111,9 +111,9 @@ public sealed partial class HealthSeveritySystem : EntitySystem
     }
 
     [PublicAPI]
-    public short GetAsphyxiationSeverity(Entity<MobThresholdsComponent?, DamageableComponent?> ent, int minSeverity)
+    public short GetAsphyxiationSeverity(Entity<MobThresholdsComponent?, DamageableComponent?> ent, int maxSeverity)
     {
-        return PercentageToSeverity(GetAsphyxiationPercent(ent), minSeverity);
+        return PercentageToSeverity(GetAsphyxiationPercent(ent), maxSeverity);
     }
 
     [PublicAPI]
