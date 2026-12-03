@@ -12,7 +12,7 @@ public abstract partial class SharedBuckleSystem : EntitySystem
 
     private void UpdateStatus(Entity<StrapComponent, StatusEffectOnStrapComponent> ent, EntityUid buckled)
     {
-        if (ent.Comp1.BuckledEntities.Contains(buckled) 
+        if (ent.Comp1.BuckledEntities.Contains(buckled)
             && (!ent.Comp2.RequiresPower || _powerReceiver.IsPowered(ent.Owner)))
         {
             if (!_statusEffects.HasStatusEffect(buckled, ent.Comp2.StatusEffect))
