@@ -1,3 +1,4 @@
+using System.Linq;
 using Content.Shared.Cargo.Components;
 using Content.Shared.Cargo.Prototypes;
 using Content.Shared.HijackBeacon;
@@ -6,6 +7,7 @@ using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
+using Content.Shared.IdentityManagement;
 
 namespace Content.Shared.Cargo;
 
@@ -222,6 +224,145 @@ public abstract partial class SharedCargoSystem : EntitySystem
             return;
 
         Dirty(ent);
+    }
+    public int GetBasketCost(List<CargoOrderItemData> basket)
+    {
+        return basket.Sum(item =>
+        {
+            var proto = ProtoMan.Index<CargoProductPrototype>(item.Product);
+            return proto.Cost * item.Quantity;
+        });
+    }
+
+    public int GetContainersCost(List<CargoOrderContainerData> containers)
+    {
+        var total = 0;
+        foreach (var container in containers)
+        {
+            if (!ProtoMan.Resolve(container.Container, out var prototype))
+                continue;
+            total += prototype.Cost;
+        }
+        return total;
+    }
+    public int GetBasketTotalCost(List<CargoOrderItemData> basket)
+    {
+        var cost = GetBasketCost(basket);
+        var containers = PackBasketIntoContainers(ref basket, true);
+        cost += GetContainersCost(containers);
+        return cost;
+    }
+    public List<CargoOrderContainerData> PackBasketIntoContainers(ref List<CargoOrderItemData> basket, bool ignoreNumOrdered = false)
+    {
+        var containers = new List<CargoOrderContainerData>();
+
+        for (int j = 0; j < basket.Count; j++)
+        {
+            var item = basket[j];
+            if (!item.ToBeOrdered || (!ignoreNumOrdered && item.NumOrdered >= item.Quantity))
+                continue;
+
+            if (!ProtoMan.Resolve(item.Product, out var productProto))
+                continue;
+
+            if (!item.WithContainer || productProto.Container == null)
+            {
+                for (int i = 0; i < (ignoreNumOrdered ? item.Quantity : (item.Quantity - item.NumOrdered)); i++)
+                {
+                    containers.Add(new CargoOrderContainerData(null, item));
+                }
+                continue;
+            }
+
+            if (!ProtoMan.Resolve(productProto.Container, out var crate))
+                continue;
+
+            PackItemIntoCrates(ref item, crate, containers, ignoreNumOrdered);
+            basket[j] = item;
+        }
+
+        var parcel = (ProtoId<CargoCratePrototype>)"WrappedParcel";
+        foreach (var container in containers)
+        {
+            if (!ProtoMan.Resolve(container.Container, out var prototype))
+                continue;
+            if (
+                !container.IsSingleProduct
+                && GetContainerItemCount(container) == 1
+                && !prototype.Required)
+            {
+                container.Container = parcel;
+            }
+        }
+
+        return containers;
+    }
+
+    private void PackItemIntoCrates(
+        ref CargoOrderItemData item,
+        CargoCratePrototype crate,
+        List<CargoOrderContainerData> containers,
+        bool ignoreNumOrdered = false
+    )
+    {
+        var remaining = GetItemEntityCount(item) * (ignoreNumOrdered ? item.Quantity : (item.Quantity - item.NumOrdered));
+
+        // Try to fit into an existing container with space
+        foreach (var container in containers)
+        {
+            if (remaining <= 0)
+                break;
+
+            if (!ProtoMan.Resolve(container.Container, out var prototype))
+                continue;
+
+            if (!CanFitInContainer(container, item, crate))
+                continue;
+
+            var fitting =
+                Math.Min(remaining, prototype.MaxItems - GetContainerItemCount(container)) / GetItemEntityCount(item);
+            container.Products.Add(new CargoOrderContainerSlot(item, fitting));
+            remaining -= fitting * GetItemEntityCount(item);
+        }
+
+        // Overflow into new containers
+        while (remaining > 0)
+        {
+            var batch = Math.Min(remaining, crate.MaxItems) / GetItemEntityCount(item);
+            var container = new CargoOrderContainerData(crate.ID);
+            container.Products.Add(new CargoOrderContainerSlot(item, batch));
+            containers.Add(container);
+            remaining -= batch * GetItemEntityCount(item);
+        }
+    }
+
+    private bool CanFitInContainer(
+        CargoOrderContainerData container,
+        CargoOrderItemData item,
+        CargoCratePrototype crate
+    )
+    {
+        if (!ProtoMan.Resolve(container.Container, out var prototype))
+            return false;
+
+        return container.Container != null
+            && prototype.Entity == crate.Entity
+            && GetContainerItemCount(container) <= prototype.MaxItems - item.Quantity * GetItemEntityCount(item)
+            && prototype.Required == crate.Required;
+    }
+
+    public int GetContainerItemCount(CargoOrderContainerData container)
+    {
+        return container.Products.Sum(item => item.Quantity * GetItemEntityCount(item.Source));
+    }
+
+    public int GetItemEntityCount(CargoOrderItemData item)
+    {
+        if (!ProtoMan.TryIndex(item.Product, out var proto))
+        {
+            return 1;
+        }
+        return proto.Product.Count();
     }
 }
 

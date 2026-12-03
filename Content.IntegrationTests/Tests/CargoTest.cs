@@ -4,6 +4,7 @@ using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Fixtures.Attributes;
 using Content.Server.Cargo.Components;
 using Content.Server.Cargo.Systems;
+using Content.Shared.Cargo;
 using Content.Shared.Cargo.Prototypes;
 using Content.Shared.Containers;
 using Content.Shared.EntityTable;
@@ -22,6 +23,7 @@ public sealed class CargoTest : GameTest
     /// </summary>
     private static readonly HashSet<ProtoId<CargoProductPrototype>> Ignored =
     [
+
     ];
 
     [SidedDependency(Side.Server)]
@@ -61,6 +63,7 @@ public sealed class CargoTest : GameTest
                 {
                     if (Ignored.Contains(proto.ID))
                         continue;
+
                     var productProto = SProtoMan.Index<EntityPrototype>(proto.Product);
                     var price = 0.0;
                     var contentsChecked = false;
@@ -119,19 +122,37 @@ public sealed class CargoTest : GameTest
             {
                 foreach (var proto in SProtoMan.EnumeratePrototypes<CargoProductPrototype>())
                 {
-                    var ent = SSpawnAtPosition(proto.Product, coordinates);
+                    if (proto.Product.Count() == 0)
+                    {
+                        Assert.Fail($"CargoProductPrototype {proto.ID} has no products defined.");
+                        continue;
+                    }
+
+                    List<CargoOrderItemData> basket = [new CargoOrderItemData(proto.ID, 10)];
+                    var containers = _sCargo.PackBasketIntoContainers(ref basket);
+                    if (!_sCargo.SpawnContainer(containers.First(), coordinates, out var containerEntity))
+                        Assert.Fail($"CargoProductPrototype {proto.ID} could not spawn.");
 
                     foreach (var bounty in SProtoMan.EnumeratePrototypes<CargoBountyPrototype>())
                     {
-                        if (_sCargo.IsBountyComplete(ent, bounty))
-                            Assert.That(
-                                proto.Cost,
-                                Is.GreaterThanOrEqualTo(bounty.Reward),
-                                $"Found arbitrage on {bounty.ID} cargo bounty! Product {proto.ID} costs {proto.Cost} but fulfills bounty {bounty.ID} with reward {bounty.Reward}!"
-                            );
+                        if (_sCargo.IsBountyComplete(containerEntity, bounty))
+                        {
+                            basket.First().Quantity = bounty.Entries.First().Amount;
+                            basket.First().NumOrdered = 0;
+                            containers = _sCargo.PackBasketIntoContainers(ref basket);
+                            if (!_sCargo.SpawnContainer(containers.First(), coordinates, out var containerEntity1))
+                                Assert.Fail($"CargoProductPrototype {proto.ID} could not spawn.");
+                            var cost = _sCargo.GetBasketCost(basket) + _sCargo.GetContainersCost(containers);
+                            if (_sCargo.IsBountyComplete(containerEntity1, bounty))
+                            {
+                                Assert.That(cost, Is.GreaterThanOrEqualTo(bounty.Reward),
+                                    $"Found arbitrage on {bounty.ID} cargo bounty! Product {proto.ID} costs {cost} when buying {basket.First().Quantity} " +
+                                    $"but fulfills bounty {bounty.ID} with reward {bounty.Reward}!");
+                            }
+                            SDeleteNow(containerEntity1);
+                        }
                     }
-
-                    SDeleteNow(ent);
+                    SDeleteNow(containerEntity);
                 }
             }
         });
@@ -234,7 +255,7 @@ public sealed class CargoTest : GameTest
                     }
                 }
 
-                SDeleteNow(ent);
+                SEntMan.DeleteEntity(ent);
             }
         });
     }
