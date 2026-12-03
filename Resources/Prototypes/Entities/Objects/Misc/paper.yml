@@ -527,3 +527,53 @@
   - type: Injurable
   - type: StationAiWhitelist
 
+- type: entity
+  parent: [BaseItem, SelectableLock] # while you can write on it, this isn't actually paper, it just pretends to be.
+  id: PaperChameleon
+  name: paper
+  description: A piece of white paper.
+  suffix: Chameleon
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/bureaucracy.rsi
+    layers:
+    - state: paper
+  - type: Item
+    sprite: Objects/Misc/bureaucracy.rsi
+    size: Tiny
+    inhandVisuals:
+      left:
+      - state: paper-inhand-left
+      right:
+      - state: paper-inhand-right
+  - type: Clothing # some non-clothing items are wearable, EG: Guns
+    quickEquip: false
+    slots:
+    - SUITSTORAGE
+    - BACK
+    - BELT
+  - type: ChameleonClothing
+    slot:
+    - PREVENTEQUIP
+    - SUITSTORAGE
+    requireTag: WhitelistChameleonPapercraft
+    copyTarget: PaperChameleon
+    copySize: true
+  - type: UserInterface
+    interfaces:
+      enum.ChameleonUiKey.Key:
+        type: ChameleonBoundUserInterface
+      enum.PaperUiKey.Key:
+        type: PaperBoundUserInterface
+  - type: ActivatableUI
+    key: enum.PaperUiKey.Key
+    requiresComplex: false
+  - type: Paper
+    content: syndicate-business-card-base
+    examinable: false
+  - type: PaperVisuals
+  - type: Tag
+    tags:
+    - Document # required to fit in a folder
+    - WhitelistChameleon
+    - WhitelistChameleonPapercraft # this tag is also used to prevent it being used as a label

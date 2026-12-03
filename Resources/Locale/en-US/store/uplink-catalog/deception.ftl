@@ -12,6 +12,9 @@ uplink-stealth-box-desc = A box outfitted with stealth technology. Sneak around 
 uplink-chameleon-projector-name = Chameleon Projector
 uplink-chameleon-projector-desc = Disappear in plain sight by creating a hologram of an item around you, disguising you as that object! Do not use this to play the game "Object Search".
 
+uplink-chameleon-paper-name = Chameleonic Holopaper Folder
+uplink-chameleon-paper-desc = A folder containing 6 sheets of chameleonic holopaper, capable of mimicking almost any object. Pre-programmed with a large list of contraband to let you switch out something real with advanced origami.
+
 uplink-encryption-key-name = Syndicate Encryption Keys
 uplink-encryption-key-desc = Two encryption keys for access to the secret frequency of our special agents. Give the spare to a friend, but make sure it doesn't fall into enemy hands.
 

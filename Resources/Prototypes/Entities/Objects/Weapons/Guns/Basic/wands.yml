@@ -67,10 +67,10 @@
   components:
   - type: Sprite
     layers:
-    - state: locker
-      map: ["base"]
     - state: locker-effect
       map: ["effect"]
+    - state: locker
+      map: ["base"]
   - type: Gun
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/Magic/staff_animation.ogg

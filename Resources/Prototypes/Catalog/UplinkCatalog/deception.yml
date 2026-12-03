@@ -50,6 +50,19 @@
   - UplinkDeception
 
 - type: listing
+  id: UplinkChameleonPaper
+  name: uplink-chameleon-paper-name
+  description: uplink-chameleon-paper-desc
+  productEntity: BoxFolderRedHolopaper
+  discountCategory: usualDiscounts
+  discountDownTo:
+    Telecrystal: 1
+  cost:
+    Telecrystal: 2
+  categories:
+  - UplinkDeception
+
+- type: listing
   id: UplinkHeadsetEncryptionKey
   name: uplink-encryption-key-name
   description: uplink-encryption-key-desc

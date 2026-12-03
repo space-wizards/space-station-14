@@ -10,6 +10,7 @@
     - state: closed
       map: ["closeLayer"]
     - state: open
+      visible: false
       map: ["openLayer"]
   - type: Appearance
   - type: Item
