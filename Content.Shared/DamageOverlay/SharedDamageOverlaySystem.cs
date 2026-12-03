@@ -79,15 +79,14 @@ public abstract partial class SharedDamageOverlaySystem : EntitySystem
         }
 
         entity.Comp.CurrentState = mobState.CurrentState;
-        var resolution = 100;
 
         switch (mobState.CurrentState)
         {
             case MobState.Alive:
             {
-                entity.Comp.PainLevel = (float)_severity.GetPainSeverity((entity.Owner, entity.Comp, injurable, thresholds, damageable), resolution) / (float)resolution;
+                entity.Comp.PainLevel = _severity.GetPainPercent((entity.Owner, entity.Comp, injurable, thresholds, damageable));
 
-                entity.Comp.OxygenLevel = (float)_severity.GetAsphyxiationSeverity((entity.Owner, thresholds, damageable), resolution) / (float)resolution;
+                entity.Comp.OxygenLevel = _severity.GetAsphyxiationPercent((entity.Owner, thresholds, damageable));
 
                 entity.Comp.CritLevel = 0;
 
@@ -99,7 +98,7 @@ public abstract partial class SharedDamageOverlaySystem : EntitySystem
             }
             case MobState.Critical:
             {
-                entity.Comp.CritLevel = (float)_severity.GetDamageSeverity((entity.Owner, mobState, thresholds, damageable), resolution, MobState.Critical, severityWithinBand: false) / (float)resolution;
+                entity.Comp.CritLevel = _severity.GetDamagePercent((entity.Owner, mobState, thresholds, damageable), MobState.Critical, severityWithinBand: false);
 
                 entity.Comp.PainLevel = 0;
 

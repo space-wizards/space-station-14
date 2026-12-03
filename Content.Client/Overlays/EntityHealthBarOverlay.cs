@@ -96,11 +96,9 @@ public sealed class EntityHealthBarOverlay : Overlay
                 continue;
 
             // we are all progressing towards death every day
-            var resolution = 20;
             var testState = mobStateComponent.CurrentState > MobState.Alive ? MobState.Critical : MobState.Alive;
-            float severity = 1f - (float)_severity.GetDamageSeverity(
-                    (uid, mobStateComponent, mobThresholdsComponent, damageableComponent), resolution, testState)
-                / (float)resolution;
+            float severity = 1f - (float)_severity.GetDamagePercent(
+                    (uid, mobStateComponent, mobThresholdsComponent, damageableComponent), testState);
 
             var worldPosition = _transform.GetWorldPosition(xform);
             var worldMatrix = Matrix3Helpers.CreateTranslation(worldPosition);

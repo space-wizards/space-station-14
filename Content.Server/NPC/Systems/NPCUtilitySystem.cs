@@ -313,11 +313,10 @@ public sealed partial class NPCUtilitySystem : EntitySystem
             }
             case TargetHealthCon con:
             {
-                short resolution = 100;
                 if (con.TargetState == MobState.Invalid)
-                    return 1f - (float)_severity.GetDamageSeverity(targetUid, resolution, MobState.Alive, failureState: resolution) / (float)resolution;
+                    return 1f - _severity.GetDamagePercent(targetUid, MobState.Alive, failureState: 1);
 
-                return 1f - (float)_severity.GetDamageSeverity(targetUid, resolution, con.TargetState, failureState: resolution, severityWithinBand: false) / (float)resolution;
+                return 1f - _severity.GetDamagePercent(targetUid, con.TargetState, failureState: 1, severityWithinBand: false);
             }
             case TargetInLOSCon:
             {

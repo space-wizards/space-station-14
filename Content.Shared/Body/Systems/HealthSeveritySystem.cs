@@ -22,15 +22,26 @@ public sealed partial class HealthSeveritySystem : EntitySystem
     [PublicAPI]
     public short GetBleedSeverity(Entity<BloodstreamComponent?> ent, int maxSeverity)
     {
-        if (!Resolve(ent, ref ent.Comp))
-            return 0;
-
-        var severity = (short)Math.Clamp(Math.Round(ent.Comp.BleedAmount / ent.Comp.MaxBleedAmount * maxSeverity, MidpointRounding.ToZero), 0, maxSeverity);
-        return severity;
+        return PercentageToSeverity(GetBleedPercent(ent), maxSeverity);
     }
 
     [PublicAPI]
-    public short GetDamageSeverity(Entity<MobStateComponent?, MobThresholdsComponent?, DamageableComponent?> ent, int maxSeverity, MobState targetMobState, short failureState = 0, bool severityWithinBand = true)
+    public float GetBleedPercent(Entity<BloodstreamComponent?> ent)
+    {
+        if (!Resolve(ent, ref ent.Comp))
+            return 0;
+
+        return ent.Comp.BleedAmount / ent.Comp.MaxBleedAmount;
+    }
+
+    [PublicAPI]
+    public short GetDamageSeverity(Entity<MobStateComponent?, MobThresholdsComponent?, DamageableComponent?> ent, MobState targetMobState, int maxSeverity, short failureState = 0, bool severityWithinBand = true)
+    {
+        return PercentageToSeverity(GetDamagePercent(ent, targetMobState, failureState: failureState, severityWithinBand: severityWithinBand), maxSeverity);
+    }
+
+    [PublicAPI]
+    public float GetDamagePercent(Entity<MobStateComponent?, MobThresholdsComponent?, DamageableComponent?> ent, MobState targetMobState, short failureState = 0, bool severityWithinBand = true)
     {
         if (targetMobState == MobState.Invalid)
             return failureState;
@@ -42,7 +53,7 @@ public sealed partial class HealthSeveritySystem : EntitySystem
             return failureState;
 
         if (ent.Comp1.CurrentState != targetMobState)
-            return (short)(ent.Comp1.CurrentState < targetMobState ? 0 : maxSeverity);
+            return (short)(ent.Comp1.CurrentState < targetMobState ? 0 : 1f);
 
         if (!_mobThresholdSystem.TryGetNextState(ent, targetMobState, out var nextState, ent.Comp2))
             return failureState;
@@ -57,12 +68,17 @@ public sealed partial class HealthSeveritySystem : EntitySystem
             _mobThresholdSystem.TryGetThresholdForState(ent, targetMobState, out targetThreshold, ent.Comp2);
 
         var ratio = ((totalDamage - (targetThreshold ?? 0f)) / (threshold - (targetThreshold ?? 0f))).Value.Float();
-        var severity = (short)Math.Clamp(Math.Round(ratio * maxSeverity, MidpointRounding.ToZero), 0, maxSeverity);
-        return severity;
+        return ratio;
     }
 
     [PublicAPI]
     public short GetPainSeverity(Entity<DamageOverlayComponent?, InjurableComponent?, MobThresholdsComponent?, DamageableComponent?> ent, int maxSeverity)
+    {
+        return PercentageToSeverity(GetPainPercent(ent), maxSeverity);
+    }
+
+    [PublicAPI]
+    public float GetPainPercent(Entity<DamageOverlayComponent?, InjurableComponent?, MobThresholdsComponent?, DamageableComponent?> ent)
     {
         if (!Resolve(ent, ref ent.Comp1) || !Resolve(ent, ref ent.Comp2) || !Resolve(ent, ref ent.Comp3) || !Resolve(ent, ref ent.Comp4))
             return 0;
@@ -91,11 +107,17 @@ public sealed partial class HealthSeveritySystem : EntitySystem
             }
         }
 
-        return (short)Math.Clamp(Math.Round(painLevel * maxSeverity, MidpointRounding.ToZero), 0, maxSeverity);
+        return painLevel;
     }
 
     [PublicAPI]
-    public short GetAsphyxiationSeverity(Entity<MobThresholdsComponent?, DamageableComponent?> ent, int maxSeverity)
+    public short GetAsphyxiationSeverity(Entity<MobThresholdsComponent?, DamageableComponent?> ent, int minSeverity)
+    {
+        return PercentageToSeverity(GetAsphyxiationPercent(ent), minSeverity);
+    }
+
+    [PublicAPI]
+    public float GetAsphyxiationPercent(Entity<MobThresholdsComponent?, DamageableComponent?> ent)
     {
         if (!Resolve(ent, ref ent.Comp1) || !Resolve(ent, ref ent.Comp2))
             return 0;
@@ -112,6 +134,11 @@ public sealed partial class HealthSeveritySystem : EntitySystem
             oxygenLevel = FixedPoint2.Min(1f, oxyDamage / critThreshold.Value).Float();
         }
 
-        return (short)Math.Clamp(Math.Round(oxygenLevel * maxSeverity, MidpointRounding.ToZero), 0, maxSeverity);
+        return oxygenLevel;
+    }
+
+    public short PercentageToSeverity(float value, int maxSeverity)
+    {
+        return (short)Math.Clamp(Math.Round(value * maxSeverity, MidpointRounding.ToZero), 0, maxSeverity);
     }
 }

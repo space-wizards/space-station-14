@@ -397,8 +397,8 @@ public sealed partial class MobThresholdSystem : EntitySystem
             }
 
             severity = (short)(_severity.GetDamageSeverity(target,
-                _alerts.GetSeverityRange(currentAlert),
-                currentMobState) + _alerts.GetMinSeverity(currentAlert));
+                currentMobState,
+                _alerts.GetSeverityRange(currentAlert)) + _alerts.GetMinSeverity(currentAlert));
             _alerts.ShowAlert(target, currentAlert, severity);
         }
         else
