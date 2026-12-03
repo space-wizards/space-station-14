@@ -42,8 +42,8 @@
         shape:
           !type:PhysShapeCircle
           radius: 0.45
-        layer:
-        - MobMask
+        mask:
+        - TableMask
   - type: DynamicFoldable
     fixtureId: unfolded
   - type: Damageable

@@ -16,7 +16,7 @@ public sealed partial class DynamicFoldableSystem : EntitySystem
         var fixture = _fixtures.GetFixtureOrNull(ent, ent.Comp.FixtureId);
 
         if (fixture != null)
-            _physics.SetHard(ent, fixture, comp.IsFolded);
+            _physics.SetHard(ent, fixture, !comp.IsFolded);
     }
 
     [SubscribeLocalEvent]
@@ -25,6 +25,6 @@ public sealed partial class DynamicFoldableSystem : EntitySystem
         var fixture = _fixtures.GetFixtureOrNull(ent, ent.Comp.FixtureId);
 
         if (fixture != null)
-            _physics.SetHard(ent, fixture, args.IsFolded);
+            _physics.SetHard(ent, fixture, !args.IsFolded);
     }
 }
