@@ -107,6 +107,7 @@
     - id: ToySeraph
     - id: ToyDurand
     - id: ToyFigurineSkeleton
+      weight: 2 # Perivously had 2 entries
     - id: FoamBlade
     - id: AcousticGuitarInstrument
     - id: ViolinInstrument
@@ -137,7 +138,6 @@
     - id: ViolaInstrument
     - id: ClothingNeckCloakTrans
     - id: ClothingNeckCloakAdmin
-    - id: ToyFigurineSkeleton
     - id: Basketball
     - id: Football
     - id: BalloonCorgi
