@@ -174,8 +174,11 @@ public abstract partial class MechSystem : EntitySystem
 
         foreach (var equipment in allEquipment)
         {
-            if (argEquip == equipment)
-                RaiseLocalEvent(equipment, ev);
+            if (equipment != argEquip)
+                continue;
+
+            RaiseLocalEvent(equipment, ev);
+            break;
         }
     }
 
