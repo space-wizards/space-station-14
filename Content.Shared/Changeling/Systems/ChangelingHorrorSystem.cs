@@ -53,7 +53,7 @@ public abstract partial class ChangelingHorrorSystem : EntitySystem
     private readonly EntProtoId _protoId = "MobHorror";
 
     /// <summary>
-    /// The container that items go in/out
+    /// The container in which we store ling's items when it transforms into horror form.
     /// </summary>
     private readonly string _containerId = "HorrorItemStorage";
     #region transformation
@@ -81,7 +81,6 @@ public abstract partial class ChangelingHorrorSystem : EntitySystem
 
         args.Cancelled = true;
         args.Reason = Loc.GetString("changeling-horror-transform-fail");
-
     }
 
     /// <summary>
@@ -154,7 +153,7 @@ public abstract partial class ChangelingHorrorSystem : EntitySystem
         // VERY CURSED CODE AREA: MOVING THE HORROR'S INVENTORY INTO LINGSPACE
         // i have become death, destroyer of decent code
         // we first drop items that are in slots that depend upon other slots, then remove dependency-less items
-        List<(EntityUid item, string slot)> items = new();
+        Dictionary<string, EntityUid> items = new();
 
         // slots that depend on something
         foreach (var item in _inventory.GetHandOrInventoryEntities(ent.Owner))
@@ -165,7 +164,7 @@ public abstract partial class ChangelingHorrorSystem : EntitySystem
             // drop only if it depends on something
             var success = slot.DependsOn != null ? _inventory.TryUnequip(ent.Owner, slot.Name, silent: true, force: true) : false;
             if (success)
-                items.Add((item, slot.Name));
+                items.Add(slot.Name, item);
         }
 
         // slots that depend on nothing or that are left
@@ -175,25 +174,19 @@ public abstract partial class ChangelingHorrorSystem : EntitySystem
                 continue;
 
             if (_inventory.TryUnequip(ent.Owner, slot.Name, silent: true, force: true))
-                items.Add((item, slot.Name));
+                items.Add(slot.Name, item);
         }
 
-        if (items != null)
+        var container = _containers.EnsureContainer<Container>(ent.Owner, _containerId);
+
+        // throw in the storage
+        foreach (var item in items)
         {
-
-            var container = _containers.EnsureContainer<Container>(ent.Owner, _containerId);
-
-            // throw in the storage
-            foreach (var item in items)
-            {
-                _containers.Insert(item.item, container);
-            }
-
-            AddComp(ent.Owner, new ChangelingHorrorItemsComponent()
-            {
-                LingSpaceItems = items
-            });
+            _containers.Insert(item.Value, container);
         }
+
+        EnsureComp<ChangelingHorrorItemsComponent>(ent.Owner, out var itemComp);
+        itemComp.LingSpaceItems = items;
 
         // Turn actions on/off
         foreach (var action in _actions.GetActions(ent.Owner))
@@ -228,8 +221,8 @@ public abstract partial class ChangelingHorrorSystem : EntitySystem
         // some more cursed code for the inventory
         foreach (var item in ent.Comp.LingSpaceItems)
         {
-            _containers.Remove(item.item, container);
-            _inventory.TryEquip(ent.Owner, item.item, item.slot, silent : true, force : true);
+            _containers.Remove(item.Value, container);
+            _inventory.TryEquip(ent.Owner, item.Value, item.Key, silent : true, force : true);
         }
         ent.Comp.LingSpaceItems.Clear();
         RemCompDeferred<ChangelingHorrorItemsComponent>(ent);
@@ -239,13 +232,13 @@ public abstract partial class ChangelingHorrorSystem : EntitySystem
     private void OnItemsShutdown(Entity<ChangelingHorrorItemsComponent> ent, ref ComponentShutdown args)
     {
         // this is to make tests work properly
-        if (ent.Comp.LingSpaceItems == null)
+        if (ent.Comp.LingSpaceItems.Count == 0)
             return;
 
         // kill the items
         foreach (var item in ent.Comp.LingSpaceItems)
         {
-            QueueDel(item.item);
+            QueueDel(item.Value);
         }
     }
 
@@ -326,7 +319,7 @@ public abstract partial class ChangelingHorrorSystem : EntitySystem
     }
 
     [SubscribeLocalEvent]
-    public void OnDnaChanged(Entity<ChangelingHorrorComponent> ent, ref ChangeCurrencyEvent args)
+    public void OnDnaChanged(Entity<ChangelingHorrorComponent> ent, ref StoreCurrencyChangedEvent args)
     {
         if (ent.Comp.ExitingTransformation)
             return;

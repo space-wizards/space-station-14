@@ -16,12 +16,12 @@ public sealed partial class ChangelingDevourActionEvent : EntityTargetActionEven
 public sealed partial class ChangelingDevourWindupDoAfterEvent : SimpleDoAfterEvent
 {
     /// <summary>
-    /// Multiplies the doafter's time. If 0, that doafter is skipped and the devour is instantaneous
+    /// Multiplies the devour doafter duration. If 0, that doafter is skipped and the devour is instantaneous.
     /// </summary>
     public float DevourMultiplier = 1f;
 
     /// <summary>
-    /// Wether the devour will break on damage
+    /// Whether the devour will break on damage.
     /// </summary>
     public bool BreakOnDamage = true;
 }
@@ -33,29 +33,29 @@ public sealed partial class ChangelingDevourWindupDoAfterEvent : SimpleDoAfterEv
 public sealed partial class ChangelingDevourConsumeDoAfterEvent : SimpleDoAfterEvent;
 
 /// <summary>
-/// Used to make devours faster for horror forms
+/// Raised on a changeling when it is trying to devour another entity.
 /// </summary>
 [ByRefEvent]
 public sealed partial class ChangelingDevourAttemptEvent : CancellableEntityEventArgs
 {
     /// <summary>
-    /// Multiplies the doafter's time. If 0, that doafter is skipped and the devour is instantaneous
+    /// Multiplies the devour doafter duration. If 0, that doafter is skipped and the devour is instantaneous.
     /// </summary>
     public float DevourMultiplier = 1f;
 
     /// <summary>
-    /// The target entity
+    /// Multiplies the devour windup duration. If 0, that doafter is skipped and the devour goes straight to the consume. The windup is the part where the changeling reveals its uncanny mouth.
+    /// </summary>
+    public float WindupMultiplier = 1f;
+
+    /// <summary>
+    /// The entity getting devoured.
     /// </summary>
     public EntityUid Target;
 
     /// <summary>
-    /// Wether the devour will break on damage
+    /// Whether the devour will break on damage.
     /// </summary>
     public bool BreakOnDamage = true;
-
-    /// <summary>
-    /// Multiplies the windup's time. If 0, that doafter is skipped and the devour goes straight to the consume. The windup is the part where the changeling reveals its uncanny mouth.
-    /// </summary>
-    public float WindupMultiplier = 1f;
 }
 

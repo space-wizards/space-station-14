@@ -1,13 +1,15 @@
 namespace Content.Shared.Changeling.Components;
 
 /// <summary>
-/// Stores the horror's inventory
+/// Stores the horror's inventory prior to transformation.
+/// Used to restore them to the appropriate spots when we turn back.
 /// </summary>
 [RegisterComponent]
 public sealed partial class ChangelingHorrorItemsComponent : Component
 {
     /// <summary>
-    /// The items themselves
+    /// A dictionary holding the items.
     /// </summary>
-    public List<(EntityUid item, string slot)> LingSpaceItems = new();
+    [DataField]
+    public Dictionary<string, EntityUid> LingSpaceItems = new();
 }

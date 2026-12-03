@@ -210,10 +210,11 @@ public abstract partial class SharedStoreSystem : EntitySystem
         }
 
         // test if this needs to be cancelled
-        var ev = new ChangeCurrencyEvent()
+        var ev = new StoreCurrencyChangedEvent()
         {
             Changes = currency
         };
+
         RaiseLocalEvent(uid, ev);
 
         if (ev.Cancelled)
@@ -273,7 +274,7 @@ public sealed class CurrencyInsertAttemptEvent : CancellableEntityEventArgs
 /// Raised when someone tries to change the amount of currency in a store.
 /// If this is cancelled, the currency will be considered "consumed" and <see cref="TryAddCurrency"/> will not return false.
 /// </summary>
-public sealed class ChangeCurrencyEvent : CancellableEntityEventArgs
+public sealed class StoreCurrencyChangedEvent : CancellableEntityEventArgs
 {
     /// <summary>
     ///  Currency changes that are attempted

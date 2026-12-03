@@ -99,13 +99,15 @@ public sealed partial class ChangelingHorrorComponent : Component
     public float WindupMultiplier;
 
     /// <summary>
-    /// Wether the devour doafters will be broken by damage taken.
+    /// Whether the devour doafters will be broken by damage taken.
     /// </summary>
     [DataField]
-    public bool DevourBreakOnDamage = false;
+    public bool DevourBreakOnDamage;
 
     /// <summary>
     /// Used to mark that the horror form is exiting transformation and that granted DNA points shouldn't be converted into time anymore.
     /// </summary>
+    [DataField, AutoNetworkedField]
+    [ViewVariables(VVAccess.ReadOnly)]
     public bool ExitingTransformation;
 }

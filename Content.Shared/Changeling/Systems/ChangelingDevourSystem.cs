@@ -134,7 +134,7 @@ public sealed partial class ChangelingDevourSystem : EntitySystem
 
         _damageable.ChangeDamage(target, ent.Comp.WindupDamage, true, true, ent.Owner);
 
-        if (args.DevourMultiplier != 0f)
+        if (args.DevourMultiplier > 0f)
         {
             var selfMessage = Loc.GetString("changeling-devour-begin-consume-self", ("user", Identity.Entity(ent.Owner, EntityManager)));
             var othersMessage = Loc.GetString("changeling-devour-begin-consume-others", ("user", Identity.Entity(ent.Owner, EntityManager)));
@@ -224,7 +224,6 @@ public sealed partial class ChangelingDevourSystem : EntitySystem
         // Grants the DNA reward associated with a successful unique devour.
         if (willGrantDna && TryComp<StoreComponent>(ent, out var store))
             _store.TryAddCurrency(ent.Comp.DevourDnaReward, ent.Owner, store);
-
     }
 
     /// <summary>
