@@ -1,3 +1,4 @@
+using Content.Shared.Body.Systems;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
 using Content.Shared.FixedPoint;
@@ -17,6 +18,7 @@ public abstract partial class SharedDamageOverlaySystem : EntitySystem
     [Dependency] private MobThresholdSystem _mobThresholdSystem = default!;
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private StatusEffectsSystem _statusEffects = default!;
+    [Dependency] private HealthSeveritySystem _severity = default!;
 
     [Dependency] private EntityQuery<InjurableComponent> _injurableQuery = default!;
     [Dependency] private EntityQuery<DamageableComponent> _damageableQuery = default!;
@@ -77,37 +79,16 @@ public abstract partial class SharedDamageOverlaySystem : EntitySystem
             return; //this entity intentionally has no overlays
         }
 
-        var damagePerGroup = _damageable.GetDamagePerGroup((entity, damageable));
-        var critThreshold = foundThreshold.Value;
         entity.Comp.CurrentState = mobState.CurrentState;
+        var resolution = 100;
 
         switch (mobState.CurrentState)
         {
             case MobState.Alive:
             {
-                FixedPoint2 painLevel = 0;
-                entity.Comp.PainLevel = 0;
+                entity.Comp.PainLevel = (float)_severity.GetPainSeverity((entity.Owner, entity.Comp, injurable, thresholds, damageable), resolution) / (float)resolution;
 
-                if (!_statusEffects.TryEffectsWithComp<PainNumbnessStatusEffectComponent>(entity, out _))
-                {
-                    foreach (var painDamageType in injurable.PainDamageGroups)
-                    {
-                        damagePerGroup.TryGetValue(painDamageType, out var painDamage);
-                        painLevel += painDamage;
-                    }
-
-                    entity.Comp.PainLevel = FixedPoint2.Min(1f, painLevel / critThreshold).Float();
-
-                    if (entity.Comp.PainLevel < 0.05f) // Don't show damage overlay if they're near enough to max.
-                    {
-                        entity.Comp.PainLevel = 0;
-                    }
-                }
-
-                if (damagePerGroup.TryGetValue("Airloss", out var oxyDamage))
-                {
-                    entity.Comp.OxygenLevel = FixedPoint2.Min(1f, oxyDamage / critThreshold).Float();
-                }
+                entity.Comp.OxygenLevel = (float)_severity.GetAsphyxiationSeverity((entity.Owner, thresholds, damageable), resolution) / (float)resolution;
 
                 entity.Comp.CritLevel = 0;
 
@@ -119,11 +100,7 @@ public abstract partial class SharedDamageOverlaySystem : EntitySystem
             }
             case MobState.Critical:
             {
-                if (!_mobThresholdSystem.TryGetDeadPercentage(entity,
-                        FixedPoint2.Max(0.0, _damageable.GetTotalDamage((entity, damageable))),
-                        out var critLevel))
-                    return;
-                entity.Comp.CritLevel = critLevel.Value.Float();
+                entity.Comp.CritLevel = (float)_severity.GetDamageSeverity((entity.Owner, mobState, thresholds, damageable), resolution, MobState.Critical, severityWithinBand: false) / (float)resolution;
 
                 entity.Comp.PainLevel = 0;
 
