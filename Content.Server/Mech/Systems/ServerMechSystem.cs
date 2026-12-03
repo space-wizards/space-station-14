@@ -108,15 +108,15 @@ public sealed partial class ServerMechSystem : MechSystem
     }
 
     [SubscribeLocalEvent]
-    private void RelayGrabberUiMessage(EntityUid uid, MechComponent component, ref MechGrabberEjectMessage args)
+    private void RelayGrabberUiMessage(Entity<MechComponent> ent, ref MechGrabberEjectMessage args)
     {
-        ReceiveEquipmentUiMessages(component, args);
+        ReceiveEquipmentUiMessages(ent.Comp, args);
     }
 
     [SubscribeLocalEvent]
-    private void RelaySoundboardUiMessage(EntityUid uid, MechComponent component, ref MechSoundboardPlayMessage args)
+    private void RelaySoundboardUiMessage(Entity<MechComponent> ent, ref MechSoundboardPlayMessage args)
     {
-        ReceiveEquipmentUiMessages(component, args);
+        ReceiveEquipmentUiMessages(ent.Comp, args);
     }
 
     public override void UpdateUserInterface(EntityUid uid, MechComponent? component = null)
@@ -258,16 +258,16 @@ public sealed partial class ServerMechSystem : MechSystem
     }
 
     [SubscribeLocalEvent]
-    private void OnGetFilterAir(EntityUid uid, MechAirComponent comp, ref GetFilterAirEvent args)
+    private void OnGetFilterAir(Entity<MechAirComponent> ent, ref GetFilterAirEvent args)
     {
         if (args.Air != null)
             return;
 
         // only airtight mechs get internal air
-        if (!TryComp<MechComponent>(uid, out var mech) || !mech.Airtight)
+        if (!TryComp<MechComponent>(ent.Owner, out var mech) || !mech.Airtight)
             return;
 
-        args.Air = comp.Air;
+        args.Air = ent.Comp.Air;
     }
     #endregion
 }

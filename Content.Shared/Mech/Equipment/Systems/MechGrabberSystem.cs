@@ -75,24 +75,24 @@ public sealed partial class MechGrabberSystem : EntitySystem
     }
 
     [SubscribeLocalEvent]
-    private void OnEquipmentRemoved(EntityUid uid, MechGrabberComponent component, ref MechEquipmentRemovedEvent args)
+    private void OnEquipmentRemoved(Entity<MechGrabberComponent> ent, ref MechEquipmentRemovedEvent args)
     {
-        if (!TryComp<MechEquipmentComponent>(uid, out var equipmentComponent) ||
+        if (!TryComp<MechEquipmentComponent>(ent.Owner, out var equipmentComponent) ||
             equipmentComponent.EquipmentOwner == null)
             return;
         var mech = equipmentComponent.EquipmentOwner.Value;
 
-        var allItems = new List<EntityUid>(component.ItemContainer.ContainedEntities);
+        var allItems = new List<EntityUid>(ent.Comp.ItemContainer.ContainedEntities);
         foreach (var item in allItems)
         {
-            RemoveItem(uid, mech, item, component);
+            RemoveItem(ent.Owner, mech, item, ent.Comp);
         }
     }
 
     [SubscribeLocalEvent]
-    private void OnAttemptRemove(EntityUid uid, MechGrabberComponent component, ref AttemptRemoveMechEquipmentEvent args)
+    private void OnAttemptRemove(Entity<MechGrabberComponent> ent, ref AttemptRemoveMechEquipmentEvent args)
     {
-        args.Cancelled = component.ItemContainer.ContainedEntities.Any();
+        args.Cancelled = ent.Comp.ItemContainer.ContainedEntities.Any();
     }
 
     [SubscribeLocalEvent]
