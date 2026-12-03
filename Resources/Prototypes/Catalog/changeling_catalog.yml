@@ -255,3 +255,18 @@
   - !type:ListingLimitedStockCondition
     stock: 1
   productAction: ActionChangelingRapidRecovery
+
+- type: listing
+  id: ChangelingHealthSense # Trust the space humanoid-devouring alien to be your doctor, it will end well.
+  name: changeling-catalog-health-sense-name
+  description: changeling-catalog-health-sense-desc
+  icon: { sprite: /Textures/Interface/Actions/changeling2.rsi, state: health_sense }
+  applyToMob: true
+  cost:
+    ChangelingDNA: 5
+  categories:
+  - ChangelingStoreUtility
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+  productComponents: ChangelingHealthSenseDummy

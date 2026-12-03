@@ -17,7 +17,7 @@ using Robust.Shared.Map;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
 
-namespace Content.Server.Mech.Equipment.EntitySystems;
+namespace Content.Server.Mech.Equipment.Systems;
 
 /// <summary>
 /// Handles <see cref="MechGrabberComponent"/> and all related UI logic
@@ -25,26 +25,14 @@ namespace Content.Server.Mech.Equipment.EntitySystems;
 public sealed partial class MechGrabberSystem : EntitySystem
 {
     [Dependency] private SharedContainerSystem _container = default!;
-    [Dependency] private MechSystem _mech = default!;
+    [Dependency] private ServerMechSystem _mech = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private InteractionSystem _interaction = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private TransformSystem _transform = default!;
     [Dependency] private VehicleSystem _vehicle = default!;
 
-    /// <inheritdoc/>
-    public override void Initialize()
-    {
-        SubscribeLocalEvent<MechGrabberComponent, MechEquipmentUiMessageRelayEvent>(OnGrabberMessage);
-        SubscribeLocalEvent<MechGrabberComponent, ComponentStartup>(OnStartup);
-        SubscribeLocalEvent<MechGrabberComponent, MechEquipmentUiStateReadyEvent>(OnUiStateReady);
-        SubscribeLocalEvent<MechGrabberComponent, MechEquipmentRemovedEvent>(OnEquipmentRemoved);
-        SubscribeLocalEvent<MechGrabberComponent, AttemptRemoveMechEquipmentEvent>(OnAttemptRemove);
-
-        SubscribeLocalEvent<MechGrabberComponent, UserActivateInWorldEvent>(OnInteract);
-        SubscribeLocalEvent<MechGrabberComponent, GrabberDoAfterEvent>(OnMechGrab);
-    }
-
+    [SubscribeLocalEvent]
     private void OnGrabberMessage(EntityUid uid, MechGrabberComponent component, MechEquipmentUiMessageRelayEvent args)
     {
         if (args.Message is not MechGrabberEjectMessage msg)
@@ -90,6 +78,7 @@ public sealed partial class MechGrabberSystem : EntitySystem
         _mech.UpdateUserInterface(mech);
     }
 
+    [SubscribeLocalEvent]
     private void OnEquipmentRemoved(EntityUid uid, MechGrabberComponent component, ref MechEquipmentRemovedEvent args)
     {
         if (!TryComp<MechEquipmentComponent>(uid, out var equipmentComponent) ||
@@ -104,16 +93,19 @@ public sealed partial class MechGrabberSystem : EntitySystem
         }
     }
 
+    [SubscribeLocalEvent]
     private void OnAttemptRemove(EntityUid uid, MechGrabberComponent component, ref AttemptRemoveMechEquipmentEvent args)
     {
         args.Cancelled = component.ItemContainer.ContainedEntities.Any();
     }
 
+    [SubscribeLocalEvent]
     private void OnStartup(EntityUid uid, MechGrabberComponent component, ComponentStartup args)
     {
         component.ItemContainer = _container.EnsureContainer<Container>(uid, "item-container");
     }
 
+    [SubscribeLocalEvent]
     private void OnUiStateReady(EntityUid uid, MechGrabberComponent component, MechEquipmentUiStateReadyEvent args)
     {
         var state = new MechGrabberUiState
@@ -124,6 +116,7 @@ public sealed partial class MechGrabberSystem : EntitySystem
         args.States.Add(GetNetEntity(uid), state);
     }
 
+    [SubscribeLocalEvent]
     private void OnInteract(EntityUid uid, MechGrabberComponent component, UserActivateInWorldEvent args)
     {
         if (args.Handled)
@@ -168,7 +161,8 @@ public sealed partial class MechGrabberSystem : EntitySystem
         _doAfter.TryStartDoAfter(doAfterArgs, out component.DoAfter);
     }
 
-    private void OnMechGrab(EntityUid uid, MechGrabberComponent component, DoAfterEvent args)
+    [SubscribeLocalEvent]
+    private void OnMechGrab(EntityUid uid, MechGrabberComponent component, GrabberDoAfterEvent args)
     {
         component.DoAfter = null;
 
