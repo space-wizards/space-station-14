@@ -118,3 +118,14 @@
         - id: SyndimovCircuitBoard
         - id: SyndicateIDCardAdaptive
 
+- type: entity
+  parent: FloppyDiskBox
+  id: FloppyDiskBoxDiskSyndi
+  suffix: Empty Disks, Syndi
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: BaseDiskComputerEmptySyndicate
+          amount: 4

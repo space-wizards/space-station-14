@@ -96,5 +96,5 @@
       - ComputerFloppyDisk
   - type: PhysicalComposition
     materialComposition:
-      Plastic: 20
+      Plastic: 75
   - type: Appearance

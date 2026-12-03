@@ -184,3 +184,13 @@
 #  categories:
 #    - UplinkDeception
 #   TODO: Make it so that the traitor can choose which side of the coin is weighted, or if its fair. Lock it like chameleon items.
+
+- type: listing
+  id: UplinkFloppyDiskBox
+  name: uplink-floppy-box-name
+  description: uplink-floppy-box-desc
+  productEntity: FloppyDiskBoxDiskSyndi
+  cost:
+    Telecrystal: 1
+  categories:
+  - UplinkDeception

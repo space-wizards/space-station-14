@@ -13,6 +13,9 @@
     containerId: floppy_slot
   - type: PoweredTriggerCondition
     targetUser: true
+  - type: PhysicalComposition
+    materialComposition:
+      Plastic: 20
   - type: Tag
     tags:
       - ComputerFloppyDisk
@@ -36,6 +39,34 @@
   - type: OnStationTriggerCondition
     targetUser: true
   - type: DeleteOnTrigger
+
+# Empty
+- type: entity
+  name: floppy disk
+  parent: BaseItem
+  id: BaseDiskComputerEmpty
+  description: A floppy disc containing data – despite its dated appearance, its storage capacity is truly impressive, and it is built to last a century.
+  suffix: Empty
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/module.rsi
+    layers:
+    - state: datadisk_icon
+  - type: PhysicalComposition
+    materialComposition:
+      Plastic: 20
+  - type: Tag
+    tags:
+      - ComputerFloppyDisk
+
+- type: entity
+  parent: BaseDiskComputerEmpty
+  id: BaseDiskComputerEmptySyndicate
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/module.rsi
+    layers:
+    - state: datadisk_syndi_icon
 
 # Events
 - type: entity
@@ -172,7 +203,7 @@
   - type: Sprite
     sprite: Objects/Misc/module.rsi
     layers:
-    - state: datadisk__icon
+    - state: datadisk_icon
   - type: WhitelistTriggerCondition
     userWhitelist:
       components:
