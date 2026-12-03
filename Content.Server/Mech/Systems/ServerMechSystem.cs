@@ -12,7 +12,6 @@ using Content.Shared.Mech.Systems;
 using Content.Shared.Power.Components;
 using Content.Shared.Power.EntitySystems;
 using Content.Shared.Tools;
-using Content.Shared.Tools.Components;
 using Content.Shared.Tools.Systems;
 using Content.Shared.Vehicle.Components;
 using Content.Shared.Wires;
@@ -106,13 +105,6 @@ public sealed partial class ServerMechSystem : MechSystem
             return;
 
         RemoveEquipment(uid, equip, component);
-    }
-
-    [SubscribeLocalEvent]
-    private void OnToolUseAttempt(Entity<VehicleOperatorComponent> ent, ref ToolUserAttemptUseEvent args)
-    {
-        if (ent.Comp.Vehicle is { } vehicle && args.Target == vehicle)
-            args.Cancelled = true;
     }
 
     [SubscribeLocalEvent]
