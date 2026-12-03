@@ -90,7 +90,7 @@
     - state: "extract_dna_on"
       map: ["enum.ActionVisuals.IconToggled"]
       visible: false
-    - state: "tier1"
+    - state: tier1
   - type: ActionRequirements
     requirements:
       Performer:
@@ -145,7 +145,7 @@
     sprite: Interface/Actions/changeling2.rsi
     layers:
     - state: blind_sting
-    - state: "tier1"
+    - state: tier1
   - type: EntityEffectAction
     effects:
     - !type:EyeDamage
@@ -169,7 +169,7 @@
     sprite: Interface/Actions/changeling2.rsi
     layers:
     - state: blind_sting
-    - state: "tier2"
+    - state: tier2
   - type: ActionRequirements
     requirements:
       Performer:
@@ -189,6 +189,9 @@
   name: Cryogenic Sting
   description: "Silently sting a target and slow down their movement drastically. \n\nRequires 30 Chemicals."
   components:
+  - type: ActionUpgrade
+    effectedLevels:
+      2: ActionChangelingStingCryogenicII
   - type: Action
     useDelay: 10
     raiseOnAction: true
@@ -202,6 +205,29 @@
     - !type:AddReagentToBloodstream
       reagent: Fresium
       quantity: 10 # About 20 seconds of slowdown.
+
+- type: entity
+  parent: ActionChangelingStingCryogenic
+  id: ActionChangelingStingCryogenicII
+  name: Cryogenic Sting+
+  description: "Silently sting a target and slow down their movement drastically. \n\nRequires 20 Chemicals."
+  components:
+  - type: Sprite
+    sprite: Interface/Actions/changeling2.rsi
+    layers:
+    - state: cryogenic_sting
+    - state: tier1
+  - type: ActionRequirements
+    requirements:
+      Performer:
+      - condition: !type:SatiationCondition
+          satiationType: Chemicals
+          min: 20
+    effects:
+      Performer:
+      - !type:Satiate
+        satiationType: Chemicals
+        factor: -20
 
 # Lethal Sting
 - type: entity
