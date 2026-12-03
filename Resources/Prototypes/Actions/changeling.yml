@@ -459,9 +459,10 @@
     layers:
     - state: screech
   - type: Action
-    useDelay: 60 # unbalanced :godo:
+    useDelay: 20 # rebalanced
     raiseOnAction: true
   - type: ScreechAction
+    range: 8
     effects:
     - !type:MovementSpeedModifier
       walkSpeedModifier: 0.5
@@ -579,3 +580,77 @@
         mobstate: Dead
       sound:
         collection: gib
+
+- type: entity
+  parent: BaseDoAfterAction
+  id: ActionChangelingRapidRecovery
+  name: Rapid Recovery
+  description: "Rapidly closes our wounds and purges chemicals out of our bloodstream. It is painful and weakens us. \n\nRequires 10 Chemicals."
+  components:
+  - type: Action
+    useDelay: 1
+    itemIconStyle: BigAction
+    raiseOnAction: true
+    checkCanInteract: false
+    checkConsciousness: false
+  - type: Sprite
+    sprite: Interface/Actions/changeling2.rsi
+    layers:
+    - state: fleshmend
+  - type: ActionRequirements
+    requirements:
+      Performer:
+      - condition: !type:WhitelistCondition
+          blacklist:
+            components:
+            - ChangelingHorror # A bit arbitrary, but horror form already heals this and more. Maybe won't be neccessary, just need to keep an eye on it.
+        failPopup: changeling-rapid-recovery-in-horror-form
+        failPopupType: SmallCaution
+      - condition: !type:SatiationCondition
+          satiationType: Chemicals
+          min: 10
+        failPopup: changeling-not-enough-chemicals
+        failPopupType: SmallCaution
+      - condition: !type:MobStateCondition
+          mobstate: Dead
+          inverted: true
+        failPopup: changeling-rapid-recovery-dead
+        failPopupType: SmallCaution
+    effects:
+      Performer:
+      - !type:Satiate
+        satiationType: Chemicals
+        factor: -10
+  - type: DoAfterArgs
+    examineText: changeling-rapid-recovery-doafter
+    delay: 2
+    breakOnMove: false
+    breakOnDamage: false
+    requireCanInteract: false
+    hidden: true # We already play a sound and jitter.
+    repeat: true
+  - type: InstantAction
+    event: !type:EntityEffectInstantActionEvent
+  - type: EntityEffectAction
+    targetUser: true
+    effects:
+    - !type:EvenHealthChange
+      damage:
+        Burn: -2
+        Toxin: -4
+        Airloss: -4
+        Brute: -6
+    - !type:ModifyBleed
+      amount: -2
+    - !type:ModifyBloodLevel
+      amount: 10
+    - !type:Jitter
+    - !type:ModifyStatusEffect
+      effectProto: StatusEffectFrail # Reduced combat viability
+      time: 15
+      type: Update
+    - !type:CleanBloodstream
+      cleanseRate: 5
+    - !type:PlaySound
+      sound:
+        path: /Audio/Effects/lightburn.ogg # Good god please grant us more SFX

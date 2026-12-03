@@ -37,7 +37,6 @@ public sealed partial class DragonSystem : EntitySystem
     [Dependency] private StatusEffectsSystem _status = default!;
     [Dependency] private IGameTiming _timing = default!;
 
-
     [Dependency] private EntityQuery<CarpRiftsConditionComponent> _carpRiftsConditionQuery = default!;
 
     public override void Update(float frameTime)

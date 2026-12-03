@@ -6,6 +6,7 @@ using Content.Shared.Damage.Components;
 using Content.Shared.Dragon;
 using Content.Shared.EntityTable;
 using Content.Shared.Examine;
+using Content.Shared.Movement.Systems;
 using Content.Shared.Pinpointer;
 using Content.Shared.Sprite;
 using Content.Shared.StatusEffectNew;
@@ -31,6 +32,7 @@ public sealed partial class DragonRiftSystem : EntitySystem
     [Dependency] private NPCSystem _npc = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private EntityTableSystem _entityTable = default!;
+    [Dependency] private StatusEffectsSystem _status = default!;
     [Dependency] private IGameTiming _timing = default!;
 
     [SubscribeLocalEvent]

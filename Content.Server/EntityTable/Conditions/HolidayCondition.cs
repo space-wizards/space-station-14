@@ -1,0 +1,28 @@
+using Content.Server.Holiday;
+using Content.Shared.EntityTable;
+using Content.Shared.EntityTable.Conditions;
+using Content.Shared.EntityTable.EntitySelectors;
+using Robust.Shared.Prototypes;
+
+namespace Content.Server.EntityTable.Conditions;
+
+/// <summary>
+/// Condition that checks whether its a given holiday.
+/// </summary>
+public sealed partial class HolidayCondition : EntityTableCondition
+{
+    /// <summary>
+    /// The holiday to check.
+    /// </summary>
+    [DataField(required: true)]
+    public ProtoId<HolidayPrototype> Holiday;
+
+    /// <inheritdoc />
+    protected override bool EvaluateImplementation(EntityTableSelector root,
+        IEntityManager entMan,
+        IPrototypeManager proto,
+        EntityTableContext ctx)
+    {
+        return entMan.System<HolidaySystem>().IsCurrentlyHoliday(Holiday);
+    }
+}
