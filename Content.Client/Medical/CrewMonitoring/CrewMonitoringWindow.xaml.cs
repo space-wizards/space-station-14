@@ -89,7 +89,7 @@ public sealed partial class CrewMonitoringWindow : FancyWindow
                 if (existingSensor.Coordinates != null && sensor.Coordinates == null)
                     continue;
 
-                if (existingSensor.IconIndex != null)
+                if (existingSensor.IconIndex != null && sensor.IconIndex != null)
                     continue;
             }
 
