@@ -29,7 +29,7 @@ public sealed partial class SharedBuckleSystem : EntitySystem
     {
         if (!TryComp<StrapComponent>(ent, out var strap))
             return;
-            
+
         UpdateStatus((ent.Owner, strap, ent.Comp), args.Buckle);
     }
 
