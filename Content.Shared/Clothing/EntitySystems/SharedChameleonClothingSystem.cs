@@ -204,6 +204,8 @@ public abstract partial class SharedChameleonClothingSystem : EntitySystem
             !ProtoMan.Resolve(component.CopyTarget, out EntityPrototype? proto))
             return;
 
+        UpdateSprite(uid, proto);
+
         // copy name and description, unless its an ID card
         if (!HasComp<IdCardComponent>(uid))
         {
@@ -212,13 +214,20 @@ public abstract partial class SharedChameleonClothingSystem : EntitySystem
             _metaData.SetEntityDescription(uid, proto.Description, meta);
         }
 
-        UpdateSprite(uid, proto);
-
         // item sprite logic
         if (TryComp(uid, out ItemComponent? item) &&
             proto.TryComp(out ItemComponent? otherItem, Factory))
         {
             _itemSystem.CopyVisuals(uid, otherItem, item);
+        }
+        else
+        {
+            if (item != null) //if the item we're trying to turn into is not an item but we can hold it, make sure we have *something* for a sprite.
+            {
+                var metaEnt = MetaData(uid).EntityPrototype;
+                if (metaEnt != null && metaEnt.TryComp(out ItemComponent? itemProto, Factory))
+                    _itemSystem.CopyVisuals(uid, itemProto, item);
+            }
         }
 
         // clothing sprite logic
