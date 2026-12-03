@@ -446,6 +446,11 @@ public sealed partial class ListingDataWithCostModifiers : ListingData
             }
         }
     }
+
+    public override string ToString()
+    {
+        return $"{ID} - {Name}";
+    }
 }
 
 /// <summary>
