@@ -5,7 +5,7 @@ using Content.Shared.StatusEffectNew;
 
 namespace Content.Shared.Buckle;
 
-public sealed partial class SharedBuckleSystem : EntitySystem
+public abstract partial class SharedBuckleSystem : EntitySystem
 {
     [Dependency] private StatusEffectsSystem _statusEffects = default!;
     [Dependency] private SharedPowerReceiverSystem _powerReceiver = default!;
