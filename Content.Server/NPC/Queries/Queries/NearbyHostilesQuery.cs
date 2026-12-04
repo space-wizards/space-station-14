@@ -11,6 +11,6 @@ public sealed partial class NearbyHostilesQuery : UtilityQuery
     /// Set this to 'true' for the hostiles query to disregard <see cref="Content.Shared.NPC.Components.FactionExceptionComponent.Ignored"/>
     /// (attacking all mobs of hostile factions, even if they're "ignored")
     /// </summary>
-    [DataField("noFactionExceptions", required: false)]
+    [DataField]
     public bool NoFactionExceptions = false;
 }
