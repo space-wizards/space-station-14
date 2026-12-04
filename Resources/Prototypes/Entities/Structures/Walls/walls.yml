@@ -1215,7 +1215,7 @@
     node: reinforcedWallChitin
 
 - type: entity
-  parent: WallPlastitanium
+  parent: WallSolid
   id: WallXenoborg
   name: mechadermis wall
   components:
@@ -1235,17 +1235,37 @@
       base: wall
 
 - type: entity
+  parent: WallPlastitanium
+  id: ShuttleWallXenoborg
+  name: mechadermis shuttle wall
+  components:
+  - type: Sprite
+    sprite: Structures/Walls/shuttle-exo-borg.rsi
+  - type: Icon
+    sprite: Structures/Walls/shuttle-exo-borg.rsi
+  - type: IconSmooth
+    key: walls-exo-borg
+    states:
+    - !type:CardinalCornerSpriteSmoothing
+      mask: [ walls-exo-borg ]
+      altMask:
+      - windows-exo-borg
+      - grilles
+      - doors
+      base: wall
+
+- type: entity
   parent: WallPlastitaniumDiagonal
-  id: WallXenoborgDiagonal
-  name: mechadermis wall
+  id: ShuttleWallXenoborgDiagonal
+  name: mechadermis shuttle wall
   suffix: diagonal
   components:
   - type: Sprite
     drawdepth: Walls
-    sprite: Structures/Walls/exo-borg-diagonal.rsi
+    sprite: Structures/Walls/shuttle-exo-borg-diagonal.rsi
     state: state0
   - type: Icon
-    sprite: Structures/Walls/exo-borg-diagonal.rsi
+    sprite: Structures/Walls/shuttle-exo-borg-diagonal.rsi
     state: state0
   - type: IconSmooth
     key: walls-exo-borg
