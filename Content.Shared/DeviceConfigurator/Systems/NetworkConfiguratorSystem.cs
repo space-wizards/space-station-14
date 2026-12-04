@@ -360,10 +360,10 @@ public sealed partial class NetworkConfiguratorSystem : EntitySystem
             : target.Comp.Address;
 
         if (!configurator.Comp.Devices.TryAdd(addressId, target))
-            Log.Error($"Tried to add device {ToPrettyString(target)} with address {addressId} but was already present.");
+            Log.Warning($"Tried to add device {ToPrettyString(target)} with address {addressId} but it was already present.");
 
         if (!configurator.Comp.NamedDevices.TryAdd(addressId, (target.Comp.Prefix, name)))
-            Log.Error($"Tried to add device name {name} with prefix {target.Comp.Address} and address {addressId} but was already present.");
+            Log.Warning($"Tried to add device name {name} with prefix {target.Comp.Prefix} and address {addressId} but was already present.");
 
         DirtyFields(configurator, null, nameof(NetworkConfiguratorComponent.Devices), nameof(NetworkConfiguratorComponent.NamedDevices));
 
