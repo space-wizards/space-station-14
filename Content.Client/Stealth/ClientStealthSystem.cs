@@ -30,7 +30,7 @@ public sealed partial class ClientStealthSystem : StealthSystem
             return;
 
         _sprite.SetColor((uid, sprite), Color.White);
-        if (enabled && !_sprite.HasPostShader(uid,  ContentPostShaderIds.Stealth))
+        if (enabled && !_sprite.HasPostShader(uid, ContentPostShaderIds.Stealth))
         {
             _sprite.SetPostShader((uid, sprite), new SpriteComponent.PostShaderArgs(ContentPostShaderIds.Stealth, _shader)
             {
@@ -39,7 +39,7 @@ public sealed partial class ClientStealthSystem : StealthSystem
                 Before = ContentPostShaderIds.BeforeOutlines,
             });
         }
-        else if (!enabled && _sprite.HasPostShader(uid,  ContentPostShaderIds.Stealth))
+        else if (!enabled)
         {
             _sprite.RemovePostShader((uid, sprite), ContentPostShaderIds.Stealth);
         }
@@ -57,20 +57,20 @@ public sealed partial class ClientStealthSystem : StealthSystem
     }
 
     [SubscribeLocalEvent]
-    private void OnStartup(EntityUid uid, InStealthComponent component, ComponentStartup args)
+    private void OnStartup(Entity<InStealthComponent> ent, ref ComponentStartup args)
     {
-        SetShader(uid, true, component);
+        SetShader(ent, true, ent.Comp);
     }
 
     [SubscribeLocalEvent]
-    private void OnShutdown(EntityUid uid, InStealthComponent component, ref ComponentShutdown args)
+    private void OnShutdown(Entity<InStealthComponent> ent, ref ComponentShutdown args)
     {
         if (args.LifeStage != EntityLifeStage.Terminating)
-            SetShader(uid, false, component);
+            SetShader(ent, false, ent.Comp);
     }
 
     [SubscribeLocalEvent]
-    private void OnShaderRender(EntityUid uid, InStealthComponent component, BeforePostShaderRenderEvent args)
+    private void OnShaderRender(Entity<InStealthComponent> ent, ref BeforePostShaderRenderEvent args)
     {
         // Distortion effect uses screen coordinates. If a player moves, the entities appear to move on screen. this
         // makes the distortion very noticeable.
@@ -78,22 +78,22 @@ public sealed partial class ClientStealthSystem : StealthSystem
         // So we need to use relative screen coordinates. The reference frame we use is the parent's position on screen.
         // this ensures that if the Stealth is not moving relative to the parent, its relative screen position remains
         // unchanged.
-        var parent = Transform(uid).ParentUid;
+        var parent = Transform(ent).ParentUid;
         if (!parent.IsValid())
             return; // should never happen, but lets not kill the client.
         var parentXform = Transform(parent);
         var reference = args.Viewport.WorldToLocal(_transformSystem.GetWorldPosition(parentXform));
         reference.X = -reference.X;
-        var visibility = GetVisibility(uid, component);
+        var visibility = GetVisibility(ent, ent.Comp);
 
         // actual visual visibility effect is limited to +/- 1.
         visibility = Math.Clamp(visibility, -1f, 1f);
 
         _shader.SetParameter("reference", reference);
         _shader.SetParameter("visibility", visibility);
-        _shader.SetParameter("shimmer_frequency", component.Data.ShimmerFrequency);
+        _shader.SetParameter("shimmer_frequency", ent.Comp.Data.ShimmerFrequency);
 
         visibility = MathF.Max(0, visibility);
-        _sprite.SetColor((uid, args.Sprite), new Color(visibility, visibility, 1, 1));
+        _sprite.SetColor((ent, args.Sprite), new Color(visibility, visibility, 1, 1));
     }
 }

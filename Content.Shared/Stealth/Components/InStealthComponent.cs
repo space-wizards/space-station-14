@@ -16,17 +16,19 @@ namespace Content.Shared.Stealth.Components;
 public sealed partial class InStealthComponent : Component
 {
     /// <summary>
-    /// Whether or not the entity previously had an interaction outline prior to cloaking.
+    /// If the entity previously had an interaction outline prior to cloaking.
     /// </summary>
     [DataField] // Only client cares about it, do not network
     public bool HadOutline;
 
     /// <summary>
     /// Last set level of visibility. The visual effect ranges from 1 (fully visible) and -1 (fully hidden). Values
-    /// outside of this range simply act as a buffer for the visual effect (i.e., a delay before turning invisible). To
-    /// get the actual current visibility, use <see cref="StealthSystem.GetVisibility(EntityUid, InStealthComponent?)"/>
-    /// If you don't have anything else updating the stealth, this will just stay at a constant value, which can be useful.
+    /// outside of this range simply act as a buffer for the visual effect (i.e., a delay before turning invisible).
     /// </summary>
+    /// <remarks>
+    /// To get the actual current visibility, use <see cref="StealthSystem.GetVisibility(EntityUid, InStealthComponent?)"/>
+    /// If you don't have anything else updating the stealth, this will just stay at a constant value, which can be useful.
+    /// </remarks>
     [DataField, AutoNetworkedField]
     [Access(typeof(StealthSystem), Other = AccessPermissions.None)]
     public float LastVisibility = 1f;
@@ -43,5 +45,5 @@ public sealed partial class InStealthComponent : Component
     /// </summary>
     [DataField, AutoNetworkedField]
     [AlwaysPushInheritance]
-    public StealthData Data =  new ();
+    public StealthData Data = new ();
 }
