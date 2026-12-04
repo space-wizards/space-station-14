@@ -61,6 +61,11 @@ namespace Content.Server.Solar.EntitySystems
         public float TotalPanelPower = 0;
 
         /// <summary>
+        /// Minimum coverage for a panel to be considered aligned with the sun.
+        /// </summary>
+        public static readonly float AlignedCoverageThreshold = (float)Math.Cos(Angle.FromDegrees(30f));
+
+        /// <summary>
         /// Queue of panels to update each cycle.
         /// </summary>
         private readonly Queue<Entity<SolarPanelComponent>> _updateQueue = new();
@@ -95,21 +100,19 @@ namespace Content.Server.Solar.EntitySystems
         [SubscribeLocalEvent]
         private void OnExamined(Entity<SolarPanelComponent> ent, ref ExaminedEvent args)
         {
-            var xform = Transform(ent);
-            if (!xform.Anchored)
+            if (!Transform(ent).Anchored)
                 return;
 
             if (ent.Comp.Coverage is 0)
             {
-                if (IsPanelOccluded(ent.Owner, xform))
+                if (IsPanelOccluded(ent.Owner))
                     args.PushMarkup(Loc.GetString("solarpanel-examine-occluded"));
                 else
                     args.PushMarkup(Loc.GetString("solarpanel-examine-unaligned"));
             }
             else
             {
-                // Consider aligned within 30⁰
-                if (ent.Comp.Coverage > Math.Cos(Angle.FromDegrees(30)))
+                if (ent.Comp.Coverage > AlignedCoverageThreshold)
                     args.PushMarkup(Loc.GetString("solarpanel-examine-aligned"));
                 else
                     args.PushMarkup(Loc.GetString("solarpanel-examine-misaligned"));
@@ -147,16 +150,11 @@ namespace Content.Server.Solar.EntitySystems
         private void UpdatePanelCoverage(Entity<SolarPanelComponent> panel)
         {
             var entity = panel.Owner;
-            var xform = Comp<TransformComponent>(entity);
 
-            var coverage = GetSolarCoverage(xform);
+            var coverage = GetSolarCoverage(entity);
 
-            if (coverage > 0)
-            {
-                var isOccluded = IsPanelOccluded(entity, xform);
-                if (isOccluded)
-                    coverage = 0;
-            }
+            if (coverage > 0 && IsPanelOccluded(entity))
+                coverage = 0;
 
             // Total coverage calculated; apply it to the panel.
             panel.Comp.Coverage = coverage;
@@ -166,8 +164,9 @@ namespace Content.Server.Solar.EntitySystems
         /// <summary>
         /// Gets the coverage of the solar panel.
         /// </summary>
-        private float GetSolarCoverage(TransformComponent xform)
+        private float GetSolarCoverage(EntityUid entity)
         {
+            var xform = Transform(entity);
             // So apparently, and yes, I *did* only find this out later,
             // this is just a really fancy way of saying "Lambert's law of cosines".
             // ...I still think this explaination makes more sense.
@@ -200,8 +199,9 @@ namespace Content.Server.Solar.EntitySystems
         /// <summary>
         /// Determine if the solar panel is occluded.
         /// </summary>
-        private bool IsPanelOccluded(EntityUid entity, TransformComponent xform)
+        private bool IsPanelOccluded(EntityUid entity)
         {
+            var xform = Transform(entity);
             var ray = new CollisionRay(_transformSystem.GetWorldPosition(xform), TowardsSun.ToWorldVec(), (int)CollisionGroup.Opaque);
             var rayCastResults = _physicsSystem.IntersectRayWithPredicate(
                 xform.MapID,
