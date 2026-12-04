@@ -208,11 +208,13 @@ public sealed class IPIntel
 
         var lookup = _pendingLookups.GetOrAdd(
             ip,
-            // Shitcode to stop it invoking the method, we mostly just need it to see if there's an existing one for this IP already.
+            // During high concurrency, concurrent dictionary can invoke factory multiple times, so we use lazy
             static (address, self) => new Lazy<Task<IPIntelResult>>(
                 () => self.QueryAndCacheIPIntel(address),
-                LazyThreadSafetyMode.ExecutionAndPublication),
-            this);
+                LazyThreadSafetyMode.ExecutionAndPublication
+            ),
+            this
+        );
 
         return lookup.Value;
     }
