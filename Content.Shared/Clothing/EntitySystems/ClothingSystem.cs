@@ -1,3 +1,4 @@
+using System.Linq;
 using Content.Shared.Clothing.Components;
 using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
@@ -40,35 +41,33 @@ public abstract partial class ClothingSystem : EntitySystem
         Entity<ClothingComponent> toEquipEnt,
         Entity<InventoryComponent, HandsComponent> userEnt)
     {
-        // First pass: try to find an empty slot that can accept the item.
-        var List<SlotDefinition> aaaa
-        foreach (var slotDef in userEnt.Comp1.Slots)
-        {
-            if (slotDef.SlotFlags == SlotFlags.POCKET)
-                continue;
 
-            if (_invSystem.TryGetSlotEntity(userEnt, slotDef.Name, out var slotEntity, userEnt))
-                continue; // empty slot — already tried in first pass
-        }
+        SlotDefinition? equipSlot = null;
 
         // Second pass: no empty slot found — swap with the first occupied slot whose item allows quick-equip.
         foreach (var slotDef in userEnt.Comp1.Slots)
         {
-            if (!_invSystem.TryGetSlotEntity(userEnt, slotDef.Name, out var slotEntity, userEnt))
-                continue; // empty slot — already tried in first pass
+            if (_invSystem.TryGetSlotEntity(userEnt, slotDef.Name, out var slotEntity, userEnt))
+            {
+                if (ClothingQuery.TryComp(slotEntity, out var existingItem) && !existingItem.QuickEquip && existingItem.UnequipDelay <= TimeSpan.Zero)
+                    continue;
 
-            // Item in slot has to be quick equipable as well
-            if (ClothingQuery.TryComp(slotEntity, out var existingItem) && !existingItem.QuickEquip && existingItem.UnequipDelay <= TimeSpan.Zero)
+                if (!_invSystem.TryUnequip(userEnt, userEnt, slotDef.Name, silent: true, inventory: userEnt, checkDoafter: true))
+                    continue;
+
+                _handsSystem.PickupOrDrop(userEnt, slotEntity.Value, handsComp: userEnt);
+                equipSlot ??= slotDef;
                 continue;
+            }
 
-            if (!_invSystem.TryUnequip(userEnt, userEnt, slotDef.Name, silent: true, inventory: userEnt, checkDoafter: true))
-                continue;
-
-            // Instant unequip succeeded — equip new item into the now-empty slot.
-            _handsSystem.PickupOrDrop(userEnt, slotEntity.Value, handsComp: userEnt);
+            if (!slotDef.SlotFlags.HasFlag(SlotFlags.POCKET))
+            {
+                equipSlot ??= slotDef;
+            }
         }
 
-        _invSystem.TryEquip(userEnt, toEquipEnt, slotDef.Name, silent: true, inventory: userEnt, clothing: toEquipEnt, checkDoafter: true, triggerHandContact: true);
+        if (equipSlot is not null)
+            _invSystem.TryEquip(userEnt, toEquipEnt, equipSlot.Name, silent: true, inventory: userEnt, clothing: toEquipEnt, checkDoafter: true, triggerHandContact: true);
     }
 
     [SubscribeLocalEvent]
