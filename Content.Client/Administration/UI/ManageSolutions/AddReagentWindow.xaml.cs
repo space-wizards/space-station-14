@@ -19,11 +19,17 @@ namespace Content.Client.Administration.UI.ManageSolutions
         [Dependency] private IClientConsoleHost _consoleHost = default!;
 
         private readonly NetEntity _targetEntity;
-        private string _targetSolution;
+        private string? _targetSolution;
         private ReagentPrototype? _selectedReagent;
 
         // FloatSpinBox does not (yet?) play nice with xaml
         private FloatSpinBox _quantitySpin = new(1, 2) { Value = 10, HorizontalExpand = true};
+
+        /// <summary> Design-time only c-tor,  </summary>
+        [Obsolete("This method is for design-time tools only and should not be called directly.", error: true)]
+        public AddReagentWindow()
+        {
+        }
 
         public AddReagentWindow(NetEntity targetEntity, string targetSolution)
         {
@@ -37,12 +43,8 @@ namespace Content.Client.Administration.UI.ManageSolutions
 
             QuantityBox.AddChild(_quantitySpin);
 
-            ReagentList.OnItemSelected += ReagentListSelected;
-            ReagentList.OnItemDeselected += ReagentListDeselected;
-            SearchBar.OnTextChanged += (_) => UpdateReagentPrototypes(SearchBar.Text);
+            // WHY I CANNOT CONSTRUCT FloatSpinBox IN XAML? REEEEEEE
             _quantitySpin.OnValueChanged += (_) => UpdateAddButton();
-            AddButton.OnPressed += AddReagent;
-
             UpdateReagentPrototypes();
             UpdateAddButton();
         }
@@ -108,8 +110,9 @@ namespace Content.Client.Administration.UI.ManageSolutions
         /// <summary>
         ///     Get a list of all reagent prototypes and show them in an item list.
         /// </summary>
-        private void UpdateReagentPrototypes(string? filter = null)
+        private void UpdateReagentPrototypes(LineEdit.LineEditEventArgs? args = null)
         {
+            var filter = args?.Text;
             ReagentList.Clear();
             foreach (var reagent in _prototypeManager.EnumeratePrototypes<ReagentPrototype>())
             {
