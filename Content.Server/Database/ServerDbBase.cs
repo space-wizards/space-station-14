@@ -957,13 +957,28 @@ namespace Content.Server.Database
                 };
             }
 
-            query = filter.DateOrder switch
+            // During one round log_id and date should be following same order.
+            // This means we can return the logs already sorted by ID which is actually indexed.
+            if (filter.Round != null)
             {
-                DateOrder.Ascending => query.OrderBy(log => log.Date),
-                DateOrder.Descending => query.OrderByDescending(log => log.Date),
-                _ => throw new ArgumentOutOfRangeException(nameof(filter),
-                    $"Unknown {nameof(DateOrder)} value {filter.DateOrder}")
-            };
+                query = filter.DateOrder switch
+                {
+                    DateOrder.Ascending => query.OrderBy(log => log.Id),
+                    DateOrder.Descending => query.OrderByDescending(log => log.Id),
+                    _ => throw new ArgumentOutOfRangeException(nameof(filter),
+                        $"Unknown {nameof(DateOrder)} value {filter.DateOrder}")
+                };
+            }
+            else
+            {
+                query = filter.DateOrder switch
+                {
+                    DateOrder.Ascending => query.OrderBy(log => log.Date),
+                    DateOrder.Descending => query.OrderByDescending(log => log.Date),
+                    _ => throw new ArgumentOutOfRangeException(nameof(filter),
+                        $"Unknown {nameof(DateOrder)} value {filter.DateOrder}")
+                };
+            }
 
             const int hardLogLimit = 500_000;
             if (filter.Limit != null)
