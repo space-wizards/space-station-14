@@ -1,5 +1,6 @@
 using Content.Shared.FixedPoint;
 using Content.Shared.Whitelist;
+using Robust.Shared.Audio;
 using Robust.Shared.Containers;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
@@ -97,6 +98,12 @@ public sealed partial class MechComponent : Component
     /// </remarks>
     [DataField]
     public bool Airtight;
+
+    /// <summary>
+    /// Sound played when a pilot enters the mech.
+    /// </summary>
+    [DataField]
+    public SoundSpecifier EntrySuccessSound = new SoundPathSpecifier("/Audio/Mecha/nominal.ogg");
 
     #region Action Prototypes
     [DataField]

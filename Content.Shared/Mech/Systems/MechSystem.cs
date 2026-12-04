@@ -12,6 +12,7 @@ using Content.Shared.Vehicle.Components;
 using Content.Shared.Verbs;
 using Content.Shared.Weapons.Melee;
 using Content.Shared.Whitelist;
+using Robust.Shared.Audio.Systems;
 using Robust.Shared.Collections;
 using Robust.Shared.Containers;
 using Robust.Shared.Network;
@@ -33,6 +34,7 @@ public abstract partial class MechSystem : EntitySystem
     [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedUserInterfaceSystem _userInterface = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] protected VehicleSystem Vehicle = default!;
     [Dependency] private EntityWhitelistSystem _whitelistSystem = default!;
 
@@ -226,6 +228,9 @@ public abstract partial class MechSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnOperatorSet(Entity<MechComponent> ent, ref VehicleOperatorSetEvent args)
     {
+        if (args.OldOperator is null && args.NewOperator is { } enteringOperator)
+            _audio.PlayPredicted(ent.Comp.EntrySuccessSound, enteringOperator, enteringOperator);
+
         if (args.OldOperator is { } oldOperator)
         {
             RemoveUser(ent, oldOperator);
