@@ -837,10 +837,11 @@ public abstract partial class SharedCuffableSystem : EntitySystem
     /// Tries to get a list of all the handcuffs stored in a entity's <see cref="CuffableComponent"/>.
     /// </summary>
     /// <param name="entity">The cuffable entity in question.</param>
+    /// <param name="logMissing">passed to internal Resolve call to log if CuffableComponent is missing</param>
     /// <returns>A list of cuffs if it exists, or null if there are no cuffs.</returns>
-    public IReadOnlyList<EntityUid> GetAllCuffs(Entity<CuffableComponent?> entity)
+    public IReadOnlyList<EntityUid> GetAllCuffs(Entity<CuffableComponent?> entity, bool logMissing = true)
     {
-        if (!Resolve(entity, ref entity.Comp))
+        if (!Resolve(entity, ref entity.Comp, logMissing))
             return [];
 
         return entity.Comp.Container.ContainedEntities;
@@ -911,4 +912,3 @@ public record struct TargetHandcuffedEvent(EntityUid User) : IInventoryRelayEven
 /// <seealso cref="HandcuffComponent.StunBonus"/>
 [ByRefEvent]
 public record struct CheckIncapacitatedCuffEvent(bool Incapacitated);
-
