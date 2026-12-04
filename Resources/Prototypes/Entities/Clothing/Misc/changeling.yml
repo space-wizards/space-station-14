@@ -43,7 +43,7 @@
     slots:
     - back
   - type: ChameleonClothing
-    default: ChangelingFleshClothingBack
+    copyTarget: ChangelingFleshClothingBack
     slot:
     - back
   # does not have storage, it's just a visual replacement for stealth purposes
@@ -62,7 +62,7 @@
     slots:
     - belt
   - type: ChameleonClothing
-    default: ChangelingFleshClothingBelt
+    copyTarget: ChangelingFleshClothingBelt
     slot:
     - belt
   - type: StaticPrice # same as ClothingBeltBase
@@ -83,7 +83,7 @@
     slots:
     - ears
   - type: ChameleonClothing
-    default: ChangelingFleshClothingEars
+    copyTarget: ChangelingFleshClothingEars
     slot:
     - ears
   # not functional, it's just a visual replacement for stealth purposes
@@ -103,7 +103,7 @@
     slots:
     - eyes
   - type: ChameleonClothing
-    default: ChangelingFleshClothingEyes
+    copyTarget: ChangelingFleshClothingEyes
     slot:
     - eyes
 
@@ -124,7 +124,7 @@
     slots:
     - gloves
   - type: ChameleonClothing
-    default: ChangelingFleshClothingGloves
+    copyTarget: ChangelingFleshClothingGloves
     slot:
     - gloves
 
@@ -143,7 +143,7 @@
     slots:
     - head
   - type: ChameleonClothing
-    default: ChangelingFleshClothingHead
+    copyTarget: ChangelingFleshClothingHead
     slot:
     - head
 
@@ -161,7 +161,7 @@
     slots:
     - mask
   - type: ChameleonClothing
-    default: ChangelingFleshClothingMask
+    copyTarget: ChangelingFleshClothingMask
     slot:
     - mask
   - type: StaticPrice # same as ClothingMaskBase
@@ -183,7 +183,7 @@
     slots:
     - neck
   - type: ChameleonClothing
-    default: ChangelingFleshClothingNeck
+    copyTarget: ChangelingFleshClothingNeck
     slot:
     - neck
 
@@ -204,7 +204,7 @@
     slots:
     - innerclothing
   - type: ChameleonClothing
-    default: ChangelingFleshClothingInner
+    copyTarget: ChangelingFleshClothingInner
     slot:
     - innerclothing
 
@@ -222,7 +222,7 @@
     slots:
     - outerClothing
   - type: ChameleonClothing
-    default: ChangelingFleshClothingOuter
+    copyTarget: ChangelingFleshClothingOuter
     slot:
     - outerClothing
 
@@ -242,7 +242,7 @@
     slots:
     - feet
   - type: ChameleonClothing
-    default: ChangelingFleshClothingFeet
+    copyTarget: ChangelingFleshClothingFeet
     slot:
     - feet
   # not functional, it's just a visual replacement for stealth purposes
@@ -263,7 +263,7 @@
     slots:
     - suitStorage
   - type: ChameleonClothing
-    default: ChangelingFleshClothingSuitStorage
+    copyTarget: ChangelingFleshClothingSuitStorage
     slot:
     - suitStorage
   # not functional, it's just a visual replacement for stealth purposes

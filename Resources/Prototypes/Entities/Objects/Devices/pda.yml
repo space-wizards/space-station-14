@@ -1604,7 +1604,7 @@
     - DoorBumpOpener
   - type: ChameleonClothing
     slot: [idcard]
-    default: PassengerPDA
+    copyTarget: PassengerPDA
     requireTag: WhitelistChameleonPDA
   - type: UserInterface
     interfaces:

@@ -37,4 +37,4 @@
     - Recyclable
   - type: ChameleonClothing
     slot: [innerclothing]
-    default: ClothingUniformJumpsuitColorBlack
+    copyTarget: ClothingUniformJumpsuitColorBlack

@@ -16,19 +16,18 @@ public sealed partial class ChameleonClothingComponent : Component
 {
     /// <summary>
     ///     Filter possible chameleon options by their slot flag.
+    ///     Chameleon system will provide options that have any one of the flags
+    ///     For Non-Clothing items, use PREVENTEQUIP flag.
     /// </summary>
     [DataField(required: true)]
     public SlotFlags Slot;
 
     /// <summary>
     ///     The currently selected EntityPrototype ID that chameleon item is trying to mimic.
+    ///     Must be a validly chameleonable item or UI won't load. If null, copies itself.
     /// </summary>
-    /// <remarks>
-    ///     TODO: Rename this, the name "Default" is misleading.
-    ///     Also should not be required, just make null use its original sprites.
-    /// </remarks>
-    [DataField(required: true), AutoNetworkedField]
-    public EntProtoId? Default;
+    [DataField, AutoNetworkedField]
+    public EntProtoId? CopyTarget = null;
 
     /// <summary>
     ///     Current user that wears chameleon clothing.
@@ -81,6 +80,28 @@ public sealed partial class ChameleonClothingComponent : Component
     /// </summary>
     [AutoPausedField, DataField(customTypeSerializer: typeof(TimeOffsetSerializer))]
     public TimeSpan NextEmpChange = TimeSpan.Zero;
+
+    /// <summary>
+    /// Copy any access requirements the mimicked entity has (keeping anything that it started with).
+    /// Requires AccessReaderComponent to be present on the entity.
+    /// </summary>
+    [DataField]
+    public bool CopyAccessReader = false;
+
+    /// <summary>
+    /// A list of protoID's chosen from randomly to assign what this entity will initially start off looking like.
+    /// </summary>
+    /// <remarks>
+    /// This method is chosen over just randomly choosing from *any* valid entity to allow for a more fine-tuned list of nonsuspicious entities.
+    /// </remarks>
+    [DataField]
+    public List<EntProtoId>? InitialiseList;
+
+    /// <summary>
+    /// Copy the size of the item being mimicked?
+    /// </summary>
+    [DataField]
+    public bool CopySize = false;
 }
 
 [Serializable, NetSerializable]

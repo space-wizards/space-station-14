@@ -153,6 +153,17 @@
   suffix: Red, 3 papers
 
 - type: entity
+  parent: BoxFolderRedEmpty
+  id: BoxFolderRedHolopaper
+  suffix: Red, 6 Holopapers
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase:
+        id: PaperChameleon
+        amount: 6
+
+- type: entity
   parent: BoxFolderBaseEmpty
   id: BoxFolderBlueEmpty
   suffix: Blue

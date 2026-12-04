@@ -6,6 +6,9 @@
   components:
   - type: Contraband
     severity: HighlyIllegal
+  - type: WhitelistChameleon
+    tags:
+    - WhitelistChameleonPapercraft
 
 # used by the unique items of xenoborgs (like modules and stuff)
 - type: entity
@@ -14,6 +17,9 @@
   components:
   - type: Contraband
     severity: HighlyIllegal
+  - type: WhitelistChameleon
+    tags:
+    - WhitelistChameleonPapercraft
 
 # any type of magical items used by wizards and similiar
 - type: entity
@@ -22,6 +28,9 @@
   components:
   - type: Contraband
     severity: Magical
+  - type: WhitelistChameleon
+    tags:
+    - WhitelistChameleonPapercraft
 
 # non-stealth syndicate stuff
 - type: entity
@@ -32,6 +41,9 @@
     severity: Syndicate
     allowedDepartments: [  ]
     allowedJobs: [  ]
+  - type: WhitelistChameleon
+    tags:
+    - WhitelistChameleonPapercraft
 
 # minor contraband not departmentally restricted -- improvised weapons etc
 - type: entity
@@ -40,6 +52,9 @@
   components:
   - type: Contraband
     severity: Minor
+  - type: WhitelistChameleon
+    tags:
+    - WhitelistChameleonPapercraft
 
 # major contraband, for things like guns or weaponry that don't belong to any department and aren't syndicate specific
 - type: entity
@@ -48,6 +63,9 @@
   components:
   - type: Contraband
     severity: Major
+  - type: WhitelistChameleon
+    tags:
+    - WhitelistChameleonPapercraft
 
 # base department restricted contraband, this should only be used as a parent for other contraband prototypes, not the restricted items themselves.
 - type: entity
@@ -58,6 +76,9 @@
     severity: Restricted
     allowedDepartments: [  ]
     allowedJobs: [  ]
+  - type: WhitelistChameleon
+    tags:
+    - WhitelistChameleonPapercraft
 
 # one department restricted contraband
 - type: entity
@@ -249,3 +270,6 @@
   - type: Contraband
     severity: GrandTheft
     allowedDepartments: [ Command ]
+  - type: WhitelistChameleon
+    tags:
+    - WhitelistChameleonPapercraft

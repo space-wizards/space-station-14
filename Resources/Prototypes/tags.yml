@@ -1568,6 +1568,12 @@
   id: WhitelistChameleonPDA # Chameleon key for ChameleonPDA
 
 - type: Tag
+  id: WhitelistChameleonCrate # Chameleon key for CrateChameleon
+
+- type: Tag
+  id: WhitelistChameleonPapercraft # Chameleon key for Chameleon Papercrafts
+
+- type: Tag
   id: Windoor # Used in ConstructionGraph "Windoor" to navigate between Windoor, PlasmaWindoor, and UraniumWindoor airlocks.
 
 - type: Tag

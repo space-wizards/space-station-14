@@ -115,6 +115,7 @@
       blacklist:
         tags:
         - Book
+        - WhitelistChameleonPapercraft
 
 # Defines both the behavior (via parenting) and the visuals for attaching paper labels to objects (e.g crates, parcels).
 # Use this (NOT BasePaperLabelable) if the child prototype has sprites for paper labels.

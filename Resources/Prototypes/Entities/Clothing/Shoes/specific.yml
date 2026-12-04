@@ -185,7 +185,7 @@
         - state: soles-inhand-right
     - type: ChameleonClothing
       slot: [FEET]
-      default: ClothingShoesColorBlack
+      copyTarget: ClothingShoesColorBlack
 
 - type: entity
   parent: ClothingShoesChameleon

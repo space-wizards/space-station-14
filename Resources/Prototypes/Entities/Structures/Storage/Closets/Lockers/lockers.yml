@@ -376,6 +376,25 @@
   id: GunSafe
   name: gun safe
   components:
+  - type: Sprite
+    sprite: Structures/Storage/closet.rsi
+    noRot: true
+    layers:
+    - state: shotguncase
+      map: ["enum.StorageVisualLayers.Base"]
+    - state: shotguncase_door
+      map: ["enum.StorageVisualLayers.Door"]
+    - state: locked
+      map: ["enum.LockVisualLayers.Lock"]
+      shader: unshaded
+    - state: welded
+      visible: false
+      map: ["enum.WeldableLayers.BaseWelded"]
+    - state: paper
+      visible: false
+      sprite: Structures/Storage/closet_labels.rsi
+      offset: "-0.065,0"
+      map: ["enum.PaperLabelVisuals.Layer"]
   - type: Appearance
   - type: EntityStorageVisuals
     stateBaseClosed: shotguncase

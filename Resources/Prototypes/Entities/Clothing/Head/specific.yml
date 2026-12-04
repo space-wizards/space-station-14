@@ -14,7 +14,7 @@
       sprite: Clothing/Head/Hats/beret.rsi
     - type: ChameleonClothing
       slot: [HEAD]
-      default: ClothingHeadHatBeret
+      copyTarget: ClothingHeadHatBeret
 
 - type: entity
   parent: ClothingHeadHatFedoraBrown
