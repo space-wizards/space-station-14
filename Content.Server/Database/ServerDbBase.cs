@@ -934,7 +934,7 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
                 };
             }
 
-            // Inside of a round log_id and date are the same order.
+            // During one round log_id and date should be following same order.
             // This means we can return the logs already sorted by ID which is actually indexed.
             if (filter.Round != null)
             {
