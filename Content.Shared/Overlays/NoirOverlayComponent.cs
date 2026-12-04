@@ -1,3 +1,4 @@
+using Content.Shared.Inventory.Events;
 using Robust.Shared.GameStates;
 
 namespace Content.Shared.Overlays;
@@ -7,4 +8,4 @@ namespace Content.Shared.Overlays;
 /// When added to a clothing item it will also grant the wearer the same overlay.
 /// </summary>
 [RegisterComponent, NetworkedComponent]
-public sealed partial class NoirOverlayComponent : Component;
+public sealed partial class NoirOverlayComponent : Component, IEquipmentHudComponent;

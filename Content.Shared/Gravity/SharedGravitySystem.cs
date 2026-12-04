@@ -257,7 +257,7 @@ public abstract partial class SharedGravitySystem : EntitySystem
 [ByRefEvent]
 public record struct IsWeightlessEvent(bool IsWeightless = false, bool Handled = false) : IInventoryRelayEvent
 {
-    SlotFlags IInventoryRelayEvent.TargetSlots => ~SlotFlags.POCKET;
+    public SlotFlags TargetSlots => ~SlotFlags.POCKET;
 }
 
 /// <summary>

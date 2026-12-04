@@ -8,5 +8,5 @@ namespace Content.Shared.Damage.Events;
 [ByRefEvent]
 public record struct BeforeStaminaDamageEvent(float Value, bool Cancelled = false) : IInventoryRelayEvent
 {
-    SlotFlags IInventoryRelayEvent.TargetSlots =>  ~SlotFlags.POCKET;
+    public SlotFlags TargetSlots => ~SlotFlags.POCKET;
 }

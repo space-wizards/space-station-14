@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Shared.Inventory.Events;
 using Robust.Shared.GameStates;
 using Robust.Shared.Utility;
 
@@ -12,7 +13,7 @@ namespace Content.Shared.Overlays;
 /// Need a blurred texture? Check out <see cref="Robust.Shared.Graphics.TextureLoadParameters"/> to include a filter sample.
 /// </remarks>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
-public sealed partial class ImageOverlayComponent : Component
+public sealed partial class ImageOverlayComponent : Component, IEquipmentHudComponent
 {
     /// <summary>
     /// Path to image overlaid on the screen.

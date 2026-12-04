@@ -53,7 +53,7 @@ public record struct GenerateDnaEvent(EntityUid Owner, string DNA)
 /// </summary>
 public sealed class TryAccessFingerprintEvent : CancellableEntityEventArgs, IInventoryRelayEvent
 {
-    SlotFlags IInventoryRelayEvent.TargetSlots => SlotFlags.WITHOUT_POCKET;
+    public SlotFlags TargetSlots => SlotFlags.WITHOUT_POCKET;
 
     /// <summary>
     ///     Entity that blocked access.

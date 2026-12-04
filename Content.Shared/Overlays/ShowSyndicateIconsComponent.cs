@@ -1,3 +1,4 @@
+using Content.Shared.Inventory.Events;
 using Robust.Shared.GameStates;
 
 namespace Content.Shared.Overlays;
@@ -6,4 +7,4 @@ namespace Content.Shared.Overlays;
 ///     This component allows you to identify members of the Syndicate faction.
 /// </summary>
 [RegisterComponent, NetworkedComponent]
-public sealed partial class ShowSyndicateIconsComponent : Component {}
+public sealed partial class ShowSyndicateIconsComponent : Component, IEquipmentHudComponent;
