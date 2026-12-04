@@ -12,6 +12,9 @@ using JetBrains.Annotations;
 
 namespace Content.Shared.Body.Systems;
 
+/// <summary>
+/// Converts health-related values into alert severities.
+/// </summary>
 public sealed partial class HealthSeveritySystem : EntitySystem
 {
     [Dependency] private MobStateSystem _mobStateSystem = default!;
@@ -19,12 +22,21 @@ public sealed partial class HealthSeveritySystem : EntitySystem
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private StatusEffectsSystem _statusEffects = default!;
 
+    /// <summary>
+    /// Converts bleeding progress into an alert severity.
+    /// </summary>
+    /// <inheritdoc cref="PercentageToSeverity" path="/param[@name='maxSeverity']"/>
+    /// <inheritdoc cref="PercentageToSeverity" path="/returns"/>
     [PublicAPI]
     public short GetBleedSeverity(Entity<BloodstreamComponent?> ent, int maxSeverity)
     {
         return PercentageToSeverity(GetBleedPercent(ent), maxSeverity);
     }
 
+    /// <summary>
+    /// Gets bleeding as a fraction of the maximum bleed amount.
+    /// </summary>
+    /// <returns>A value from 0 to 1, or 0 if required data is unavailable.</returns>
     [PublicAPI]
     public float GetBleedPercent(Entity<BloodstreamComponent?> ent)
     {
@@ -34,6 +46,14 @@ public sealed partial class HealthSeveritySystem : EntitySystem
         return ent.Comp.BleedAmount / ent.Comp.MaxBleedAmount;
     }
 
+    /// <summary>
+    /// Converts damage progress for <paramref name="targetMobState"/> into an alert severity.
+    /// </summary>
+    /// <inheritdoc cref="GetDamagePercent" path="/param[@name='targetMobState']"/>
+    /// <inheritdoc cref="PercentageToSeverity" path="/param[@name='maxSeverity']"/>
+    /// <inheritdoc cref="GetDamagePercent" path="/param[@name='failurePercent']"/>
+    /// <inheritdoc cref="GetDamagePercent" path="/param[@name='severityWithinBand']"/>
+    /// <inheritdoc cref="PercentageToSeverity" path="/returns"/>
     [PublicAPI]
     public short GetDamageSeverity(
         Entity<MobStateComponent?, MobThresholdsComponent?, DamageableComponent?> ent,
@@ -50,6 +70,14 @@ public sealed partial class HealthSeveritySystem : EntitySystem
             maxSeverity);
     }
 
+    /// <summary>
+    /// Gets normalized damage progress towards the next threshold for <paramref name="targetMobState"/>.
+    /// </summary>
+    /// <param name="ent">The entity to check.</param>
+    /// <param name="targetMobState">The state whose threshold band is measured.</param>
+    /// <param name="failurePercent">Returned if the state or required thresholds are unavailable.</param>
+    /// <param name="severityWithinBand">Whether progress starts at the target state's threshold instead of zero.</param>
+    /// <returns>Progress from 0 to 1, or <paramref name="failurePercent"/> if unavailable.</returns>
     [PublicAPI]
     public float GetDamagePercent(
         Entity<MobStateComponent?, MobThresholdsComponent?, DamageableComponent?> ent,
@@ -85,6 +113,11 @@ public sealed partial class HealthSeveritySystem : EntitySystem
         return Math.Clamp(ratio, 0f, 1f);
     }
 
+    /// <summary>
+    /// Converts pain progress into an alert severity.
+    /// </summary>
+    /// <inheritdoc cref="PercentageToSeverity" path="/param[@name='maxSeverity']"/>
+    /// <inheritdoc cref="PercentageToSeverity" path="/returns"/>
     [PublicAPI]
     public short GetPainSeverity(
         Entity<DamageOverlayComponent?, InjurableComponent?, MobThresholdsComponent?, DamageableComponent?> ent,
@@ -93,9 +126,12 @@ public sealed partial class HealthSeveritySystem : EntitySystem
         return PercentageToSeverity(GetPainPercent(ent), maxSeverity);
     }
 
+    /// <summary>
+    /// Gets pain as a fraction of the incapacitation threshold, based on configured pain damage groups.
+    /// </summary>
+    /// <returns>A value from 0 to 1, or 0 if required data is unavailable.</returns>
     [PublicAPI]
-    public float GetPainPercent(
-        Entity<DamageOverlayComponent?, InjurableComponent?, MobThresholdsComponent?, DamageableComponent?> ent)
+    public float GetPainPercent(Entity<DamageOverlayComponent?, InjurableComponent?, MobThresholdsComponent?, DamageableComponent?> ent)
     {
         if (!Resolve(ent, ref ent.Comp1, ref ent.Comp2, ref ent.Comp3, ref ent.Comp4))
             return 0;
@@ -125,12 +161,21 @@ public sealed partial class HealthSeveritySystem : EntitySystem
         return painLevel;
     }
 
+    /// <summary>
+    /// Converts asphyxiation progress into an alert severity.
+    /// </summary>
+    /// <inheritdoc cref="PercentageToSeverity" path="/param[@name='maxSeverity']"/>
+    /// <inheritdoc cref="PercentageToSeverity" path="/returns"/>
     [PublicAPI]
     public short GetAsphyxiationSeverity(Entity<MobThresholdsComponent?, DamageableComponent?> ent, int maxSeverity)
     {
         return PercentageToSeverity(GetAsphyxiationPercent(ent), maxSeverity);
     }
 
+    /// <summary>
+    /// Gets airloss damage as a fraction of the incapacitation threshold.
+    /// </summary>
+    /// <returns>A value from 0 to 1, or 0 if required data is unavailable.</returns>
     [PublicAPI]
     public float GetAsphyxiationPercent(Entity<MobThresholdsComponent?, DamageableComponent?> ent)
     {
@@ -149,6 +194,10 @@ public sealed partial class HealthSeveritySystem : EntitySystem
         return oxygenLevel;
     }
 
+    /// <summary>
+    /// Converts normalized progress into a clamped alert severity.
+    /// </summary>
+    /// <returns>A value from 0 to <paramref name="maxSeverity"/>.</returns>
     [PublicAPI]
     public short PercentageToSeverity(float value, int maxSeverity)
     {
