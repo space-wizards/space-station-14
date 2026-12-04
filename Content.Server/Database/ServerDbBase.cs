@@ -971,20 +971,21 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
             await using var db = await GetDb();
             // Drop json as the window doesn't care.
             var query = GetAdminLogsQuery(db.DbContext, filter)
-                .AsNoTracking()
-                .Select(log => new
-                {
-                    log.Id,
-                    log.Type,
-                    log.Impact,
-                    log.Date,
-                    log.Message,
-                    Players = log.Players.Select(p => p.PlayerUserId).ToArray(),
-                });
+                        .AsNoTracking()
+                        .Select(log =>
+                            new SharedAdminLog(
+                                log.Id,
+                                log.Type,
+                                log.Impact,
+                                log.Date,
+                                log.Message,
+                                log.Players.Select(p => p.PlayerUserId).ToArray()
+                            )
+                        );
 
             await foreach (var log in query.AsAsyncEnumerable())
             {
-                yield return new SharedAdminLog(log.Id, log.Type, log.Impact, log.Date, log.Message, log.Players);
+                yield return log;
             }
         }
 
