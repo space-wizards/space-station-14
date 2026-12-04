@@ -41,12 +41,17 @@ public abstract partial class ClothingSystem : EntitySystem
         Entity<ClothingComponent> toEquipEnt,
         Entity<InventoryComponent, HandsComponent> userEnt)
     {
-
         SlotDefinition? equipSlot = null;
-
-        // Second pass: no empty slot found — swap with the first occupied slot whose item allows quick-equip.
+        EntityUid? dropped = null;
         foreach (var slotDef in userEnt.Comp1.Slots)
         {
+            // Since pockets already have SmartEquip keybinds and most small items have usage in hands QuickEquip here is kinda nonsense
+            if (slotDef.SlotFlags.HasFlag(SlotFlags.POCKET))
+                continue;
+
+            if (!slotDef.SlotFlags.HasFlag(toEquipEnt.Comp.Slots))
+                continue;
+
             if (_invSystem.TryGetSlotEntity(userEnt, slotDef.Name, out var slotEntity, userEnt))
             {
                 if (ClothingQuery.TryComp(slotEntity, out var existingItem) && !existingItem.QuickEquip && existingItem.UnequipDelay <= TimeSpan.Zero)
@@ -55,19 +60,18 @@ public abstract partial class ClothingSystem : EntitySystem
                 if (!_invSystem.TryUnequip(userEnt, userEnt, slotDef.Name, silent: true, inventory: userEnt, checkDoafter: true))
                     continue;
 
-                _handsSystem.PickupOrDrop(userEnt, slotEntity.Value, handsComp: userEnt);
                 equipSlot ??= slotDef;
+                dropped = slotEntity;
                 continue;
             }
 
-            if (!slotDef.SlotFlags.HasFlag(SlotFlags.POCKET))
-            {
-                equipSlot ??= slotDef;
-            }
+            equipSlot = slotDef;
         }
 
         if (equipSlot is not null)
             _invSystem.TryEquip(userEnt, toEquipEnt, equipSlot.Name, silent: true, inventory: userEnt, clothing: toEquipEnt, checkDoafter: true, triggerHandContact: true);
+        if (dropped is not null)
+            _handsSystem.PickupOrDrop(userEnt, dropped.Value, handsComp: userEnt);
     }
 
     [SubscribeLocalEvent]
