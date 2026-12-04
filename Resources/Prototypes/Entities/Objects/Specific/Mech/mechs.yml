@@ -6,6 +6,15 @@
   components:
   - type: MobMover
   - type: Mech
+    baseState: base
+    openState: open
+    brokenState: broken
+  - type: Sprite
+    drawdepth: Mobs
+    noRot: true
+    layers:
+    - map: [ "enum.MechVisualLayers.Base" ]
+      state: base
   - type: MechAir
   - type: Vehicle
     canAttack: true
@@ -122,19 +131,10 @@
   description: Versatile and lightly armored, the Ripley is useful for almost any heavy work scenario. The "APLU" stands for Autonomous Power Loading Unit.
   components:
   - type: Sprite
-    drawdepth: Mobs
-    noRot: true
     sprite: Objects/Specific/Mech/ripley.rsi
-    layers:
-    - map: [ "enum.MechVisualLayers.Base" ]
-      state: base
   - type: FootstepModifier
     footstepSoundCollection:
       path: /Audio/Mecha/sound_mecha_powerloader_step.ogg
-  - type: Mech
-    baseState: base
-    openState: open
-    brokenState: broken
   - type: Vehicle
     transferDamageModifier:
       coefficients:
@@ -177,21 +177,12 @@
   description: "Produced by \"Tyranny of Honk, INC\", this exosuit is designed as heavy clown-support. Used to spread the fun and joy of life. HONK!"
   components:
   - type: Sprite
-    drawdepth: Mobs
-    noRot: true
     sprite: Objects/Specific/Mech/honker.rsi
-    layers:
-    - map: [ "enum.MechVisualLayers.Base" ]
-      state: base
   - type: FootstepModifier
     footstepSoundCollection:
       collection: FootstepClown
       params:
         variation: 0.17
-  - type: Mech
-    baseState: base
-    openState: open
-    brokenState: broken
   - type: Vehicle
     transferDamageModifier:
       coefficients:
@@ -224,19 +215,11 @@
   description: "An experimental mech which uses a brain–computer interface to connect directly to a hamsters brain."
   components:
   - type: Sprite
-    drawdepth: Mobs
-    noRot: true
     sprite: Objects/Specific/Mech/hamtr.rsi
-    layers:
-    - map: [ "enum.MechVisualLayers.Base" ]
-      state: base
   - type: FootstepModifier
     footstepSoundCollection:
       path: /Audio/Mecha/sound_mecha_powerloader_step.ogg
   - type: Mech
-    baseState: base
-    openState: open
-    brokenState: broken
     maxEquipmentAmount: 2
     airtight: true
     equipmentWhitelist:
@@ -284,12 +267,7 @@
   description: A miniature exosuit from Nanotrasen, developed to let the irreplaceable station pets live a little longer.
   components:
   - type: Sprite
-    drawdepth: Mobs
-    noRot: true
     sprite: Objects/Specific/Mech/vim.rsi
-    layers:
-    - map: [ "enum.MechVisualLayers.Base" ]
-      state: base
   - type: Fixtures
     fixtures:
       fix1:
@@ -307,9 +285,6 @@
       params:
         volume: -10
   - type: Mech
-    baseState: base
-    openState: open
-    brokenState: broken
     maxEquipmentAmount: 0
     airtight: true
   - type: Vehicle
