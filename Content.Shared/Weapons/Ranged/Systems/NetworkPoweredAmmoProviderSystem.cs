@@ -1,4 +1,5 @@
 using Content.Shared.DeviceLinking.Events;
+using Content.Shared.DeviceLinking.Payloads;
 using Content.Shared.Examine;
 using Content.Shared.Interaction;
 using Content.Shared.Lock;
@@ -83,6 +84,12 @@ public abstract partial class NetworkPoweredAmmoProviderSystem : EntitySystem
         }
     }
 
+    [SubscribeLocalEvent]
+    private void OnSignalReceived(Entity<NetworkPoweredAmmoProviderComponent> ent, ref SignalReceivedEvent<LogicStatePayload> args)
+    {
+        SignalReceivedEvent ev = args;
+        OnSignalReceived(ent, ref ev);
+    }
 
     /// <summary>
     /// Push selected ammo type to examine.
