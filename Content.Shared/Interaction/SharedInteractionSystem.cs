@@ -366,13 +366,13 @@ namespace Content.Shared.Interaction
             if (!_itemQuery.HasComp(target))
                 return false;
 
-            var combatEv = new CombatModeShouldHandInteractEvent();
-            RaiseLocalEvent(user, ref combatEv);
+            var combatEvUser = new CombatModeShouldHandInteractUserEvent();
+            RaiseLocalEvent(user, ref combatEvUser);
 
-            if (combatEv.Cancelled)
+            if (combatEvUser.Cancelled)
                 return false;
 
-            combatEv = new CombatModeShouldHandInteractEvent();
+            var combatEv = new CombatModeShouldHandInteractEvent();
             RaiseLocalEvent(target.Value, ref combatEv);
 
             if (combatEv.Cancelled)
@@ -1540,7 +1540,15 @@ namespace Content.Shared.Interaction
     };
 
     /// <summary>
-    ///     Raised directed by-ref on an entity to determine if hand interactions should go through.
+    ///     Raised directed by-ref on a attacker to determine if hand interactions should go through.
+    ///     Defaults to allowing hand interactions to go through. Cancel to force the user to be attack instead.
+    /// </summary>
+    /// <param name="Cancelled">Whether the hand interaction should be cancelled.</param>
+    [ByRefEvent]
+    public record struct CombatModeShouldHandInteractUserEvent(bool Cancelled = false);
+
+    /// <summary>
+    ///     Raised directed by-ref on a target item to determine if hand interactions should go through.
     ///     Defaults to allowing hand interactions to go through. Cancel to force the item to be attacked instead.
     /// </summary>
     /// <param name="Cancelled">Whether the hand interaction should be cancelled.</param>

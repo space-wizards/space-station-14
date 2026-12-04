@@ -15,7 +15,7 @@ public abstract class SharedZombieSystem : EntitySystem
 
         SubscribeLocalEvent<ZombieComponent, RefreshMovementSpeedModifiersEvent>(OnRefreshSpeed);
         SubscribeLocalEvent<ZombieComponent, RefreshNameModifiersEvent>(OnRefreshNameModifiers);
-        SubscribeLocalEvent<ZombieComponent, CombatModeShouldHandInteractEvent>(OnCombatModeShouldHandInteract);
+        SubscribeLocalEvent<ZombieComponent, CombatModeShouldHandInteractUserEvent>(OnCombatModeShouldHandInteractUser);
         SubscribeLocalEvent<ZombificationResistanceComponent, ArmorExamineEvent>(OnArmorExamine);
         SubscribeLocalEvent<ZombificationResistanceComponent, InventoryRelayedEvent<ZombificationResistanceQueryEvent>>(OnResistanceQuery);
     }
@@ -36,7 +36,7 @@ public abstract class SharedZombieSystem : EntitySystem
         args.Msg.AddMarkupOrThrow(Loc.GetString(ent.Comp.Examine, ("value", value)));
     }
 
-    private void OnCombatModeShouldHandInteract(Entity<ZombieComponent> ent, ref CombatModeShouldHandInteractEvent args)
+    private void OnCombatModeShouldHandInteractUser(Entity<ZombieComponent> entity, ref CombatModeShouldHandInteractUserEvent args)
     {
         // Disallow empty-hand-interacting in combat mode.
         // Zombies can't interact anyways.
