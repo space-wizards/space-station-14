@@ -749,12 +749,13 @@ namespace Content.Server.Database
 
         public async Task AddRoundPlayers(int id, Guid[] playerIds)
         {
-            await using var db = await GetDb();
-
             if (playerIds.Length == 0)
                 return;
 
-            var distinctPlayerIds = playerIds.Distinct().ToArray();
+            await using var db = await GetDb();
+
+            var distinctPlayerIds = playerIds.Distinct()
+                                             .ToArray();
 
             // ReSharper disable once SuggestVarOrType_Elsewhere
             Dictionary<Guid, int> players = await db.DbContext.Player
@@ -771,15 +772,21 @@ namespace Content.Server.Database
 
             for (var i = 0; i < playerDbIds.Length; i++)
             {
+                // values are placeholders for sql params, example = ["({0}, {1})", "({2}, {3})"]
                 values[i] = $"({{{i * 2}}}, {{{i * 2 + 1}}})";
                 args[i * 2] = playerDbIds[i];
                 args[i * 2 + 1] = id;
             }
 
-            // No injection here just guids.
-            await db.DbContext.Database.ExecuteSqlAsync(FormattableStringFactory.Create($"""
-INSERT INTO player_round (players_id, rounds_id) VALUES {string.Join(", ", values)} ON CONFLICT DO NOTHING
-""", args));
+            var parametrizedSql = FormattableStringFactory.Create(
+                $"""
+                INSERT INTO player_round (players_id, rounds_id)
+                VALUES {string.Join(", ", values)}
+                ON CONFLICT DO NOTHING
+                """,
+                args
+            );
+            await db.DbContext.Database.ExecuteSqlAsync(parametrizedSql);
         }
 
         [return: NotNullIfNotNull(nameof(round))]
@@ -1239,13 +1246,13 @@ INSERT INTO player_round (players_id, rounds_id) VALUES {string.Join(", ", value
         {
             await using var db = await GetDb();
 
-            var ban = await BanRecordQuery(db.DbContext)
+            var ban = await BanRecordQueryUntracked(db.DbContext)
                 .SingleOrDefaultAsync(b => b.Id == id);
 
             if (ban is null)
                 return null;
 
-            var players = await GetBanNotePlayers(db.DbContext, [ban]);
+            var players = await GetBanNotePlayersUntracked(db.DbContext, [ban]);
             return MakeBanNoteRecord(ban, players);
         }
 
@@ -1456,7 +1463,7 @@ INSERT INTO player_round (players_id, rounds_id) VALUES {string.Join(", ", value
             await db.DbContext.SaveChangesAsync();
         }
 
-        private static IQueryable<Ban> BanRecordQuery(ServerDbContext dbContext)
+        private static IQueryable<Ban> BanRecordQueryUntracked(ServerDbContext dbContext)
         {
             return dbContext.Ban
                 .AsNoTracking()
@@ -1503,7 +1510,7 @@ INSERT INTO player_round (players_id, rounds_id) VALUES {string.Join(", ", value
                 [..ban.Roles!.Select(br => new BanRoleDef(br.RoleType, br.RoleId))]);
         }
 
-        private async Task<IReadOnlyDictionary<Guid, Player>> GetBanNotePlayers(ServerDbContext dbContext, IEnumerable<Ban> bans)
+        private async Task<IReadOnlyDictionary<Guid, Player>> GetBanNotePlayersUntracked(ServerDbContext dbContext, IEnumerable<Ban> bans)
         {
             var userIds = bans
                 .SelectMany(b => b.Players?.Select(p => p.UserId) ?? [])
@@ -1527,12 +1534,12 @@ INSERT INTO player_round (players_id, rounds_id) VALUES {string.Join(", ", value
         {
             // You can't group queries, as player will not always exist. When it doesn't, the
             // whole query returns nothing
-            var bans = await BanRecordQuery(db.DbContext)
+            var bans = await BanRecordQueryUntracked(db.DbContext)
                 .AsSplitQuery()
                 .Where(ban => ban.Players!.Any(bp => bp.UserId == user) && !ban.Hidden)
                 .ToArrayAsync();
 
-            var players = await GetBanNotePlayers(db.DbContext, bans);
+            var players = await GetBanNotePlayersUntracked(db.DbContext, bans);
             var banNotes = new List<BanNoteRecord>(bans.Length);
             foreach (var ban in bans)
             {
