@@ -650,6 +650,7 @@ public sealed partial class CargoSystem
 
         if (onlyShowThisAccount || account != bank.PrimaryAccount)
             orders = station.Comp.Orders.Where(order => order.Account == account);
+        else
         {
             Dictionary<ProtoId<CargoAccountPrototype>, bool> cache = new();
             List<CargoOrderData> orderList = new();
