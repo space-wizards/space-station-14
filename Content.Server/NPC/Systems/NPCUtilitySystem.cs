@@ -485,9 +485,9 @@ public sealed partial class NPCUtilitySystem : EntitySystem
 
                 break;
             }
-            case NearbyHostilesQuery:
+            case NearbyHostilesQuery nearbyHostilesQuery:
             {
-                foreach (var ent in _npcFaction.GetNearbyHostiles(owner, vision))
+                foreach (var ent in _npcFaction.GetNearbyHostiles(owner, vision, nearbyHostilesQuery.NoFactionExceptions))
                 {
                     entities.Add(ent);
                 }
