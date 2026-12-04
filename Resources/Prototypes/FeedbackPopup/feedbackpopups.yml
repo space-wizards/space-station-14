@@ -7,3 +7,13 @@
   responseType: "Forum Link"
   responseLink: "https://forum.spacestation14.com/c/development/feedback/51"
   alwaysShow: true
+
+- type: feedbackPopup
+  id: GreenRadioFeedback
+  popupOrigin: testing
+  title: "[bold]Common Radio Test[/bold]"
+  description: >-
+    If you have any feedback on the change to the common radio, please follow the link to the forum thread to share it with us!
+  responseType: "Forum Link"
+  responseLink: "https://forum.spacestation14.com/t/common-radio-restriction-test/29784"
+  alwaysShow: true
