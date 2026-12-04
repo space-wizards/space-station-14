@@ -46,11 +46,20 @@ public sealed partial class MechGrabberComponent : Component
     [DataField]
     public SoundSpecifier GrabSound = new SoundPathSpecifier("/Audio/Mecha/sound_mecha_hydraulic.ogg");
 
+    /// <summary>
+    /// The audio stream of the current grab sound.
+    /// </summary>
     public EntityUid? AudioStream;
 
+    /// <summary>
+    /// The container holding grabbed entities.
+    /// </summary>
     [ViewVariables(VVAccess.ReadWrite)]
     public Container ItemContainer = default!;
 
+    /// <summary>
+    /// The active DoAfter operation for grabbing an entity.
+    /// </summary>
     [NonSerialized, ViewVariables(VVAccess.ReadOnly)]
     public DoAfterId? DoAfter;
 }

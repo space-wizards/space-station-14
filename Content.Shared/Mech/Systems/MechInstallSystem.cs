@@ -17,6 +17,9 @@ public abstract partial class MechInstallSystem : EntitySystem
     [Dependency] protected VehicleSystem _vehicle = default!;
     [Dependency] protected MechSystem _mech = default!;
 
+    /// <summary>
+    /// Checks whether equipment can be installed into the target mech.
+    /// </summary>
     protected bool TryPrepareInstall(EntityUid user, EntityUid target, out MechComponent? mechComp)
     {
         if (!TryComp(target, out mechComp) ||
@@ -29,6 +32,9 @@ public abstract partial class MechInstallSystem : EntitySystem
         return true;
     }
 
+    /// <summary>
+    /// Starts the common DoAfter for installing mech equipment.
+    /// </summary>
     protected void StartInstallDoAfter(EntityUid user, EntityUid item, EntityUid mech, float duration,
         SimpleDoAfterEvent installEvent, string popupMessage)
     {
