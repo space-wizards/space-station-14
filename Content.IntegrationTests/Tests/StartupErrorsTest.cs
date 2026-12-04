@@ -1,6 +1,6 @@
 using Content.IntegrationTests.Fixtures;
 
-namespace Content.IntegrationTests.Tests;
+namespace Content.IntegrationTests;
 
 /// <summary>
 /// Just checks errors during startup fail.
@@ -8,8 +8,11 @@ namespace Content.IntegrationTests.Tests;
 /// <remarks>
 /// Really any test could fail this but this is explicit in what it covers (the bare minimum).
 /// </remarks>
+[Order(0)]
 public sealed class StartupErrorsTest : GameTest
 {
+    public static bool IsMinimalStartupSmokeFailed = false;
+
     public override PoolSettings PoolSettings => new()
     {
         Fresh = true,
@@ -19,6 +22,10 @@ public sealed class StartupErrorsTest : GameTest
     [Test]
     public void TestNoStartupErrors()
     {
-        Assert.That(Pair.Server.IsAlive && Pair.Client.IsAlive);
+        var noErrors = Pair.Server.IsAlive && Pair.Client.IsAlive;
+
+        IsMinimalStartupSmokeFailed = !noErrors;
+
+        Assert.That(noErrors);
     }
 }
