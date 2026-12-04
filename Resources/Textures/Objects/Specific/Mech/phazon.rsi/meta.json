@@ -15,7 +15,7 @@
             "name": "open"
         },
         {
-            "name": "phazon-phase",
+            "name": "phase",
             "directions": 4,
             "delays": [
                 [
