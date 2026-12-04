@@ -205,7 +205,7 @@ public sealed class EntityPrototypeComponentsTest : GameTest
                 Assert.That(comps.Count <= 1,
                     $"""
                     Prototype {proto.ID} has multiple SpawnOnUse type components [{string.Join(", ", comps)}], this may result in unintended behaviours.
-                    If this is intentional, add the {proto.ID} to {nameof(IgnoredSpawnOnUse)} in {nameof(EntityPrototypeComponentsTest)}.
+                    If this is intentional, add {proto.ID} to {nameof(IgnoredSpawnOnUse)} in {nameof(EntityPrototypeComponentsTest)}.
                     """);
 
                 comps.Clear();
