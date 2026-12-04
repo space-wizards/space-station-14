@@ -40,7 +40,7 @@ public sealed partial class HealthSeveritySystem : EntitySystem
     [PublicAPI]
     public float GetBleedPercent(Entity<BloodstreamComponent?> ent)
     {
-        if (!Resolve(ent, ref ent.Comp))
+        if (!Resolve(ent, ref ent.Comp, logMissing: false))
             return 0;
 
         return ent.Comp.BleedAmount / ent.Comp.MaxBleedAmount;
@@ -88,7 +88,7 @@ public sealed partial class HealthSeveritySystem : EntitySystem
         if (targetMobState == MobState.Invalid)
             return failurePercent;
 
-        if (!Resolve(ent, ref ent.Comp1, ref ent.Comp2, ref ent.Comp3))
+        if (!Resolve(ent, ref ent.Comp1, ref ent.Comp2, ref ent.Comp3, logMissing: false))
             return failurePercent;
 
         if (!_mobStateSystem.HasState(ent, targetMobState))
@@ -133,7 +133,7 @@ public sealed partial class HealthSeveritySystem : EntitySystem
     [PublicAPI]
     public float GetPainPercent(Entity<DamageOverlayComponent?, InjurableComponent?, MobThresholdsComponent?, DamageableComponent?> ent)
     {
-        if (!Resolve(ent, ref ent.Comp1, ref ent.Comp2, ref ent.Comp3, ref ent.Comp4))
+        if (!Resolve(ent, ref ent.Comp1, ref ent.Comp2, ref ent.Comp3, ref ent.Comp4, logMissing: false))
             return 0;
 
         if (!_mobThresholdSystem.TryGetIncapThreshold(ent.Owner, out var critThreshold, ent.Comp3))
@@ -179,7 +179,7 @@ public sealed partial class HealthSeveritySystem : EntitySystem
     [PublicAPI]
     public float GetAsphyxiationPercent(Entity<MobThresholdsComponent?, DamageableComponent?> ent)
     {
-        if (!Resolve(ent, ref ent.Comp1, ref ent.Comp2))
+        if (!Resolve(ent, ref ent.Comp1, ref ent.Comp2, logMissing: false))
             return 0;
 
         if (!_mobThresholdSystem.TryGetIncapThreshold(ent.Owner, out var critThreshold, ent.Comp1))
