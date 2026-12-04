@@ -30,7 +30,6 @@ using Content.Shared.Timing.Systems;
 using Content.Shared.UserInterface;
 using Content.Shared.Verbs;
 using Content.Shared.Wall;
-using Content.Shared.Zombies;
 using JetBrains.Annotations;
 using Robust.Shared.Containers;
 using Robust.Shared.Input;
@@ -84,7 +83,6 @@ namespace Content.Shared.Interaction
         [Dependency] private EntityQuery<WallMountComponent> _wallMountQuery = default!;
         [Dependency] private EntityQuery<UseDelayComponent> _delayQuery = default!;
         [Dependency] private EntityQuery<ActivatableUIComponent> _uiQuery = default!;
-        [Dependency] private EntityQuery<ZombieComponent> _zombieQuery = default!;
 
         /// <summary>
         /// The collision mask used by default for
@@ -356,12 +354,6 @@ namespace Content.Shared.Interaction
         {
             // Always allow attack in these cases
             if (target == null || !_handsQuery.TryComp(user, out var hands) || _hands.GetActiveItem((user, hands)) is not null)
-                return false;
-
-            // Zombies can't interact anyways. Always attack.
-            // This skips the next check where it doesn't allow attack on dead mobs which are items
-            // e.g. tomato killer
-            if (_zombieQuery.HasComp(user))
                 return false;
 
             // Only eat input if:
