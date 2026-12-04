@@ -1,12 +1,5 @@
 AdminOnly: false
 Entries:
-- author: YoungThugSS14
-  changes:
-  - message: Holoparasites now play a sound when released.
-    type: Tweak
-  id: 9849
-  time: '2026-07-17T15:06:44.0000000+00:00'
-  url: https://github.com/space-wizards/space-station-14/pull/44703
 - author: MidZik
   changes:
   - message: Shimmer effect on an invisible ninja, stealth cardboard box, and invisible crate is now much subtler.
@@ -3830,3 +3823,10 @@ Entries:
   id: 10348
   time: '2026-11-19T15:36:09.0000000+00:00'
   url: https://github.com/space-wizards/space-station-14/pull/46809
+- author: ahandleman
+  changes:
+  - message: Christmas anomalies rely on holiday system now and automatically set their time
+    type: Tweak
+  id: 10349
+  time: '2026-12-01T03:40:11.0000000+00:00'
+  url: https://github.com/space-wizards/space-station-14/pull/46921

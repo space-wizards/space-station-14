@@ -230,3 +230,8 @@
     enabledPopup: changeling-fake-mindshield-enabled
     disabledPopup: changeling-fake-mindshield-disabled
     action: ActionChangelingFakeMindshieldToggle
+
+- type: entity
+  parent: ShowMedicalIcons
+  id: ChangelingHealthSenseDummy
+  categories: [ HideSpawnMenu ]

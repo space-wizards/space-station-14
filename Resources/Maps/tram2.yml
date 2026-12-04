@@ -4,7 +4,7 @@ meta:
   engineVersion: 297.0.0
   forkId: ""
   forkVersion: ""
-  time: 11/27/2026 21:10:30
+  time: 11/30/2026 23:02:07
   entityCount: 26348
 maps:
 - 1
@@ -62522,7 +62522,7 @@ entities:
       pos: -78.5,-6.5
     - type: Door
       state: Opening
-      secondsUntilStateChange: -534321.8
+      secondsUntilStateChange: -534352.2
 - proto: CurtainsPurpleOpen
   entities:
   - uid: 2426
@@ -114223,7 +114223,7 @@ entities:
     - type: Transform
       parent: 15
       rot: -1.5707963267948966 rad
-      pos: 9.5,-33.5
+      pos: 12.5,-33.5
   - uid: 18879
     components:
     - type: Transform
