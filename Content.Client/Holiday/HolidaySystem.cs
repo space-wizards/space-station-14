@@ -23,7 +23,7 @@ public sealed partial class HolidaySystem : SharedHolidaySystem
     /// <summary>
     /// Holidays are only tracked on the server.
     /// </summary>
-    public override bool IsCurrentlyHoliday(ProtoId<HolidayPrototype> holiday)
+    public override bool IsCurrentlyHoliday(ProtoId<HolidayPrototype>? holiday)
     {
         return false;
     }

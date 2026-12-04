@@ -72,7 +72,7 @@ namespace Content.Server.Holiday
             return _currentHolidays;
         }
 
-        public override bool IsCurrentlyHoliday(ProtoId<HolidayPrototype> holiday)
+        public override bool IsCurrentlyHoliday(ProtoId<HolidayPrototype>? holiday)
         {
             if (!ProtoMan.TryIndex(holiday, out var prototype))
                 return false;
