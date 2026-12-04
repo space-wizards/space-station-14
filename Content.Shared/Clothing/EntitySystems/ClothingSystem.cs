@@ -53,7 +53,8 @@ public abstract partial class ClothingSystem : EntitySystem
 
             if (_invSystem.TryGetSlotEntity(userEnt, slotDef.Name, out var slotEntity, userEnt))
             {
-                if (ClothingQuery.TryComp(slotEntity, out var existingItem) && !existingItem.QuickEquip && existingItem.UnequipDelay <= TimeSpan.Zero)
+                if (ClothingQuery.TryComp(slotEntity, out var existingItem) &&
+                    (!existingItem.QuickEquip || existingItem.UnequipDelay > TimeSpan.Zero))
                     continue;
 
                 if (!_invSystem.TryUnequip(userEnt, userEnt, slotDef.Name, silent: true, inventory: userEnt, checkDoafter: true))
