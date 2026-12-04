@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Numerics;
+using Threading = System.Threading; // System.Threading.Timer overlaps with Robust.Shared.Timing.Timer
 using Content.Server.Announcements;
 using Content.Server.Discord;
 using Content.Server.Roles;
@@ -55,6 +56,7 @@ public sealed partial class ServerGameTicker
     private bool _startingRound;
 
     private bool _autoVoteWaiting;
+    private Threading.CancellationTokenSource? _voteTokenSource;
 
     private RoundEndMessageEvent.RoundEndPlayerInfo[]? _replayRoundPlayerInfo;
 
@@ -361,6 +363,9 @@ public sealed partial class ServerGameTicker
         }
 
         DebugTools.AssertEqual(readyPlayers.Count, ReadyPlayerCount());
+
+        // If the round is started before the vote can start cancel the vote.
+        _voteTokenSource?.Cancel();
 
         // Just in case it hasn't been loaded previously we'll try loading it.
         LoadMaps();
@@ -805,12 +810,15 @@ public sealed partial class ServerGameTicker
         }
 
         _autoVoteWaiting = true;
-        Timer.Spawn(delay, StartMapVote); // Might be good to give this a cancelation token just in case.
+        _voteTokenSource = new Threading.CancellationTokenSource(); // Reset can't be reversed, just make a new one.
+
+        Timer.Spawn((int)delay.TotalMilliseconds, StartMapVote, _voteTokenSource.Token);
     }
 
     private void StartMapVote()
     {
         _autoVoteWaiting = false;
+        _voteTokenSource = null;
         _voteManager.CreateStandardVote(null, StandardVoteType.Map);
     }
 }
