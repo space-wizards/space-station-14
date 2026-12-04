@@ -3,18 +3,26 @@ using Content.Shared.Database;
 using Content.Shared.DoAfter;
 using Content.Shared.Examine;
 using Content.Shared.Interaction;
+using Content.Shared.Tools.Systems;
+using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization;
 
 namespace Content.Shared.Anomaly;
 
 public abstract partial class SharedAnomalySystem
 {
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private SharedToolSystem _tools = default!;
+
+    private static readonly EntProtoId SabotagePrototype = "AnomalySabotage";
 
     private void InitializeSabotage()
     {
         SubscribeLocalEvent<AnomalySabotageComponent, AfterInteractEvent>(OnSabotageAfterInteract);
         SubscribeLocalEvent<AnomalySabotageComponent, AnomalySabotageDoAfterEvent>(OnSabotageDoAfter);
         SubscribeLocalEvent<AnomalySabotagedComponent, ExaminedEvent>(OnSabotagedExamined);
+        SubscribeLocalEvent<AnomalySabotagedComponent, InteractUsingEvent>(OnSabotagedInteractUsing);
+        SubscribeLocalEvent<AnomalySabotagedComponent, AnomalySabotageRemoveDoAfterEvent>(OnSabotageRemoveDoAfter);
     }
 
     private void OnSabotageAfterInteract(Entity<AnomalySabotageComponent> ent, ref AfterInteractEvent args)
@@ -63,8 +71,36 @@ public abstract partial class SharedAnomalySystem
 
     private void OnSabotagedExamined(Entity<AnomalySabotagedComponent> ent, ref ExaminedEvent args)
     {
-        if (args.IsInDetailsRange)
+        if (args.IsInDetailsRange && ent.Comp.Revealed)
             args.PushMarkup(Loc.GetString("anomaly-sabotage-examine"));
+    }
+
+    private void OnSabotagedInteractUsing(Entity<AnomalySabotagedComponent> ent, ref InteractUsingEvent args)
+    {
+        if (args.Handled || !ent.Comp.Revealed)
+            return;
+
+        args.Handled = _tools.UseTool(args.Used, args.User, ent, 2f, SharedToolSystem.CutQuality,
+            new AnomalySabotageRemoveDoAfterEvent());
+    }
+
+    private void OnSabotageRemoveDoAfter(Entity<AnomalySabotagedComponent> ent, ref AnomalySabotageRemoveDoAfterEvent args)
+    {
+        if (args.Cancelled || args.Handled || !ent.Comp.Revealed || EntityManager.IsQueuedForDeletion(ent) ||
+            !TryComp<AnomalyComponent>(ent, out var anomaly))
+            return;
+
+        args.Handled = true;
+        if (_net.IsClient)
+            return;
+
+        RemComp<AnomalySabotagedComponent>(ent);
+        SpawnNextToOrDrop(SabotagePrototype, ent);
+        ChangeAnomalyStability(ent, 0, anomaly);
+        SetScannerSupercritical((ent, anomaly), HasComp<AnomalySupercriticalComponent>(ent));
+        AdminLog.Add(LogType.Anomaly, LogImpact.Medium,
+            $"{ToPrettyString(args.User):player} removed an anomaly bug from {ToPrettyString(ent)}.");
+        Popup.PopupEntity(Loc.GetString("anomaly-sabotage-removed"), ent, args.User);
     }
 
     private void ApplySabotagePulse(Entity<AnomalyComponent> anomaly)
@@ -75,3 +111,9 @@ public abstract partial class SharedAnomalySystem
         ChangeAnomalyStability(anomaly, 0.2f, anomaly.Comp);
     }
 }
+
+[Serializable, NetSerializable]
+public sealed partial class AnomalySabotageDoAfterEvent : SimpleDoAfterEvent;
+
+[Serializable, NetSerializable]
+public sealed partial class AnomalySabotageRemoveDoAfterEvent : SimpleDoAfterEvent;

@@ -28,7 +28,7 @@
     - UplinkObjective
   conditions:
   - !type:ListingLimitedStockCondition
-    stock: 3
+    stock: 5
   - !type:BuyerObjectiveWhitelistCondition
     whitelist:
       components:
