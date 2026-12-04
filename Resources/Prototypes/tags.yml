@@ -1568,7 +1568,7 @@
   id: WhitelistChameleonPDA # Chameleon key for ChameleonPDA
 
 - type: Tag
-  id: WhitelistChameleonCrate # Chameleon key for Chameleon Crates
+  id: WhitelistChameleonCrate # Chameleon key for CrateChameleon
 
 - type: Tag
   id: WhitelistChameleonPapercraft # Chameleon key for Chameleon Papercrafts

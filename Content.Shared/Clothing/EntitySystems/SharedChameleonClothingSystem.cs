@@ -271,7 +271,8 @@ public abstract partial class SharedChameleonClothingSystem : EntitySystem
     protected virtual void UpdateSprite(EntityUid uid, EntityPrototype proto) { }
 
     /// <summary>
-    ///
+    /// Apply Prototype sprites, as well as update identity blocking, access, and size if appropriate, then update the UI to show selection.
+    /// Ensure validation again at this point as well.
     /// </summary>
     public void SetSelectedPrototype(EntityUid uid, string? protoId, bool forceUpdate = false, bool validate = true,
         ChameleonClothingComponent? component = null)
