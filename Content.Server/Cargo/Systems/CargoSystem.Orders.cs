@@ -6,11 +6,11 @@ using Content.Shared.Cargo.BUI;
 using Content.Shared.Cargo.Components;
 using Content.Shared.Cargo.Events;
 using Content.Shared.Cargo.Prototypes;
-using Content.Shared.Coordinates;
 using Content.Shared.Database;
 using Content.Shared.Emag.Systems;
 using Content.Shared.Interaction;
 using Content.Shared.Paper;
+using Content.Shared.Radio;
 using Content.Shared.Station.Components;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
@@ -99,7 +99,7 @@ public sealed partial class CargoSystem
         }
 
         var id = GenerateOrderId(orderDatabase);
-        var order = new CargoOrderData(id, product, args.Amount, args.Requester, args.Reason, ent.Comp.Account);
+        var order = new CargoOrderData(id, product, args.Amount, args.Requester, args.Reason, ent.Comp.Account, ent.Comp.AnnouncementChannel);
         if (!TryAddOrder(stationUid.Value, order, orderDatabase))
         {
             PlayDenySound(ent);
@@ -215,8 +215,13 @@ public sealed partial class CargoSystem
                 ("approver", order.Approver ?? string.Empty),
                 ("cost", cost)
             );
-            _radio.SendRadioMessage(ent.Owner, message, account.RadioChannel, ent.Owner, escapeMarkup: false);
-            if (CargoOrderConsoleComponent.BaseAnnouncementChannel != account.RadioChannel)
+            if (order.RadioChannel != null)
+                _radio.SendRadioMessage(ent.Owner, message, order.RadioChannel.Value, ent.Owner, escapeMarkup: false);
+
+            if (account.RadioChannel != null && order.RadioChannel != account.RadioChannel)
+                _radio.SendRadioMessage(ent.Owner, message, account.RadioChannel.Value, ent.Owner, escapeMarkup: false);
+
+            if (CargoOrderConsoleComponent.BaseAnnouncementChannel != order.RadioChannel && CargoOrderConsoleComponent.BaseAnnouncementChannel != account.RadioChannel && !account.IsHidden)
             {
                 _radio.SendRadioMessage(
                     ent.Owner,
@@ -318,7 +323,7 @@ public sealed partial class CargoSystem
     {
         // Make an order
         var id = GenerateOrderId(component);
-        var order = new CargoOrderData(id, product, quantity, sender, description, account);
+        var order = new CargoOrderData(id, product, quantity, sender, description, account, null);
 
         // Approve it now
         order.SetApproverData(destination, sender);
@@ -359,7 +364,7 @@ public sealed partial class CargoSystem
             return;
 
         var orderId = GenerateOrderId(orderDatabase);
-        var data = new CargoOrderData(orderId, product, slip.OrderQuantity, slip.Requester, slip.Reason, slip.Account);
+        var data = new CargoOrderData(orderId, product, slip.OrderQuantity, slip.Requester, slip.Reason, slip.Account, slip.AnnouncementChannel);
 
         if (!TryAddOrder(stationUid.Value, data, orderDatabase))
         {
@@ -405,7 +410,7 @@ public sealed partial class CargoSystem
             || Timing.CurTime < ent.Comp.NextPrintTime)
             return;
 
-        var label = Spawn(account.AcquisitionSlip, Transform(ent.Owner).Coordinates);
+        var label = SpawnAtPosition(ent.Comp.AcquisitionSlip, Transform(ent.Owner).Coordinates);
         ent.Comp.NextPrintTime = Timing.CurTime + ent.Comp.PrintDelay;
         _audio.PlayPvs(ent.Comp.PrintSound, ent.Owner);
 
@@ -432,6 +437,7 @@ public sealed partial class CargoSystem
         slip.Reason = args.Reason;
         slip.OrderQuantity = args.Amount;
         slip.Account = ent.Comp.Account;
+        slip.AnnouncementChannel = ent.Comp.AnnouncementChannel;
     }
 
     private bool TryFulfillOrder(
@@ -645,7 +651,25 @@ public sealed partial class CargoSystem
         if (onlyShowThisAccount || account != bank.PrimaryAccount)
             orders = station.Comp.Orders.Where(order => order.Account == account);
         else
-            orders = station.Comp.Orders;
+        {
+            Dictionary<ProtoId<CargoAccountPrototype>, bool> cache = new();
+            List<CargoOrderData> orderList = new();
+            foreach (var order in station.Comp.Orders)
+            {
+                if (!cache.TryGetValue(order.Account, out var isHidden))
+                {
+                    if (!ProtoMan.Resolve(order.Account, out var accountPrototype))
+                        continue;
+
+                    isHidden = accountPrototype.IsHidden;
+                    cache[order.Account] = isHidden;
+                }
+                if (!isHidden)
+                    orderList.Add(order);
+            }
+            orders = orderList;
+        }
+
 
         return orders.Where(order => approved == null || order.Approved == approved).ToList();
     }
