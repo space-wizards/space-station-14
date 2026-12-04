@@ -1,11 +1,13 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Content.Server.Cargo.Components;
+using Content.Server.CartridgeLoader.Cartridges;
 using Content.Shared.Cargo;
 using Content.Shared.Cargo.BUI;
 using Content.Shared.Cargo.Components;
 using Content.Shared.Cargo.Events;
 using Content.Shared.Cargo.Prototypes;
+using Content.Shared.CartridgeLoader;
 using Content.Shared.Database;
 using Content.Shared.Emag.Systems;
 using Content.Shared.Interaction;
@@ -24,6 +26,7 @@ public sealed partial class CargoSystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private EmagSystem _emag = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private OrderLogCartridgeSystem _orderLogCartridge = default!;
 
     [SubscribeLocalEvent]
     private void OnInit(Entity<CargoOrderConsoleComponent> ent, ref ComponentInit args)
@@ -104,6 +107,18 @@ public sealed partial class CargoSystem
         {
             PlayDenySound(ent);
             return;
+        }
+
+        var emagged = _emag.CheckFlag(ent.Owner, EmagType.Interaction);
+        if (!emagged)
+        {
+            var pdaEvent = new NewOrderAddedEvent(Loc.GetString("order-log-notification-message", ("requester", args.Requester), ("product", $"{args.Amount}x {product.Name}")));
+            var query = EntityQueryEnumerator<OrderLogCartridgeComponent>();
+
+            while (query.MoveNext(out var readerUid, out _))
+            {
+                RaiseLocalEvent(readerUid, ref pdaEvent);
+            }
         }
 
         // Log order addition
@@ -611,6 +626,17 @@ public sealed partial class CargoSystem
 
             UpdateOrderState(uid, station);
         }
+
+        // Update cartridges
+        var query = EntityQueryEnumerator<OrderLogCartridgeComponent>();
+
+        while (query.MoveNext(out var readerUid, out var comp))
+        {
+            if (Comp<CartridgeComponent>(readerUid).LoaderUid is not { } loaderUid)
+                continue;
+
+            _orderLogCartridge.UpdateUiState(readerUid, loaderUid, comp);
+        }
     }
 
     private void UpdateOrderState(EntityUid consoleUid, EntityUid? station)
@@ -636,7 +662,7 @@ public sealed partial class CargoSystem
     /// Gets orders relevant to the given account.
     /// The primary account sees all orders on the station, other accounts only their own.
     /// </summary>
-    private List<CargoOrderData> RelevantOrders(
+    public List<CargoOrderData> RelevantOrders(
         Entity<StationCargoOrderDatabaseComponent> station,
         ProtoId<CargoAccountPrototype> account,
         bool? approved = null,
