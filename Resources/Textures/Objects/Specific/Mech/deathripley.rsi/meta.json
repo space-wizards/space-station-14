@@ -8,14 +8,14 @@
     },
     "states": [
         {
-            "name": "deathripley",
+            "name": "base",
             "directions": 4
         },
         {
-            "name": "deathripley-open"
+            "name": "open"
         },
         {
-            "name": "deathripley-broken"
+            "name": "broken"
         }
     ]
 }

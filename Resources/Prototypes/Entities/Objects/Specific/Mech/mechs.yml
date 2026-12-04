@@ -127,14 +127,14 @@
     sprite: Objects/Specific/Mech/ripley.rsi
     layers:
     - map: [ "enum.MechVisualLayers.Base" ]
-      state: ripley
+      state: base
   - type: FootstepModifier
     footstepSoundCollection:
       path: /Audio/Mecha/sound_mecha_powerloader_step.ogg
   - type: Mech
-    baseState: ripley
-    openState: ripley-open
-    brokenState: ripley-broken
+    baseState: base
+    openState: open
+    brokenState: broken
   - type: Vehicle
     transferDamageModifier:
       coefficients:
@@ -182,16 +182,16 @@
     sprite: Objects/Specific/Mech/honker.rsi
     layers:
     - map: [ "enum.MechVisualLayers.Base" ]
-      state: honker
+      state: base
   - type: FootstepModifier
     footstepSoundCollection:
       collection: FootstepClown
       params:
         variation: 0.17
   - type: Mech
-    baseState: honker
-    openState: honker-open
-    brokenState: honker-broken
+    baseState: base
+    openState: open
+    brokenState: broken
   - type: Vehicle
     transferDamageModifier:
       coefficients:
@@ -229,14 +229,14 @@
     sprite: Objects/Specific/Mech/hamtr.rsi
     layers:
     - map: [ "enum.MechVisualLayers.Base" ]
-      state: hamtr
+      state: base
   - type: FootstepModifier
     footstepSoundCollection:
       path: /Audio/Mecha/sound_mecha_powerloader_step.ogg
   - type: Mech
-    baseState: hamtr
-    openState: hamtr-open
-    brokenState: hamtr-broken
+    baseState: base
+    openState: open
+    brokenState: broken
     maxEquipmentAmount: 2
     airtight: true
     equipmentWhitelist:
@@ -289,7 +289,7 @@
     sprite: Objects/Specific/Mech/vim.rsi
     layers:
     - map: [ "enum.MechVisualLayers.Base" ]
-      state: vim
+      state: base
   - type: Fixtures
     fixtures:
       fix1:
@@ -307,9 +307,9 @@
       params:
         volume: -10
   - type: Mech
-    baseState: vim
-    openState: vim-open
-    brokenState: vim-broken
+    baseState: base
+    openState: open
+    brokenState: broken
     maxEquipmentAmount: 0
     airtight: true
   - type: Vehicle

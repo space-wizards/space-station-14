@@ -8,11 +8,11 @@
     },
     "states": [
         {
-            "name": "seraph",
+            "name": "base",
             "directions": 4
         },
         {
-            "name": "seraph-open",
+            "name": "open",
             "delays": [
                 [
                     0.5,
@@ -22,7 +22,7 @@
             ]
         },
         {
-            "name": "seraph-broken"
+            "name": "broken"
         }
     ]
 }

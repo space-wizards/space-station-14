@@ -8,11 +8,11 @@
     },
     "states": [
         {
-            "name": "durand",
+            "name": "base",
             "directions": 4
         },
         {
-            "name": "durand-open",
+            "name": "open",
             "delays": [
                 [
                     1,
@@ -25,7 +25,7 @@
             ]
         },
         {
-            "name": "durand-broken",
+            "name": "broken",
             "delays": [
                 [
                     0.5,

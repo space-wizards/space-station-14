@@ -7,7 +7,7 @@
     layers:
       - state: green
       - sprite: Objects/Specific/Mech/ripley.rsi
-        state: ripley
+        state: base
   - type: ConditionalSpawner
     prototypes:
       - MechRipleyBattery
@@ -21,7 +21,7 @@
     layers:
       - state: green
       - sprite: Objects/Specific/Mech/honker.rsi
-        state: honker
+        state: base
   - type: ConditionalSpawner
     prototypes:
       - MechHonkerBattery

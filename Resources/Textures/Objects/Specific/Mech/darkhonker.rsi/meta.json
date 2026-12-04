@@ -8,7 +8,7 @@
     },
     "states": [
         {
-            "name": "darkhonker",
+            "name": "base",
             "directions": 4,
             "delays": [
                 [
@@ -30,10 +30,10 @@
             ]
         },
         {
-            "name": "darkhonker-open"
+            "name": "open"
         },
         {
-            "name": "darkhonker-broken"
+            "name": "broken"
         }
     ]
 }

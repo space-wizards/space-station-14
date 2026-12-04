@@ -8,7 +8,7 @@
     },
     "states": [
         {
-            "name": "hauler",
+            "name": "base",
             "directions": 4
         },
         {
@@ -16,10 +16,10 @@
             "directions": 4
         },
         {
-            "name": "hauler-open"
+            "name": "open"
         },
         {
-            "name": "hauler-broken"
+            "name": "broken"
         }
     ]
 }

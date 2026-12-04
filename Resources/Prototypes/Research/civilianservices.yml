@@ -40,7 +40,7 @@
   name: research-technology-critter-mechs
   icon:
     sprite: Objects/Specific/Mech/hamtr.rsi
-    state: hamtr
+    state: base
   discipline: CivilianServices
   tier: 1
   cost: 7500
@@ -176,7 +176,7 @@
   name: research-technology-honk-mech
   icon:
     sprite: Objects/Specific/Mech/honker.rsi
-    state: honker
+    state: base
   discipline: CivilianServices
   tier: 2
   cost: 7500

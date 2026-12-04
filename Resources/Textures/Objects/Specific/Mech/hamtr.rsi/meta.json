@@ -8,14 +8,14 @@
     },
     "states": [
         {
-            "name": "hamtr",
+            "name": "base",
             "directions": 4
         },
         {
-            "name": "hamtr-open"
+            "name": "open"
         },
         {
-            "name": "hamtr-broken"
+            "name": "broken"
         }
     ]
 }

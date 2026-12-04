@@ -8,11 +8,11 @@
     },
     "states": [
         {
-            "name": "gygax",
+            "name": "base",
             "directions": 4
         },
         {
-            "name": "gygax-open",
+            "name": "open",
             "delays": [
                 [
                     0.1,
@@ -28,7 +28,7 @@
             ]
         },
         {
-            "name": "gygax-broken",
+            "name": "broken",
             "delays": [
                 [
                     5,

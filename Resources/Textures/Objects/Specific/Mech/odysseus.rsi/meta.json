@@ -8,14 +8,14 @@
     },
     "states": [
         {
-            "name": "odysseus",
+            "name": "base",
             "directions": 4
         },
         {
-            "name": "odysseus-open"
+            "name": "open"
         },
         {
-            "name": "odysseus-broken"
+            "name": "broken"
         }
     ]
 }

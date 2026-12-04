@@ -8,14 +8,14 @@
     },
     "states": [
         {
-            "name": "firefighter",
+            "name": "base",
             "directions": 4
         },
         {
-            "name": "firefighter-open"
+            "name": "open"
         },
         {
-            "name": "firefighter-broken"
+            "name": "broken"
         }
     ]
 }

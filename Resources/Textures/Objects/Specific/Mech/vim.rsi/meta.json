@@ -8,15 +8,15 @@
     },
     "states": [
         {
-            "name": "vim",
+            "name": "base",
             "directions": 4
         },
         {
-            "name": "vim-open",
+            "name": "open",
             "directions": 4
         },
         {
-            "name": "vim-broken",
+            "name": "broken",
             "directions": 4
         }
     ]

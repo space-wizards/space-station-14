@@ -105,7 +105,7 @@
   name: research-technology-ripley-aplu
   icon:
     sprite: Objects/Specific/Mech/ripley.rsi
-    state: ripley
+    state: base
   discipline: Industrial
   tier: 1
   cost: 7500

@@ -8,11 +8,11 @@
     },
     "states": [
         {
-            "name": "darkgygax",
+            "name": "base",
             "directions": 4
         },
         {
-            "name": "darkgygax-open",
+            "name": "open",
             "delays": [
                 [
                     0.1,
@@ -28,7 +28,7 @@
             ]
         },
         {
-            "name": "darkgygax-broken",
+            "name": "broken",
             "delays": [
                 [
                     0.3,

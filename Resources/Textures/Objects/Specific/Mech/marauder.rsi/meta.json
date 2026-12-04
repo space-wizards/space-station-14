@@ -8,11 +8,11 @@
     },
     "states": [
         {
-            "name": "marauder",
+            "name": "base",
             "directions": 4
         },
         {
-            "name": "marauder-open",
+            "name": "open",
             "delays": [
                 [
                     0.5,
@@ -22,7 +22,7 @@
             ]
         },
         {
-            "name": "marauder-broken"
+            "name": "broken"
         }
     ]
 }

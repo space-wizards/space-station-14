@@ -8,11 +8,11 @@
     },
     "states": [
         {
-            "name": "phazon",
+            "name": "base",
             "directions": 4
         },
         {
-            "name": "phazon-open"
+            "name": "open"
         },
         {
             "name": "phazon-phase",
@@ -49,7 +49,7 @@
             ]
         },
         {
-            "name": "phazon-broken"
+            "name": "broken"
         }
     ]
 }

@@ -8,14 +8,14 @@
     },
     "states": [
         {
-            "name": "reticence",
+            "name": "base",
             "directions": 4
         },
         {
-            "name": "reticence-open"
+            "name": "open"
         },
         {
-            "name": "reticence-broken"
+            "name": "broken"
         }
     ]
 }

@@ -8,14 +8,14 @@
     },
     "states": [
         {
-            "name": "ripleymkii",
+            "name": "base",
             "directions": 4
         },
         {
-            "name": "ripleymkii-open"
+            "name": "open"
         },
         {
-            "name": "ripleymkii-broken"
+            "name": "broken"
         }
     ]
 }

@@ -8,7 +8,7 @@
     },
     "states": [
         {
-            "name": "ripley",
+            "name": "base",
             "directions": 4
         },
         {
@@ -16,31 +16,31 @@
             "directions": 4
         },
         {
-            "name": "ripley-open"
+            "name": "open"
         },
         {
-            "name": "ripley-broken"
+            "name": "broken"
         },
         {
             "name": "ripley-old",
             "directions": 4
         },
         {
-            "name": "ripley-broken-old"
+            "name": "broken-old"
         },
         {
             "name": "ripley-g",
             "directions": 4
         },
         {
-            "name": "ripley-g-open"
+            "name": "g-open"
         },
         {
             "name": "ripley-g-full",
             "directions": 4
         },
         {
-            "name": "ripley-g-full-open"
+            "name": "g-full-open"
         }
     ]
 }
