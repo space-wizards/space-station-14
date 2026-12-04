@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Content.Shared.DoAfter;
 using Content.Shared.Mech.Components;
 using Content.Shared.Popups;
@@ -9,7 +10,7 @@ namespace Content.Shared.Mech.Systems;
 /// <summary>
 /// Provides shared logic for installing mech equipment and modules.
 /// </summary>
-public abstract partial class MechInstallSystem : EntitySystem
+public abstract partial class BaseMechInstallSystem : EntitySystem
 {
     [Dependency] protected SharedDoAfterSystem _doAfter = default!;
     [Dependency] protected SharedPopupSystem _popup = default!;
@@ -17,19 +18,16 @@ public abstract partial class MechInstallSystem : EntitySystem
     [Dependency] protected VehicleSystem _vehicle = default!;
     [Dependency] protected MechSystem _mech = default!;
 
+    [Dependency] protected EntityQuery<MechComponent> _mechQuery = default!;
+
     /// <summary>
     /// Checks whether equipment can be installed into the target mech.
     /// </summary>
-    protected bool TryPrepareInstall(EntityUid user, EntityUid target, out MechComponent? mechComp)
+    protected bool TryPrepareInstall(EntityUid user, EntityUid target, [NotNullWhen(true)] out MechComponent? mechComp)
     {
-        if (!TryComp(target, out mechComp) ||
-            mechComp.Broken ||
-            user == _vehicle.GetOperatorOrNull(target))
-        {
-            return false;
-        }
-
-        return true;
+        return _mechQuery.TryComp(target, out mechComp) &&
+               !mechComp.Broken &&
+               user != _vehicle.GetOperatorOrNull(target);
     }
 
     /// <summary>

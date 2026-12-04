@@ -6,7 +6,7 @@ namespace Content.Shared.Mech.Systems;
 /// <summary>
 /// Handles the insertion of mech equipment into mechs.
 /// </summary>
-public sealed partial class MechEquipmentSystem : MechInstallSystem
+public sealed partial class MechEquipmentSystem : BaseMechInstallSystem
 {
     [SubscribeLocalEvent]
     private void OnUsed(EntityUid uid, MechEquipmentComponent component, AfterInteractEvent args)
@@ -15,7 +15,7 @@ public sealed partial class MechEquipmentSystem : MechInstallSystem
             return;
 
         var mech = args.Target.Value;
-        if (!TryPrepareInstall(args.User, mech, out var mechComp) || mechComp == null)
+        if (!TryPrepareInstall(args.User, mech, out var mechComp))
             return;
 
         if (mechComp.EquipmentContainer.ContainedEntities.Count >= mechComp.MaxEquipmentAmount)
