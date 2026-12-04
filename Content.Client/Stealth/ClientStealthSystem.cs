@@ -24,15 +24,15 @@ public sealed partial class ClientStealthSystem : StealthSystem
         _shader = ProtoMan.Index(Shader).InstanceUnique();
     }
 
-    private void SetShader(EntityUid uid, bool enabled, InStealthComponent? component = null, SpriteComponent? sprite = null)
+    private void SetShader(Entity<InStealthComponent?, SpriteComponent?> ent, bool enabled)
     {
-        if (!Resolve(uid, ref component, ref sprite, false))
+        if (!Resolve(ent, ref ent.Comp1, ref ent.Comp2, false))
             return;
 
-        _sprite.SetColor((uid, sprite), Color.White);
-        if (enabled && !_sprite.HasPostShader(uid, ContentPostShaderIds.Stealth))
+        _sprite.SetColor((ent, ent.Comp2), Color.White);
+        if (enabled && !_sprite.HasPostShader(ent.Owner, ContentPostShaderIds.Stealth))
         {
-            _sprite.SetPostShader((uid, sprite), new SpriteComponent.PostShaderArgs(ContentPostShaderIds.Stealth, _shader)
+            _sprite.SetPostShader((ent, ent.Comp2), new SpriteComponent.PostShaderArgs(ContentPostShaderIds.Stealth, _shader)
             {
                 GetScreenTexture = true,
                 RaiseShaderEvent = true,
@@ -41,32 +41,32 @@ public sealed partial class ClientStealthSystem : StealthSystem
         }
         else if (!enabled)
         {
-            _sprite.RemovePostShader((uid, sprite), ContentPostShaderIds.Stealth);
+            _sprite.RemovePostShader((ent, ent.Comp2), ContentPostShaderIds.Stealth);
         }
 
         if (enabled)
         {
-            if (HasComp<InteractionOutlineComponent>(uid))
-                component.HadOutline |= RemCompDeferred<InteractionOutlineComponent>(uid);
+            if (HasComp<InteractionOutlineComponent>(ent))
+                ent.Comp1.HadOutline |= RemCompDeferred<InteractionOutlineComponent>(ent);
         }
-        else if (component.HadOutline && !TerminatingOrDeleted(uid))
+        else if (ent.Comp1.HadOutline && !TerminatingOrDeleted(ent))
         {
-            EnsureComp<InteractionOutlineComponent>(uid);
-            component.HadOutline = false;
+            EnsureComp<InteractionOutlineComponent>(ent);
+            ent.Comp1.HadOutline = false;
         }
     }
 
     [SubscribeLocalEvent]
     private void OnStartup(Entity<InStealthComponent> ent, ref ComponentStartup args)
     {
-        SetShader(ent, true, ent.Comp);
+        SetShader((ent, ent.Comp, null), true);
     }
 
     [SubscribeLocalEvent]
     private void OnShutdown(Entity<InStealthComponent> ent, ref ComponentShutdown args)
     {
         if (args.LifeStage != EntityLifeStage.Terminating)
-            SetShader(ent, false, ent.Comp);
+            SetShader((ent, ent.Comp, null), false);
     }
 
     [SubscribeLocalEvent]
