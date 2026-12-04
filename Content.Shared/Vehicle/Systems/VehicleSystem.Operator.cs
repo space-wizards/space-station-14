@@ -55,6 +55,17 @@ public sealed partial class VehicleSystem
         TryRemoveOperator((ent, vehicle));
     }
 
+    [SubscribeLocalEvent]
+    private void OnVehicleOperatorSet(Entity<VehicleComponent> ent, ref VehicleOperatorSetEvent args)
+    {
+        if (args.OldOperator is null &&
+            args.NewOperator is { } enteringOperator &&
+            ent.Comp.EntrySuccessSound is { } sound)
+        {
+            _audio.PlayPredicted(sound, enteringOperator, enteringOperator);
+        }
+    }
+
     /// <summary>
     /// Attempts to get the container configured for a container vehicle's operator.
     /// </summary>

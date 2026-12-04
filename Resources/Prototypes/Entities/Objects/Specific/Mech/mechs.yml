@@ -9,6 +9,8 @@
   - type: MechAir
   - type: Vehicle
     canAttack: true
+    entrySuccessSound: !type:SoundPathSpecifier
+      path: /Audio/Mecha/nominal.ogg
   - type: ContainerVehicle
     containerId: "mech-pilot-slot"
   - type: ContainerVehicleEntry
