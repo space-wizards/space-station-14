@@ -8,7 +8,7 @@
   components:
   - type: Sprite
     layers:
-    - state: plain-slice
+    - state: plain-slice # because of the use of layers for those sprites it conflicts with the lung; we thus have to set layers manually. Bread dogs dont have this problem
 
 - type: entity
   parent: [ FoodCakeCheeseSlice, OrganAnimalStomach ]
@@ -36,6 +36,11 @@
   suffix: Kidneys
 
 # bread dog
+
+- type: entity
+  parent: [ FoodBreadSausageSlice, OrganAnimalLungs ]
+  id: OrganBreadDogLungs
+  suffix: Lungs
 
 - type: entity
   parent: [ FoodBreadSausageSlice, OrganAnimalStomach ]
