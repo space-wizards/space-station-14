@@ -9,63 +9,29 @@
     - state: green
     - sprite: Mobs/Species/Human/parts.rsi
       state: full
-  - type: ConditionalSpawner
-    prototypes:
-    - MobHuman
+  - type: EntityTableSpawner
+    table:
+      id: MobHuman
 
+# This spawner is placed in dev map near the player spawn to facilitate rapid development
+# The table can be replaced in cases where you need to test an entity during frequent rebuilds
 - type: entity
   parent: MarkerBase
-  id: DevSpawner1
-  name: dev spawner 1
+  id: DevSpawner
+  name: dev spawner
   suffix: DEBUG
   components:
   - type: Sprite
     layers:
     - state: blue
     - sprite: Effects/crayondecals.rsi
-      state: 1
+      state: d
+      offset: -0.3, 0
+    - sprite: Effects/crayondecals.rsi
+      state: e
+    - sprite: Effects/crayondecals.rsi
+      state: v
+      offset: 0.25, 0
   - type: EntityTableSpawner
     table:
       id: MachineFrame
-
-- type: entity
-  parent: MarkerBase
-  id: DevSpawner2
-  name: dev spawner 2
-  suffix: DEBUG
-  components:
-  - type: Sprite
-    layers:
-    - state: blue
-    - sprite: Effects/crayondecals.rsi
-      state: 2
-  - type: EntityTableSpawner
-    table: !type:NoneSelector
-
-- type: entity
-  parent: MarkerBase
-  id: DevSpawner3
-  name: dev spawner 3
-  suffix: DEBUG
-  components:
-  - type: Sprite
-    layers:
-    - state: blue
-    - sprite: Effects/crayondecals.rsi
-      state: 3
-  - type: EntityTableSpawner
-    table: !type:NoneSelector
-
-- type: entity
-  parent: MarkerBase
-  id: DevSpawner4
-  name: dev spawner 4
-  suffix: DEBUG
-  components:
-  - type: Sprite
-    layers:
-    - state: blue
-    - sprite: Effects/crayondecals.rsi
-      state: 4
-  - type: EntityTableSpawner
-    table: !type:NoneSelector
