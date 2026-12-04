@@ -249,7 +249,7 @@ public sealed partial class HijackBeaconSystem : EntitySystem
         Dirty(beaconXForm.GridUid.Value, station);
 
         // Broadcast that the ATS has been hacked.
-        var ev = new HijackBeaconSuccessEvent(ent.Comp.Fine, GetNetEntity(beaconXForm.GridUid));
+        var ev = new HijackBeaconSuccessEvent(ent.Comp.Fine, GetNetEntity(_station.GetOwningStation(beaconXForm.GridUid.Value)));
         RaiseLocalEvent(ref ev);
 
         //global announcement
