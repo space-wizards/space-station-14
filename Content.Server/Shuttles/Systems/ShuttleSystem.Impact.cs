@@ -1,4 +1,3 @@
-using Content.Server.Shuttles.Components;
 using Content.Shared.Atmos.Components;
 using Content.Shared.Audio;
 using Content.Shared.CCVar;
@@ -6,7 +5,6 @@ using Content.Shared.Damage;
 using Content.Shared.Database;
 using Content.Shared.Maps;
 using Content.Shared.Physics;
-using Content.Shared.Projectiles;
 using Robust.Shared.Audio;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -18,6 +16,7 @@ using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using System.Numerics;
 using Content.Shared.Damage.Components;
+using Content.Shared.Shuttles.Components;
 
 namespace Content.Server.Shuttles.Systems;
 
@@ -104,6 +103,14 @@ public sealed partial class ShuttleSystem
         var worldPoints = args.WorldPoints;
         var worldNormal = args.WorldNormal;
 
+        var selfImmune = component.Invulnerable;
+        var otherImmune = component.Harmless;
+        if (TryComp<ShuttleComponent>(args.OtherEntity, out var comp))
+        {
+            selfImmune |= comp.Harmless;
+            otherImmune |= comp.Invulnerable;
+        }
+
         for (var i = 0; i < worldPoints.Length; i++)
         {
             var worldPoint = worldPoints[i];
@@ -138,11 +145,11 @@ public sealed partial class ShuttleSystem
             var coordinates = new EntityCoordinates(ourXform.MapUid.Value, worldPoint);
 
             var volume = MathF.Min(10f, MathF.Pow(jungleDiff, 0.5f) - 5f);
-            var audioParams = AudioParams.Default.WithVariation(SharedContentAudioSystem.DefaultVariation).WithVolume(volume);
+            var audioParams = AudioParams.Default.WithVariation(SharedContentAudioSystem.DefaultVariation).AddVolume(volume);
             _audio.PlayPvs(_shuttleImpactSound, coordinates, audioParams);
 
-            // if we're not enabled, stop after playing sound
-            if (!_enabled)
+            // if we're not enabled or both grids are immune to damaging collisions, stop after playing sound
+            if (!_enabled || selfImmune && otherImmune)
                 continue;
 
             // Convert the collision point directly to tile indices
@@ -183,8 +190,8 @@ public sealed partial class ShuttleSystem
             var totalInertia = ourVelocity * ourMass + otherVelocity * otherMass;
             var inelasticVel = totalInertia / (ourMass + otherMass);
 
-            DoGridImpact((args.OurEntity, ourGrid, ourXform, ourBody), args.OurFixture, inelasticVel, ourVelocity, ourTile, ourTiles, toUsEnergy);
-            DoGridImpact((args.OtherEntity, otherGrid, otherXform, otherBody), args.OtherFixture, inelasticVel, otherVelocity, otherTile, otherTiles, toOtherEnergy);
+            DoGridImpact((args.OurEntity, ourGrid, ourXform, ourBody), args.OurFixture, inelasticVel, ourVelocity, ourTile, ourTiles, toUsEnergy, !selfImmune);
+            DoGridImpact((args.OtherEntity, otherGrid, otherXform, otherBody), args.OtherFixture, inelasticVel, otherVelocity, otherTile, otherTiles, toOtherEnergy, !otherImmune);
         }
     }
 
@@ -194,7 +201,8 @@ public sealed partial class ShuttleSystem
                               Vector2 velocity,
                               Vector2i tile,
                               int tiles,
-                              float energy)
+                              float energy,
+                              bool destructive)
     {
         // for readability to not have .Comp1 .Comp2 for everything
         var (_, grid, xform, body) = ent;
@@ -209,7 +217,8 @@ public sealed partial class ShuttleSystem
         _physics.ApplyLinearImpulse(ent, deltaV * body.FixturesMass, body: body);
 
         // process tile and entity damage
-        ProcessImpactZone(ent, grid, tile, energy, deltaV.Normalized(), radius);
+        if (destructive)
+            ProcessImpactZone(ent, grid, tile, energy, deltaV.Normalized(), radius);
 
         // throw every entity on grid if the impulse is not negligible
         if (deltaV.Length() > _minImpulseVelocity)
