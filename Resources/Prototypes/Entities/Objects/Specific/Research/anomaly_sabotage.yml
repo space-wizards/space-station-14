@@ -1,0 +1,13 @@
+- type: entity
+  parent: [BaseItem, BaseSyndicateContraband]
+  id: AnomalySabotage
+  name: anomaly bug
+  description: uplink-anomaly-bug-desc
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Research/anomaly_bug.rsi
+    state: icon
+  - type: Item
+    size: Tiny
+    sprite: Objects/Specific/Research/anomaly_bug.rsi
+  - type: AnomalySabotage

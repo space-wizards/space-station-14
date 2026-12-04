@@ -18,3 +18,22 @@
     blacklist:
       components:
       - SurplusBundle
+
+- type: listing
+  id: UplinkAnomalySabotage
+  name: uplink-anomaly-bug-name
+  description: uplink-anomaly-bug-desc
+  productEntity: AnomalySabotage
+  categories:
+    - UplinkObjective
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 3
+  - !type:BuyerObjectiveWhitelistCondition
+    whitelist:
+      components:
+      - SupercriticalAnomaliesCondition
+  - !type:BuyerWhitelistCondition
+    blacklist:
+      components:
+      - SurplusBundle
