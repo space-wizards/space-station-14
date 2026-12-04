@@ -85,18 +85,18 @@
 
 # variant of MeleeCombatCompound which doesn't attempt to pick up weapons
 - type: htnCompound
-  id: MeleeCombatCompoundNoWeaponPickup
+  id: MeleeCombatCompoundZombie
   branches:
     - tasks:
         - !type:HTNPrimitiveTask
           operator: !type:UtilityOperator
             proto: NearbyMeleeTargets
         - !type:HTNCompoundTask
-          task: BeforeMeleeAttackTargetCompoundNoWeaponPickup
+          task: BeforeMeleeAttackTargetCompoundZombie
 
 # variant of BeforeMeleeAttackTargetCompound which doesn't attempt to pick up weapons
 - type: htnCompound
-  id: BeforeMeleeAttackTargetCompoundNoWeaponPickup
+  id: BeforeMeleeAttackTargetCompoundZombie
   branches:
     - preconditions:
         - !type:BuckledPrecondition

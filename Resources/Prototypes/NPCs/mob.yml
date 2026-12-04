@@ -112,7 +112,7 @@
   branches:
     - tasks:
         - !type:HTNCompoundTask
-          task: MeleeCombatCompoundNoWeaponPickup
+          task: MeleeCombatCompoundZombie
     - tasks:
         - !type:HTNCompoundTask
           task: IdleCompound
