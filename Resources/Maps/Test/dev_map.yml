@@ -4,8 +4,8 @@ meta:
   engineVersion: 298.0.0
   forkId: ""
   forkVersion: ""
-  time: 12/03/2026 21:13:40
-  entityCount: 3699
+  time: 12/04/2026 00:01:59
+  entityCount: 3696
 maps:
 - 23
 grids:
@@ -14,6 +14,9 @@ grids:
 - 2869
 orphans: []
 nullspace:
+- 2281
+- 2282
+- 2701
 - 3682
 - 3683
 - 3684
@@ -29,9 +32,6 @@ nullspace:
 - 3694
 - 3695
 - 3696
-- 3697
-- 3698
-- 3699
 tilemap:
   0: Space
   24: FloorAstroGrass
@@ -215,6 +215,9 @@ entities:
     - type: GasTileOverlay
     - type: ChunkContainer
       chunkEntities:
+      - 2281
+      - 2282
+      - 2701
       - 3682
       - 3683
       - 3684
@@ -230,9 +233,6 @@ entities:
       - 3694
       - 3695
       - 3696
-      - 3697
-      - 3698
-      - 3699
     - type: SpreaderGrid
     - type: Broadphase
     - type: GridPathfinding
@@ -10104,7 +10104,7 @@ entities:
       pos: 53.5,44.5
 - proto: ChunkEntity
   entities:
-  - uid: 3682
+  - uid: 2281
     components:
     - type: ChunkEntity
       root: 1
@@ -10302,7 +10302,7 @@ entities:
           decals:
             161: 36,39
             162: 37,39
-  - uid: 3683
+  - uid: 2282
     components:
     - type: ChunkEntity
       root: 1
@@ -10328,7 +10328,7 @@ entities:
             color: '#FFFFFFFF'
           decals:
             201: 31,46
-  - uid: 3684
+  - uid: 2701
     components:
     - type: ChunkEntity
       root: 1
@@ -10376,7 +10376,7 @@ entities:
             color: '#FFFFFFFF'
           decals:
             539: 63,64
-  - uid: 3685
+  - uid: 3682
     components:
     - type: ChunkEntity
       root: 1
@@ -10418,7 +10418,7 @@ entities:
           decals:
             540: 64,64
             541: 65,64
-  - uid: 3686
+  - uid: 3683
     components:
     - type: ChunkEntity
       root: 1
@@ -10605,7 +10605,7 @@ entities:
           decals:
             546: 64,56
             547: 65,56
-  - uid: 3687
+  - uid: 3684
     components:
     - type: ChunkEntity
       root: 1
@@ -10895,7 +10895,7 @@ entities:
             color: '#FFFFFFFF'
           decals:
             146: 57,21
-  - uid: 3688
+  - uid: 3685
     components:
     - type: ChunkEntity
       root: 1
@@ -11057,7 +11057,7 @@ entities:
             color: '#FFFFFFFF'
           decals:
             545: 63,56
-  - uid: 3689
+  - uid: 3686
     components:
     - type: ChunkEntity
       root: 1
@@ -11387,7 +11387,7 @@ entities:
             210: 54,42
             211: 55,42
             261: 49,41
-  - uid: 3690
+  - uid: 3687
     components:
     - type: ChunkEntity
       root: 1
@@ -11477,7 +11477,7 @@ entities:
             color: '#FFFFFFFF'
           decals:
             323: 78,14
-  - uid: 3691
+  - uid: 3688
     components:
     - type: ChunkEntity
       root: 1
@@ -11567,7 +11567,7 @@ entities:
             color: '#FFFFFFFF'
           decals:
             336: 71,33
-  - uid: 3692
+  - uid: 3689
     components:
     - type: ChunkEntity
       root: 1
@@ -11701,7 +11701,7 @@ entities:
           decals:
             398: 45,63
             399: 46,63
-  - uid: 3693
+  - uid: 3690
     components:
     - type: ChunkEntity
       root: 1
@@ -11769,7 +11769,7 @@ entities:
           decals:
             429: 30,23
             430: 30,26
-  - uid: 3694
+  - uid: 3691
     components:
     - type: ChunkEntity
       root: 1
@@ -11779,16 +11779,6 @@ entities:
       decals:
         version: 1
         nodes:
-        - node:
-            id: 1
-            color: '#D1D100FF'
-          decals:
-            1: 35,16
-        - node:
-            id: Box
-            color: '#FFFFFFFF'
-          decals:
-            0: 35,16
         - node:
             id: GrayConcreteTrimInnerNe
             color: '#FFFFFFFF'
@@ -11898,7 +11888,7 @@ entities:
             656: 39,16
             657: 39,17
             658: 39,18
-  - uid: 3695
+  - uid: 3692
     components:
     - type: ChunkEntity
       root: 1
@@ -11920,7 +11910,7 @@ entities:
           decals:
             334: 75,16
             335: 75,17
-  - uid: 3696
+  - uid: 3693
     components:
     - type: ChunkEntity
       root: 1
@@ -11930,16 +11920,6 @@ entities:
       decals:
         version: 1
         nodes:
-        - node:
-            id: 3
-            color: '#D1D100FF'
-          decals:
-            0: 37,7
-        - node:
-            id: Box
-            color: '#FFFFFFFF'
-          decals:
-            1: 37,7
         - node:
             id: WoodTrimThinCornerSe
             color: '#FFFFFFFF'
@@ -11957,7 +11937,7 @@ entities:
             653: 40,15
             654: 41,15
             655: 42,15
-  - uid: 3697
+  - uid: 3694
     components:
     - type: ChunkEntity
       root: 1
@@ -11973,46 +11953,16 @@ entities:
             cleanable: True
           decals:
             368: 39.592293,65.77571
-  - uid: 3698
+  - uid: 3695
     components:
     - type: ChunkEntity
       root: 1
       chunk: 3,0
-    - type: DecalChunk
-      maxDecalId: 1
-      decals:
-        version: 1
-        nodes:
-        - node:
-            id: 4
-            color: '#D1D100FF'
-          decals:
-            0: 53,9
-        - node:
-            id: Box
-            color: '#FFFFFFFF'
-          decals:
-            1: 53,9
-  - uid: 3699
+  - uid: 3696
     components:
     - type: ChunkEntity
       root: 1
       chunk: 1,0
-    - type: DecalChunk
-      maxDecalId: 1
-      decals:
-        version: 1
-        nodes:
-        - node:
-            id: 2
-            color: '#D1D100FF'
-          decals:
-            0: 29,7
-        - node:
-            id: Box
-            color: '#FFFFFFFF'
-          decals:
-            1: 29,7
 - proto: CircuitImprinter
   entities:
   - uid: 2646
@@ -13365,34 +13315,13 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 61.5,40.5
-- proto: DevSpawner1
-  entities:
-  - uid: 2281
-    components:
-    - type: Transform
-      parent: 1
-      pos: 35.5,16.5
-- proto: DevSpawner2
+- proto: DevSpawner
   entities:
   - uid: 2280
     components:
     - type: Transform
       parent: 1
-      pos: 29.5,7.5
-- proto: DevSpawner3
-  entities:
-  - uid: 2282
-    components:
-    - type: Transform
-      parent: 1
-      pos: 37.5,7.5
-- proto: DevSpawner4
-  entities:
-  - uid: 2701
-    components:
-    - type: Transform
-      parent: 1
-      pos: 53.5,9.5
+      pos: 35.5,16.5
 - proto: DisposalBend
   entities:
   - uid: 2474
