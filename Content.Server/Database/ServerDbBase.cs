@@ -908,19 +908,19 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
                 {
                     query = query.Where(log =>
                         log.Players.Any(p => filter.AnyPlayers.Contains(p.PlayerUserId)) ||
-                        log.Players.Count == 0 && filter.IncludeNonPlayers);
+                        !log.Players.Any() && filter.IncludeNonPlayers);
                 }
 
                 if (filter.AllPlayers != null)
                 {
                     query = query.Where(log =>
                         log.Players.All(p => filter.AllPlayers.Contains(p.PlayerUserId)) ||
-                        log.Players.Count == 0 && filter.IncludeNonPlayers);
+                        !log.Players.Any() && filter.IncludeNonPlayers);
                 }
             }
             else
             {
-                query = query.Where(log => log.Players.Count == 0);
+                query = query.Where(log => !log.Players.Any());
             }
 
             if (filter.LastLogId != null)
