@@ -22,6 +22,10 @@ public sealed class EntityPrototypeComponentsTest : GameTest
 {
     [SidedDependency(Side.Server)] private readonly IResourceManager _sResourceManager = default!;
 
+    private static readonly HashSet<EntProtoId> IgnoredSpawnOnUse =
+    [
+    ];
+
     [Test]
     public async Task PrototypesHaveKnownComponents()
     {
@@ -176,6 +180,9 @@ public sealed class EntityPrototypeComponentsTest : GameTest
         {
             foreach (var proto in SProtoMan.EnumeratePrototypes<EntityPrototype>())
             {
+                if (IgnoredSpawnOnUse.Contains(proto.ID))
+                    continue;
+
                 foreach (var comp in spawnOnUseCompNames)
                 {
                     if (proto.HasComp(comp))
@@ -195,7 +202,11 @@ public sealed class EntityPrototypeComponentsTest : GameTest
                     triggers.Clear();
                 }
 
-                Assert.That(comps.Count <= 1, $"Prototype {proto.ID} has multiple SpawnOnUse type components [{string.Join(", ", comps)}], this may result in unintended consequences.");
+                Assert.That(comps.Count <= 1,
+                    $"""
+                    Prototype {proto.ID} has multiple SpawnOnUse type components [{string.Join(", ", comps)}], this may result in unintended behaviours.
+                    If this is intentional, add the {proto.ID} to {nameof(IgnoredSpawnOnUse)} in {nameof(EntityPrototypeComponentsTest)}.
+                    """);
 
                 comps.Clear();
             }
