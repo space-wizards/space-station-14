@@ -462,6 +462,22 @@
   - type: Construction
     graph: Pizza
     node: start
+    # Chef reworkie shitte :3
+  - type: Temperature
+  - type: Cooking
+    minimumTemperature: 100          # temperature required for timer to progress
+    timeCookedThreshold: 10          # number the timer must reach before triggering 
+  - type: ContainerContainer
+    containers:
+      food_inventory: !type:Container
+  - type: FoodStorage
+    soundSpecifier: /Audio/Effects/lightburn.ogg
+    whitelist:
+      components:
+      - Edible
+      - FitsInDispenser
+      - Pill
+      - Produce
 
 - type: entity
   parent: FoodDoughSliceBase
