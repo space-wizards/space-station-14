@@ -12,6 +12,17 @@ public sealed partial class ClientMechSystem : MechSystem
     [Dependency] private SpriteSystem _sprite = default!;
 
     [SubscribeLocalEvent]
+    private void OnToggleEquipmentAction(EntityUid uid, MechComponent component, MechToggleEquipmentEvent args)
+    {
+        if (args.Handled)
+            return;
+
+        var ev = new MechOpenEquipmentRadialEvent();
+        RaiseLocalEvent(uid, ref ev);
+        args.Handled = true;
+    }
+
+    [SubscribeLocalEvent]
     private void OnAppearanceChanged(Entity<MechComponent> ent, ref AppearanceChangeEvent args)
     {
         if (args.Sprite == null)
