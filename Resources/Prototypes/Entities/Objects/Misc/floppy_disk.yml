@@ -100,8 +100,11 @@
   components:
   - type: WhitelistTriggerCondition
     userWhitelist:
+      requireAll: true
       components:
       - PowerMonitoringConsole
+      tags:
+      - UnprotectedFromViruses
   - type: AddGameRuleOnTrigger
     gameRule: VirusBreakerFlip
   - type: Label
@@ -114,6 +117,7 @@
   components:
   - type: WhitelistTriggerCondition
     userWhitelist:
+      requireAll: true
       components:
       - GeneralStationRecordConsole
       tags:
@@ -130,6 +134,7 @@
   components:
   - type: WhitelistTriggerCondition
     userWhitelist:
+      requireAll: true
       components:
       - AtmosMonitoringConsole
       tags:
@@ -146,6 +151,7 @@
   components:
   - type: WhitelistTriggerCondition
     userWhitelist:
+      requireAll: true
       components:
       - PowerMonitoringConsole
       tags:
@@ -162,6 +168,7 @@
   components:
   - type: WhitelistTriggerCondition
     userWhitelist:
+      requireAll: true
       components:
       - AtmosMonitoringConsole
       tags:
@@ -178,6 +185,7 @@
   components:
   - type: WhitelistTriggerCondition
     userWhitelist:
+      requireAll: true
       components:
       - AtmosAlertsComputer
       tags:
@@ -194,6 +202,7 @@
   components:
   - type: WhitelistTriggerCondition
     userWhitelist:
+      requireAll: true
       components:
       - AtmosAlertsComputer
       tags:
@@ -210,6 +219,7 @@
   components:
   - type: WhitelistTriggerCondition
     userWhitelist:
+      requireAll: true
       components:
       - AtmosAlertsComputer
       tags:
@@ -226,6 +236,7 @@
   components:
   - type: WhitelistTriggerCondition
     userWhitelist:
+      requireAll: true
       components:
       - AtmosAlertsComputer
       tags:
@@ -246,6 +257,7 @@
     - state: datadisk_icon
   - type: WhitelistTriggerCondition
     userWhitelist:
+      requireAll: true
       components:
       - CommunicationsConsole
       tags:
