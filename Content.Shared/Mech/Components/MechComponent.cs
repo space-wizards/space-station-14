@@ -3,7 +3,6 @@ using Content.Shared.Whitelist;
 using Robust.Shared.Audio;
 using Robust.Shared.Containers;
 using Robust.Shared.GameStates;
-using Robust.Shared.Prototypes;
 
 namespace Content.Shared.Mech.Components;
 
@@ -105,17 +104,6 @@ public sealed partial class MechComponent : Component
     [DataField]
     public SoundSpecifier EntrySuccessSound = new SoundPathSpecifier("/Audio/Mecha/nominal.ogg");
 
-    #region Action Prototypes
-    [DataField]
-    public EntProtoId MechCycleAction = "ActionMechCycleEquipment";
-
-    [DataField]
-    public EntProtoId MechUiAction = "ActionMechOpenUI";
-
-    [DataField]
-    public EntProtoId MechEjectAction = "ActionMechEject";
-    #endregion
-
     #region Visualizer States
     [DataField]
     public string? BaseState;
@@ -126,8 +114,4 @@ public sealed partial class MechComponent : Component
     [DataField]
     public string? BrokenState;
     #endregion
-
-    [DataField] public EntityUid? MechCycleActionEntity;
-    [DataField] public EntityUid? MechUiActionEntity;
-    [DataField] public EntityUid? MechEjectActionEntity;
 }
