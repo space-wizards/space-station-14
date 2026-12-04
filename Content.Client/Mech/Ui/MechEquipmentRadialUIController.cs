@@ -3,7 +3,6 @@ using Content.Shared.Mech;
 using Content.Shared.Mech.Components;
 using JetBrains.Annotations;
 using Robust.Client.UserInterface.Controllers;
-using Robust.Shared.Utility;
 
 namespace Content.Client.Mech.Ui;
 
@@ -22,7 +21,7 @@ public sealed partial class MechEquipmentRadialUIController : UIController
         if (!_entManager.TryGetComponent<MechComponent>(mechEntity, out var mechComp))
             return;
 
-        _menu = new SimpleRadialMenu();
+        _menu = UIManager.CreateWindow<SimpleRadialMenu>();
         var options = ConvertToButtons(mechComp);
         _menu.SetButtons(options);
         _menu.OpenCentered();
@@ -32,11 +31,7 @@ public sealed partial class MechEquipmentRadialUIController : UIController
     {
         var options = new List<RadialMenuOptionBase>
         {
-            new RadialMenuActionOption<string>(_ =>
-                {
-                    _entManager.RaisePredictiveEvent(new RequestMechEquipmentSelectEvent { Equipment = null });
-                },
-                "no_equipment")
+            new RadialMenuActionOption<NetEntity?>(SelectEquipment, null)
             {
                 ToolTip = Loc.GetString("mech-radial-no-equipment"),
                 IconSpecifier = null
@@ -48,28 +43,20 @@ public sealed partial class MechEquipmentRadialUIController : UIController
             if (!_entManager.TryGetComponent<MetaDataComponent>(equipment, out var metaData))
                 continue;
 
-            var equipmentEntity = equipment;
             var tooltip = metaData.EntityName;
-            SpriteSpecifier? sprite = null;
-
-            if (metaData.EntityPrototype != null)
-                sprite = new SpriteSpecifier.EntityPrototype(metaData.EntityPrototype.ID);
-
-            options.Add(new RadialMenuActionOption<string>(_ =>
-                {
-                    _entManager.RaisePredictiveEvent(new RequestMechEquipmentSelectEvent
-                    {
-                        Equipment = _entManager.GetNetEntity(equipmentEntity)
-                    });
-                },
-                metaData.EntityName)
+            options.Add(new RadialMenuActionOption<NetEntity?>(SelectEquipment, _entManager.GetNetEntity(equipment))
             {
                 ToolTip = tooltip,
-                IconSpecifier = RadialMenuIconSpecifier.With(sprite)
+                IconSpecifier = RadialMenuIconSpecifier.With(equipment)
             });
         }
 
         return options;
+    }
+
+    private void SelectEquipment(NetEntity? equipment)
+    {
+        _entManager.RaisePredictiveEvent(new RequestMechEquipmentSelectEvent { Equipment = equipment });
     }
 
     private void CloseMenu()
