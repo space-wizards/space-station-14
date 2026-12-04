@@ -969,18 +969,22 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
         public async IAsyncEnumerable<SharedAdminLog> GetAdminLogs(LogFilter? filter = null)
         {
             await using var db = await GetDb();
-            var query = GetAdminLogsQuery(db.DbContext, filter);
-            query = query.Include(log => log.Players);
+            // Drop json as the window doesn't care.
+            var query = GetAdminLogsQuery(db.DbContext, filter)
+                .AsNoTracking()
+                .Select(log => new
+                {
+                    log.Id,
+                    log.Type,
+                    log.Impact,
+                    log.Date,
+                    log.Message,
+                    Players = log.Players.Select(p => p.PlayerUserId).ToArray(),
+                });
 
             await foreach (var log in query.AsAsyncEnumerable())
             {
-                var players = new Guid[log.Players.Count];
-                for (var i = 0; i < log.Players.Count; i++)
-                {
-                    players[i] = log.Players[i].PlayerUserId;
-                }
-
-                yield return new SharedAdminLog(log.Id, log.Type, log.Impact, log.Date, log.Message, players);
+                yield return new SharedAdminLog(log.Id, log.Type, log.Impact, log.Date, log.Message, log.Players);
             }
         }
 
