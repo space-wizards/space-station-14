@@ -11,6 +11,10 @@
       reagents:
       - ReagentId: Blood
         Quantity: 650
+    damageBleedModifiers: BloodlossDragon
+    bloodRefreshAmount: 5
+    maxBleedAmount: 20
+    bleedReductionAmount: 0.5
   - type: GhostRole
     allowMovement: true
     allowSpeech: true
@@ -149,7 +153,7 @@
       components:
       - MobState
     chemical: Ichor
-    healRate: 7.5
+    healRate: 20
     whitelist:
       components:
       - MobState

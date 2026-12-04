@@ -19,3 +19,21 @@
     Shock: 0.0
     Slash: 0.25
     Structural: 0.0
+
+- type: damageModifierSet
+  id: BloodlossDragon
+  coefficients:
+    Asphyxiation: 0.0
+    Bloodloss: 0.0 # no double dipping
+    Blunt: 0.04
+    Caustic: 0.0
+    Cellular: 0.0
+    Cold: 0.0
+    Heat: -0.25 # heat damage cauterizes wounds, but will still hurt obviously.
+    Holy: 0
+    Piercing: 0.1
+    Poison: 0.0
+    Radiation: 0.0
+    Shock: 0.0
+    Slash: 0.125
+    Structural: 0.0
