@@ -149,7 +149,7 @@
         - !type:HTNPrimitiveTask
           operator: !type:UseItemInHandOperator
           
-          # Melee combat (unarmed or otherwise)
+    # Melee combat (unarmed or otherwise)
     - tasks:
         - !type:HTNCompoundTask
           task: MeleeAttackTargetCompound
