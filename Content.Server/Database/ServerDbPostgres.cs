@@ -395,7 +395,17 @@ WHERE to_tsvector('english'::regconfig, a.message) @@ websearch_to_tsquery('engl
             await _prefsSemaphore.WaitAsync(cancel);
 
             if (_msLag > 0)
-                await Task.Delay(_msLag, cancel);
+            {
+                try
+                {
+                    await Task.Delay(_msLag, cancel);
+                }
+                catch
+                {
+                    _prefsSemaphore.Release();
+                    throw;
+                }
+            }
 
             return new DbGuardImpl(this, new PostgresServerDbContext(_options));
         }

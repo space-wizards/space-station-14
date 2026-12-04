@@ -980,10 +980,11 @@ namespace Content.Server.Database
 
         public async IAsyncEnumerable<string> GetAdminLogMessages(LogFilter? filter = null)
         {
-            await using var db = await GetDb();
+            var cancel = filter?.CancellationToken ?? default;
+            await using var db = await GetDb(cancel);
             var query = GetAdminLogsQuery(db.DbContext, filter);
 
-            await foreach (var log in query.Select(log => log.Message).AsAsyncEnumerable())
+            await foreach (var log in query.Select(log => log.Message).AsAsyncEnumerable().WithCancellation(cancel))
             {
                 yield return log;
             }
@@ -991,7 +992,8 @@ namespace Content.Server.Database
 
         public async IAsyncEnumerable<SharedAdminLog> GetAdminLogs(LogFilter? filter = null)
         {
-            await using var db = await GetDb();
+            var cancel = filter?.CancellationToken ?? default;
+            await using var db = await GetDb(cancel);
             // Drop json as the window doesn't care.
             var query = GetAdminLogsQuery(db.DbContext, filter)
                         .AsNoTracking()
@@ -1006,7 +1008,7 @@ namespace Content.Server.Database
                             )
                         );
 
-            await foreach (var log in query.AsAsyncEnumerable())
+            await foreach (var log in query.AsAsyncEnumerable().WithCancellation(cancel))
             {
                 yield return log;
             }
@@ -1014,10 +1016,11 @@ namespace Content.Server.Database
 
         public async IAsyncEnumerable<JsonDocument> GetAdminLogsJson(LogFilter? filter = null)
         {
-            await using var db = await GetDb();
+            var cancel = filter?.CancellationToken ?? default;
+            await using var db = await GetDb(cancel);
             var query = GetAdminLogsQuery(db.DbContext, filter);
 
-            await foreach (var json in query.Select(log => log.Json).AsAsyncEnumerable())
+            await foreach (var json in query.Select(log => log.Json).AsAsyncEnumerable().WithCancellation(cancel))
             {
                 yield return json;
             }
