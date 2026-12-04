@@ -85,8 +85,7 @@
   - type: Fixtures
     fixtures:
       fix1:
-        shape:
-          !type:PhysShapeCircle
+        shape: !type:PhysShapeCircle
           radius: 0.45
         density: 1000
         mask:
@@ -109,15 +108,13 @@
     - Robotics
   - type: Destructible
     thresholds:
-    - trigger:
-        !type:DamageTrigger
+    - trigger: !type:DamageTrigger
         damage: 400
       behaviors:
       - !type:PlaySoundBehavior
         sound:
           collection: MetalBreak
-    - trigger:
-        !type:DamageTrigger
+    - trigger: !type:DamageTrigger
         damage: 275
       behaviors:
       - !type:PlaySoundBehavior
@@ -125,8 +122,8 @@
           collection: MetalBreak
 
 - type: entity
-  id: MechRipley
   parent: BaseMech
+  id: MechRipley
   name: Ripley APLU
   description: Versatile and lightly armored, the Ripley is useful for almost any heavy work scenario. The "APLU" stands for Autonomous Power Loading Unit.
   components:
@@ -146,7 +143,7 @@
         Shock: 0.75
     operatorWhitelist:
       components:
-        - HumanoidProfile
+      - HumanoidProfile
   - type: VehicleHandBlocker
     blockedHands: 2
   - type: MeleeWeapon
@@ -174,7 +171,7 @@
   parent: BaseMech
   id: MechHonker
   name: H.O.N.K.
-  description: "Produced by \"Tyranny of Honk, INC\", this exosuit is designed as heavy clown-support. Used to spread the fun and joy of life. HONK!"
+  description: Produced by "Tyranny of Honk, INC", this exosuit is designed as heavy clown-support. Used to spread the fun and joy of life. HONK!
   components:
   - type: Sprite
     sprite: Objects/Specific/Mech/honker.rsi
@@ -212,7 +209,7 @@
   parent: BaseMech
   id: MechHamtr
   name: HAMTR
-  description: "An experimental mech which uses a brain–computer interface to connect directly to a hamsters brain."
+  description: An experimental mech which uses a brain–computer interface to connect directly to a hamsters brain.
   components:
   - type: Sprite
     sprite: Objects/Specific/Mech/hamtr.rsi
@@ -271,8 +268,7 @@
   - type: Fixtures
     fixtures:
       fix1:
-        shape:
-          !type:PhysShapeCircle
+        shape: !type:PhysShapeCircle
           radius: 0.15
         density: 80
         mask:

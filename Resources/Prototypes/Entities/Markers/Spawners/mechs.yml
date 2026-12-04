@@ -1,27 +1,27 @@
 - type: entity
-  name: Ripley APLU Spawner
-  id: SpawnMechRipley
   parent: MarkerBase
+  id: SpawnMechRipley
+  name: Ripley APLU Spawner
   components:
   - type: Sprite
     layers:
-      - state: green
-      - sprite: Objects/Specific/Mech/ripley.rsi
-        state: base
+    - state: green
+    - sprite: Objects/Specific/Mech/ripley.rsi
+      state: base
   - type: ConditionalSpawner
     prototypes:
-      - MechRipleyBattery
+    - MechRipleyBattery
 
 - type: entity
-  name: H.O.N.K. Spawner
-  id: SpawnMechHonker
   parent: MarkerBase
+  id: SpawnMechHonker
+  name: H.O.N.K. Spawner
   components:
   - type: Sprite
     layers:
-      - state: green
-      - sprite: Objects/Specific/Mech/honker.rsi
-        state: base
+    - state: green
+    - sprite: Objects/Specific/Mech/honker.rsi
+      state: base
   - type: ConditionalSpawner
     prototypes:
-      - MechHonkerBattery
+    - MechHonkerBattery
