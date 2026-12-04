@@ -15,4 +15,4 @@
       sprite: Clothing/Neck/Scarfs/red.rsi
     - type: ChameleonClothing
       slot: [NECK]
-      default: ClothingNeckScarfStripedRed
+      copyTarget: ClothingNeckScarfStripedRed

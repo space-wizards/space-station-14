@@ -23,7 +23,7 @@
   components:
   - type: ChameleonClothing
     slot: Neck
-#    default: ClothingNeckLGBTPin
+#    copyTarget: ClothingNeckLGBTPin
     requireTag: GenderPin
     affectedByEmp: false
   - type: UserInterface
@@ -48,7 +48,7 @@
   - type: Clothing
     equippedPrefix: lgbt
   - type: ChameleonClothing
-    default: ClothingNeckLGBTPin
+    copyTarget: ClothingNeckLGBTPin
 
 - type: entity
   parent: ClothingGenderPinBase
@@ -61,7 +61,7 @@
   - type: Clothing
     equippedPrefix: ally
   - type: ChameleonClothing
-    default: ClothingNeckAllyPin
+    copyTarget: ClothingNeckAllyPin
 
 - type: entity
   parent: ClothingGenderPinBase
@@ -74,7 +74,7 @@
   - type: Clothing
     equippedPrefix: aro
   - type: ChameleonClothing
-    default: ClothingNeckAromanticPin
+    copyTarget: ClothingNeckAromanticPin
 
 - type: entity
   parent: ClothingGenderPinBase
@@ -87,7 +87,7 @@
   - type: Clothing
     equippedPrefix: aroace
   - type: ChameleonClothing
-    default: ClothingNeckAroacePin
+    copyTarget: ClothingNeckAroacePin
 
 - type: entity
   parent: ClothingGenderPinBase
@@ -100,7 +100,7 @@
   - type: Clothing
     equippedPrefix: asex
   - type: ChameleonClothing
-    default: ClothingNeckAsexualPin
+    copyTarget: ClothingNeckAsexualPin
 
 - type: entity
   parent: ClothingGenderPinBase
@@ -113,7 +113,7 @@
   - type: Clothing
     equippedPrefix: bi
   - type: ChameleonClothing
-    default: ClothingNeckBisexualPin
+    copyTarget: ClothingNeckBisexualPin
 
 - type: entity
   parent: ClothingGenderPinBase
@@ -126,7 +126,7 @@
   - type: Clothing
     equippedPrefix: gay
   - type: ChameleonClothing
-    default: ClothingNeckGayPin
+    copyTarget: ClothingNeckGayPin
 
 - type: entity
   parent: ClothingGenderPinBase
@@ -139,7 +139,7 @@
   - type: Clothing
     equippedPrefix: inter
   - type: ChameleonClothing
-    default: ClothingNeckIntersexPin
+    copyTarget: ClothingNeckIntersexPin
 
 - type: entity
   parent: ClothingGenderPinBase
@@ -152,7 +152,7 @@
   - type: Clothing
     equippedPrefix: les
   - type: ChameleonClothing
-    default: ClothingNeckLesbianPin
+    copyTarget: ClothingNeckLesbianPin
 
 - type: entity
   parent: ClothingGenderPinBase
@@ -165,7 +165,7 @@
   - type: Clothing
     equippedPrefix: non
   - type: ChameleonClothing
-    default: ClothingNeckNonBinaryPin
+    copyTarget: ClothingNeckNonBinaryPin
 
 - type: entity
   parent: ClothingGenderPinBase
@@ -178,7 +178,7 @@
   - type: Clothing
     equippedPrefix: pan
   - type: ChameleonClothing
-    default: ClothingNeckPansexualPin
+    copyTarget: ClothingNeckPansexualPin
 
 - type: entity
   parent: ClothingGenderPinBase
@@ -191,7 +191,7 @@
   - type: Clothing
     equippedPrefix: plural
   - type: ChameleonClothing
-    default: ClothingNeckPluralPin
+    copyTarget: ClothingNeckPluralPin
 
 - type: entity
   parent: ClothingGenderPinBase
@@ -204,7 +204,7 @@
   - type: Clothing
     equippedPrefix: omni
   - type: ChameleonClothing
-    default: ClothingNeckOmnisexualPin
+    copyTarget: ClothingNeckOmnisexualPin
 
 - type: entity
   parent: ClothingGenderPinBase
@@ -217,7 +217,7 @@
   - type: Clothing
     equippedPrefix: gender
   - type: ChameleonClothing
-    default: ClothingNeckGenderqueerPin
+    copyTarget: ClothingNeckGenderqueerPin
 
 - type: entity
   parent: ClothingGenderPinBase
@@ -230,7 +230,7 @@
   - type: Clothing
     equippedPrefix: fluid
   - type: ChameleonClothing
-    default: ClothingNeckGenderfluidPin
+    copyTarget: ClothingNeckGenderfluidPin
 
 - type: entity
   parent: ClothingGenderPinBase
@@ -243,7 +243,7 @@
   - type: Clothing
     equippedPrefix: trans
   - type: ChameleonClothing
-    default: ClothingNeckTransPin
+    copyTarget: ClothingNeckTransPin
 
 - type: entity
   parent: ClothingNeckPinBase

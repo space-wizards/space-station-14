@@ -1,8 +1,11 @@
 using System.Linq;
 using Content.Shared.Access.Components;
+using Content.Shared.Access.Systems;
 using Content.Shared.Clothing.Components;
 using Content.Shared.Contraband;
 using Content.Shared.Emp;
+using Content.Shared.IdentityManagement;
+using Content.Shared.IdentityManagement.Components;
 using Content.Shared.Inventory;
 using Content.Shared.Inventory.Events;
 using Content.Shared.Item;
@@ -19,24 +22,28 @@ namespace Content.Shared.Clothing.EntitySystems;
 
 public abstract partial class SharedChameleonClothingSystem : EntitySystem
 {
+    [Dependency] private AccessReaderSystem _access = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private ClothingSystem _clothingSystem = default!;
     [Dependency] private ContrabandSystem _contraband = default!;
-    [Dependency] private MetaDataSystem _metaData = default!;
+    [Dependency] private IdentitySystem _identity = default!;
     [Dependency] private SharedItemSystem _itemSystem = default!;
-    [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private MetaDataSystem _metaData = default!;
     [Dependency] private TagSystem _tag = default!;
-    [Dependency] protected IGameTiming Timing = default!;
+    [Dependency] private IGameTiming _timing = default!;
     [Dependency] private LockSystem _lock = default!;
     [Dependency] private IRobustRandom _random = default!;
-    [Dependency] protected SharedUserInterfaceSystem UI = default!;
+    [Dependency] private SharedUserInterfaceSystem _ui = default!;
     [Dependency] private INetManager _net = default!;
 
     private static readonly SlotFlags[] IgnoredSlots =
     {
+        SlotFlags.NONE,
         SlotFlags.All,
         SlotFlags.PREVENTEQUIP,
-        SlotFlags.NONE
     };
+
+    private static readonly SlotFlags NotClothingSlots = SlotFlags.PREVENTEQUIP & SlotFlags.SUITSTORAGE;
 
     private static readonly SlotFlags[] Slots = Enum.GetValues<SlotFlags>().Except(IgnoredSlots).ToArray();
 
@@ -49,36 +56,142 @@ public abstract partial class SharedChameleonClothingSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<ChameleonClothingComponent, GotEquippedEvent>(OnGotEquipped);
-        SubscribeLocalEvent<ChameleonClothingComponent, GotUnequippedEvent>(OnGotUnequipped);
-        SubscribeLocalEvent<ChameleonClothingComponent, GetVerbsEvent<InteractionVerb>>(OnVerb);
-        SubscribeLocalEvent<ChameleonClothingComponent, EmpPulseEvent>(OnEmpPulse);
 
-        SubscribeLocalEvent<ChameleonClothingComponent, PrototypesReloadedEventArgs>(OnPrototypeReload);
         PrepareAllVariants();
     }
 
-    private void OnPrototypeReload(EntityUid uid, ChameleonClothingComponent component, PrototypesReloadedEventArgs args)
+    #region Events
+
+    [SubscribeLocalEvent]
+    private void OnPrototypeReload(EntityUid uid, ChameleonClothingComponent component, ref PrototypesReloadedEventArgs args)
     {
         PrepareAllVariants();
     }
 
-    private void OnGotEquipped(EntityUid uid, ChameleonClothingComponent component, GotEquippedEvent args)
+    [SubscribeLocalEvent]
+    private void OnMapInit(EntityUid uid, ChameleonClothingComponent component, MapInitEvent args)
     {
-        if (Timing.ApplyingState)
+        if (component.InitialiseList != null)
+            component.CopyTarget = _random.Pick(component.InitialiseList);
+
+        if (component.CopyTarget == null)
+            component.CopyTarget = MetaData(uid).EntityPrototype?.ID;
+
+        SetSelectedPrototype(uid, component.CopyTarget, true, component: component);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnSelected(EntityUid uid, ChameleonClothingComponent component, ChameleonPrototypeSelectedMessage args)
+    {
+        SetSelectedPrototype(uid, args.SelectedId, component: component);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnGotEquipped(EntityUid uid, ChameleonClothingComponent component, ref GotEquippedEvent args)
+    {
+        if (_timing.ApplyingState)
             return; // Already networked as part of the same gamestate
 
         component.User = args.EquipTarget;
         Dirty(uid, component);
     }
 
-    private void OnGotUnequipped(EntityUid uid, ChameleonClothingComponent component, GotUnequippedEvent args)
+    [SubscribeLocalEvent]
+    private void OnGotUnequipped(EntityUid uid, ChameleonClothingComponent component, ref GotUnequippedEvent args)
     {
-        if (Timing.ApplyingState)
+        if (_timing.ApplyingState)
             return; // Already networked as part of the same gamestate
 
         component.User = null;
         Dirty(uid, component);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnVerb(Entity<ChameleonClothingComponent> ent, ref GetVerbsEvent<InteractionVerb> args)
+    {
+        if (!args.CanAccess || !args.CanInteract || _lock.IsLocked(ent.Owner))
+            return;
+
+        if (!ent.Comp.ShowVerb)
+            return;
+
+        // Can't pass args from a ref event inside of lambdas
+        var user = args.User;
+
+        args.Verbs.Add(new InteractionVerb()
+        {
+            Text = Loc.GetString("chameleon-component-verb-text"),
+            Icon = new SpriteSpecifier.Texture(new("/Textures/Interface/VerbIcons/settings.svg.192dpi.png")),
+            Act = () => _ui.TryToggleUi(ent.Owner, ChameleonUiKey.Key, user)
+        });
+    }
+
+    [SubscribeLocalEvent]
+    private void OnEmpPulse(EntityUid uid, ChameleonClothingComponent component, ref EmpPulseEvent args)
+    {
+        if (!component.AffectedByEmp)
+            return;
+
+        if (component.EmpContinuous)
+            component.NextEmpChange = _timing.CurTime + TimeSpan.FromSeconds(1f / component.EmpChangeIntensity);
+
+        if (_net.IsServer) // needs RandomPredicted
+        {
+            var pick = GetRandomValidPrototype(component.Slot, component.RequireTag);
+            SetSelectedPrototype(uid, pick, component: component);
+        }
+
+        args.Affected = true;
+        args.Disabled = true;
+    }
+
+    #endregion
+    #region Proto Changing
+
+    /// <summary>
+    /// Update the original and current access, retaining access that the entity began with.
+    /// </summary>
+    protected void UpdateAccess(EntityUid uid, EntityPrototype proto)
+    {
+        if (!TryComp(uid, out AccessReaderComponent? accessUid) || !proto.TryComp(out AccessReaderComponent? accessProto, Factory))
+            return;
+
+        var test = accessUid;
+        var accesses = _access.CompareNewAccess(test); //gets the difference between the "original" and "current" which should be whatever the intial access is
+        if (accesses.Count <= 0) //if there is no difference, there has been no chameleoning or there is no other access attached to the current proto so we just take the current initial access list
+        {
+            accesses = accessUid.AccessLists; //this also results in any changes to access from an access config being copied over which is also fine.
+            Dirty(uid, accessUid);
+        }
+        _access.ReplaceOriginalAccess((uid, accessUid), accessProto.AccessLists); //remove the original proto accesses and replace with the new
+        _access.TrySetAccesses((uid, accessUid), accessProto.AccessLists.Concat(accesses).ToList()); //Add new proto access along with original access this entity began with
+    }
+
+    /// <summary>
+    /// Resize the chameleon item to match that of what it is copying
+    /// </summary>
+    protected void UpdateSize(EntityUid uid, EntityPrototype proto)
+    {
+        if (!TryComp(uid, out ItemComponent? itemComp))
+            return;
+
+        if (!proto.TryComp(out ItemComponent? itemProto, Factory))
+        {
+            _itemSystem.SetSize(uid, "Colossal", itemComp); //if target is not an item, make it colossal. No 1x1 nuclear devices.
+            _itemSystem.SetShape(uid, null, itemComp);
+            return;
+        }
+
+        _itemSystem.SetSize(uid, itemProto.Size, itemComp);
+        _itemSystem.SetShape(uid, itemProto.Shape, itemComp);
+    }
+    private void UpdateUi(EntityUid uid, ChameleonClothingComponent? component = null)
+    {
+        if (!Resolve(uid, ref component))
+            return;
+
+        var state = new ChameleonBoundUserInterfaceState(component.Slot, component.CopyTarget, component.RequireTag);
+        _ui.SetUiState(uid, ChameleonUiKey.Key, state);
     }
 
     // Updates chameleon visuals and meta information.
@@ -87,11 +200,10 @@ public abstract partial class SharedChameleonClothingSystem : EntitySystem
     // This 100% makes sure that server and client have exactly same data.
     protected void UpdateVisuals(EntityUid uid, ChameleonClothingComponent component)
     {
-        if (string.IsNullOrEmpty(component.Default) ||
-            !ProtoMan.Resolve(component.Default, out EntityPrototype? proto))
+        if (string.IsNullOrEmpty(component.CopyTarget) ||
+            !ProtoMan.Resolve(component.CopyTarget, out EntityPrototype? proto))
             return;
 
-        // world sprite icon
         UpdateSprite(uid, proto);
 
         // copy name and description, unless its an ID card
@@ -107,6 +219,15 @@ public abstract partial class SharedChameleonClothingSystem : EntitySystem
             proto.TryComp(out ItemComponent? otherItem, Factory))
         {
             _itemSystem.CopyVisuals(uid, otherItem, item);
+        }
+        else
+        {
+            if (item != null) //if the item we're trying to turn into is not an item but we can hold it, make sure we have *something* for a sprite.
+            {
+                var metaEnt = MetaData(uid).EntityPrototype;
+                if (metaEnt != null && metaEnt.TryComp(out ItemComponent? itemProto, Factory))
+                    _itemSystem.CopyVisuals(uid, itemProto, item);
+            }
         }
 
         // clothing sprite logic
@@ -136,66 +257,93 @@ public abstract partial class SharedChameleonClothingSystem : EntitySystem
         }
     }
 
-    private void OnVerb(Entity<ChameleonClothingComponent> ent, ref GetVerbsEvent<InteractionVerb> args)
+    private void UpdateIdentityBlocker(EntityUid uid, ChameleonClothingComponent component, EntityPrototype proto)
     {
-        if (!args.CanAccess || !args.CanInteract || _lock.IsLocked(ent.Owner))
-            return;
+        if (proto.HasComp<IdentityBlockerComponent>(Factory))
+            EnsureComp<IdentityBlockerComponent>(uid);
+        else
+            RemComp<IdentityBlockerComponent>(uid);
 
-        if (!ent.Comp.ShowVerb)
-            return;
-
-        // Can't pass args from a ref event inside of lambdas
-        var user = args.User;
-
-        args.Verbs.Add(new InteractionVerb()
-        {
-            Text = Loc.GetString("chameleon-component-verb-text"),
-            Icon = new SpriteSpecifier.Texture(new("/Textures/Interface/VerbIcons/settings.svg.192dpi.png")),
-            Act = () => UI.TryToggleUi(ent.Owner, ChameleonUiKey.Key, user)
-        });
-    }
-
-    private void OnEmpPulse(EntityUid uid, ChameleonClothingComponent component, ref EmpPulseEvent args)
-    {
-        if (!component.AffectedByEmp)
-            return;
-
-        if (component.EmpContinuous)
-            component.NextEmpChange = Timing.CurTime + TimeSpan.FromSeconds(1f / component.EmpChangeIntensity);
-
-        if (_net.IsServer) // needs RandomPredicted
-        {
-            var pick = GetRandomValidPrototype(component.Slot, component.RequireTag);
-            SetSelectedPrototype(uid, pick, component: component);
-        }
-
-        args.Affected = true;
-        args.Disabled = true;
+        if (component.User != null)
+            _identity.QueueIdentityUpdate(component.User.Value);
     }
 
     protected virtual void UpdateSprite(EntityUid uid, EntityPrototype proto) { }
 
     /// <summary>
+    ///
+    /// </summary>
+    public void SetSelectedPrototype(EntityUid uid, string? protoId, bool forceUpdate = false, bool validate = true,
+        ChameleonClothingComponent? component = null)
+    {
+        if (!Resolve(uid, ref component, false))
+            return;
+
+        // check that wasn't already selected
+        // forceUpdate on component init ignores this check
+        if (component.CopyTarget == protoId && !forceUpdate)
+            return;
+
+        // make sure that it is valid change
+        if (string.IsNullOrEmpty(protoId) || !ProtoMan.TryIndex(protoId, out EntityPrototype? proto))
+            return;
+
+        if (validate)
+        {
+            var valid = false;
+            foreach (var flag in Enum.GetValues<SlotFlags>()) //validation assumes a single flag, so check one at a time
+            {
+                if (!component.Slot.HasFlag(flag) || flag == SlotFlags.NONE)
+                    continue;
+
+                if (IsValidTarget(proto, flag, component.RequireTag, !flag.HasFlag(NotClothingSlots)))
+                    valid = true;
+            }
+            if (valid == false)
+                return;
+        }
+
+        component.CopyTarget = protoId;
+        if (component.CopyAccessReader == true)
+            UpdateAccess(uid, proto);
+        if (component.CopySize == true)
+            UpdateSize(uid, proto);
+        UpdateIdentityBlocker(uid, component, proto);
+        UpdateVisuals(uid, component);
+        UpdateUi(uid, component);
+        Dirty(uid, component);
+    }
+
+    #endregion
+    #region Proto Validation
+
+    /// <summary>
     ///     Check if this entity prototype is valid target for chameleon item.
     /// </summary>
-    public bool IsValidTarget(EntityPrototype proto, SlotFlags chameleonSlot = SlotFlags.NONE, string? requiredTag = null)
+    public bool IsValidTarget(EntityPrototype proto, SlotFlags chameleonSlot = SlotFlags.NONE, string? requiredTag = null, bool? isClothing = null)
     {
         // check if entity is valid
         if (proto.Abstract || proto.HideSpawnMenu)
             return false;
 
         // check if it is marked as valid chameleon target
-        if (!proto.TryComp(out TagComponent? tag, Factory) || !_tag.HasTag(tag, WhitelistChameleonTag))
+        proto.TryComp(out TagComponent? tag, Factory);
+        proto.TryComp(out WhitelistChameleonComponent? whitelist, Factory);
+
+        if (!(tag != null && _tag.HasTag(tag, WhitelistChameleonTag) || whitelist != null && whitelist.Valid))
             return false;
 
-        if (requiredTag != null && !_tag.HasTag(tag, requiredTag))
+        if (requiredTag != null && !(tag != null && _tag.HasTag(tag, requiredTag) || whitelist != null && whitelist.Tags.Contains(requiredTag)))
             return false;
 
-        // check if it's valid clothing
-        if (!proto.TryComp(out ClothingComponent? clothing, Factory))
+        proto.TryComp(out ClothingComponent? clothing, Factory);
+
+        // if limiting to only clothing, do not allow non clothing or clothing without slots or clothing that does not match the assigned slot
+        if (isClothing == true && (clothing == null || clothing.Slots == SlotFlags.NONE || !clothing.Slots.HasFlag(chameleonSlot)))
             return false;
 
-        if (!clothing.Slots.HasFlag(chameleonSlot))
+        // if not allowing clothing but item has clothing component, check to make sure its SlotFlag is only NONE or has SUITSTORAGE (EG: weapons which can be worn on the back)
+        if (isClothing == false && clothing != null && !clothing.Slots.HasFlag(chameleonSlot))
             return false;
 
         return true;
@@ -207,17 +355,28 @@ public abstract partial class SharedChameleonClothingSystem : EntitySystem
     public IEnumerable<EntProtoId> GetValidTargets(SlotFlags slot, string? tag = null)
     {
         var validTargets = new List<EntProtoId>();
-        if (tag != null)
+        foreach (var flag in Enum.GetValues<SlotFlags>()) //_data[flag] assume a single SlotFlag, so check for each provided SlotFlag
         {
-            foreach (var proto in _data[slot])
+            if (!slot.HasFlag(flag) || flag == SlotFlags.NONE)
+                continue;
+
+            if (tag != null)
             {
-                if (IsValidTarget(ProtoMan.Index(proto), slot, tag))
-                    validTargets.Add(proto);
+                foreach (var proto in _data[flag])
+                {
+                    if (IsValidTarget(ProtoMan.Index(proto), flag, tag, !flag.HasFlag(NotClothingSlots)) && !validTargets.Contains(proto))
+                        validTargets.Add(proto);
+                }
             }
-        }
-        else
-        {
-            validTargets = _data[slot];
+            else
+            {
+                foreach (var proto in _data[flag])
+                {
+                    if (!validTargets.Contains(proto))
+                        validTargets.Add(proto);
+                }
+
+            }
         }
 
         return validTargets;
@@ -241,35 +400,31 @@ public abstract partial class SharedChameleonClothingSystem : EntitySystem
             // check if this is valid clothing
             if (!IsValidTarget(proto))
                 continue;
-            if (!proto.TryComp(out ClothingComponent? item, Factory))
-                continue;
-
-            // sort item by their slot flags
-            // one item can be placed in several buckets
-            foreach (var slot in Slots)
+            if (proto.TryComp(out ClothingComponent? item, Factory))
             {
-                if (!item.Slots.HasFlag(slot))
-                    continue;
-
-                if (!_data.ContainsKey(slot))
+                // sort item by their slot flags
+                // one item can be placed in several buckets
+                foreach (var slot in Slots)
                 {
-                    _data.Add(slot, new List<EntProtoId>());
+                    if (!item.Slots.HasFlag(slot))
+                        continue;
+
+                    if (!_data.ContainsKey(slot))
+                    {
+                        _data.Add(slot, new List<EntProtoId>());
+                    }
+                    _data[slot].Add(proto.ID);
                 }
-                _data[slot].Add(proto.ID);
+            }
+            else
+            {   // WhitelistChameleon tagged entities that are not clothing go into the PREVENTEQUIP SlotFlag, additional tags will be needed to seperate them further.
+                if (!_data.ContainsKey(SlotFlags.PREVENTEQUIP))
+                {
+                    _data.Add(SlotFlags.PREVENTEQUIP, new List<EntProtoId>());
+                }
+                _data[SlotFlags.PREVENTEQUIP].Add(proto.ID);
             }
         }
     }
-
-    // TODO: Predict and use component states for the UI
-    /// <summary>
-    /// Change chameleon items name, description and sprite to mimic other entity prototype.
-    /// </summary>
-    /// <param name="uid">The entity who's appearance to swap.</param>
-    /// <param name="protoId">The target protoId of the target appearance.</param>
-    /// <param name="forceUpdate">Whether to force update appearance, even if the same one was selected.</param>
-    /// <param name="validate">Whether to validate if the target prototype is a valid chameleon target.</param>
-    /// <param name="component">The <see cref="ChameleonClothingComponent"/> of the entity we are updating.</param>
-    public virtual void SetSelectedPrototype(EntityUid uid, string? protoId, bool forceUpdate = false, bool validate = true,
-        ChameleonClothingComponent? component = null)
-    { }
 }
+# endregion

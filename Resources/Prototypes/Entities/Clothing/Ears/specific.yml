@@ -13,4 +13,4 @@
       sprite: Clothing/Ears/Headsets/base.rsi
     - type: ChameleonClothing
       slot: [ears]
-      default: ClothingHeadsetGrey
+      copyTarget: ClothingHeadsetGrey

@@ -1000,7 +1000,7 @@
     - DoorBumpOpener
   - type: ChameleonClothing
     slot: [idcard]
-    default: PassengerIDCard
+    copyTarget: PassengerIDCard
     requireTag: WhitelistChameleonIdCard
   - type: UserInterface
     interfaces:

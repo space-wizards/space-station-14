@@ -6,6 +6,7 @@ using Content.Shared.Cargo.BUI;
 using Content.Shared.Cargo.Components;
 using Content.Shared.Cargo.Events;
 using Content.Shared.Cargo.Prototypes;
+using Content.Shared.Clothing.Components;
 using Content.Shared.Coordinates;
 using Content.Shared.Database;
 using Content.Shared.Emag.Systems;
@@ -522,14 +523,24 @@ public sealed partial class CargoSystem
         var val = Loc.GetString("cargo-console-paper-print-name", ("orderNumber", order.OrderId));
         _metaSystem.SetEntityName(printed, val);
 
+        var orderName = product.Name;
+        if (TryComp<ChameleonClothingComponent>(item, out var chameleon) // Allow for stealth items to have their paperwork match what they look like
+            && !string.IsNullOrEmpty(chameleon.CopyTarget)
+            && ProtoMan.Resolve(chameleon.CopyTarget, out EntityPrototype? proto)
+            && proto != null)
+        {
+            orderName = proto.Name;
+        }
+
         var accountProto = ProtoMan.Index(order.Account);
+
         _paperSystem.SetContent(
             (printed, paper),
             Loc.GetString(
                 "cargo-console-paper-print-text",
                 ("orderNumber", order.OrderId),
-                ("itemName", product.Name),
-                ("orderQuantity", order.OrderQuantity),
+                ("itemName", orderName),
+                ("orderQuantity", chameleon == null ? order.OrderQuantity : 1),
                 ("requester", order.Requester),
                 (
                     "reason",
