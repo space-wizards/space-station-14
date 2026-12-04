@@ -24,6 +24,6 @@ public sealed partial class HasStatusEffectPrecondition : HTNPrecondition
     {
         var owner = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
 
-        return _statusEffects.HasStatusEffect(owner, StatusEffect) ? !Invert : Invert;
+        return _statusEffects.HasStatusEffect(owner, StatusEffect) ^ Invert; // xor (inverting `has effect` if `Invert` is true)
     }
 }
