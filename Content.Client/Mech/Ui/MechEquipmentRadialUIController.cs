@@ -13,13 +13,10 @@ public sealed partial class MechEquipmentRadialUIController : UIController
 
     private SimpleRadialMenu? _menu;
 
-    public void OpenRadialMenu(EntityUid mechEntity)
+    public void OpenRadialMenu(MechComponent mechComp)
     {
         if (_menu != null)
             CloseMenu();
-
-        if (!_entManager.TryGetComponent<MechComponent>(mechEntity, out var mechComp))
-            return;
 
         _menu = UIManager.CreateWindow<SimpleRadialMenu>();
         var options = ConvertToButtons(mechComp);

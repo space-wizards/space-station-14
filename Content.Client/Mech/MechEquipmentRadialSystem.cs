@@ -13,6 +13,6 @@ public sealed partial class MechEquipmentRadialSystem : EntitySystem
     private void OnOpenEquipmentRadial(Entity<MechComponent> ent, ref MechOpenEquipmentRadialEvent args)
     {
         var controller = _uiManager.GetUIController<MechEquipmentRadialUIController>();
-        controller.OpenRadialMenu(ent.Owner);
+        controller.OpenRadialMenu(ent.Comp);
     }
 }
