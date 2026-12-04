@@ -46,9 +46,6 @@
                   types:
                     Blunt: 0
             invert: true
-        - !type:HasStatusEffectPrecondition # zombies should not attempt to pick up melee weapons
-            statusEffect: StatusEffectClumsyZombie
-            invert: true
       tasks:
         - !type:HTNCompoundTask
           task: PickupMeleeCompound
@@ -82,6 +79,77 @@
           operator: !type:UseItemInHandOperator
 
     # Melee combat (unarmed or otherwise)
+    - tasks:
+        - !type:HTNCompoundTask
+          task: MeleeAttackTargetCompound
+
+# variant of MeleeCombatCompound which doesn't attempt to pick up weapons
+- type: htnCompound
+  id: MeleeCombatCompoundNoWeaponPickup
+  branches:
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:UtilityOperator
+            proto: NearbyMeleeTargets
+        - !type:HTNCompoundTask
+          task: BeforeMeleeAttackTargetCompoundNoWeaponPickup
+
+# variant of BeforeMeleeAttackTargetCompound which doesn't attempt to pick up weapons
+- type: htnCompound
+  id: BeforeMeleeAttackTargetCompoundNoWeaponPickup
+  branches:
+    - preconditions:
+        - !type:BuckledPrecondition
+          isBuckled: true
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:UnbuckleOperator
+            shutdownState: TaskFinished
+
+    - preconditions:
+        - !type:PulledPrecondition
+          isPulled: true
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:UnPullOperator
+            shutdownState: TaskFinished
+
+    - preconditions:
+        - !type:InContainerPrecondition
+          isInContainer: true
+      tasks:
+        - !type:HTNCompoundTask
+          task: EscapeCompound
+
+    # Wield melee weapon
+    - preconditions:
+        - !type:ActiveHandComponentPrecondition
+          components:
+            - type: MeleeWeapon
+              damage:
+                types:
+                  Blunt: 0
+        - !type:WieldedPrecondition
+          wielded: false
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:WieldOperator
+          
+    # Activate toggleable weapons
+    - preconditions:
+        - !type:ActiveHandComponentPrecondition
+          components:
+            - type: MeleeWeapon
+              damage:
+                types:
+                  Blunt: 0
+        - !type:ItemTogglePrecondition
+          activated: false
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:UseItemInHandOperator
+          
+          # Melee combat (unarmed or otherwise)
     - tasks:
         - !type:HTNCompoundTask
           task: MeleeAttackTargetCompound

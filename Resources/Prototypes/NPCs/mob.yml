@@ -106,3 +106,13 @@
     - tasks:
         - !type:HTNCompoundTask
           task: IdleCompound
+
+- type: htnCompound
+  id: ZombieCompound
+  branches:
+    - tasks:
+        - !type:HTNCompoundTask
+          task: MeleeCombatCompoundNoWeaponPickup
+    - tasks:
+        - !type:HTNCompoundTask
+          task: IdleCompound
