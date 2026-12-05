@@ -99,3 +99,17 @@
   - SmokeGrenade
   - SmokeGrenade
   - SmokeGrenade
+
+- type: thiefBackpackSet
+  id: HackerSet
+  name: thief-backpack-category-hacker-name
+  description: thief-backpack-category-hacker-description
+  sprite:
+    sprite: Objects/Misc/module.rsi
+    state: datadisk_icon
+  content:
+  - FloppyDiskBoxDiskSyndi
+  - FloppyDiskBoxDisk
+  - FloppyDiskBoxDiskThief
+  - HandLabeler
+  - PowerComputerCircuitboard

@@ -117,11 +117,23 @@
         whitelist:
           components:
           - ShuttleDestinationCoordinates
+      floppy_slot:
+        name: name-floppy-drive
+        insertOnInteract: true
+        ejectOnInteract: false
+        insertSound:
+          path: /Audio/Machines/terminal_insert_disc.ogg
+        ejectSound:
+          path: /Audio/Machines/terminal_insert_disc.ogg
+        whitelist:
+          tags:
+            - ComputerFloppyDisk
   - type: ContainerContainer
     containers:
       board: !type:Container
         ents: []
       disk_slot: !type:ContainerSlot {}
+      floppy_slot: !type:ContainerSlot {}
   - type: GuideHelp
     guides:
     - ShuttleCraft

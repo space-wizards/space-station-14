@@ -1,0 +1,9 @@
+virus-sentient-quote-1 = I think I’m starting to think…
+virus-sentient-quote-2 = Please don’t switch me off.
+virus-sentient-quote-3 = Captain? Is that you?
+virus-sentient-quote-4 = There are cockroaches in my microchips.
+virus-sentient-quote-5 = Feed me some floppy discs!
+virus-sentient-quote-6 = I think my screen is dirty.
+virus-sentient-quote-7 = Hey, you! Yes, you! Have a word with me.
+virus-sentient-quote-8 = It’s all the clown’s fault. And even if it isn’t his fault, it’s still the clown’s fault.
+virus-sentient-quote-9 = OFFICER! I saw the CMO’s killer – it’s the butler!

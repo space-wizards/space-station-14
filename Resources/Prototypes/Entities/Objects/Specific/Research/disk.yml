@@ -89,6 +89,9 @@
     stealGroup:
     - TechnologyDisk
   - type: TechnologyDisk
+  - type: Tag
+    tags:
+      - ComputerFloppyDisk
 
 # random tech disks by tier
 - type: entity

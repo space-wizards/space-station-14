@@ -213,6 +213,7 @@
     - Janitor
     - Instruments
     - Equipment
+    - ComputerDisks
   - type: EmagLatheRecipes
     emagDynamicPacks:
     - SecurityAmmo
