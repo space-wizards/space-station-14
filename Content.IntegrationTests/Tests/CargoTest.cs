@@ -11,7 +11,6 @@ using Content.Shared.Mobs.Components;
 using Content.Shared.Stacks;
 using Content.Shared.Storage;
 using Content.Shared.Tools.Components;
-using Robust.Shared.GameObjects;
 using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests;
@@ -34,15 +33,12 @@ public sealed class CargoTest : GameTest
     [SidedDependency(Side.Server)]
     private readonly EntityTableSystem _sTable = null!;
 
-    /// <summary>
-    /// When set to true, prints the costs and sell prices of every cargo product.
-    /// This should always be false on master.
-    /// </summary>
-    private const bool LogPriceInfo = false;
-
     [Test]
     public async Task NoCargoOrderArbitrage()
     {
+        // When set to true, prints the costs and sell prices of every cargo product.
+        // This should always be false on master.
+        var logPriceInfo = false;
         void PrintLogHeader() => TestContext.Out.WriteLineAsync($"{"Proto ID",-50} |  {"Cost",-6}  |  {"Sell Price",-8}");
         void PrintLogLine(string protoId, int cost, double price) => TestContext.Out.WriteLineAsync($"{$"{protoId}",-50} |  {$"${cost}",6}  |  ${price,-8}");
 
@@ -53,7 +49,7 @@ public sealed class CargoTest : GameTest
 
         await Server.WaitAssertion(() =>
         {
-            if (LogPriceInfo)
+            if (logPriceInfo)
                 PrintLogHeader();
 
             using (Assert.EnterMultipleScope())
@@ -88,7 +84,7 @@ public sealed class CargoTest : GameTest
                     );
 
                     // TODO: Make this export to a csv
-                    if (LogPriceInfo)
+                    if (logPriceInfo)
                         PrintLogLine(proto.ID, proto.Cost, price);
 
                     SDeleteNow(ent);
