@@ -40,21 +40,13 @@ public sealed partial class MechMenu : FancyWindow
         IntegrityDisplayBar.Value = integrityPercent.Float();
         IntegrityDisplay.Text = Loc.GetString("mech-integrity-display", ("amount", (integrityPercent*100).Int()));
 
-        if (mechComp.BatterySlot.ContainedEntity is { } battery)
+        var (charge, maxCharge) = _battery.GetCharge(_mech);
+        if (maxCharge > 0f)
         {
-            var (charge, maxCharge) = _battery.GetCharge(battery);
-            if (maxCharge > 0f)
-            {
-                var energyPercent = charge / maxCharge;
-                EnergyDisplayBar.Value = energyPercent;
-                EnergyDisplay.Text = Loc.GetString("mech-energy-display",
-                    ("amount", (int) MathF.Round(energyPercent * 100)));
-            }
-            else
-            {
-                EnergyDisplayBar.Value = 0f;
-                EnergyDisplay.Text = Loc.GetString("mech-energy-missing");
-            }
+            var energyPercent = charge / maxCharge;
+            EnergyDisplayBar.Value = energyPercent;
+            EnergyDisplay.Text = Loc.GetString("mech-energy-display",
+                ("amount", (int) MathF.Round(energyPercent * 100)));
         }
         else
         {

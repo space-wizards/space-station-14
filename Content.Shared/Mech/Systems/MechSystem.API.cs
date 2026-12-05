@@ -140,25 +140,24 @@ public abstract partial class MechSystem
     }
 
     /// <summary>
-    /// Attempts to change the amount of energy in the mech.
+    /// Attempts to spend energy from the mech's battery.
     /// </summary>
     /// <param name="uid">The mech itself.</param>
-    /// <param name="delta">The change in energy.</param>
+    /// <param name="delta">The change in energy. Positive values are not supported.</param>
     /// <param name="component"></param>
     /// <returns>If the energy was successfully changed.</returns>
     [PublicAPI]
     public virtual bool TryChangeEnergy(EntityUid uid, FixedPoint2 delta, MechComponent? component = null)
     {
-        if (!Resolve(uid, ref component) || !CanChangeEnergy(uid, delta, component) ||
-            component.BatterySlot.ContainedEntity is not { } battery)
+        if (!Resolve(uid, ref component) || !CanChangeEnergy(uid, delta, component))
             return false;
 
-        _battery.ChangeCharge(battery, delta.Float());
+        _battery.ChangeCharge(uid, delta.Float());
         return true;
     }
 
     /// <summary>
-    /// Checks if the mech's battery has enough charge for the given energy change.
+    /// Checks if the mech's battery has enough charge for the given energy cost.
     /// </summary>
     /// <param name="uid">The mech itself.</param>
     /// <param name="delta">The change in energy.</param>
@@ -167,10 +166,10 @@ public abstract partial class MechSystem
     [PublicAPI]
     public bool CanChangeEnergy(EntityUid uid, FixedPoint2 delta, MechComponent? component = null)
     {
-        if (!Resolve(uid, ref component) || component.BatterySlot.ContainedEntity is not { } battery)
+        if (delta > 0 || !Resolve(uid, ref component) || !_powerCell.TryGetBatteryFromSlot(uid, out _))
             return false;
 
-        return _battery.GetCharge(battery).Charge + delta.Float() >= 0;
+        return _battery.GetCharge(uid).Charge + delta.Float() >= 0;
     }
 
     /// <summary>

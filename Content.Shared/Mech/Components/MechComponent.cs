@@ -27,15 +27,6 @@ public sealed partial class MechComponent : Component
     public FixedPoint2 MaxIntegrity = 250;
 
     /// <summary>
-    /// The slot the battery is stored in.
-    /// </summary>
-    [ViewVariables]
-    public ContainerSlot BatterySlot = default!;
-
-    [ViewVariables]
-    public readonly string BatterySlotId = "mech-battery-slot";
-
-    /// <summary>
     /// Whether the mech has been destroyed and is no longer pilotable.
     /// </summary>
     [ViewVariables(VVAccess.ReadWrite), AutoNetworkedField]

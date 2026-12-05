@@ -7,6 +7,8 @@ using Content.Shared.Mech.Components;
 using Content.Shared.Power;
 using Content.Shared.Power.Components;
 using Content.Shared.Power.EntitySystems;
+using Content.Shared.PowerCell;
+using Content.Shared.PowerCell.Components;
 using Content.Shared.Popups;
 using Content.Shared.Storage.Components;
 using Content.Shared.Tools.Components;
@@ -38,15 +40,22 @@ public abstract partial class MechSystem : EntitySystem
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedUserInterfaceSystem _userInterface = default!;
     [Dependency] private SharedBatterySystem _battery = default!;
+    [Dependency] private PowerCellSystem _powerCell = default!;
     [Dependency] protected VehicleSystem Vehicle = default!;
     [Dependency] private EntityWhitelistSystem _whitelistSystem = default!;
 
     [SubscribeLocalEvent]
     private void OnMechCanMoveEvent(Entity<MechComponent> ent, ref VehicleCanRunEvent args)
     {
-        if (ent.Comp.Broken || ent.Comp.Integrity <= 0 ||
-            ent.Comp.BatterySlot.ContainedEntity is not { } battery || _battery.GetCharge(battery).Charge <= 0)
+        if (ent.Comp.Broken || ent.Comp.Integrity <= 0 || _battery.GetCharge(ent.Owner).Charge <= 0)
             args.CanRun = false;
+    }
+
+    [SubscribeLocalEvent]
+    private void OnPowerCellChanged(Entity<MechComponent> ent, ref PowerCellChangedEvent args)
+    {
+        Vehicle.RefreshCanRun(ent.Owner);
+        UpdateUserInterface(ent.Owner, ent.Comp);
     }
 
     [SubscribeLocalEvent]
@@ -60,12 +69,9 @@ public abstract partial class MechSystem : EntitySystem
     }
 
     [SubscribeLocalEvent]
-    private void OnBatteryChargeChanged(Entity<BatteryComponent> ent, ref ChargeChangedEvent args)
+    private void OnBatteryChargeChanged(Entity<PowerCellSlotComponent> ent, ref ChargeChangedEvent args)
     {
-        if (!TryGetMechFromBattery(ent.Owner, out var mechUid, out var mech))
-            return;
-
-        UpdateUserInterface(mechUid, mech);
+        UpdateUserInterface(ent.Owner);
     }
 
     private bool TryGetMechFromBattery(EntityUid batteryUid, out EntityUid mechUid, out MechComponent mech)
@@ -75,7 +81,8 @@ public abstract partial class MechSystem : EntitySystem
 
         if (!_container.TryGetContainingContainer(batteryUid, out var container) ||
             !TryComp<MechComponent>(container.Owner, out var foundMech) ||
-            container != foundMech.BatterySlot)
+            !TryComp<PowerCellSlotComponent>(container.Owner, out var powerCellSlot) ||
+            container.ID != powerCellSlot.CellSlotId)
         {
             return false;
         }
@@ -162,7 +169,6 @@ public abstract partial class MechSystem : EntitySystem
     private void OnStartup(EntityUid uid, MechComponent component, ComponentStartup args)
     {
         component.EquipmentContainer = _container.EnsureContainer<Container>(uid, component.EquipmentContainerId);
-        component.BatterySlot = _container.EnsureContainer<ContainerSlot>(uid, component.BatterySlotId);
         UpdateAppearance(uid, component);
     }
 

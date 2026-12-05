@@ -2,6 +2,7 @@ using Content.Server.Mech.Systems;
 using Content.Shared.Construction;
 using Content.Shared.Mech.Components;
 using Content.Shared.Power.Components;
+using Content.Shared.PowerCell.Components;
 using JetBrains.Annotations;
 using Robust.Server.Containers;
 using Robust.Shared.Containers;
@@ -45,13 +46,15 @@ public sealed partial class BuildMech : IGraphAction
         if (container.ContainedEntities.Count != 1)
         {
             sawmill.Warning($"Mech construct entity {uid} did not have exactly one item in the specified '{Container}' container! Aborting build mech action.");
+            return;
         }
 
         var cell = container.ContainedEntities[0];
 
-        if (!entityManager.TryGetComponent<BatteryComponent>(cell, out var batteryComponent))
+        if (!entityManager.TryGetComponent<BatteryComponent>(cell, out _) ||
+            !entityManager.TryGetComponent<PowerCellComponent>(cell, out _))
         {
-            sawmill.Warning($"Mech construct entity {uid} had an invalid entity in container \"{Container}\"! Aborting build mech action.");
+            sawmill.Warning($"Mech construct entity {uid} had an invalid power cell in container \"{Container}\"! Aborting build mech action.");
             return;
         }
 
@@ -60,10 +63,13 @@ public sealed partial class BuildMech : IGraphAction
         var transform = entityManager.GetComponent<TransformComponent>(uid);
         var mech = entityManager.SpawnAtPosition(MechPrototype, transform.Coordinates);
 
-        if (entityManager.TryGetComponent<MechComponent>(mech, out var mechComp) && mechComp.BatterySlot.ContainedEntity == null)
+        if (!entityManager.TryGetComponent<MechComponent>(mech, out var mechComp) ||
+            !mechSys.InsertBattery(mech, cell, mechComp))
         {
-            mechSys.InsertBattery(mech, cell, mechComp, batteryComponent);
-            containerSystem.Insert(cell, mechComp.BatterySlot);
+            sawmill.Warning($"Mech construct entity {uid} could not transfer its power cell to the new mech.");
+            containerSystem.Insert(cell, container);
+            entityManager.QueueDeleteEntity(mech);
+            return;
         }
 
         var entChangeEv = new ConstructionChangeEntityEvent(mech, uid);
