@@ -12,7 +12,6 @@ using Content.Shared.Projectiles;
 using Content.Shared.Random;
 using Content.Shared.Random.Helpers;
 using Content.Shared.Station.Systems;
-using Content.Shared.Weapons.Hitscan.Events;
 using Robust.Server.GameObjects;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Configuration;
