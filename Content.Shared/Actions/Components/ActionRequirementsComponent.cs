@@ -102,6 +102,10 @@ public sealed partial class ActionRequirementCondition
     /// If the condition should be checked when the action is toggled on or off.
     /// If null, it is always checked.
     /// </summary>
+    /// <remarks>
+    /// For example, if false, the condition is only checked when the action is currently toggled off.
+    /// And when true, the condition is only checked when the action is currently toggled on.
+    /// </remarks>
     [DataField]
     public bool? Toggled;
 }
