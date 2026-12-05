@@ -420,7 +420,7 @@ public abstract partial class SatiationSystem
 
         if (GetThresholdValueOrNull(satiation, key) is { } currentValue)
         {
-            ClearOverrideThreshold(entity, satiation, key.Key);
+            ClearOverrideThreshold(entity, satiation, proto, key.Key);
         }
     }
 

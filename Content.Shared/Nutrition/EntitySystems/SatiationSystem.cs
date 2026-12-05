@@ -277,10 +277,13 @@ public abstract partial class SatiationSystem : EntitySystem
     private void ClearOverrideThreshold(
         Entity<SatiationComponent> entity,
         Satiation satiation,
+        SatiationPrototype proto,
         string key
     )
     {
         satiation.OverrideThresholds.Remove(key);
+
+        SetAuthoritativeValue(entity, satiation, proto, CalculateCurrentValue(satiation, proto));
     }
 
     private void ClearAllOverrideThreshold(
