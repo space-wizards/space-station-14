@@ -1,6 +1,7 @@
 using System.Numerics;
 using Content.Shared.Access.Systems;
 using Content.Shared.ActionBlocker;
+using Content.Shared.Body.Systems;
 using Content.Shared.Clothing;
 using Content.Shared.Damage.Systems;
 using Content.Shared.DoAfter;
@@ -37,6 +38,7 @@ public abstract partial class SharedSuitSensorSystem : EntitySystem
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private HealthSeveritySystem _severity = default!;
 
     [Dependency] private EntityQuery<SuitSensorComponent> _sensorQuery = default!;
 
@@ -389,30 +391,11 @@ public abstract partial class SharedSuitSensorSystem : EntitySystem
         if (TryComp(sensor.User.Value, out MobStateComponent? mobState))
             isAlive = !_mobStateSystem.IsDead(sensor.User.Value, mobState);
 
-        // get mob total damage
-        var totalDamage = _damageable.GetTotalDamage(sensor.User.Value).Int();
-
-        // Get mob total damage crit threshold
-        int? totalDamageThreshold = null;
-        if (_mobThresholdSystem.TryGetThresholdForState(sensor.User.Value, MobState.Critical, out var critThreshold))
-            totalDamageThreshold = critThreshold.Value.Int();
-
         // finally, form suit sensor status
         var status = new SuitSensorStatus(GetNetEntity(sensor.User.Value), GetNetEntity(ent.Owner), userName, userJob, userJobIcon, userJobDepartments);
         switch (sensor.Mode)
         {
-            case SuitSensorMode.SensorBinary:
-                status.IsAlive = isAlive;
-                break;
-            case SuitSensorMode.SensorVitals:
-                status.IsAlive = isAlive;
-                status.TotalDamage = totalDamage;
-                status.TotalDamageThreshold = totalDamageThreshold;
-                break;
             case SuitSensorMode.SensorCords:
-                status.IsAlive = isAlive;
-                status.TotalDamage = totalDamage;
-                status.TotalDamageThreshold = totalDamageThreshold;
                 EntityCoordinates coordinates;
 
                 if (transform.GridUid != null)
@@ -432,9 +415,16 @@ public abstract partial class SharedSuitSensorSystem : EntitySystem
                 }
 
                 status.Coordinates = GetNetCoordinates(coordinates);
+                goto case SuitSensorMode.SensorVitals;
+
+            case SuitSensorMode.SensorVitals:
+                status.IconIndex = _severity.GetDamageSeverity((sensor.User.Value, mobState, null, null), MobState.Alive, 5);
+                goto case SuitSensorMode.SensorBinary;
+
+            case SuitSensorMode.SensorBinary:
+                status.IsAlive = isAlive;
                 break;
         }
-
         return status;
     }
 }
