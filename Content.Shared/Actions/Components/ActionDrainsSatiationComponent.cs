@@ -13,7 +13,7 @@ namespace Content.Shared.Actions.Components;
 public sealed partial class ActionDrainsSatiationComponent : Component
 {
     /// <summary>
-    /// How much the specified <see cref="SatiationType"/> is modified by this effect.
+    /// How much of the specified <see cref="SatiationType"/> is removed by this effect every <see cref="Delay"/>.
     /// </summary>
     [DataField, AutoNetworkedField]
     public float Amount = 1f;
