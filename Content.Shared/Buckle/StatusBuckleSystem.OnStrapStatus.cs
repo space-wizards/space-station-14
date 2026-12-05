@@ -27,19 +27,13 @@ public abstract partial class SharedBuckleSystem
     [SubscribeLocalEvent]
     private void OnStrapped(Entity<StatusEffectOnStrapComponent> ent, ref StrappedEvent args)
     {
-        if (!TryComp<StrapComponent>(ent, out var strap))
-            return;
-
-        UpdateStrapStatus((ent.Owner, strap, ent.Comp), args.Buckle);
+        UpdateStrapStatus((ent.Owner, args.Strap, ent.Comp), args.Buckle);
     }
 
     [SubscribeLocalEvent]
     private void OnUnstrapped(Entity<StatusEffectOnStrapComponent> ent, ref UnstrappedEvent args)
     {
-        if (!TryComp<StrapComponent>(ent, out var strap))
-            return;
-
-        UpdateStrapStatus((ent.Owner, strap, ent.Comp), args.Buckle);
+        UpdateStrapStatus((ent.Owner, args.Strap, ent.Comp), args.Buckle);
     }
 
     [SubscribeLocalEvent]
