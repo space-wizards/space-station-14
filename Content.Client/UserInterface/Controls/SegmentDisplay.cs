@@ -13,12 +13,18 @@ public sealed class SegmentDisplay : Control
     private const int MaxDigitCount = 10;
     private const int BlankDigit = -1;
     private const int MinusSign = -2;
-    private const float DigitAspectRatio = 0.625f;
     private const float DefaultHeight = 60f;
 
     private static readonly Color DefaultActiveColor = Color.FromHex("#94DACA");
     private static readonly Color DefaultInactiveColor = Color.FromHex("#46635C");
     private static readonly Color DefaultBackgroundColor = Color.FromHex("#1E272A");
+
+    public const string StylePropertyActiveColor = "activeColor";
+    public const string StylePropertyInactiveColor = "inactiveColor";
+    public const string StylePropertyBackgroundColor = "backgroundColor";
+    public const string StylePropertyDigitAspectRatio = "digitAspectRatio";
+    public const string StylePropertyShowBackground = "showBackground";
+    public const string StylePropertyShowInactiveSegments = "showInactiveSegments";
 
     /// <summary>
     /// 7-segment display patterns for digits 0-9.
@@ -57,14 +63,52 @@ public sealed class SegmentDisplay : Control
 
     private readonly Vector2[] _segmentPoints = new Vector2[6];
 
+    /// <summary>
+    /// Overrides the active segment color supplied by the stylesheet.
+    /// </summary>
     [ViewVariables, PublicAPI]
-    public Color ActiveColor { get; set; } = DefaultActiveColor;
+    public Color? ActiveColor { get; set; }
 
+    /// <summary>
+    /// Overrides the inactive segment color supplied by the stylesheet.
+    /// </summary>
     [ViewVariables, PublicAPI]
-    public Color InactiveColor { get; set; } = DefaultInactiveColor;
+    public Color? InactiveColor { get; set; }
 
+    /// <summary>
+    /// Overrides the background color supplied by the stylesheet.
+    /// </summary>
     [ViewVariables, PublicAPI]
-    public Color BackgroundColor { get; set; } = DefaultBackgroundColor;
+    public Color? BackgroundColor { get; set; }
+
+    /// <summary>
+    /// Overrides the width-to-height ratio of each digit supplied by the stylesheet.
+    /// </summary>
+    [ViewVariables, PublicAPI]
+    public float? DigitAspectRatio
+    {
+        get;
+        set
+        {
+            if (field.Equals(value))
+                return;
+
+            field = value;
+            InvalidateMeasure();
+        }
+    }
+
+    /// <summary>
+    /// Whether to draw the display background. Defaults to the stylesheet setting, or true when none is set.
+    /// </summary>
+    [ViewVariables, PublicAPI]
+    public bool? ShowBackground { get; set; }
+
+    /// <summary>
+    /// Whether to draw inactive segments. Defaults to the stylesheet setting, or true when none is set.
+    /// </summary>
+    [ViewVariables, PublicAPI]
+    public bool? ShowInactiveSegments { get; set; }
 
     [ViewVariables, PublicAPI]
     public int Value
@@ -201,20 +245,36 @@ public sealed class SegmentDisplay : Control
     {
         base.Draw(handle);
 
-        handle.DrawRect(PixelSizeBox, BackgroundColor);
+        var activeColor = ActiveColor ?? StylePropertyDefault(StylePropertyActiveColor, DefaultActiveColor);
+        var inactiveColor = InactiveColor ?? StylePropertyDefault(StylePropertyInactiveColor, DefaultInactiveColor);
+        var backgroundColor = BackgroundColor ?? StylePropertyDefault(StylePropertyBackgroundColor, DefaultBackgroundColor);
+        var showBackground = ShowBackground ?? StylePropertyDefault(StylePropertyShowBackground, true);
+        var showInactiveSegments = ShowInactiveSegments ?? StylePropertyDefault(StylePropertyShowInactiveSegments, true);
+
+        if (showBackground)
+            handle.DrawRect(PixelSizeBox, backgroundColor);
 
         var digitWidth = (float) PixelWidth / _digitCount;
         var segmentHeight = PixelHeight * 0.9f;
         var segmentWidth = digitWidth * 0.7f;
         var spacing = digitWidth * 0.1f;
-        var yOffset = PixelHeight * 0.05f;
+        var yOffset = (PixelHeight - segmentHeight) * 0.5f;
 
         for (var i = 0; i < _digitCount; i++)
         {
             var x = i * digitWidth + spacing;
 
             var pattern = GetPattern(i);
-            DrawSevenSegmentPattern(handle, pattern, x, yOffset, segmentWidth, segmentHeight);
+            DrawSevenSegmentPattern(
+                handle,
+                pattern,
+                x,
+                yOffset,
+                segmentWidth,
+                segmentHeight,
+                activeColor,
+                inactiveColor,
+                showInactiveSegments);
 
             if (!ShowDecimalPoint || _decimalPosition != _digitCount - 1 - i)
                 continue;
@@ -222,7 +282,7 @@ public sealed class SegmentDisplay : Control
             var dpSize = segmentHeight * 0.08f;
             var dpX = x + segmentWidth + spacing * 0.5f;
             var dpY = yOffset + segmentHeight - dpSize;
-            handle.DrawRect(new UIBox2(dpX, dpY, dpX + dpSize, dpY + dpSize), ActiveColor);
+            handle.DrawRect(new UIBox2(dpX, dpY, dpX + dpSize, dpY + dpSize), activeColor);
         }
     }
 
@@ -239,12 +299,21 @@ public sealed class SegmentDisplay : Control
             };
     }
 
-    private void DrawSevenSegmentPattern(DrawingHandleScreen handle, byte pattern, float x, float y, float width, float height)
+    private void DrawSevenSegmentPattern(
+        DrawingHandleScreen handle,
+        byte pattern,
+        float x,
+        float y,
+        float width,
+        float height,
+        Color activeColor,
+        Color inactiveColor,
+        bool showInactiveSegments)
     {
         var segmentThickness = height * 0.1f;
         var gap = segmentThickness * 0.01f;
 
-        var verticalSegmentHeight = (height - 3 * segmentThickness - 4 * gap) / 2;
+        var verticalSegmentHeight = Math.Max(0f, (height - 3 * segmentThickness - 4 * gap) / 2);
 
         var effectiveWidth = width * 1.1f;
         var horSegmentWidth = effectiveWidth - segmentThickness * 2;
@@ -256,7 +325,17 @@ public sealed class SegmentDisplay : Control
         // Extend horizontal segments so their beveled ends meet the vertical segments.
         var extension = segmentThickness * 0.5f;
 
-        DrawSegment(handle, (pattern & 0b0000001) != 0, horSegmentX - extension / 2, y, horSegmentWidth + extension, segmentThickness, true);
+        DrawSegment(
+            handle,
+            (pattern & 0b0000001) != 0,
+            horSegmentX - extension / 2,
+            y,
+            horSegmentWidth + extension,
+            segmentThickness,
+            true,
+            activeColor,
+            inactiveColor,
+            showInactiveSegments);
 
         var topLeftY = y + segmentThickness + gap;
         DrawSegment(handle,
@@ -265,7 +344,10 @@ public sealed class SegmentDisplay : Control
             topLeftY - extension / 2,
             segmentThickness,
             verticalSegmentHeight + extension,
-            false);
+            false,
+            activeColor,
+            inactiveColor,
+            showInactiveSegments);
 
         DrawSegment(handle,
             (pattern & 0b0000010) != 0,
@@ -273,7 +355,10 @@ public sealed class SegmentDisplay : Control
             topLeftY - extension / 2,
             segmentThickness,
             verticalSegmentHeight + extension,
-            false);
+            false,
+            activeColor,
+            inactiveColor,
+            showInactiveSegments);
 
         var middleY = y + segmentThickness + verticalSegmentHeight + gap;
         DrawSegment(handle,
@@ -282,7 +367,10 @@ public sealed class SegmentDisplay : Control
             middleY,
             horSegmentWidth + extension,
             segmentThickness,
-            true);
+            true,
+            activeColor,
+            inactiveColor,
+            showInactiveSegments);
 
         var bottomLeftY = middleY + segmentThickness + gap;
         DrawSegment(handle,
@@ -291,7 +379,10 @@ public sealed class SegmentDisplay : Control
             bottomLeftY - extension / 2,
             segmentThickness,
             verticalSegmentHeight + extension,
-            false);
+            false,
+            activeColor,
+            inactiveColor,
+            showInactiveSegments);
 
         DrawSegment(handle,
             (pattern & 0b0000100) != 0,
@@ -299,7 +390,10 @@ public sealed class SegmentDisplay : Control
             bottomLeftY - extension / 2,
             segmentThickness,
             verticalSegmentHeight + extension,
-            false);
+            false,
+            activeColor,
+            inactiveColor,
+            showInactiveSegments);
 
         var bottomY = bottomLeftY + verticalSegmentHeight + gap;
         DrawSegment(handle,
@@ -308,12 +402,28 @@ public sealed class SegmentDisplay : Control
             bottomY,
             horSegmentWidth + extension,
             segmentThickness,
-            true);
+            true,
+            activeColor,
+            inactiveColor,
+            showInactiveSegments);
     }
 
-    private void DrawSegment(DrawingHandleScreen handle, bool active, float x, float y, float width, float height, bool horizontal)
+    private void DrawSegment(
+        DrawingHandleScreen handle,
+        bool active,
+        float x,
+        float y,
+        float width,
+        float height,
+        bool horizontal,
+        Color activeColor,
+        Color inactiveColor,
+        bool showInactiveSegments)
     {
-        var color = active ? ActiveColor : InactiveColor;
+        if (!active && !showInactiveSegments)
+            return;
+
+        var color = active ? activeColor : inactiveColor;
 
         if (horizontal)
         {
@@ -401,13 +511,17 @@ public sealed class SegmentDisplay : Control
     protected override Vector2 MeasureOverride(Vector2 availableSize)
     {
         var height = float.IsFinite(availableSize.Y) ? availableSize.Y : DefaultHeight;
-        var width = height * _digitCount * DigitAspectRatio;
+        var aspectRatio = DigitAspectRatio ?? StylePropertyDefault(StylePropertyDigitAspectRatio, 0.625f);
+        if (!float.IsFinite(aspectRatio) || aspectRatio <= 0f)
+            aspectRatio = 0.625f;
+
+        var width = height * _digitCount * aspectRatio;
 
         if (width <= availableSize.X)
             return new Vector2(width, height);
 
         width = availableSize.X;
-        height = width / (_digitCount * DigitAspectRatio);
+        height = width / (_digitCount * aspectRatio);
 
         return new Vector2(width, height);
     }
