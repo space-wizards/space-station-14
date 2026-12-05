@@ -121,6 +121,10 @@ public sealed partial class MechGrabberSystem : EntitySystem
         if (args.Target == args.User || component.DoAfter != null)
             return;
 
+        if (!TryComp<MechEquipmentComponent>(uid, out var equipmentComponent) ||
+            equipmentComponent.EquipmentOwner is not { } mech)
+            return;
+
         if (TryComp<PhysicsComponent>(target, out var physics) && physics.BodyType == BodyType.Static ||
             HasComp<WallMountComponent>(target) ||
             HasComp<MobStateComponent>(target))
@@ -137,7 +141,7 @@ public sealed partial class MechGrabberSystem : EntitySystem
         if (_vehicle.GetOperatorOrNull(args.User) == target)
             return;
 
-        if (!_mech.CanChangeEnergy(args.User, component.GrabEnergyDelta))
+        if (!_mech.CanChangeEnergy(mech, component.GrabEnergyDelta))
             return;
 
         if (!_interaction.InRangeUnobstructed(args.User, target))

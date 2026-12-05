@@ -94,7 +94,6 @@
     containers:
       mech-pilot-slot: !type:ContainerSlot
       mech-equipment-container: !type:Container
-      mech-battery-slot: !type:ContainerSlot
   - type: PowerCellSlot
     cellSlotId: mech-battery-slot
     fitsInCharger: true

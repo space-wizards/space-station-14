@@ -1,15 +1,15 @@
 using Content.Shared.Actions;
+using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Destructible;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Components;
 using Content.Shared.Mech.Components;
+using Content.Shared.Popups;
 using Content.Shared.Power;
-using Content.Shared.Power.Components;
 using Content.Shared.Power.EntitySystems;
 using Content.Shared.PowerCell;
 using Content.Shared.PowerCell.Components;
-using Content.Shared.Popups;
 using Content.Shared.Storage.Components;
 using Content.Shared.Tools.Components;
 using Content.Shared.Vehicle;
@@ -40,6 +40,7 @@ public abstract partial class MechSystem : EntitySystem
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedUserInterfaceSystem _userInterface = default!;
     [Dependency] private SharedBatterySystem _battery = default!;
+    [Dependency] private ItemSlotsSystem _itemSlots = default!;
     [Dependency] private PowerCellSystem _powerCell = default!;
     [Dependency] protected VehicleSystem Vehicle = default!;
     [Dependency] private EntityWhitelistSystem _whitelistSystem = default!;
@@ -54,42 +55,31 @@ public abstract partial class MechSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnPowerCellChanged(Entity<MechComponent> ent, ref PowerCellChangedEvent args)
     {
-        Vehicle.RefreshCanRun(ent.Owner);
-        UpdateUserInterface(ent.Owner, ent.Comp);
+        UpdateMechBatteryState(ent.Owner, ent.Comp);
     }
 
     [SubscribeLocalEvent]
-    private void OnBatteryStateChanged(Entity<BatteryComponent> ent, ref BatteryStateChangedEvent args)
+    private void OnBatteryStateChanged(Entity<PowerCellSlotComponent> ent, ref BatteryStateChangedEvent args)
     {
-        if (!TryGetMechFromBattery(ent.Owner, out var mechUid, out var mech))
+        if (!TryComp<MechComponent>(ent.Owner, out var mech))
             return;
 
-        Vehicle.RefreshCanRun(mechUid);
-        UpdateUserInterface(mechUid, mech);
+        UpdateMechBatteryState(ent.Owner, mech);
     }
 
     [SubscribeLocalEvent]
     private void OnBatteryChargeChanged(Entity<PowerCellSlotComponent> ent, ref ChargeChangedEvent args)
     {
-        UpdateUserInterface(ent.Owner);
+        if (!TryComp<MechComponent>(ent.Owner, out var mech))
+            return;
+
+        UpdateMechBatteryState(ent.Owner, mech);
     }
 
-    private bool TryGetMechFromBattery(EntityUid batteryUid, out EntityUid mechUid, out MechComponent mech)
+    private void UpdateMechBatteryState(EntityUid uid, MechComponent mech)
     {
-        mechUid = default;
-        mech = default!;
-
-        if (!_container.TryGetContainingContainer(batteryUid, out var container) ||
-            !TryComp<MechComponent>(container.Owner, out var foundMech) ||
-            !TryComp<PowerCellSlotComponent>(container.Owner, out var powerCellSlot) ||
-            container.ID != powerCellSlot.CellSlotId)
-        {
-            return false;
-        }
-
-        mechUid = container.Owner;
-        mech = foundMech;
-        return true;
+        Vehicle.RefreshCanRun(uid);
+        UpdateUserInterface(uid, mech);
     }
 
     [SubscribeLocalEvent]

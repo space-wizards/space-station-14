@@ -3,15 +3,12 @@ using Content.Server.Atmos.EntitySystems;
 using Content.Server.Body.Systems;
 using Content.Server.Mech.Components;
 using Content.Shared.Atmos;
-using Content.Shared.Containers.ItemSlots;
 using Content.Shared.DoAfter;
 using Content.Shared.Interaction;
 using Content.Shared.Mech;
 using Content.Shared.Mech.Components;
 using Content.Shared.Mech.Systems;
-using Content.Shared.Power.Components;
 using Content.Shared.PowerCell;
-using Content.Shared.PowerCell.Components;
 using Content.Shared.Tools;
 using Content.Shared.Tools.Systems;
 using Content.Shared.Vehicle.Components;
@@ -28,7 +25,6 @@ public sealed partial class ServerMechSystem : MechSystem
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
     [Dependency] private SharedToolSystem _toolSystem = default!;
-    [Dependency] private ItemSlotsSystem _itemSlots = default!;
     [Dependency] private PowerCellSystem _powerCell = default!;
 
     private static readonly ProtoId<ToolQualityPrototype> PryingQuality = "Prying";
@@ -39,12 +35,8 @@ public sealed partial class ServerMechSystem : MechSystem
         if (TryComp<WiresPanelComponent>(uid, out var panel) && !panel.Open)
             return;
 
-        if (!_powerCell.HasBattery(uid) && HasComp<BatteryComponent>(args.Used) &&
-            HasComp<PowerCellComponent>(args.Used))
-        {
-            InsertBattery(uid, args.Used, component);
+        if (!_powerCell.HasBattery(uid) && InsertBattery(uid, args.Used, component))
             return;
-        }
 
         if (!_toolSystem.HasQuality(args.Used, PryingQuality) || !_powerCell.HasBattery(uid))
             return;
@@ -64,9 +56,7 @@ public sealed partial class ServerMechSystem : MechSystem
         if (args.Cancelled || args.Handled)
             return;
 
-        RemoveBattery(uid, component);
-
-        args.Handled = true;
+        args.Handled = RemoveBattery(uid, component);
     }
 
     [SubscribeLocalEvent]
@@ -121,6 +111,7 @@ public sealed partial class ServerMechSystem : MechSystem
         {
             EquipmentStates = ev.States
         };
+
         _ui.SetUiState(uid, MechUiKey.Key, state);
     }
 
@@ -130,26 +121,6 @@ public sealed partial class ServerMechSystem : MechSystem
 
         _ui.CloseUi(uid, MechUiKey.Key);
         Vehicle.RefreshCanRun(uid);
-    }
-
-    public bool InsertBattery(EntityUid uid, EntityUid toInsert, MechComponent? component = null)
-    {
-        if (!Resolve(uid, ref component, false))
-            return false;
-
-        if (!HasComp<BatteryComponent>(toInsert) || !HasComp<PowerCellComponent>(toInsert) ||
-            !TryComp<PowerCellSlotComponent>(uid, out var powerCellSlot))
-            return false;
-
-        return _itemSlots.TryInsert(uid, powerCellSlot.CellSlotId, toInsert, null);
-    }
-
-    public void RemoveBattery(EntityUid uid, MechComponent? component = null)
-    {
-        if (!Resolve(uid, ref component))
-            return;
-
-        _powerCell.TryEjectBatteryFromSlot(uid, out _);
     }
 
     #region Atmos Handling

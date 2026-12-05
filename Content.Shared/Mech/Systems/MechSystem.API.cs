@@ -2,6 +2,7 @@ using System.Linq;
 using Content.Shared.FixedPoint;
 using Content.Shared.Mech.Components;
 using Content.Shared.Mech.Equipment.Components;
+using Content.Shared.PowerCell.Components;
 using JetBrains.Annotations;
 
 namespace Content.Shared.Mech.Systems;
@@ -140,6 +141,36 @@ public abstract partial class MechSystem
     }
 
     /// <summary>
+    /// Inserts a power cell into the mech's battery slot.
+    /// </summary>
+    /// <param name="uid">The mech itself.</param>
+    /// <param name="toInsert">The power cell to insert.</param>
+    /// <param name="component"></param>
+    [PublicAPI]
+    public bool InsertBattery(EntityUid uid, EntityUid toInsert, MechComponent? component = null)
+    {
+        if (!Resolve(uid, ref component, false) ||
+            !TryComp<PowerCellSlotComponent>(uid, out var powerCellSlot) ||
+            !_powerCell.TryGetBatteryFromEntityOrSlot(toInsert, out _))
+        {
+            return false;
+        }
+
+        return _itemSlots.TryInsert(uid, powerCellSlot.CellSlotId, toInsert, null);
+    }
+
+    /// <summary>
+    /// Ejects the power cell from the mech's battery slot.
+    /// </summary>
+    /// <param name="uid">The mech itself.</param>
+    /// <param name="component"></param>
+    [PublicAPI]
+    public bool RemoveBattery(EntityUid uid, MechComponent? component = null)
+    {
+        return Resolve(uid, ref component) && _powerCell.TryEjectBatteryFromSlot(uid, out _);
+    }
+
+    /// <summary>
     /// Attempts to spend energy from the mech's battery.
     /// </summary>
     /// <param name="uid">The mech itself.</param>
@@ -149,11 +180,10 @@ public abstract partial class MechSystem
     [PublicAPI]
     public virtual bool TryChangeEnergy(EntityUid uid, FixedPoint2 delta, MechComponent? component = null)
     {
-        if (!Resolve(uid, ref component) || !CanChangeEnergy(uid, delta, component))
+        if (delta > 0 || !Resolve(uid, ref component))
             return false;
 
-        _battery.ChangeCharge(uid, delta.Float());
-        return true;
+        return _powerCell.TryUseCharge(uid, -delta.Float());
     }
 
     /// <summary>
