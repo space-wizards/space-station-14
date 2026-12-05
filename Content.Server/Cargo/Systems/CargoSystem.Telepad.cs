@@ -66,15 +66,8 @@ public sealed partial class CargoSystem
     [SubscribeLocalEvent]
     private void OnOrderRemoved(Entity<CargoTelepadComponent> ent, ref CargoOrderRemovedEvent args)
     {
-        CargoOrderData? order = null;
-        for (var i = 0; i < ent.Comp.CurrentOrders.Count; i++)
-        {
-            order = ent.Comp.CurrentOrders[i];
-            if (args.OrderId == order.OrderId)
-                break;
-        }
-        if (order != null)
-            ent.Comp.CurrentOrders.Remove(order);
+        var orderId = args.OrderId;
+        ent.Comp.CurrentOrders.RemoveAll(order => order.OrderId == orderId);
     }
 
     private void UpdateTelepad()
