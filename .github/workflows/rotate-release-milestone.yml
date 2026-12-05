@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       new_milestone:
-        description: "Title of next release milestone to open (for all new PRs after cutoff), e.g. wizards-2026.12-v1"
+        description: "Title of next release milestone to open (for all new PRs after cutoff), e.g. wizards-2026-12-v1"
         required: true
         type: string
 
@@ -48,11 +48,11 @@ jobs:
           # A release milestone carries its release date in the title in format of `*YYYY.MM*`,
           OPEN=$(gh api --paginate "repos/${REPO}/milestones?state=open&per_page=100" \
             --jq '.[] | "\(.title)\t\(.number)"' \
-            | awk -F'\t' 'match($1, /[0-9][0-9][0-9][0-9][.-][0-9][0-9]/)')
+            | awk -F'\t' 'match($1, /[0-9][0-9][0-9][0-9]-[0-9][0-9]/)')
 
           OPEN_COUNT=$(printf '%s' "${OPEN}" | grep -c . || true)
           if [[ "${OPEN_COUNT}" -gt 1 ]]; then
-            echo "::error::Found ${OPEN_COUNT} open release milestones (with *YYYY.MM* pattern in name), expected at most one - close or rename the extra ones first:"
+            echo "::error::Found ${OPEN_COUNT} open release milestones (with *YYYY-MM* pattern in name), expected at most one - close or rename the extra ones first:"
             printf '%s\n' "${OPEN}"
             exit 1
           fi

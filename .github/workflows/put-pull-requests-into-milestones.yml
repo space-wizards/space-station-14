@@ -23,13 +23,12 @@ jobs:
           set -euo pipefail
           export LC_ALL=C
 
-          # A release milestone carries the release date in its title, we search for pattern: `*2026-09`
+          # A release milestone carries the release date in its title, we search for pattern: `*YYYY-MM*`
           MILESTONES=$(gh api --paginate "repos/${REPO}/milestones?state=open&per_page=100" \
             --jq '.[] | "\(.title)\t\(.number)"' \
             | awk -F'\t' '
-                match($1, /[0-9][0-9][0-9][0-9][.-][0-9][0-9]/) {
+                match($1, /[0-9][0-9][0-9][0-9]-[0-9][0-9]/) {
                   month = substr($1, RSTART, 7)
-                  gsub(/-/, ".", month)
                   hotfix = 0
                   tail = substr($1, RSTART + 7)
                   if (match(tail, /-v[0-9]+/))
@@ -41,7 +40,7 @@ jobs:
           LATEST_MILESTONE="${MILESTONES%%$'\n'*}"
 
           if [[ -z "${LATEST_MILESTONE}" ]]; then
-            echo "::warning::No open release milestone (a title containing a YYYY.MM date) found in ${REPO}, PR #${PR_NUMBER} was not assigned to a milestone."
+            echo "::warning::No open release milestone (a title containing a YYYY-MM date) found in ${REPO}, PR #${PR_NUMBER} was not assigned to a milestone."
             exit 0
           fi
 
