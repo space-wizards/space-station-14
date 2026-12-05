@@ -34,12 +34,15 @@ public sealed class CargoTest : GameTest
     [SidedDependency(Side.Server)]
     private readonly EntityTableSystem _sTable = null!;
 
+    /// <summary>
+    /// When set to true, prints the costs and sell prices of every cargo product.
+    /// This should always be false on master.
+    /// </summary>
+    private const bool LogPriceInfo = false;
+
     [Test]
     public async Task NoCargoOrderArbitrage()
     {
-        // Change this to print the costs and sell prices of every cargo product
-        // This should always be false on master
-        var logPriceInfo = false;
         void PrintLogHeader() => TestContext.Out.WriteLineAsync($"{"Proto ID",-50} |  {"Cost",-6}  |  {"Sell Price",-8}");
         void PrintLogLine(string protoId, int cost, double price) => TestContext.Out.WriteLineAsync($"{$"{protoId}",-50} |  {$"${cost}",6}  |  ${price,-8}");
 
@@ -50,7 +53,7 @@ public sealed class CargoTest : GameTest
 
         await Server.WaitAssertion(() =>
         {
-            if (logPriceInfo)
+            if (LogPriceInfo)
                 PrintLogHeader();
 
             using (Assert.EnterMultipleScope())
@@ -59,11 +62,11 @@ public sealed class CargoTest : GameTest
                 {
                     if (Ignored.Contains(proto.ID))
                         continue;
-                    var entProto = SProtoMan.Index<EntityPrototype>(proto.Product);
+                    var productProto = SProtoMan.Index<EntityPrototype>(proto.Product);
                     var price = 0.0;
                     var contentsChecked = false;
-                    EntityUid ent;
-                    if (entProto.TryComp<EntityTableContainerFillComponent>(out var fill, SEntMan.ComponentFactory))
+                    if (productProto.TryComp<EntityTableContainerFillComponent>(out var fill, SEntMan.ComponentFactory)
+                        && fill.Containers.Count > 0)
                     {
                         foreach (var container in fill.Containers)
                         {
@@ -75,7 +78,7 @@ public sealed class CargoTest : GameTest
                         contentsChecked = true;
                     }
 
-                    ent = SSpawnAtPosition(proto.Product, coordinates);
+                    var ent = SSpawnAtPosition(proto.Product, coordinates);
                     price += _sPricing.GetPrice(ent, includeContents: !contentsChecked);
 
                     Assert.That(
@@ -85,7 +88,7 @@ public sealed class CargoTest : GameTest
                     );
 
                     // TODO: Make this export to a csv
-                    if (logPriceInfo)
+                    if (LogPriceInfo)
                         PrintLogLine(proto.ID, proto.Cost, price);
 
                     SDeleteNow(ent);
