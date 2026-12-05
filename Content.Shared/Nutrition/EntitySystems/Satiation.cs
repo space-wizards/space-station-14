@@ -90,6 +90,7 @@ public sealed partial class Satiation : IRobustCloneable<Satiation>
         ActualChangeRate = ActualChangeRate,
         NextChangeRateModUpdateTime = NextChangeRateModUpdateTime,
         NextAlertUpdateTime = NextAlertUpdateTime,
+        OverrideThresholds = OverrideThresholds,
     };
 }
 
