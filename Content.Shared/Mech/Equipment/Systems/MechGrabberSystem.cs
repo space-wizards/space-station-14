@@ -1,7 +1,6 @@
 using System.Linq;
 using Content.Shared.DoAfter;
 using Content.Shared.Interaction;
-using Content.Shared.Mech.Components;
 using Content.Shared.Mech.Equipment.Components;
 using Content.Shared.Mech.Systems;
 using Content.Shared.Mobs.Components;
@@ -138,10 +137,7 @@ public sealed partial class MechGrabberSystem : EntitySystem
         if (_vehicle.GetOperatorOrNull(args.User) == target)
             return;
 
-        if (!TryComp<MechComponent>(args.User, out var mech))
-            return;
-
-        if (mech.Energy + component.GrabEnergyDelta < 0)
+        if (!_mech.CanChangeEnergy(args.User, component.GrabEnergyDelta))
             return;
 
         if (!_interaction.InRangeUnobstructed(args.User, target))

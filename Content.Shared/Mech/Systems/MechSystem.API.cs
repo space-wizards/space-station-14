@@ -149,16 +149,28 @@ public abstract partial class MechSystem
     [PublicAPI]
     public virtual bool TryChangeEnergy(EntityUid uid, FixedPoint2 delta, MechComponent? component = null)
     {
-        if (!Resolve(uid, ref component))
+        if (!Resolve(uid, ref component) || !CanChangeEnergy(uid, delta, component) ||
+            component.BatterySlot.ContainedEntity is not { } battery)
             return false;
 
-        if (component.Energy + delta < 0)
-            return false;
-
-        component.Energy = FixedPoint2.Clamp(component.Energy + delta, 0, component.MaxEnergy);
-        Dirty(uid, component);
-        UpdateUserInterface(uid, component);
+        _battery.ChangeCharge(battery, delta.Float());
         return true;
+    }
+
+    /// <summary>
+    /// Checks if the mech's battery has enough charge for the given energy change.
+    /// </summary>
+    /// <param name="uid">The mech itself.</param>
+    /// <param name="delta">The change in energy.</param>
+    /// <param name="component"></param>
+    /// <returns>Whether the energy change can be applied.</returns>
+    [PublicAPI]
+    public bool CanChangeEnergy(EntityUid uid, FixedPoint2 delta, MechComponent? component = null)
+    {
+        if (!Resolve(uid, ref component) || component.BatterySlot.ContainedEntity is not { } battery)
+            return false;
+
+        return _battery.GetCharge(battery).Charge + delta.Float() >= 0;
     }
 
     /// <summary>

@@ -4,6 +4,9 @@ using Content.Shared.Destructible;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Components;
 using Content.Shared.Mech.Components;
+using Content.Shared.Power;
+using Content.Shared.Power.Components;
+using Content.Shared.Power.EntitySystems;
 using Content.Shared.Popups;
 using Content.Shared.Storage.Components;
 using Content.Shared.Tools.Components;
@@ -34,14 +37,52 @@ public abstract partial class MechSystem : EntitySystem
     [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedUserInterfaceSystem _userInterface = default!;
+    [Dependency] private SharedBatterySystem _battery = default!;
     [Dependency] protected VehicleSystem Vehicle = default!;
     [Dependency] private EntityWhitelistSystem _whitelistSystem = default!;
 
     [SubscribeLocalEvent]
     private void OnMechCanMoveEvent(Entity<MechComponent> ent, ref VehicleCanRunEvent args)
     {
-        if (ent.Comp.Broken || ent.Comp.Integrity <= 0 || ent.Comp.Energy <= 0)
+        if (ent.Comp.Broken || ent.Comp.Integrity <= 0 ||
+            ent.Comp.BatterySlot.ContainedEntity is not { } battery || _battery.GetCharge(battery).Charge <= 0)
             args.CanRun = false;
+    }
+
+    [SubscribeLocalEvent]
+    private void OnBatteryStateChanged(Entity<BatteryComponent> ent, ref BatteryStateChangedEvent args)
+    {
+        if (!TryGetMechFromBattery(ent.Owner, out var mechUid, out var mech))
+            return;
+
+        Vehicle.RefreshCanRun(mechUid);
+        UpdateUserInterface(mechUid, mech);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnBatteryChargeChanged(Entity<BatteryComponent> ent, ref ChargeChangedEvent args)
+    {
+        if (!TryGetMechFromBattery(ent.Owner, out var mechUid, out var mech))
+            return;
+
+        UpdateUserInterface(mechUid, mech);
+    }
+
+    private bool TryGetMechFromBattery(EntityUid batteryUid, out EntityUid mechUid, out MechComponent mech)
+    {
+        mechUid = default;
+        mech = default!;
+
+        if (!_container.TryGetContainingContainer(batteryUid, out var container) ||
+            !TryComp<MechComponent>(container.Owner, out var foundMech) ||
+            container != foundMech.BatterySlot)
+        {
+            return false;
+        }
+
+        mechUid = container.Owner;
+        mech = foundMech;
+        return true;
     }
 
     [SubscribeLocalEvent]
