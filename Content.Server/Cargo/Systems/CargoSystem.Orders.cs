@@ -345,7 +345,7 @@ public sealed partial class CargoSystem
             }
 
             // If the order is already taken by something i.e. telepad
-            if (order.Assigned && TryGetEntity(order.AssignedEntity, out var _))
+            if (order.AssignedEntity != null && TryGetEntity(order.AssignedEntity, out var _))
                 continue;
 
             // If something can take the order i.e. telepad
@@ -638,10 +638,9 @@ public sealed partial class CargoSystem
         var ev = new FulfillCargoOrderEvent(station, order);
         RaiseLocalEvent(ref ev);
 
-        if (!ev.Handled || order.AssignedEntity == null )
+        if (!ev.Handled || order.AssignedEntity == null)
             return false;
 
-        order.Assigned = true;
         return true;
     }
 

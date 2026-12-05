@@ -36,7 +36,6 @@ public sealed partial class CargoSystem
     {
         foreach (var order in ent.Comp.CurrentOrders)
         {
-            order.Assigned = false;
             order.AssignedEntity = null;
         }
         ent.Comp.CurrentOrders.Clear();
