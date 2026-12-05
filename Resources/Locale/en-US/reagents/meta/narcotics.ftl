@@ -51,3 +51,6 @@ reagent-desc-StrawberryIce = A special drug designed to be even stronger than De
 
 reagent-name-nyctalon = nyctalon
 reagent-desc-nyctalon = An irradiated medicine derived from oculine, this drug stimulates the rod and cone cells of the user's retina, enabling excellent night vision. This comes at a consequence of mild radiation sickness.
+
+reagent-name-aquaevanesco = Aqua Evanesco
+reagent-desc-aquaevanesco = An ethereal, translucent fluid, capable of manipulating how light interacts with whoever takes this liquid, leaving them invisible to others, at the cost of one's own movement.

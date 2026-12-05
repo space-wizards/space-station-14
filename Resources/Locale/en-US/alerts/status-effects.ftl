@@ -21,3 +21,6 @@ alerts-mild-frail-desc = You're [color=yellow]frail[/color]! You take more damag
 
 alerts-rushed-metabolism-name = Rushed Metabolism
 alerts-rushed-metabolism-desc = Your metabolism is sped up. Reagents will act faster within your body.
+
+alerts-invisible-name = Invisible
+alerts-invisible-desc = Other beings are unable to see you.

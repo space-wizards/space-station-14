@@ -111,3 +111,18 @@
     multiplier: 0.66666 # Roughly 50% faster
   - type: StatusEffectAlert
     alert: RushedMetabolismAlert
+
+- type: entity
+  parent: MobStatusEffectBase
+  id: StatusEffectStealth
+  name: invisible
+  components:
+  - type: Stealth
+    innate: false
+    data:
+      minVisibility: -1
+      maxVisibility: -1
+      shimmerFrequency: 0
+      changeOnMovement: false
+  - type: StatusEffectAlert
+    alert: InvisibleAlert
