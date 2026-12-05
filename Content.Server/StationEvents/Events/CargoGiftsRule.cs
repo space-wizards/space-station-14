@@ -50,21 +50,18 @@ public sealed partial class CargoGiftsRule : StationEventSystem<CargoGiftsRuleCo
 
         component.TimeUntilNextGifts += 30f;
 
-        if (!Station.TryGetRandomStation<StationEventEligibleComponent>(out var station, HasComp<StationCargoOrderDatabaseComponent>) ||
-                !TryComp<StationDataComponent>(station, out var stationData))
+        if (!Station.TryGetRandomStation<StationEventEligibleComponent>(out var station, HasComp<StationCargoOrderDatabaseComponent>))
             return;
 
         if (!TryComp<StationCargoOrderDatabaseComponent>(station, out var cargoDb))
-        {
             return;
-        }
 
         foreach (var (productId, qty) in component.Gifts)
         {
             var product = _prototypeManager.Index(productId);
 
             _cargoSystem.AddAndApproveOrder(
-                    station!.Value,
+                    station.Value,
                     product,
                     qty,
                     Loc.GetString(component.Sender),

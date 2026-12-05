@@ -7,8 +7,6 @@ using Content.Shared.Cargo.Components;
 using Content.Shared.Cargo.Events;
 using Content.Shared.DeviceLinking.Components;
 using Content.Shared.Power;
-using Content.Shared.Station.Components;
-using Robust.Shared.Random;
 
 namespace Content.Server.Cargo.Systems;
 
@@ -45,13 +43,16 @@ public sealed partial class CargoSystem
     [SubscribeLocalEvent]
     private void OnTelepadFulfillCargoOrder(ref FulfillCargoOrderEvent args)
     {
+        if (args.Order.ApprovingConsole is not { } approvingConsole)
+            return;
+
         var query = EntityQueryEnumerator<CargoTelepadComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var telepad, out var xform))
         {
             if (telepad.CurrentState != CargoTelepadState.Idle
                 || !this.IsPowered(uid, EntityManager)
                 || _station.GetOwningStation(uid, xform) != args.Station
-                || !IsLinkedToConsole(uid, GetEntity(args.Order.ApprovingConsole)))
+                || !IsLinkedToConsole(uid, GetEntity(approvingConsole)))
                 continue;
 
             telepad.NextTeleport = Timing.CurTime + telepad.Delay;

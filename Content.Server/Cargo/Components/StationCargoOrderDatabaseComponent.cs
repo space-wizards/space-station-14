@@ -1,4 +1,3 @@
-using System.Linq;
 using Content.Shared.Cargo;
 using Content.Shared.Cargo.Prototypes;
 using Content.Shared.Station.Components;
@@ -25,6 +24,9 @@ public sealed partial class StationCargoOrderDatabaseComponent : Component
     [DataField]
     public List<CargoOrderData> Orders = new();
 
+    /// <summary>
+    /// Orders that have already been fully delivered and removed from <see cref="Orders"/>.
+    /// </summary>
     [DataField]
     public List<CargoOrderData> DeliveredOrders = new();
 
@@ -57,9 +59,15 @@ public sealed partial class StationCargoOrderDatabaseComponent : Component
     [DataField]
     public EntProtoId PrinterOutput = "PaperCargoInvoice";
 
+    /// <summary>
+    /// How often approved orders are checked for delivery.
+    /// </summary>
     [DataField]
     public TimeSpan OrderCheckDelay = TimeSpan.FromSeconds(10);
 
+    /// <summary>
+    /// The next time the periodic delivery check runs.
+    /// </summary>
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
     public TimeSpan NextOrderCheck;
 }
