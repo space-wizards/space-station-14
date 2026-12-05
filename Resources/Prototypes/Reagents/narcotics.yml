@@ -30,9 +30,6 @@
             Asphyxiation: 2
 
       # Main effects
-      - !type:MovementSpeedModifier
-        walkSpeedModifier: 1.20
-        sprintSpeedModifier: 1.20
       - !type:ModifyStatusEffect
         effectProto: StatusEffectDesoxyStamina # You are on meth. You keep going.
         time: 3
@@ -653,3 +650,89 @@
         damage:
           types:
            Radiation: 0.5
+
+- type: reagent
+  id: AquaEvanesco
+  name: reagent-name-aquaevanesco
+  desc: reagent-desc-aquaevanesco
+  group: Narcotics
+  physicalDesc: reagent-physical-desc-translucent
+  flavor: salty
+  color: "#B8D1CF"
+  metabolisms:
+    Bloodstream:
+      metabolismRate: 0.2
+      effects:
+      - !type:ModifyStatusEffect
+        effectProto: StatusEffectStealth
+        time: 2
+      - !type:MovementSpeedModifier #YOU NEED TO BE SLOW AND SNEAKY
+        walkSpeedModifier: 0.65
+        sprintSpeedModifier: 0.65
+        #contraindication with stimulants
+      - !type:AdjustReagent
+        conditions:
+        - !type:ReagentCondition
+          reagent: Desoxyephedrine
+          min: 0.01
+        reagent: AquaEvanesco
+        amount: -5
+      - !type:AdjustReagent
+        conditions:
+        - !type:ReagentCondition
+          reagent: Desoxyephedrine
+          min: 0.01
+        reagent: Desoxyephedrine
+        amount: -5
+      - !type:AdjustReagent
+        conditions:
+        - !type:ReagentCondition
+          reagent: Stimulants
+          min: 0.01
+        reagent: AquaEvanesco
+        amount: -5
+      - !type:AdjustReagent
+        conditions:
+        - !type:ReagentCondition
+          reagent: Stimulants
+          min: 0.01
+        reagent: Stimulants
+        amount: -5
+    Digestion:
+      metabolismRate: 0.2
+      effects:
+      - !type:ModifyStatusEffect
+        effectProto: StatusEffectStealth
+        time: 2
+      - !type:MovementSpeedModifier #YOU NEED TO BE SLOW AND SNEAKY
+        walkSpeedModifier: 0.65
+        sprintSpeedModifier: 0.65
+      #contraindication with hyperzine
+      - !type:AdjustReagent
+        conditions:
+        - !type:ReagentCondition
+          reagent: Stimulants
+          min: 0.01
+        reagent: AquaEvanesco
+        amount: -5
+      - !type:AdjustReagent
+        conditions:
+        - !type:ReagentCondition
+          reagent: Stimulants
+          min: 0.01
+        reagent: Stimulants
+        amount: -5
+      - !type:AdjustReagent
+        conditions:
+        - !type:ReagentCondition
+          reagent: Desoxyephedrine
+          min: 0.01
+        reagent: AquaEvanesco
+        amount: -5
+      - !type:AdjustReagent
+        conditions:
+        - !type:ReagentCondition
+          reagent: Desoxyephedrine
+          min: 0.01
+        reagent: Desoxyephedrine
+        amount: -5
