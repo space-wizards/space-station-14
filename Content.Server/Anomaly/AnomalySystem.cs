@@ -104,31 +104,33 @@ public sealed partial class AnomalySystem : SharedAnomalySystem
             var b = ProtoMan.Index(comp.CurrentBehavior.Value);
             behaviorMod = b.ParticleSensivity;
         }
-        // small function to randomize because it's easier to read like this
-        float VaryValue(float v) => v * behaviorMod * Random.NextFloat(MinParticleVariation, MaxParticleVariation);
 
-        if (ent.Comp.ParticleType == anomaly.Comp.DestabilizingParticleType || ent.Comp.DestabilzingOverride)
+        if (ent.Comp.ParticleType == comp.DestabilizingParticleType || ent.Comp.DestabilzingOverride)
         {
-            ChangeAnomalyStability(anomaly, VaryValue(ent.Comp.StabilityPerDestabilizingHit), anomaly.Comp);
+            ChangeAnomalyStability(anomaly, VaryValue(ent.Comp.StabilityPerDestabilizingHit), comp);
         }
-        if (ent.Comp.ParticleType == anomaly.Comp.SeverityParticleType || ent.Comp.SeverityOverride)
+        if (ent.Comp.ParticleType == comp.SeverityParticleType || ent.Comp.SeverityOverride)
         {
-            ChangeAnomalySeverity(anomaly, VaryValue(ent.Comp.SeverityPerSeverityHit), anomaly.Comp);
+            ChangeAnomalySeverity(anomaly, VaryValue(ent.Comp.SeverityPerSeverityHit), comp);
         }
-        if (ent.Comp.ParticleType == anomaly.Comp.WeakeningParticleType || ent.Comp.WeakeningOverride)
+        if (ent.Comp.ParticleType == comp.WeakeningParticleType || ent.Comp.WeakeningOverride)
         {
-            ChangeAnomalyHealth(anomaly, VaryValue(ent.Comp.HealthPerWeakeningeHit), anomaly.Comp);
-            ChangeAnomalyStability(anomaly, VaryValue(ent.Comp.StabilityPerWeakeningeHit), anomaly.Comp);
+            ChangeAnomalyHealth(anomaly, VaryValue(ent.Comp.HealthPerWeakeningeHit), comp);
+            ChangeAnomalyStability(anomaly, VaryValue(ent.Comp.StabilityPerWeakeningeHit), comp);
         }
-        if (ent.Comp.ParticleType == anomaly.Comp.TransformationParticleType || ent.Comp.TransmutationOverride)
+        if (ent.Comp.ParticleType == comp.TransformationParticleType || ent.Comp.TransmutationOverride)
         {
-            ChangeAnomalySeverity(anomaly, VaryValue(ent.Comp.SeverityPerSeverityHit), anomaly.Comp);
-            if (_random.Prob(anomaly.Comp.Continuity))
+            ChangeAnomalySeverity(anomaly, VaryValue(ent.Comp.SeverityPerSeverityHit), comp);
+            if (_random.Prob(comp.Continuity))
                 SetBehavior(anomaly, GetRandomBehavior());
         }
 
         var ev = new AnomalyAffectedByParticleEvent(ent);
         RaiseLocalEvent(args.Target, ref ev);
+        return;
+
+        // small function to randomize because it's easier to read like this
+        float VaryValue(float v) => v * behaviorMod * Random.NextFloat(MinParticleVariation, MaxParticleVariation);
     }
 
     /// <summary>
