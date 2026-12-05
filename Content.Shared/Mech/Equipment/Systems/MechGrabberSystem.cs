@@ -148,7 +148,8 @@ public sealed partial class MechGrabberSystem : EntitySystem
             return;
 
         args.Handled = true;
-        component.AudioStream = _audio.PlayPredicted(component.GrabSound, uid, _vehicle.GetOperatorOrNull(args.User))?.Entity;
+
+        component.AudioStream = _audio.PlayPredicted(component.GrabSound, uid, args.User)?.Entity;
         var doAfterArgs = new DoAfterArgs(EntityManager, args.User, component.GrabDelay, new GrabberDoAfterEvent(), uid, target: target, used: uid)
         {
             BreakOnMove = true
