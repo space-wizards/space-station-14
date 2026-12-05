@@ -7,5 +7,10 @@ namespace Content.Server.NPC.Queries.Queries;
 /// </summary>
 public sealed partial class NearbyHostilesQuery : UtilityQuery
 {
-
+    /// <summary>
+    /// Set this to 'true' for the hostiles query to disregard <see cref="Content.Shared.NPC.Components.FactionExceptionComponent.Ignored"/>
+    /// (attacking all mobs of hostile factions, even if they're "ignored")
+    /// </summary>
+    [DataField]
+    public bool NoFactionExceptions = false;
 }
