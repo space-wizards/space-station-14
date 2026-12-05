@@ -40,47 +40,38 @@ public abstract partial class ClothingSystem : EntitySystem
         Entity<ClothingComponent> toEquipEnt,
         Entity<InventoryComponent, HandsComponent> userEnt)
     {
-        // First pass: try to find an empty slot that can accept the item.
+        SlotDefinition? equipSlot = null;
+        EntityUid? dropped = null;
         foreach (var slotDef in userEnt.Comp1.Slots)
         {
-            if (!_invSystem.CanEquip(userEnt, toEquipEnt, slotDef.Name, out _, slotDef, userEnt, toEquipEnt, assumeEmpty: true))
+            // Since pockets already have SmartEquip keybinds and most small items have usage in hands QuickEquip here is kinda nonsense
+            if (slotDef.SlotFlags.HasFlag(SlotFlags.POCKET))
                 continue;
 
-            if (_invSystem.TryGetSlotEntity(userEnt, slotDef.Name, out _, userEnt))
-                continue; // slot occupied — skip in first pass
-
-            // Found a valid empty slot. Equip (or start do-after) and stop regardless of return value.
-            _invSystem.TryEquip(userEnt, toEquipEnt, slotDef.Name, inventory: userEnt, clothing: toEquipEnt, checkDoafter: true, triggerHandContact: true);
-            return;
-        }
-
-        // Second pass: no empty slot found — swap with the first occupied slot whose item allows quick-equip.
-        foreach (var slotDef in userEnt.Comp1.Slots)
-        {
-            if (!_invSystem.CanEquip(userEnt, toEquipEnt, slotDef.Name, out _, slotDef, userEnt, toEquipEnt, assumeEmpty: true))
+            if (!slotDef.SlotFlags.HasFlag(toEquipEnt.Comp.Slots))
                 continue;
 
-            if (!_invSystem.TryGetSlotEntity(userEnt, slotDef.Name, out var slotEntity, userEnt))
-                continue; // empty slot — already tried in first pass
-
-            // Item in slot has to be quick equipable as well
-            if (ClothingQuery.TryComp(slotEntity, out var existingItem) && !existingItem.QuickEquip)
-                continue;
-
-            if (!_invSystem.TryUnequip(userEnt, userEnt, slotDef.Name, out _, out var doAfterStarted, silent: true, inventory: userEnt, checkDoafter: true))
+            if (_invSystem.TryGetSlotEntity(userEnt, slotDef.Name, out var slotEntity, userEnt))
             {
-                // Commit to this slot only if removal is actually pending.
-                if (doAfterStarted)
-                    return;
+                if (ClothingQuery.TryComp(slotEntity, out var existingItem) &&
+                    (!existingItem.QuickEquip || existingItem.UnequipDelay > TimeSpan.Zero))
+                    continue;
 
+                if (!_invSystem.TryUnequip(userEnt, userEnt, slotDef.Name, silent: true, inventory: userEnt, checkDoafter: true))
+                    continue;
+
+                equipSlot ??= slotDef;
+                dropped = slotEntity;
                 continue;
             }
 
-            // Instant unequip succeeded — equip new item into the now-empty slot.
-            _invSystem.TryEquip(userEnt, toEquipEnt, slotDef.Name, inventory: userEnt, clothing: toEquipEnt, checkDoafter: true, triggerHandContact: true);
-            _handsSystem.PickupOrDrop(userEnt, slotEntity.Value, handsComp: userEnt);
-            return;
+            equipSlot = slotDef;
         }
+
+        if (equipSlot is not null)
+            _invSystem.TryEquip(userEnt, toEquipEnt, equipSlot.Name, silent: true, inventory: userEnt, clothing: toEquipEnt, checkDoafter: true, triggerHandContact: true);
+        if (dropped is not null)
+            _handsSystem.PickupOrDrop(userEnt, dropped.Value, handsComp: userEnt);
     }
 
     [SubscribeLocalEvent]
