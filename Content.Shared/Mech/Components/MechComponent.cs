@@ -1,4 +1,5 @@
 using Content.Shared.FixedPoint;
+using Content.Shared.Mech.Systems;
 using Content.Shared.Whitelist;
 using Robust.Shared.Containers;
 using Robust.Shared.GameStates;
@@ -10,6 +11,7 @@ namespace Content.Shared.Mech.Components;
 /// powered via an internal battery.
 /// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[Access(typeof(MechSystem))]
 public sealed partial class MechComponent : Component
 {
     /// <summary>

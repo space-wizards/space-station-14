@@ -12,7 +12,6 @@ using Content.Shared.Mech.Systems;
 using Content.Shared.Power.Components;
 using Content.Shared.Power.EntitySystems;
 using Content.Shared.Tools;
-using Content.Shared.Tools.Components;
 using Content.Shared.Tools.Systems;
 using Content.Shared.Vehicle.Components;
 using Content.Shared.Wires;
@@ -109,22 +108,15 @@ public sealed partial class ServerMechSystem : MechSystem
     }
 
     [SubscribeLocalEvent]
-    private void OnToolUseAttempt(Entity<VehicleOperatorComponent> ent, ref ToolUserAttemptUseEvent args)
+    private void RelayGrabberUiMessage(Entity<MechComponent> ent, ref MechGrabberEjectMessage args)
     {
-        if (ent.Comp.Vehicle is { } vehicle && args.Target == vehicle)
-            args.Cancelled = true;
+        ReceiveEquipmentUiMessages(ent.Comp, args);
     }
 
     [SubscribeLocalEvent]
-    private void RelayGrabberUiMessage(EntityUid uid, MechComponent component, ref MechGrabberEjectMessage args)
+    private void RelaySoundboardUiMessage(Entity<MechComponent> ent, ref MechSoundboardPlayMessage args)
     {
-        ReceiveEquipmentUiMessages(component, args);
-    }
-
-    [SubscribeLocalEvent]
-    private void RelaySoundboardUiMessage(EntityUid uid, MechComponent component, ref MechSoundboardPlayMessage args)
-    {
-        ReceiveEquipmentUiMessages(component, args);
+        ReceiveEquipmentUiMessages(ent.Comp, args);
     }
 
     public override void UpdateUserInterface(EntityUid uid, MechComponent? component = null)
@@ -266,16 +258,16 @@ public sealed partial class ServerMechSystem : MechSystem
     }
 
     [SubscribeLocalEvent]
-    private void OnGetFilterAir(EntityUid uid, MechAirComponent comp, ref GetFilterAirEvent args)
+    private void OnGetFilterAir(Entity<MechAirComponent> ent, ref GetFilterAirEvent args)
     {
         if (args.Air != null)
             return;
 
         // only airtight mechs get internal air
-        if (!TryComp<MechComponent>(uid, out var mech) || !mech.Airtight)
+        if (!TryComp<MechComponent>(ent.Owner, out var mech) || !mech.Airtight)
             return;
 
-        args.Air = comp.Air;
+        args.Air = ent.Comp.Air;
     }
     #endregion
 }
