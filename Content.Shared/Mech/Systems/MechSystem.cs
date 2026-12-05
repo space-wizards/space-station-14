@@ -1,3 +1,4 @@
+using System.Linq;
 using Content.Shared.Actions;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Destructible;
@@ -48,15 +49,6 @@ public abstract partial class MechSystem : EntitySystem
     {
         var integrity = component.MaxIntegrity - _damageable.GetTotalDamage((uid, args.Damageable));
         SetIntegrity(uid, integrity, component);
-    }
-
-    [SubscribeLocalEvent]
-    private void OnToggleEquipmentAction(EntityUid uid, MechComponent component, MechToggleEquipmentEvent args)
-    {
-        if (args.Handled)
-            return;
-        args.Handled = true;
-        CycleEquipment(uid);
     }
 
     [SubscribeLocalEvent]
@@ -239,5 +231,40 @@ public abstract partial class MechSystem : EntitySystem
 
         if (args.NewOperator is null && args.OldOperator is not null)
             _userInterface.CloseUi(ent.Owner, MechUiKey.Key);
+    }
+
+    [EventSubscription]
+    private void OnRequestMechEquipmentSelect(RequestMechEquipmentSelectEvent msg, EntitySessionEventArgs args)
+    {
+        if (args.SenderSession.AttachedEntity is not { } pilot ||
+            !TryComp<VehicleOperatorComponent>(pilot, out var operatorComponent) ||
+            operatorComponent.Vehicle is not { } mech ||
+            !TryComp<MechComponent>(mech, out var mechComponent) ||
+            Vehicle.GetOperatorOrNull(mech) != pilot)
+        {
+            return;
+        }
+
+        EntityUid? equipment = null;
+        if (msg.Equipment is { } netEquipment)
+        {
+            var selectedEquipment = GetEntity(netEquipment);
+            if (!Exists(selectedEquipment) || !mechComponent.EquipmentContainer.ContainedEntities.Contains(selectedEquipment))
+                return;
+
+            equipment = selectedEquipment;
+        }
+
+        mechComponent.CurrentSelectedEquipment = equipment;
+        Dirty(mech, mechComponent);
+
+        if (!_net.IsServer)
+            return;
+
+        var popupString = equipment != null
+            ? Loc.GetString("mech-equipment-select-popup", ("item", equipment))
+            : Loc.GetString("mech-equipment-select-none-popup");
+
+        _popup.PopupEntity(popupString, mech);
     }
 }
