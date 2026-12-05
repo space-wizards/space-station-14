@@ -326,7 +326,7 @@ public readonly record struct AnomalyHealthChangedEvent(EntityUid Anomaly, float
 public readonly record struct AnomalyBehaviorChangedEvent(EntityUid Anomaly, ProtoId<AnomalyBehaviorPrototype>? Old, ProtoId<AnomalyBehaviorPrototype>? New);
 
 /// <summary>
-/// Event that raised on the anomaly that collided with particle.
+/// Event that raised on the anomaly after colliding with particle.
 /// </summary>
 [ByRefEvent]
 public record struct AnomalyAffectedByParticleEvent(EntityUid Particle);
