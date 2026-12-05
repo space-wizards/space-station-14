@@ -4,7 +4,8 @@ using Robust.Shared.Prototypes;
 namespace Content.Shared.Buckle.Components;
 
 /// <summary>
-/// Applies a status effect to the strapped entity whilst it is strapped
+/// Applies a status effect to the entities strapped to this entity whilst they are strapped.
+/// The effect is a permanent status effect that is removed when the entity is unstrapped.
 /// </summary>
 [RegisterComponent, NetworkedComponent]
 [Access(typeof(SharedBuckleSystem))]
@@ -17,7 +18,7 @@ public sealed partial class StatusEffectOnStrapComponent : Component
     public EntProtoId StatusEffect;
 
     /// <summary>
-    /// If the thing being buckled to requires power during the status effect
+    /// If enabled, the effect is only applied while the strap entity is powered.
     /// </summary>
     [DataField]
     public bool RequiresPower;
