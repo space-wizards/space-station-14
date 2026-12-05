@@ -223,7 +223,6 @@ public sealed partial class CargoSystem
         );
 
         UpdateBankAccount((station.Value, bank), -cost, order.Account);
-        UpdateOrders(station.Value);
         // Prevent unnecessary close checks
         orderDatabase.NextOrderCheck = Timing.CurTime + orderDatabase.OrderCheckDelay;
         TryDeliverAllUndeliveredOrders((station.Value, orderDatabase));
@@ -301,8 +300,7 @@ public sealed partial class CargoSystem
         string description,
         string destination,
         StationCargoOrderDatabaseComponent component,
-        ProtoId<CargoAccountPrototype> account,
-        Entity<StationDataComponent> stationData
+        ProtoId<CargoAccountPrototype> account
     )
     {
         // Make an order

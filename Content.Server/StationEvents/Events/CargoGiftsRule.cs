@@ -71,11 +71,9 @@ public sealed partial class CargoGiftsRule : StationEventSystem<CargoGiftsRuleCo
                     Loc.GetString(component.Description),
                     Loc.GetString(component.Dest),
                     cargoDb,
-                    component.Account,
-                    (station.Value, stationData));
+                    component.Account);
         }
 
-        cargoDb.NextOrderCheck = Timing.CurTime + cargoDb.OrderCheckDelay;
         _cargoSystem.TryDeliverAllUndeliveredOrders((station.Value, cargoDb));
         _ticker.EndGameRule((uid, gameRule));
         // We're done here!

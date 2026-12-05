@@ -64,7 +64,7 @@ namespace Content.Shared.Cargo
         public string? Approver;
 
         /// <summary>
-        /// The entity assigned to deliver, only not null if not the ATS
+        /// The entity assigned to deliver this order instead of the ATS (e.g. a cargo telepad).
         /// </summary>
         [ViewVariables]
         public NetEntity? AssignedEntity { get; set; }
