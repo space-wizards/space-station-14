@@ -307,7 +307,7 @@ public abstract partial class SatiationSystem : EntitySystem
         if (thresholds == null && !TryGetThresholds(ent, type, out thresholds))
             return false;
 
-        var valuesByDescendingThreshold = thresholds
+        using var valuesByDescendingThreshold = thresholds
             .OrderByDescending(it => it.Value)
             .GetEnumerator();
         if (!valuesByDescendingThreshold.MoveNext())
