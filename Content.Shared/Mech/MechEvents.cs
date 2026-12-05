@@ -27,9 +27,6 @@ public record struct AttemptRemoveMechEquipmentEvent
 
 public sealed partial class MechToggleEquipmentEvent : InstantActionEvent;
 
-[ByRefEvent]
-public record struct MechOpenEquipmentRadialEvent;
-
 public sealed partial class MechOpenUiEvent : InstantActionEvent;
 
 public sealed partial class MechEjectPilotEvent : InstantActionEvent;

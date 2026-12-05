@@ -10,9 +10,13 @@ public sealed partial class MechEquipmentRadialSystem : EntitySystem
     [Dependency] private IUserInterfaceManager _uiManager = default!;
 
     [SubscribeLocalEvent]
-    private void OnOpenEquipmentRadial(Entity<MechComponent> ent, ref MechOpenEquipmentRadialEvent args)
+    private void OnToggleEquipmentAction(EntityUid uid, MechComponent component, MechToggleEquipmentEvent args)
     {
+        if (args.Handled)
+            return;
+
         var controller = _uiManager.GetUIController<MechEquipmentRadialUIController>();
-        controller.OpenRadialMenu(ent.Comp);
+        controller.OpenRadialMenu(component);
+        args.Handled = true;
     }
 }
