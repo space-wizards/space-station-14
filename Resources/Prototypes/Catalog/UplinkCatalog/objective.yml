@@ -29,9 +29,6 @@
   conditions:
   - !type:ListingLimitedStockCondition
     stock: 5
-  categories:
-  - UplinkObjective
-  conditions:
   - !type:BuyerObjectiveWhitelistCondition
     whitelist:
       components:
