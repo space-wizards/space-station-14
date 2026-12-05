@@ -418,10 +418,10 @@ public abstract partial class SatiationSystem
         if (GetAndResolveSatiationOfType(entity, type) is not var (satiation, proto))
             return;
 
-        if (GetThresholdValueOrNull(satiation, key) is { } currentValue)
-        {
-            ClearOverrideThreshold(entity, satiation, proto, key.Key);
-        }
+        if (GetThresholdValueOrNull(satiation, key) is null)
+            return;
+
+        ClearOverrideThreshold(entity, satiation, proto, key.Key);
     }
 
     /// <summary>
