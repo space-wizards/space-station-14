@@ -97,9 +97,9 @@ public sealed partial class ClientStealthSystem : StealthSystem
         visibility = MathF.Max(0, visibility);
 
         var color = new Color(
-            ent.Comp.Data.ShimmerColor.R * visibility,
-            ent.Comp.Data.ShimmerColor.G * visibility,
-            ent.Comp.Data.ShimmerColor.B * visibility,
+            ent.Comp.Data.Tint.R * visibility,
+            ent.Comp.Data.Tint.G * visibility,
+            ent.Comp.Data.Tint.B * visibility,
             1);
 
         _sprite.SetColor((ent, args.Sprite), color);

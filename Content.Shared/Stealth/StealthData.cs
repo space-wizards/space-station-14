@@ -13,7 +13,7 @@ public partial record struct StealthData
     /// The color of the stealth shimmer
     /// </summary>
     [DataField]
-    public Color ShimmerColor = Color.Blue;
+    public Color Tint = Color.Blue;
 
     /// <summary>
     /// Minimum visibility before the entity becomes unexaminable (and thus no longer appears on context menus).
