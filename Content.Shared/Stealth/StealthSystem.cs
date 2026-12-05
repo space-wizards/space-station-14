@@ -285,8 +285,8 @@ public abstract partial class StealthSystem : EntitySystem
                 bestValues.ExaminedDesc = comp.Data.ExaminedDesc;
             }
 
-            // closer to black is better
-            bestValues.Tint = SumColorValues(bestValues.Tint) < SumColorValues(comp.Data.Tint)
+            // closer to white is better
+            bestValues.Tint = SumColorValues(bestValues.Tint) > SumColorValues(comp.Data.Tint)
                 ? bestValues.Tint
                 : comp.Data.Tint;
 
