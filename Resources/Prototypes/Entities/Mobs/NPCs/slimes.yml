@@ -54,7 +54,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: Slime
-        Quantity: 150
+        Quantity: 300
     bloodlossDamage:
       types:
         Bloodloss:

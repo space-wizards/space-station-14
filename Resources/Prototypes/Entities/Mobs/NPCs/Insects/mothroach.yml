@@ -70,7 +70,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: InsectBlood
-        Quantity: 20
+        Quantity: 40
   - type: Item
     size: Normal
   - type: Clothing
