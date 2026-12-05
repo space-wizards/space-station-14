@@ -10,6 +10,12 @@ namespace Content.Shared.Stealth;
 public partial record struct StealthData
 {
     /// <summary>
+    /// The color of the stealth shimmer
+    /// </summary>
+    [DataField]
+    public Color ShimmerColor = Color.Blue;
+
+    /// <summary>
     /// Minimum visibility before the entity becomes unexaminable (and thus no longer appears on context menus).
     /// </summary>
     [DataField]

@@ -230,6 +230,7 @@ public abstract partial class StealthSystem : EntitySystem
 
             var prevMovement = comp.Data.ChangeOnMovement;
 
+            comp.Data.ShimmerColor = best.ShimmerColor;
             comp.Data.ExamineThreshold = best.ExamineThreshold;
             comp.Data.MaxVisibility = best.MaxVisibility;
             comp.Data.MinVisibility = best.MinVisibility;
