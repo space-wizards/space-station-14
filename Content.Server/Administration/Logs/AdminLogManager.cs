@@ -633,6 +633,11 @@ public sealed partial class AdminLogManager : SharedAdminLogManager, IAdminLogMa
 
     public Task<int> CountLogs(int round)
     {
+        // Rounds in the cache are counted from memory instead of db when possible.
+        // It can briefly differ from the database due to logs getting flushed but close enough.
+        if (TryGetCache(round, out var cache))
+            return Task.FromResult(cache.Count);
+
         return _db.CountAdminLogs(round);
     }
 
