@@ -4,6 +4,7 @@ using Content.Server.Power.Components;
 using Content.Server.Power.EntitySystems;
 using Content.Shared.Cargo;
 using Content.Shared.Cargo.Components;
+using Content.Shared.Cargo.Events;
 using Content.Shared.DeviceLinking.Components;
 using Content.Shared.Power;
 using Content.Shared.Station.Components;
@@ -59,6 +60,20 @@ public sealed partial class CargoSystem
             args.Order.AssignedEntity = GetNetEntity(uid);
             return;
         }
+    }
+
+    [SubscribeLocalEvent]
+    private void OnOrderRemoved(Entity<CargoTelepadComponent> ent, ref CargoOrderRemovedEvent args)
+    {
+        CargoOrderData? order = null;
+        for (var i = 0; i < ent.Comp.CurrentOrders.Count; i++)
+        {
+            order = ent.Comp.CurrentOrders[i];
+            if (args.OrderId == order.OrderId)
+                break;
+        }
+        if (order != null)
+            ent.Comp.CurrentOrders.Remove(order);
     }
 
     private void UpdateTelepad()

@@ -236,8 +236,26 @@ public sealed partial class CargoSystem
     {
         // Every OrderId is unique
         var sequenceIdx = orderDb.Orders.FindIndex(order => order.OrderId == index);
-        if (sequenceIdx != -1)
-            orderDb.Orders.RemoveAt(sequenceIdx);
+        if (sequenceIdx == -1)
+            return;
+
+        var order = orderDb.Orders[sequenceIdx];
+
+        // Clear order from assigned entity so it isn't removed and delivered.
+        if (order.AssignedEntity is { } entity)
+        {
+            var ev = new CargoOrderRemovedEvent(order.OrderId);
+            RaiseLocalEvent(GetEntity(entity), ref ev);
+        }
+
+        // Refund the order if it was canceled after being approved.
+        if (order.Approved && ProtoMan.Resolve(order.Product, out var product) && TryComp<StationBankAccountComponent>(dbUid, out var bank))
+        {
+            var cost = product.Cost * (order.OrderQuantity - order.NumDispatched);
+            UpdateBankAccount((dbUid, bank), cost, order.Account);
+        }
+
+        orderDb.Orders.RemoveAt(sequenceIdx);
 
         UpdateOrders(dbUid);
     }
