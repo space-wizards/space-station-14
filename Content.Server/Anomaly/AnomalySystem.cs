@@ -8,9 +8,11 @@ using Content.Server.Radio.EntitySystems;
 using Content.Shared.Anomaly;
 using Content.Shared.Anomaly.Components;
 using Content.Shared.Anomaly.Prototypes;
+using Content.Shared.Projectiles;
 using Content.Shared.Random;
 using Content.Shared.Random.Helpers;
 using Content.Shared.Station.Systems;
+using Content.Shared.Weapons.Hitscan.Events;
 using Robust.Server.GameObjects;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Configuration;
@@ -50,7 +52,6 @@ public sealed partial class AnomalySystem : SharedAnomalySystem
         base.Initialize();
         SubscribeLocalEvent<AnomalyComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<AnomalyComponent, ComponentShutdown>(OnShutdown);
-        SubscribeLocalEvent<AnomalyComponent, StartCollideEvent>(OnStartCollide);
         SubscribeLocalEvent<AnomalyStabilityChangedEvent>(OnVesselAnomalyStabilityChanged);
 
         InitializeGenerator();
@@ -89,45 +90,45 @@ public sealed partial class AnomalySystem : SharedAnomalySystem
         EndAnomaly(anomaly, spawnCore: false);
     }
 
-    private void OnStartCollide(Entity<AnomalyComponent> anomaly, ref StartCollideEvent args)
+    [SubscribeLocalEvent]
+    private void OnStartCollide(Entity<AnomalousParticleComponent> ent, ref ProjectileHitEvent args)
     {
-        if (!TryComp<AnomalousParticleComponent>(args.OtherEntity, out var particle))
+        if (!TryComp<AnomalyComponent>(args.Target, out var comp))
             return;
 
-        if (args.OtherFixtureId != particle.FixtureId)
-            return;
+        var anomaly = new Entity<AnomalyComponent>(args.Target, comp);
 
         var behaviorMod = 1f;
-        if (anomaly.Comp.CurrentBehavior != null)
+        if (comp.CurrentBehavior != null)
         {
-            var b = ProtoMan.Index(anomaly.Comp.CurrentBehavior.Value);
+            var b = ProtoMan.Index(comp.CurrentBehavior.Value);
             behaviorMod = b.ParticleSensivity;
         }
         // small function to randomize because it's easier to read like this
         float VaryValue(float v) => v * behaviorMod * Random.NextFloat(MinParticleVariation, MaxParticleVariation);
 
-        if (particle.ParticleType == anomaly.Comp.DestabilizingParticleType || particle.DestabilzingOverride)
+        if (ent.Comp.ParticleType == anomaly.Comp.DestabilizingParticleType || ent.Comp.DestabilzingOverride)
         {
-            ChangeAnomalyStability(anomaly, VaryValue(particle.StabilityPerDestabilizingHit), anomaly.Comp);
+            ChangeAnomalyStability(anomaly, VaryValue(ent.Comp.StabilityPerDestabilizingHit), anomaly.Comp);
         }
-        if (particle.ParticleType == anomaly.Comp.SeverityParticleType || particle.SeverityOverride)
+        if (ent.Comp.ParticleType == anomaly.Comp.SeverityParticleType || ent.Comp.SeverityOverride)
         {
-            ChangeAnomalySeverity(anomaly, VaryValue(particle.SeverityPerSeverityHit), anomaly.Comp);
+            ChangeAnomalySeverity(anomaly, VaryValue(ent.Comp.SeverityPerSeverityHit), anomaly.Comp);
         }
-        if (particle.ParticleType == anomaly.Comp.WeakeningParticleType || particle.WeakeningOverride)
+        if (ent.Comp.ParticleType == anomaly.Comp.WeakeningParticleType || ent.Comp.WeakeningOverride)
         {
-            ChangeAnomalyHealth(anomaly, VaryValue(particle.HealthPerWeakeningeHit), anomaly.Comp);
-            ChangeAnomalyStability(anomaly, VaryValue(particle.StabilityPerWeakeningeHit), anomaly.Comp);
+            ChangeAnomalyHealth(anomaly, VaryValue(ent.Comp.HealthPerWeakeningeHit), anomaly.Comp);
+            ChangeAnomalyStability(anomaly, VaryValue(ent.Comp.StabilityPerWeakeningeHit), anomaly.Comp);
         }
-        if (particle.ParticleType == anomaly.Comp.TransformationParticleType || particle.TransmutationOverride)
+        if (ent.Comp.ParticleType == anomaly.Comp.TransformationParticleType || ent.Comp.TransmutationOverride)
         {
-            ChangeAnomalySeverity(anomaly, VaryValue(particle.SeverityPerSeverityHit), anomaly.Comp);
+            ChangeAnomalySeverity(anomaly, VaryValue(ent.Comp.SeverityPerSeverityHit), anomaly.Comp);
             if (_random.Prob(anomaly.Comp.Continuity))
                 SetBehavior(anomaly, GetRandomBehavior());
         }
 
-        var ev = new AnomalyAffectedByParticleEvent(anomaly, args.OtherEntity);
-        RaiseLocalEvent(anomaly, ref ev);
+        var ev = new AnomalyAffectedByParticleEvent(ent);
+        RaiseLocalEvent(args.Target, ref ev);
     }
 
     /// <summary>
