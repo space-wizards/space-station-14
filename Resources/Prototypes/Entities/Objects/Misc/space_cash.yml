@@ -32,6 +32,7 @@
     - cash_100000
     - cash_1000000
     layerFunction: Threshold
+    customSplitAmount: true
   - type: StackLayerThreshold
     thresholds: [10, 100, 500, 1000, 5000, 10000, 25000, 50000, 100000, 1000000]
   - type: Sprite
@@ -52,6 +53,10 @@
         mask:
         - ItemMask
   - type: Appearance
+  - type: UserInterface
+    interfaces:
+      enum.SplitAmountUiKey.Key:
+        type: SplitStackBoundUserInterface
 
 - type: material
   id: Credit
