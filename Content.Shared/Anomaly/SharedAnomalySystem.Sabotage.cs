@@ -60,7 +60,9 @@ public abstract partial class SharedAnomalySystem
         if (_net.IsClient)
             return;
 
-        AddComp<AnomalySabotagedComponent>(target);
+        var sabotage = AddComp<AnomalySabotagedComponent>(target);
+        sabotage.InstabilityPerPulse = ent.Comp.InstabilityPerPulse;
+        Dirty(target, sabotage);
         // Refresh already linked scanners and vessels
         ChangeAnomalyStability(target, 0, anomaly);
         SetScannerSupercritical((target, anomaly), false);
@@ -106,10 +108,10 @@ public abstract partial class SharedAnomalySystem
 
     private void ApplySabotagePulse(Entity<AnomalyComponent> anomaly)
     {
-        if (!HasComp<AnomalySabotagedComponent>(anomaly))
+        if (!TryComp<AnomalySabotagedComponent>(anomaly, out var sabotage))
             return;
 
-        ChangeAnomalyStability(anomaly, 0.2f, anomaly.Comp);
+        ChangeAnomalyStability(anomaly, sabotage.InstabilityPerPulse, anomaly.Comp);
     }
 }
 

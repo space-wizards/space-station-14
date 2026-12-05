@@ -11,3 +11,4 @@
     size: Tiny
     sprite: Objects/Specific/Research/anomaly_bug.rsi
   - type: AnomalySabotage
+    instabilityPerPulse: 0.2

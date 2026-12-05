@@ -8,6 +8,15 @@ namespace Content.Shared.Anomaly.Components;
 [RegisterComponent, NetworkedComponent]
 public sealed partial class AnomalySabotageComponent : Component
 {
+    /// <summary>
+    /// The time to attach it.
+    /// </summary>
     [DataField]
     public TimeSpan AttachDelay = TimeSpan.FromSeconds(2);
+
+    /// <summary>
+    /// The instability applied each pulse.
+    /// </summary>
+    [DataField]
+    public float InstabilityPerPulse = 0.2f;
 }
