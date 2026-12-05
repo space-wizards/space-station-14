@@ -1,23 +1,19 @@
 using System.Linq;
-using Content.Server.Interaction;
-using Content.Server.Mech.Equipment.Components;
-using Content.Server.Mech.Systems;
 using Content.Shared.DoAfter;
 using Content.Shared.Interaction;
-using Content.Shared.Mech;
 using Content.Shared.Mech.Components;
 using Content.Shared.Mech.Equipment.Components;
+using Content.Shared.Mech.Systems;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Vehicle.Systems;
 using Content.Shared.Wall;
-using Robust.Server.GameObjects;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
 
-namespace Content.Server.Mech.Equipment.Systems;
+namespace Content.Shared.Mech.Equipment.Systems;
 
 /// <summary>
 /// Handles <see cref="MechGrabberComponent"/> and all related UI logic
@@ -25,11 +21,11 @@ namespace Content.Server.Mech.Equipment.Systems;
 public sealed partial class MechGrabberSystem : EntitySystem
 {
     [Dependency] private SharedContainerSystem _container = default!;
-    [Dependency] private ServerMechSystem _mech = default!;
+    [Dependency] private MechSystem _mech = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
-    [Dependency] private InteractionSystem _interaction = default!;
+    [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
-    [Dependency] private TransformSystem _transform = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private VehicleSystem _vehicle = default!;
 
     [SubscribeLocalEvent]
@@ -79,24 +75,24 @@ public sealed partial class MechGrabberSystem : EntitySystem
     }
 
     [SubscribeLocalEvent]
-    private void OnEquipmentRemoved(EntityUid uid, MechGrabberComponent component, ref MechEquipmentRemovedEvent args)
+    private void OnEquipmentRemoved(Entity<MechGrabberComponent> ent, ref MechEquipmentRemovedEvent args)
     {
-        if (!TryComp<MechEquipmentComponent>(uid, out var equipmentComponent) ||
+        if (!TryComp<MechEquipmentComponent>(ent.Owner, out var equipmentComponent) ||
             equipmentComponent.EquipmentOwner == null)
             return;
         var mech = equipmentComponent.EquipmentOwner.Value;
 
-        var allItems = new List<EntityUid>(component.ItemContainer.ContainedEntities);
+        var allItems = new List<EntityUid>(ent.Comp.ItemContainer.ContainedEntities);
         foreach (var item in allItems)
         {
-            RemoveItem(uid, mech, item, component);
+            RemoveItem(ent.Owner, mech, item, ent.Comp);
         }
     }
 
     [SubscribeLocalEvent]
-    private void OnAttemptRemove(EntityUid uid, MechGrabberComponent component, ref AttemptRemoveMechEquipmentEvent args)
+    private void OnAttemptRemove(Entity<MechGrabberComponent> ent, ref AttemptRemoveMechEquipmentEvent args)
     {
-        args.Cancelled = component.ItemContainer.ContainedEntities.Any();
+        args.Cancelled = ent.Comp.ItemContainer.ContainedEntities.Any();
     }
 
     [SubscribeLocalEvent]
@@ -152,7 +148,8 @@ public sealed partial class MechGrabberSystem : EntitySystem
             return;
 
         args.Handled = true;
-        component.AudioStream = _audio.PlayPvs(component.GrabSound, uid)?.Entity;
+
+        component.AudioStream = _audio.PlayPredicted(component.GrabSound, uid, args.User)?.Entity;
         var doAfterArgs = new DoAfterArgs(EntityManager, args.User, component.GrabDelay, new GrabberDoAfterEvent(), uid, target: target, used: uid)
         {
             BreakOnMove = true
