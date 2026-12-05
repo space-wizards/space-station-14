@@ -61,6 +61,7 @@ public sealed partial class HandWhitelistTests : GameTest
 
     [Test]
     [RunOnSide(Side.Server)]
+    [Description("Tests that hand whitelist functionality works correctly.")]
     public async Task HandWhitelistPickupTest()
     {
         var user = SSpawn(EntityWithHandWhitelist);
@@ -89,6 +90,7 @@ public sealed partial class HandWhitelistTests : GameTest
 
     [Test]
     [RunOnSide(Side.Server)]
+    [Description("Tests that hand blacklist functionality works correctly.")]
     public async Task HandBlacklistPickupTest()
     {
         var user = SSpawn(EntityWithHandBlackList);
