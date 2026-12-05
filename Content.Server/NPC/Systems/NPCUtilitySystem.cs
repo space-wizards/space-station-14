@@ -55,7 +55,7 @@ public sealed partial class NPCUtilitySystem : EntitySystem
     [Dependency] private EntityWhitelistSystem _whitelistSystem = default!;
     [Dependency] private TurretTargetSettingsSystem _turretTargetSettings = default!;
     [Dependency] private SatiationSystem _satiation = default!;
-    [Dependency] private SharedStealthSystem _stealth = default!;
+    [Dependency] private StealthSystem _stealth = default!;
     [Dependency] private EntityQuery<PuddleComponent> _puddleQuery = default!;
     [Dependency] private HealthSeveritySystem _severity = default!;
 
@@ -282,8 +282,8 @@ public sealed partial class NPCUtilitySystem : EntitySystem
             }
             case TargetIsVisibleCon:
             {
-                if (!TryComp(targetUid, out StealthComponent? stealth))
-                    return 1f; // If there is no StealthComponent, we see it.
+                if (!TryComp(targetUid, out InStealthComponent? stealth))
+                    return 1f; // If there is no InStealthComponent, we see it.
 
                 // Checking the visibility level
                 var visibility = _stealth.GetVisibility(targetUid, stealth);
