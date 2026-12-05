@@ -214,11 +214,6 @@
     noMindState: derelict_e_r
   - type: Construction
     node: derelictcyborg
-  - type: InteractionPopup
-    interactSuccessString: petting-success-derelict-cyborg
-    interactFailureString: petting-failure-derelict-cyborg
-    interactSuccessSound:
-      path: /Audio/Ambience/Objects/periodic_beep.ogg
 
 - type: entity
   parent: BaseBorgChassisDerelict
