@@ -126,4 +126,3 @@
       changeOnMovement: false
   - type: StatusEffectAlert
     alert: InvisibleAlert
-
