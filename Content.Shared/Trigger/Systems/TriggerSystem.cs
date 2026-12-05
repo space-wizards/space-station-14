@@ -8,6 +8,7 @@ using Content.Shared.Popups;
 using Content.Shared.Roles;
 using Content.Shared.Timing.Systems;
 using Content.Shared.Trigger.Components;
+using Content.Shared.Station.Systems;
 using Content.Shared.Whitelist;
 using Robust.Shared.Network;
 using Robust.Shared.Physics.Systems;
@@ -43,6 +44,7 @@ public sealed partial class TriggerSystem : EntitySystem
     [Dependency] private DeviceLinkSystem _deviceLink = default!;
     [Dependency] private SharedRoleSystem _role = default!;
     [Dependency] private SharedMindSystem _mind = default!;
+    [Dependency] private StationSystem _station = default!;
     [Dependency] private EntityTableSystem _entityTable = default!;
 
     public const string DefaultTriggerKey = "trigger";
