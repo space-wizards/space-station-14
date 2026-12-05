@@ -5,12 +5,12 @@ using Content.Shared.StatusEffectNew;
 
 namespace Content.Shared.Buckle;
 
-public abstract partial class SharedBuckleSystem : EntitySystem
+public abstract partial class SharedBuckleSystem
 {
     [Dependency] private StatusEffectsSystem _statusEffects = default!;
     [Dependency] private SharedPowerReceiverSystem _powerReceiver = default!;
 
-    private void UpdateStatus(Entity<StrapComponent, StatusEffectOnStrapComponent> ent, EntityUid buckled)
+    private void UpdateStrapStatus(Entity<StrapComponent, StatusEffectOnStrapComponent> ent, EntityUid buckled)
     {
         if (ent.Comp1.BuckledEntities.Contains(buckled)
             && (!ent.Comp2.RequiresPower || _powerReceiver.IsPowered(ent.Owner)))
@@ -30,7 +30,7 @@ public abstract partial class SharedBuckleSystem : EntitySystem
         if (!TryComp<StrapComponent>(ent, out var strap))
             return;
 
-        UpdateStatus((ent.Owner, strap, ent.Comp), args.Buckle);
+        UpdateStrapStatus((ent.Owner, strap, ent.Comp), args.Buckle);
     }
 
     [SubscribeLocalEvent]
@@ -39,7 +39,7 @@ public abstract partial class SharedBuckleSystem : EntitySystem
         if (!TryComp<StrapComponent>(ent, out var strap))
             return;
 
-        UpdateStatus((ent.Owner, strap, ent.Comp), args.Buckle);
+        UpdateStrapStatus((ent.Owner, strap, ent.Comp), args.Buckle);
     }
 
     [SubscribeLocalEvent]
@@ -53,7 +53,7 @@ public abstract partial class SharedBuckleSystem : EntitySystem
 
         foreach (var entity in strap.BuckledEntities)
         {
-            UpdateStatus((ent.Owner, strap, ent.Comp), entity);
+            UpdateStrapStatus((ent.Owner, strap, ent.Comp), entity);
         }
     }
 }
