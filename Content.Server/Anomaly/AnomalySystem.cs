@@ -80,6 +80,8 @@ public sealed partial class AnomalySystem : SharedAnomalySystem
         anomaly.Comp.WeakeningParticleType = Random.PickAndTake(particles);
         anomaly.Comp.TransformationParticleType = Random.PickAndTake(particles);
         Dirty(anomaly);
+        var ev = new AnomalyParticlesShuffledEvent();
+        RaiseLocalEvent(anomaly, ref ev);
     }
 
     private void OnShutdown(Entity<AnomalyComponent> anomaly, ref ComponentShutdown args)

@@ -330,3 +330,9 @@ public readonly record struct AnomalyBehaviorChangedEvent(EntityUid Anomaly, Pro
 /// </summary>
 [ByRefEvent]
 public record struct AnomalyAffectedByParticleEvent(EntityUid Particle);
+
+/// <summary>
+/// Event broadcast when an anomaly's particles is shuffled.
+/// </summary>
+[ByRefEvent]
+public record struct AnomalyParticlesShuffledEvent;
