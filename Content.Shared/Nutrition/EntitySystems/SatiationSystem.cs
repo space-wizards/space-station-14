@@ -335,6 +335,21 @@ public abstract partial class SatiationSystem : EntitySystem
         nextLowerThreshold = null;
         return true;
     }
+
+    private void ClampThresholdForReordering(Entity<SatiationComponent> ent, [ForbidLiteral] ProtoId<SatiationTypePrototype> type, ref int value, Dictionary<SatiationValue, int>? thresholds = null)
+    {
+        if (TryGetNearestThresholds(ent, type, value, out var nextHigherThreshold, out var nextLowerThreshold, thresholds))
+        {
+            if (nextHigherThreshold != null && value > nextHigherThreshold)
+            {
+                value = nextHigherThreshold.Value - 1;
+            }
+            else if (nextLowerThreshold != null && value < nextLowerThreshold)
+            {
+                value = nextLowerThreshold.Value + 1;
+            }
+        }
+    }
 }
 
 /// <summary>

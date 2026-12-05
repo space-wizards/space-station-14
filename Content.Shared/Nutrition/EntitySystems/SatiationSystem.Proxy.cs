@@ -356,17 +356,7 @@ public abstract partial class SatiationSystem
             && GetThresholdValueOrNull(satiation, key.Key) is { } currentValue)
         {
             thresholds.Remove(key);
-            if (TryGetNearestThresholds(entity, type, currentValue, out var nextHigherThreshold, out var nextLowerThreshold, thresholds))
-            {
-                if (nextHigherThreshold != null && value > nextHigherThreshold)
-                {
-                    value = nextHigherThreshold.Value - 1;
-                }
-                else if (nextLowerThreshold != null && value < nextLowerThreshold)
-                {
-                    value = nextLowerThreshold.Value + 1;
-                }
-            }
+            ClampThresholdForReordering(entity, type, ref value, thresholds: thresholds);
         }
 
         SetOverrideThreshold(entity, satiation, proto, key.Key, value);
@@ -404,17 +394,7 @@ public abstract partial class SatiationSystem
             && TryGetThresholds(entity, type, out var thresholds))
         {
             thresholds.Remove(key);
-            if (TryGetNearestThresholds(entity, type, currentValue, out var nextHigherThreshold, out var nextLowerThreshold, thresholds))
-            {
-                if (nextHigherThreshold != null && value > nextHigherThreshold)
-                {
-                    value = nextHigherThreshold.Value - 1;
-                }
-                else if (nextLowerThreshold != null && value < nextLowerThreshold)
-                {
-                    value = nextLowerThreshold.Value + 1;
-                }
-            }
+            ClampThresholdForReordering(entity, type, ref value, thresholds: thresholds);
         }
 
         SetOverrideThreshold(entity, satiation, proto, key.Key, value);
