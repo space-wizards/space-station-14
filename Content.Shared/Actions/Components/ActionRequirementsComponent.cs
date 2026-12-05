@@ -97,4 +97,11 @@ public sealed partial class ActionRequirementCondition
     /// </summary>
     [DataField]
     public PopupType? FailPopupType;
+
+    /// <summary>
+    /// If the condition should be checked when the action is toggled on or off.
+    /// If null, it is always checked.
+    /// </summary>
+    [DataField]
+    public bool? Toggled;
 }
