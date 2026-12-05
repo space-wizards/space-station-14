@@ -46,6 +46,12 @@ public partial record struct StealthData
     public float ShimmerFrequency = 1f;
 
     /// <summary>
+    /// The strength of the distortion
+    /// </summary>
+    [DataField]
+    public float DistortionMultiplier = 1f;
+
+    /// <summary>
     /// Forced visibility to be granted by this component.
     /// Applies to the entity if <see cref="ChangeOnMovement"/> is false.
     /// </summary>

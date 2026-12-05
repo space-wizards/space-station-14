@@ -235,6 +235,7 @@ public abstract partial class StealthSystem : EntitySystem
             comp.Data.MaxVisibility = best.MaxVisibility;
             comp.Data.MinVisibility = best.MinVisibility;
             comp.Data.ShimmerFrequency = best.ShimmerFrequency;
+            comp.Data.DistortionMultiplier = best.DistortionMultiplier;
 
             comp.Data.ChangeOnMovement = best.ChangeOnMovement;
             comp.Data.MovementVisibilityRate = best.MovementVisibilityRate;
