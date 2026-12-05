@@ -60,60 +60,64 @@ public sealed partial class HandWhitelistTests : GameTest
 ";
 
     [Test]
-    [RunOnSide(Side.Server)]
     [Description("Tests that hand whitelist functionality works correctly.")]
     public async Task HandWhitelistPickupTest()
     {
-        var user = SSpawn(EntityWithHandWhitelist);
+        var user = await Spawn(EntityWithHandWhitelist);
 
         // Spawn item with and without the required tag
-        var taggedItem = SSpawn(DummyTaggedItemId);
-        var regularItem = SSpawn(DummyRegularItemId);
+        var taggedItem = await Spawn(DummyTaggedItemId);
+        var regularItem = await Spawn(DummyRegularItemId);
 
-        var comp = SComp<HandsComponent>(user);
-        Assume.That(comp, Is.Not.Null, "HandsComponent is null on the user entity.");
-        using (Assert.EnterMultipleScope())
+        await Server.WaitAssertion(() =>
         {
-            // Attempt to pick up the item that lacks the required tag
-            var pickupDenied = _sHandsSys.TryPickup(user, regularItem, handsComp: comp);
-            Assert.That(pickupDenied, Is.False, "System allowed picking up a non-whitelisted item.");
+            var comp = SComp<HandsComponent>(user);
+            Assume.That(comp, Is.Not.Null, "HandsComponent is null on the user entity.");
+            using (Assert.EnterMultipleScope())
+            {
+                // Attempt to pick up the item that lacks the required tag
+                var pickupDenied = _sHandsSys.TryPickup(user, regularItem, handsComp: comp);
+                Assert.That(pickupDenied, Is.False, "System allowed picking up a non-whitelisted item.");
 
-            // Attempt to pick up the item that has the required tag
-            var pickupAllowed = _sHandsSys.TryPickup(user, taggedItem, handsComp: comp);
-            Assert.That(pickupAllowed, Is.True, "System blocked picking up a whitelisted item.");
+                // Attempt to pick up the item that has the required tag
+                var pickupAllowed = _sHandsSys.TryPickup(user, taggedItem, handsComp: comp);
+                Assert.That(pickupAllowed, Is.True, "System blocked picking up a whitelisted item.");
 
-            // Verify the state of the HandsComponent accurately reflects the successful pickup
-            Assert.That(_sHandsSys.IsHolding((user, comp), taggedItem, out var holdingHand));
-            Assert.That(holdingHand, Is.EqualTo(RestrictedHandId));
-        }
+                // Verify the state of the HandsComponent accurately reflects the successful pickup
+                Assert.That(_sHandsSys.IsHolding((user, comp), taggedItem, out var holdingHand));
+                Assert.That(holdingHand, Is.EqualTo(RestrictedHandId));
+            }
+        });
     }
 
     [Test]
-    [RunOnSide(Side.Server)]
     [Description("Tests that hand blacklist functionality works correctly.")]
     public async Task HandBlacklistPickupTest()
     {
-        var user = SSpawn(EntityWithHandBlackList);
+        var user = await Spawn(EntityWithHandBlackList);
 
         // Spawn item with and without the tag
-        var taggedItem = SSpawn(DummyTaggedItemId);
-        var regularItem = SSpawn(DummyRegularItemId);
+        var taggedItem = await Spawn(DummyTaggedItemId);
+        var regularItem = await Spawn(DummyRegularItemId);
 
-        var comp = SComp<HandsComponent>(user);
-        Assume.That(comp, Is.Not.Null, "HandsComponent is null on the user entity.");
-        using (Assert.EnterMultipleScope())
+        await Server.WaitAssertion(() =>
         {
-            // Attempt to pick up the item that has the blacklisted tag
-            var pickupOfTagged = _sHandsSys.TryPickup(user, taggedItem, handsComp: comp);
-            Assert.That(pickupOfTagged, Is.False, "System allowed picking up a blacklisted item.");
+            var comp = SComp<HandsComponent>(user);
+            Assume.That(comp, Is.Not.Null, "HandsComponent is null on the user entity.");
+            using (Assert.EnterMultipleScope())
+            {
+                // Attempt to pick up the item that has the blacklisted tag
+                var pickupOfTagged = _sHandsSys.TryPickup(user, taggedItem, handsComp: comp);
+                Assert.That(pickupOfTagged, Is.False, "System allowed picking up a blacklisted item.");
 
-            // Attempt to pick up the item that lacks the blacklisted tag
-            var pickupRegular = _sHandsSys.TryPickup(user, regularItem, handsComp: comp);
-            Assert.That(pickupRegular, Is.True, "System blocked picking up a non-blacklisted item.");
+                // Attempt to pick up the item that lacks the blacklisted tag
+                var pickupRegular = _sHandsSys.TryPickup(user, regularItem, handsComp: comp);
+                Assert.That(pickupRegular, Is.True, "System blocked picking up a non-blacklisted item.");
 
-            // Verify the state of the HandsComponent accurately reflects the successful pickup
-            Assert.That(_sHandsSys.IsHolding((user, comp), regularItem, out var holdingHand));
-            Assert.That(holdingHand, Is.EqualTo(RestrictedHandId));
-        }
+                // Verify the state of the HandsComponent accurately reflects the successful pickup
+                Assert.That(_sHandsSys.IsHolding((user, comp), regularItem, out var holdingHand));
+                Assert.That(holdingHand, Is.EqualTo(RestrictedHandId));
+            }
+        });
     }
 }
