@@ -194,9 +194,13 @@ public abstract partial class SharedChangelingIdentitySystem : EntitySystem
     /// <param name="ent">The Changeling.</param>
     /// <param name="target">The target to clone.</param>
     /// <param name="devoured">Whether this identity was granted via devouring, aka granted DNA to the changeling.</param>
-    public EntityUid? GrantIdentity(Entity<ChangelingIdentityComponent?> ent, EntityUid target, bool devoured = false)
+    /// <param name="bypassLimit">Whether to bypass the identity limit.</param>
+    public EntityUid? GrantIdentity(Entity<ChangelingIdentityComponent?> ent, EntityUid target, bool devoured = false, bool bypassLimit = false)
     {
         if (!Resolve(ent.Owner, ref ent.Comp))
+            return null;
+
+        if (!bypassLimit && !HasFreeDisguiseSlot(ent))
             return null;
 
         var clone = CloneToPausedMap(ent.Comp.IdentityCloningSettings, target);
