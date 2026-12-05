@@ -161,7 +161,6 @@
   description: anomaly-behavior-invisibility
   components:
   - type: Stealth
-    prioritized: true
     data:
       maxVisibility: 1.2
       passiveVisibilityRate: -0.37
@@ -218,7 +217,6 @@
     rangeMax: 1
     effect: PuddleSparkle
   - type: Stealth
-    prioritized: true
     data:
       maxVisibility: 1.2
       passiveVisibilityRate: -0.37

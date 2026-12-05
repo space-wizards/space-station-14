@@ -755,7 +755,6 @@
   - type: XAEApplyComponents
     components:
     - type: Stealth
-      prioritized: true
       data:
         passiveVisibilityRate: -0.10
         movementVisibilityRate: 0.10

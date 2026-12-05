@@ -459,9 +459,10 @@
     layers:
     - state: screech
   - type: Action
-    useDelay: 60 # unbalanced :godo:
+    useDelay: 20 # rebalanced
     raiseOnAction: true
   - type: ScreechAction
+    range: 8
     effects:
     - !type:MovementSpeedModifier
       walkSpeedModifier: 0.5
