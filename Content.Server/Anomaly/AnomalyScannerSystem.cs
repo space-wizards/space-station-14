@@ -91,6 +91,7 @@ public sealed partial class AnomalyScannerSystem : SharedAnomalyScannerSystem
         {
             sabotage.Revealed = true;
             Dirty(args.Args.Target.Value, sabotage);
+            Popup.PopupEntity(Loc.GetString("anomaly-sabotage-revealed"), args.Args.Target.Value, args.User);
         }
 
         UpdateScannerWithNewAnomaly(uid, args.Args.Target.Value, component);

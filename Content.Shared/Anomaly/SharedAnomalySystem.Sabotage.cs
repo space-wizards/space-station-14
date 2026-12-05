@@ -50,9 +50,10 @@ public abstract partial class SharedAnomalySystem
 
     private void OnSabotageDoAfter(Entity<AnomalySabotageComponent> ent, ref AnomalySabotageDoAfterEvent args)
     {
-        if (args.Cancelled || args.Handled || EntityManager.IsQueuedForDeletion(ent) ||
-            args.Args.Target is not { } target || EntityManager.IsQueuedForDeletion(target) ||
-            !TryComp<AnomalyComponent>(target, out var anomaly) || HasComp<AnomalySabotagedComponent>(target))
+        if (args.Cancelled || args.Handled ||
+            args.Args.Target is not { } target ||
+            !TryComp<AnomalyComponent>(target, out var anomaly) ||
+            HasComp<AnomalySabotagedComponent>(target))
             return;
 
         args.Handled = true;
@@ -63,7 +64,7 @@ public abstract partial class SharedAnomalySystem
         // Refresh already linked scanners and vessels
         ChangeAnomalyStability(target, 0, anomaly);
         SetScannerSupercritical((target, anomaly), false);
-        AdminLog.Add(LogType.Anomaly, LogImpact.High,
+        AdminLog.Add(LogType.Anomaly, LogImpact.Medium,
             $"{ToPrettyString(args.User):player} attached {ToPrettyString(ent)} to anomaly {ToPrettyString(target)}.");
         Popup.PopupEntity(Loc.GetString("anomaly-sabotage-attached"), target, args.User);
         QueueDel(ent);
@@ -86,7 +87,7 @@ public abstract partial class SharedAnomalySystem
 
     private void OnSabotageRemoveDoAfter(Entity<AnomalySabotagedComponent> ent, ref AnomalySabotageRemoveDoAfterEvent args)
     {
-        if (args.Cancelled || args.Handled || !ent.Comp.Revealed || EntityManager.IsQueuedForDeletion(ent) ||
+        if (args.Cancelled || args.Handled || !ent.Comp.Revealed ||
             !TryComp<AnomalyComponent>(ent, out var anomaly))
             return;
 
@@ -98,7 +99,7 @@ public abstract partial class SharedAnomalySystem
         SpawnNextToOrDrop(SabotagePrototype, ent);
         ChangeAnomalyStability(ent, 0, anomaly);
         SetScannerSupercritical((ent, anomaly), HasComp<AnomalySupercriticalComponent>(ent));
-        AdminLog.Add(LogType.Anomaly, LogImpact.Medium,
+        AdminLog.Add(LogType.Anomaly, LogImpact.Low,
             $"{ToPrettyString(args.User):player} removed an anomaly bug from {ToPrettyString(ent)}.");
         Popup.PopupEntity(Loc.GetString("anomaly-sabotage-removed"), ent, args.User);
     }
