@@ -15,8 +15,7 @@ public sealed partial class MechEquipmentRadialUIController : UIController
 
     public void OpenRadialMenu(Entity<MechComponent> mech)
     {
-        if (_menu != null)
-            CloseMenu();
+        _menu?.Close();
 
         _menu = UIManager.CreateWindow<SimpleRadialMenu>();
         var options = ConvertToButtons(mech.Comp);
@@ -54,14 +53,5 @@ public sealed partial class MechEquipmentRadialUIController : UIController
     private void SelectEquipment(NetEntity? equipment)
     {
         _entManager.RaisePredictiveEvent(new RequestMechEquipmentSelectEvent { Equipment = equipment });
-    }
-
-    private void CloseMenu()
-    {
-        if (_menu == null)
-            return;
-
-        _menu.Close();
-        _menu = null;
     }
 }
