@@ -40,38 +40,38 @@ public abstract partial class ClothingSystem : EntitySystem
         Entity<ClothingComponent> toEquipEnt,
         Entity<InventoryComponent, HandsComponent> userEnt)
     {
-        SlotDefinition? equipSlot = null;
-        EntityUid? dropped = null;
+        var altSlots = new List<(SlotDefinition, EntityUid)>(userEnt.Comp1.Slots.Length);
         foreach (var slotDef in userEnt.Comp1.Slots)
         {
-            // Since pockets already have SmartEquip keybinds and most small items have usage in hands QuickEquip here is kinda nonsense
-            if (slotDef.SlotFlags.HasFlag(SlotFlags.POCKET))
+            if (slotDef.SlotFlags.HasFlag(toEquipEnt.Comp.QuickEquipSlotFlagsBlackList))
                 continue;
 
-            if (!slotDef.SlotFlags.HasFlag(toEquipEnt.Comp.Slots))
+            if (!_invSystem.CanEquip(userEnt.Owner, toEquipEnt.Owner, slotDef.Name, out _, assumeEmpty: true))
                 continue;
 
             if (_invSystem.TryGetSlotEntity(userEnt, slotDef.Name, out var slotEntity, userEnt))
             {
-                if (ClothingQuery.TryComp(slotEntity, out var existingItem) &&
-                    (!existingItem.QuickEquip || existingItem.UnequipDelay > TimeSpan.Zero))
-                    continue;
-
-                if (!_invSystem.TryUnequip(userEnt, userEnt, slotDef.Name, silent: true, inventory: userEnt, checkDoafter: true))
-                    continue;
-
-                equipSlot ??= slotDef;
-                dropped = slotEntity;
+                altSlots.Add((slotDef, slotEntity.Value));
                 continue;
             }
 
-            equipSlot = slotDef;
+            _invSystem.TryEquip(userEnt, toEquipEnt, slotDef.Name, silent: true, inventory: userEnt, clothing: toEquipEnt, checkDoafter: true, triggerHandContact: true);
+            return;
         }
 
-        if (equipSlot is not null)
-            _invSystem.TryEquip(userEnt, toEquipEnt, equipSlot.Name, silent: true, inventory: userEnt, clothing: toEquipEnt, checkDoafter: true, triggerHandContact: true);
-        if (dropped is not null)
-            _handsSystem.PickupOrDrop(userEnt, dropped.Value, handsComp: userEnt);
+        foreach (var (slotDef, slotEntity) in altSlots)
+        {
+            if (ClothingQuery.TryComp(slotEntity, out var existingItem) &&
+                (!existingItem.QuickEquip || existingItem.UnequipDelay > TimeSpan.Zero))
+                continue;
+
+            if (!_invSystem.TryUnequip(userEnt, userEnt, slotDef.Name, silent: true, inventory: userEnt, checkDoafter: true))
+                continue;
+
+            _invSystem.TryEquip(userEnt, toEquipEnt, slotDef.Name, silent: true, inventory: userEnt, clothing: toEquipEnt, checkDoafter: true, triggerHandContact: true);
+            _handsSystem.PickupOrDrop(userEnt, slotEntity, handsComp: userEnt);
+            return;
+        }
     }
 
     [SubscribeLocalEvent]
