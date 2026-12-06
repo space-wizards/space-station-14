@@ -1,0 +1,9 @@
+- files: ["DSEG7Classic-Regular.ttf"]
+  license: "OFL-1.1"
+  copyright: "Copyright (c) keshikan"
+  source: "https://github.com/keshikan/DSEG"
+
+- files: ["DSEG14Classic-Regular.ttf"]
+  license: "OFL-1.1"
+  copyright: "Copyright (c) keshikan"
+  source: "https://github.com/keshikan/DSEG"

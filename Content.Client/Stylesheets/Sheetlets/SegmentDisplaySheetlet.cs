@@ -1,5 +1,7 @@
+using Content.Client.Resources;
 using Content.Client.UserInterface.Controls;
 using Robust.Client.UserInterface;
+using Robust.Client.UserInterface.Controls;
 using static Content.Client.Stylesheets.StylesheetHelpers;
 
 namespace Content.Client.Stylesheets.Sheetlets;
@@ -9,15 +11,17 @@ public sealed class SegmentDisplaySheetlet : Sheetlet<PalettedStylesheet>
 {
     public override StyleRule[] GetRules(PalettedStylesheet sheet, object config)
     {
+        var sevenSegmentFont = ResCache.GetFont("/Fonts/DSEG/DSEG7Classic-Regular.ttf", size: 32);
+        var fourteenSegmentFont = ResCache.GetFont("/Fonts/DSEG/DSEG14Classic-Regular.ttf", size: 32);
+
         return
         [
             E<SegmentDisplay>()
-                .Prop(SegmentDisplay.StylePropertyActiveColor, sheet.PositivePalette.Text)
-                .Prop(SegmentDisplay.StylePropertyInactiveColor, sheet.PositivePalette.TextDark)
-                .Prop(SegmentDisplay.StylePropertyBackgroundColor, sheet.SecondaryPalette.BackgroundDark)
-                .Prop(SegmentDisplay.StylePropertyDigitAspectRatio, 0.625f)
-                .Prop(SegmentDisplay.StylePropertyShowBackground, true)
-                .Prop(SegmentDisplay.StylePropertyShowInactiveSegments, true)
+                .Prop(Label.StylePropertyFont, sevenSegmentFont)
+                .Prop(SegmentDisplay.StylePropertyTextColor, sheet.PositivePalette.Text),
+            E<SegmentDisplay>()
+                .Class(SegmentDisplay.StyleClassFourteenSegment)
+                .Prop(Label.StylePropertyFont, fourteenSegmentFont)
         ];
     }
 }
