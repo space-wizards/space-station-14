@@ -121,6 +121,12 @@ public sealed partial class ClothingComponent : Component
     /// </summary>
     [DataField]
     public Vector2 Scale = Vector2.One;
+
+    /// <summary>
+    ///     A scale applied to all layers.
+    /// </summary>
+    [DataField]
+    public SlotFlags QuickEquipSlotFlagsBlackList = SlotFlags.POCKET;
 }
 
 public enum ClothingMask : byte
