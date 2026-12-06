@@ -100,7 +100,11 @@ public sealed partial class AdminLogsEui : BaseEui
         var file = await _dialogManager.SaveFile(new FileDialogFilters(new FileDialogFilters.Group("csv")));
 
         if (file == null)
+        {
+            _currentlyExportingLogs = false;
+            LogsControl.ExportLogs.Disabled = false;
             return;
+        }
 
         try
         {
