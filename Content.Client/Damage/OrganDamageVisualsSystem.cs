@@ -25,6 +25,7 @@ public sealed partial class VisualOrganWoundsSystem : EntitySystem
     private void OnOrganState(Entity<OrganDamageVisualsComponent> ent, ref AfterAutoHandleStateEvent args)
     {
         if (Comp<OrganComponent>(ent).Body is not { } body
+            || !HasComp<DamageVisualsOnOrgansComponent>(body)
             || !TryComp<DamageableComponent>(ent, out var damageableComponent))
             return;
 
@@ -58,6 +59,10 @@ public sealed partial class VisualOrganWoundsSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnOrganGotInserted(Entity<OrganDamageVisualsComponent> ent, ref OrganGotInsertedEvent args)
     {
+        if (Comp<OrganComponent>(ent).Body is not { } body
+            || !HasComp<DamageVisualsOnOrgansComponent>(body))
+            return;
+
         SetupLayers(ent, args.Target);
         UpdateOverlay(ent, args.Target);
 
@@ -67,6 +72,10 @@ public sealed partial class VisualOrganWoundsSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnOrganGotRemoved(Entity<OrganDamageVisualsComponent> ent, ref OrganGotRemovedEvent args)
     {
+        if (Comp<OrganComponent>(ent).Body is not { } body
+            || !HasComp<DamageVisualsOnOrgansComponent>(body))
+            return;
+
         RemoveLayers(ent, args.Target);
     }
 
