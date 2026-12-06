@@ -338,7 +338,7 @@ public sealed partial class ZombieSystem
         }
 
         // Uncuffing the zombie
-        foreach (var cuff in _cuffable.GetAllCuffs(target))
+        foreach (var cuff in _cuffable.GetAllCuffs(target, logMissing:false))
         {
             _cuffable.Uncuff(target, null, cuff);
         }
