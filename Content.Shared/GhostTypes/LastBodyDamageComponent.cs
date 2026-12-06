@@ -1,6 +1,4 @@
 using Content.Shared.Damage;
-using Content.Shared.Damage.Prototypes;
-using Content.Shared.FixedPoint;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 
@@ -23,7 +21,7 @@ public sealed partial class LastBodyDamageComponent : Component
     /// For example, a BeforeExplodeEvent will save "Explosion" as the special cause of death
     /// </summary>
     [DataField, AutoNetworkedField]
-    public ProtoId<SpecialCauseOfDeathPrototype>? SpecialCauseOfDeath = null;
+    public ProtoId<SpecialCauseOfDeathPrototype>? SpecialCauseOfDeath;
 }
 
 /// <summary>
