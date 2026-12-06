@@ -22,6 +22,12 @@
   - "/Audio/Weapons/Guns/Hits/ric5.ogg"
 
 - type: soundCollection
+  id: GlassBulletImpact
+  files:
+  - "/Audio/Weapons/Guns/Hits/bullet_glass1.ogg"
+  - "/Audio/Weapons/Guns/Hits/bullet_glass2.ogg"
+
+- type: soundCollection
   id: MetalLaserImpact
   files:
   - "/Audio/Weapons/Guns/Hits/energy_metal1.ogg"

@@ -15,6 +15,7 @@ public sealed partial class TriggerSystem
         SubscribeLocalEvent<RandomChanceTriggerConditionComponent, AttemptTriggerEvent>(OnRandomChanceTriggerAttempt);
         SubscribeLocalEvent<MindRoleTriggerConditionComponent, AttemptTriggerEvent>(OnMindRoleTriggerAttempt);
         SubscribeLocalEvent<OnStationTriggerConditionComponent, AttemptTriggerEvent>(OnStationTriggerAttempt);
+        SubscribeLocalEvent<PoweredTriggerConditionComponent, AttemptTriggerEvent>(OnPoweredTriggerAttempt);
 
         SubscribeLocalEvent<ToggleTriggerConditionComponent, GetVerbsEvent<AlternativeVerb>>(OnToggleGetAltVerbs);
     }
@@ -82,6 +83,16 @@ public sealed partial class TriggerSystem
 
         var target = ent.Comp.TargetUser ? args.User : ent.Owner;
         if (target == null || !_station.IsOnStation(target.Value, ent.Comp.OnlyCountLargestGrid))
+            args.Cancelled = true;
+    }
+
+    private void OnPoweredTriggerAttempt(Entity<PoweredTriggerConditionComponent> ent, ref AttemptTriggerEvent args)
+    {
+        if (args.Key != null && !ent.Comp.Keys.Contains(args.Key))
+            return;
+
+        var target = ent.Comp.TargetUser ? args.User : ent.Owner;
+        if (target == null || !_power.IsPowered(target.Value))
             args.Cancelled = true;
     }
 
