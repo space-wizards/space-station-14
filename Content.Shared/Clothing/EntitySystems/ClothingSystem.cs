@@ -55,7 +55,7 @@ public abstract partial class ClothingSystem : EntitySystem
                 continue;
             }
 
-            _invSystem.TryEquip(userEnt, toEquipEnt, slotDef.Name, silent: true, inventory: userEnt, clothing: toEquipEnt, checkDoafter: true, triggerHandContact: true);
+            _invSystem.TryEquip(userEnt, toEquipEnt, slotDef.Name, inventory: userEnt, clothing: toEquipEnt, checkDoafter: true, triggerHandContact: true);
             return;
         }
 
@@ -68,7 +68,7 @@ public abstract partial class ClothingSystem : EntitySystem
             if (!_invSystem.TryUnequip(userEnt, userEnt, slotDef.Name, silent: true, inventory: userEnt, checkDoafter: true))
                 continue;
 
-            _invSystem.TryEquip(userEnt, toEquipEnt, slotDef.Name, silent: true, inventory: userEnt, clothing: toEquipEnt, checkDoafter: true, triggerHandContact: true);
+            _invSystem.TryEquip(userEnt, toEquipEnt, slotDef.Name, inventory: userEnt, clothing: toEquipEnt, checkDoafter: true, triggerHandContact: true);
             _handsSystem.PickupOrDrop(userEnt, slotEntity, handsComp: userEnt);
             return;
         }
