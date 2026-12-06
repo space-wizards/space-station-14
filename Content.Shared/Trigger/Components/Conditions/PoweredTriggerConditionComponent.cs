@@ -13,5 +13,5 @@ public sealed partial class PoweredTriggerConditionComponent : BaseTriggerCondit
     /// If true, checks the trigger's user instead of the entity itself.
     /// </summary>
     [DataField, AutoNetworkedField]
-    public bool TargetUser = false;
+    public bool TargetUser;
 }

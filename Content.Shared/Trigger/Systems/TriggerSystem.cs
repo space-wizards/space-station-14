@@ -5,17 +5,16 @@ using Content.Shared.EntityTable;
 using Content.Shared.Item.ItemToggle;
 using Content.Shared.Mind;
 using Content.Shared.Popups;
+using Content.Shared.Power.EntitySystems;
 using Content.Shared.Roles;
 using Content.Shared.Timing.Systems;
 using Content.Shared.Trigger.Components;
-using Content.Shared.Power.EntitySystems;
 using Content.Shared.Whitelist;
+using Robust.Shared.Audio.Systems;
 using Robust.Shared.Network;
 using Robust.Shared.Physics.Systems;
-using Robust.Shared.Timing;
 using Robust.Shared.Random;
-using Robust.Shared.Audio.Systems;
-
+using Robust.Shared.Timing;
 
 namespace Content.Shared.Trigger.Systems;
 
