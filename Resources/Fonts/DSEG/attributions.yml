@@ -1,9 +1,4 @@
-- files: ["DSEG7Classic-Regular.ttf"]
+- files: ["DSEG7Classic-Bold.ttf"]
   license: "OFL-1.1"
-  copyright: "Copyright (c) keshikan"
-  source: "https://github.com/keshikan/DSEG"
-
-- files: ["DSEG14Classic-Regular.ttf"]
-  license: "OFL-1.1"
-  copyright: "Copyright (c) keshikan"
-  source: "https://github.com/keshikan/DSEG"
+  copyright: "DSEG Font © 2017 keshikan"
+  source: "https://www.keshikan.net/fonts-e.html"
