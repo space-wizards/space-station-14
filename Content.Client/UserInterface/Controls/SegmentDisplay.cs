@@ -11,8 +11,7 @@ namespace Content.Client.UserInterface.Controls;
 /// </summary>
 public sealed class SegmentDisplay : Control
 {
-    public const string StylePropertyActiveSegmentsColor = "activeSegmentsColor";
-    public const string StylePropertyInactiveSegmentsColor = "inactiveSegmentsColor";
+    public const string StylePropertyInactiveSegmentsColor = "inactive-segments-color";
     public const string StyleClassFourteenSegment = "SegmentDisplayFourteenSegment";
 
     /// <summary>
@@ -47,16 +46,17 @@ public sealed class SegmentDisplay : Control
 
     protected override void Draw(DrawingHandleScreen handle)
     {
-        var textColor = ActiveSegmentsColor ?? StylePropertyDefault(StylePropertyActiveSegmentsColor, Color.Transparent);
+        var textColor = ActiveSegmentsColor ?? StylePropertyDefault(Label.StylePropertyFontColor, Color.White);
         var inactiveSegmentsColor = InactiveSegmentsColor ?? StylePropertyDefault(StylePropertyInactiveSegmentsColor, Color.Transparent);
         var font = FontOverride ?? StylePropertyDefault(Label.StylePropertyFont, UserInterfaceManager.ThemeDefaults.LabelFont);
+        var uiScale = UIScale;
         var inactiveText = InactiveText;
 
         if (!string.IsNullOrEmpty(inactiveText))
         {
-            var inactiveDimensions = handle.GetDimensions(font, inactiveText, 1f);
+            var inactiveDimensions = handle.GetDimensions(font, inactiveText, uiScale);
             var inactivePosition = new Vector2((PixelWidth - inactiveDimensions.X) * 0.5f, (PixelHeight - inactiveDimensions.Y) * 0.5f);
-            handle.DrawString(font, inactivePosition, inactiveText, 1f, inactiveSegmentsColor);
+            handle.DrawString(font, inactivePosition, inactiveText, uiScale, inactiveSegmentsColor);
         }
 
         var text = Text;
@@ -64,8 +64,8 @@ public sealed class SegmentDisplay : Control
             return;
 
         var textSpan = text.AsSpan();
-        var dimensions = handle.GetDimensions(font, textSpan, 1f);
+        var dimensions = handle.GetDimensions(font, textSpan, uiScale);
         var position = new Vector2((PixelWidth - dimensions.X) * 0.5f, (PixelHeight - dimensions.Y) * 0.5f);
-        handle.DrawString(font, position, textSpan, 1f, textColor);
+        handle.DrawString(font, position, textSpan, uiScale, textColor);
     }
 }
