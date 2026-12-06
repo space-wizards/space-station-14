@@ -155,3 +155,5 @@ tips-dataset-154 = Changelings can stealthily "sting" victims with a variety of 
 tips-dataset-155 = When devouring someone, Changelings spread living tissue over the floor, which can be chemically processed into hivarol. When injected with hivarol, Changelings will uncontrollably scream and shake, even if disguised!
 tips-dataset-156 = A thing from space! Changelings can shapeshift to perfectly mimic the physical appearance of their victims. Be wary of your coworkers.
 tips-dataset-157 = The "tip" console command can be used at any time to instantly display a random tip.
+tips-dataset-158 = Need to contact another department? You can usually find intercoms near each department's front entrance that can communicate with that department's radio frequency.
+tips-dataset-159 = Can't reach someone on the radio? Consider contacting their department via fax machine or holopad!
