@@ -204,7 +204,7 @@
   - type: Produce
     plantId: TowercapPlants
   - type: ToolRefinable
-    qualityNeeded: Sawing
+    qualityNeeded: Slicing
     refineResult:
     - id: MaterialWoodPlank1
       amount: 2
@@ -226,7 +226,7 @@
   - type: Produce
     plantId: SteelcapPlants
   - type: ToolRefinable
-    qualityNeeded: Sawing
+    qualityNeeded: Slicing
     refineResult:
     - id: SheetSteel1
 
@@ -945,7 +945,7 @@
   - type: FoodSequenceElement
     entries:
       Skewer: TomatoSkewer
-      Burger: Tomato
+      Burger: TomatoBurger
       Taco: Tomato
 
 - type: entity
@@ -994,7 +994,7 @@
     - Vegetable
   - type: FoodSequenceElement
     entries:
-      Burger: BlueTomato
+      Burger: BlueTomatoBurger
       Taco: BlueTomato
 
 - type: entity
@@ -1042,7 +1042,7 @@
   - type: FoodSequenceElement
     entries:
       Skewer: TomatoSkewer
-      Burger: BloodTomato
+      Burger: BloodTomatoBurger
       Taco: BloodTomato
 
 - type: entity
@@ -1323,6 +1323,10 @@
     tags:
     - Vegetable
     - Mushroom
+  - type: FoodSequenceElement
+    entries:
+      Burger: ChanterelleBurger
+      Taco: Chanterelle
 
 # Slices
 
@@ -1460,7 +1464,7 @@
   - type: FoodSequenceElement
     entries:
       Taco: ChiliPepper
-      Burger: ChiliPepper
+      Burger: ChiliPepperBurger
       Skewer: ChiliPepperSkewer
 
 - type: entity
@@ -1491,7 +1495,7 @@
   - type: FoodSequenceElement
     entries:
       Taco: ChillyPepper
-      Burger: ChillyPepper
+      Burger: ChillyPepperBurger
       Skewer: ChillyPepperSkewer
 
 - type: entity
@@ -1525,6 +1529,79 @@
     entries:
       Taco: Aloe
       Burger: Aloe
+
+- type: entity
+  parent: FoodProduceBase
+  id: FoodAloeIgnis
+  name: aloe ignis leaf
+  description: A jagged leaf. It's uncomfortably warm to the touch and smells like ozone and spice.
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Hydroponics/aloe_ignis.rsi
+  - type: Item
+    size: Small
+    sprite: Objects/Specific/Hydroponics/aloe_ignis.rsi
+    heldPrefix: produce
+  - type: Produce
+    plantId: AloeIgnisPlants
+  - type: Tag
+    tags:
+    - Fruit
+  - type: FlavorProfile
+    flavors:
+    - spicy
+    - medicine
+  - type: Solution
+    solution:
+      maxVol: 15
+      reagents:
+      - ReagentId: Ignisol
+        Quantity: 8
+      - ReagentId: Carbon
+        Quantity: 4
+  - type: Damageable
+  - type: Injurable
+    damageContainer: Biological
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 1
+      behaviors:
+      - !type:SpillBehavior
+        solution: food
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: FoodSequenceElement
+    entries:
+      Taco: AloeIgnis
+      Burger: AloeIgnisBurger
+
+- type: entity
+  parent: [ ProduceBase, BaseSlicingRefinable ]
+  id: FoodDragonTail
+  name: dragon's tail stalk
+  description: A long, spiraling stalk that glows with a soft emerald light. It can be processed into useful compress to sooth burns.
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Hydroponics/dragon_tail.rsi
+    state: produce
+  - type: Item
+    size: Small
+    sprite: Objects/Specific/Hydroponics/dragon_tail.rsi
+    heldPrefix: produce
+  - type: Produce
+    plantId: DragonTailPlants
+  - type: Solution
+    solution:
+      maxVol: 20
+      reagents:
+      - ReagentId: Ignisol
+        Quantity: 10
+  - type: ToolRefinable
+    qualityNeeded: Slicing
+    refineResult:
+    - id: DragonTailCompress
 
 - type: entity
   name: poppy
@@ -1677,7 +1754,7 @@
   - type: Solution
     solution:
       reagents:
-      - ReagentId: Omnizine
+      - ReagentId: ApotheosoticEnzymes
         Quantity: 3
       - ReagentId: SpaceDrugs
         Quantity: 10
@@ -2589,6 +2666,9 @@
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/pyrotton.rsi
+  - type: IgnitionSource
+    ignited: true
+    temperature: 400
   - type: FlavorProfile
     flavors:
       - pyrotton
@@ -2688,7 +2768,7 @@
   - type: BadFood
 
 - type: entity
-  parent: [SolutionNormal, FoodProduceBase] # Anomalously large
+  parent: [SolutionNormal, FoodProduceBase, BaseSlicingRefinable] # Anomalously large
   id: FoodAnomalyBerry
   name: anomaly berry
   description: A strange blue fruit. Something about it doesn't seem right.
@@ -2706,6 +2786,8 @@
   - type: Edible
     trash:
     - EffectAnomalyFloraBulb # Random loot
+  - type: ToolRefinable
+    refineResult: [] # Spawns trash on refine
   - type: Solution
     solution:
       reagents:
@@ -2801,3 +2883,124 @@
         - MobMask
         layer:
         - MobLayer
+
+- type: entity
+  parent: FoodProduceBase
+  id: FoodSunflower
+  name: sunflower
+  description: A bulky flower filled with natural oils.
+  components:
+  - type: FlavorProfile
+    flavors:
+    - oily
+  - type: Solution
+    solution:
+      reagents:
+      - ReagentId: Nutriment
+        Quantity: 5
+      - ReagentId: Vitamin
+        Quantity: 10
+      - ReagentId: Oil
+        Quantity: 15
+  - type: Sprite
+    sprite: Objects/Specific/Hydroponics/sunflower.rsi
+    state: produce
+  - type: Item
+    heldPrefix: produce
+  - type: Produce
+    plantId: SunflowerPlants
+  - type: FoodSequenceElement
+    entries:
+      Taco: Sunflower
+      Burger: Sunflower
+  - type: Tag
+    tags:
+    - Flower
+
+- type: entity
+  parent: [ FoodProduceBase, GlowstickBase ]
+  id: FoodSolarflower
+  name: solarflower
+  description: A bulky flower filled with a glistening solution, it just needs a push to get going.
+  components:
+  - type: FlavorProfile
+    flavors:
+    - oily
+    - spicy
+  - type: Solution
+    solution:
+      reagents:
+      - ReagentId: Nutriment
+        Quantity: 5
+      - ReagentId: Vitamin
+        Quantity: 5
+      - ReagentId: SolarOil
+        Quantity: 15
+  - type: Sprite
+    sprite: Objects/Specific/Hydroponics/solarflower.rsi
+    layers:
+    - map: [ enum.ExpendableLightVisualLayers.Base ]
+      state: produce
+    - map: [ enum.ExpendableLightVisualLayers.Overlay ]
+      state: produce_spent
+      visible: false
+    - map: [ enum.ExpendableLightVisualLayers.Glow ]
+      state: produce_glow
+      visible: false
+      shader: unshaded
+  - type: Item
+    sprite: Objects/Specific/Hydroponics/solarflower.rsi
+    heldPrefix: unlit
+  - type: Produce
+    plantId: SolarflowerPlants
+  - type: FoodSequenceElement
+    entries:
+      Taco: Solarflower
+      Burger: Solarflower
+  - type: ExpendableLight
+    iconStateLit: produce_glow
+    iconStateSpent: produce_spent
+    litSound:
+      path: /Audio/Items/Toys/toy_rustle.ogg
+      params:
+        volume: -5
+  - type: PointLight
+    enabled: false
+    color: "#fffb00"
+    radius: 5
+  - type: Tag
+    tags:
+    - Flower
+
+- type: entity
+  parent: FoodProduceBase
+  id: FoodShadowflower
+  name: shadowflower
+  description: A bulky flower with a core of darkness.
+  components:
+  - type: FlavorProfile
+    flavors:
+    - oily
+    - cold
+  - type: Solution
+    solution:
+      reagents:
+      - ReagentId: Nutriment
+        Quantity: 5
+      - ReagentId: Vitamin
+        Quantity: 5
+      - ReagentId: Nyctalon
+        Quantity: 5
+  - type: Sprite
+    sprite: Objects/Specific/Hydroponics/shadowflower.rsi
+  - type: Item
+    heldPrefix: produce
+  - type: Produce
+    plantId: ShadowflowerPlants
+  - type: FoodSequenceElement
+    entries:
+      Taco: Shadowflower
+      Burger: Shadowflower
+  - type: Tag
+    tags:
+    - Flower

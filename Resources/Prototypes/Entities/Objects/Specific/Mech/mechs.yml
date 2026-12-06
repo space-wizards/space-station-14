@@ -73,6 +73,11 @@
   - type: GravityAffected
   - type: Clickable
   - type: WiresPanel
+  - type: ActionGrant
+    actions:
+    - ActionMechCycleEquipment
+    - ActionMechOpenUI
+    - ActionMechEject
   - type: Fixtures
     fixtures:
       fix1:
