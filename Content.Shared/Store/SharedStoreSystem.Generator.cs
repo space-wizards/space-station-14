@@ -79,7 +79,8 @@ public abstract partial class SharedStoreSystem
             if (generator.Amount >= generator.MaxAmount)
                 continue;
 
-            generator.Amount += generator.GeneratedAmount;
+            generator.Amount = FixedPoint2.Clamp(generator.Amount + generator.GeneratedAmount, 0, generator.MaxAmount);
+
             DirtyField(uid, generator, nameof(StoreCurrencyGeneratorComponent.Amount));
         }
     }
