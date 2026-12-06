@@ -267,3 +267,126 @@
     Telecrystal: 2
   categories:
   - UplinkDisruption
+
+- type: listing
+  id: UplinkVirusBreakerFlip
+  name: uplink-virus-breaker-flip-name
+  description: uplink-virus-breaker-flip-desc
+  productEntity: DiskComputerVirusBreakerFlip
+  discountCategory: rareDiscounts
+  discountDownTo:
+    Telecrystal: 3
+  cost:
+    Telecrystal: 5
+  categories:
+  - UplinkDisruption
+
+- type: listing
+  id: UplinkVirusClericalError
+  name: uplink-virus-clerical-error-name
+  description: uplink-virus-clerical-error-desc
+  productEntity: DiskComputerVirusClericalError
+  discountCategory: rareDiscounts
+  discountDownTo:
+    Telecrystal: 3
+  cost:
+    Telecrystal: 4
+  categories:
+  - UplinkDisruption
+
+- type: listing
+  id: UplinkVirusGasLeak
+  name: uplink-virus-gas-leak-name
+  description: uplink-virus-gas-leak-desc
+  productEntity: DiskComputerVirusGasLeak
+  discountCategory: rareDiscounts
+  discountDownTo:
+    Telecrystal: 2
+  cost:
+    Telecrystal: 3
+  categories:
+  - UplinkDisruption
+
+- type: listing
+  id: UplinkVirusPowerGridCheck
+  name: uplink-virus-power-grid-check-name
+  description: uplink-virus-power-grid-check-desc
+  productEntity: DiskComputerVirusPowerGridCheck
+  discountCategory: rareDiscounts
+  discountDownTo:
+    Telecrystal: 2
+  cost:
+    Telecrystal: 3
+  categories:
+  - UplinkDisruption
+
+- type: listing
+  id: UplinkVirusVentClog
+  name: uplink-virus-vent-clog-name
+  description: uplink-virus-vent-clog-desc
+  productEntity: DiskComputerVirusVentClog
+  discountCategory: rareDiscounts
+  discountDownTo:
+    Telecrystal: 2
+  cost:
+    Telecrystal: 3
+  categories:
+  - UplinkDisruption
+
+- type: listing
+  id: UplinkVirusGreytideVirusLow
+  name: uplink-virus-greytide-low-name
+  description: uplink-virus-greytide-low-desc
+  productEntity: DiskComputerVirusGreytideVirusLow
+  cost:
+    Telecrystal: 2
+  categories:
+  - UplinkDisruption
+
+- type: listing
+  id: UplinkVirusGreytideVirusMedium
+  name: uplink-virus-greytide-medium-name
+  description: uplink-virus-greytide-medium-desc
+  productEntity: DiskComputerVirusGreytideVirusMedium
+  cost:
+    Telecrystal: 3
+  categories:
+  - UplinkDisruption
+
+- type: listing
+  id: UplinkVirusGreytideVirusHigh
+  name: uplink-virus-greytide-high-name
+  description: uplink-virus-greytide-high-desc
+  productEntity: DiskComputerVirusGreytideVirusHigh
+  cost:
+    Telecrystal: 5
+  categories:
+  - UplinkDisruption
+
+- type: listing
+  id: UplinkVirusGreytideVirusNukeOps
+  name: uplink-virus-greytide-nuke-name
+  description: uplink-virus-greytide-nuke-desc
+  productEntity: DiskComputerVirusGreytideVirusNukeOps
+  cost:
+    Telecrystal: 8
+  categories:
+    - UplinkDisruption
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - NukeOpsUplink
+
+- type: listing
+  id: UplinkVirusElectrify
+  name: uplink-virus-electrify-name
+  description: uplink-virus-electrify-desc
+  productEntity: DiskComputerVirusElectrify
+  discountCategory: rareDiscounts
+  discountDownTo:
+    Telecrystal: 1
+  cost:
+    Telecrystal: 2
+  categories:
+  - UplinkDisruption
