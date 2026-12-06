@@ -12,9 +12,6 @@ namespace Content.Client.UserInterface.Controls;
 /// </summary>
 public sealed class SegmentDisplay : Control
 {
-    private static readonly Color DefaultActiveSegmentsColor = Color.FromHex("#4ADE80");
-    private static readonly Color DefaultInactiveSegmentsColor = Color.FromHex("#22312C");
-
     public const string StylePropertyActiveSegmentsColor = "activeSegmentsColor";
     public const string StylePropertyInactiveSegmentsColor = "inactiveSegmentsColor";
     public const string StyleClassFourteenSegment = "SegmentDisplayFourteenSegment";
@@ -49,16 +46,15 @@ public sealed class SegmentDisplay : Control
 
     protected override void Draw(DrawingHandleScreen handle)
     {
-        base.Draw(handle);
-
-        var textColor = ActiveSegmentsColor ?? StylePropertyDefault(StylePropertyActiveSegmentsColor, DefaultActiveSegmentsColor);
-        var inactiveSegmentsColor = InactiveSegmentsColor ?? StylePropertyDefault(StylePropertyInactiveSegmentsColor, DefaultInactiveSegmentsColor);
+        var textColor = ActiveSegmentsColor ?? StylePropertyDefault(StylePropertyActiveSegmentsColor, Color.Transparent);
+        var inactiveSegmentsColor = InactiveSegmentsColor ?? StylePropertyDefault(StylePropertyInactiveSegmentsColor, Color.Transparent);
         var font = FontOverride ?? StylePropertyDefault(Label.StylePropertyFont, UserInterfaceManager.ThemeDefaults.LabelFont);
-        var text = Text.AsSpan();
+        var sourceText = Text;
 
-        if (text.Length == 0)
+        if (string.IsNullOrEmpty(sourceText))
             return;
 
+        var text = sourceText.AsSpan();
         var dimensions = handle.GetDimensions(font, text, 1f);
         if (dimensions.X <= 0f || dimensions.Y <= 0f)
             return;
@@ -70,7 +66,7 @@ public sealed class SegmentDisplay : Control
         dimensions = handle.GetDimensions(font, text, scale);
         var position = new Vector2((PixelWidth - dimensions.X) * 0.5f, (PixelHeight - dimensions.Y) * 0.5f);
 
-        var inactiveText = GetInactiveSegmentsText(Text!, HasStyleClass(StyleClassFourteenSegment));
+        var inactiveText = GetInactiveSegmentsText(sourceText, HasStyleClass(StyleClassFourteenSegment));
         if (inactiveText != null)
             handle.DrawString(font, position, inactiveText, scale, inactiveSegmentsColor);
 
