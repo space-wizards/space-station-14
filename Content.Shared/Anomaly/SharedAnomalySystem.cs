@@ -45,6 +45,7 @@ public abstract partial class SharedAnomalySystem : EntitySystem
 
         SubscribeLocalEvent<AnomalyComponent, MeleeThrowOnHitStartEvent>(OnAnomalyThrowStart);
         SubscribeLocalEvent<AnomalyComponent, LandEvent>(OnLand);
+        InitializeSabotage();
     }
 
     private void OnAnomalyThrowStart(Entity<AnomalyComponent> ent, ref MeleeThrowOnHitStartEvent args)
@@ -92,6 +93,8 @@ public abstract partial class SharedAnomalySystem : EntitySystem
         var maxStability = component.PulseStabilityVariation.Y * component.Severity;
         var stability = Random.NextFloat(minStability, maxStability);
         ChangeAnomalyStability(uid, stability, component);
+
+        ApplySabotagePulse((uid, component));
 
         AdminLog.Add(LogType.Anomaly, LogImpact.Medium, $"Anomaly {ToPrettyString(uid)} pulsed with severity {component.Severity}.");
         if (_net.IsServer)
@@ -378,7 +381,8 @@ public abstract partial class SharedAnomalySystem : EntitySystem
             if (scanner.ScannedAnomaly != anomalyEnt)
                 continue;
 
-            Appearance.SetData(scannerUid, AnomalyScannerVisuals.AnomalyIsSupercritical, value);
+            Appearance.SetData(scannerUid, AnomalyScannerVisuals.AnomalyIsSupercritical,
+                value && !HasComp<AnomalySabotagedComponent>(anomalyEnt));
         }
     }
 
@@ -466,6 +470,9 @@ public abstract partial class SharedAnomalySystem : EntitySystem
             return false;
 
         visual = AnomalyStabilityVisuals.Stable;
+        if (HasComp<AnomalySabotagedComponent>(ent))
+            return true;
+
         if (ent.Comp.Stability <= ent.Comp.DecayThreshold)
         {
             visual = AnomalyStabilityVisuals.Decaying;

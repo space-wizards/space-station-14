@@ -147,6 +147,9 @@ public sealed partial class AnomalySystem
             if (!TryComp<AnomalyComponent>(anomUid, out var anomaly))
                 continue;
 
+            if (HasComp<AnomalySabotagedComponent>(anomUid))
+                continue;
+
             if (Timing.CurTime < vessel.NextBeep)
                 continue;
 
