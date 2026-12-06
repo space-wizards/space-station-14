@@ -230,10 +230,12 @@ public abstract partial class StealthSystem : EntitySystem
 
             var prevMovement = comp.Data.ChangeOnMovement;
 
+            comp.Data.Tint = best.Tint;
             comp.Data.ExamineThreshold = best.ExamineThreshold;
             comp.Data.MaxVisibility = best.MaxVisibility;
             comp.Data.MinVisibility = best.MinVisibility;
             comp.Data.ShimmerFrequency = best.ShimmerFrequency;
+            comp.Data.DistortionMultiplier = best.DistortionMultiplier;
 
             comp.Data.ChangeOnMovement = best.ChangeOnMovement;
             comp.Data.MovementVisibilityRate = best.MovementVisibilityRate;
@@ -251,6 +253,11 @@ public abstract partial class StealthSystem : EntitySystem
             if (HasComp<InStealthComponent>(uid))
                 RemCompDeferred<InStealthComponent>(uid);
         }
+    }
+
+    private float SumColorValues(Color color)
+    {
+        return color.R + color.G + color.B;
     }
 
     /// <summary>
@@ -278,9 +285,15 @@ public abstract partial class StealthSystem : EntitySystem
                 bestValues.ExaminedDesc = comp.Data.ExaminedDesc;
             }
 
+            // closer to white is better
+            bestValues.Tint = SumColorValues(bestValues.Tint) > SumColorValues(comp.Data.Tint)
+                ? bestValues.Tint
+                : comp.Data.Tint;
+
             bestValues.MinVisibility = Math.Min(bestValues.MinVisibility, comp.Data.MinVisibility);
             bestValues.MaxVisibility = Math.Min(bestValues.MaxVisibility, comp.Data.MaxVisibility);
             bestValues.ShimmerFrequency = Math.Min(bestValues.ShimmerFrequency, comp.Data.ShimmerFrequency);
+            bestValues.DistortionMultiplier = Math.Min(bestValues.DistortionMultiplier, comp.Data.DistortionMultiplier);
 
             bestValues.PassiveVisibilityRate = Math.Min(bestValues.PassiveVisibilityRate, comp.Data.PassiveVisibilityRate);
             bestValues.MovementVisibilityRate = Math.Min(bestValues.MovementVisibilityRate, comp.Data.MovementVisibilityRate);

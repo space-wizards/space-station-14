@@ -270,3 +270,17 @@
   - !type:ListingLimitedStockCondition
     stock: 1
   productComponents: ChangelingHealthSenseDummy
+
+- type: listing
+  id: ChangelingAdaptiveCamouflage
+  name: changeling-catalog-adaptive-camouflage-name
+  description: changeling-catalog-adaptive-camouflage-desc
+  applyToMob: true
+  cost:
+    ChangelingDNA: 15
+  categories:
+  - ChangelingStoreStealth
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+  productAction: ActionChangelingAdaptiveCamouflage
