@@ -60,30 +60,20 @@ public sealed class SegmentDisplay : Control
         var sourceText = Text ?? string.Empty;
         var text = sourceText.AsSpan();
         var inactiveText = GetInactiveSegmentsText(sourceText, HasStyleClass(StyleClassFourteenSegment));
-        var dimensions = handle.GetDimensions(font, text, 1f);
-        if (inactiveText != null)
-            dimensions = Vector2.Max(dimensions, handle.GetDimensions(font, inactiveText, 1f));
-
-        if (dimensions.X <= 0f || dimensions.Y <= 0f)
-            return;
-
-        var scale = Math.Min(PixelWidth / dimensions.X, PixelHeight / dimensions.Y);
-        if (!float.IsFinite(scale) || scale <= 0f)
-            return;
 
         if (inactiveText != null)
         {
-            var inactiveDimensions = handle.GetDimensions(font, inactiveText, scale);
+            var inactiveDimensions = handle.GetDimensions(font, inactiveText, 1f);
             var inactivePosition = new Vector2((PixelWidth - inactiveDimensions.X) * 0.5f, (PixelHeight - inactiveDimensions.Y) * 0.5f);
-            handle.DrawString(font, inactivePosition, inactiveText, scale, inactiveSegmentsColor);
+            handle.DrawString(font, inactivePosition, inactiveText, 1f, inactiveSegmentsColor);
         }
 
         if (text.IsEmpty)
             return;
 
-        dimensions = handle.GetDimensions(font, text, scale);
+        var dimensions = handle.GetDimensions(font, text, 1f);
         var position = new Vector2((PixelWidth - dimensions.X) * 0.5f, (PixelHeight - dimensions.Y) * 0.5f);
-        handle.DrawString(font, position, text, scale, textColor);
+        handle.DrawString(font, position, text, 1f, textColor);
     }
 
     private string? GetInactiveSegmentsText(string text, bool fourteenSegment)
