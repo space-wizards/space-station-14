@@ -3,6 +3,7 @@ using Content.Shared.Changeling.Systems;
 using Content.Shared.Ghost;
 using Content.Shared.Ghost.Systems;
 using Content.Shared.Mobs;
+using Content.Shared.Stealth;
 
 namespace Content.Shared.Actions;
 
@@ -13,6 +14,7 @@ public abstract partial class SharedActionsSystem
         SubscribeLocalEvent<ActionsComponent, BodyTakenByHeadslugEvent>(RefRelayActionEvent);
         SubscribeLocalEvent<ActionsComponent, MobStateChangedEvent>(RefRelayActionEvent);
         SubscribeLocalEvent<ActionsComponent, GhostAttemptEvent>(RefRelayActionEvent);
+        SubscribeLocalEvent<ActionsComponent, RefreshStealthEvent>(RefRelayActionEvent);
     }
 
     private void RefRelayActionEvent<T>(EntityUid uid, ActionsComponent component, ref T args) where T : struct
