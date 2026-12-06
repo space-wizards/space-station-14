@@ -1,5 +1,4 @@
 using System.Numerics;
-using System.Text;
 using JetBrains.Annotations;
 using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
@@ -8,18 +7,13 @@ using Robust.Client.UserInterface.Controls;
 namespace Content.Client.UserInterface.Controls;
 
 /// <summary>
-/// Renders text in a digital font, with an optional row of unlit segments behind it.
+/// Renders text in a digital font, with optional background text behind it.
 /// </summary>
 public sealed class SegmentDisplay : Control
 {
     public const string StylePropertyActiveSegmentsColor = "activeSegmentsColor";
     public const string StylePropertyInactiveSegmentsColor = "inactiveSegmentsColor";
     public const string StyleClassFourteenSegment = "SegmentDisplayFourteenSegment";
-
-    private string? _cachedInactiveSourceText;
-    private string? _cachedInactiveTextInput;
-    private string? _cachedInactiveText;
-    private bool _cachedFourteenSegment;
 
     /// <summary>
     /// Color for lit segments, overriding the stylesheet value.
@@ -28,7 +22,7 @@ public sealed class SegmentDisplay : Control
     public Color? ActiveSegmentsColor { get; set; }
 
     /// <summary>
-    /// Color for the unlit segments behind the text, overriding the stylesheet value.
+    /// Color for the background text, overriding the stylesheet value.
     /// </summary>
     [ViewVariables, PublicAPI]
     public Color? InactiveSegmentsColor { get; set; }
@@ -46,8 +40,7 @@ public sealed class SegmentDisplay : Control
     public string? Text { get; set; }
 
     /// <summary>
-    /// Text used to draw unlit segments behind <see cref="Text"/>. Alphanumeric characters become full-segment glyphs,
-    /// while punctuation stays as written. If empty, <see cref="Text"/> is used.
+    /// Text drawn behind <see cref="Text"/>. The string is rendered as written; an empty string hides the background.
     /// </summary>
     [ViewVariables, PublicAPI]
     public string InactiveText { get; set; } = string.Empty;
@@ -57,51 +50,22 @@ public sealed class SegmentDisplay : Control
         var textColor = ActiveSegmentsColor ?? StylePropertyDefault(StylePropertyActiveSegmentsColor, Color.Transparent);
         var inactiveSegmentsColor = InactiveSegmentsColor ?? StylePropertyDefault(StylePropertyInactiveSegmentsColor, Color.Transparent);
         var font = FontOverride ?? StylePropertyDefault(Label.StylePropertyFont, UserInterfaceManager.ThemeDefaults.LabelFont);
-        var sourceText = Text ?? string.Empty;
-        var text = sourceText.AsSpan();
-        var inactiveText = GetInactiveSegmentsText(sourceText, HasStyleClass(StyleClassFourteenSegment));
+        var inactiveText = InactiveText;
 
-        if (inactiveText != null)
+        if (!string.IsNullOrEmpty(inactiveText))
         {
             var inactiveDimensions = handle.GetDimensions(font, inactiveText, 1f);
             var inactivePosition = new Vector2((PixelWidth - inactiveDimensions.X) * 0.5f, (PixelHeight - inactiveDimensions.Y) * 0.5f);
             handle.DrawString(font, inactivePosition, inactiveText, 1f, inactiveSegmentsColor);
         }
 
-        if (text.IsEmpty)
+        var text = Text;
+        if (string.IsNullOrEmpty(text))
             return;
 
-        var dimensions = handle.GetDimensions(font, text, 1f);
+        var textSpan = text.AsSpan();
+        var dimensions = handle.GetDimensions(font, textSpan, 1f);
         var position = new Vector2((PixelWidth - dimensions.X) * 0.5f, (PixelHeight - dimensions.Y) * 0.5f);
-        handle.DrawString(font, position, text, 1f, textColor);
-    }
-
-    private string? GetInactiveSegmentsText(string text, bool fourteenSegment)
-    {
-        if (text == _cachedInactiveSourceText && InactiveText == _cachedInactiveTextInput && fourteenSegment == _cachedFourteenSegment)
-            return _cachedInactiveText;
-
-        _cachedInactiveSourceText = text;
-        _cachedInactiveTextInput = InactiveText;
-        _cachedFourteenSegment = fourteenSegment;
-        _cachedInactiveText = CreateInactiveSegmentsText(text, InactiveText, fourteenSegment);
-        return _cachedInactiveText;
-    }
-
-    private static string? CreateInactiveSegmentsText(string text, string inactiveTextFormat, bool fourteenSegment)
-    {
-        var sourceText = string.IsNullOrEmpty(inactiveTextFormat) ? text : inactiveTextFormat;
-        if (sourceText.Length == 0)
-            return null;
-
-        var allSegmentsCharacter = fourteenSegment ? '~' : '8';
-        var builder = new StringBuilder(sourceText.Length);
-
-        foreach (var character in sourceText)
-        {
-            builder.Append(char.IsLetterOrDigit(character) ? allSegmentsCharacter : character);
-        }
-
-        return builder.ToString();
+        handle.DrawString(font, position, textSpan, 1f, textColor);
     }
 }
