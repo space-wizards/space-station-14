@@ -104,6 +104,14 @@
         enum.RadioDeviceVisualLayers.Speaker:
           True: { visible: true }
           False: { visible: false }
+  - type: Tag
+    tags:
+    - Structure
+    - ExamineExcluded
+
+#### Temporary hack for a better examine text on intercoms
+- type: Tag
+  id: ExamineExcluded
 
 - type: entity
   parent: [ BaseWallmountMetallic, StructureHealthMachineFlimsy ]
