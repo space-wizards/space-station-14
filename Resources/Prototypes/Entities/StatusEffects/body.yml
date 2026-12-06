@@ -120,8 +120,8 @@
   - type: Stealth
     innate: false
     data:
-      minVisibility: -1
-      maxVisibility: -1
+      minVisibility: 0.1
+      maxVisibility: 0.1
       shimmerFrequency: 0
       changeOnMovement: false
   - type: StatusEffectAlert

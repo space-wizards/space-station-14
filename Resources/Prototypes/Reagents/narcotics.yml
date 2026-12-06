@@ -703,4 +703,3 @@
         reagent: Stimulants
         amount: -5
     Digestion: *AquaEvanescoMetabolize
-
