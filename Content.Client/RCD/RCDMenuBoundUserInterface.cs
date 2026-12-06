@@ -30,6 +30,9 @@ public sealed partial class RCDMenuBoundUserInterface : BoundUserInterface
             ["Airlocks"] = ("rcd-component-airlocks", 2, new SpriteSpecifier.Texture(new ResPath("/Textures/Interface/Radial/RCD/airlocks.png"))),
             ["Electrical"] = ("rcd-component-electrical", 3, new SpriteSpecifier.Texture(new ResPath("/Textures/Interface/Radial/RCD/multicoil.png"))),
             ["Lighting"] = ("rcd-component-lighting", 4, new SpriteSpecifier.Texture(new ResPath("/Textures/Interface/Radial/RCD/lighting.png"))),
+            ["XenoborgAirlocks"] = ("rcd-component-airlocks", 0, new SpriteSpecifier.Texture(new ResPath("/Textures/Interface/Radial/RCD/xenoborg_airlocks.png"))),
+            ["XenoborgWallsAndFlooring"] = ("rcd-component-xenoborg-walls-and-flooring", 1, new SpriteSpecifier.Texture(new ResPath("/Textures/Interface/Radial/RCD/xenoborg_walls_and_flooring.png"))),
+            ["XenoborgWindowsAndGrilles"] = ("rcd-component-xenoborg-windows-and-grilles", 2, new SpriteSpecifier.Texture(new ResPath("/Textures/Interface/Radial/RCD/xenoborg_windows_and_grilles.png")))
         };
 
     private SimpleRadialMenu? _menu;
