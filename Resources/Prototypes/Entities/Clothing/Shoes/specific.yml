@@ -215,7 +215,7 @@
   id: ClothingShoesAdvancedNukies
   name: blood-red shoes # these will be overwritten by the chamo comp
   suffix: Normal Shoes
-  description: Advanced shoe making techniques developped by Cybersun master shoemakers were used to produce this wonder of technology, able to resist any and all slips and to change appearance.
+  description: Advanced shoe making techniques developed by Cybersun master shoemakers were used to produce this marvel of technology, able to resist any and all slips and to change appearance.
   components:
   - type: Sprite
     sprite: Clothing/Shoes/Specific/nukienoslips.rsi
