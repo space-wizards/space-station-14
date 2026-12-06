@@ -201,7 +201,7 @@
   id: ClothingShoesChameleonNoSlipsNukies
   name: blood-red shoes
   suffix: No-slips, Chameleon, Reduced Slowdown
-  description: Advanced shoe making techniques developped by Cybersun master shoemakers were used to produce this wonder of technology, able to resist any and all slips and to change appearance.
+  description: Advanced shoe making techniques developed by Cybersun master shoemakers were used to produce this marvel of technology, able to resist any and all slips and to change appearance.
   components:
   - type: ChameleonClothing
     default: ClothingShoesAdvancedNukies
