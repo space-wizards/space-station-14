@@ -1,0 +1,178 @@
+using Content.Client.Body;
+using Content.Shared.Body;
+using Content.Shared.Body.Components;
+using Content.Shared.Body.Systems;
+using Content.Shared.Damage;
+using Content.Shared.Damage.Components;
+using Content.Shared.Damage.Systems;
+using Robust.Client.GameObjects;
+using Robust.Client.Graphics;
+using Robust.Shared.Prototypes;
+using Robust.Shared.Utility;
+
+namespace Content.Client.Damage;
+
+public sealed partial class VisualOrganWoundsSystem : EntitySystem
+{
+    [Dependency] private SpriteSystem _sprite = default!;
+    [Dependency] private VisualBodySystem _visualBody = default!;
+    [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private BloodstreamSystem _bloodstreamSystem = default!;
+
+    public override void Initialize()
+    {
+        base.Initialize();
+
+        SubscribeLocalEvent<OrganDamageVisualsComponent, OrganGotInsertedEvent>(OnOrganGotInserted);
+        SubscribeLocalEvent<OrganDamageVisualsComponent, OrganGotRemovedEvent>(OnOrganGotRemoved);
+        SubscribeLocalEvent<DamageVisualsOnOrgansComponent, DamageChangedEvent>(OnDamageChange);
+    }
+
+    private void OnDamageChange(Entity<DamageVisualsOnOrgansComponent> ent, ref DamageChangedEvent args)
+    {
+        if (!TryComp<BodyComponent>(ent, out var bodyComponent)
+            || !TryComp<DamageableComponent>(ent, out var damageableComponent))
+            return;
+
+        var damage = _damageable.GetAllDamage((ent.Owner, damageableComponent));
+
+        foreach (var organ in bodyComponent.Organs?.ContainedEntities ?? [])
+        {
+            if (!TryComp<OrganDamageVisualsComponent>(organ, out var organDamageVisualsComponent))
+                continue;
+
+            UpdateOrganOverlay((organ, organDamageVisualsComponent), damage);
+
+            UpdateOverlay((organ, organDamageVisualsComponent), ent.Owner, damage);
+        }
+    }
+
+    private void OnOrganGotInserted(Entity<OrganDamageVisualsComponent> ent, ref OrganGotInsertedEvent args)
+    {
+        SetupLayers(ent, args.Target);
+        UpdateOverlay(ent, args.Target);
+
+        UpdateOrganOverlay(ent);
+    }
+
+    private void OnOrganGotRemoved(Entity<OrganDamageVisualsComponent> ent, ref OrganGotRemovedEvent args)
+    {
+        RemoveLayers(ent, args.Target);
+    }
+
+    private bool SetupLayers(Entity<OrganDamageVisualsComponent> ent, Entity<SpriteComponent?> target)
+    {
+        if (!Resolve(target, ref target.Comp, false))
+            return false;
+
+        if (ent.Comp.LayersInitialized.Contains(target.Owner))
+            return true;
+
+        var targetSprite = new Entity<SpriteComponent>(target, target.Comp);
+
+        var visualOrgan = Comp<VisualOrganComponent>(ent);
+        var organLayer = visualOrgan.Layer;
+        if (!_sprite.LayerMapTryGet(target, organLayer, out var baseIndex, false))
+        {
+            _visualBody.ApplyVisual((ent.Owner, visualOrgan), target.Owner);
+            if (!_sprite.LayerMapTryGet(target, organLayer, out baseIndex, false))
+                return false;
+        }
+
+        var layerIndex = baseIndex;
+
+        foreach (var (group, data) in ent.Comp.DamageGroups)
+        {
+            layerIndex++;
+
+            var overlayLayerKey = $"{organLayer}-{group}-layer";
+
+            _sprite.AddBlankLayer(targetSprite, layerIndex);
+            _sprite.LayerMapSet(target, overlayLayerKey, layerIndex);
+            if (data.Color is { } color)
+                _sprite.LayerSetColor(target, overlayLayerKey, color);
+        }
+
+        ent.Comp.LayersInitialized.Add(target.Owner);
+        return true;
+    }
+
+    private void RemoveLayers(Entity<OrganDamageVisualsComponent> ent, Entity<SpriteComponent?> target)
+    {
+        if (!Resolve(target, ref target.Comp))
+            return;
+
+        if (!ent.Comp.LayersInitialized.Remove(target.Owner))
+            return;
+
+        var visualOrgan = Comp<VisualOrganComponent>(ent);
+
+        foreach (var (group, data) in ent.Comp.DamageGroups)
+        {
+            var overlayLayerKey = $"{visualOrgan.Layer}-{group}-layer";
+
+            _sprite.RemoveLayer(target, overlayLayerKey);
+        }
+    }
+
+    private void UpdateOverlay(Entity<OrganDamageVisualsComponent> ent, Entity<SpriteComponent?> target, DamageSpecifier? damage = null, Color? bloodColor = null)
+    {
+        if (damage == null || !Resolve(target, ref target.Comp))
+            return;
+
+        if (!ent.Comp.LayersInitialized.Contains(target.Owner))
+            return;
+
+        var visualOrgan = Comp<VisualOrganComponent>(ent);
+
+        foreach (var (group, data) in ent.Comp.DamageGroups)
+        {
+            var overlayLayerKey = $"{visualOrgan.Layer}-{group}-layer";
+
+            damage.TryGetDamageInGroup(ProtoMan.Index(group), out var total);
+            var thresholdIndex = data.Thresholds.BinarySearch(total);
+
+            if (thresholdIndex < -1)
+                thresholdIndex = ~thresholdIndex - 1;
+
+            if (thresholdIndex == -1)
+            {
+                _sprite.LayerSetVisible(target, overlayLayerKey, false);
+            }
+            else
+            {
+                if (thresholdIndex >= data.Thresholds.Count)
+                    thresholdIndex = data.Thresholds.Count - 1;
+
+                _sprite.LayerSetRsi(target, overlayLayerKey, data.OverlayPath, new RSI.StateId($"{visualOrgan.Layer}_{group}_{data.Thresholds[thresholdIndex]}"));
+                _sprite.LayerSetVisible(target, overlayLayerKey, true);
+            }
+
+            if (!data.ColorFromBlood)
+                continue;
+
+            Color? color = bloodColor;
+
+            if (color == null && TryComp<BloodstreamComponent>(target.Owner, out var bloodstreamComponent))
+            {
+                if (!_bloodstreamSystem.TryGetInitialBloodColor((target.Owner, bloodstreamComponent), out var initialColor))
+                    continue;
+
+                color = initialColor;
+            }
+
+            if (color is not { } finalColor)
+                continue; // no explicit color and no bloodstream to take one from
+
+            _sprite.LayerSetColor(target, overlayLayerKey, finalColor);
+        }
+    }
+
+    private void UpdateOrganOverlay(Entity<OrganDamageVisualsComponent> ent, DamageSpecifier? damage = null, Color? bloodColor = null)
+    {
+        if (!TryComp<SpriteComponent>(ent, out var sprite))
+            return;
+
+        UpdateOverlay(ent, (ent.Owner, sprite), damage, bloodColor);
+    }
+}

@@ -564,6 +564,15 @@
   - type: ChildOrgan
   - type: DetachableOrgan
     detachedBody: DetachedBody
+  - type: OrganDamageVisuals
+    damageGroups:
+      Brute:
+        thresholds: [ 10, 20, 30, 50, 70, 100 ]
+        overlayPath: Mobs/Effects/brute_damage.rsi
+        colorFromBlood: true
+      Burn:
+        thresholds: [ 10, 20, 30, 50, 70, 100 ]
+        overlayPath: Mobs/Effects/burn_damage.rsi
 
 - type: entity
   abstract: true
