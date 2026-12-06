@@ -18,6 +18,20 @@ public sealed partial class VendingMachineSystem : SharedVendingMachineSystem
     [Dependency] private SharedPowerReceiverSystem _receiver = default!;
     [Dependency] private SpriteSystem _sprite = default!;
 
+    public bool IsUiEnabled(EntityUid uid) =>
+        TryComp<VendingMachineEjectComponent>(uid, out var eject) && !eject.Ejecting;
+
+    public IReadOnlyList<VendingMachineInventoryCategory> GetInventoryCategories(EntityUid uid)
+    {
+        if (!TryComp<VendingMachineComponent>(uid, out var vending) ||
+            !ProtoMan.TryIndex(vending.PackPrototypeId, out var inventoryPrototype))
+        {
+            return [];
+        }
+
+        return inventoryPrototype.Categories;
+    }
+
     protected override void UpdateUI(Entity<VendingMachineComponent?> entity)
     {
         if (!Resolve(entity, ref entity.Comp))
@@ -32,6 +46,9 @@ public sealed partial class VendingMachineSystem : SharedVendingMachineSystem
     protected override void OnEjectStateChanged(Entity<VendingMachineComponent?> entity, VendingMachineEjectComponent? ejectComponent = null)
     {
         TryUpdateVisualState(entity, ejectComponent);
+
+        if (TryGetOpenUi(entity.Owner, out var bui))
+            bui.UpdateAmounts();
     }
 
     [SubscribeLocalEvent]
@@ -73,6 +90,9 @@ public sealed partial class VendingMachineSystem : SharedVendingMachineSystem
     private void OnEjectHandleState(Entity<VendingMachineEjectComponent> entity, ref AfterAutoHandleStateEvent args)
     {
         TryUpdateVisualState(entity.Owner);
+
+        if (TryGetOpenUi(entity.Owner, out var bui))
+            bui.UpdateAmounts();
     }
 
     [SubscribeLocalEvent]
