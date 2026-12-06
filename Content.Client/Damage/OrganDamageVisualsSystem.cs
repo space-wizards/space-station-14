@@ -14,6 +14,8 @@ namespace Content.Client.Damage;
 
 public sealed partial class VisualOrganWoundsSystem : EntitySystem
 {
+    private static readonly ProtoId<ShaderPrototype> Shader = "Masked";
+
     [Dependency] private SpriteSystem _sprite = default!;
     [Dependency] private VisualBodySystem _visualBody = default!;
     [Dependency] private DamageableSystem _damageable = default!;
@@ -85,12 +87,25 @@ public sealed partial class VisualOrganWoundsSystem : EntitySystem
         {
             layerIndex++;
 
+            var maskLayerKey = $"{organLayer}-{group}-mask";
             var overlayLayerKey = $"{organLayer}-{group}-layer";
 
             _sprite.AddBlankLayer(targetSprite, layerIndex);
             _sprite.LayerMapSet(target, overlayLayerKey, layerIndex);
             if (data.Color is { } color)
                 _sprite.LayerSetColor(target, overlayLayerKey, color);
+            target.Comp.LayerSetShader(overlayLayerKey, Shader);
+
+            var maskLayerIdx = _sprite.AddLayer(target, new SpriteSpecifier.Rsi(ent.Comp.MaskPath, organLayer.ToString()));
+            _sprite.LayerMapSet(target, maskLayerKey, maskLayerIdx);
+            var ok = _sprite.TryGetLayer(target, maskLayerIdx, out var maskLayer, true);
+            DebugTools.Assert(ok);
+
+            maskLayer!.CopyToShaderParameters = new SpriteComponent.CopyToShaderParameters(overlayLayerKey)
+            {
+                ParameterTexture = "uMask",
+                ParameterUV = "uMaskUV",
+            };
         }
 
         ent.Comp.LayersInitialized.Add(target.Owner);
@@ -109,8 +124,10 @@ public sealed partial class VisualOrganWoundsSystem : EntitySystem
 
         foreach (var (group, data) in ent.Comp.DamageGroups)
         {
+            var maskLayerKey = $"{visualOrgan.Layer}-{group}-mask";
             var overlayLayerKey = $"{visualOrgan.Layer}-{group}-layer";
 
+            _sprite.RemoveLayer(target, maskLayerKey);
             _sprite.RemoveLayer(target, overlayLayerKey);
         }
     }
@@ -120,7 +137,7 @@ public sealed partial class VisualOrganWoundsSystem : EntitySystem
         if (damage == null || !Resolve(target, ref target.Comp))
             return;
 
-        if (!ent.Comp.LayersInitialized.Contains(target.Owner))
+        if (!ent.Comp.LayersInitialized.Contains(target.Owner) && !SetupLayers(ent, target))
             return;
 
         var visualOrgan = Comp<VisualOrganComponent>(ent);
@@ -144,7 +161,7 @@ public sealed partial class VisualOrganWoundsSystem : EntitySystem
                 if (thresholdIndex >= data.Thresholds.Count)
                     thresholdIndex = data.Thresholds.Count - 1;
 
-                _sprite.LayerSetRsi(target, overlayLayerKey, data.OverlayPath, new RSI.StateId($"{visualOrgan.Layer}_{group}_{data.Thresholds[thresholdIndex]}"));
+                _sprite.LayerSetRsi(target, overlayLayerKey, data.OverlayPath, new RSI.StateId($"{group}{thresholdIndex}"));
                 _sprite.LayerSetVisible(target, overlayLayerKey, true);
             }
 
@@ -162,7 +179,7 @@ public sealed partial class VisualOrganWoundsSystem : EntitySystem
             }
 
             if (color is not { } finalColor)
-                continue; // no explicit color and no bloodstream to take one from
+                continue;
 
             _sprite.LayerSetColor(target, overlayLayerKey, finalColor);
         }

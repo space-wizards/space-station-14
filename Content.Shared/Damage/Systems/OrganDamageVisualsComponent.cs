@@ -11,6 +11,9 @@ public sealed partial class OrganDamageVisualsComponent : Component
 {
     public HashSet<EntityUid> LayersInitialized = new();
 
+    [DataField(required: true)]
+    public ResPath MaskPath;
+
     [DataField]
     public Dictionary<ProtoId<DamageGroupPrototype>, VisualOrganGroup> DamageGroups = new();
 }

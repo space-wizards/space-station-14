@@ -567,14 +567,15 @@
   - type: DetachableOrgan
     detachedBody: DetachedBody
   - type: OrganDamageVisuals
+    maskPath: Mobs/Effects/damage_masks.rsi
     damageGroups:
       Brute:
         thresholds: [ 10, 20, 30, 50, 70, 100 ]
-        overlayPath: Mobs/Effects/brute_damage.rsi
         colorFromBlood: true
+        overlayPath: Mobs/Effects/damage_overlays.rsi
       Burn:
         thresholds: [ 10, 20, 30, 50, 70, 100 ]
-        overlayPath: Mobs/Effects/burn_damage.rsi
+        overlayPath: Mobs/Effects/damage_overlays.rsi
 
 - type: entity
   abstract: true
