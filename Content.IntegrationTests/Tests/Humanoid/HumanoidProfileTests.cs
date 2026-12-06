@@ -136,7 +136,7 @@ public sealed class HumanoidProfileTests : GameTest
             var counts = new Dictionary<HumanoidVisualLayers, int>();
             var freeMarkings = new List<Marking>();
 
-            foreach (var marking in markingOrgan.AppliedMarkings)
+            foreach (var marking in markingOrgan.AppliedMarkingsByTarget[uid])
             {
                 var markingProto = SProtoMan.Index(marking.MarkingId);
                 var markingColorCount = markingProto.GetColorCount();
@@ -155,11 +155,11 @@ public sealed class HumanoidProfileTests : GameTest
                 counts[markingProto.BodyPart] = count + 1;
             }
 
-            if (freeMarkings.Count == markingOrgan.AppliedMarkings.Count)
+            if (freeMarkings.Count == markingOrgan.AppliedMarkingsByTarget[uid].Count)
                 continue;
 
             // Go through the whole list a second time just for the colors!
-            foreach (var marking in markingOrgan.AppliedMarkings)
+            foreach (var marking in markingOrgan.AppliedMarkingsByTarget[uid])
             {
                 if (freeMarkings.Contains(marking))
                     continue;
@@ -167,7 +167,7 @@ public sealed class HumanoidProfileTests : GameTest
                 var markingProto = Server.ProtoMan.Index(marking.MarkingId);
 
                 Assert.That(marking.MarkingColors,
-                    Is.EqualTo(MarkingColoring.GetMarkingLayerColors(markingProto, profile.Appearance.SkinColor, profile.Appearance.EyeColor, markingOrgan.AppliedMarkings)));
+                    Is.EqualTo(MarkingColoring.GetMarkingLayerColors(markingProto, profile.Appearance.SkinColor, profile.Appearance.EyeColor, markingOrgan.AppliedMarkingsByTarget[uid])));
 
                 if (markingProto.SexRestriction != null)
                     Assert.That(markingProto.SexRestriction, Is.EqualTo(profile.Sex), $"Marking {markingProto.ID} has invalid sex restriction! Expected: {profile.Sex} Current: {markingProto.SexRestriction}");

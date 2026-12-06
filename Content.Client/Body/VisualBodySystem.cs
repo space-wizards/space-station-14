@@ -266,7 +266,7 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
             applied.Add(marking);
         }
 
-        ent.Comp.AppliedMarkings = applied;
+        ent.Comp.AppliedMarkingsByTarget[target.Owner] = applied; // Offbrand
     }
 
     /// <summary>
@@ -422,7 +422,10 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
         if (!Resolve(target, ref target.Comp))
             return;
 
-        foreach (var marking in ent.Comp.AppliedMarkings)
+        if (!ent.Comp.AppliedMarkingsByTarget.Remove(target.Owner, out var appliedMarkings))
+            return;
+
+        foreach (var marking in appliedMarkings)
         {
             if (!_marking.TryGetMarking(marking, out var proto))
                 continue;
