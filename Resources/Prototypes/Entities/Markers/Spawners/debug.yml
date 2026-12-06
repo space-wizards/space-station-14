@@ -20,6 +20,7 @@
   id: DevSpawner
   name: dev spawner
   suffix: DEBUG
+  description: Editable spawner for quick testing during rebuilds.
   components:
   - type: Sprite
     layers:
