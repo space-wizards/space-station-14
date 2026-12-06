@@ -46,4 +46,17 @@ changeling-catalog-horror-form-name = Horror Form
 changeling-catalog-horror-form-desc = Turns you into a nigh-unstoppable juggernaut. Using this ability is exhausting, as it burns through DNA points. When running out of DNA, you will be forced out of this form and stunned. Needs 3 devours to be purchased.
 
 changeling-catalog-fleshtomb-name = Fleshtomb
-changeling-catalog-fleshtomb-desc = Preserve a corpse in a fleshy prison, slowly harvesting their genetic code for your own use. It slowly generates DNA, but is very fragile and must be preserved in proper atmosphere to not fall apart.
+changeling-catalog-fleshtomb-desc = Preserve a corpse in a fleshy prison, slowly harvesting their DNA. It is very fragile and must be preserved in proper atmosphere to not fall apart.
+
+                                    Gives a small bonus if the corpse was never in a fleshtomb before.
+
+changeling-catalog-health-sense-name = Health Sense [EXPERIMENTAL]
+changeling-catalog-health-sense-desc = Allows you to perceive the health state of everyone around you as if you were wearing a Medical HUD.
+
+changeling-catalog-rapid-recovery-name = Rapid Recovery [EXPERIMENTAL]
+changeling-catalog-rapid-recovery-desc = Rapidly spends chemicals to heal wounds and purge reagents from your bloodstream. Exceptional at healing brute, terrible at healing burn.
+                                         Causes jittering and increases damage taken temporarily. Can be used while unconscious or cuffed.
+
+changeling-catalog-adaptive-camouflage-name = Adaptive Camouflage
+changeling-catalog-adaptive-camouflage-desc = Allows you to become fully invisible when standing still and partially invisible when moving. Passively drains chemicals.
+                                         Can be used while unconscious or cuffed.
