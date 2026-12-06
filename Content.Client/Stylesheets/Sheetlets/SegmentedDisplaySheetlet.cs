@@ -18,7 +18,7 @@ public sealed class SegmentedDisplaySheetlet : Sheetlet<PalettedStylesheet>
             E<SegmentedDisplay>()
                 .Prop(Label.StylePropertyFont, seg7Font)
                 .Prop(SegmentedDisplay.StylePropertyActiveColor, Color.FromHex("#4CB397"))// sheet.PositivePalette.Text)
-                .Prop(SegmentedDisplay.StylePropertyInactiveColor, sheet.PositivePalette.TextDark)
+                .Prop(SegmentedDisplay.StylePropertyInactiveColor, sheet.PositivePalette.TextDark.WithAlpha(20))
                 .Prop(SegmentedDisplay.StylePropertyBackgroundColor, sheet.SecondaryPalette.BackgroundDark)
                 .Prop(SegmentedDisplay.StylePropertyShowBackground, true)
                 .Prop(SegmentedDisplay.StylePropertyShowInactiveSegments, true)
