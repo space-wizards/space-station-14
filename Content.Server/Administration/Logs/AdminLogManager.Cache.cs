@@ -76,6 +76,22 @@ public sealed partial class AdminLogManager
         return _roundsLogCache.TryGetValue(roundId, out cache);
     }
 
+    /// <inheritdoc/>
+    public bool TryGetCachedLogCount(int round, out int count)
+    {
+        // The one area this fails is if you look at logs for another server's round in progress.
+        // But currently the way I see it this is just a display label, and I'd rather avoid DB queries at all costs given
+        // how slow they are at the moment.
+        if (TryGetCache(round, out var cache))
+        {
+            count = cache.Count;
+            return true;
+        }
+
+        count = 0;
+        return false;
+    }
+
     private bool TrySearchCache(LogFilter? filter, [NotNullWhen(true)] out List<SharedAdminLog>? results)
     {
         if (filter?.Round == null || !TryGetCache(filter.Round.Value, out var cache))
