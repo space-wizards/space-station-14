@@ -92,8 +92,16 @@ public sealed partial class ClientStealthSystem : StealthSystem
         _shader.SetParameter("reference", reference);
         _shader.SetParameter("visibility", visibility);
         _shader.SetParameter("shimmer_frequency", ent.Comp.Data.ShimmerFrequency);
+        _shader.SetParameter("distortion_multiplier", ent.Comp.Data.DistortionMultiplier);
 
         visibility = MathF.Max(0, visibility);
-        _sprite.SetColor((ent, args.Sprite), new Color(visibility, visibility, 1, 1));
+
+        var color = new Color(
+            ent.Comp.Data.Tint.R * visibility,
+            ent.Comp.Data.Tint.G * visibility,
+            ent.Comp.Data.Tint.B * visibility,
+            1);
+
+        _sprite.SetColor((ent, args.Sprite), color);
     }
 }
