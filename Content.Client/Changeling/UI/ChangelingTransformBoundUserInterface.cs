@@ -1,5 +1,5 @@
 using System.Linq;
-using Content.Client.Stylesheets.Palette;
+using Content.Client.Stylesheets;
 using Content.Client.UserInterface.Controls;
 using Content.Shared.Changeling.Components;
 using Content.Shared.Changeling.Systems;
@@ -13,11 +13,8 @@ namespace Content.Client.Changeling.UI;
 public sealed partial class ChangelingTransformBoundUserInterface(EntityUid owner, Enum uiKey) : BoundUserInterface(owner, uiKey)
 {
     [Dependency] private SharedChangelingIdentitySystem _identity = default!;
+
     private SimpleRadialMenu? _menu;
-    private static readonly Color SelectedOptionBackground = Palettes.Green.Element.WithAlpha(128);
-    private static readonly Color DisabledOptionBackground = Palettes.Slate.Element.WithAlpha(128);
-    private static readonly Color SelectedOptionHoverBackground = Palettes.Green.HoveredElement.WithAlpha(128);
-    private static readonly Color DisabledOptionHoverBackground = Palettes.Slate.HoveredElement.WithAlpha(128);
 
     protected override void Open()
     {
@@ -68,8 +65,7 @@ public sealed partial class ChangelingTransformBoundUserInterface(EntityUid owne
             {
                 IconSpecifier = RadialMenuIconSpecifier.With(identity.Identity.Value),
                 ToolTip = Loc.GetString("changeling-transform-bui-select-entity", ("entity", identity.Identity)),
-                BackgroundColor = (currentIdentity == identity.Identity) ? SelectedOptionBackground : null, // mark as selected
-                HoverBackgroundColor = (currentIdentity == identity.Identity) ? SelectedOptionHoverBackground : null,
+                IsSelected = currentIdentity == identity.Identity
             };
             buttons.Add(option);
 
@@ -86,9 +82,10 @@ public sealed partial class ChangelingTransformBoundUserInterface(EntityUid owne
                 ToolTip = (currentIdentity == identity.Identity)
                     ? Loc.GetString("changeling-transform-bui-drop-identity-cannot-drop")
                     : Loc.GetString("changeling-transform-bui-drop-identity-entity", ("entity", identity.Identity)),
-                BackgroundColor = droppable ? null : DisabledOptionBackground, // cannot drop your current identity
-                HoverBackgroundColor = droppable ? null : DisabledOptionHoverBackground
             };
+            if(droppable)
+                dropOption.AddStyleClass(StyleClass.Negative);
+
             dropButtons.Add(dropOption);
         }
 
