@@ -691,9 +691,9 @@
   - type: Sprite
     sprite: Objects/Storage/penbox.rsi
     state: hypopen
-  - type: SpawnItemsOnUse
-    items:
-    - id: Hypopen
+  - type: SpawnTableOnUse
+    table:
+      id: Hypopen
     sound:
       path: /Audio/Effects/unwrap.ogg
 
