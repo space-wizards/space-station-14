@@ -7,6 +7,8 @@ using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Popups;
 using Content.Shared.Radio.Components;
+using Content.Shared.Speech.Components;
+using Content.Shared.Tag;
 using Content.Shared.Tools.Components;
 using Content.Shared.Wires;
 using Robust.Shared.Audio.Systems;
@@ -23,6 +25,10 @@ namespace Content.Shared.Radio.EntitySystems;
 /// </summary>
 public sealed partial class EncryptionKeySystem : EntitySystem
 {
+    // Temp hack for testing
+    [Dependency] private TagSystem _tag = default!;
+    private static readonly ProtoId<TagPrototype> ExamineExcluded = "ExamineExcluded";
+
     [Dependency] private SharedToolSystem _tool = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedContainerSystem _container = default!;
@@ -224,7 +230,8 @@ public sealed partial class EncryptionKeySystem : EntitySystem
                 ("id", proto.LocalizedName),
                 ("freq", proto.Frequency),
                 ("receiveOnly", id == SharedChatSystem.CommonChannel
-                                && !_configurationManager.GetCVar(CCVars.ChatCommonRadioChannelAllowHeadset))));
+                                && !_configurationManager.GetCVar(CCVars.ChatCommonRadioChannelAllowHeadset)
+                                && !_tag.HasTag(examineEvent.Examined, ExamineExcluded)))); // Evil temp
         }
 
         if (defaultChannel != null && ProtoMan.TryIndex(defaultChannel, out proto))
