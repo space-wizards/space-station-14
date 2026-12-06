@@ -18,7 +18,8 @@ public sealed class SegmentDisplaySheetlet : Sheetlet<PalettedStylesheet>
         [
             E<SegmentDisplay>()
                 .Prop(Label.StylePropertyFont, sevenSegmentFont)
-                .Prop(SegmentDisplay.StylePropertyTextColor, sheet.PositivePalette.Text),
+                .Prop(SegmentDisplay.StylePropertyActiveSegmentsColor, Color.FromHex("#4ADE80"))
+                .Prop(SegmentDisplay.StylePropertyInactiveSegmentsColor, Color.FromHex("#22312C")),
             E<SegmentDisplay>()
                 .Class(SegmentDisplay.StyleClassFourteenSegment)
                 .Prop(Label.StylePropertyFont, fourteenSegmentFont)
