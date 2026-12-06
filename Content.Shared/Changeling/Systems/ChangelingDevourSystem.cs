@@ -272,6 +272,7 @@ public sealed partial class ChangelingDevourSystem : EntitySystem
             return false;
         }
 
+        // You don't have the identity of the victim. And have no free slot. And are not in horror form that can bypass devour restriction.
         if (!_changelingIdentity.HasIdentity(changeling.Owner, victim) && !_changelingIdentity.HasFreeDisguiseSlot(changeling.Owner) && !(TryComp<ChangelingHorrorComponent>(changeling.Owner, out var horror) && horror.BypassDevourLimit))
         {
             if (showPopup)
