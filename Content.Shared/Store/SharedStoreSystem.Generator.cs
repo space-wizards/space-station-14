@@ -68,16 +68,16 @@ public abstract partial class SharedStoreSystem
         while (query.MoveNext(out var uid, out var generator))
         {
             if (generator.NextGenerationTime > curTime)
-                return;
+                continue;
 
             generator.NextGenerationTime += generator.GenerationDelay;
             DirtyField(uid, generator, nameof(StoreCurrencyGeneratorComponent.NextGenerationTime));
 
             if (!generator.Enabled)
-                return;
+                continue;
 
             if (generator.Amount >= generator.MaxAmount)
-                return;
+                continue;
 
             generator.Amount += generator.GeneratedAmount;
             DirtyField(uid, generator, nameof(StoreCurrencyGeneratorComponent.Amount));
