@@ -8,6 +8,7 @@ using Content.Server.Radio.EntitySystems;
 using Content.Shared.Anomaly;
 using Content.Shared.Anomaly.Components;
 using Content.Shared.Anomaly.Prototypes;
+using Content.Shared.Projectiles;
 using Content.Shared.Random;
 using Content.Shared.Random.Helpers;
 using Content.Shared.Station.Systems;
@@ -50,7 +51,6 @@ public sealed partial class AnomalySystem : SharedAnomalySystem
         base.Initialize();
         SubscribeLocalEvent<AnomalyComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<AnomalyComponent, ComponentShutdown>(OnShutdown);
-        SubscribeLocalEvent<AnomalyComponent, StartCollideEvent>(OnStartCollide);
         SubscribeLocalEvent<AnomalyStabilityChangedEvent>(OnVesselAnomalyStabilityChanged);
 
         InitializeGenerator();
@@ -79,6 +79,8 @@ public sealed partial class AnomalySystem : SharedAnomalySystem
         anomaly.Comp.WeakeningParticleType = Random.PickAndTake(particles);
         anomaly.Comp.TransformationParticleType = Random.PickAndTake(particles);
         Dirty(anomaly);
+        var ev = new AnomalyParticlesShuffledEvent();
+        RaiseLocalEvent(anomaly, ref ev);
     }
 
     private void OnShutdown(Entity<AnomalyComponent> anomaly, ref ComponentShutdown args)
@@ -89,45 +91,45 @@ public sealed partial class AnomalySystem : SharedAnomalySystem
         EndAnomaly(anomaly, spawnCore: false);
     }
 
-    private void OnStartCollide(Entity<AnomalyComponent> anomaly, ref StartCollideEvent args)
+    [SubscribeLocalEvent]
+    private void OnProjectileHit(Entity<AnomalousParticleComponent> ent, ref ProjectileHitEvent args)
     {
-        if (!TryComp<AnomalousParticleComponent>(args.OtherEntity, out var particle))
-            return;
-
-        if (args.OtherFixtureId != particle.FixtureId)
+        if (!TryComp<AnomalyComponent>(args.Target, out var comp))
             return;
 
         var behaviorMod = 1f;
-        if (anomaly.Comp.CurrentBehavior != null)
+        if (comp.CurrentBehavior != null)
         {
-            var b = ProtoMan.Index(anomaly.Comp.CurrentBehavior.Value);
+            var b = ProtoMan.Index(comp.CurrentBehavior.Value);
             behaviorMod = b.ParticleSensivity;
         }
+
+        if (ent.Comp.ParticleType == comp.DestabilizingParticleType || ent.Comp.DestabilzingOverride)
+        {
+            ChangeAnomalyStability(args.Target, VaryValue(ent.Comp.StabilityPerDestabilizingHit), comp);
+        }
+        if (ent.Comp.ParticleType == comp.SeverityParticleType || ent.Comp.SeverityOverride)
+        {
+            ChangeAnomalySeverity(args.Target, VaryValue(ent.Comp.SeverityPerSeverityHit), comp);
+        }
+        if (ent.Comp.ParticleType == comp.WeakeningParticleType || ent.Comp.WeakeningOverride)
+        {
+            ChangeAnomalyHealth(args.Target, VaryValue(ent.Comp.HealthPerWeakeningeHit), comp);
+            ChangeAnomalyStability(args.Target, VaryValue(ent.Comp.StabilityPerWeakeningeHit), comp);
+        }
+        if (ent.Comp.ParticleType == comp.TransformationParticleType || ent.Comp.TransmutationOverride)
+        {
+            ChangeAnomalySeverity(args.Target, VaryValue(ent.Comp.SeverityPerSeverityHit), comp);
+            if (_random.Prob(comp.Continuity))
+                SetBehavior((args.Target, comp), GetRandomBehavior());
+        }
+
+        var ev = new AnomalyAffectedByParticleEvent(ent);
+        RaiseLocalEvent(args.Target, ref ev);
+        return;
+
         // small function to randomize because it's easier to read like this
         float VaryValue(float v) => v * behaviorMod * Random.NextFloat(MinParticleVariation, MaxParticleVariation);
-
-        if (particle.ParticleType == anomaly.Comp.DestabilizingParticleType || particle.DestabilzingOverride)
-        {
-            ChangeAnomalyStability(anomaly, VaryValue(particle.StabilityPerDestabilizingHit), anomaly.Comp);
-        }
-        if (particle.ParticleType == anomaly.Comp.SeverityParticleType || particle.SeverityOverride)
-        {
-            ChangeAnomalySeverity(anomaly, VaryValue(particle.SeverityPerSeverityHit), anomaly.Comp);
-        }
-        if (particle.ParticleType == anomaly.Comp.WeakeningParticleType || particle.WeakeningOverride)
-        {
-            ChangeAnomalyHealth(anomaly, VaryValue(particle.HealthPerWeakeningeHit), anomaly.Comp);
-            ChangeAnomalyStability(anomaly, VaryValue(particle.StabilityPerWeakeningeHit), anomaly.Comp);
-        }
-        if (particle.ParticleType == anomaly.Comp.TransformationParticleType || particle.TransmutationOverride)
-        {
-            ChangeAnomalySeverity(anomaly, VaryValue(particle.SeverityPerSeverityHit), anomaly.Comp);
-            if (_random.Prob(anomaly.Comp.Continuity))
-                SetBehavior(anomaly, GetRandomBehavior());
-        }
-
-        var ev = new AnomalyAffectedByParticleEvent(anomaly, args.OtherEntity);
-        RaiseLocalEvent(anomaly, ref ev);
     }
 
     /// <summary>
