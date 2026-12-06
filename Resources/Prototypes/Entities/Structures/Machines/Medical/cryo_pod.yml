@@ -23,8 +23,6 @@
       map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
       visible: false
   - type: InteractionOutline
-  - type: Transform
-    noRot: true
   - type: Fixtures
     fixtures:
       fix1:
@@ -112,6 +110,10 @@
     guides:
     - Cryogenics
   - type: AmbientMusicMarkerMedical
+  - type: DirectionalArrowIndicator
+    arrows:
+    - offset: 0, -1.5
+      arrowType: BlueDirectionalArrowIndicator
 
 - type: entity
   parent: SolutionSmall
