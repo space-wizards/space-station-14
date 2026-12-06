@@ -3,6 +3,7 @@ light_mode unshaded;
 uniform sampler2D SCREEN_TEXTURE;
 uniform highp float visibility; // number between -1 and 1
 uniform highp float shimmer_frequency;
+uniform highp float distortion_multiplier;
 uniform mediump vec2 reference;
 
 const mediump float time_scale = 0.25;
@@ -21,6 +22,7 @@ void fragment() {
     highp vec2 coords = (screenCoord + reference) * distance_scale;
     highp float t = TIME * shimmer_frequency;
     highp float w = sin(t + (coords.x + coords.y + 2.0 * sin(t * time_scale) * sin(t * time_scale + coords.x - coords.y)));
+    w *= distortion_multiplier;
 
     // visualize distortion via:
     // COLOR = vec4(w, w, w, 1.0);

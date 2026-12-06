@@ -166,6 +166,10 @@
     - machine_parts
     - entity_storage
     - output_container
+  - type: EmptyOnMachineDeconstruct
+    containers:
+    - entity_storage
+    - output_container
   - type: ContainerContainer
     containers:
       machine_board: !type:Container

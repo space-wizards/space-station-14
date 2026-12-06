@@ -10,6 +10,12 @@ namespace Content.Shared.Stealth;
 public partial record struct StealthData
 {
     /// <summary>
+    /// The color of the stealth shimmer
+    /// </summary>
+    [DataField]
+    public Color Tint = Color.Blue;
+
+    /// <summary>
     /// Minimum visibility before the entity becomes unexaminable (and thus no longer appears on context menus).
     /// </summary>
     [DataField]
@@ -38,6 +44,12 @@ public partial record struct StealthData
     /// </summary>
     [DataField]
     public float ShimmerFrequency = 1f;
+
+    /// <summary>
+    /// The strength of the distortion
+    /// </summary>
+    [DataField]
+    public float DistortionMultiplier = 1f;
 
     /// <summary>
     /// Forced visibility to be granted by this component.
