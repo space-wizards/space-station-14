@@ -5,6 +5,7 @@ using Content.Shared.Humanoid;
 using Robust.Shared.Containers;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
+using Content.Shared.Damage;
 
 namespace Content.Shared.Body;
 
@@ -22,6 +23,7 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
 
         SubscribeLocalEvent<VisualOrganComponent, BodyRelayedEvent<OrganCopyAppearanceEvent>>(OnVisualOrganCopyAppearance);
         SubscribeLocalEvent<VisualOrganMarkingsComponent, BodyRelayedEvent<OrganCopyAppearanceEvent>>(OnMarkingsOrganCopyAppearance);
+        SubscribeLocalEvent<OrganDamageVisualsComponent, BodyRelayedEvent<OrganCopyAppearanceEvent>>(OnOrganDamageCopyAppearance);
         SubscribeLocalEvent<VisualOrganComponent, BodyRelayedEvent<ApplyOrganProfileDataEvent>>(OnVisualOrganApplyProfile);
         SubscribeLocalEvent<VisualOrganMarkingsComponent, BodyRelayedEvent<ApplyOrganMarkingsEvent>>(OnMarkingsOrganApplyMarkings);
 
@@ -143,6 +145,22 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
 
         SetOrganMarkings(ent, other.Markings, other.MarkingsDisplacement, other.HideableLayers);
     }
+
+    private void OnOrganDamageCopyAppearance(Entity<OrganDamageVisualsComponent> ent, ref BodyRelayedEvent<OrganCopyAppearanceEvent> args)
+    {
+        if (!TryComp<OrganDamageVisualsComponent>(args.Args.Organ, out var otherVis)
+            || !TryComp<VisualOrganComponent>(args.Args.Organ, out var other)
+            || !TryComp<VisualOrganComponent>(ent, out var organ))
+            return;
+
+        if (!other.Layer.Equals(organ.Layer))
+            return;
+
+        ent.Comp.DamageGroups = otherVis.DamageGroups;
+        ent.Comp.MaskPath = otherVis.MaskPath;
+        Dirty(ent);
+    }
+
 
     private void OnVisualOrganApplyProfile(Entity<VisualOrganComponent> ent, ref BodyRelayedEvent<ApplyOrganProfileDataEvent> args)
     {

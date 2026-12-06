@@ -6,15 +6,15 @@ using Robust.Shared.Utility;
 
 namespace Content.Shared.Damage;
 
-[RegisterComponent, NetworkedComponent]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(raiseAfterAutoHandleState: true, fieldDeltas: true)]
 public sealed partial class OrganDamageVisualsComponent : Component
 {
     public HashSet<EntityUid> LayersInitialized = new();
 
-    [DataField(required: true)]
+    [DataField(required: true), AutoNetworkedField]
     public ResPath MaskPath;
 
-    [DataField]
+    [DataField, AutoNetworkedField]
     public Dictionary<ProtoId<DamageGroupPrototype>, VisualOrganGroup> DamageGroups = new();
 }
 

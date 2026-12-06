@@ -22,6 +22,20 @@ public sealed partial class VisualOrganWoundsSystem : EntitySystem
     [Dependency] private BloodstreamSystem _bloodstreamSystem = default!;
 
     [SubscribeLocalEvent]
+    private void OnOrganState(Entity<OrganDamageVisualsComponent> ent, ref AfterAutoHandleStateEvent args)
+    {
+        if (Comp<OrganComponent>(ent).Body is not { } body
+            || !TryComp<DamageableComponent>(ent, out var damageableComponent))
+            return;
+
+        var damage = _damageable.GetAllDamage((ent.Owner, damageableComponent));
+
+        UpdateOrganOverlay(ent, damage);
+
+        UpdateOverlay(ent, ent.Owner, damage);
+    }
+
+    [SubscribeLocalEvent]
     private void OnDamageChange(Entity<DamageVisualsOnOrgansComponent> ent, ref DamageChangedEvent args)
     {
         if (!TryComp<BodyComponent>(ent, out var bodyComponent)
