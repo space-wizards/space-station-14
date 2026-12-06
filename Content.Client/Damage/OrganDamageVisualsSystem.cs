@@ -21,15 +21,7 @@ public sealed partial class VisualOrganWoundsSystem : EntitySystem
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private BloodstreamSystem _bloodstreamSystem = default!;
 
-    public override void Initialize()
-    {
-        base.Initialize();
-
-        SubscribeLocalEvent<OrganDamageVisualsComponent, OrganGotInsertedEvent>(OnOrganGotInserted);
-        SubscribeLocalEvent<OrganDamageVisualsComponent, OrganGotRemovedEvent>(OnOrganGotRemoved);
-        SubscribeLocalEvent<DamageVisualsOnOrgansComponent, DamageChangedEvent>(OnDamageChange);
-    }
-
+    [SubscribeLocalEvent]
     private void OnDamageChange(Entity<DamageVisualsOnOrgansComponent> ent, ref DamageChangedEvent args)
     {
         if (!TryComp<BodyComponent>(ent, out var bodyComponent)
@@ -49,6 +41,7 @@ public sealed partial class VisualOrganWoundsSystem : EntitySystem
         }
     }
 
+    [SubscribeLocalEvent]
     private void OnOrganGotInserted(Entity<OrganDamageVisualsComponent> ent, ref OrganGotInsertedEvent args)
     {
         SetupLayers(ent, args.Target);
@@ -57,6 +50,7 @@ public sealed partial class VisualOrganWoundsSystem : EntitySystem
         UpdateOrganOverlay(ent);
     }
 
+    [SubscribeLocalEvent]
     private void OnOrganGotRemoved(Entity<OrganDamageVisualsComponent> ent, ref OrganGotRemovedEvent args)
     {
         RemoveLayers(ent, args.Target);
