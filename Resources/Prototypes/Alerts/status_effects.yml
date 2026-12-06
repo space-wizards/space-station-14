@@ -56,3 +56,11 @@
     state: rushed
   name: alerts-rushed-metabolism-name
   description: alerts-rushed-metabolism-desc
+
+- type: alert
+  id: InvisibleAlert
+  icons:
+  - sprite: /Textures/Interface/Alerts/status_effects.rsi
+    state: invisible
+  name: alerts-invisible-name
+  description: alerts-invisible-desc
