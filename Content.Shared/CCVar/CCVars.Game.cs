@@ -490,4 +490,10 @@ public sealed partial class CCVars
     /// </summary>
     public static readonly CVarDef<bool> WallMountFade =
         CVarDef.Create("game.wallmount_fade", true, CVar.SERVER | CVar.REPLICATED);
+
+    /// <summary>
+    /// Whether or not to automatically start a map vote on round end. Bypasses votes being enabled.
+    /// </summary>
+    public static readonly CVarDef<bool> GameLobbyAutoVote =
+        CVarDef.Create("game.lobby_auto_vote", false, CVar.SERVERONLY);
 }
