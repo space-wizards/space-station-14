@@ -40,6 +40,7 @@ public abstract partial class ClothingSystem : EntitySystem
         Entity<ClothingComponent> toEquipEnt,
         Entity<InventoryComponent, HandsComponent> userEnt)
     {
+        // First pass: use the first valid empty slot.
         var altSlots = new List<(SlotDefinition, EntityUid)>(userEnt.Comp1.Slots.Length);
         foreach (var slotDef in userEnt.Comp1.Slots)
         {
@@ -59,6 +60,7 @@ public abstract partial class ClothingSystem : EntitySystem
             return;
         }
 
+        // Second pass: swap with the first item that can be unequipped quickly.
         foreach (var (slotDef, slotEntity) in altSlots)
         {
             if (ClothingQuery.TryComp(slotEntity, out var existingItem) &&
