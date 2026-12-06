@@ -222,10 +222,10 @@
     layers: []
   - type: Item
     inhandVisuals:
-        left:
-        - state: inhand-left
-        right:
-        - state: inhand-right
+      left:
+      - state: inhand-left
+      right:
+      - state: inhand-right
   - type: Clothing
     sprite: Clothing/Shoes/Specific/nukienoslips.rsi
     clothingVisuals:
