@@ -14,6 +14,7 @@ public sealed partial class TriggerSystem
         SubscribeLocalEvent<ToggleTriggerConditionComponent, AttemptTriggerEvent>(OnToggleTriggerAttempt);
         SubscribeLocalEvent<RandomChanceTriggerConditionComponent, AttemptTriggerEvent>(OnRandomChanceTriggerAttempt);
         SubscribeLocalEvent<MindRoleTriggerConditionComponent, AttemptTriggerEvent>(OnMindRoleTriggerAttempt);
+        SubscribeLocalEvent<PoweredTriggerConditionComponent, AttemptTriggerEvent>(OnPoweredTriggerAttempt);
 
         SubscribeLocalEvent<ToggleTriggerConditionComponent, GetVerbsEvent<AlternativeVerb>>(OnToggleGetAltVerbs);
     }
@@ -73,6 +74,17 @@ public sealed partial class TriggerSystem
         // When not successful, Cancelled = true
         args.Cancelled |= !SharedRandomExtensions.PredictedProb(_timing, ent.Comp.SuccessChance, GetNetEntity(ent), GetNetEntity(args.User));
     }
+
+    private void OnPoweredTriggerAttempt(Entity<PoweredTriggerConditionComponent> ent, ref AttemptTriggerEvent args)
+    {
+        if (args.Key != null && !ent.Comp.Keys.Contains(args.Key))
+            return;
+
+        var target = ent.Comp.TargetUser ? args.User : ent.Owner;
+        if (target == null || !_power.IsPowered(target.Value))
+            args.Cancelled = true;
+    }
+
     private void OnMindRoleTriggerAttempt(Entity<MindRoleTriggerConditionComponent> ent, ref AttemptTriggerEvent args)
     {
         if (args.Key != null && !ent.Comp.Keys.Contains(args.Key))
