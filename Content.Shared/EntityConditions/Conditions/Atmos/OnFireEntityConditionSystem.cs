@@ -11,6 +11,7 @@ public sealed partial class OnFireEntityConditionSystem : EntityConditionSystem<
     /// <inheritdoc/>
     protected override void Condition(Entity<FlammableComponent> entity, ref EntityConditionEvent<OnFireCondition> args)
     {
+        // If not on fire, you're not on fire. Wow!
         if (!entity.Comp.OnFire)
         {
             args.Result = entity.Comp.OnFire;
