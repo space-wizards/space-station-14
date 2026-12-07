@@ -10,8 +10,8 @@ namespace Content.Shared.Atmos.EntitySystems;
 public abstract partial class FlammableSystem : EntitySystem
 {
     [Dependency] public SharedAppearanceSystem Appearance = default!;
-    [Dependency] public SharedIgnitionSourceSystem IgnitionSourceSystem = default!;
     [Dependency] public ISharedAdminLogManager AdminLogger = default!;
+    [Dependency] public SharedIgnitionSourceSystem IgnitionSourceSystem = default!;
 
     /// <summary>
     /// Adjusts the firestacks of an entity by a value.
@@ -44,8 +44,9 @@ public abstract partial class FlammableSystem : EntitySystem
         else
         {
             flammable.OnFire |= ignite;
-            UpdateAppearance(uid, flammable);
             DirtyField(uid, flammable, nameof(FlammableComponent.OnFire));
+
+            UpdateAppearance(uid, flammable);
         }
     }
 
@@ -65,10 +66,12 @@ public abstract partial class FlammableSystem : EntitySystem
             return false;
 
         AdminLogger.Add(LogType.Flammable, $"{ToPrettyString(ent):entity} stopped being on fire damage");
+
         ent.Comp.OnFire = false;
+        DirtyField(ent, ent.Comp, nameof(FlammableComponent.OnFire));
+
         ent.Comp.FireStacks = 0;
         DirtyField(ent, ent.Comp, nameof(FlammableComponent.FireStacks));
-        DirtyField(ent, ent.Comp, nameof(FlammableComponent.OnFire));
 
         IgnitionSourceSystem.SetIgnited(ent.Owner, false);
 
