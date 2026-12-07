@@ -95,4 +95,3 @@ public sealed partial class ShuttleComponent : Component
     [DataField]
     public float CollisionShoveFactor = 1f;
 }
-
