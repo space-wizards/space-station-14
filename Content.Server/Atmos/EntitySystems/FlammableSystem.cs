@@ -272,60 +272,6 @@ public sealed partial class ServerFlammableSystem : FlammableSystem
         TryExtinguish((uid, flammable));
     }
 
-    /// <summary>
-    /// Extinguishes an entity if it can be extinguished.
-    /// </summary>
-    /// <returns>
-    /// Whether or not <paramref name="uid"> was extinguished.
-    /// </returns>
-    [PublicAPI]
-    public bool TryExtinguish(Entity<FlammableComponent?> ent)
-    {
-        if (!Resolve(ent, ref ent.Comp, false))
-            return false;
-
-        if (!ent.Comp.OnFire || !ent.Comp.CanExtinguish)
-            return false;
-
-        AdminLogger.Add(LogType.Flammable, $"{ToPrettyString(ent):entity} stopped being on fire damage");
-        ent.Comp.OnFire = false;
-        ent.Comp.FireStacks = 0;
-
-        IgnitionSourceSystem.SetIgnited(ent.Owner, false);
-
-        var extinguished = new ExtinguishedEvent();
-        RaiseLocalEvent(ent, ref extinguished);
-
-        UpdateAppearance(ent, ent.Comp);
-        return true;
-    }
-
-    public void Ignite(EntityUid uid, EntityUid ignitionSource, FlammableComponent? flammable = null,
-        EntityUid? ignitionSourceUser = null)
-    {
-        if (!Resolve(uid, ref flammable))
-            return;
-
-        if (flammable.AlwaysCombustible)
-        {
-            flammable.FireStacks = Math.Max(flammable.FirestacksOnIgnite, flammable.FireStacks);
-        }
-
-        if (flammable.FireStacks > 0 && !flammable.OnFire)
-        {
-            if (ignitionSourceUser != null)
-                AdminLogger.Add(LogType.Flammable, $"{ToPrettyString(uid):target} set on fire by {ToPrettyString(ignitionSourceUser.Value):actor} with {ToPrettyString(ignitionSource):tool}");
-            else
-                AdminLogger.Add(LogType.Flammable, $"{ToPrettyString(uid):target} set on fire by {ToPrettyString(ignitionSource):actor}");
-            flammable.OnFire = true;
-
-            var extinguished = new IgnitedEvent();
-            RaiseLocalEvent(uid, ref extinguished);
-        }
-
-        UpdateAppearance(uid, flammable);
-    }
-
     private void OnDamageChanged(EntityUid uid, IgniteOnHeatDamageComponent component, DamageChangedEvent args)
     {
         // Make sure the entity is flammable
@@ -457,4 +403,3 @@ public sealed partial class ServerFlammableSystem : FlammableSystem
         }
     }
 }
-
