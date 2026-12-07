@@ -59,12 +59,9 @@ public abstract partial class MechSystem : EntitySystem
     }
 
     [SubscribeLocalEvent]
-    private void OnBatteryStateChanged(Entity<PowerCellSlotComponent> ent, ref BatteryStateChangedEvent args)
+    private void OnBatteryStateChanged(Entity<MechComponent> ent, ref BatteryStateChangedEvent args)
     {
-        if (!TryComp<MechComponent>(ent.Owner, out var mech))
-            return;
-
-        UpdateMechBatteryState(ent.Owner, mech);
+        UpdateMechBatteryState(ent.Owner, ent.Comp);
     }
 
     [SubscribeLocalEvent]
