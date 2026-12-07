@@ -43,9 +43,6 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
         var query = AllEntityQuery<OrganComponent, VisualOrganMarkingsComponent>();
         while (query.MoveNext(out var ent, out var organComp, out var markingsComp))
         {
-            RemoveOrganMarkings((ent, markingsComp));
-            ApplyOrganMarkings((ent, markingsComp));
-
             if (organComp.Body is not { } body)
                 continue;
 
@@ -66,11 +63,10 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
 
     private void OnOrganState(Entity<VisualOrganComponent> ent, ref AfterAutoHandleStateEvent args)
     {
-        ApplyOrganVisual(ent);
-
         if (Comp<OrganComponent>(ent).Body is not { } body)
             return;
 
+        RemoveVisual(ent, body);
         ApplyVisual(ent, body);
     }
 
@@ -97,24 +93,6 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
         }
     }
 
-    private void ApplyOrganVisual(Entity<VisualOrganComponent> ent)
-    {
-        if (!TryComp<SpriteComponent>(ent, out var sprite))
-            return;
-
-        var target = new Entity<SpriteComponent?>(ent.Owner, sprite);
-        if (_sprite.LayerMapTryGet(target, ent.Comp.Layer, out var index, false))
-        {
-            _sprite.LayerSetData(target, index, ent.Comp.Data);
-            return;
-        }
-
-        if (sprite.AllLayers.Count() != 1)
-            return;
-
-        _sprite.LayerSetData(target, 0, ent.Comp.Data);
-    }
-
     private void RemoveVisual(Entity<VisualOrganComponent> ent, EntityUid target)
     {
         if (!_sprite.LayerMapTryGet(target, ent.Comp.Layer, out var index, true))
@@ -127,7 +105,6 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
 
     private void OnMarkingsGotInserted(Entity<VisualOrganMarkingsComponent> ent, ref OrganGotInsertedEvent args)
     {
-        ApplyOrganMarkings(ent);
         ApplyMarkings(ent, args.Target);
     }
 
@@ -138,9 +115,6 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
 
     private void OnMarkingsState(Entity<VisualOrganMarkingsComponent> ent, ref AfterAutoHandleStateEvent args)
     {
-        RemoveOrganMarkings(ent);
-        ApplyOrganMarkings(ent);
-
         if (Comp<OrganComponent>(ent).Body is not { } body)
             return;
 
@@ -152,8 +126,6 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
     {
         base.SetOrganColor(ent, color);
 
-        ApplyOrganVisual(ent);
-
         if (Comp<OrganComponent>(ent).Body is not { } body)
             return;
 
@@ -163,9 +135,6 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
     protected override void SetOrganMarkings(Entity<VisualOrganMarkingsComponent> ent, Dictionary<HumanoidVisualLayers, List<Marking>> markings, Dictionary<HumanoidVisualLayers, DisplacementData> displacement)
     {
         base.SetOrganMarkings(ent, markings, displacement);
-
-        RemoveOrganMarkings(ent);
-        ApplyOrganMarkings(ent);
 
         if (Comp<OrganComponent>(ent).Body is not { } body)
             return;
@@ -177,8 +146,6 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
     protected override void SetOrganAppearance(Entity<VisualOrganComponent> ent, PrototypeLayerData data, ProtoId<DisplacementDataPrototype>? displacement)
     {
         base.SetOrganAppearance(ent, data, displacement);
-
-        ApplyOrganVisual(ent);
 
         if (Comp<OrganComponent>(ent).Body is not { } body)
             return;
@@ -215,28 +182,9 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
 
             foreach (var marking in layerLimits.NudityDefault)
             {
-                if (!ProtoMan.Resolve(marking, out var proto))
-                    continue;
-
-                yield return proto.AsMarking();
+                yield return new(marking, 1);
             }
         }
-    }
-
-    private void ApplyOrganMarkings(Entity<VisualOrganMarkingsComponent> ent)
-    {
-        if (!TryComp<SpriteComponent>(ent, out var sprite))
-            return;
-
-        ApplyMarkings(ent, (ent.Owner, sprite));
-    }
-
-    private void RemoveOrganMarkings(Entity<VisualOrganMarkingsComponent> ent)
-    {
-        if (!TryComp<SpriteComponent>(ent, out var sprite))
-            return;
-
-        RemoveMarkings(ent, (ent.Owner, sprite));
     }
 
     /// <summary>
@@ -266,7 +214,7 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
             applied.Add(marking);
         }
 
-        ent.Comp.AppliedMarkingsByTarget[target.Owner] = applied; // Offbrand
+        ent.Comp.AppliedMarkings = applied;
     }
 
     /// <summary>
@@ -422,10 +370,7 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
         if (!Resolve(target, ref target.Comp))
             return;
 
-        if (!ent.Comp.AppliedMarkingsByTarget.Remove(target.Owner, out var appliedMarkings))
-            return;
-
-        foreach (var marking in appliedMarkings)
+        foreach (var marking in ent.Comp.AppliedMarkings)
         {
             if (!_marking.TryGetMarking(marking, out var proto))
                 continue;

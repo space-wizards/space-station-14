@@ -46,10 +46,10 @@ public sealed partial class VisualOrganMarkingsComponent : Component
     public Dictionary<HumanoidVisualLayers, DisplacementData> MarkingsDisplacement = new();
 
     /// <summary>
-    /// Offbrand - Client only - the last markings applied by this component, per sprite target.
+    /// Client only - the last markings applied by this component
     /// </summary>
     [ViewVariables]
-    public Dictionary<EntityUid, List<Marking>> AppliedMarkingsByTarget = new();
+    public List<Marking> AppliedMarkings = new();
 }
 
 /// <summary>

@@ -2,6 +2,7 @@ using Content.Shared.Damage.Prototypes;
 using Content.Shared.FixedPoint;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization;
 using Robust.Shared.Utility;
 
 namespace Content.Shared.Damage;
@@ -23,7 +24,7 @@ public sealed partial class OrganDamageVisualsComponent : Component
 public sealed partial class DamageVisualsOnOrgansComponent : Component { }
 
 
-[DataDefinition]
+[DataDefinition, Serializable, NetSerializable]
 public sealed partial class VisualOrganGroup
 {
     [DataField(required: true)]
@@ -37,9 +38,4 @@ public sealed partial class VisualOrganGroup
 
     [DataField]
     public bool ColorFromBlood;
-}
-
-public enum DamageOverlayType
-{
-    Bandages,
 }
