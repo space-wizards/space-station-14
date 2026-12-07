@@ -13,6 +13,9 @@ public abstract partial class FlammableSystem : EntitySystem
     [Dependency] public SharedIgnitionSourceSystem IgnitionSourceSystem = default!;
     [Dependency] public ISharedAdminLogManager AdminLogger = default!;
 
+    /// <summary>
+    /// Adjusts the firestacks of an entity by a value.
+    /// </summary>
     public void AdjustFireStacks(EntityUid uid, float relativeFireStacks, FlammableComponent? flammable = null, bool ignite = false)
     {
         if (!Resolve(uid, ref flammable))
@@ -21,6 +24,9 @@ public abstract partial class FlammableSystem : EntitySystem
         SetFireStacks(uid, flammable.FireStacks + relativeFireStacks, flammable, ignite);
     }
 
+    /// <summary>
+    /// Directly sets the firestacks of an entity to some value.
+    /// </summary>
     public void SetFireStacks(EntityUid uid, float stacks, FlammableComponent? flammable = null, bool ignite = false)
     {
         if (!Resolve(uid, ref flammable))
@@ -71,6 +77,9 @@ public abstract partial class FlammableSystem : EntitySystem
         return true;
     }
 
+    /// <summary>
+    /// Ignites the entity.
+    /// </summary>
     [PublicAPI]
     public void Ignite(EntityUid uid, EntityUid ignitionSource, FlammableComponent? flammable = null,
         EntityUid? ignitionSourceUser = null)
@@ -100,6 +109,9 @@ public abstract partial class FlammableSystem : EntitySystem
         UpdateAppearance(uid, flammable);
     }
 
+    /// <summary>
+    /// Updates the appearance of an entity with <see cref="FlammableComponent"/> to reflect it's current state.
+    /// </summary>
     public void UpdateAppearance(EntityUid uid, FlammableComponent? flammable = null, AppearanceComponent? appearance = null)
     {
         if (!Resolve(uid, ref flammable, ref appearance))
@@ -118,5 +130,26 @@ public abstract partial class FlammableSystem : EntitySystem
         // However, this could cause conflicts if something is ACTUALLY both a toggleable light and flammable.
         // if that ever happens, then fire visuals will need to implement their own in-hand sprite management.
         Appearance.SetData(uid, ToggleableVisuals.Enabled, flammable.OnFire, appearance);
+    }
+
+    public void CopyComponent(Entity<FlammableComponent?> entity, EntityUid clone)
+    {
+        if (!Resolve(entity, ref entity.Comp, false))
+            return;
+
+        // Don't clone being on fire here.
+        var cloneComp = EnsureComp<FlammableComponent>(clone);
+        cloneComp.Displacement = entity.Comp.Displacement;
+        cloneComp.AlwaysCombustible = entity.Comp.AlwaysCombustible;
+        cloneComp.CanExtinguish = entity.Comp.CanExtinguish;
+        cloneComp.Damage = entity.Comp.Damage.Clone();
+        cloneComp.FirestackFade = entity.Comp.FirestackFade;
+        cloneComp.FirestacksOnIgnite = entity.Comp.FirestacksOnIgnite;
+        cloneComp.MaximumFireStacks = entity.Comp.MaximumFireStacks;
+        cloneComp.MinimumFireStacks = entity.Comp.MinimumFireStacks;
+        cloneComp.ResistTime = entity.Comp.ResistTime;
+        Dirty(clone, cloneComp);
+
+        UpdateAppearance(clone, cloneComp);
     }
 }
