@@ -17,15 +17,7 @@ public abstract partial class AnomalyScannerSystem : EntitySystem
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] protected SharedUserInterfaceSystem UI = default!;
 
-    public override void Initialize()
-    {
-        base.Initialize();
-
-        SubscribeLocalEvent<AnomalyScannerComponent, ScannerDoAfterEvent>(OnDoAfter);
-        SubscribeLocalEvent<AnomalyScannerComponent, AfterInteractEvent>(OnScannerAfterInteract);
-        SubscribeLocalEvent<AnomalyShutdownEvent>(OnScannerAnomalyShutdown);
-    }
-
+    [SubscribeLocalEvent]
     private void OnScannerAnomalyShutdown(ref AnomalyShutdownEvent args)
     {
         var query = EntityQueryEnumerator<AnomalyScannerComponent>();
@@ -44,7 +36,8 @@ public abstract partial class AnomalyScannerSystem : EntitySystem
         }
     }
 
-    private void OnScannerAfterInteract(EntityUid uid, AnomalyScannerComponent component, AfterInteractEvent args)
+    [SubscribeLocalEvent]
+    private void OnScannerAfterInteract(Entity<AnomalyScannerComponent> ent, ref AfterInteractEvent args)
     {
         if (args.Target is not { } target)
             return;
@@ -58,28 +51,29 @@ public abstract partial class AnomalyScannerSystem : EntitySystem
         var doAfterArgs = new DoAfterArgs(
             EntityManager,
             args.User,
-            component.ScanDoAfterDuration,
+            ent.Comp.ScanDoAfterDuration,
             new ScannerDoAfterEvent(),
-            uid,
+            ent,
             target: target,
-            used: uid
+            used: ent
         )
         {
             DistanceThreshold = 2f,
-            ExamineText = Loc.GetString(component.DoAfterExamineText, ("user", args.User)),
+            ExamineText = Loc.GetString(ent.Comp.DoAfterExamineText, ("user", args.User)),
         };
         _doAfter.TryStartDoAfter(doAfterArgs);
     }
 
-    protected virtual void OnDoAfter(EntityUid uid, AnomalyScannerComponent component, DoAfterEvent args)
+    [SubscribeLocalEvent]
+    protected virtual void OnDoAfter(Entity<AnomalyScannerComponent> ent, ref ScannerDoAfterEvent args)
     {
         if (args.Cancelled || args.Handled || args.Args.Target == null)
             return;
 
-        Audio.PlayPredicted(component.CompleteSound, uid, args.User);
-        Popup.PopupEntity(Loc.GetString("anomaly-scanner-component-scan-complete"), uid, args.User);
+        Audio.PlayPredicted(ent.Comp.CompleteSound, ent, args.User);
+        Popup.PopupEntity(Loc.GetString("anomaly-scanner-component-scan-complete"), ent, args.User);
 
-        UI.OpenUi(uid, AnomalyScannerUiKey.Key, args.User);
+        UI.OpenUi(ent.Owner, AnomalyScannerUiKey.Key, args.User);
 
         args.Handled = true;
     }

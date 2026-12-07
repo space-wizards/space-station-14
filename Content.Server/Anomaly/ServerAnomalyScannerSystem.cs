@@ -2,7 +2,6 @@ using Content.Server.Anomaly.Components;
 using Content.Server.Anomaly.Effects;
 using Content.Shared.Anomaly;
 using Content.Shared.Anomaly.Components;
-using Content.Shared.DoAfter;
 
 namespace Content.Server.Anomaly;
 
@@ -15,11 +14,6 @@ public sealed partial class ServerAnomalyScannerSystem : AnomalyScannerSystem
     public override void Initialize()
     {
         base.Initialize();
-
-        SubscribeLocalEvent<AnomalySeverityChangedEvent>(OnScannerAnomalySeverityChanged);
-        SubscribeLocalEvent<AnomalyStabilityChangedEvent>(OnScannerAnomalyStabilityChanged);
-        SubscribeLocalEvent<AnomalyHealthChangedEvent>(OnScannerAnomalyHealthChanged);
-        SubscribeLocalEvent<AnomalyBehaviorChangedEvent>(OnScannerAnomalyBehaviorChanged);
 
         Subs.BuiEvents<AnomalyScannerComponent>(
             AnomalyScannerUiKey.Key,
@@ -80,16 +74,18 @@ public sealed partial class ServerAnomalyScannerSystem : AnomalyScannerSystem
     }
 
     /// <inheritdoc />
-    protected override void OnDoAfter(EntityUid uid, AnomalyScannerComponent component, DoAfterEvent args)
+    protected override void OnDoAfter(Entity<AnomalyScannerComponent> ent, ref ScannerDoAfterEvent args)
     {
-        if (args.Cancelled || args.Handled || args.Args.Target == null)
+        var target = args.Args.Target;
+        if (args.Cancelled || args.Handled || target == null)
             return;
 
-        base.OnDoAfter(uid, component, args);
+        base.OnDoAfter(ent, ref args);
 
-        UpdateScannerWithNewAnomaly(uid, args.Args.Target.Value, component);
+        UpdateScannerWithNewAnomaly(ent, target.Value, ent);
     }
 
+    [SubscribeLocalEvent]
     private void OnScannerAnomalyHealthChanged(ref AnomalyHealthChangedEvent args)
     {
         var query = EntityQueryEnumerator<AnomalyScannerComponent>();
@@ -107,6 +103,7 @@ public sealed partial class ServerAnomalyScannerSystem : AnomalyScannerSystem
         UpdateScannerUi(uid, component);
     }
 
+    [SubscribeLocalEvent]
     private void OnScannerAnomalySeverityChanged(ref AnomalySeverityChangedEvent args)
     {
         var query = EntityQueryEnumerator<AnomalyScannerComponent>();
@@ -122,6 +119,7 @@ public sealed partial class ServerAnomalyScannerSystem : AnomalyScannerSystem
         }
     }
 
+    [SubscribeLocalEvent]
     private void OnScannerAnomalyStabilityChanged(ref AnomalyStabilityChangedEvent args)
     {
         var query = EntityQueryEnumerator<AnomalyScannerComponent>();
@@ -139,6 +137,7 @@ public sealed partial class ServerAnomalyScannerSystem : AnomalyScannerSystem
         }
     }
 
+    [SubscribeLocalEvent]
     private void OnScannerAnomalyBehaviorChanged(ref AnomalyBehaviorChangedEvent args)
     {
         var query = EntityQueryEnumerator<AnomalyScannerComponent>();
