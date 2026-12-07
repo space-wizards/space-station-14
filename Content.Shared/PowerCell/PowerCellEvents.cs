@@ -1,5 +1,3 @@
-using Content.Shared.Power.Components;
-
 namespace Content.Shared.PowerCell;
 
 /// <summary>
@@ -13,9 +11,3 @@ public readonly record struct PowerCellSlotEmptyEvent;
 /// </summary>
 [ByRefEvent]
 public record struct PowerCellChangedEvent(bool Ejected);
-
-/// <summary>
-/// Raised on a power cell slot when its contained battery changes state.
-/// </summary>
-[ByRefEvent]
-public record struct PowerCellSlotBatteryStateChangedEvent(BatteryState OldState, BatteryState NewState);

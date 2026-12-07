@@ -105,9 +105,6 @@ public sealed partial class PowerCellSystem : EntitySystem
 
     private void OnCellSlotStateChanged(Entity<PowerCellSlotComponent> ent, ref BatteryStateChangedEvent args)
     {
-        var stateChanged = new PowerCellSlotBatteryStateChangedEvent(args.OldState, args.NewState);
-        RaiseLocalEvent(ent, ref stateChanged);
-
         if (args.NewState != BatteryState.Empty)
             return;
 

@@ -196,10 +196,10 @@ public abstract partial class MechSystem
     [PublicAPI]
     public bool CanChangeEnergy(EntityUid uid, FixedPoint2 delta, MechComponent? component = null)
     {
-        if (delta > 0 || !Resolve(uid, ref component) || !_powerCell.TryGetBatteryFromSlot(uid, out _))
+        if (delta > 0 || !Resolve(uid, ref component))
             return false;
 
-        return _battery.GetCharge(uid).Charge + delta.Float() >= 0;
+        return _powerCell.HasCharge(uid, -delta.Float());
     }
 
     /// <summary>
