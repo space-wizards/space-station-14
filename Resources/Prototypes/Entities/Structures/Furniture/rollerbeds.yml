@@ -27,8 +27,25 @@
       collection: MetalThud
   - type: InteractionOutline
   - type: Physics
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.25,-0.25,0.25,0.25"
+        density: 20
+        mask:
+        - ItemMask
+        restitution: 0.3  # fite me
+        friction: 0.2
+      unfolded:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.3
+        mask:
+        - TableMask
   - type: DynamicFoldable
-    fixtureId: fix1
+    fixtureId: unfolded
   - type: Damageable
   - type: Injurable
     damageContainer: Inorganic

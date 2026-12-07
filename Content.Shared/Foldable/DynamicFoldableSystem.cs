@@ -30,12 +30,7 @@ public sealed partial class DynamicFoldableSystem : EntitySystem
     {
         var fixture = _fixtures.GetFixtureOrNull(ent, ent.Comp.FixtureId);
 
-        if (fixture is null)
-            return;
-        
-        if (folded)
-            _physics.SetCollisionMask(ent, ent.Comp.FixtureId, fixture, (int)CollisionGroup.ItemMask);
-        else
-            _physics.SetCollisionMask(ent, ent.Comp.FixtureId, fixture, (int)CollisionGroup.TableMask);
+        if (fixture != null)
+            _physics.SetHard(ent, fixture, !folded);
     }
 }
