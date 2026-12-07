@@ -57,6 +57,17 @@ jobs:
             exit 1
           fi
 
+          if [[ "${ROTATE_MILESTONES}" == "true" ]]; then
+            EXISTING=$(gh api --paginate "repos/${REPO}/milestones?state=all&per_page=100" \
+              --jq '.[] | "\(.title)\t\(.number)\t\(.state)"' \
+              | awk -F'\t' -v title="${NEW_MILESTONE_TITLE}" '$1 == title')
+
+            if [[ -n "${EXISTING}" ]]; then
+              echo "::error::A milestone titled '${NEW_MILESTONE_TITLE}' already exists!"
+              exit 1
+            fi
+          fi
+
       - name: Resolve current release milestone
         if: ${{ inputs.rotate_milestones }}
         run: |
