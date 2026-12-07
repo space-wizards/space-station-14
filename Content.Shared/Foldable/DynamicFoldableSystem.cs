@@ -1,4 +1,3 @@
-using Content.Shared.Physics;
 using Robust.Shared.Physics.Systems;
 
 namespace Content.Shared.Foldable;
