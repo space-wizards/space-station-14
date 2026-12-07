@@ -174,8 +174,6 @@ namespace Content.Client.Ghost
             GhostRoleCountUpdated?.Invoke(msg);
         }
 
-        //
-
         public void RequestWarps()
         {
             RaiseNetworkEvent(new GhostWarpsRequestEvent());
