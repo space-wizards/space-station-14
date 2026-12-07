@@ -54,6 +54,36 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
         }
     }
 
+    [SubscribeLocalEvent]
+    private void OnCompStartup(Entity<VisualOrganComponent> ent, ref ComponentStartup args)
+    {
+        if (ent.Comp.Layer is not HumanoidVisualLayers layer)
+            return;
+
+        if (!TryComp<SpriteComponent>(ent.Owner, out var sprite))
+            return;
+
+        if (!_sprite.LayerMapTryGet((ent.Owner, sprite), ent.Comp.Layer, out var baseIndex, false))
+        {
+            _sprite.AddRsiLayer((ent.Owner, sprite), RSI.StateId.Invalid, index: 0);
+            _sprite.LayerMapAdd((ent.Owner, sprite), ent.Comp.Layer, 0);
+        }
+
+        var layerIndex = baseIndex;
+
+        foreach (var subLayer in HumanoidVisualLayersExtension.Sublayers(layer))
+        {
+            if (_sprite.LayerMapTryGet((ent.Owner, sprite), subLayer, out var index, false))
+            {
+                layerIndex = index;
+                continue;
+            }
+            layerIndex++;
+            _sprite.AddRsiLayer((ent.Owner, sprite), RSI.StateId.Invalid, index: layerIndex);
+            _sprite.LayerMapAdd((ent.Owner, sprite), subLayer, layerIndex);
+        }
+    }
+
     private void OnOrganGotInserted(Entity<VisualOrganComponent> ent, ref OrganGotInsertedEvent args)
     {
         ApplyVisual(ent, args.Target);
