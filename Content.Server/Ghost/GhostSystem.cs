@@ -104,7 +104,6 @@ namespace Content.Server.Ghost
             SubscribeNetworkEvent<WarpToRandomRequestEvent>(OnWarpToRandomRequest);
             SubscribeNetworkEvent<GhostChatWarpRequest>(OnGhostChatWarpRequest);
 
-
             SubscribeLocalEvent<GhostComponent, ToggleGhostHearingActionEvent>(OnGhostHearingAction);
             SubscribeLocalEvent<GhostComponent, InsertIntoEntityStorageAttemptEvent>(OnEntityStorageInsertAttempt);
 
