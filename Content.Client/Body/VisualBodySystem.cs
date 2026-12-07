@@ -10,7 +10,6 @@ using Robust.Client.Graphics;
 using Robust.Shared.Configuration;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
-using Content.Shared.Gibbing;
 
 namespace Content.Client.Body;
 
@@ -28,12 +27,10 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
         SubscribeLocalEvent<VisualOrganComponent, OrganGotInsertedEvent>(OnOrganGotInserted);
         SubscribeLocalEvent<VisualOrganComponent, OrganGotRemovedEvent>(OnOrganGotRemoved);
         SubscribeLocalEvent<VisualOrganComponent, AfterAutoHandleStateEvent>(OnOrganState);
-        SubscribeLocalEvent<VisualOrganComponent, BodyRelayedEvent<GibbedBeforeDeletionEvent>>(OnBeingGibbed);
 
         SubscribeLocalEvent<VisualOrganMarkingsComponent, OrganGotInsertedEvent>(OnMarkingsGotInserted);
         SubscribeLocalEvent<VisualOrganMarkingsComponent, OrganGotRemovedEvent>(OnMarkingsGotRemoved);
         SubscribeLocalEvent<VisualOrganMarkingsComponent, AfterAutoHandleStateEvent>(OnMarkingsState);
-        SubscribeLocalEvent<VisualOrganMarkingsComponent, BodyRelayedEvent<GibbedBeforeDeletionEvent>>(OnMarkingsGibbed);
 
         SubscribeLocalEvent<VisualOrganMarkingsComponent, BodyRelayedEvent<HumanoidLayerVisibilityChangedEvent>>(OnMarkingsChangedVisibility);
 
@@ -67,7 +64,7 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
         RemoveVisual(ent, args.Target);
 
         if (ent.Comp.RemoveOverlayOnDropped)
-            RemoveVisual(ent, ent);
+            RemoveVisual(ent, ent, true);
     }
 
     private void OnOrganState(Entity<VisualOrganComponent> ent, ref AfterAutoHandleStateEvent args)
@@ -78,16 +75,6 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
             return;
 
         ApplyVisual(ent, body);
-    }
-
-    private void OnBeingGibbed(Entity<VisualOrganComponent> ent, ref BodyRelayedEvent<GibbedBeforeDeletionEvent> args)
-    {
-        RemoveVisual(ent, ent);
-
-        if (ent.Comp.RemoveOverlayOnDropped)
-            return;
-
-        ApplyOrganVisual(ent);
     }
 
     private void ApplyVisual(Entity<VisualOrganComponent> ent, EntityUid target)
@@ -131,12 +118,15 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
         _sprite.LayerSetData(target, 0, ent.Comp.Data);
     }
 
-    private void RemoveVisual(Entity<VisualOrganComponent> ent, EntityUid target)
+    private void RemoveVisual(Entity<VisualOrganComponent> ent, EntityUid target, bool resetSprite = false)
     {
         if (!_sprite.LayerMapTryGet(target, ent.Comp.Layer, out var index, true))
             return;
 
-        _sprite.LayerSetRsiState(target, index, RSI.StateId.Invalid);
+        if (resetSprite && ent.Comp.ItemState != null)
+            _sprite.LayerSetRsiState(target, index, new RSI.StateId(ent.Comp.ItemState));
+        else
+            _sprite.LayerSetRsiState(target, index, RSI.StateId.Invalid);
 
         _displacement.EnsureDisplacementIsNotOnSprite((target, Comp<SpriteComponent>(target)), ent.Comp.Layer);
     }
@@ -165,16 +155,6 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
 
         RemoveMarkings(ent, body);
         ApplyMarkings(ent, body);
-    }
-
-    private void OnMarkingsGibbed(Entity<VisualOrganMarkingsComponent> ent, ref BodyRelayedEvent<GibbedBeforeDeletionEvent> args)
-    {
-        RemoveOrganMarkings(ent);
-
-        if (ent.Comp.RemoveOverlayOnDropped)
-            return;
-
-        ApplyOrganMarkings(ent);
     }
 
     protected override void SetOrganColor(Entity<VisualOrganComponent> ent, Color color)

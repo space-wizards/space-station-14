@@ -24,7 +24,6 @@ public sealed partial class BodySystem
         SubscribeLocalEvent<BodyComponent, ApplyOrganMarkingsEvent>(RefRelayBodyEvent);
         SubscribeLocalEvent<BodyComponent, OrganCopyAppearanceEvent>(RefRelayBodyEvent);
         SubscribeLocalEvent<BodyComponent, HumanoidLayerVisibilityChangedEvent>(RefRelayBodyEvent);
-        SubscribeLocalEvent<BodyComponent, GibbedBeforeDeletionEvent>(RefRelayBodyEvent);
 
         SubscribeLocalEvent<BodyComponent, EmoteEvent>(RefRelayBodyEvent);
         SubscribeLocalEvent<BodyComponent, SleepStateChangedEvent>(RefRelayBodyEvent);

@@ -1,4 +1,3 @@
-using Content.Client.Body;
 using Content.Shared.Body;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Systems;
@@ -7,7 +6,6 @@ using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.Damage.Systems;
 using Content.Shared.DisplacementMap;
-using Content.Shared.Gibbing;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Shared.Prototypes;
@@ -113,29 +111,6 @@ public sealed partial class VisualBodySystem
         Color? color = null;
 
         if (TryComp<BloodstreamComponent>(args.Target, out var bloodstreamComponent) && _bloodstreamSystem.TryGetInitialBloodColor((args.Target, bloodstreamComponent), out var initialColor))
-            color = initialColor;
-
-        UpdateOrganOverlay(ent, damage, color);
-    }
-
-    [SubscribeLocalEvent]
-    private void OnBeingGibbed(Entity<OrganDamageVisualsComponent> ent, ref BodyRelayedEvent<GibbedBeforeDeletionEvent> args)
-    {
-        if (ent.Comp.RemoveOverlayOnDropped)
-        {
-            RemoveOrganLayers(ent);
-            return;
-        }
-        SetupLayers(ent, ent.Owner);
-
-        DamageSpecifier? damage = null;
-
-        if (TryComp<DamageableComponent>(ent, out var damageableComponent))
-            damage = _damageable.GetAllDamage((args.Body.Owner, damageableComponent));
-
-        Color? color = null;
-
-        if (TryComp<BloodstreamComponent>(args.Body.Owner, out var bloodstreamComponent) && _bloodstreamSystem.TryGetInitialBloodColor((args.Body.Owner, bloodstreamComponent), out var initialColor))
             color = initialColor;
 
         UpdateOrganOverlay(ent, damage, color);

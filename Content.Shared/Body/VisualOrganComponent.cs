@@ -46,6 +46,9 @@ public sealed partial class VisualOrganComponent : Component
 
     [DataField]
     public bool RemoveOverlayOnDropped;
+
+    [DataField]
+    public string? ItemState;
 }
 
 /// <summary>
