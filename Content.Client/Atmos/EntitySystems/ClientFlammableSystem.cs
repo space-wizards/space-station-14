@@ -1,3 +1,5 @@
+using Content.Shared.Atmos.EntitySystems;
+
 namespace Content.Client.Atmos.EntitySystems;
 
-public sealed partial class ClientFlammableSystem : EntitySystem;
+public sealed partial class ClientFlammableSystem : FlammableSystem;

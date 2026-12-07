@@ -35,7 +35,7 @@ public sealed partial class FireStackOnTriggerSystem : EntitySystem
         if (!TryComp<FlammableComponent>(target.Value, out var flammable))
             return;
 
-        _flame.AdjustFireStacks(target.Value, ent.Comp.FireStacks, ignite: ent.Comp.DoIgnite, flammable: flammable);
+        _flame.AdjustFireStacks((target.Value, flammable), ent.Comp.FireStacks, ent.Comp.DoIgnite);
 
         args.Handled = true;
     }

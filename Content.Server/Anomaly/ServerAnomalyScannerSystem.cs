@@ -2,24 +2,18 @@ using Content.Server.Anomaly.Components;
 using Content.Server.Anomaly.Effects;
 using Content.Shared.Anomaly;
 using Content.Shared.Anomaly.Components;
-using Content.Shared.DoAfter;
 
 namespace Content.Server.Anomaly;
 
-/// <inheritdoc cref="SharedAnomalyScannerSystem"/>
-public sealed partial class AnomalyScannerSystem : SharedAnomalyScannerSystem
+/// <inheritdoc cref="AnomalyScannerSystem"/>
+public sealed partial class ServerAnomalyScannerSystem : AnomalyScannerSystem
 {
     [Dependency] private SecretDataAnomalySystem _secretData = default!;
-    [Dependency] private AnomalySystem _anomaly = default!;
+    [Dependency] private ServerAnomalySystem _serverAnomaly = default!;
 
     public override void Initialize()
     {
         base.Initialize();
-
-        SubscribeLocalEvent<AnomalySeverityChangedEvent>(OnScannerAnomalySeverityChanged);
-        SubscribeLocalEvent<AnomalyStabilityChangedEvent>(OnScannerAnomalyStabilityChanged);
-        SubscribeLocalEvent<AnomalyHealthChangedEvent>(OnScannerAnomalyHealthChanged);
-        SubscribeLocalEvent<AnomalyBehaviorChangedEvent>(OnScannerAnomalyBehaviorChanged);
 
         Subs.BuiEvents<AnomalyScannerComponent>(
             AnomalyScannerUiKey.Key,
@@ -43,7 +37,7 @@ public sealed partial class AnomalyScannerSystem : SharedAnomalyScannerSystem
 
         var stability = _secretData.IsSecret(anomaly, AnomalySecretData.Stability, secretDataComp) && !scannerComp.IgnoreSecret
             ? AnomalyStabilityVisuals.Stable
-            : _anomaly.GetStabilityVisualOrStable((anomaly, anomalyComp));
+            : _serverAnomaly.GetStabilityVisualOrStable((anomaly, anomalyComp));
         Appearance.SetData(scanner, AnomalyScannerVisuals.AnomalyStability, stability, appearanceComp);
 
         var severity = _secretData.IsSecret(anomaly, AnomalySecretData.Severity, secretDataComp) && !scannerComp.IgnoreSecret
@@ -62,7 +56,7 @@ public sealed partial class AnomalyScannerSystem : SharedAnomalyScannerSystem
         if (TryComp<AnomalyComponent>(component.ScannedAnomaly, out var anomalyComponent))
             nextPulse = anomalyComponent.NextPulseTime;
 
-        var state = new AnomalyScannerUserInterfaceState(_anomaly.GetScannerMessage(component), nextPulse);
+        var state = new AnomalyScannerUserInterfaceState(_serverAnomaly.GetScannerMessage(component), nextPulse);
         UI.SetUiState(uid, AnomalyScannerUiKey.Key, state);
     }
 
@@ -80,16 +74,18 @@ public sealed partial class AnomalyScannerSystem : SharedAnomalyScannerSystem
     }
 
     /// <inheritdoc />
-    protected override void OnDoAfter(EntityUid uid, AnomalyScannerComponent component, DoAfterEvent args)
+    protected override void OnDoAfter(Entity<AnomalyScannerComponent> ent, ref ScannerDoAfterEvent args)
     {
-        if (args.Cancelled || args.Handled || args.Args.Target == null)
+        var target = args.Args.Target;
+        if (args.Cancelled || args.Handled || target == null)
             return;
 
-        base.OnDoAfter(uid, component, args);
+        base.OnDoAfter(ent, ref args);
 
-        UpdateScannerWithNewAnomaly(uid, args.Args.Target.Value, component);
+        UpdateScannerWithNewAnomaly(ent, target.Value, ent);
     }
 
+    [SubscribeLocalEvent]
     private void OnScannerAnomalyHealthChanged(ref AnomalyHealthChangedEvent args)
     {
         var query = EntityQueryEnumerator<AnomalyScannerComponent>();
@@ -107,6 +103,7 @@ public sealed partial class AnomalyScannerSystem : SharedAnomalyScannerSystem
         UpdateScannerUi(uid, component);
     }
 
+    [SubscribeLocalEvent]
     private void OnScannerAnomalySeverityChanged(ref AnomalySeverityChangedEvent args)
     {
         var query = EntityQueryEnumerator<AnomalyScannerComponent>();
@@ -122,6 +119,7 @@ public sealed partial class AnomalyScannerSystem : SharedAnomalyScannerSystem
         }
     }
 
+    [SubscribeLocalEvent]
     private void OnScannerAnomalyStabilityChanged(ref AnomalyStabilityChangedEvent args)
     {
         var query = EntityQueryEnumerator<AnomalyScannerComponent>();
@@ -132,13 +130,14 @@ public sealed partial class AnomalyScannerSystem : SharedAnomalyScannerSystem
 
             var stability = _secretData.IsSecret(args.Anomaly, AnomalySecretData.Stability) && !component.IgnoreSecret
                 ? AnomalyStabilityVisuals.Stable
-                : _anomaly.GetStabilityVisualOrStable(args.Anomaly);
+                : _serverAnomaly.GetStabilityVisualOrStable(args.Anomaly);
 
             UpdateScannerUi(uid, component);
             Appearance.SetData(uid, AnomalyScannerVisuals.AnomalyStability, stability);
         }
     }
 
+    [SubscribeLocalEvent]
     private void OnScannerAnomalyBehaviorChanged(ref AnomalyBehaviorChangedEvent args)
     {
         var query = EntityQueryEnumerator<AnomalyScannerComponent>();
@@ -163,7 +162,7 @@ public sealed partial class AnomalyScannerSystem : SharedAnomalyScannerSystem
 
             var stability = _secretData.IsSecret(args.Anomaly, AnomalySecretData.Stability, secretDataComp) && !component.IgnoreSecret
                 ? AnomalyStabilityVisuals.Stable
-                : _anomaly.GetStabilityVisualOrStable((args.Anomaly, anomalyComp));
+                : _serverAnomaly.GetStabilityVisualOrStable((args.Anomaly, anomalyComp));
             Appearance.SetData(uid, AnomalyScannerVisuals.AnomalyStability, stability, appearanceComp);
         }
     }

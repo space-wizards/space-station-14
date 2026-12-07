@@ -8,7 +8,6 @@ using Content.Shared.Atmos;
 using Content.Shared.Atmos.Components;
 using Content.Shared.Atmos.EntitySystems;
 using Content.Shared.Damage.Systems;
-using Content.Shared.Database;
 using Content.Shared.IgnitionSource;
 using Content.Shared.Interaction;
 using Content.Shared.Inventory;
@@ -60,24 +59,7 @@ public sealed partial class ServerFlammableSystem : FlammableSystem
     {
         UpdatesAfter.Add(typeof(AtmosphereSystem));
 
-        SubscribeLocalEvent<FlammableComponent, MapInitEvent>(OnMapInit);
-        SubscribeLocalEvent<FlammableComponent, InteractUsingEvent>(OnInteractUsing);
-        SubscribeLocalEvent<FlammableComponent, StartCollideEvent>(OnCollide);
-        SubscribeLocalEvent<FlammableComponent, IsHotEvent>(OnIsHot);
-        SubscribeLocalEvent<FlammableComponent, TileFireEvent>(OnTileFire);
-        SubscribeLocalEvent<FlammableComponent, RejuvenateEvent>(OnRejuvenate);
-        SubscribeLocalEvent<FlammableComponent, ResistFireAlertEvent>(OnResistFireAlert);
-        SubscribeLocalEvent<FlammableComponent, AttackedEvent>(OnAttacked);
         Subs.SubscribeWithRelay<FlammableComponent, ExtinguishEvent>(OnExtinguishEvent);
-
-        SubscribeLocalEvent<IgniteOnCollideComponent, StartCollideEvent>(IgniteOnCollide);
-        SubscribeLocalEvent<IgniteOnCollideComponent, LandEvent>(OnIgniteLand);
-
-        SubscribeLocalEvent<IgniteOnMeleeHitComponent, MeleeHitEvent>(OnMeleeHit);
-
-        SubscribeLocalEvent<ExtinguishOnInteractComponent, ActivateInWorldEvent>(OnExtinguishActivateInWorld);
-
-        SubscribeLocalEvent<IgniteOnHeatDamageComponent, DamageChangedEvent>(OnDamageChanged);
     }
 
     private void OnExtinguishEvent(Entity<FlammableComponent> ent, ref ExtinguishEvent args)
@@ -85,29 +67,34 @@ public sealed partial class ServerFlammableSystem : FlammableSystem
         // You know I'm really not sure if having AdjustFireStacks *after* Extinguish,
         // but I'm just moving this code, not questioning it.
         TryExtinguish(ent.AsNullable());
-        AdjustFireStacks(ent, args.FireStacksAdjustment, ent.Comp);
+        AdjustFireStacks(ent.AsNullable(), args.FireStacksAdjustment);
     }
 
-    private void OnMeleeHit(EntityUid uid, IgniteOnMeleeHitComponent component, MeleeHitEvent args)
+    [SubscribeLocalEvent]
+    private void OnMeleeHit(Entity<IgniteOnMeleeHitComponent> ent, ref MeleeHitEvent args)
     {
         foreach (var entity in args.HitEntities)
         {
             if (!TryComp<FlammableComponent>(entity, out var flammable))
                 continue;
 
-            AdjustFireStacks(entity, component.FireStacks, flammable);
+            var component = ent.Comp;
+            AdjustFireStacks((entity, flammable), component.FireStacks);
             if (component.FireStacks >= 0)
-                Ignite(entity, args.Weapon, flammable, args.User);
+                Ignite((entity, flammable), args.Weapon, args.User);
         }
     }
 
-    private void OnIgniteLand(EntityUid uid, IgniteOnCollideComponent component, ref LandEvent args)
+    [SubscribeLocalEvent]
+    private void OnIgniteLand(Entity<IgniteOnCollideComponent> ent, ref LandEvent args)
     {
-        RemCompDeferred<IgniteOnCollideComponent>(uid);
+        RemCompDeferred<IgniteOnCollideComponent>(ent);
     }
 
-    private void IgniteOnCollide(EntityUid uid, IgniteOnCollideComponent component, ref StartCollideEvent args)
+    [SubscribeLocalEvent]
+    private void IgniteOnCollide(Entity<IgniteOnCollideComponent> ent, ref StartCollideEvent args)
     {
+        var component = ent.Comp;
         if (!args.OtherFixture.Hard || component.Count == 0)
             return;
 
@@ -123,42 +110,47 @@ public sealed partial class ServerFlammableSystem : FlammableSystem
         }
 
         flammable.FireStacks += component.FireStacks;
-        Ignite(otherEnt, uid, flammable);
+        Ignite((otherEnt, flammable), ent);
         component.Count--;
 
         if (component.Count == 0)
-            RemCompDeferred<IgniteOnCollideComponent>(uid);
+            RemCompDeferred<IgniteOnCollideComponent>(ent);
     }
 
-    private void OnMapInit(EntityUid uid, FlammableComponent component, MapInitEvent args)
+    [SubscribeLocalEvent]
+    private void OnMapInit(Entity<FlammableComponent> ent, ref MapInitEvent args)
     {
+        var component = ent.Comp;
         component.NextUpdate = _timing.CurTime + UpdateTime;
 
         // Sets up a fixture for flammable collisions.
         // TODO: Should this be generalized into a general non-hard 'effects' fixture or something? I can't think of other use cases for it.
         // This doesn't seem great either (lots more collisions generated) but there isn't a better way to solve it either that I can think of.
 
-        if (!TryComp<PhysicsComponent>(uid, out var body))
+        if (!TryComp<PhysicsComponent>(ent, out var body))
             return;
 
-        _fixture.TryCreateFixture(uid, component.FlammableCollisionShape, component.FlammableFixtureID, density: 0,
+        _fixture.TryCreateFixture(ent, component.FlammableCollisionShape, component.FlammableFixtureID, density: 0,
             hard: false, collisionMask: (int)CollisionGroup.FullTileLayer, body: body);
     }
 
-    private void OnInteractUsing(EntityUid uid, FlammableComponent flammable, InteractUsingEvent args)
+    [SubscribeLocalEvent]
+    private void OnInteractUsing(Entity<FlammableComponent> ent, ref InteractUsingEvent args)
     {
         if (args.Handled)
             return;
 
-        args.Handled = TryIgniteFromHotSource((uid, flammable), args.Used, args.User);
+        args.Handled = TryIgniteFromHotSource(ent, args.Used, args.User);
     }
 
-    private void OnExtinguishActivateInWorld(EntityUid uid, ExtinguishOnInteractComponent component, ActivateInWorldEvent args)
+    [SubscribeLocalEvent]
+    private void OnExtinguishActivateInWorld(Entity<ExtinguishOnInteractComponent> ent, ref ActivateInWorldEvent args)
     {
+        var component = ent.Comp;
         if (args.Handled || !args.Complex)
             return;
 
-        if (!TryComp(uid, out FlammableComponent? flammable))
+        if (!TryComp(ent, out FlammableComponent? flammable))
             return;
 
         if (!flammable.OnFire)
@@ -166,28 +158,29 @@ public sealed partial class ServerFlammableSystem : FlammableSystem
 
         args.Handled = true;
 
-        if (!_useDelay.TryResetDelay(uid, true))
+        if (!_useDelay.TryResetDelay(ent.Owner, true))
             return;
 
-        _audio.PlayPvs(component.ExtinguishAttemptSound, uid);
+        _audio.PlayPvs(component.ExtinguishAttemptSound, ent);
 
         if (_random.Prob(component.Probability))
         {
-            AdjustFireStacks(uid, component.StackDelta, flammable);
+            AdjustFireStacks((ent, flammable), component.StackDelta);
         }
         else
         {
-            _popup.PopupEntity(Loc.GetString(component.ExtinguishFailed), uid);
+            _popup.PopupEntity(Loc.GetString(component.ExtinguishFailed), ent);
         }
     }
 
-    private void OnCollide(EntityUid uid, FlammableComponent flammable, ref StartCollideEvent args)
+    [SubscribeLocalEvent]
+    private void OnCollide(Entity<FlammableComponent> ent, ref StartCollideEvent args)
     {
         var otherUid = args.OtherEntity;
-
+        var flammable = ent.Comp;
         // Collisions cause events to get raised directed at both entities. We only want to handle this collision
         // once, hence the uid check.
-        if (otherUid.Id < uid.Id)
+        if (otherUid.Id < ent.Owner.Id)
             return;
 
         // Normal hard collisions, though this isn't generally possible since most flammable things are mobs
@@ -208,7 +201,7 @@ public sealed partial class ServerFlammableSystem : FlammableSystem
         // Weight each thing's firestacks by its mass
         var mass1 = 1f;
         var mass2 = 1f;
-        if (_physicsQuery.TryComp(uid, out var physics) && _physicsQuery.TryComp(otherUid, out var otherPhys))
+        if (_physicsQuery.TryComp(ent, out var physics) && _physicsQuery.TryComp(otherUid, out var otherPhys))
         {
             mass1 = physics.Mass;
             mass2 = otherPhys.Mass;
@@ -220,15 +213,17 @@ public sealed partial class ServerFlammableSystem : FlammableSystem
         var avg = (flammable.FireStacks * mass1 + otherFlammable.FireStacks * mass2) / 2f;
 
         // bring each entity to the same firestack mass, firestack amount is scaled by the inverse of the entity's mass
-        SetFireStacks(uid, avg / mass1, flammable, ignite: true);
-        SetFireStacks(otherUid, avg / mass2, otherFlammable, ignite: true);
+        SetFireStacks((ent, flammable), avg / mass1, true);
+        SetFireStacks((otherUid, otherFlammable), avg / mass2, true);
     }
 
-    private void OnIsHot(EntityUid uid, FlammableComponent flammable, IsHotEvent args)
+    [SubscribeLocalEvent]
+    private void OnIsHot(Entity<FlammableComponent> ent, ref IsHotEvent args)
     {
-        args.IsHot = flammable.OnFire;
+        args.IsHot = ent.Comp.OnFire;
     }
 
+    [SubscribeLocalEvent]
     private void OnTileFire(Entity<FlammableComponent> ent, ref TileFireEvent args)
     {
         var tempDelta = args.Temperature - ent.Comp.MinIgnitionTemperature;
@@ -239,11 +234,13 @@ public sealed partial class ServerFlammableSystem : FlammableSystem
             _fireEvents[ent] = tempDelta;
     }
 
+    [SubscribeLocalEvent]
     private void OnRejuvenate(Entity<FlammableComponent> ent, ref RejuvenateEvent args)
     {
         TryExtinguish(ent.AsNullable());
     }
 
+    [SubscribeLocalEvent]
     private void OnResistFireAlert(Entity<FlammableComponent> ent, ref ResistFireAlertEvent args)
     {
         if (args.Handled)
@@ -253,6 +250,7 @@ public sealed partial class ServerFlammableSystem : FlammableSystem
         args.Handled = true;
     }
 
+    [SubscribeLocalEvent]
     private void OnAttacked(Entity<FlammableComponent> ent, ref AttackedEvent args)
     {
         TryIgniteFromHotSource(ent, args.Used, args.User);
@@ -272,10 +270,12 @@ public sealed partial class ServerFlammableSystem : FlammableSystem
         TryExtinguish((uid, flammable));
     }
 
-    private void OnDamageChanged(EntityUid uid, IgniteOnHeatDamageComponent component, DamageChangedEvent args)
+    [SubscribeLocalEvent]
+    private void OnDamageChanged(Entity<IgniteOnHeatDamageComponent> ent, ref DamageChangedEvent args)
     {
+        var component = ent.Comp;
         // Make sure the entity is flammable
-        if (!TryComp<FlammableComponent>(uid, out var flammable))
+        if (!TryComp<FlammableComponent>(ent, out var flammable))
             return;
 
         // Make sure the damage delta isn't null
@@ -291,7 +291,7 @@ public sealed partial class ServerFlammableSystem : FlammableSystem
 
             // Ignite that sucker
             flammable.FireStacks += component.FireStacks;
-            Ignite(uid, uid, flammable);
+            Ignite((ent, flammable), ent);
         }
     }
 
@@ -303,7 +303,7 @@ public sealed partial class ServerFlammableSystem : FlammableSystem
         if (!isHotEvent.IsHot)
             return false;
 
-        Ignite(ent.Owner, hotSource, ent.Comp, user);
+        Ignite(ent.AsNullable(), hotSource, user);
         return true;
     }
 
@@ -333,7 +333,7 @@ public sealed partial class ServerFlammableSystem : FlammableSystem
             var flammableEntity = flammable.Owner;
             if (fireStackDelta > 0)
             {
-                AdjustFireStacks(flammableEntity, fireStackDelta, flammable);
+                AdjustFireStacks((flammableEntity, flammable), fireStackDelta);
             }
             Ignite(flammableEntity, flammableEntity, flammable);
         }
@@ -394,7 +394,7 @@ public sealed partial class ServerFlammableSystem : FlammableSystem
 
                 _damageableSystem.TryChangeDamage(uid, flammable.Damage * flammable.FireStacks * ev.Multiplier, interruptsDoAfters: false);
 
-                AdjustFireStacks(uid, flammable.FirestackFade * (flammable.Resisting ? 15f : 1f), flammable, flammable.OnFire);
+                AdjustFireStacks((uid, flammable), flammable.FirestackFade * (flammable.Resisting ? 15f : 1f), flammable.OnFire);
             }
             else
             {

@@ -64,7 +64,7 @@ public sealed partial class IgniteOnBuckleSystem : EntitySystem
             if (igniteComponent.MaxFireStacks.HasValue)
                 stacks = Math.Min(stacks, igniteComponent.MaxFireStacks.Value);
 
-            _flammable.SetFireStacks(uid, stacks, flammableComponent, true);
+            _flammable.SetFireStacks((uid, flammableComponent), stacks, true);
         }
     }
 }
