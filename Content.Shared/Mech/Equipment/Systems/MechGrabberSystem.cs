@@ -108,6 +108,7 @@ public sealed partial class MechGrabberSystem : EntitySystem
             Contents = GetNetEntityList(component.ItemContainer.ContainedEntities.ToList()),
             MaxContents = component.MaxContents
         };
+
         args.States.Add(GetNetEntity(uid), state);
     }
 

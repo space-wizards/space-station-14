@@ -58,8 +58,7 @@ public sealed partial class BuildMech : IGraphAction
         var transform = entityManager.GetComponent<TransformComponent>(uid);
         var mech = entityManager.SpawnAtPosition(MechPrototype, transform.Coordinates);
 
-        if (!entityManager.TryGetComponent<MechComponent>(mech, out var mechComp) ||
-            !mechSys.InsertBattery(mech, cell, mechComp))
+        if (!entityManager.TryGetComponent<MechComponent>(mech, out var mechComp) || !mechSys.InsertBattery(mech, cell, mechComp))
         {
             sawmill.Warning($"Mech construct entity {uid} could not transfer its power cell to the new mech.");
             entityManager.QueueDeleteEntity(mech);
