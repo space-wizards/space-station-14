@@ -13,31 +13,23 @@ namespace Content.Server.Anomaly;
 /// the calculations for how many points they
 /// should produce.
 /// </summary>
-public sealed partial class AnomalySystem
+public sealed partial class ServerAnomalySystem
 {
-    private void InitializeVessel()
-    {
-        SubscribeLocalEvent<AnomalyVesselComponent, ComponentShutdown>(OnVesselShutdown);
-        SubscribeLocalEvent<AnomalyVesselComponent, MapInitEvent>(OnVesselMapInit);
-        SubscribeLocalEvent<AnomalyVesselComponent, InteractUsingEvent>(OnVesselInteractUsing);
-        SubscribeLocalEvent<AnomalyVesselComponent, ExaminedEvent>(OnExamined);
-        SubscribeLocalEvent<AnomalyVesselComponent, ResearchServerGetPointsPerSecondEvent>(OnVesselGetPointsPerSecond);
-        SubscribeLocalEvent<AnomalyShutdownEvent>(OnVesselAnomalyShutdown);
-    }
-
-    private void OnExamined(EntityUid uid, AnomalyVesselComponent component, ExaminedEvent args)
+    [SubscribeLocalEvent]
+    private void OnExamined(Entity<AnomalyVesselComponent> ent, ref ExaminedEvent args)
     {
         if (!args.IsInDetailsRange)
             return;
 
-        args.PushText(component.Anomaly == null
+        args.PushText(ent.Comp.Anomaly == null
             ? Loc.GetString("anomaly-vessel-component-not-assigned")
             : Loc.GetString("anomaly-vessel-component-assigned"));
     }
 
-    private void OnVesselShutdown(EntityUid uid, AnomalyVesselComponent component, ref ComponentShutdown args)
+    [SubscribeLocalEvent]
+    private void OnVesselShutdown(Entity<AnomalyVesselComponent> ent, ref ComponentShutdown args)
     {
-        if (component.Anomaly is not { } anomaly)
+        if (ent.Comp.Anomaly is not { } anomaly)
             return;
 
         if (!TryComp<AnomalyComponent>(anomaly, out var anomalyComp))
@@ -46,14 +38,16 @@ public sealed partial class AnomalySystem
         anomalyComp.ConnectedVessel = null;
     }
 
-    private void OnVesselMapInit(EntityUid uid, AnomalyVesselComponent component, MapInitEvent args)
+    [SubscribeLocalEvent]
+    private void OnVesselMapInit(Entity<AnomalyVesselComponent> ent, ref MapInitEvent args)
     {
-        UpdateVesselAppearance(uid,  component);
+        UpdateVesselAppearance(ent, ent);
     }
 
-    private void OnVesselInteractUsing(EntityUid uid, AnomalyVesselComponent component, InteractUsingEvent args)
+    [SubscribeLocalEvent]
+    private void OnVesselInteractUsing(Entity<AnomalyVesselComponent> ent, ref InteractUsingEvent args)
     {
-        if (component.Anomaly != null ||
+        if (ent.Comp.Anomaly != null ||
             !TryComp<AnomalyScannerComponent>(args.Used, out var scanner) ||
             scanner.ScannedAnomaly is not { } anomaly)
         {
@@ -63,21 +57,23 @@ public sealed partial class AnomalySystem
         if (!TryComp<AnomalyComponent>(anomaly, out var anomalyComponent) || anomalyComponent.ConnectedVessel != null)
             return;
 
-        component.Anomaly = scanner.ScannedAnomaly;
-        anomalyComponent.ConnectedVessel = uid;
-        _radiation.SetSourceEnabled(uid, true);
-        UpdateVesselAppearance(uid,  component);
-        Popup.PopupEntity(Loc.GetString("anomaly-vessel-component-anomaly-assigned"), uid);
+        ent.Comp.Anomaly = scanner.ScannedAnomaly;
+        anomalyComponent.ConnectedVessel = ent;
+        _radiation.SetSourceEnabled(ent.Owner, true);
+        UpdateVesselAppearance(ent, ent);
+        Popup.PopupEntity(Loc.GetString("anomaly-vessel-component-anomaly-assigned"), ent.Owner);
     }
 
-    private void OnVesselGetPointsPerSecond(EntityUid uid, AnomalyVesselComponent component, ref ResearchServerGetPointsPerSecondEvent args)
+    [SubscribeLocalEvent]
+    private void OnVesselGetPointsPerSecond(Entity<AnomalyVesselComponent> ent, ref ResearchServerGetPointsPerSecondEvent args)
     {
-        if (!this.IsPowered(uid, EntityManager) || component.Anomaly is not {} anomaly)
+        if (!this.IsPowered(ent, EntityManager) || ent.Comp.Anomaly is not {} anomaly)
             return;
 
-        args.Points += (int) (GetAnomalyPointValue(anomaly) * component.PointMultiplier);
+        args.Points += (int) (GetAnomalyPointValue(anomaly) * ent.Comp.PointMultiplier);
     }
 
+    [SubscribeLocalEvent]
     private void OnVesselAnomalyShutdown(ref AnomalyShutdownEvent args)
     {
         var query = EntityQueryEnumerator<AnomalyVesselComponent>();
@@ -96,6 +92,7 @@ public sealed partial class AnomalySystem
         }
     }
 
+    [SubscribeLocalEvent]
     private void OnVesselAnomalyStabilityChanged(ref AnomalyStabilityChangedEvent args)
     {
         var query = EntityQueryEnumerator<AnomalyVesselComponent>();
