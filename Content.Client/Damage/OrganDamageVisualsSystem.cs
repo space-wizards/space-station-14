@@ -72,10 +72,6 @@ public sealed partial class VisualOrganWoundsSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnOrganGotRemoved(Entity<OrganDamageVisualsComponent> ent, ref OrganGotRemovedEvent args)
     {
-        if (Comp<OrganComponent>(ent).Body is not { } body
-            || !HasComp<DamageVisualsOnOrgansComponent>(body))
-            return;
-
         RemoveLayers(ent, args.Target);
     }
 
@@ -151,11 +147,19 @@ public sealed partial class VisualOrganWoundsSystem : EntitySystem
 
     private void UpdateOverlay(Entity<OrganDamageVisualsComponent> ent, Entity<SpriteComponent?> target, DamageSpecifier? damage = null, Color? bloodColor = null)
     {
-        if (damage == null || !Resolve(target, ref target.Comp))
+        if (!Resolve(target, ref target.Comp))
             return;
 
         if (!ent.Comp.LayersInitialized.Contains(target.Owner) && !SetupLayers(ent, target))
             return;
+
+        if (damage == null)
+        {
+            if (TryComp<DamageableComponent>(target.Owner, out var damageableComponent))
+                damage = _damageable.GetAllDamage((target.Owner, damageableComponent));
+            else
+                damage = new DamageSpecifier();
+        }
 
         var visualOrgan = Comp<VisualOrganComponent>(ent);
 
