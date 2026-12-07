@@ -1,4 +1,4 @@
-﻿using Content.Server.GameTicking;
+using Content.Server.GameTicking;
 using Content.Server.Objectives;
 using Content.Shared.Gibbing.Components;
 using Content.Shared.Mind;

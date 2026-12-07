@@ -1,4 +1,4 @@
-﻿namespace Content.IntegrationTests;
+namespace Content.IntegrationTests;
 
 [SetUpFixture]
 public sealed class PoolManagerTestEventHandler
@@ -25,6 +25,8 @@ public sealed class PoolManagerTestEventHandler
             var deathReport = PoolManager.DeathReport();
             Environment.FailFast($"Tests took way too ;\n Death Report:\n{deathReport}");
         });
+
+        Assert.That(StartupErrorsTest.IsMinimalStartupSmokeFailed, Is.False);
     }
 
     [OneTimeTearDown]
