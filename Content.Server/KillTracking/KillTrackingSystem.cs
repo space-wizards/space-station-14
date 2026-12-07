@@ -1,4 +1,5 @@
 using Content.Server.NPC.HTN;
+using Content.Server.Objectives.Systems;
 using Content.Shared.Damage.Systems;
 using Content.Shared.FixedPoint;
 using Content.Shared.Mobs;
@@ -12,6 +13,8 @@ namespace Content.Server.KillTracking;
 /// </summary>
 public sealed partial class KillTrackingSystem : EntitySystem
 {
+    [Dependency] private KillLimitConditionSystem _killLimit = default!;
+
     /// <inheritdoc/>
     public override void Initialize()
     {
@@ -95,6 +98,13 @@ public sealed partial class KillTrackingSystem : EntitySystem
         RaiseLocalEvent(uid, ref ev, true);
     }
 
+    // TODO: This can be replaced with entity references when they are implemented; it's just used to clear out tracking.
+    [SubscribeLocalEvent]
+    private void OnShutdown(Entity<KillTrackerComponent> entity, ref ComponentShutdown args)
+    {
+        _killLimit.RemoveKillFromConditions(entity);
+    }
+
     private KillSource GetKillSource(EntityUid? sourceEntity)
     {
         if (TryComp<ActorComponent>(sourceEntity, out var actor))
@@ -117,6 +127,15 @@ public sealed partial class KillTrackingSystem : EntitySystem
         }
 
         return maxSource;
+    }
+
+    public bool TrySetKillState(Entity<KillTrackerComponent?> entity, MobState state)
+    {
+        if (!Resolve(entity, ref entity.Comp))
+            return false;
+
+        entity.Comp.KillState = state;
+        return true;
     }
 }
 

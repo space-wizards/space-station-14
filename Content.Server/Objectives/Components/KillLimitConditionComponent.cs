@@ -1,4 +1,5 @@
 using Content.Server.Objectives.Systems;
+using Content.Shared.Destructible.Thresholds;
 
 namespace Content.Server.Objectives.Components;
 
@@ -15,22 +16,23 @@ public sealed partial class KillLimitConditionComponent : Component
     public HashSet<EntityUid> KillList = new();
 
     /// <summary>
+    /// The number of kills.
+    /// </summary>
+    // TODO: This is tracked independently to KillList, in case a killed entity gets deleted. Could be replaced with entity references.
+    [DataField]
+    public int KillCount = 0;
+
+    /// <summary>
     /// The number of kills that are permissible for this condition; set upon the objective being assigned.
     /// </summary>
     [DataField]
     public int PermissibleKillCount;
 
     /// <summary>
-    /// The minimum roll for permissible kills for this objective.
+    /// The min/max roll for permissible kills for this objective.
     /// </summary>
     [DataField]
-    public int MinKillCount = 5;
-
-    /// <summary>
-    /// The maximum roll for permissible kills for this objective.
-    /// </summary>
-    [DataField]
-    public int MaxKillCount = 5;
+    public MinMax KillLimit = new(5, 5);
 
     /// <summary>
     /// If true, an entity that gets revived will be removed from the kill limit tracker.

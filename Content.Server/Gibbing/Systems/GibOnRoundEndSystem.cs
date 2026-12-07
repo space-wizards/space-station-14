@@ -1,5 +1,5 @@
-using Content.Server.GameTicking;
 using Content.Server.Objectives;
+using Content.Shared.GameTicking;
 using Content.Shared.Gibbing.Components;
 using Content.Shared.Mind;
 using Content.Shared.Objectives.Systems;
@@ -14,15 +14,8 @@ public sealed partial class GibOnRoundEndSystem : EntitySystem
     [Dependency] private SharedObjectivesSystem _objectives = default!;
     [Dependency] private InventorySystem _inventory = default!;
 
-    public override void Initialize()
-    {
-        base.Initialize();
-
-        // this is raised before ObjectivesSystem, so that survival objectives fail if it triggers (gibbing kills you)
-        SubscribeLocalEvent<RoundEndTextAppendEvent>(OnRoundEnd, before: [typeof(ObjectivesSystem)]);
-    }
-
-    private void OnRoundEnd(RoundEndTextAppendEvent args)
+    [SubscribeLocalEvent(before: [typeof(ObjectivesSystem)])]
+    private void OnRoundEnd(ref RoundEndTextAppendEvent args)
     {
         var gibQuery = EntityQueryEnumerator<GibOnRoundEndComponent>();
 

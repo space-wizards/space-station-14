@@ -100,5 +100,6 @@
       sprite: Objects/Weapons/Melee/energykatana.rsi
       state: icon
   - type: KillLimitCondition
-    minKillCount: 3
-    maxKillCount: 3
+    killLimit:
+      min: 3
+      max: 3

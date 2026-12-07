@@ -20,7 +20,7 @@ public sealed partial class KillLimitConditionSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnAssigned(Entity<KillLimitConditionComponent> condition, ref ObjectiveAssignedEvent args)
     {
-        condition.Comp.PermissibleKillCount = _random.Next(condition.Comp.MinKillCount, condition.Comp.MaxKillCount);
+        condition.Comp.PermissibleKillCount = condition.Comp.KillLimit.Next(_random);
     }
 
     /// <summary> Edits objective name to include selected <see cref="KillLimitConditionComponent.PermissibleKillCount"/>. </summary>
@@ -34,12 +34,12 @@ public sealed partial class KillLimitConditionSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnGetProgress(Entity<KillLimitConditionComponent> condition, ref ObjectiveGetProgressEvent args)
     {
-        args.Progress = condition.Comp.PermissibleKillCount >= condition.Comp.KillList.Count ? 1f : 0f;
+        args.Progress = condition.Comp.PermissibleKillCount >= condition.Comp.KillCount ? 1f : 0f;
 
         var description = Loc.GetString(
             condition.Comp.ObjectiveDescription,
             ("limit", condition.Comp.PermissibleKillCount),
-            ("value", condition.Comp.KillList.Count)
+            ("value", condition.Comp.KillCount)
         );
         _metaData.SetEntityDescription(condition.Owner, description);
     }
@@ -48,14 +48,17 @@ public sealed partial class KillLimitConditionSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnMobStateChanged(MobStateChangedEvent ev)
     {
-        if (ev.NewMobState == MobState.Dead && ev.OldMobState != MobState.Dead)
+        if (ev.OldMobState != MobState.Dead)
             return;
 
         var query = EntityQueryEnumerator<KillLimitConditionComponent>();
         while (query.MoveNext(out _, out var comp))
         {
             if (comp.AllowReviving)
-                comp.KillList.Remove(ev.Target);
+            {
+                if (comp.KillList.Remove(ev.Target))
+                    comp.KillCount--;
+            }
         }
     }
 
@@ -69,7 +72,22 @@ public sealed partial class KillLimitConditionSystem : EntitySystem
         if (_mind.TryGetMind(killer.PlayerId, out var mind)
             && _mind.TryGetObjectiveComp<KillLimitConditionComponent>(mind.Value.Owner, out var condition, mind.Value.Comp))
         {
-            condition.KillList.Add(ev.Entity);
+            if (condition.KillList.Add(ev.Entity))
+                condition.KillCount++;
+        }
+    }
+
+    /// <summary>
+    /// Remove a killed entity from condition tracking, without lowering the kill count.
+    /// </summary>
+    /// <param name="entity">The entity to remove.</param>
+    // TODO: This can be replaced with entity references when they are implemented; it's just used to clear out tracking.
+    public void RemoveKillFromConditions(Entity<KillTrackerComponent> entity)
+    {
+        var query = EntityQueryEnumerator<KillLimitConditionComponent>();
+        while (query.MoveNext(out _, out var comp))
+        {
+            comp.KillList.Remove(entity);
         }
     }
 }
