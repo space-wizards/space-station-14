@@ -132,19 +132,6 @@ public abstract partial class SharedGhostSystem : EntitySystem
     {
         return _admin.IsAdmin(entity) || !_tag.HasTag(warpTarget, FollowerSystem.PreventGhostnadoWarpTag); //tag is used on any ghost that shouldn't be teleported to
     }
-
-    [SubscribeLocalEvent]
-    private void OnGhostClickMessageSenderAttempt(Entity<GhostComponent> ent, ref ClickEntityLinkEvent args)
-    {
-        if (args.Handled)
-            return;
-
-        if (CheckCanChatWarp(ent, args.Target)) //tag is used on any ghost that shouldn't be teleported to
-            args.Handled = true;
-
-        if (!args.Pure)
-            RaiseNetworkEvent(new GhostChatWarpRequest(GetNetEntity(args.Target)));
-    }
 }
 
 /// <summary>
