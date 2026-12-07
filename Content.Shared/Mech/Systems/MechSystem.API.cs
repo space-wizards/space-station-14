@@ -178,7 +178,7 @@ public abstract partial class MechSystem
     /// <param name="component"></param>
     /// <returns>Whether the energy was successfully spent.</returns>
     [PublicAPI]
-    public virtual bool TryUseEnergy(EntityUid uid, float amount, MechComponent? component = null)
+    public bool TryUseEnergy(EntityUid uid, float amount, MechComponent? component = null)
     {
         if (!float.IsFinite(amount) || amount < 0f || !Resolve(uid, ref component))
             return false;
