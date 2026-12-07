@@ -84,14 +84,15 @@
       DoorBoltStatus: false
   - type: ExaminableDamage
     messages: WindowMessages
-  - type: PressureDamageSound
-  - type: DeltaPressure
-    requireAirBlocked: true
+  - type: SoundOnDamage
+    sound:
+      collection: GlassCrack
   - type: DamageVisuals
     thresholds: [5, 10, 20]
     damageDivisor: 3
     trackAllDamage: true
-    hideWhenDoorOpen: true
+    hideOnAppearance:
+      enum.DoorVisuals.State: [ enum.DoorState.Open, enum.DoorState.Opening, enum.DoorState.Closing ]
     damageOverlay:
       sprite: Structures/Windows/cracks_directional.rsi
   - type: RCDDeconstructable

@@ -113,11 +113,14 @@ public sealed partial class DamageVisualsComponent : Component
     [DataField("trackAllDamage")] public  bool TrackAllDamage;
 
     /// <summary>
-    ///     Hides the tracked damage overlay while the door is open or moving,
-    ///     since the door's sprite no longer matches the overlay.
+    ///     Hides the tracked damage overlay while any of the given appearance data entries match.
+    ///     Maps an appearance key to the enum values that hide the overlay.
     /// </summary>
+    /// <remarks>
+    ///     Only used together with <see cref="TrackAllDamage"/>.
+    /// </remarks>
     [DataField]
-    public bool HideWhenDoorOpen;
+    public Dictionary<Enum, HashSet<Enum>>? HideOnAppearance;
     /// <summary>
     ///     This is the overlay sprite used, if _trackAllDamage is
     ///     enabled. Supports no complex per-group layering,

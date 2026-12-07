@@ -5,7 +5,6 @@ using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.Damage.Systems;
 using Content.Shared.DisplacementMap;
-using Content.Shared.Doors.Components;
 using Content.Shared.FixedPoint;
 using Robust.Client.GameObjects;
 using Robust.Shared.Prototypes;
@@ -370,14 +369,22 @@ public sealed partial class DamageVisualsSystem : VisualizerSystem<DamageVisuals
 
         HandleDamage(uid, args, damageVisComp);
 
-        if (damageVisComp.HideWhenDoorOpen &&
+        if (damageVisComp.HideOnAppearance != null &&
             damageVisComp.TrackAllDamage &&
             TryComp<SpriteComponent>(uid, out var sprite) &&
             SpriteSystem.LayerMapTryGet((uid, sprite), "DamageOverlay", out var layer, false))
         {
             var visible = damageVisComp.LastDamageThreshold > FixedPoint2.Zero;
-            if (args.TryGetData<DoorState>(DoorVisuals.State, out var state))
-                visible &= state is not (DoorState.Open or DoorState.Opening or DoorState.Closing);
+            foreach (var (key, hiddenValues) in damageVisComp.HideOnAppearance)
+            {
+                if (args.AppearanceData.TryGetValue(key, out var value) &&
+                    value is Enum enumValue &&
+                    hiddenValues.Contains(enumValue))
+                {
+                    visible = false;
+                    break;
+                }
+            }
 
             SpriteSystem.LayerSetVisible((uid, sprite), layer, visible);
         }

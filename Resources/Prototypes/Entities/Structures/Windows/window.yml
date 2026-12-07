@@ -41,7 +41,9 @@
         - GlassLayer
   - type: ExaminableDamage
     messages: WindowMessages
-  - type: PressureDamageSound
+  - type: SoundOnDamage
+    sound:
+      collection: GlassCrack
   - type: Repairable
   - type: RCDDeconstructable
     cost: 6
@@ -219,7 +221,9 @@
   - type: Repairable
   - type: ExaminableDamage
     messages: WindowMessages
-  - type: PressureDamageSound
+  - type: SoundOnDamage
+    sound:
+      collection: GlassCrack
   - type: RCDDeconstructable
     cost: 4
     delay: 2
