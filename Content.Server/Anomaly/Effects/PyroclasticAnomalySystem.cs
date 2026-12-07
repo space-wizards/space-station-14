@@ -7,7 +7,7 @@ using Robust.Shared.Map;
 namespace Content.Server.Anomaly.Effects;
 
 /// <summary>
-/// This handles <see cref="PyroclasticAnomalyComponent"/> and the events from <seealso cref="AnomalySystem"/>
+/// This handles <see cref="PyroclasticAnomalyComponent"/> and the events from <seealso cref="ServerAnomalySystem"/>
 /// </summary>
 public sealed partial class PyroclasticAnomalySystem : EntitySystem
 {

@@ -9,22 +9,14 @@ using Robust.Shared.Serialization;
 
 namespace Content.Shared.Anomaly;
 
-public abstract partial class SharedAnomalySystem
+public abstract partial class AnomalySystem
 {
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private SharedToolSystem _tools = default!;
 
     private static readonly EntProtoId SabotagePrototype = "AnomalySabotage";
 
-    private void InitializeSabotage()
-    {
-        SubscribeLocalEvent<AnomalySabotageComponent, AfterInteractEvent>(OnSabotageAfterInteract);
-        SubscribeLocalEvent<AnomalySabotageComponent, AnomalySabotageDoAfterEvent>(OnSabotageDoAfter);
-        SubscribeLocalEvent<AnomalySabotagedComponent, ExaminedEvent>(OnSabotagedExamined);
-        SubscribeLocalEvent<AnomalySabotagedComponent, InteractUsingEvent>(OnSabotagedInteractUsing);
-        SubscribeLocalEvent<AnomalySabotagedComponent, AnomalySabotageRemoveDoAfterEvent>(OnSabotageRemoveDoAfter);
-    }
-
+    [SubscribeLocalEvent]
     private void OnSabotageAfterInteract(Entity<AnomalySabotageComponent> ent, ref AfterInteractEvent args)
     {
         if (args.Handled || !args.CanReach || args.Target is not { } target || !HasComp<AnomalyComponent>(target))
@@ -48,6 +40,7 @@ public abstract partial class SharedAnomalySystem
         _doAfter.TryStartDoAfter(doAfter);
     }
 
+    [SubscribeLocalEvent]
     private void OnSabotageDoAfter(Entity<AnomalySabotageComponent> ent, ref AnomalySabotageDoAfterEvent args)
     {
         if (args.Cancelled || args.Handled ||
@@ -72,12 +65,14 @@ public abstract partial class SharedAnomalySystem
         QueueDel(ent);
     }
 
+    [SubscribeLocalEvent]
     private void OnSabotagedExamined(Entity<AnomalySabotagedComponent> ent, ref ExaminedEvent args)
     {
         if (args.IsInDetailsRange && ent.Comp.Revealed)
             args.PushMarkup(Loc.GetString("anomaly-sabotage-examine"));
     }
 
+    [SubscribeLocalEvent]
     private void OnSabotagedInteractUsing(Entity<AnomalySabotagedComponent> ent, ref InteractUsingEvent args)
     {
         if (args.Handled || !ent.Comp.Revealed)
@@ -87,6 +82,7 @@ public abstract partial class SharedAnomalySystem
             new AnomalySabotageRemoveDoAfterEvent());
     }
 
+    [SubscribeLocalEvent]
     private void OnSabotageRemoveDoAfter(Entity<AnomalySabotagedComponent> ent, ref AnomalySabotageRemoveDoAfterEvent args)
     {
         if (args.Cancelled || args.Handled || !ent.Comp.Revealed ||

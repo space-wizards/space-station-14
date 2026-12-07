@@ -131,7 +131,7 @@ public abstract partial class ChangelingHorrorSystem : EntitySystem
     private void OnUnlock(Entity<ChangelingIdentityComponent> ent, ref ChangelingUnlockHorrorEvent ev)
     {
         var idEnt = Spawn(_protoId); // todo: make this into a generic system that unlocks identities (can be used for the lesser form etc.)
-        var identity = _identitySystem.GrantIdentity((ent.Owner, ent.Comp), idEnt);
+        var identity = _identitySystem.GrantIdentity((ent.Owner, ent.Comp), idEnt, false, true);
         if (identity.HasValue)
         {
             EnsureComp<ChangelingUncountedIdentityComponent>(identity.Value);
