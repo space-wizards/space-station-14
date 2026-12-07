@@ -6,8 +6,8 @@ using Content.Shared.DoAfter;
 
 namespace Content.Server.Anomaly;
 
-/// <inheritdoc cref="SharedAnomalyScannerSystem"/>
-public sealed partial class AnomalyScannerSystem : SharedAnomalyScannerSystem
+/// <inheritdoc cref="AnomalyScannerSystem"/>
+public sealed partial class ServerAnomalyScannerSystem : AnomalyScannerSystem
 {
     [Dependency] private SecretDataAnomalySystem _secretData = default!;
     [Dependency] private ServerAnomalySystem _serverAnomaly = default!;

@@ -7,8 +7,8 @@ using SixLabors.ImageSharp.PixelFormats;
 
 namespace Content.Client.Anomaly;
 
-/// <inheritdoc cref="SharedAnomalyScannerSystem"/>
-public sealed partial class AnomalyScannerSystem : SharedAnomalyScannerSystem
+/// <inheritdoc cref="AnomalyScannerSystem"/>
+public sealed partial class ClientAnomalyScannerSystem : AnomalyScannerSystem
 {
     [Dependency] private IClyde _clyde = default!;
     [Dependency] private SpriteSystem _sprite = default!;
