@@ -37,10 +37,11 @@ public sealed partial class ServerMechSystem : MechSystem
         if (TryComp<WiresPanelComponent>(uid, out var panel) && !panel.Open)
             return;
 
-        if (!_powerCell.HasBattery(uid) && InsertBattery(uid, args.Used, component))
+        var hasBattery = _powerCell.HasBattery(uid);
+        if (!hasBattery && InsertBattery(uid, args.Used, component))
             return;
 
-        if (!_toolSystem.HasQuality(args.Used, PryingQuality) || !_powerCell.HasBattery(uid))
+        if (!_toolSystem.HasQuality(args.Used, PryingQuality) || !hasBattery)
             return;
 
         var doAfterEventArgs = new DoAfterArgs(EntityManager, args.User, component.BatteryRemovalDelay,
