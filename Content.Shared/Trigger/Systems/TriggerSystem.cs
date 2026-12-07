@@ -7,6 +7,7 @@ using Content.Shared.Mind;
 using Content.Shared.Popups;
 using Content.Shared.Power.EntitySystems;
 using Content.Shared.Roles;
+using Content.Shared.Station.Systems;
 using Content.Shared.Timing.Systems;
 using Content.Shared.Trigger.Components;
 using Content.Shared.Whitelist;
@@ -43,6 +44,7 @@ public sealed partial class TriggerSystem : EntitySystem
     [Dependency] private DeviceLinkSystem _deviceLink = default!;
     [Dependency] private SharedRoleSystem _role = default!;
     [Dependency] private SharedMindSystem _mind = default!;
+    [Dependency] private StationSystem _station = default!;
     [Dependency] private EntityTableSystem _entityTable = default!;
     [Dependency] private SharedPowerReceiverSystem _power = default!;
 
