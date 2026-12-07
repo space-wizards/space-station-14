@@ -21,7 +21,7 @@ public sealed partial class ShuffleParticlesAnomalySystem : EntitySystem
             return;
 
         if (ent.Comp.ShuffleOnParticleHit && _random.Prob(ent.Comp.Prob))
-            _anomaly.ShuffleParticlesEffect((args.Anomaly, anomalyComp));
+            _anomaly.ShuffleParticlesEffect((ent, anomalyComp));
     }
 
     private void OnPulse(Entity<ShuffleParticlesAnomalyComponent> ent, ref AnomalyPulseEvent args)

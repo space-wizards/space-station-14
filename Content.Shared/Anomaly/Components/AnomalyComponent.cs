@@ -326,8 +326,13 @@ public readonly record struct AnomalyHealthChangedEvent(EntityUid Anomaly, float
 public readonly record struct AnomalyBehaviorChangedEvent(EntityUid Anomaly, ProtoId<AnomalyBehaviorPrototype>? Old, ProtoId<AnomalyBehaviorPrototype>? New);
 
 /// <summary>
-/// Event of anomaly being affected by exotic particle.
-/// Is raised when particle collides with artifact.
+/// Event that raised on the anomaly after colliding with particle.
 /// </summary>
 [ByRefEvent]
-public record struct AnomalyAffectedByParticleEvent(EntityUid Anomaly, EntityUid Particle);
+public record struct AnomalyAffectedByParticleEvent(EntityUid Particle);
+
+/// <summary>
+/// Event broadcast when an anomaly's particles is shuffled.
+/// </summary>
+[ByRefEvent]
+public record struct AnomalyParticlesShuffledEvent;

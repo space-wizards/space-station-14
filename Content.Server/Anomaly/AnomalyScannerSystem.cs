@@ -102,6 +102,19 @@ public sealed partial class AnomalyScannerSystem : SharedAnomalyScannerSystem
         }
     }
 
+    [SubscribeLocalEvent]
+    private void OnScannerAnomalyShuffled(Entity<AnomalyComponent> ent, ref AnomalyParticlesShuffledEvent args)
+    {
+        var query = EntityQueryEnumerator<AnomalyScannerComponent>();
+        while (query.MoveNext(out var uid, out var component))
+        {
+            if (component.ScannedAnomaly != ent)
+                continue;
+
+            UpdateScannerUi(uid, component);
+        }
+    }
+
     private void OnScannerUiOpened(EntityUid uid, AnomalyScannerComponent component, BoundUIOpenedEvent args)
     {
         UpdateScannerUi(uid, component);
