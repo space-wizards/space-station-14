@@ -24,7 +24,7 @@ namespace Content.Server.Anomaly;
 /// <summary>
 /// This handles logic and interactions relating to <see cref="AnomalyComponent"/>
 /// </summary>
-public sealed partial class AnomalySystem : SharedAnomalySystem
+public sealed partial class ServerAnomalySystem : AnomalySystem
 {
     [Dependency] private IConfigurationManager _configuration = default!;
     [Dependency] private AmbientSoundSystem _ambient = default!;

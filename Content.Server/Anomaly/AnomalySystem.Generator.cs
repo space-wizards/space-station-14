@@ -18,7 +18,7 @@ namespace Content.Server.Anomaly;
 /// the calculations for how many points they
 /// should produce.
 /// </summary>
-public sealed partial class AnomalySystem
+public sealed partial class ServerAnomalySystem
 {
     [Dependency] private SharedMapSystem _mapSystem = default!;
     [Dependency] private SharedTransformSystem _transform = default!;

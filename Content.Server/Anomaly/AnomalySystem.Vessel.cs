@@ -13,7 +13,7 @@ namespace Content.Server.Anomaly;
 /// the calculations for how many points they
 /// should produce.
 /// </summary>
-public sealed partial class AnomalySystem
+public sealed partial class ServerAnomalySystem
 {
     private void InitializeVessel()
     {
