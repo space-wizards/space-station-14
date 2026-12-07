@@ -24,15 +24,12 @@ public sealed partial class VisualBodySystem
     private void OnOrganState(Entity<OrganDamageVisualsComponent> ent, ref AfterAutoHandleStateEvent args)
     {
         if (Comp<OrganComponent>(ent).Body is not { } body
-            || !HasComp<DamageVisualsOnOrgansComponent>(body)
-            || !TryComp<DamageableComponent>(ent, out var damageableComponent))
+            || !HasComp<DamageVisualsOnOrgansComponent>(body))
             return;
 
-        var damage = _damageable.GetAllDamage((ent.Owner, damageableComponent));
+        UpdateOrganOverlay(ent);
 
-        UpdateOrganOverlay(ent, damage);
-
-        UpdateOverlay(ent, body, damage);
+        UpdateOverlay(ent, body);
     }
 
     protected override void ChangeOrganDamageVisuals(Entity<OrganDamageVisualsComponent> ent,
@@ -43,36 +40,46 @@ public sealed partial class VisualBodySystem
         var oldDisplacement = ent.Comp.Displacement;
         base.ChangeOrganDamageVisuals(ent, damageGroups, maskPath, displacement);
 
-        if (oldDisplacement != displacement)
+        var body = Comp<OrganComponent>(ent).Body;
+
+        if (oldDisplacement != displacement && HasComp<DamageVisualsOnOrgansComponent>(body))
         {
-            if (Comp<OrganComponent>(ent).Body is not { } body
-            || !HasComp<DamageVisualsOnOrgansComponent>(body))
-                return;
-
-            RemoveLayers(ent, body);
-
-            SetupLayers(ent, body);
+            RemoveLayers(ent, body.Value);
+            SetupLayers(ent, body.Value);
         }
+
+        UpdateOrganOverlay(ent);
+
+        if (body != null)
+            UpdateOverlay(ent, body.Value);
     }
 
 
     [SubscribeLocalEvent]
     private void OnDamageChange(Entity<DamageVisualsOnOrgansComponent> ent, ref DamageChangedEvent args)
     {
-        if (!TryComp<BodyComponent>(ent, out var bodyComponent)
-            || !TryComp<DamageableComponent>(ent, out var damageableComponent))
+        if (!TryComp<BodyComponent>(ent, out var bodyComponent))
             return;
 
-        var damage = _damageable.GetAllDamage((ent.Owner, damageableComponent));
+        // Pre calc for loop
+        DamageSpecifier? damage = null;
+
+        if (TryComp<DamageableComponent>(ent.Owner, out var damageableComponent))
+            damage = _damageable.GetAllDamage((ent.Owner, damageableComponent));
+
+        Color? color = null;
+
+        if (TryComp<BloodstreamComponent>(ent.Owner, out var bloodstreamComponent) && _bloodstreamSystem.TryGetInitialBloodColor((ent.Owner, bloodstreamComponent), out var initialColor))
+            color = initialColor;
 
         foreach (var organ in bodyComponent.Organs?.ContainedEntities ?? [])
         {
             if (!TryComp<OrganDamageVisualsComponent>(organ, out var organDamageVisualsComponent))
                 continue;
 
-            UpdateOrganOverlay((organ, organDamageVisualsComponent), damage);
+            UpdateOrganOverlay((organ, organDamageVisualsComponent), damage, color);
 
-            UpdateOverlay((organ, organDamageVisualsComponent), ent.Owner, damage);
+            UpdateOverlay((organ, organDamageVisualsComponent), ent.Owner, damage, color);
         }
     }
 
@@ -85,7 +92,6 @@ public sealed partial class VisualBodySystem
 
         SetupLayers(ent, args.Target);
         UpdateOverlay(ent, args.Target);
-
         UpdateOrganOverlay(ent);
     }
 
@@ -103,6 +109,7 @@ public sealed partial class VisualBodySystem
         }
         SetupLayers(ent, ent.Owner);
 
+        // Pre calc as organ has already been removed from body
         DamageSpecifier? damage = null;
 
         if (TryComp<DamageableComponent>(args.Target, out var damageableComponent))
@@ -234,6 +241,11 @@ public sealed partial class VisualBodySystem
                 damage = new DamageSpecifier();
         }
 
+        if (bloodColor == null && TryComp<BloodstreamComponent>(target.Owner, out var bloodstreamComponent) && _bloodstreamSystem.TryGetInitialBloodColor((target.Owner, bloodstreamComponent), out var initialColor))
+        {
+            bloodColor = initialColor;
+        }
+
         var visualOrgan = Comp<VisualOrganComponent>(ent);
 
         foreach (var (group, data) in ent.Comp.DamageGroups)
@@ -262,20 +274,8 @@ public sealed partial class VisualBodySystem
             if (!data.ColorFromBlood)
                 continue;
 
-            Color? color = bloodColor;
-
-            if (color == null && TryComp<BloodstreamComponent>(target.Owner, out var bloodstreamComponent))
-            {
-                if (!_bloodstreamSystem.TryGetInitialBloodColor((target.Owner, bloodstreamComponent), out var initialColor))
-                    continue;
-
-                color = initialColor;
-            }
-
-            if (color is not { } finalColor)
-                continue;
-
-            _sprite.LayerSetColor(target, overlayLayerKey, finalColor);
+            if (bloodColor != null)
+                _sprite.LayerSetColor(target, overlayLayerKey, bloodColor.Value);
         }
     }
 
