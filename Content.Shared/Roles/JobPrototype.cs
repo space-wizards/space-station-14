@@ -200,6 +200,6 @@ public sealed class JobUIComparer : IComparer<JobPrototype>
             return 0;
         }
 
-        return -xWeight.Value.CompareTo(yWeight.Value)
+        return -xWeight.Value.CompareTo(yWeight.Value);
     }
 }
