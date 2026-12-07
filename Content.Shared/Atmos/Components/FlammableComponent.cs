@@ -11,7 +11,7 @@ namespace Content.Shared.Atmos.Components
 {
     [RegisterComponent, NetworkedComponent]
     [AutoGenerateComponentState(fieldDeltas: true), AutoGenerateComponentPause]
-    [Access(typeof(FlammableSystem))]// TODO: Access restriction so that other systems have to use the API to modify fire stacks
+    [Access(typeof(FlammableSystem))]
     public sealed partial class FlammableComponent : Component
     {
         /// <summary>

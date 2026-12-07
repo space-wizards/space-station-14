@@ -1,5 +1,5 @@
-using Content.Server.Atmos.EntitySystems;
 using Content.Shared.Atmos.Components;
+using Content.Shared.Atmos.EntitySystems;
 using Content.Shared.Buckle.Components;
 using Robust.Shared.Timing;
 

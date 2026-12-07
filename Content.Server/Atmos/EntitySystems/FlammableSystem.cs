@@ -412,6 +412,7 @@ public sealed partial class ServerFlammableSystem : FlammableSystem
             if (flammable.FireStacks < 0)
             {
                 flammable.FireStacks = MathF.Min(0, flammable.FireStacks + 1);
+                DirtyField(uid, flammable, nameof(FlammableComponent.FireStacks));
             }
 
             if (!flammable.OnFire)

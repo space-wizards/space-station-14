@@ -1,6 +1,6 @@
 using Content.Shared.Atmos.Components;
-using Content.Server.Atmos.EntitySystems;
 using Content.Server.Weapons.Hitscan.Components;
+using Content.Shared.Atmos.EntitySystems;
 using Content.Shared.Weapons.Hitscan.Events;
 using Robust.Shared.Random;
 
