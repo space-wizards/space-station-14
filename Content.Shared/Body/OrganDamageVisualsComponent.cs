@@ -35,7 +35,6 @@ public sealed partial class OrganDamageVisualsComponent : Component
 [RegisterComponent, NetworkedComponent]
 public sealed partial class DamageVisualsOnOrgansComponent : Component { }
 
-
 [DataDefinition, Serializable, NetSerializable]
 public sealed partial class VisualOrganGroup
 {
