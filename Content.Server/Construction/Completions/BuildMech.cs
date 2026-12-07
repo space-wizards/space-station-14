@@ -1,6 +1,5 @@
 using Content.Server.Mech.Systems;
 using Content.Shared.Construction;
-using Content.Shared.Mech.Components;
 using JetBrains.Annotations;
 using Robust.Server.Containers;
 using Robust.Shared.Containers;
@@ -58,7 +57,7 @@ public sealed partial class BuildMech : IGraphAction
         var transform = entityManager.GetComponent<TransformComponent>(uid);
         var mech = entityManager.SpawnAtPosition(MechPrototype, transform.Coordinates);
 
-        if (!entityManager.TryGetComponent<MechComponent>(mech, out var mechComp) || !mechSys.InsertBattery(mech, cell, mechComp))
+        if (!mechSys.InsertBattery(mech, cell))
         {
             sawmill.Warning($"Mech construct entity {uid} could not transfer its power cell to the new mech.");
             entityManager.QueueDeleteEntity(mech);

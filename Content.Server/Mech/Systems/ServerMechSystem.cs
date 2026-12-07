@@ -38,7 +38,7 @@ public sealed partial class ServerMechSystem : MechSystem
             return;
 
         var hasBattery = _powerCell.HasBattery(uid);
-        if (!hasBattery && InsertBattery(uid, args.Used, component))
+        if (!hasBattery && InsertBattery(uid, args.Used))
             return;
 
         if (!_toolSystem.HasQuality(args.Used, PryingQuality) || !hasBattery)
@@ -59,7 +59,7 @@ public sealed partial class ServerMechSystem : MechSystem
         if (args.Cancelled || args.Handled)
             return;
 
-        args.Handled = RemoveBattery(uid, component);
+        args.Handled = RemoveBattery(uid);
     }
 
     [SubscribeLocalEvent]
