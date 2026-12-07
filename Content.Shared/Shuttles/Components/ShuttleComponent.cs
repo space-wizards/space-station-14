@@ -90,7 +90,7 @@ public sealed partial class ShuttleComponent : Component
 
 
     /// <summary>
-    /// On grid collisions (even those rendered harmless by Harmless/Invulnerable), past certain speeds, entities will be pushed by the deceleration's strength.
+    /// On grid collisions (even those rendered harmless by Harmless/Invulnerable), past certain speeds, entities will be pushed by the deceleration's strength. Higher is stronger, 0f makes shoves never happen.
     /// </summary>
     [DataField]
     public float CollisionShoveFactor = 1f;
