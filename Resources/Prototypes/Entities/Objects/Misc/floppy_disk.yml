@@ -90,7 +90,7 @@
     - UnprotectedFromViruses
   - type: DeleteOnTrigger
   - type: Label
-    currentLabel: aviNT.bat
+    currentLabel: disk-label-antivirus-avi
 
 # Events
 - type: entity
@@ -108,7 +108,7 @@
   - type: AddGameRuleOnTrigger
     gameRule: VirusBreakerFlip
   - type: Label
-    currentLabel: breaker_flip.bat
+    currentLabel: disk-label-breaker-flip
 
 - type: entity
   parent: BaseDiskComputerVirusSyndicate
@@ -125,7 +125,7 @@
   - type: AddGameRuleOnTrigger
     gameRule: VirusClericalError
   - type: Label
-    currentLabel: clerical_error.bat
+    currentLabel: disk-label-clerical-error
 
 - type: entity
   parent: BaseDiskComputerVirusSyndicate
@@ -142,7 +142,7 @@
   - type: AddGameRuleOnTrigger
     gameRule: VirusGasLeak
   - type: Label
-    currentLabel: gas_leak.bat
+    currentLabel: disk-label-gas-leak
 
 - type: entity
   parent: BaseDiskComputerVirusSyndicate
@@ -159,7 +159,7 @@
   - type: AddGameRuleOnTrigger
     gameRule: VirusPowerGridCheck
   - type: Label
-    currentLabel: power_check.bat
+    currentLabel: disk-label-power-check
 
 - type: entity
   parent: BaseDiskComputerVirusSyndicate
@@ -176,7 +176,7 @@
   - type: AddGameRuleOnTrigger
     gameRule: VirusVentClog
   - type: Label
-    currentLabel: vent_clog.bat
+    currentLabel: disk-label-vent-clog
 
 - type: entity
   parent: BaseDiskComputerVirusSyndicate
@@ -193,7 +193,7 @@
   - type: AddGameRuleOnTrigger
     gameRule: VirusGreytideVirusLow
   - type: Label
-    currentLabel: greytide1.sh
+    currentLabel: disk-label-greytide-1
 
 - type: entity
   parent: BaseDiskComputerVirusSyndicate
@@ -210,7 +210,7 @@
   - type: AddGameRuleOnTrigger
     gameRule: VirusGreytideVirusMedium
   - type: Label
-    currentLabel: greytide2.sh
+    currentLabel: disk-label-greytide-2
 
 - type: entity
   parent: BaseDiskComputerVirusSyndicate
@@ -227,7 +227,7 @@
   - type: AddGameRuleOnTrigger
     gameRule: VirusGreytideVirusHigh
   - type: Label
-    currentLabel: greytide3.sh
+    currentLabel: disk-label-greytide-3
 
 - type: entity
   parent: BaseDiskComputerVirusSyndicate
@@ -244,7 +244,7 @@
   - type: AddGameRuleOnTrigger
     gameRule: VirusGreytideVirusNukeOps
   - type: Label
-    currentLabel: nuketide.sh
+    currentLabel: disk-label-nuketide
 
 - type: entity
   parent: BaseDiskComputerVirusSyndicate
@@ -268,7 +268,7 @@
     announce: true
     force: true
   - type: Label
-    currentLabel: honk_alert.clown
+    currentLabel: disk-label-honk-alert
 
 # Local
 - type: entity
@@ -287,7 +287,7 @@
       shockDamage: 15
       shockTime: 3
   - type: Label
-    currentLabel: electrify.bat
+    currentLabel: disk-label-electrify
 
 - type: entity
   parent: BaseDiskComputerVirus
@@ -305,7 +305,7 @@
           volume: -5
           variation: 0.15
   - type: Label
-    currentLabel: clown_keyboard.sys
+    currentLabel: disk-label-clown-keyboard-sys
 
 - type: entity
   name: clown keyboard floppy disk
@@ -315,7 +315,7 @@
   components:
   - type: DeleteOnTrigger
   - type: Label
-    currentLabel: clown_keyboard.bat
+    currentLabel: disk-label-clown-keyboard
 
 - type: entity
   name: disco floppy disk
@@ -330,7 +330,7 @@
     - type: RgbLightController
       cycleRate: 0.5
   - type: Label
-    currentLabel: disco.bat
+    currentLabel: disk-label-disco
 
 - type: entity
   name: sentient floppy disk
@@ -351,4 +351,4 @@
     - type: DatasetVocalizer
       dataset: ComputerVirusQuotes
   - type: Label
-    currentLabel: sentient.bat
+    currentLabel: disk-label-sentient
