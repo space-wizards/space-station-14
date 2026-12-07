@@ -1,3 +1,4 @@
+using System.Linq;
 using Content.Shared.Actions;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Body;
@@ -8,18 +9,21 @@ using Content.Shared.DoAfter;
 using Content.Shared.FixedPoint;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Popups;
+using Content.Shared.StatusEffectNew;
 using Content.Shared.Storage;
 using Content.Shared.Store.Components;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Timing;
 
 namespace Content.Shared.Changeling.Systems;
 
 public sealed partial class ChangelingTransformSystem : EntitySystem
 {
     [Dependency] private INetManager _net = default!;
+    [Dependency] private IGameTiming _gameTiming = default!;
     [Dependency] private SharedActionsSystem _actions = default!;
     [Dependency] private SharedUserInterfaceSystem _ui = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
@@ -228,28 +232,9 @@ public sealed partial class ChangelingTransformSystem : EntitySystem
     /// </summary>
     public void TransformIntoNow(Entity<ChangelingTransformComponent> ent, EntityUid targetIdentity)
     {
-        if (!ProtoMan.Resolve(ent.Comp.TransformCloningSettings, out var settings))
-            return;
+        // here be dragons
+        ApplyIdentity(ent, targetIdentity, 10, "changelingTransformation");
 
-        var beforeTransformEvent = new BeforeChangelingTransformEvent(targetIdentity);
-        RaiseLocalEvent(ent.Owner, beforeTransformEvent);
-
-        _visualBody.CopyAppearanceFrom(targetIdentity, ent.Owner);
-        _cloning.CloneComponents(targetIdentity, ent.Owner, settings);
-
-        if (settings.CopyStatusEffects)
-            _cloning.CopyStatusEffects(targetIdentity, ent.Owner, settings.StatusEffectWhitelist, settings.StatusEffectBlacklist);
-
-        if (TryComp<ChangelingStoredIdentityComponent>(targetIdentity, out var storedIdentity) && storedIdentity.OriginalSession != null)
-            _adminLogger.Add(LogType.Action, LogImpact.High, $"{ToPrettyString(ent.Owner):player} successfully transformed into \"{Name(targetIdentity)}\" ({storedIdentity.OriginalSession:player})");
-        else
-            _adminLogger.Add(LogType.Action, LogImpact.High, $"{ToPrettyString(ent.Owner):player} successfully transformed into \"{Name(targetIdentity)}\"");
-
-        _metaData.SetEntityName(ent, Name(targetIdentity), raiseEvents: false); // Don't raise events because we don't want to rename the ID card.
-        _metaData.SetEntityDescription(ent, Description(targetIdentity));
-        _identity.QueueIdentityUpdate(ent); // We have to manually refresh the identity because we did not raise events.
-
-        Dirty(ent);
 
         EntityUid? oldIdentity = null;
         if (TryComp<ChangelingIdentityComponent>(ent, out var identity)) // in case we ever get changelings that don't store identities
@@ -258,9 +243,6 @@ public sealed partial class ChangelingTransformSystem : EntitySystem
             identity.CurrentIdentity = targetIdentity;
             Dirty(ent.Owner, identity);
         }
-
-        var afterTransformEvent = new AfterChangelingTransformEvent(targetIdentity, oldIdentity);
-        RaiseLocalEvent(ent.Owner, afterTransformEvent);
 
         if (oldIdentity != null && !ent.Comp.ManualDrop)
             _changelingIdentity.DropStoredIdentity(ent.Owner, oldIdentity.Value);
@@ -275,4 +257,193 @@ public sealed partial class ChangelingTransformSystem : EntitySystem
         // If the target identity does not have a storage anymore, drop all items inside our storage so that they don't become unreachable.
         _container.EmptyContainer(ent.Comp.Container);
     }
+
+    [SubscribeLocalEvent]
+    private void OnStatusEffectApplied(Entity<ChangelingTransformedStatusEffectComponent> ent, ref StatusEffectAppliedEvent args)
+    {
+        // so that things do not explode due to net shenanigans
+        if (!_gameTiming.ApplyingState)
+        {
+            var entt = ent.Comp.Entity;
+            if (ent.Comp.EntityPrototype != null)
+                entt = Spawn(ent.Comp.EntityPrototype);
+
+            if (entt != null)
+                ApplyIdentity(args.Target, (EntityUid)entt, ent.Comp.Priority, ent.Comp.Key);
+
+            if (ent.Comp.EntityPrototype != null)
+                QueueDel(entt);
+        }
+    }
+
+    [SubscribeLocalEvent]
+    private void OnStatusEffectRemoved(Entity<ChangelingTransformedStatusEffectComponent> ent, ref StatusEffectRemovedEvent args)
+    {
+        // so that things do not explode due to net shenanigans
+        if (!_gameTiming.ApplyingState)
+        {
+            RemoveIdentity(args.Target, ent.Comp.Key);
+        }
+    }
+
+    #region Transformation API
+    /// todo lol
+    public void ApplyIdentity(EntityUid ent, EntityUid target, int priority, string key)
+    {
+        // yeah no
+        if (_net.IsClient)
+            return;
+
+        if (key == ChangelingTransformedComponent.OriginalKey)
+        {
+            Log.Warning("do not use the original transformation key");
+            return;
+        }
+
+        var hadComp = EnsureComp<ChangelingTransformedComponent>(ent, out var comp);
+        if (!hadComp)
+        {
+            // need to save the original identity to a paused map
+            var selfClone = _changelingIdentity.CloneToPausedMap(comp.IdentityCloningSettings, ent);
+            if (selfClone == null)
+                return; // this shouldn't happen...
+
+            comp.CurrentTransformation = selfClone;
+            comp.Transformations.Add(((EntityUid)selfClone, ChangelingTransformedComponent.OriginalKey, 0));
+        }
+
+        // save the identity
+        var clone = _changelingIdentity.CloneToPausedMap(comp.IdentityCloningSettings, target);
+        if (clone == null)
+            return;
+
+        var had = false;
+        // check if we already have this transformation
+        for (var i = 0; i < comp.Transformations.Count(); i++)
+        {
+            var tuple = comp.Transformations[i];
+            if (tuple.key == key)
+            {
+                // we do: update it
+                tuple.priority = priority;
+                QueueDel(tuple.ent);
+                tuple.ent = (EntityUid)clone;
+                had = true;
+                // because tuples are evil
+                comp.Transformations[i] = tuple;
+            }
+        }
+
+        // we didn't update a key so we have to add it
+        if (!had)
+            comp.Transformations.Add(((EntityUid)clone, key, priority));
+
+        // next we sort by priority
+        comp.Transformations.Sort((a, b) => a.priority.CompareTo(b.priority));
+
+        // finally we apply the transformation. This also sets the current identity
+        RefreshTransformation((ent, comp));
+        Dirty<ChangelingTransformedComponent>((ent, comp));
+    }
+    public void RemoveIdentity(Entity<ChangelingTransformedComponent?> ent, string key)
+    {
+        if (_net.IsClient)
+            return;
+
+        if (key == ChangelingTransformedComponent.OriginalKey)
+        {
+            Log.Warning("do not use the original transformation key");
+            return;
+        }
+
+        if (!Resolve(ent, ref ent.Comp))
+            return; // comp aint there so no need to remove stuff
+
+        var removed = false;
+
+        // remove the identity that matches the key - there's no need to sort afterwards because a sorted list will remain sorted if an element is deleted
+        for (var i = 0; i < ent.Comp.Transformations.Count(); i++)
+        {
+            var tuple = ent.Comp.Transformations[i];
+            if (tuple.key == key)
+            {
+                ent.Comp.Transformations.RemoveAt(i);
+                QueueDel(tuple.ent);
+                removed = true;
+                // we can break since keys should be unique
+                break;
+            }
+        }
+
+        // if nothing happened
+        if (!removed)
+            return;
+
+        // transform the entity & set the current identity
+        RefreshTransformation(ent);
+        Dirty<ChangelingTransformedComponent>((ent, ent.Comp));
+
+        // check if we can remove the component
+        if (ent.Comp.Transformations.Count() == 1)
+        {
+            QueueDel(ent.Comp.Transformations[0].ent);
+            if (ent.Comp.Transformations[0].key != ChangelingTransformedComponent.OriginalKey)
+            {
+                // this shouldn't happen (since the last identity should always be the original one) so we throw a warning
+                Log.Warning($"Last transformation key of entity {Name(ent.Owner)} was \"{ent.Comp.Transformations[0].key}\" instead of \"{ChangelingTransformedComponent.OriginalKey}\"");
+            }
+            RemCompDeferred<ChangelingTransformedComponent>(ent);
+        }
+    }
+
+    #endregion
+    #region Magic Transformation Code
+    /// <summary>
+    /// Applies its highest-priority transformation to the changeling.
+    /// </summary>
+    private void RefreshTransformation(Entity<ChangelingTransformedComponent?> ent)
+    {
+        if (!Resolve(ent, ref ent.Comp))
+            return;
+
+        if (ent.Comp.Transformations.Count() == 0)
+            return;
+
+        var index = ent.Comp.Transformations.Count() - 1;
+        var target = ent.Comp.Transformations[index].ent;
+        var oldIdentity = ent.Comp.CurrentTransformation;
+
+        // shouldn't work like that at that stage
+        if (oldIdentity == null)
+            return;
+
+        if (target == ent.Comp.CurrentTransformation)
+            return; // already the same
+
+        ent.Comp.CurrentTransformation = target;
+
+        if (!ProtoMan.Resolve(ent.Comp.IdentityCloningSettings, out var settings))
+            return;
+
+        var beforeTransformEvent = new BeforeChangelingTransformEvent(target);
+        RaiseLocalEvent(ent.Owner, beforeTransformEvent);
+
+        _visualBody.CopyAppearanceFrom(target, ent.Owner);
+        _cloning.CloneComponents(target, ent.Owner, settings);
+
+        if (settings.CopyStatusEffects)
+            _cloning.CopyStatusEffects(target, ent.Owner, settings.StatusEffectWhitelist, settings.StatusEffectBlacklist);
+
+        _adminLogger.Add(LogType.Action, LogImpact.High, $"{ToPrettyString(ent.Owner):player} successfully transformed into \"{Name(target)}\"");
+
+        _metaData.SetEntityName(ent, Name(target), raiseEvents: false); // Don't raise events because we don't want to rename the ID card.
+        _metaData.SetEntityDescription(ent, Description(target));
+        _identity.QueueIdentityUpdate(ent); // We have to manually refresh the identity because we did not raise events.
+
+        Dirty(ent);
+
+        var afterTransformEvent = new AfterChangelingTransformEvent(target, oldIdentity);
+        RaiseLocalEvent(ent.Owner, afterTransformEvent);
+    }
+    #endcode
 }
