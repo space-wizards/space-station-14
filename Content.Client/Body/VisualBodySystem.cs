@@ -74,7 +74,7 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
         ApplyVisual(ent, body);
     }
 
-    public void ApplyVisual(Entity<VisualOrganComponent> ent, EntityUid target)
+    private void ApplyVisual(Entity<VisualOrganComponent> ent, EntityUid target)
     {
         if (!_sprite.LayerMapTryGet(target, ent.Comp.Layer, out var index, true))
             return;

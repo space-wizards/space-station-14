@@ -19,7 +19,6 @@ public sealed partial class VisualBodySystem
 {
     private static readonly ProtoId<ShaderPrototype> Shader = "Masked";
 
-    [Dependency] private VisualBodySystem _visualBody = default!;
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private BloodstreamSystem _bloodstreamSystem = default!;
 
@@ -134,7 +133,7 @@ public sealed partial class VisualBodySystem
         var organLayer = visualOrgan.Layer;
         if (!_sprite.LayerMapTryGet(target, organLayer, out var baseIndex, false))
         {
-            _visualBody.ApplyVisual((ent.Owner, visualOrgan), target.Owner);
+            ApplyVisual((ent.Owner, visualOrgan), target.Owner);
             if (!_sprite.LayerMapTryGet(target, organLayer, out baseIndex, false))
                 return false;
         }
