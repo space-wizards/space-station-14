@@ -25,7 +25,7 @@ public sealed partial class OrganDamageVisualsComponent : Component
     /// Only applies to markings which support displacement data.
     /// </summary>
     [DataField, AutoNetworkedField]
-    public DisplacementData? Displacement;
+    public ProtoId<DisplacementDataPrototype>? Displacement;
 
     [DataField]
     public bool RemoveOverlayOnDropped;

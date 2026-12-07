@@ -35,7 +35,7 @@ public sealed partial class VisualBodySystem
     protected override void ChangeOrganDamageVisuals(Entity<OrganDamageVisualsComponent> ent,
         Dictionary<ProtoId<DamageGroupPrototype>, VisualOrganGroup> damageGroups,
         ResPath maskPath,
-        DisplacementData? displacement)
+        ProtoId<DisplacementDataPrototype>? displacement)
     {
         var oldDisplacement = ent.Comp.Displacement;
         base.ChangeOrganDamageVisuals(ent, damageGroups, maskPath, displacement);
@@ -160,10 +160,10 @@ public sealed partial class VisualBodySystem
             _sprite.LayerMapSet(target, maskLayerKey, maskLayerIdx);
             var ok = _sprite.TryGetLayer(target, maskLayerIdx, out var maskLayer, true);
 
-            if (ent.Comp.Displacement != null)
+            if (ent.Comp.Displacement != null && ProtoMan.Resolve(ent.Comp.Displacement, out var displacementProto))
             {
                 _displacement.TryAddDisplacement(
-                    ent.Comp.Displacement,
+                    displacementProto.Displacement,
                     targetSprite,
                     layerIndex,
                     overlayLayerKey,
@@ -171,7 +171,7 @@ public sealed partial class VisualBodySystem
                 );
 
                 _displacement.TryAddDisplacement(
-                    ent.Comp.Displacement,
+                    displacementProto.Displacement,
                     targetSprite,
                     maskLayerIdx,
                     maskLayerKey,

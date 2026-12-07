@@ -163,7 +163,7 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
     protected virtual void ChangeOrganDamageVisuals(Entity<OrganDamageVisualsComponent> ent,
         Dictionary<ProtoId<DamageGroupPrototype>, VisualOrganGroup> damageGroups,
         ResPath maskPath,
-        DisplacementData? displacement)
+        ProtoId<DisplacementDataPrototype>? displacement)
     {
         ent.Comp.DamageGroups = damageGroups.ShallowClone();
         ent.Comp.MaskPath = maskPath;
