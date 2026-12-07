@@ -47,7 +47,7 @@ public sealed partial class GibOnRoundEndSystem : EntitySystem
                 var items = _inventory.GetHandOrInventoryEntities(uid);
                 foreach (var item in items)
                 {
-                    PredictedQueueDel(item);
+                    QueueDel(item);
                 }
             }
 
