@@ -180,10 +180,7 @@ public abstract partial class MechSystem
     [PublicAPI]
     public bool TryUseEnergy(EntityUid uid, float amount, MechComponent? component = null)
     {
-        if (!float.IsFinite(amount) || amount < 0f || !Resolve(uid, ref component))
-            return false;
-
-        return _powerCell.TryUseCharge(uid, amount);
+        return Resolve(uid, ref component) && _powerCell.TryUseCharge(uid, amount);
     }
 
     /// <summary>
@@ -196,10 +193,7 @@ public abstract partial class MechSystem
     [PublicAPI]
     public bool CanUseEnergy(EntityUid uid, float amount, MechComponent? component = null)
     {
-        if (!float.IsFinite(amount) || amount < 0f || !Resolve(uid, ref component))
-            return false;
-
-        return _powerCell.HasCharge(uid, amount);
+        return Resolve(uid, ref component) && _powerCell.HasCharge(uid, amount);
     }
 
     /// <summary>
