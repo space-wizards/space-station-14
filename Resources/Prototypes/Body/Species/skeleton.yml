@@ -215,8 +215,7 @@
   id: OrganSkeletonPersonHead
   components:
   - type: Sprite
-    layers:
-      state: skull_icon
+    state: skull_icon
   - type: OrganDamageVisuals
     removeOverlayOnDropped: true
   - type: VisualOrgan

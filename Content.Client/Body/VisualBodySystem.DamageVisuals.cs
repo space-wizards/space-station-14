@@ -94,6 +94,10 @@ public sealed partial class VisualBodySystem
     [SubscribeLocalEvent]
     private void OnOrganGotRemoved(Entity<OrganDamageVisualsComponent> ent, ref OrganGotRemovedEvent args)
     {
+        if (Comp<OrganComponent>(ent).Body is { } body
+            && HasComp<DamageVisualsOnOrgansComponent>(body))
+            RemoveLayers(ent, args.Target);
+
         if (ent.Comp.RemoveOverlayOnDropped)
         {
             RemoveOrganLayers(ent);
@@ -112,12 +116,6 @@ public sealed partial class VisualBodySystem
             color = initialColor;
 
         UpdateOrganOverlay(ent, damage, color);
-
-        if (Comp<OrganComponent>(ent).Body is not { } body
-            || !HasComp<DamageVisualsOnOrgansComponent>(body))
-            return;
-
-        RemoveLayers(ent, args.Target);
     }
 
     [SubscribeLocalEvent]
