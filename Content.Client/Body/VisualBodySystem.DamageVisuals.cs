@@ -102,11 +102,10 @@ public sealed partial class VisualBodySystem
             && HasComp<DamageVisualsOnOrgansComponent>(body))
             RemoveLayers(ent, args.Target);
 
+        RemoveOrganLayers(ent);
         if (ent.Comp.RemoveOverlayOnDropped)
-        {
-            RemoveOrganLayers(ent);
             return;
-        }
+
         SetupLayers(ent, ent.Owner);
 
         // Pre calc as organ has already been removed from body
@@ -288,7 +287,11 @@ public sealed partial class VisualBodySystem
 
     private void UpdateOrganOverlay(Entity<OrganDamageVisualsComponent> ent, DamageSpecifier? damage = null, Color? bloodColor = null)
     {
-        if (!TryComp<SpriteComponent>(ent, out var sprite))
+        if (!TryComp<SpriteComponent>(ent, out var sprite) || !TryComp<VisualOrganComponent>(ent, out var visual))
+            return;
+
+        if (!_sprite.LayerMapTryGet((ent.Owner, sprite), visual.Layer, out _, false)
+            && !TryInitLayers((ent.Owner, visual)))
             return;
 
         UpdateOverlay(ent, (ent.Owner, sprite), damage, bloodColor);

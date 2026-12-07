@@ -57,16 +57,22 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
     [SubscribeLocalEvent]
     private void OnCompStartup(Entity<VisualOrganComponent> ent, ref ComponentStartup args)
     {
+        TryInitLayers(ent);
+    }
+
+    private bool TryInitLayers(Entity<VisualOrganComponent> ent)
+    {
         if (ent.Comp.Layer is not HumanoidVisualLayers layer)
-            return;
+            return false;
 
         if (!TryComp<SpriteComponent>(ent.Owner, out var sprite))
-            return;
+            return false;
 
         if (!_sprite.LayerMapTryGet((ent.Owner, sprite), ent.Comp.Layer, out var baseIndex, false))
         {
-            _sprite.AddRsiLayer((ent.Owner, sprite), RSI.StateId.Invalid, index: 0);
-            _sprite.LayerMapAdd((ent.Owner, sprite), ent.Comp.Layer, 0);
+            if (!_sprite.TryGetLayer((ent.Owner, sprite), 0, out _, false))
+                _sprite.AddBlankLayer((ent.Owner, sprite), index: 0);
+            _sprite.LayerMapSet((ent.Owner, sprite), ent.Comp.Layer, 0);
         }
 
         var layerIndex = baseIndex;
@@ -79,9 +85,10 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
                 continue;
             }
             layerIndex++;
-            _sprite.AddRsiLayer((ent.Owner, sprite), RSI.StateId.Invalid, index: layerIndex);
-            _sprite.LayerMapAdd((ent.Owner, sprite), subLayer, layerIndex);
+            _sprite.AddBlankLayer((ent.Owner, sprite), index: layerIndex);
+            _sprite.LayerMapSet((ent.Owner, sprite), subLayer, layerIndex);
         }
+        return true;
     }
 
     private void OnOrganGotInserted(Entity<VisualOrganComponent> ent, ref OrganGotInsertedEvent args)
@@ -265,7 +272,11 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
 
     private void ApplyOrganMarkings(Entity<VisualOrganMarkingsComponent> ent)
     {
-        if (!TryComp<SpriteComponent>(ent, out var sprite))
+        if (!TryComp<SpriteComponent>(ent, out var sprite) || !TryComp<VisualOrganComponent>(ent, out var visual))
+            return;
+
+        if (!_sprite.LayerMapTryGet((ent.Owner, sprite), visual.Layer, out _, false)
+            && !TryInitLayers((ent.Owner, visual)))
             return;
 
         ApplyMarkings(ent, (ent.Owner, sprite));
