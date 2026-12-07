@@ -137,9 +137,6 @@
       - !type:PlaySoundBehavior
         sound:
           collection: MetalBreak
-      - !type:EmptyContainersBehaviour
-        containers:
-        - entity_storage
   - type: EntityStorage
     capacity: 1
     whitelist:
@@ -167,6 +164,10 @@
     containers:
     - machine_board
     - machine_parts
+    - entity_storage
+    - output_container
+  - type: EmptyOnMachineDeconstruct
+    containers:
     - entity_storage
     - output_container
   - type: ContainerContainer

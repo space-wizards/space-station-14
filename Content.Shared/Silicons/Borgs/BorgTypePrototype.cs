@@ -1,4 +1,4 @@
-﻿using Content.Shared.Interaction.Components;
+using Content.Shared.Interaction.Components;
 using Content.Shared.Inventory;
 using Content.Shared.Radio;
 using Content.Shared.Silicons.Borgs.Components;
@@ -91,6 +91,12 @@ public sealed partial class BorgTypePrototype : IPrototype
     //
     // Visual information
     //
+
+    /// <summary>
+    /// RSI containing the main borg body sprites
+    /// </summary>
+    [DataField]
+    public string SpriteBodyRsi { get; set; } = "Mobs/Silicon/Chassis/robot.rsi";
 
     /// <summary>
     /// The sprite state for the main borg body.
