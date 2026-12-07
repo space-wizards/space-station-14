@@ -11,13 +11,12 @@ using Robust.Client.Graphics;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 
-namespace Content.Client.Damage;
+namespace Content.Client.Body;
 
-public sealed partial class VisualOrganWoundsSystem : EntitySystem
+public sealed partial class VisualBodySystem
 {
     private static readonly ProtoId<ShaderPrototype> Shader = "Masked";
 
-    [Dependency] private SpriteSystem _sprite = default!;
     [Dependency] private VisualBodySystem _visualBody = default!;
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private BloodstreamSystem _bloodstreamSystem = default!;
@@ -83,7 +82,18 @@ public sealed partial class VisualOrganWoundsSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnBeingGibbed(Entity<OrganDamageVisualsComponent> ent, ref BodyRelayedEvent<GibbedBeforeDeletionEvent> args)
     {
+        DamageSpecifier? damage = null;
+
+        if (TryComp<DamageableComponent>(ent, out var damageableComponent))
+            damage = _damageable.GetAllDamage((ent.Owner, damageableComponent));
+
+        Color? color = null;
+
+        if (TryComp<BloodstreamComponent>(args.Body.Owner, out var bloodstreamComponent) && _bloodstreamSystem.TryGetInitialBloodColor((args.Body.Owner, bloodstreamComponent), out var initialColor))
+            color = initialColor;
+
         RemoveLayers(ent, args.Body.Owner);
+        UpdateOrganOverlay(ent, damage, color);
     }
 
 
@@ -124,6 +134,26 @@ public sealed partial class VisualOrganWoundsSystem : EntitySystem
             var maskLayerIdx = _sprite.AddLayer(target, new SpriteSpecifier.Rsi(ent.Comp.MaskPath, organLayer.ToString()));
             _sprite.LayerMapSet(target, maskLayerKey, maskLayerIdx);
             var ok = _sprite.TryGetLayer(target, maskLayerIdx, out var maskLayer, true);
+
+            if (ent.Comp.Displacement != null)
+            {
+                _displacement.TryAddDisplacement(
+                    ent.Comp.Displacement,
+                    targetSprite,
+                    layerIndex,
+                    overlayLayerKey,
+                    out _
+                );
+
+                _displacement.TryAddDisplacement(
+                    ent.Comp.Displacement,
+                    targetSprite,
+                    maskLayerIdx,
+                    maskLayerKey,
+                    out _
+                );
+            }
+
             DebugTools.Assert(ok);
 
             maskLayer!.CopyToShaderParameters = new SpriteComponent.CopyToShaderParameters(overlayLayerKey)
@@ -131,6 +161,7 @@ public sealed partial class VisualOrganWoundsSystem : EntitySystem
                 ParameterTexture = "uMask",
                 ParameterUV = "uMaskUV",
             };
+
         }
 
         ent.Comp.LayersInitialized.Add(target.Owner);

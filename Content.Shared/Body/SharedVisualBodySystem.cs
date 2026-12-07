@@ -156,8 +156,9 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
         if (!other.Layer.Equals(organ.Layer))
             return;
 
-        ent.Comp.DamageGroups = otherVis.DamageGroups;
+        ent.Comp.DamageGroups = otherVis.DamageGroups.ShallowClone();
         ent.Comp.MaskPath = otherVis.MaskPath;
+        ent.Comp.Displacement = otherVis.Displacement;
         Dirty(ent);
     }
 

@@ -1,11 +1,13 @@
 using Content.Shared.Damage.Prototypes;
+using Content.Shared.DisplacementMap;
 using Content.Shared.FixedPoint;
+using Content.Shared.Humanoid;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 using Robust.Shared.Utility;
 
-namespace Content.Shared.Damage;
+namespace Content.Shared.Body;
 
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState(raiseAfterAutoHandleState: true, fieldDeltas: true)]
 public sealed partial class OrganDamageVisualsComponent : Component
@@ -17,6 +19,13 @@ public sealed partial class OrganDamageVisualsComponent : Component
 
     [DataField, AutoNetworkedField]
     public Dictionary<ProtoId<DamageGroupPrototype>, VisualOrganGroup> DamageGroups = new();
+
+    /// <summary>
+    /// Optional displacement data for this organ to apply to markings.
+    /// Only applies to markings which support displacement data.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public DisplacementData? Displacement;
 }
 
 
