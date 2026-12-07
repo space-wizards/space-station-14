@@ -31,8 +31,8 @@ public sealed partial class XAEIgniteSystem : BaseXAESystem<XAEIgniteComponent>
             if (!_flammables.TryGetComponent(target, out var fl))
                 continue;
 
-            _flammable.AdjustFireStacks(target, component.FireStack.Next(_random), fl);
-            _flammable.Ignite(target, ent.Owner, fl);
+            _flammable.AdjustFireStacks((target, fl), component.FireStack.Next(_random));
+            _flammable.Ignite((target, fl), ent.Owner);
         }
     }
 }

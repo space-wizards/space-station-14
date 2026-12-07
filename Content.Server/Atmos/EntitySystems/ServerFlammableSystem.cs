@@ -67,7 +67,7 @@ public sealed partial class ServerFlammableSystem : FlammableSystem
         // You know I'm really not sure if having AdjustFireStacks *after* Extinguish,
         // but I'm just moving this code, not questioning it.
         TryExtinguish(ent.AsNullable());
-        AdjustFireStacks(ent, args.FireStacksAdjustment, ent.Comp);
+        AdjustFireStacks(ent.AsNullable(), args.FireStacksAdjustment);
     }
 
     [SubscribeLocalEvent]
@@ -79,9 +79,9 @@ public sealed partial class ServerFlammableSystem : FlammableSystem
                 continue;
 
             var component = ent.Comp;
-            AdjustFireStacks(entity, component.FireStacks, flammable);
+            AdjustFireStacks((entity, flammable), component.FireStacks);
             if (component.FireStacks >= 0)
-                Ignite(entity, args.Weapon, flammable, args.User);
+                Ignite((entity, flammable), args.Weapon, args.User);
         }
     }
 
@@ -110,7 +110,7 @@ public sealed partial class ServerFlammableSystem : FlammableSystem
         }
 
         flammable.FireStacks += component.FireStacks;
-        Ignite(otherEnt, ent, flammable);
+        Ignite((otherEnt, flammable), ent);
         component.Count--;
 
         if (component.Count == 0)
@@ -165,7 +165,7 @@ public sealed partial class ServerFlammableSystem : FlammableSystem
 
         if (_random.Prob(component.Probability))
         {
-            AdjustFireStacks(ent, component.StackDelta, flammable);
+            AdjustFireStacks((ent, flammable), component.StackDelta);
         }
         else
         {
@@ -213,8 +213,8 @@ public sealed partial class ServerFlammableSystem : FlammableSystem
         var avg = (flammable.FireStacks * mass1 + otherFlammable.FireStacks * mass2) / 2f;
 
         // bring each entity to the same firestack mass, firestack amount is scaled by the inverse of the entity's mass
-        SetFireStacks(ent, avg / mass1, flammable, ignite: true);
-        SetFireStacks(otherUid, avg / mass2, otherFlammable, ignite: true);
+        SetFireStacks((ent, flammable), avg / mass1, true);
+        SetFireStacks((otherUid, otherFlammable), avg / mass2, true);
     }
 
     [SubscribeLocalEvent]
@@ -291,7 +291,7 @@ public sealed partial class ServerFlammableSystem : FlammableSystem
 
             // Ignite that sucker
             flammable.FireStacks += component.FireStacks;
-            Ignite(ent, ent, flammable);
+            Ignite((ent, flammable), ent);
         }
     }
 
@@ -303,7 +303,7 @@ public sealed partial class ServerFlammableSystem : FlammableSystem
         if (!isHotEvent.IsHot)
             return false;
 
-        Ignite(ent.Owner, hotSource, ent.Comp, user);
+        Ignite(ent.AsNullable(), hotSource, user);
         return true;
     }
 
@@ -333,7 +333,7 @@ public sealed partial class ServerFlammableSystem : FlammableSystem
             var flammableEntity = flammable.Owner;
             if (fireStackDelta > 0)
             {
-                AdjustFireStacks(flammableEntity, fireStackDelta, flammable);
+                AdjustFireStacks((flammableEntity, flammable), fireStackDelta);
             }
             Ignite(flammableEntity, flammableEntity, flammable);
         }
@@ -394,7 +394,7 @@ public sealed partial class ServerFlammableSystem : FlammableSystem
 
                 _damageableSystem.TryChangeDamage(uid, flammable.Damage * flammable.FireStacks * ev.Multiplier, interruptsDoAfters: false);
 
-                AdjustFireStacks(uid, flammable.FirestackFade * (flammable.Resisting ? 15f : 1f), flammable, flammable.OnFire);
+                AdjustFireStacks((uid, flammable), flammable.FirestackFade * (flammable.Resisting ? 15f : 1f), flammable.OnFire);
             }
             else
             {

@@ -17,36 +17,36 @@ public abstract partial class FlammableSystem : EntitySystem
     /// Adjusts the firestacks of an entity by a value.
     /// </summary>
     [PublicAPI]
-    public void AdjustFireStacks(EntityUid uid, float relativeFireStacks, FlammableComponent? flammable = null, bool ignite = false)
+    public void AdjustFireStacks(Entity<FlammableComponent?> ent, float relativeFireStacks, bool ignite = false)
     {
-        if (!Resolve(uid, ref flammable))
+        if (!Resolve(ent, ref ent.Comp))
             return;
 
-        SetFireStacks(uid, flammable.FireStacks + relativeFireStacks, flammable, ignite);
+        SetFireStacks(ent, ent.Comp.FireStacks + relativeFireStacks, ignite);
     }
 
     /// <summary>
     /// Directly sets the firestacks of an entity to some value.
     /// </summary>
     [PublicAPI]
-    public void SetFireStacks(EntityUid uid, float stacks, FlammableComponent? flammable = null, bool ignite = false)
+    public void SetFireStacks(Entity<FlammableComponent?> ent, float stacks, bool ignite = false)
     {
-        if (!Resolve(uid, ref flammable))
+        if (!Resolve(ent, ref ent.Comp))
             return;
 
-        flammable.FireStacks = MathF.Min(MathF.Max(flammable.MinimumFireStacks, stacks), flammable.MaximumFireStacks);
-        DirtyField(uid, flammable, nameof(FlammableComponent.FireStacks));
+        ent.Comp.FireStacks = MathF.Min(MathF.Max(ent.Comp.MinimumFireStacks, stacks), ent.Comp.MaximumFireStacks);
+        DirtyField(ent, ent.Comp, nameof(FlammableComponent.FireStacks));
 
-        if (flammable.FireStacks <= 0)
+        if (ent.Comp.FireStacks <= 0)
         {
-            TryExtinguish((uid, flammable));
+            TryExtinguish((ent, ent.Comp));
         }
         else
         {
-            flammable.OnFire |= ignite;
-            DirtyField(uid, flammable, nameof(FlammableComponent.OnFire));
+            ent.Comp.OnFire |= ignite;
+            DirtyField(ent, ent.Comp, nameof(FlammableComponent.OnFire));
 
-            UpdateAppearance(uid, flammable);
+            UpdateAppearance((ent, ent.Comp, null));
         }
     }
 
@@ -78,7 +78,7 @@ public abstract partial class FlammableSystem : EntitySystem
         var extinguished = new ExtinguishedEvent();
         RaiseLocalEvent(ent, ref extinguished);
 
-        UpdateAppearance(ent, ent.Comp);
+        UpdateAppearance((ent, ent.Comp, null));
         return true;
     }
 
@@ -86,55 +86,54 @@ public abstract partial class FlammableSystem : EntitySystem
     /// Ignites the entity.
     /// </summary>
     [PublicAPI]
-    public void Ignite(EntityUid uid, EntityUid ignitionSource, FlammableComponent? flammable = null,
-        EntityUid? ignitionSourceUser = null)
+    public void Ignite(Entity<FlammableComponent?> ent, EntityUid ignitionSource, EntityUid? ignitionSourceUser = null)
     {
-        if (!Resolve(uid, ref flammable))
+        if (!Resolve(ent, ref ent.Comp))
             return;
 
-        if (flammable.AlwaysCombustible)
+        if (ent.Comp.AlwaysCombustible)
         {
-            flammable.FireStacks = Math.Max(flammable.FirestacksOnIgnite, flammable.FireStacks);
-            DirtyField(uid, flammable, nameof(FlammableComponent.OnFire));
+            ent.Comp.FireStacks = Math.Max(ent.Comp.FirestacksOnIgnite, ent.Comp.FireStacks);
+            DirtyField(ent, ent.Comp, nameof(FlammableComponent.FireStacks));
         }
 
-        if (flammable.FireStacks > 0 && !flammable.OnFire)
+        if (ent.Comp.FireStacks > 0 && !ent.Comp.OnFire)
         {
             if (ignitionSourceUser != null)
-                _adminLogger.Add(LogType.Flammable, $"{ToPrettyString(uid):target} set on fire by {ToPrettyString(ignitionSourceUser.Value):actor} with {ToPrettyString(ignitionSource):tool}");
+                _adminLogger.Add(LogType.Flammable, $"{ToPrettyString(ent):target} set on fire by {ToPrettyString(ignitionSourceUser.Value):actor} with {ToPrettyString(ignitionSource):tool}");
             else
-                _adminLogger.Add(LogType.Flammable, $"{ToPrettyString(uid):target} set on fire by {ToPrettyString(ignitionSource):actor}");
-            flammable.OnFire = true;
-            DirtyField(uid, flammable, nameof(FlammableComponent.FireStacks));
+                _adminLogger.Add(LogType.Flammable, $"{ToPrettyString(ent):target} set on fire by {ToPrettyString(ignitionSource):actor}");
+            ent.Comp.OnFire = true;
+            DirtyField(ent, ent.Comp, nameof(FlammableComponent.OnFire));
 
             var extinguished = new IgnitedEvent();
-            RaiseLocalEvent(uid, ref extinguished);
+            RaiseLocalEvent(ent, ref extinguished);
         }
 
-        UpdateAppearance(uid, flammable);
+        UpdateAppearance((ent, ent.Comp, null));
     }
 
     /// <summary>
     /// Updates the appearance of an entity with <see cref="FlammableComponent"/> to reflect it's current state.
     /// </summary>
-    public void UpdateAppearance(EntityUid uid, FlammableComponent? flammable = null, AppearanceComponent? appearance = null)
+    public void UpdateAppearance(Entity<FlammableComponent?, AppearanceComponent?> ent)
     {
-        if (!Resolve(uid, ref flammable, ref appearance))
+        if (!Resolve(ent, ref ent.Comp1, ref ent.Comp2))
             return;
 
-        _appearance.SetData(uid, FireVisuals.OnFire, flammable.OnFire, appearance);
-        _appearance.SetData(uid, FireVisuals.FireStacks, flammable.FireStacks, appearance);
+        _appearance.SetData(ent, FireVisuals.OnFire, ent.Comp1.OnFire, ent.Comp2);
+        _appearance.SetData(ent, FireVisuals.FireStacks, ent.Comp1.FireStacks, ent.Comp2);
 
-        if (flammable.Displacement != null)
-            _appearance.SetData(uid, FireVisuals.FireDisplacement, flammable.Displacement.Value.Id, appearance);
+        if (ent.Comp1.Displacement != null)
+            _appearance.SetData(ent, FireVisuals.FireDisplacement, ent.Comp1.Displacement.Value.Id, ent.Comp2);
         else
-            _appearance.RemoveData(uid, FireVisuals.FireDisplacement);
+            _appearance.RemoveData(ent, FireVisuals.FireDisplacement);
 
         // Also enable toggleable-light visuals
         // This is intended so that matches & candles can re-use code for un-shaded layers on in-hand sprites.
         // However, this could cause conflicts if something is ACTUALLY both a toggleable light and flammable.
         // if that ever happens, then fire visuals will need to implement their own in-hand sprite management.
-        _appearance.SetData(uid, ToggleableVisuals.Enabled, flammable.OnFire, appearance);
+        _appearance.SetData(ent, ToggleableVisuals.Enabled, ent.Comp1.OnFire, ent.Comp2);
     }
 
     public void CopyComponent(Entity<FlammableComponent?> entity, EntityUid clone)
@@ -155,6 +154,6 @@ public abstract partial class FlammableSystem : EntitySystem
         cloneComp.ResistTime = entity.Comp.ResistTime;
         Dirty(clone, cloneComp);
 
-        UpdateAppearance(clone, cloneComp);
+        UpdateAppearance((clone, cloneComp, null));
     }
 }
