@@ -74,20 +74,21 @@ public sealed partial class IngestionSystem
     /// </summary>
     /// <param name="user">The one performing the action</param>
     /// <param name="target">The target whose mouth is checked</param>
+    /// <param name="showPopup">Whether to show popups if the check fails.</param>
     /// <returns>True if the user has a free mouth that can reach the target, otherwise False</returns>
-    public bool HasMouthAvailable(EntityUid user, EntityUid target)
+    public bool HasMouthAvailable(EntityUid user, EntityUid target, bool showPopup = true)
     {
-        return HasMouthAvailable(user, target, DefaultFlags);
+        return HasMouthAvailable(user, target, DefaultFlags, showPopup);
     }
 
-    /// <inheritdoc cref="HasMouthAvailable(EntityUid, EntityUid)"/>
+    /// <inheritdoc cref="HasMouthAvailable(EntityUid, EntityUid, bool)"/>
     /// Overflow which takes custom flags for a mouth being blocked, in case the entity has a mouth not on the face.
-    public bool HasMouthAvailable(EntityUid user, EntityUid target, SlotFlags flags)
+    public bool HasMouthAvailable(EntityUid user, EntityUid target, SlotFlags flags, bool showPopup = true)
     {
         if (!_transform.GetMapCoordinates(user).InRange(_transform.GetMapCoordinates(target), MaxFeedDistance))
         {
-            var message = Loc.GetString("interaction-system-user-interaction-cannot-reach");
-            _popup.PopupEntity(message, user, user);
+            if (showPopup)
+                _popup.PopupEntity(Loc.GetString("interaction-system-user-interaction-cannot-reach"), user, user);
             return false;
         }
 
@@ -97,7 +98,7 @@ public sealed partial class IngestionSystem
         if (!attempt.Cancelled)
             return true;
 
-        if (attempt.Blocker != null)
+        if (attempt.Blocker != null && showPopup)
             _popup.PopupEntity(Loc.GetString("ingestion-remove-mask", ("entity", attempt.Blocker.Value)), target, user);
 
         return false;

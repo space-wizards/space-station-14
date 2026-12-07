@@ -1,6 +1,5 @@
 using Content.Shared.Alert;
 using Content.Shared.EntityEffects;
-using Content.Shared.Tag;
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
@@ -86,4 +85,36 @@ public sealed partial class ChangelingHorrorComponent : Component
     /// </summary>
     [DataField, AutoNetworkedField]
     public List<EntityUid> StoredActions = new();
+
+    /// <summary>
+    /// Lower = faster.
+    /// </summary>
+    [DataField]
+    public float DevourSpeedMultiplier = 0.25f;
+
+    /// <summary>
+    /// Lower = faster. Affects the devour windup. 0 by default because its big-ass mouth is already revealed???
+    /// </summary>
+    [DataField]
+    public float WindupMultiplier;
+
+    /// <summary>
+    /// Whether the devour doafters will be broken by damage taken.
+    /// </summary>
+    [DataField]
+    public bool DevourBreakOnDamage;
+
+    /// <summary>
+    /// Whether we should bypass the devour limit when transformed into horror form.
+    /// This is purely for DNA, identities will not be granted.
+    /// </summary>
+    [DataField]
+    public bool BypassDevourLimit = true;
+
+    /// <summary>
+    /// Used to mark that the horror form is exiting transformation and that granted DNA points shouldn't be converted into time anymore.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    [ViewVariables(VVAccess.ReadOnly)]
+    public bool ExitingTransformation;
 }
