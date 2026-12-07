@@ -16,6 +16,7 @@ public abstract partial class FlammableSystem : EntitySystem
     /// <summary>
     /// Adjusts the firestacks of an entity by a value.
     /// </summary>
+    [PublicAPI]
     public void AdjustFireStacks(EntityUid uid, float relativeFireStacks, FlammableComponent? flammable = null, bool ignite = false)
     {
         if (!Resolve(uid, ref flammable))
@@ -27,6 +28,7 @@ public abstract partial class FlammableSystem : EntitySystem
     /// <summary>
     /// Directly sets the firestacks of an entity to some value.
     /// </summary>
+    [PublicAPI]
     public void SetFireStacks(EntityUid uid, float stacks, FlammableComponent? flammable = null, bool ignite = false)
     {
         if (!Resolve(uid, ref flammable))
