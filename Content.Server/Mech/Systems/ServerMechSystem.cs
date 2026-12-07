@@ -8,6 +8,7 @@ using Content.Shared.Interaction;
 using Content.Shared.Mech;
 using Content.Shared.Mech.Components;
 using Content.Shared.Mech.Systems;
+using Content.Shared.Power.EntitySystems;
 using Content.Shared.PowerCell;
 using Content.Shared.Tools;
 using Content.Shared.Tools.Systems;
@@ -26,6 +27,7 @@ public sealed partial class ServerMechSystem : MechSystem
     [Dependency] private UserInterfaceSystem _ui = default!;
     [Dependency] private SharedToolSystem _toolSystem = default!;
     [Dependency] private PowerCellSystem _powerCell = default!;
+    [Dependency] private SharedBatterySystem _battery = default!;
 
     private static readonly ProtoId<ToolQualityPrototype> PryingQuality = "Prying";
 
@@ -107,9 +109,12 @@ public sealed partial class ServerMechSystem : MechSystem
             RaiseLocalEvent(ent, ev);
         }
 
+        var (batteryCharge, batteryMaxCharge) = _battery.GetCharge(uid);
+
         var state = new MechBoundUiState
         {
-            EquipmentStates = ev.States
+            EquipmentStates = ev.States,
+            Battery = new MechBatteryUiState(batteryCharge, batteryMaxCharge)
         };
 
         _ui.SetUiState(uid, MechUiKey.Key, state);
