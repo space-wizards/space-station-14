@@ -5,6 +5,7 @@ using Content.Shared.Body.Systems;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
+using Content.Shared.Gibbing;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Shared.Prototypes;
@@ -74,6 +75,13 @@ public sealed partial class VisualOrganWoundsSystem : EntitySystem
     {
         RemoveLayers(ent, args.Target);
     }
+
+    [SubscribeLocalEvent]
+    private void OnBeingGibbed(Entity<OrganDamageVisualsComponent> ent, ref BodyRelayedEvent<GibbedBeforeDeletionEvent> args)
+    {
+        RemoveLayers(ent, args.Body.Owner);
+    }
+
 
     private bool SetupLayers(Entity<OrganDamageVisualsComponent> ent, Entity<SpriteComponent?> target)
     {
