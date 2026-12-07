@@ -1,5 +1,6 @@
 ﻿using Content.Shared.Physics;
-using Content.Shared.Timing;
+using Content.Shared.Timing.Components;
+using Content.Shared.Timing.Systems;
 using Content.Shared.Whitelist;
 using Robust.Shared.GameStates;
 

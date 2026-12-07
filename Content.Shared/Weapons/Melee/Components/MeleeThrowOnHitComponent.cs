@@ -1,5 +1,6 @@
-using Content.Shared.Timing;
 using Content.Shared.Throwing;
+using Content.Shared.Timing.Components;
+using Content.Shared.Timing.Systems;
 using Robust.Shared.GameStates;
 
 namespace Content.Shared.Weapons.Melee.Components;
