@@ -174,32 +174,32 @@ public abstract partial class MechSystem
     /// Attempts to spend energy from the mech's battery.
     /// </summary>
     /// <param name="uid">The mech itself.</param>
-    /// <param name="delta">The change in energy. Positive values are not supported.</param>
+    /// <param name="amount">The amount of energy to spend.</param>
     /// <param name="component"></param>
-    /// <returns>If the energy was successfully changed.</returns>
+    /// <returns>Whether the energy was successfully spent.</returns>
     [PublicAPI]
-    public virtual bool TryChangeEnergy(EntityUid uid, FixedPoint2 delta, MechComponent? component = null)
+    public virtual bool TryUseEnergy(EntityUid uid, float amount, MechComponent? component = null)
     {
-        if (delta > 0 || !Resolve(uid, ref component))
+        if (!float.IsFinite(amount) || amount < 0f || !Resolve(uid, ref component))
             return false;
 
-        return _powerCell.TryUseCharge(uid, -delta.Float());
+        return _powerCell.TryUseCharge(uid, amount);
     }
 
     /// <summary>
     /// Checks if the mech's battery has enough charge for the given energy cost.
     /// </summary>
     /// <param name="uid">The mech itself.</param>
-    /// <param name="delta">The change in energy.</param>
+    /// <param name="amount">The amount of energy to spend.</param>
     /// <param name="component"></param>
-    /// <returns>Whether the energy change can be applied.</returns>
+    /// <returns>Whether the mech has enough charge to spend the energy.</returns>
     [PublicAPI]
-    public bool CanChangeEnergy(EntityUid uid, FixedPoint2 delta, MechComponent? component = null)
+    public bool CanUseEnergy(EntityUid uid, float amount, MechComponent? component = null)
     {
-        if (delta > 0 || !Resolve(uid, ref component))
+        if (!float.IsFinite(amount) || amount < 0f || !Resolve(uid, ref component))
             return false;
 
-        return _powerCell.HasCharge(uid, -delta.Float());
+        return _powerCell.HasCharge(uid, amount);
     }
 
     /// <summary>
