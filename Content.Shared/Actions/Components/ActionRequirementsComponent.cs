@@ -11,20 +11,21 @@ namespace Content.Shared.Actions.Components;
 /// Can optionally use entity effects to do things such as subtracting satiation.
 /// </summary>
 [RegisterComponent, NetworkedComponent, Access(typeof(ActionRequirementsSystem))]
+[AutoGenerateComponentState]
 public sealed partial class ActionRequirementsComponent : Component
 {
     /// <summary>
     /// What entity conditions the related entities need to meet for the action to count as valid.
     /// Can be used, for example, to check if the performer has enough satiation.
     /// </summary>
-    [DataField]
+    [DataField, AutoNetworkedField]
     public Dictionary<ActionRequirementTarget, ActionRequirementCondition[]> Requirements = new();
 
     /// <summary>
     /// Effects to use on the related entities AFTER the action is successfully performed.
     /// Can be used, for example, to spend satiation after the action is performed.
     /// </summary>
-    [DataField]
+    [DataField, AutoNetworkedField]
     public Dictionary<ActionRequirementTarget, EntityEffect[]> Effects = new();
 
     /// <summary>
@@ -32,14 +33,14 @@ public sealed partial class ActionRequirementsComponent : Component
     /// Gets "Performer", "Target" and "Action" passed into it as identities.
     /// This will be overridden by <see cref="ActionRequirementCondition.FailPopup"/>.
     /// </summary>
-    [DataField]
+    [DataField, AutoNetworkedField]
     public LocId? FailPopup;
 
     /// <summary>
     /// The type the popup for the performer should be.
     /// This will be overridden by <see cref="ActionRequirementCondition.FailPopupType"/>.
     /// </summary>
-    [DataField]
+    [DataField, AutoNetworkedField]
     public PopupType FailPopupType = PopupType.Small;
 }
 
