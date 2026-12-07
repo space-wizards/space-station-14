@@ -13,7 +13,6 @@ public sealed partial class MechMenu : FancyWindow
     [Dependency] private IEntityManager _ent = default!;
 
     private EntityUid _mech;
-    private MechBatteryUiState _battery;
 
     public event Action<EntityUid>? OnRemoveButtonPressed;
 
@@ -38,23 +37,15 @@ public sealed partial class MechMenu : FancyWindow
         var integrityPercent = mechComp.Integrity / mechComp.MaxIntegrity;
         IntegrityDisplayBar.Value = integrityPercent.Float();
         IntegrityDisplay.Text = Loc.GetString("mech-integrity-display", ("amount", (integrityPercent*100).Int()));
-
-        UpdateBatteryStats();
-
         SlotDisplay.Text = Loc.GetString("mech-slot-display",
             ("amount", mechComp.MaxEquipmentAmount - mechComp.EquipmentContainer.ContainedEntities.Count));
     }
 
     public void UpdateBatteryState(MechBatteryUiState battery)
     {
-        _battery = battery;
-    }
-
-    private void UpdateBatteryStats()
-    {
-        if (_battery.MaxCharge > 0f)
+        if (battery.MaxCharge > 0f)
         {
-            var energyPercent = _battery.Charge / _battery.MaxCharge;
+            var energyPercent = battery.Charge / battery.MaxCharge;
             EnergyDisplayBar.Value = energyPercent;
             EnergyDisplay.Text = Loc.GetString("mech-energy-display", ("amount", (int) MathF.Round(energyPercent * 100)));
         }
