@@ -4,7 +4,9 @@ using Content.Shared.Body.Components;
 using Content.Shared.Body.Systems;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
+using Content.Shared.Damage.Prototypes;
 using Content.Shared.Damage.Systems;
+using Content.Shared.DisplacementMap;
 using Content.Shared.Gibbing;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
@@ -33,8 +35,29 @@ public sealed partial class VisualBodySystem
 
         UpdateOrganOverlay(ent, damage);
 
-        UpdateOverlay(ent, ent.Owner, damage);
+        UpdateOverlay(ent, body, damage);
     }
+
+    protected override void ChangeOrganDamageVisuals(Entity<OrganDamageVisualsComponent> ent,
+        Dictionary<ProtoId<DamageGroupPrototype>, VisualOrganGroup> damageGroups,
+        ResPath maskPath,
+        DisplacementData? displacement)
+    {
+        var oldDisplacement = ent.Comp.Displacement;
+        base.ChangeOrganDamageVisuals(ent, damageGroups, maskPath, displacement);
+
+        if (oldDisplacement != displacement)
+        {
+            if (Comp<OrganComponent>(ent).Body is not { } body
+            || !HasComp<DamageVisualsOnOrgansComponent>(body))
+                return;
+
+            RemoveLayers(ent, body);
+
+            SetupLayers(ent, body);
+        }
+    }
+
 
     [SubscribeLocalEvent]
     private void OnDamageChange(Entity<DamageVisualsOnOrgansComponent> ent, ref DamageChangedEvent args)
@@ -151,6 +174,17 @@ public sealed partial class VisualBodySystem
                     maskLayerIdx,
                     maskLayerKey,
                     out _
+                );
+            }
+            else
+            {
+                _displacement.EnsureDisplacementIsNotOnSprite(
+                    targetSprite,
+                    overlayLayerKey
+                );
+                _displacement.EnsureDisplacementIsNotOnSprite(
+                    targetSprite,
+                    maskLayerKey
                 );
             }
 

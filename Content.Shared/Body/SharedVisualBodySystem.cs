@@ -6,6 +6,7 @@ using Robust.Shared.Containers;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 using Content.Shared.Damage;
+using Content.Shared.Damage.Prototypes;
 
 namespace Content.Shared.Body;
 
@@ -156,9 +157,17 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
         if (!other.Layer.Equals(organ.Layer))
             return;
 
-        ent.Comp.DamageGroups = otherVis.DamageGroups.ShallowClone();
-        ent.Comp.MaskPath = otherVis.MaskPath;
-        ent.Comp.Displacement = otherVis.Displacement;
+        ChangeOrganDamageVisuals(ent, otherVis.DamageGroups, otherVis.MaskPath, otherVis.Displacement);
+    }
+
+    protected virtual void ChangeOrganDamageVisuals(Entity<OrganDamageVisualsComponent> ent,
+        Dictionary<ProtoId<DamageGroupPrototype>, VisualOrganGroup> damageGroups,
+        ResPath maskPath,
+        DisplacementData? displacement)
+    {
+        ent.Comp.DamageGroups = damageGroups.ShallowClone();
+        ent.Comp.MaskPath = maskPath;
+        ent.Comp.Displacement = displacement;
         Dirty(ent);
     }
 
