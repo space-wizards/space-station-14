@@ -18,14 +18,14 @@ public sealed partial class ActionRequirementsComponent : Component
     /// What entity conditions the related entities need to meet for the action to count as valid.
     /// Can be used, for example, to check if the performer has enough satiation.
     /// </summary>
-    [DataField, AutoNetworkedField]
+    [DataField]
     public Dictionary<ActionRequirementTarget, ActionRequirementCondition[]> Requirements = new();
 
     /// <summary>
     /// Effects to use on the related entities AFTER the action is successfully performed.
     /// Can be used, for example, to spend satiation after the action is performed.
     /// </summary>
-    [DataField, AutoNetworkedField]
+    [DataField]
     public Dictionary<ActionRequirementTarget, EntityEffect[]> Effects = new();
 
     /// <summary>
