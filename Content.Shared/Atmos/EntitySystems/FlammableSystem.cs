@@ -9,9 +9,9 @@ namespace Content.Shared.Atmos.EntitySystems;
 
 public abstract partial class FlammableSystem : EntitySystem
 {
-    [Dependency] public SharedAppearanceSystem Appearance = default!;
-    [Dependency] public ISharedAdminLogManager AdminLogger = default!;
-    [Dependency] public SharedIgnitionSourceSystem IgnitionSourceSystem = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private ISharedAdminLogManager _adminLogger = default!;
+    [Dependency] protected SharedIgnitionSourceSystem IgnitionSourceSystem = default!;
 
     /// <summary>
     /// Adjusts the firestacks of an entity by a value.
@@ -65,7 +65,7 @@ public abstract partial class FlammableSystem : EntitySystem
         if (!ent.Comp.OnFire || !ent.Comp.CanExtinguish)
             return false;
 
-        AdminLogger.Add(LogType.Flammable, $"{ToPrettyString(ent):entity} stopped being on fire damage");
+        _adminLogger.Add(LogType.Flammable, $"{ToPrettyString(ent):entity} stopped being on fire damage");
 
         ent.Comp.OnFire = false;
         DirtyField(ent, ent.Comp, nameof(FlammableComponent.OnFire));
@@ -101,9 +101,9 @@ public abstract partial class FlammableSystem : EntitySystem
         if (flammable.FireStacks > 0 && !flammable.OnFire)
         {
             if (ignitionSourceUser != null)
-                AdminLogger.Add(LogType.Flammable, $"{ToPrettyString(uid):target} set on fire by {ToPrettyString(ignitionSourceUser.Value):actor} with {ToPrettyString(ignitionSource):tool}");
+                _adminLogger.Add(LogType.Flammable, $"{ToPrettyString(uid):target} set on fire by {ToPrettyString(ignitionSourceUser.Value):actor} with {ToPrettyString(ignitionSource):tool}");
             else
-                AdminLogger.Add(LogType.Flammable, $"{ToPrettyString(uid):target} set on fire by {ToPrettyString(ignitionSource):actor}");
+                _adminLogger.Add(LogType.Flammable, $"{ToPrettyString(uid):target} set on fire by {ToPrettyString(ignitionSource):actor}");
             flammable.OnFire = true;
             DirtyField(uid, flammable, nameof(FlammableComponent.FireStacks));
 
@@ -122,19 +122,19 @@ public abstract partial class FlammableSystem : EntitySystem
         if (!Resolve(uid, ref flammable, ref appearance))
             return;
 
-        Appearance.SetData(uid, FireVisuals.OnFire, flammable.OnFire, appearance);
-        Appearance.SetData(uid, FireVisuals.FireStacks, flammable.FireStacks, appearance);
+        _appearance.SetData(uid, FireVisuals.OnFire, flammable.OnFire, appearance);
+        _appearance.SetData(uid, FireVisuals.FireStacks, flammable.FireStacks, appearance);
 
         if (flammable.Displacement != null)
-            Appearance.SetData(uid, FireVisuals.FireDisplacement, flammable.Displacement.Value.Id, appearance);
+            _appearance.SetData(uid, FireVisuals.FireDisplacement, flammable.Displacement.Value.Id, appearance);
         else
-            Appearance.RemoveData(uid, FireVisuals.FireDisplacement);
+            _appearance.RemoveData(uid, FireVisuals.FireDisplacement);
 
         // Also enable toggleable-light visuals
         // This is intended so that matches & candles can re-use code for un-shaded layers on in-hand sprites.
         // However, this could cause conflicts if something is ACTUALLY both a toggleable light and flammable.
         // if that ever happens, then fire visuals will need to implement their own in-hand sprite management.
-        Appearance.SetData(uid, ToggleableVisuals.Enabled, flammable.OnFire, appearance);
+        _appearance.SetData(uid, ToggleableVisuals.Enabled, flammable.OnFire, appearance);
     }
 
     public void CopyComponent(Entity<FlammableComponent?> entity, EntityUid clone)
