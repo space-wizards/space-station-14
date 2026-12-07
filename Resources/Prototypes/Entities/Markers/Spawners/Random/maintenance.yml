@@ -276,7 +276,7 @@
       - id: ModularReceiver
       - id: WeaponFlareGun
       - id: BarberScissors
-      - id: BaseDiskComputerEmpty
+      - id: DiskComputerEmpty
       - !type:GroupSelector
         children:
         - id: DrinkSpaceGlue

@@ -318,6 +318,13 @@
   materials:
     Plastic: 50
 
+- type: latheRecipe
+  id: FloppyDiskBox
+  result: FloppyDiskBox
+  completetime: 2
+  materials:
+    Plastic: 200
+
 ## Floppy Disc
 
 - type: latheRecipe
