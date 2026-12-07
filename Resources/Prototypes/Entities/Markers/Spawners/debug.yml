@@ -22,10 +22,9 @@
   suffix: DEBUG
   description: Editable spawner for quick testing during rebuilds.
   components:
-  - type: Sprite
+  - type: Sprite # I didn't want to make a new sprite :0)
     layers:
     - state: blue
-    # I didn't want to make a new sprite :0)
     - sprite: Effects/crayondecals.rsi
       state: d
       offset: -0.3, 0
