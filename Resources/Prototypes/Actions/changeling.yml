@@ -712,6 +712,7 @@
           satiationType: Chemicals
           min: 10 # We don't remove it, we just need some baseline to work with. It gets drained anyway.
         toggled: false
+  - type: ActionToggleOnIgnite
   - type: ChangelingHorrorDisable # It would be hilarious. It really would, but no.
     toggleOff: true
   - type: ActionDrainsSatiation
