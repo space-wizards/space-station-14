@@ -26,6 +26,9 @@ public sealed partial class OrganDamageVisualsComponent : Component
     /// </summary>
     [DataField, AutoNetworkedField]
     public DisplacementData? Displacement;
+
+    [DataField]
+    public bool RemoveOverlayOnDropped;
 }
 
 

@@ -35,8 +35,8 @@ public sealed partial class GibbingSystem : EntitySystem
 
         // BodySystem handles prediction rather poorly and causes client-sided bugs when we gib on the client
         // This guard can be removed once it is gone and replaced by a prediction-safe system.
-        if (!_net.IsServer)
-            return new();
+        // if (!_net.IsServer)
+        //     return new();
 
         if (!_destructible.DestroyEntity(ent))
             return new();

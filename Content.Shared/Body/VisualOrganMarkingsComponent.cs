@@ -50,6 +50,9 @@ public sealed partial class VisualOrganMarkingsComponent : Component
     /// </summary>
     [ViewVariables]
     public Dictionary<EntityUid, List<Marking>> AppliedMarkingsByTarget = new();
+
+    [DataField]
+    public bool RemoveOverlayOnDropped;
 }
 
 /// <summary>

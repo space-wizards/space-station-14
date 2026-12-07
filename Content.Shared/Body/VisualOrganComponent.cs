@@ -43,6 +43,9 @@ public sealed partial class VisualOrganComponent : Component
     /// </summary>
     [DataField, AutoNetworkedField]
     public ProtoId<DisplacementDataPrototype>? Displacement;
+
+    [DataField]
+    public bool RemoveOverlayOnDropped;
 }
 
 /// <summary>
