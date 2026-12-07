@@ -73,6 +73,10 @@ public sealed partial class VisualOrganWoundsSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnOrganGotRemoved(Entity<OrganDamageVisualsComponent> ent, ref OrganGotRemovedEvent args)
     {
+        if (Comp<OrganComponent>(ent).Body is not { } body
+            || !HasComp<DamageVisualsOnOrgansComponent>(body))
+            return;
+
         RemoveLayers(ent, args.Target);
     }
 
