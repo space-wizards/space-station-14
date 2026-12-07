@@ -87,5 +87,12 @@ public sealed partial class ShuttleComponent : Component
     /// </summary>
     [DataField]
     public bool Invulnerable = false;
+
+
+    /// <summary>
+    /// On grid collisions (even those rendered harmless by Harmless/Invulnerable), past certain speeds, entities will be pushed by the deceleration's strength.
+    /// </summary>
+    [DataField]
+    public float CollisionShoveFactor = 1f;
 }
 
