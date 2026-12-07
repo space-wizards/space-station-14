@@ -39,7 +39,7 @@
   id: CritterMechs
   name: research-technology-critter-mechs
   icon:
-    sprite: Objects/Specific/Mech/hamtr.rsi
+    sprite: Objects/Specific/Mech/Mechs/hamtr.rsi
     state: base
   discipline: CivilianServices
   tier: 1
@@ -175,7 +175,7 @@
   id: HONKMech
   name: research-technology-honk-mech
   icon:
-    sprite: Objects/Specific/Mech/honker.rsi
+    sprite: Objects/Specific/Mech/Mechs/honker.rsi
     state: base
   discipline: CivilianServices
   tier: 2

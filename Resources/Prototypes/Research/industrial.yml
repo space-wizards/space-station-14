@@ -104,7 +104,7 @@
   id: RipleyAPLU
   name: research-technology-ripley-aplu
   icon:
-    sprite: Objects/Specific/Mech/ripley.rsi
+    sprite: Objects/Specific/Mech/Mechs/ripley.rsi
     state: base
   discipline: Industrial
   tier: 1

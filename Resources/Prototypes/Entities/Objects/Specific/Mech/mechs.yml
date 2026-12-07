@@ -128,7 +128,7 @@
   description: Versatile and lightly armored, the Ripley is useful for almost any heavy work scenario. The "APLU" stands for Autonomous Power Loading Unit.
   components:
   - type: Sprite
-    sprite: Objects/Specific/Mech/ripley.rsi
+    sprite: Objects/Specific/Mech/Mechs/ripley.rsi
   - type: FootstepModifier
     footstepSoundCollection:
       path: /Audio/Mecha/sound_mecha_powerloader_step.ogg
@@ -174,7 +174,7 @@
   description: Produced by "Tyranny of Honk, INC", this exosuit is designed as heavy clown-support. Used to spread the fun and joy of life. HONK!
   components:
   - type: Sprite
-    sprite: Objects/Specific/Mech/honker.rsi
+    sprite: Objects/Specific/Mech/Mechs/honker.rsi
   - type: FootstepModifier
     footstepSoundCollection:
       collection: FootstepClown
@@ -212,7 +212,7 @@
   description: An experimental mech which uses a brain–computer interface to connect directly to a hamsters brain.
   components:
   - type: Sprite
-    sprite: Objects/Specific/Mech/hamtr.rsi
+    sprite: Objects/Specific/Mech/Mechs/hamtr.rsi
   - type: FootstepModifier
     footstepSoundCollection:
       path: /Audio/Mecha/sound_mecha_powerloader_step.ogg
@@ -264,7 +264,7 @@
   description: A miniature exosuit from Nanotrasen, developed to let the irreplaceable station pets live a little longer.
   components:
   - type: Sprite
-    sprite: Objects/Specific/Mech/vim.rsi
+    sprite: Objects/Specific/Mech/Mechs/vim.rsi
   - type: Fixtures
     fixtures:
       fix1:
