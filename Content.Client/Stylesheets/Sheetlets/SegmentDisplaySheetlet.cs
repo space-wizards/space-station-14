@@ -11,8 +11,8 @@ public sealed class SegmentDisplaySheetlet : Sheetlet<PalettedStylesheet>
 {
     public override StyleRule[] GetRules(PalettedStylesheet sheet, object config)
     {
-        var sevenSegmentFont = ResCache.GetResource<FontResource>("/Fonts/DSEG/DSEG7Classic-Regular.ttf");
-        var fourteenSegmentFont = ResCache.GetResource<FontResource>("/Fonts/DSEG/DSEG14Classic-Regular.ttf");
+        var sevenSegmentFont = ResCache.GetResource<FontResource>("/Fonts/DSEG/DSEG7Classic-Bold.ttf");
+        var fourteenSegmentFont = ResCache.GetResource<FontResource>("/Fonts/DSEG/DSEG14Classic-Bold.ttf");
 
         return
         [
