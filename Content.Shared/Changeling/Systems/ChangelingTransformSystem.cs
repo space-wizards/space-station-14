@@ -287,7 +287,13 @@ public sealed partial class ChangelingTransformSystem : EntitySystem
     }
 
     #region Transformation API
-    /// todo lol
+    /// <summary>
+    /// Applies a transformation to an (humanoid) entity. This works both on changelings and on non changelings, and it needs no prior setup on the user's part (necessary components will be added).
+    /// </summary>
+    /// <param name="ent">The entity you are transforming</param>
+    /// <param name="target">The entity you are transforming it into. It will be cloned and the clone will be stored in lingspace.</param>
+    /// <param name="priority">The priority. A higher priority will overwrite a lower priority; the 0 priority is the value of an entity's original appearance. However: a newly added transformation will override one that was added right before but has a lower priority.</param>
+    /// <param name="key">The transformation's key, that is used to keep track of transformation types. Should be unique per transformation type.</param>
     public void ApplyIdentity(EntityUid ent, EntityUid target, int priority, string key)
     {
         // yeah no
@@ -338,13 +344,20 @@ public sealed partial class ChangelingTransformSystem : EntitySystem
         if (!had)
             comp.Transformations.Add(((EntityUid)clone, key, priority));
 
-        // next we sort by priority
-        comp.Transformations.Sort((a, b) => a.priority.CompareTo(b.priority));
+        // next we sort by priority - if they have the same priority, the one with the current key is considered higher priority
+        // a positive value means that a is bigger than b; a value of 0 means they are equal; a negative value means b is bigger than a
+        comp.Transformations.Sort((a, b) => a.priority == b.priority ? (a.key == key ? 1 : (b.key == key ? -1 : 0)) : a.priority.CompareTo(b.priority));
 
         // finally we apply the transformation. This also sets the current identity
         RefreshTransformation((ent, comp));
         Dirty<ChangelingTransformedComponent>((ent, comp));
     }
+
+    /// <summary>
+    ///  Removes a transformation from the changeling (or non changeling).
+    /// </summary>
+    /// <param name="ent">The changeling</param>
+    /// <param name="key">The transformation's key. See <see cref="ApplyIdentity"/></param>
     public void RemoveIdentity(Entity<ChangelingTransformedComponent?> ent, string key)
     {
         if (_net.IsClient)
@@ -445,5 +458,6 @@ public sealed partial class ChangelingTransformSystem : EntitySystem
         var afterTransformEvent = new AfterChangelingTransformEvent(target, oldIdentity);
         RaiseLocalEvent(ent.Owner, afterTransformEvent);
     }
-    #endcode
+
+    #endregion
 }
