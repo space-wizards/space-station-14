@@ -424,6 +424,7 @@
         showEnts: False
         occludes: True
         ents: []
+      floppy_slot: !type:ContainerSlot {}
   - type: AccessReader
     access: [["Command"]]
   - type: Lock
@@ -600,6 +601,7 @@
       board: !type:Container
       IdCardConsole-privilegedId: !type:ContainerSlot
       IdCardConsole-targetId: !type:ContainerSlot
+      floppy_slot: !type:ContainerSlot {}
 
 - type: entity
   parent: BaseComputerAiAccess
