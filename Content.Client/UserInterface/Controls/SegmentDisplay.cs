@@ -49,20 +49,24 @@ public sealed class SegmentDisplay : Control
         var textColor = ActiveSegmentsColor ?? StylePropertyDefault(Label.StylePropertyFontColor, Color.White);
         var inactiveSegmentsColor = InactiveSegmentsColor ?? StylePropertyDefault(StylePropertyInactiveSegmentsColor, Color.Transparent);
         var font = FontOverride ?? StylePropertyDefault(Label.StylePropertyFont, UserInterfaceManager.ThemeDefaults.LabelFont);
+
         var uiScale = UIScale;
         var inactiveText = InactiveText;
+        var text = Text;
 
         if (!string.IsNullOrEmpty(inactiveText))
         {
-            var inactiveDimensions = handle.GetDimensions(font, inactiveText, uiScale);
-            var inactivePosition = new Vector2((PixelWidth - inactiveDimensions.X) * 0.5f, (PixelHeight - inactiveDimensions.Y) * 0.5f);
-            handle.DrawString(font, inactivePosition, inactiveText, uiScale, inactiveSegmentsColor);
+            DrawText(handle, font, inactiveText, uiScale, inactiveSegmentsColor);
         }
 
-        var text = Text;
         if (string.IsNullOrEmpty(text))
             return;
 
+        DrawText(handle, font, text, uiScale, textColor);
+    }
+
+    private void DrawText(DrawingHandleScreen handle, Font font, string text, float uiScale, Color textColor)
+    {
         var textSpan = text.AsSpan();
         var dimensions = handle.GetDimensions(font, textSpan, uiScale);
         var position = new Vector2((PixelWidth - dimensions.X) * 0.5f, (PixelHeight - dimensions.Y) * 0.5f);
