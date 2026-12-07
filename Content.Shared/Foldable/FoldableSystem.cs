@@ -65,13 +65,6 @@ public sealed partial class FoldableSystem : EntitySystem
             args.Cancelled = true;
     }
 
-    [SubscribeLocalEvent]
-    private void OnInteract(Entity<FoldableComponent> ent, ref InteractHandEvent args)
-    {
-        if (!ent.Comp.IsFolded)
-            _buckle.TryBuckle(args.User, args.User, ent);
-    }
-
     /// <summary>
     /// Returns false if the entity isn't foldable.
     /// </summary>
