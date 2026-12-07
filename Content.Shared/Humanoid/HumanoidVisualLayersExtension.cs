@@ -68,6 +68,7 @@ namespace Content.Shared.Humanoid
                     yield return HumanoidVisualLayers.Chest;
                     yield return HumanoidVisualLayers.UndergarmentBottom;
                     yield return HumanoidVisualLayers.UndergarmentTop;
+                    yield return HumanoidVisualLayers.Overlay;
                     yield return HumanoidVisualLayers.Tail;
                     break;
                 case HumanoidVisualLayers.Eyes:
