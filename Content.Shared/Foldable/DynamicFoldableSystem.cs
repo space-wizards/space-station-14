@@ -4,7 +4,7 @@ using Robust.Shared.Physics.Systems;
 namespace Content.Shared.Foldable;
 
 /// <summary>
-/// System used by the <see cref="DynamicFoldableComponent"/>, used for the fixture modification of the foldable entities.
+/// System used by the <see cref="DynamicFoldableComponent"/> for the fixture modification of the foldable entities.
 /// </summary>
 public sealed partial class DynamicFoldableSystem : EntitySystem
 {
