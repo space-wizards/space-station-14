@@ -4,7 +4,7 @@ meta:
   engineVersion: 298.0.0
   forkId: ""
   forkVersion: ""
-  time: 12/07/2026 19:24:41
+  time: 12/07/2026 19:31:03
   entityCount: 107
 maps: []
 grids:
@@ -798,7 +798,6 @@ entities:
     components:
     - type: Transform
       parent: 292
-      rot: 1.5707963267948966 rad
       pos: 0.5,-1.5
     - type: Godmode
     missingComponents:
@@ -808,7 +807,6 @@ entities:
     components:
     - type: Transform
       parent: 292
-      rot: 1.5707963267948966 rad
       pos: -1.5,-1.5
     - type: Godmode
     missingComponents:
@@ -818,7 +816,6 @@ entities:
     components:
     - type: Transform
       parent: 292
-      rot: 3.141592653589793 rad
       pos: 0.5,-5.5
     - type: Godmode
     missingComponents:
@@ -828,7 +825,6 @@ entities:
     components:
     - type: Transform
       parent: 292
-      rot: 3.141592653589793 rad
       pos: 1.5,-5.5
     - type: Godmode
     missingComponents:
@@ -838,7 +834,6 @@ entities:
     components:
     - type: Transform
       parent: 292
-      rot: 3.141592653589793 rad
       pos: -0.5,-5.5
     - type: Godmode
     missingComponents:
@@ -848,7 +843,6 @@ entities:
     components:
     - type: Transform
       parent: 292
-      rot: -1.5707963267948966 rad
       pos: -3.5,-1.5
     - type: Godmode
     missingComponents:
@@ -858,7 +852,6 @@ entities:
     components:
     - type: Transform
       parent: 292
-      rot: 3.141592653589793 rad
       pos: -1.5,-5.5
     - type: Godmode
     missingComponents:
@@ -868,7 +861,6 @@ entities:
     components:
     - type: Transform
       parent: 292
-      rot: -1.5707963267948966 rad
       pos: 2.5,-1.5
     - type: Godmode
     missingComponents:
@@ -887,7 +879,6 @@ entities:
     components:
     - type: Transform
       parent: 292
-      rot: 3.141592653589793 rad
       pos: -2.5,-5.5
     - type: Godmode
     missingComponents:
@@ -1056,7 +1047,6 @@ entities:
     components:
     - type: Transform
       parent: 292
-      rot: 3.141592653589793 rad
       pos: -1.5,0.5
     - type: Godmode
     missingComponents:
@@ -1066,7 +1056,6 @@ entities:
     components:
     - type: Transform
       parent: 292
-      rot: 3.141592653589793 rad
       pos: -2.5,-1.5
     - type: Godmode
     missingComponents:
@@ -1076,7 +1065,6 @@ entities:
     components:
     - type: Transform
       parent: 292
-      rot: 3.141592653589793 rad
       pos: -2.5,-0.5
     - type: Godmode
     missingComponents:
@@ -1086,7 +1074,6 @@ entities:
     components:
     - type: Transform
       parent: 292
-      rot: 3.141592653589793 rad
       pos: 0.5,0.5
     - type: Godmode
     missingComponents:
@@ -1096,7 +1083,6 @@ entities:
     components:
     - type: Transform
       parent: 292
-      rot: 1.5707963267948966 rad
       pos: 1.5,-0.5
     - type: Godmode
     missingComponents:
@@ -1106,7 +1092,6 @@ entities:
     components:
     - type: Transform
       parent: 292
-      rot: 1.5707963267948966 rad
       pos: 1.5,-1.5
     - type: Godmode
     missingComponents:
@@ -1116,7 +1101,6 @@ entities:
     components:
     - type: Transform
       parent: 292
-      rot: 3.141592653589793 rad
       pos: -4.5,-3.5
     - type: Godmode
     missingComponents:
@@ -1126,7 +1110,6 @@ entities:
     components:
     - type: Transform
       parent: 292
-      rot: 3.141592653589793 rad
       pos: 3.5,-3.5
     - type: Godmode
     missingComponents:
