@@ -20,20 +20,16 @@ public sealed partial class ClientAnomalySystem : AnomalySystem
     {
         base.Initialize();
 
-        SubscribeLocalEvent<AnomalyComponent, AppearanceChangeEvent>(OnAppearanceChanged);
-        SubscribeLocalEvent<AnomalyComponent, ComponentStartup>(OnStartup);
-        SubscribeLocalEvent<AnomalyComponent, AnimationCompletedEvent>(OnAnimationComplete);
-
-        SubscribeLocalEvent<AnomalySupercriticalComponent, ComponentShutdown>(OnShutdown);
-
         Subs.ItemStatus<CorePoweredThrowerComponent>(entity => new AnomalyStatusControl(entity));
     }
 
+    [SubscribeLocalEvent]
     private void OnStartup(EntityUid uid, AnomalyComponent component, ComponentStartup args)
     {
         _floating.FloatAnimation(uid, component.FloatingOffset, component.AnimationKey, component.AnimationTime);
     }
 
+    [SubscribeLocalEvent]
     private void OnAnimationComplete(EntityUid uid, AnomalyComponent component, AnimationCompletedEvent args)
     {
         if (args.Key != component.AnimationKey)
@@ -41,6 +37,7 @@ public sealed partial class ClientAnomalySystem : AnomalySystem
         _floating.FloatAnimation(uid, component.FloatingOffset, component.AnimationKey, component.AnimationTime);
     }
 
+    [SubscribeLocalEvent]
     private void OnAppearanceChanged(EntityUid uid, AnomalyComponent component, ref AppearanceChangeEvent args)
     {
         if (args.Sprite is not { } sprite)
@@ -83,6 +80,7 @@ public sealed partial class ClientAnomalySystem : AnomalySystem
         }
     }
 
+    [SubscribeLocalEvent]
     private void OnShutdown(Entity<AnomalySupercriticalComponent> ent, ref ComponentShutdown args)
     {
         if (!TryComp<SpriteComponent>(ent, out var sprite))
