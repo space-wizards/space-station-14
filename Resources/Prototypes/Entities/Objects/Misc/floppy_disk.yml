@@ -177,7 +177,7 @@
     gameRule: VirusVentClog
   - type: Label
     currentLabel: vent_clog.bat
-    
+
 - type: entity
   parent: BaseDiskComputerVirusSyndicate
   id: DiskComputerVirusGreytideVirusLow
