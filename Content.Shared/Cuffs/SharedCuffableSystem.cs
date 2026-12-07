@@ -834,14 +834,13 @@ public abstract partial class SharedCuffableSystem : EntitySystem
     }
 
     /// <summary>
-    /// Tries to get a list of all the handcuffs stored in a entity's <see cref="CuffableComponent"/>.
+    /// Tries to get a list of all the handcuffs stored in an entity's <see cref="CuffableComponent"/>.
     /// </summary>
     /// <param name="entity">The cuffable entity in question.</param>
-    /// <param name="logMissing">passed to internal Resolve call to log if CuffableComponent is missing</param>
-    /// <returns>A list of cuffs if it exists, or null if there are no cuffs.</returns>
-    public IReadOnlyList<EntityUid> GetAllCuffs(Entity<CuffableComponent?> entity, bool logMissing = true)
+    /// <returns>A list of cuffs if it exists, or an empty list if there are no cuffs/no component.</returns>
+    public IReadOnlyList<EntityUid> GetAllCuffs(Entity<CuffableComponent?> entity)
     {
-        if (!Resolve(entity, ref entity.Comp, logMissing))
+        if (!Resolve(entity, ref entity.Comp, false))
             return [];
 
         return entity.Comp.Container.ContainedEntities;
