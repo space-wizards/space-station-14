@@ -1,4 +1,5 @@
-﻿using Content.Server.Atmos.Components;
+﻿using System.Diagnostics.CodeAnalysis;
+using Content.Server.Atmos.Components;
 using Content.Shared.Atmos;
 using Robust.Shared.Containers;
 
@@ -28,11 +29,11 @@ public sealed partial class ContainerAirSystem : EntitySystem
     /// </summary>
     /// <param name="uid">The entity to check.</param>
     /// <param name="air">The mixture, if the entity has one.</param>
-    public bool TryGetAir(EntityUid uid, out GasMixture air)
+    public bool TryGetAir(EntityUid uid, [NotNullWhen(true)] out GasMixture? air)
     {
         if (!TryComp<ContainerAirComponent>(uid, out var component))
         {
-            air = null!;
+            air = null;
             return false;
         }
 
@@ -45,11 +46,11 @@ public sealed partial class ContainerAirSystem : EntitySystem
     /// </summary>
     /// <param name="uid">The entity to check.</param>
     /// <param name="air">The mixture, if the entity has an airtight air store.</param>
-    public bool TryGetAirtightAir(EntityUid uid, out GasMixture air)
+    public bool TryGetAirtightAir(EntityUid uid, [NotNullWhen(true)] out GasMixture? air)
     {
         if (!TryComp<ContainerAirComponent>(uid, out var component) || !component.Airtight)
         {
-            air = null!;
+            air = null;
             return false;
         }
 
@@ -62,7 +63,7 @@ public sealed partial class ContainerAirSystem : EntitySystem
     /// </summary>
     /// <param name="uid">The entity whose atmosphere to find.</param>
     /// <param name="air">The nearest airtight mixture, if one is found.</param>
-    public bool TryGetAirFor(EntityUid uid, out GasMixture air)
+    public bool TryGetAirFor(EntityUid uid, [NotNullWhen(true)] out GasMixture? air)
     {
         foreach (var container in _containers.GetContainingContainers((uid, null)))
         {
@@ -76,7 +77,7 @@ public sealed partial class ContainerAirSystem : EntitySystem
             return true;
         }
 
-        air = null!;
+        air = null;
         return false;
     }
 
