@@ -8,6 +8,7 @@ namespace Content.Shared.Power.EntitySystems;
 public sealed partial class PowerReceiverSystem : EntitySystem
 {
     [Dependency] private SharedPowerReceiverSystem _powerReciver = default!;
+
     [Dependency] private EntityQuery<HandsComponent> _handsQuery;
 
 
