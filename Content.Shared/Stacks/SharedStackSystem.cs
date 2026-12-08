@@ -229,7 +229,7 @@ public abstract partial class SharedStackSystem : EntitySystem
         };
         args.Verbs.Add(halve);
 
-        if (!stack.CustomSplitAmount)
+        if (!stack.CustomSplitAmount || !_ui.HasUi(ent.Owner, SplitAmountUiKey.Key))
             return;
 
         args.Verbs.Add(new AlternativeVerb()
