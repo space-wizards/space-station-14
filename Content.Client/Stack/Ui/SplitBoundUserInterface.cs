@@ -1,4 +1,3 @@
-using Content.Client.Chemistry.UI;
 using Content.Shared.Stacks;
 using JetBrains.Annotations;
 using Robust.Client.UserInterface;

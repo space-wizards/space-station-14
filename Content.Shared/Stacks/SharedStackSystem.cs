@@ -1,5 +1,4 @@
 using System.Numerics;
-using Content.Shared.Chemistry;
 using Content.Shared.Examine;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
