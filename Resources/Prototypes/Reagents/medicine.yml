@@ -769,9 +769,9 @@
       - !type:AdjustReagent
         conditions:
         - !type:ReagentCondition
-          reagent: Amatoxin
+          reagent: Bungotoxin
           min: 1
-        reagent: Amatoxin
+        reagent: Bungotoxin
         amount: -3
 
 - type: reagent
