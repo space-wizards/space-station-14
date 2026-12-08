@@ -18,51 +18,51 @@ namespace Content.Server.Anomaly;
 /// the calculations for how many points they
 /// should produce.
 /// </summary>
-public sealed partial class AnomalySystem
+public sealed partial class ServerAnomalySystem
 {
     [Dependency] private SharedMapSystem _mapSystem = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
-    [Dependency] private EntityQuery<PhysicsComponent> _physicsQuery = default!;
 
-    private void InitializeGenerator()
+    [Dependency] private EntityQuery<PhysicsComponent> _physicsQuery;
+
+    [SubscribeLocalEvent]
+    private void OnGeneratorPowerChanged(Entity<AnomalyGeneratorComponent> ent, ref PowerChangedEvent args)
     {
-        SubscribeLocalEvent<AnomalyGeneratorComponent, BoundUIOpenedEvent>(OnGeneratorBUIOpened);
-        SubscribeLocalEvent<AnomalyGeneratorComponent, MaterialAmountChangedEvent>(OnGeneratorMaterialAmountChanged);
-        SubscribeLocalEvent<AnomalyGeneratorComponent, AnomalyGeneratorGenerateButtonPressedEvent>(OnGenerateButtonPressed);
-        SubscribeLocalEvent<AnomalyGeneratorComponent, PowerChangedEvent>(OnGeneratorPowerChanged);
-        SubscribeLocalEvent<GeneratingAnomalyGeneratorComponent, ComponentStartup>(OnGeneratingStartup);
+        _ambient.SetAmbience(ent, args.Powered);
     }
 
-    private void OnGeneratorPowerChanged(EntityUid uid, AnomalyGeneratorComponent component, ref PowerChangedEvent args)
+    [SubscribeLocalEvent]
+    private void OnGeneratorBUIOpened(Entity<AnomalyGeneratorComponent> ent, ref BoundUIOpenedEvent args)
     {
-        _ambient.SetAmbience(uid, args.Powered);
+        UpdateGeneratorUi(ent);
     }
 
-    private void OnGeneratorBUIOpened(EntityUid uid, AnomalyGeneratorComponent component, BoundUIOpenedEvent args)
+    [SubscribeLocalEvent]
+    private void OnGeneratorMaterialAmountChanged(Entity<AnomalyGeneratorComponent> ent, ref MaterialAmountChangedEvent args)
     {
-        UpdateGeneratorUi(uid, component);
+        UpdateGeneratorUi(ent);
     }
 
-    private void OnGeneratorMaterialAmountChanged(EntityUid uid, AnomalyGeneratorComponent component, ref MaterialAmountChangedEvent args)
+    [SubscribeLocalEvent]
+    private void OnGenerateButtonPressed(Entity<AnomalyGeneratorComponent> ent, ref AnomalyGeneratorGenerateButtonPressedEvent args)
     {
-        UpdateGeneratorUi(uid, component);
+        TryGeneratorCreateAnomaly(ent.AsNullable());
     }
 
-    private void OnGenerateButtonPressed(EntityUid uid, AnomalyGeneratorComponent component, AnomalyGeneratorGenerateButtonPressedEvent args)
+    public void UpdateGeneratorUi(Entity<AnomalyGeneratorComponent> ent)
     {
-        TryGeneratorCreateAnomaly(uid, component);
-    }
-
-    public void UpdateGeneratorUi(EntityUid uid, AnomalyGeneratorComponent component)
-    {
-        var materialAmount = _material.GetMaterialAmount(uid, component.RequiredMaterial);
+        var component = ent.Comp;
+        var materialAmount = _material.GetMaterialAmount(ent, component.RequiredMaterial);
 
         var state = new AnomalyGeneratorUserInterfaceState(component.CooldownEndTime, materialAmount, component.MaterialPerAnomaly);
-        _ui.SetUiState(uid, AnomalyGeneratorUiKey.Key, state);
+        _ui.SetUiState(ent.Owner, AnomalyGeneratorUiKey.Key, state);
     }
 
-    public void TryGeneratorCreateAnomaly(EntityUid uid, AnomalyGeneratorComponent? component = null)
+    public void TryGeneratorCreateAnomaly(Entity<AnomalyGeneratorComponent?> ent)
     {
+        var uid = ent;
+        var component = ent.Comp;
+
         if (!Resolve(uid, ref component))
             return;
 
@@ -81,7 +81,7 @@ public sealed partial class AnomalySystem
         audioParams = audioParams.WithLoop(true);
         generating.AudioStream = Audio.PlayPvs(component.GeneratingSound, uid, audioParams)?.Entity;
         component.CooldownEndTime = Timing.CurTime + component.CooldownLength;
-        UpdateGeneratorUi(uid, component);
+        UpdateGeneratorUi((uid, component));
     }
 
     public void SpawnOnRandomGridLocation(EntityUid grid, string toSpawn)
@@ -155,9 +155,10 @@ public sealed partial class AnomalySystem
         Spawn(toSpawn, targetCoords);
     }
 
-    private void OnGeneratingStartup(EntityUid uid, GeneratingAnomalyGeneratorComponent component, ComponentStartup args)
+    [SubscribeLocalEvent]
+    private void OnGeneratingStartup(Entity<AnomalyGeneratorComponent> ent, ref ComponentStartup args)
     {
-        Appearance.SetData(uid, AnomalyGeneratorVisuals.Generating, true);
+        Appearance.SetData(ent, AnomalyGeneratorVisuals.Generating, true);
     }
 
     private void OnGeneratingFinished(EntityUid uid, AnomalyGeneratorComponent component)

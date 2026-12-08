@@ -52,9 +52,9 @@
 - type: alarmThreshold
   id: stationCO2
   upperBound: !type:AlarmThresholdSetting
-    threshold: 0.006
+    threshold: 0.02 # toxin damage starts accumulating at 2.1%, but rate at that point is slow
   upperWarnAround: !type:AlarmThresholdSetting
-    threshold: 0.5 # minor gasping and airloss at 0.3%
+    threshold: 0.5 # gasping at 1.0%, but airloss doesn't acumulate
 
 - type: alarmThreshold
   id: stationPlasma
@@ -81,7 +81,7 @@
 - type: alarmThreshold
   id: stationNO
   upperBound: !type:AlarmThresholdSetting
-    threshold: 0.01
+    threshold: 0.06 # forced sleeping at 7.4%
   upperWarnAround: !type:AlarmThresholdSetting
     threshold: 0.5
 

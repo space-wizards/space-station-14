@@ -5,7 +5,7 @@ using Robust.Shared.Console;
 
 namespace Content.Server.Anomaly;
 
-public sealed partial class AnomalySystem
+public sealed partial class ServerAnomalySystem
 {
     [Dependency] private IConsoleHost _consoleHost = default!;
 
