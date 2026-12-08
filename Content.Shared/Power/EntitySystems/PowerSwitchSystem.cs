@@ -7,8 +7,9 @@ namespace Content.Shared.Power.EntitySystems;
 
 public sealed partial class PowerReceiverSystem : EntitySystem
 {
-    [Dependency] private EntityQuery<HandsComponent> _handsQuery;
     [Dependency] private SharedPowerReceiverSystem _powerReciver = default!;
+    [Dependency] private EntityQuery<HandsComponent> _handsQuery;
+
 
     [SubscribeLocalEvent]
     private void AddSwitchPowerVerb(Entity<PowerSwitchComponent> ent, ref GetVerbsEvent<AlternativeVerb> args)
@@ -31,6 +32,5 @@ public sealed partial class PowerReceiverSystem : EntitySystem
             Priority = -3
         };
         args.Verbs.Add(verb);
-
     }
 }
