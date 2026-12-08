@@ -205,7 +205,7 @@ public abstract partial class ClothingSystem : EntitySystem
         clothing.RsiPath = otherClothing.RsiPath;
 
         if (notifyVisualsChanged)
-    _itemSys.VisualsChanged(uid);
+            _itemSys.VisualsChanged(uid);
         Dirty(uid, clothing);
     }
 
