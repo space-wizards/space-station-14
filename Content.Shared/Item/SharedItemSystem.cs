@@ -123,7 +123,7 @@ public abstract partial class SharedItemSystem : EntitySystem
 
         Dirty(uid, item);
         if (notifyVisualsChanged)
-    VisualsChanged(uid);
+            VisualsChanged(uid);
     }
 
     #endregion
