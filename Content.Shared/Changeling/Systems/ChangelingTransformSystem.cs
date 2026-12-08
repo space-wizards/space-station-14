@@ -432,7 +432,7 @@ public sealed partial class ChangelingTransformSystem : EntitySystem
     {
         var index = ent.Comp.Transformations.Count() - 1;
         if (_net.IsClient)
-            return (null, ent.Comp.CurrentKey, ent.Comp.CurrentKey);
+            return (null, ent.Comp.CurrentKey, ent.Comp.CurrentPriority);
 
         return ((EntityUid?)ent.Comp.Transformations[index].ent, ent.Comp.Transformations[index].key, ent.Comp.Transformations[index].priority);
     }
