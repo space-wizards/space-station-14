@@ -105,6 +105,13 @@ public sealed partial class ChangelingHorrorComponent : Component
     public bool DevourBreakOnDamage;
 
     /// <summary>
+    /// Whether we should bypass the devour limit when transformed into horror form.
+    /// This is purely for DNA, identities will not be granted.
+    /// </summary>
+    [DataField]
+    public bool BypassDevourLimit = true;
+
+    /// <summary>
     /// Used to mark that the horror form is exiting transformation and that granted DNA points shouldn't be converted into time anymore.
     /// </summary>
     [DataField, AutoNetworkedField]

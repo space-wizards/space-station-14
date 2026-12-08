@@ -1,19 +1,15 @@
-using System.Linq;
-using System.Numerics;
 using Content.Shared.Anomaly;
 using Content.Shared.Anomaly.Components;
 using Content.Shared.Anomaly.Effects;
 using Content.Shared.Anomaly.Effects.Components;
 using Content.Shared.Maps;
 using Robust.Shared.Map;
-using Robust.Shared.Map.Components;
-using Robust.Shared.Random;
 
 namespace Content.Server.Anomaly.Effects;
 
 public sealed partial class TileAnomalySystem : SharedTileAnomalySystem
 {
-    [Dependency] private SharedAnomalySystem _anomaly = default!;
+    [Dependency] private AnomalySystem _anomaly = default!;
     [Dependency] private ITileDefinitionManager _tiledef = default!;
     [Dependency] private TileSystem _tile = default!;
 
