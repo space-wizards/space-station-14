@@ -17,6 +17,7 @@ using Content.Shared.Atmos.Visuals;
 using Content.Shared.Audio;
 using Content.Shared.Database;
 using Content.Shared.DeviceLinking.Events;
+using Content.Shared.DeviceLinking.Payloads;
 using Content.Shared.DeviceLinking.Systems;
 using Content.Shared.DoAfter;
 using Content.Shared.DeviceNetwork.Events;
@@ -305,6 +306,13 @@ namespace Content.Server.Atmos.Piping.Unary.EntitySystems
             }
         }
 
+        [SubscribeLocalEvent]
+        private void OnLogicSignalReceived(Entity<GasVentPumpComponent> ent, ref SignalReceivedEvent<LogicStatePayload> args)
+        {
+            SignalReceivedEvent ev = args;
+            OnSignalReceived(ent.Owner, ent.Comp, ref ev);
+        }
+
         private void UpdateState(EntityUid uid, GasVentPumpComponent vent, AppearanceComponent? appearance = null)
         {
             if (!Resolve(uid, ref appearance, false))
@@ -378,7 +386,7 @@ namespace Content.Server.Atmos.Piping.Unary.EntitySystems
 
         private void OnGetVerbs(Entity<GasVentPumpComponent> ent, ref GetVerbsEvent<Verb> args)
         {
-            if (ent.Comp.UnderPressureLockout == false || !Transform(ent).Anchored)
+            if (ent.Comp.UnderPressureLockout == false || !Transform(ent).Anchored || args.Hands == null)
                 return;
 
             var user = args.User;

@@ -73,6 +73,7 @@
   - type: StealTarget
     stealGroup:
     - CaptainIDCard
+    - IDCard
 
 - type: entity
   parent: IDCardStandard
@@ -989,6 +990,7 @@
     - MiscIconGroup
     - BlankIconGroup
   - type: IdCard
+    jobTitle: job-name-passenger
     jobIcon: JobIconPassenger
   - type: UIRequiresLock
   - type: ActivatableUI

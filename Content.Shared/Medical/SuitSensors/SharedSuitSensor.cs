@@ -38,9 +38,7 @@ public partial struct SuitSensorStatus : IEquatable<SuitSensorStatus>
     public List<string> JobDepartments;
     public string? JobProto;
     public bool IsAlive;
-    public int? TotalDamage;
-    public int? TotalDamageThreshold;
-    public float? DamagePercentage => TotalDamageThreshold == null || TotalDamage == null ? null : TotalDamage / (float) TotalDamageThreshold;
+    public int? IconIndex;
     public NetCoordinates? Coordinates;
 
     public bool Equals(SuitSensorStatus other)
@@ -54,8 +52,7 @@ public partial struct SuitSensorStatus : IEquatable<SuitSensorStatus>
                && JobProto == other.JobProto
                && JobDepartments.SequenceEqual(other.JobDepartments)
                && IsAlive == other.IsAlive
-               && TotalDamage == other.TotalDamage
-               && TotalDamageThreshold == other.TotalDamageThreshold
+               && IconIndex == other.IconIndex
                && Nullable.Equals(Coordinates, other.Coordinates);
     }
 
@@ -77,8 +74,7 @@ public partial struct SuitSensorStatus : IEquatable<SuitSensorStatus>
         foreach (var department in JobDepartments)
             hashCode.Add(department);
         hashCode.Add(IsAlive);
-        hashCode.Add(TotalDamage);
-        hashCode.Add(TotalDamageThreshold);
+        hashCode.Add(IconIndex);
         hashCode.Add(Coordinates);
         return hashCode.ToHashCode();
     }
