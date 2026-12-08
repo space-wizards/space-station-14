@@ -35,6 +35,8 @@ using Robust.Shared.Utility;
 using System.Linq;
 using Content.Server.Preferences.Managers;
 using Content.Shared.Chemistry.Components;
+using Content.Shared.Clothing;
+using Content.Shared.Roles.Jobs;
 using Content.Shared.Station.Systems;
 using static Content.Shared.Configurable.ConfigurationComponent;
 
@@ -69,6 +71,7 @@ namespace Content.Server.Administration.Systems
         [Dependency] private AfkConfirmSystem _afkConfirm = default!;
         [Dependency] private IServerPreferencesManager _preferencesManager = default!;
         [Dependency] private SharedTransformSystem _transformSystem = default!;
+        [Dependency] private SharedJobSystem _jobs = default!;
 
         private readonly Dictionary<ICommonSession, List<EditSolutionsEui>> _openSolutionUis = new();
 
@@ -216,7 +219,8 @@ namespace Content.Server.Administration.Systems
                         {
                             Text = Loc.GetString("admin-verbs-rename-character"),
                             Category = VerbCategory.Admin,
-                            Icon = new SpriteSpecifier.Texture(new("/Textures/Interface/AdminActions/rename_character.png")),
+                            Icon = new SpriteSpecifier.Texture(
+                                new("/Textures/Interface/AdminActions/rename_character.png")),
                             Act = () =>
                             {
                                 _quickDialog.OpenDialog(player,
@@ -235,10 +239,49 @@ namespace Content.Server.Administration.Systems
                                     });
                             },
                             Impact = LogImpact.Extreme,
-                            Message = profile.Name != Name(args.Target) ? Loc.GetString("admin-trick-rename-character-description-disabled") : Loc.GetString("admin-trick-rename-character-description"),
+                            Message = profile.Name != Name(args.Target)
+                                ? Loc.GetString("admin-trick-rename-character-description-disabled")
+                                : Loc.GetString("admin-trick-rename-character-description"),
                             Priority = -1,
                             Disabled = profile.Name != Name(args.Target),
                         });
+
+                        // Rename loadout custom name
+                        if (_jobs.MindTryGetJob(mindId, out var job) && profile.Loadouts.TryGetValue(LoadoutSystem.GetJobPrototype(job.ID), out var roleLoadout))
+                        {
+                            if (roleLoadout.EntityName != null && roleLoadout.EntityName == Name(args.Target))
+                            {
+                                args.Verbs.Add(new Verb
+                                {
+                                    Text = Loc.GetString("admin-verbs-rename-loadout-name"),
+                                    Category = VerbCategory.Admin,
+                                    Icon = new SpriteSpecifier.Texture(
+                                        new("/Textures/Interface/AdminActions/rename_character.png")),
+                                    Act = () =>
+                                    {
+                                        _quickDialog.OpenDialog(player,
+                                            Loc.GetString("admin-verbs-dialog-rename-loadout-name-title"),
+                                            Loc.GetString("admin-verbs-dialog-rename-name"),
+                                            (string newName) =>
+                                            {
+                                                _metaSystem.SetEntityName(args.Target, newName);
+                                                _metaSystem.SetEntityName(mindId, newName);
+                                                var profileIndex = prefs.SelectedCharacterIndex;
+
+                                                var newLoadout = roleLoadout.Clone();
+                                                newLoadout.EntityName = newName;
+                                                _preferencesManager.SetProfile(targetActor.PlayerSession.UserId,
+                                                    profileIndex,
+                                                    profile.WithLoadout(newLoadout));
+                                                _preferencesManager.FinishLoad(targetActor.PlayerSession);
+                                            });
+                                    },
+                                    Impact = LogImpact.Extreme,
+                                    Message = "admin-trick-rename-loadout-name-description",
+                                    Priority = -1,
+                                });
+                            }
+                        }
                     }
 
                     // Erase
