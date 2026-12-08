@@ -38,6 +38,10 @@ public sealed partial class ChangelingTransformSystem : EntitySystem
     [Dependency] private SharedChangelingIdentitySystem _changelingIdentity = default!;
 
     private const string ChangelingBuiXmlGeneratedName = "ChangelingTransformBoundUserInterface";
+    /// <summary>
+    /// Key used with <see cref="ApplyIdentity"/> for the changeling's transformation ability;
+    /// </summary>
+    public readonly string ChangelingTransformationKey = "changelingTransformation";
     public override void Initialize()
     {
         base.Initialize();
@@ -228,12 +232,24 @@ public sealed partial class ChangelingTransformSystem : EntitySystem
     }
 
     /// <summary>
-    /// Transforms the changeling into the given identity, but without doafters or popups. Keep in mind they still need a ChangelingTransformComponent
+    /// Transforms the changeling into the given identity, but without doafters or popups. Keep in mind they still need a ChangelingTransformComponent.
     /// </summary>
     public void TransformIntoNow(Entity<ChangelingTransformComponent> ent, EntityUid targetIdentity)
     {
-        // here be dragons
-        ApplyIdentity(ent, targetIdentity, 10, "changelingTransformation");
+        // it is extremely unlikely that this component isn't present, but, oh well...
+        if (TryComp<ChangelingTransformedComponent>(ent, out var transformed))
+        {
+            var t = GetIdentityTuple((ent.Owner, transformed));
+            if (t.priority > ent.Comp.TransformationIdentityPriority)
+            {
+                _popup.PopupEntity(Loc.GetString("changeling-transform-failed-priority"), ent.Owner, ent.Owner, PopupType.LargeCaution);
+                return;
+            }
+
+        }
+
+        // here be dragons - this adds the identity onto the stack
+        ApplyIdentity(ent, targetIdentity, ent.Comp.TransformationIdentityPriority, ChangelingTransformationKey);
 
 
         EntityUid? oldIdentity = null;
@@ -293,7 +309,7 @@ public sealed partial class ChangelingTransformSystem : EntitySystem
     /// <param name="ent">The entity you are transforming</param>
     /// <param name="target">The entity you are transforming it into. It will be cloned and the clone will be stored in lingspace.</param>
     /// <param name="priority">The priority. A higher priority will overwrite a lower priority; the 0 priority is the value of an entity's original appearance. However: a newly added transformation will override one that was added right before but has a lower priority.</param>
-    /// <param name="key">The transformation's key, that is used to keep track of transformation types. Should be unique per transformation type.</param>
+    /// <param name="key">The transformation's key, that is used to keep track of transformation types. Should be unique per transformation type, as multiple transformations of the same key will never be kept.</param>
     public void ApplyIdentity(EntityUid ent, EntityUid target, int priority, string key)
     {
         // yeah no
@@ -409,6 +425,18 @@ public sealed partial class ChangelingTransformSystem : EntitySystem
         }
     }
 
+    /// <summary>
+    /// Returns the current transformation with the highest priority. `ent` will always be null on the client.
+    /// </summary>
+    public (EntityUid? ent, string key, int priority) GetIdentityTuple(Entity<ChangelingTransformedComponent> ent)
+    {
+        var index = ent.Comp.Transformations.Count() - 1;
+        if (_net.IsClient)
+            return (null, ent.Comp.Transformations[index].key, ent.Comp.Transformations[index].priority);
+
+        return ((EntityUid?)ent.Comp.Transformations[index].ent, ent.Comp.Transformations[index].key, ent.Comp.Transformations[index].priority);
+    }
+
     #endregion
     #region Magic Transformation Code
     /// <summary>
@@ -434,6 +462,8 @@ public sealed partial class ChangelingTransformSystem : EntitySystem
             return; // already the same
 
         ent.Comp.CurrentTransformation = target;
+        ent.Comp.CurrentKey = ent.Comp.Transformations[index].key;
+        ent.Comp.CurrentPriority = ent.Comp.Transformations[index].priority;
 
         if (!ProtoMan.Resolve(ent.Comp.IdentityCloningSettings, out var settings))
             return;
@@ -459,5 +489,31 @@ public sealed partial class ChangelingTransformSystem : EntitySystem
         RaiseLocalEvent(ent.Owner, afterTransformEvent);
     }
 
+    [SubscribeLocalEvent]
+    private void OnTransformedShutdown(Entity<ChangelingTransformedComponent> ent, ref ComponentShutdown args)
+    {
+        if (_net.IsClient)
+            return;
+
+        // if it has transformations beyond the original transformation
+        if (ent.Comp.Transformations.Count() > 1)
+            // a tiny bit of linq to remove lingspace entities
+            ent.Comp.Transformations.RemoveAll((k) =>{
+                var remove = k.key != ChangelingTransformedComponent.OriginalKey;
+                if (remove)
+                {
+                    QueueDel(k.ent);
+                }
+                return remove;
+            });
+
+        // if its being deleted we dont have to do that
+        if (!TerminatingOrDeleted(ent))
+            RefreshTransformation((ent, ent.Comp));
+
+        // remove the final entity
+        if (ent.Comp.Transformations.Count() > 0)
+            QueueDel(ent.Comp.Transformations[0].ent);
+    }
     #endregion
 }

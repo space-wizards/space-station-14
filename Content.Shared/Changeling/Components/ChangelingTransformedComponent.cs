@@ -7,9 +7,14 @@ namespace Content.Shared.Changeling.Components;
 /// <summary>
 /// A component that - despite being named after changelings - allows non-changelings and changelings alike to shapeshift - it also allows shapeshifting status effects because it keeps track of a stack of transformations.
 /// </summary>
-[RegisterComponent, NetworkedComponent]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class ChangelingTransformedComponent : Component
 {
+    [DataField, AutoNetworkedField]
+    public string CurrentKey = "";
+
+    [DataField, AutoNetworkedField]
+    public int CurrentPriority = 0;
     /// <summary>
     /// Caches the entity's current highest-priority transformation
     /// </summary>

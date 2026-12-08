@@ -27,6 +27,7 @@ public sealed partial class ChangelingClonerSystem : EntitySystem
     [Dependency] private SharedCloningSystem _cloning = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private SharedChangelingIdentitySystem _changelingIdentity = default!;
+    [Dependency] private ChangelingTransformSystem _changelingTransform = default!;
     [Dependency] private ForensicsSystem _forensics = default!;
     [Dependency] private SharedVisualBodySystem _visualBody = default!;
 
@@ -238,8 +239,6 @@ public sealed partial class ChangelingClonerSystem : EntitySystem
         if (!HasComp<HumanoidProfileComponent>(target))
             return; // cloning only works for humanoids at the moment
 
-        if (!ProtoMan.Resolve(ent.Comp.Settings, out var settings))
-            return;
 
         _audio.PlayPredicted(ent.Comp.InjectSound, target, user);
         _forensics.TransferDna(ent, target); // transfer DNA before overwriting it
@@ -257,10 +256,8 @@ public sealed partial class ChangelingClonerSystem : EntitySystem
         _adminLogger.Add(LogType.Identity,
             $"{user} is using {ent.Owner} to inject DNA into {target} changing their identity to {ent.Comp.ClonedBackup.Value}.");
 
-        // Do the actual transformation.
-        _visualBody.CopyAppearanceFrom(ent.Comp.ClonedBackup.Value, target);
-        _cloning.CloneComponents(ent.Comp.ClonedBackup.Value, target, settings);
-        _metaData.SetEntityName(target, Name(ent.Comp.ClonedBackup.Value), raiseEvents: ent.Comp.RaiseNameChangeEvents);
+        // applies the transformation
+        _changelingTransform.ApplyIdentity(target, (EntityUid)ent.Comp.ClonedBackup, ent.Comp.TransformationIdentityPriority, ent.Comp.TransformationIdentityKey);
 
     }
 

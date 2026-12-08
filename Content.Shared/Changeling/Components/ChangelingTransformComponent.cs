@@ -62,6 +62,12 @@ public sealed partial class ChangelingTransformComponent : Component
     [DataField]
     public LocId? TransformExamine = "changeling-transform-doafter";
 
+    /// <summary>
+    /// Controls how prioritized the changeling's transformation is regarding to other things such as a DNA sting.
+    /// </summary>
+    [DataField]
+    public int TransformationIdentityPriority = 10;
+
     public override bool SendOnlyToOwner => true;
 }
 
