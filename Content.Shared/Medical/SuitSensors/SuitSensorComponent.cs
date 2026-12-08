@@ -1,4 +1,5 @@
 using Content.Shared.DeviceNetwork;
+using Content.Shared.Trigger.Systems;
 using Robust.Shared.GameStates;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
@@ -13,6 +14,22 @@ namespace Content.Shared.Medical.SuitSensors;
 [AutoGenerateComponentState, AutoGenerateComponentPause]
 public sealed partial class SuitSensorComponent : Component
 {
+    /// <summary>
+    /// If true, the user of this sensor is always itself, and is always active regardless of container.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public bool SelfUser;
+
+    /// <summary>
+    /// Hack to know if the suit sensor should transmit coords.
+    /// </summary>
+    /// <remarks>
+    /// Normally the system uses <see cref="User"/> is null for this, but I can't do that with <see cref="SelfUser"/>.
+    /// </remarks>
+    [DataField, AutoNetworkedField]
+    [Access(typeof(EmergencyBeaconOnTriggerSystem))]
+    public bool Active;
+
     /// <summary>
     /// Choose a random sensor mode when item is spawned.
     /// </summary>

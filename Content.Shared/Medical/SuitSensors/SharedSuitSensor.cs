@@ -34,7 +34,7 @@ public partial struct SuitSensorStatus : IEquatable<SuitSensorStatus>
     public string Job;
     public string JobIcon;
     public List<string> JobDepartments;
-    public bool IsAlive;
+    public bool? IsAlive;
     public int? IconIndex;
     public NetCoordinates? Coordinates;
 
@@ -103,7 +103,12 @@ public enum SuitSensorMode : byte
     /// <summary>
     /// Sensor sends vitals status and GPS position
     /// </summary>
-    SensorCords = 3
+    SensorCords = 3,
+
+    /// <summary>
+    /// Sensor sends only GPS position and not vitals
+    /// </summary>
+    SensorCordsOnly = 4,
 }
 
 [Serializable, NetSerializable]

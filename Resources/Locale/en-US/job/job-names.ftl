@@ -50,6 +50,8 @@ job-name-tram-driver = Tram Driver
 job-name-visitor = Visitor
 job-name-warden = Warden
 
+job-name-emergency-tool = Emergency Tool
+
 # unused jobs
 # these are required for the agent ID job icon tooltips
 # I am keeping them for roleplaying opportunities

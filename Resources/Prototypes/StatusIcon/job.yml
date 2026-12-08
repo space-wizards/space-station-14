@@ -5,6 +5,14 @@
   locationPreference: Right
   isShaded: true
 
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconEmergencyTool
+  icon:
+    sprite: /Textures/Interface/Misc/job_icons.rsi
+    state: Borg
+  jobName: job-name-emergency-tool
+
 # Cargo
 
 - type: jobIcon

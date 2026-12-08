@@ -24,7 +24,7 @@
         - id: EmergencyOxygenTankFilled
         - id: EmergencyMedipen
         - id: Flare
-        - id: PillPotassiumIodide
+        - id: EmergencyBeacon
   - type: Sprite
     layers:
     - state: internals
@@ -44,7 +44,7 @@
         - id: EmergencyNitrogenTankFilled
         - id: EmergencyMedipen
         - id: Flare
-        - id: PillPotassiumIodide
+        - id: EmergencyBeacon
   - type: Sprite
     layers:
     - state: internals
@@ -64,7 +64,7 @@
         - id: ExtendedEmergencyOxygenTankFilled
         - id: EmergencyMedipen
         - id: Flare
-        - id: PillPotassiumIodide
+        - id: EmergencyBeacon
   - type: Sprite
     layers:
     - state: internals
@@ -84,7 +84,7 @@
         - id: ExtendedEmergencyNitrogenTankFilled
         - id: EmergencyMedipen
         - id: Flare
-        - id: PillPotassiumIodide
+        - id: EmergencyBeacon
   - type: Sprite
     layers:
     - state: internals
@@ -104,7 +104,7 @@
         - id: EmergencyOxygenTankFilled
         - id: EmergencyMedipen
         - id: Flare
-        - id: PillPotassiumIodide
+        - id: EmergencyBeacon
 
 - type: entity
   parent: BoxSurvivalNitrogen
@@ -120,7 +120,7 @@
         - id: EmergencyNitrogenTankFilled
         - id: EmergencyMedipen
         - id: Flare
-        - id: PillPotassiumIodide
+        - id: EmergencyBeacon
   - type: Sprite
     layers:
     - state: internals
@@ -140,7 +140,7 @@
         - id: EmergencyOxygenTankFilled
         - id: EmergencyMedipen
         - id: Flare
-        - id: PillPotassiumIodide
+        - id: EmergencyBeacon
 
 - type: entity
   parent: BoxSurvivalNitrogen
@@ -156,7 +156,7 @@
         - id: EmergencyNitrogenTankFilled
         - id: EmergencyMedipen
         - id: Flare
-        - id: PillPotassiumIodide
+        - id: EmergencyBeacon
   - type: Sprite
     layers:
     - state: internals
@@ -175,7 +175,7 @@
         - id: EmergencyFunnyOxygenTankFilled
         - id: EmergencyMedipen
         - id: Flare
-        - id: PillPotassiumIodide
+        - id: EmergencyBeacon
 
 - type: entity
   parent: BoxSurvivalHug
@@ -190,7 +190,7 @@
         - id: EmergencyNitrogenTankFilled # This should probably be replaced by an equivalent to the funny emergency oxygen tank, once that exists
         - id: EmergencyMedipen
         - id: Flare
-        - id: PillPotassiumIodide
+        - id: EmergencyBeacon
 
 # Primarily intended for antagonists that spawn outside the station (e.g ninjas, wizards)
 # Contains food and water because, unlike normal crew, we don't want to force them to seek food mid-round.

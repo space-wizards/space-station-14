@@ -1,0 +1,58 @@
+- type: entity
+  parent: BaseItem
+  id: EmergencyBeacon
+  name: emergency beacon
+  description: A small device which can alert authorities to your position.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/flare.rsi
+    color: "#0000ff"
+    layers:
+    - state: flare_base
+    - state: flare_unlit
+  - type: Item
+    size: Tiny
+
+  - type: TriggerOnUse
+  - type: TriggerOnActivate
+  - type: RemoveComponentsOnTrigger # single use
+    components:
+    - type: TriggerOnUse
+    - type: TriggerOnActivate
+  - type: EmitSoundOnTrigger
+    sound:
+      path: /Audio/Items/Flare/flare_on.ogg
+  - type: TwoStageTrigger # This delays the actual beacon to give antags time to escape
+    triggerDelay: 30
+    components:
+    - type: PointLight
+      color: "#0000FF"
+      energy: 100
+      radius: 1.1
+      falloff: 1
+  - type: TimerTrigger # This will delete the beacon and play beeps
+    delay: 210 # Active for 3 minutes plus 30 second delay
+    examinable: false
+    beepSound:
+      path: "/Audio/Effects/beep1.ogg"
+      params:
+        volume: 10
+    beepInterval: 10
+  - type: EmergencyBeaconOnTrigger
+    keysIn: [stageTwo]
+  - type: DeleteOnTrigger
+    keysIn: [timer]
+
+  - type: SuitSensor
+    randomMode: false
+    controlsLocked: true
+    selfUser: true
+    mode: SensorOff
+  - type: DeviceNetwork
+    deviceNetId: Wireless
+    transmitFrequencyId: SuitSensor
+  - type: StationLimitedNetwork
+  - type: StationTracker
+  - type: WirelessNetwork
+    range: 500
+

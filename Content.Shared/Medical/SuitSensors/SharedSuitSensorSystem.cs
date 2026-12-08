@@ -171,6 +171,7 @@ public abstract partial class SharedSuitSensorSystem : EntitySystem
             SuitSensorMode.SensorBinary => "suit-sensor-examine-binary",
             SuitSensorMode.SensorVitals => "suit-sensor-examine-vitals",
             SuitSensorMode.SensorCords => "suit-sensor-examine-cords",
+            SuitSensorMode.SensorCordsOnly => "suit-sensor-examine-cords-only",
             _ => throw new InvalidOperationException($"Unknown {nameof(SuitSensorMode)}: {ent.Comp.Mode}"),
         };
 
@@ -255,6 +256,7 @@ public abstract partial class SharedSuitSensorSystem : EntitySystem
             SuitSensorMode.SensorBinary => "suit-sensor-mode-binary",
             SuitSensorMode.SensorVitals => "suit-sensor-mode-vitals",
             SuitSensorMode.SensorCords => "suit-sensor-mode-cords",
+            SuitSensorMode.SensorCordsOnly => "suit-sensor-mode-cords-only",
             _ => throw new InvalidOperationException($"Unknown {nameof(SuitSensorMode)}: {mode}"),
         };
         return Loc.GetString(locId);
@@ -274,6 +276,7 @@ public abstract partial class SharedSuitSensorSystem : EntitySystem
             SuitSensorMode.SensorBinary => "suit-sensor-description-binary",
             SuitSensorMode.SensorVitals => "suit-sensor-description-vitals",
             SuitSensorMode.SensorCords => "suit-sensor-description-cords",
+            SuitSensorMode.SensorCordsOnly => "suit-sensor-description-cords-only",
             _ => throw new InvalidOperationException($"Unknown {nameof(SuitSensorMode)}: {mode}"),
         };
         return Loc.GetString(locId);
@@ -364,9 +367,13 @@ public abstract partial class SharedSuitSensorSystem : EntitySystem
         var sensor = ent.Comp1;
         var transform = ent.Comp2;
 
+        // hack check for self coords
+        if (sensor.SelfUser && sensor.Active)
+            sensor.User = ent.Owner;
         // check if sensor is enabled and worn by user
-        if (sensor.Mode == SuitSensorMode.SensorOff || sensor.User == null || !HasComp<MobStateComponent>(sensor.User) || transform.GridUid == null)
-            return null;
+        else if (sensor.Mode == SuitSensorMode.SensorOff || sensor.User == null ||
+                 !HasComp<MobStateComponent>(sensor.User) || transform.GridUid == null)
+                return null;
 
         // try to get mobs id from ID slot
         var userName = Loc.GetString("suit-sensor-component-unknown-name");
@@ -374,7 +381,14 @@ public abstract partial class SharedSuitSensorSystem : EntitySystem
         var userJobIcon = "JobIconNoId";
         var userJobDepartments = new List<string>();
 
-        if (_idCardSystem.TryFindIdCard(sensor.User.Value, out var card))
+        if (sensor.SelfUser)
+        {
+            userName = Name(ent);
+            userJob = Loc.GetString("job-name-emergency-tool");
+            userJobIcon = "JobIconEmergencyTool";
+        }
+
+        else if (_idCardSystem.TryFindIdCard(sensor.User.Value, out var card))
         {
             if (card.Value.Comp.FullName != null)
                 userName = card.Value.Comp.FullName;
@@ -391,29 +405,34 @@ public abstract partial class SharedSuitSensorSystem : EntitySystem
         if (TryComp(sensor.User.Value, out MobStateComponent? mobState))
             isAlive = !_mobStateSystem.IsDead(sensor.User.Value, mobState);
 
+        // get location
+        EntityCoordinates coordinates;
+
+        if (transform.GridUid != null)
+        {
+            coordinates = new EntityCoordinates(transform.GridUid.Value,
+                Vector2.Transform(_transform.GetWorldPosition(transform),
+                    _transform.GetInvWorldMatrix(transform.GridUid.Value)));
+        }
+        else if (transform.MapUid != null)
+        {
+            coordinates = new EntityCoordinates(transform.MapUid.Value,
+                _transform.GetWorldPosition(transform));
+        }
+        else
+        {
+            coordinates = EntityCoordinates.Invalid;
+        }
+
         // finally, form suit sensor status
         var status = new SuitSensorStatus(GetNetEntity(sensor.User.Value), GetNetEntity(ent.Owner), userName, userJob, userJobIcon, userJobDepartments);
         switch (sensor.Mode)
         {
+            case SuitSensorMode.SensorCordsOnly:
+                status.Coordinates = GetNetCoordinates(coordinates);
+                break;
+
             case SuitSensorMode.SensorCords:
-                EntityCoordinates coordinates;
-
-                if (transform.GridUid != null)
-                {
-                    coordinates = new EntityCoordinates(transform.GridUid.Value,
-                        Vector2.Transform(_transform.GetWorldPosition(transform),
-                            _transform.GetInvWorldMatrix(transform.GridUid.Value)));
-                }
-                else if (transform.MapUid != null)
-                {
-                    coordinates = new EntityCoordinates(transform.MapUid.Value,
-                        _transform.GetWorldPosition(transform));
-                }
-                else
-                {
-                    coordinates = EntityCoordinates.Invalid;
-                }
-
                 status.Coordinates = GetNetCoordinates(coordinates);
                 goto case SuitSensorMode.SensorVitals;
 
