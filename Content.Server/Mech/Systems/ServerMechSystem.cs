@@ -1,7 +1,6 @@
 using System.Linq;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Body.Systems;
-using Content.Server.Mech.Components;
 using Content.Shared.Atmos;
 using Content.Shared.DoAfter;
 using Content.Shared.FixedPoint;
@@ -28,6 +27,7 @@ public sealed partial class ServerMechSystem : MechSystem
     [Dependency] private AtmosphereSystem _atmosphere = default!;
     [Dependency] private SharedBatterySystem _battery = default!;
     [Dependency] private ContainerSystem _container = default!;
+    [Dependency] private ContainerAirSystem _containerAir = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
     [Dependency] private SharedToolSystem _toolSystem = default!;
@@ -212,29 +212,29 @@ public sealed partial class ServerMechSystem : MechSystem
     [SubscribeLocalEvent]
     private void OnInhale(Entity<VehicleOperatorComponent> ent, ref InhaleLocationEvent args)
     {
-        if (ent.Comp.Vehicle is not { } vehicle ||
-            !TryComp<MechComponent>(vehicle, out var mech) ||
-            !TryComp<MechAirComponent>(vehicle, out var mechAir))
+        if (args.Gas != null ||
+            ent.Comp.Vehicle is not { } vehicle ||
+            !TryComp<MechComponent>(vehicle, out _) ||
+            !_containerAir.TryGetAirtightAir(vehicle, out var air))
         {
             return;
         }
 
-        if (mech.Airtight)
-            args.Gas = mechAir.Air;
+        args.Gas = air;
     }
 
     [SubscribeLocalEvent]
     private void OnExhale(Entity<VehicleOperatorComponent> ent, ref ExhaleLocationEvent args)
     {
-        if (ent.Comp.Vehicle is not { } vehicle ||
-            !TryComp<MechComponent>(vehicle, out var mech) ||
-            !TryComp<MechAirComponent>(vehicle, out var mechAir))
+        if (args.Gas != null ||
+            ent.Comp.Vehicle is not { } vehicle ||
+            !TryComp<MechComponent>(vehicle, out _) ||
+            !_containerAir.TryGetAirtightAir(vehicle, out var air))
         {
             return;
         }
 
-        if (mech.Airtight)
-            args.Gas = mechAir.Air;
+        args.Gas = air;
     }
 
     [SubscribeLocalEvent]
@@ -243,31 +243,11 @@ public sealed partial class ServerMechSystem : MechSystem
         if (args.Handled || ent.Comp.Vehicle is not { } vehicle)
             return;
 
-        if (!TryComp(vehicle, out MechComponent? mech))
+        if (!TryComp<MechComponent>(vehicle, out _))
             return;
-
-        if (mech.Airtight && TryComp(vehicle, out MechAirComponent? air))
-        {
-            args.Handled = true;
-            args.Gas = air.Air;
-            return;
-        }
 
         args.Gas = _atmosphere.GetContainingMixture(vehicle, excite: args.Excite);
         args.Handled = true;
-    }
-
-    [SubscribeLocalEvent]
-    private void OnGetFilterAir(Entity<MechAirComponent> ent, ref GetFilterAirEvent args)
-    {
-        if (args.Air != null)
-            return;
-
-        // only airtight mechs get internal air
-        if (!TryComp<MechComponent>(ent.Owner, out var mech) || !mech.Airtight)
-            return;
-
-        args.Air = ent.Comp.Air;
     }
     #endregion
 }

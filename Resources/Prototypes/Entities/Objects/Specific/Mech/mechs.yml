@@ -6,12 +6,14 @@
   components:
   - type: MobMover
   - type: Mech
-  - type: MechAir
   - type: Vehicle
     canAttack: true
   - type: ContainerVehicle
     containerId: "mech-pilot-slot"
   - type: ContainerVehicleEntry
+  - type: ContainerAir
+    airVolume: 70
+    airtight: false
   - type: AirFilter
     # everything except oxygen and nitrogen
     gases:
@@ -243,7 +245,6 @@
     openState: hamtr-open
     brokenState: hamtr-broken
     maxEquipmentAmount: 2
-    airtight: true
     equipmentWhitelist:
       tags:
       - SmallMech
@@ -269,6 +270,8 @@
   - type: MovementSpeedModifier
     baseWalkSpeed: 2.4
     baseSprintSpeed: 3.7
+  - type: ContainerAir
+    airtight: true
 
 - type: entity
   parent: MechHamtr
@@ -316,7 +319,6 @@
     openState: vim-open
     brokenState: vim-broken
     maxEquipmentAmount: 0
-    airtight: true
   - type: Vehicle
     requiresHands: false
     transferDamageModifier:
@@ -342,6 +344,8 @@
   - type: Access
     tags:
     - Maintenance
+  - type: ContainerAir
+    airtight: true
   # TOOD: buzz / chime actions
   # TODO: builtin flashlight
 

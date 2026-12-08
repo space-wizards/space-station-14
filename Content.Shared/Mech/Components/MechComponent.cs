@@ -89,16 +89,6 @@ public sealed partial class MechComponent : Component
     [DataField]
     public float BatteryRemovalDelay = 2;
 
-    /// <summary>
-    /// Whether or not the mech is airtight.
-    /// </summary>
-    /// <remarks>
-    /// This needs to be redone
-    /// when mech internals are added
-    /// </remarks>
-    [DataField]
-    public bool Airtight;
-
     #region Visualizer States
     [DataField]
     public string? BaseState;
