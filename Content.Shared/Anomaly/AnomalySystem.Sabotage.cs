@@ -14,7 +14,7 @@ public abstract partial class AnomalySystem
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private SharedToolSystem _tools = default!;
 
-    private static readonly EntProtoId SabotagePrototype = "AnomalySabotage";
+    private static readonly EntProtoId BrokenSabotagePrototype = "AnomalySabotageBroken";
 
     [SubscribeLocalEvent]
     private void OnSabotageAfterInteract(Entity<AnomalySabotageComponent> ent, ref AfterInteractEvent args)
@@ -94,12 +94,22 @@ public abstract partial class AnomalySystem
             return;
 
         RemComp<AnomalySabotagedComponent>(ent);
-        SpawnNextToOrDrop(SabotagePrototype, ent);
+        SpawnNextToOrDrop(BrokenSabotagePrototype, ent);
         ChangeAnomalyStability(ent, 0, anomaly);
         SetScannerSupercritical((ent, anomaly), HasComp<AnomalySupercriticalComponent>(ent));
         AdminLog.Add(LogType.Anomaly, LogImpact.Low,
             $"{ToPrettyString(args.User):player} removed an anomaly bug from {ToPrettyString(ent)}.");
         Popup.PopupEntity(Loc.GetString("anomaly-sabotage-removed"), ent, args.User);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnSabotagedShutdown(Entity<AnomalySabotagedComponent> ent, ref AnomalyShutdownEvent args)
+    {
+        if (_net.IsClient)
+            return;
+
+        RemComp<AnomalySabotagedComponent>(ent);
+        SpawnNextToOrDrop(BrokenSabotagePrototype, ent);
     }
 
     private void ApplySabotagePulse(Entity<AnomalyComponent> anomaly)

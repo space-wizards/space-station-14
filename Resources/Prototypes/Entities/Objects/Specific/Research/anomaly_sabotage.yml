@@ -12,3 +12,15 @@
     sprite: Objects/Specific/Research/anomaly_bug.rsi
   - type: AnomalySabotage
     instabilityPerPulse: 0.2
+
+- type: entity
+  parent: [BaseItem, BaseSyndicateContraband]
+  id: AnomalySabotageBroken
+  name: broken anomaly bug
+  description: A broken anomaly bug.
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Research/anomaly_bug.rsi
+    state: broken
+  - type: Item
+    size: Tiny
