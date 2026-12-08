@@ -32,6 +32,13 @@ public sealed partial class VisualBodySystem
         UpdateOverlay(ent, body);
     }
 
+    /// <summary>
+    /// Resets the displacement on the overlay if it is changed.
+    /// </summary>
+    /// <param name="ent"> Organ </param>
+    /// <param name="damageGroups"> New <see cref="OrganDamageVisualsComponent.DamageGroups"> </param>
+    /// <param name="maskPath"> New <see cref="OrganDamageVisualsComponent.MaskPath"> </param>
+    /// <param name="displacement"> New <see cref="OrganDamageVisualsComponent.Displacement"> </param>
     protected override void ChangeOrganDamageVisuals(Entity<OrganDamageVisualsComponent> ent,
         Dictionary<ProtoId<DamageGroupPrototype>, VisualOrganGroup> damageGroups,
         ResPath maskPath,
@@ -53,7 +60,6 @@ public sealed partial class VisualBodySystem
         if (body != null)
             UpdateOverlay(ent, body.Value);
     }
-
 
     [SubscribeLocalEvent]
     private void OnDamageChange(Entity<DamageVisualsOnOrgansComponent> ent, ref DamageChangedEvent args)

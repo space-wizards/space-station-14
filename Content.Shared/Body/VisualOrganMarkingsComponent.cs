@@ -51,6 +51,9 @@ public sealed partial class VisualOrganMarkingsComponent : Component
     [ViewVariables]
     public Dictionary<EntityUid, List<Marking>> AppliedMarkingsByTarget = new();
 
+    /// <summary>
+    /// If the overlay will be removed when the organ is removed from the body.
+    /// </summary>
     [DataField]
     public bool RemoveOverlayOnDropped;
 }

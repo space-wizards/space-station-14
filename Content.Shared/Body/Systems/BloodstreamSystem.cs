@@ -709,6 +709,12 @@ public sealed partial class BloodstreamSystem : EntitySystem
         _metabolizer.UpdateMetabolicMultiplier(target);
     }
 
+    /// <summary>
+    /// Gets the color of the reference blood solution.
+    /// </summary>
+    /// <param name="ent"> Entity with blood </param>
+    /// <param name="color"> Color of the reference blood solution </param>
+    /// <returns> false if missing bloodstreamComp </returns>
     public bool TryGetInitialBloodColor(Entity<BloodstreamComponent?> ent, [NotNullWhen(true)] out Color? color)
     {
         color = null;

@@ -44,9 +44,16 @@ public sealed partial class VisualOrganComponent : Component
     [DataField, AutoNetworkedField]
     public ProtoId<DisplacementDataPrototype>? Displacement;
 
+    /// <summary>
+    /// If the overlay will be removed when the organ is removed from the body.
+    /// </summary>
     [DataField]
     public bool RemoveOverlayOnDropped;
 
+    /// <summary>
+    /// If set, will change the state of the organ sprite when removed from the body if <see cref="RemoveOverlayOnDropped"> is also true.
+    /// Used for things like the skeleton skull having a custom sprite when not on the head.
+    /// </summary>
     [DataField]
     public string? ItemState;
 }

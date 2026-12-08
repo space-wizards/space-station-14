@@ -147,12 +147,20 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
         }
     }
 
+    // This refuses to start before OrganGotInsertedEvent
+    // idk how to fix
     [SubscribeLocalEvent]
     private void OnCompStartup(Entity<VisualOrganComponent> ent, ref ComponentStartup args)
     {
         TryInitLayers(ent);
     }
 
+    /// <summary>
+    /// This sets up the initial layers on an organ using <see cref="VisualOrganComponent.Layer"> and
+    /// <see cref="HumanoidVisualLayersExtension.Sublayers">.
+    /// </summary>
+    /// <param name="ent"> The organ without setup layers </param>
+    /// <returns> false if sprite comp not present or <see cref="VisualOrganComponent.Layer"> is not a <see cref="HumanoidVisualLayers">. </returns>
     private bool TryInitLayers(Entity<VisualOrganComponent> ent)
     {
         if (ent.Comp.Layer is not HumanoidVisualLayers layer)
