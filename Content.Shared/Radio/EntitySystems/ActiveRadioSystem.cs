@@ -14,7 +14,7 @@ public sealed partial class ActiveRadioSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnRadioSendAttempt(Entity<ActiveRadioComponent> ent, ref RadioSendAttemptEvent args)
     {
-        if (args.Channel.ID == SharedChatSystem.CommonChannel
+        if (!args.IsForced && args.Channel.ID == SharedChatSystem.CommonChannel
             && !_configurationManager.GetCVar(CCVars.ChatCommonRadioChannelAllowHeadset)
             && !ent.Comp.CanSendInReceiveOnlyChannels)
         {

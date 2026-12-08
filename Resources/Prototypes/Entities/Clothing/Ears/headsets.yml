@@ -276,6 +276,24 @@
 
 - type: entity
   parent: ClothingHeadset
+  id: ClothingHeadsetReporter
+  name: reporter headset
+  description: Headset used by reporters to communicate and gather information.
+  components:
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - EncryptionKeyService
+      - EncryptionKeyCommon
+      - EncryptionKeyReporter
+  - type: Sprite
+    sprite: Clothing/Ears/Headsets/service.rsi
+  - type: Clothing
+    sprite: Clothing/Ears/Headsets/service.rsi
+
+
+- type: entity
+  parent: ClothingHeadset
   id: ClothingHeadsetFreelance
   name: freelancer headset
   description: This is used by a roaming group of freelancers.
@@ -327,4 +345,3 @@
     containers:
       key_slots:
       - EncryptionKeySyndie
-

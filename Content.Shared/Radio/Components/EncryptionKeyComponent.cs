@@ -19,4 +19,7 @@ public sealed partial class EncryptionKeyComponent : Component
     /// </summary>
     [DataField]
     public ProtoId<RadioChannelPrototype>? DefaultChannel;
+
+    [DataField]
+    public bool OverrideReadOnly = false;
 }

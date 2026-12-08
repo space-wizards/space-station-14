@@ -34,7 +34,7 @@ public abstract partial class SharedRadioSystem : EntitySystem
         string message,
         RadioChannelPrototype channel,
         EntityUid radioSource,
-        bool escapeMarkup = true)
+        bool escapeMarkup = true, bool isForced = false)
     {
 
     }

@@ -1507,7 +1507,7 @@
     shoes: ClothingShoesLeather
     id: VisitorPDA
     back: ClothingBackpackSatchel
-    ears: ClothingHeadsetService
+    ears: ClothingHeadsetReporter
     pocket1: MicrophoneInstrument
     pocket2: BoxFolderClipboardThreePapers
 
@@ -1518,7 +1518,7 @@
     shoes: ClothingShoesColorBrown
     id: VisitorPDA
     back: ClothingBackpackSatchel
-    ears: ClothingHeadsetService
+    ears: ClothingHeadsetReporter
     pocket1: MicrophoneInstrument
     pocket2: BoxFolderClipboardThreePapers
 

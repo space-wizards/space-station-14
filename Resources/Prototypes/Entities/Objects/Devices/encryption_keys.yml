@@ -69,6 +69,7 @@
   description: An encryption key used by station's bosses.
   components:
   - type: EncryptionKey
+    overrideReadOnly: true
     channels:
     - Common
     - Command
@@ -79,6 +80,22 @@
     - Service
     - Supply
     defaultChannel: Command
+  - type: Sprite
+    layers:
+    - state: crypt_gold
+    - state: cap_label
+
+- type: entity
+  parent: [ EncryptionKey ]
+  id: EncryptionKeyReporter
+  name: reporter encryption key
+  description: An encryption key used by reporters.
+  components:
+  - type: EncryptionKey
+    overrideReadOnly: true
+    channels:
+    - Common
+    defaultChannel: Common
   - type: Sprite
     layers:
     - state: crypt_gold

@@ -58,14 +58,23 @@ public sealed partial class HeadsetSystem : SharedHeadsetSystem
         if (!keys.Channels.Contains(args.Channel.ID))
             return;
 
-        if (args.Channel.ID == SharedChatSystem.CommonChannel
+        var overrideReadOnly = false;
+        foreach (var encKey in keys.KeyContainer.ContainedEntities)
+        {
+            if (TryComp(encKey, out EncryptionKeyComponent? keyComp) && keyComp.OverrideReadOnly)
+            {
+                overrideReadOnly = true;
+            }
+        }
+
+        if (!overrideReadOnly && args.Channel.ID == SharedChatSystem.CommonChannel
             && !_configurationManager.GetCVar(CCVars.ChatCommonRadioChannelAllowHeadset))
         {
             _popup.PopupEntity(Loc.GetString("chat-manager-radio-channel-forbidden-for-headset"), uid, uid);
             return;
         }
 
-        _radio.SendRadioMessage(uid, args.Message, args.Channel, component.Headset);
+        _radio.SendRadioMessage(uid, args.Message, args.Channel, component.Headset, isForced: overrideReadOnly);
         args.Channel = null; // prevent duplicate messages from other listeners.
     }
 
