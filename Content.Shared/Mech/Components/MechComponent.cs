@@ -1,8 +1,8 @@
 using Content.Shared.FixedPoint;
+using Content.Shared.Mech.Systems;
 using Content.Shared.Whitelist;
 using Robust.Shared.Containers;
 using Robust.Shared.GameStates;
-using Robust.Shared.Prototypes;
 
 namespace Content.Shared.Mech.Components;
 
@@ -11,6 +11,7 @@ namespace Content.Shared.Mech.Components;
 /// powered via an internal battery.
 /// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[Access(typeof(MechSystem))]
 public sealed partial class MechComponent : Component
 {
     /// <summary>
@@ -98,17 +99,6 @@ public sealed partial class MechComponent : Component
     [DataField]
     public bool Airtight;
 
-    #region Action Prototypes
-    [DataField]
-    public EntProtoId MechCycleAction = "ActionMechCycleEquipment";
-
-    [DataField]
-    public EntProtoId MechUiAction = "ActionMechOpenUI";
-
-    [DataField]
-    public EntProtoId MechEjectAction = "ActionMechEject";
-    #endregion
-
     #region Visualizer States
     [DataField]
     public string? BaseState;
@@ -119,8 +109,4 @@ public sealed partial class MechComponent : Component
     [DataField]
     public string? BrokenState;
     #endregion
-
-    [DataField] public EntityUid? MechCycleActionEntity;
-    [DataField] public EntityUid? MechUiActionEntity;
-    [DataField] public EntityUid? MechEjectActionEntity;
 }

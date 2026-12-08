@@ -56,3 +56,7 @@ changeling-catalog-health-sense-desc = Allows you to perceive the health state o
 changeling-catalog-rapid-recovery-name = Rapid Recovery [EXPERIMENTAL]
 changeling-catalog-rapid-recovery-desc = Rapidly spends chemicals to heal wounds and purge reagents from your bloodstream. Exceptional at healing brute, terrible at healing burn.
                                          Causes jittering and increases damage taken temporarily. Can be used while unconscious or cuffed.
+
+changeling-catalog-adaptive-camouflage-name = Adaptive Camouflage
+changeling-catalog-adaptive-camouflage-desc = Allows you to become fully invisible when standing still and partially invisible when moving. Passively drains chemicals.
+                                         Can be used while unconscious or cuffed.
