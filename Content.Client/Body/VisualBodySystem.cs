@@ -13,6 +13,40 @@ using Robust.Shared.Utility;
 
 namespace Content.Client.Body;
 
+//
+// Nubody Layers:
+// Nubody layers work kinda like a tree for ordering, there are the base branches that are set in the BaseSpeciesLayers proto type.
+// This is the core ordering for layers which go on a body.
+// Organ sprites are on both the body entity and the organ entity.
+// The body will always inherit BaseSpeciesLayers as it will potentially need to show every layer.
+// Individual organs only need to have the layers which they will use.
+// Each organ should have either one layer, its main layer or have none. For example, a torso should start with only the chest layer.
+// Then using <see cref="HumanoidVisualLayersExtension.Sublayers"> the layers which would be dependant on the main layer are added.
+// Dependent layers should always be below the main layer in the BaseSpeciesLayers ordering.
+// The layers like this are added in TryInitLayers().
+// Markings should only use layers which their organ has marked as a dependent layer.
+//
+// These organ layers that are added are often not used for textures,
+// for example, on a torso, the chest layer will be used to show the chest sprite. The other layers like tail, will not be used.
+// Instead they are used as anchors for the markings and damage overlay to add their own layers.
+// When adding a layer, the index of the parent layer is found,
+// this would be 0 if it is off the main layer or maybe 2 or 3 if it off something like the tail layer.
+// The index is incremented by one and a new layer is added at that index, this bumps all the layers above it by one.
+// The ensures that layers for markings and damage are applied directly on top of their organs.
+// While the core layers from BaseSpeciesLayers should never be removed, these layers are free to be removed by their own systems.
+//
+// To apply layers and textures to both the body and the organ an ApplyVisual(Entity<Comp> ent, Entity<SpriteComp> target) pattern is used.
+// The target will either be the body or the organ. This function will find the layers it wants to change by key.
+// There should be an ApplyOrganVisual(Entity<Comp> ent) wrapper for this function. This function will TryComp for the sprite of the organ.
+// Then call ApplyVisual(ent, (ent.Owner, sprite)).
+//
+// Each system which adds overlays should be able to clean up the layers it added, and remove them if needed.
+//
+// TODO: VisualBodyComp, VisualOrganMarkingsComponent, and OrganDamageVisualsComponent should share an interface.
+// TODO: VisualBodyComp stuff should always happen first. The ordering of the other comps should also be deterministic and definable.
+// TODO: Split this file out, each comp should be one file.
+//
+
 public sealed partial class VisualBodySystem : SharedVisualBodySystem
 {
     [Dependency] private IConfigurationManager _cfg = default!;
