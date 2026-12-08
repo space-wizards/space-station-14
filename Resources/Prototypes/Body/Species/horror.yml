@@ -107,6 +107,8 @@
         Blunt: -2
         Piercing: -2
         Slash: -2
+        Poison: -1.5
+        Radiation: -0.5
   - type: MeleeWeapon # Same as ArmbladeHorror,
     soundHit:
       collection: AlienClaw
