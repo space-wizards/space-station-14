@@ -109,4 +109,35 @@ public sealed class OrganCommand : ToolshedCommand
     {
         return organs.Where(it => Is(it, category));
     }
+
+
+    [CommandImplementation("swap")]
+    public void Swap(ProtoId<OrganCategoryPrototype> category, EntityUid firstBody, EntityUid secondBody)
+    {
+        _organRelation ??= GetSys<OrganRelationSystem>();
+
+        if (firstBody == secondBody)
+            return;
+
+        if (Comp<BodyComponent>(firstBody).Organs?.ContainedEntities is not { } firstOrgans
+            || Comp<BodyComponent>(secondBody).Organs?.ContainedEntities is not { } secondOrgans)
+            return;
+
+        var firstOrgan = Typed(firstOrgans, category).First();
+        var secondOrgan = Typed(secondOrgans, category).First();
+
+        var firstParent = Parent(firstOrgan);
+        var secondParent = Parent(secondOrgan);
+
+        if (!firstParent.HasValue || !secondParent.HasValue)
+            return;
+
+        _organRelation.Orphan(firstOrgan);
+        _organRelation.Orphan(secondOrgan);
+
+        Attach(secondParent.Value, firstOrgan);
+        Attach(firstParent.Value, secondOrgan);
+
+        return;
+    }
 }
