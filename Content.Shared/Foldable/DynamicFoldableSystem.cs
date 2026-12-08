@@ -13,7 +13,7 @@ public sealed partial class DynamicFoldableSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnMapInit(Entity<DynamicFoldableComponent> ent, ref MapInitEvent args)
     {
-        if (!TryComp(ent, out FoldableComponent? comp))
+        if (!TryComp<FoldableComponent>(ent, out var comp))
             return;
 
         ToggleFixture(ent, comp.IsFolded);
