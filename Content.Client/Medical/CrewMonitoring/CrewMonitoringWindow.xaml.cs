@@ -130,9 +130,9 @@ public sealed partial class CrewMonitoringWindow : FancyWindow
         // Create department labels and populate lists
         foreach (var department in departments)
         {
-            var departmentSensors = orderedSensors.Where(d => d.JobDepartments.Contains(department));
+            var departmentSensors = orderedSensors.Where(d => d.JobDepartments.Contains(department)).ToArray();
 
-            if (!departmentSensors.Any())
+            if (departmentSensors.Length == 0)
                 continue;
 
             foreach (var sensor in departmentSensors)
