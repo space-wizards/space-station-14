@@ -111,6 +111,7 @@ public sealed class OrganCommand : ToolshedCommand
     }
 
 
+
     [CommandImplementation("swap")]
     public void Swap(ProtoId<OrganCategoryPrototype> category, EntityUid firstBody, EntityUid secondBody)
     {
@@ -126,17 +127,49 @@ public sealed class OrganCommand : ToolshedCommand
         var firstOrgan = Typed(firstOrgans, category).First();
         var secondOrgan = Typed(secondOrgans, category).First();
 
+        Swap(firstOrgan, secondOrgan);
+    }
+
+    public void Swap(EntityUid firstOrgan, EntityUid secondOrgan)
+    {
+        _organRelation ??= GetSys<OrganRelationSystem>();
+
+        if (Comp<OrganComponent>(firstOrgan).Body is not { } firstBody
+            || Comp<OrganComponent>(secondOrgan).Body is not { } secondBody)
+            return;
+
+        if (firstBody == secondBody)
+            return;
+
+        void MoveOrgan(EntityUid parent, EntityUid organ)
+        {
+            _organRelation ??= GetSys<OrganRelationSystem>();
+            var children = Children(organ).ToList();
+            _organRelation.Orphan(organ);
+            Attach(parent, organ);
+            foreach (var child in children)
+            {
+                MoveOrgan(organ, child);
+            }
+        }
+
         var firstParent = Parent(firstOrgan);
         var secondParent = Parent(secondOrgan);
 
         if (!firstParent.HasValue || !secondParent.HasValue)
+        {
+            var firstChildren = Children(firstOrgan).ToList();
+            var secondChildren = Children(secondOrgan).ToList();
+            foreach (var child in firstChildren)
+            {
+                var organ = Typed(secondChildren, Comp<OrganComponent>(child)!.Category!.Value).First();
+                Swap(organ, child);
+            }
             return;
+        }
 
-        _organRelation.Orphan(firstOrgan);
-        _organRelation.Orphan(secondOrgan);
-
-        Attach(secondParent.Value, firstOrgan);
-        Attach(firstParent.Value, secondOrgan);
+        MoveOrgan(secondParent.Value, firstOrgan);
+        MoveOrgan(firstParent.Value, secondOrgan);
 
         return;
     }
