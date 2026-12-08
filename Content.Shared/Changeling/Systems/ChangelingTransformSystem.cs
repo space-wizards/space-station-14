@@ -99,7 +99,20 @@ public sealed partial class ChangelingTransformSystem : EntitySystem
         if (!TryComp<ChangelingIdentityComponent>(ent, out var identity))
             return;
 
-        if (identity.CurrentIdentity == targetIdentity)
+        // Checks if another identity effect is overwriting changelinghood. If it is, we allow re-transforming into the same identity
+        var isCurrentIdentity = true;
+        if (TryComp<ChangelingTransformedComponent>(ent.Owner, out var comp))
+        {
+            isCurrentIdentity = comp.CurrentKey == ChangelingTransformationKey;
+            // also check if the priority is stronger
+            if (comp.CurrentPriority > ent.Comp.TransformationIdentityPriority)
+            {
+                _popup.PopupEntity(Loc.GetString("changeling-transform-failed-priority"), ent.Owner, ent.Owner, PopupType.LargeCaution);
+                return;
+            }
+        }
+
+        if (identity.CurrentIdentity == targetIdentity && isCurrentIdentity)
             return; // don't transform into ourselves
 
         if (!_changelingIdentity.TryGetDataFromIdentity((ent.Owner, identity), targetIdentity.Value, out _))
