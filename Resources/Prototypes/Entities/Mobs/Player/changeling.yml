@@ -210,6 +210,7 @@
   id: ChangelingNightVisionDummy
   categories: [ HideSpawnMenu ]
   components:
+  components:
   - type: NightVision
     enabled: false # Disabled by default
     action: ActionChangelingNightVision
