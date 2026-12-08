@@ -14,33 +14,92 @@ using Robust.Shared.Utility;
 namespace Content.Client.Body;
 
 //
-// Nubody Layers:
-// Nubody layers work kinda like a tree for ordering, there are the base branches that are set in the BaseSpeciesLayers proto type.
-// This is the core ordering for layers which go on a body.
-// Organ sprites are on both the body entity and the organ entity.
-// The body will always inherit BaseSpeciesLayers as it will potentially need to show every layer.
-// Individual organs only need to have the layers which they will use.
-// Each organ should have either one layer, its main layer or have none. For example, a torso should start with only the chest layer.
-// Then using <see cref="HumanoidVisualLayersExtension.Sublayers"> the layers which would be dependant on the main layer are added.
-// Dependent layers should always be below the main layer in the BaseSpeciesLayers ordering.
-// The layers like this are added in TryInitLayers().
-// Markings should only use layers which their organ has marked as a dependent layer.
+// Nubody Layers
+// =============
 //
-// These organ layers that are added are often not used for textures,
-// for example, on a torso, the chest layer will be used to show the chest sprite. The other layers like tail, will not be used.
-// Instead they are used as anchors for the markings and damage overlay to add their own layers.
-// When adding a layer, the index of the parent layer is found,
-// this would be 0 if it is off the main layer or maybe 2 or 3 if it off something like the tail layer.
-// The index is incremented by one and a new layer is added at that index, this bumps all the layers above it by one.
-// The ensures that layers for markings and damage are applied directly on top of their organs.
-// While the core layers from BaseSpeciesLayers should never be removed, these layers are free to be removed by their own systems.
+// OVERVIEW
 //
-// To apply layers and textures to both the body and the organ an ApplyVisual(Entity<Comp> ent, Entity<SpriteComp> target) pattern is used.
-// The target will either be the body or the organ. This function will find the layers it wants to change by key.
-// There should be an ApplyOrganVisual(Entity<Comp> ent) wrapper for this function. This function will TryComp for the sprite of the organ.
-// Then call ApplyVisual(ent, (ent.Owner, sprite)).
+// Layers are ordered like a tree. The root ordering is defined in the
+// BaseSpeciesLayers prototype and describes every base layer that can appear on a body.
+// These base layers are ordered, and must stay in that order even when not all of
+// them are present.
 //
-// Each system which adds overlays should be able to clean up the layers it added, and remove them if needed.
+// Every visible organ has a main base layer, such as the chest layer for the torso organ.
+// Not every base layer has an organ. For example, the tail is
+// not an organ but still has a dedicated layer. These layers exist to order clothing
+// and markings.
+//
+// More layers can be added if a species requires them, they should be kept inside their category.
+// They will need to be added to BaseSpeciesLayers, HumanoidVisualLayers, and HumanoidVisualLayersExtension.Sublayers().
+//
+// Sprites exist on both the body entity and each organ entity:
+//   - The body always inherits all of BaseSpeciesLayers, since it may need to
+//     display any layer.
+//   - An organ only needs the layers it will actually use.
+//
+//
+// ORGAN LAYERS
+//
+// Each organ should define either one main organ layer or none in YAML. For example,
+// a torso starts with only the chest layer. This layer must match
+// VisualOrganComponent.Layer.
+//
+// Layers that depend on the main layer are then added with
+// HumanoidVisualLayersExtension.Sublayers() inside TryInitLayers().
+// Dependent layers must always sit below the main layer in the BaseSpeciesLayers
+// ordering.
+//
+// Markings may only use layers that their organ has declared as dependent layers.
+//
+//
+// ANCHOR LAYERS
+//
+// Many of the layers added to an organ are never textured themselves. On a torso,
+// the chest layer displays the chest sprite, but layers such as tail are unused.
+// They exist purely as anchors, so markings and damage overlays can attach their
+// own layers to them.
+//
+// To add a layer:
+//   1. Find the index of the parent layer. This might be 0 if it hangs off the
+//      main layer, or 2-3 if it hangs off something like the tail layer.
+//   2. Increment that index by one.
+//   3. Insert the new layer at the new index, which bumps every layer above it up by one.
+//   4. If needed repeat step 2 and 3 for as many layers as the system needs.
+//
+// This guarantees that marking and damage layers are drawn directly on top of
+// the organ they belong to.
+//
+// Core layers from BaseSpeciesLayers must never be removed. Layers added on top
+// of them can be removed and each system should be able to fully cleanup the layers added by them.
+//
+// The result of this anchoring is that the layers on a torso may look like this:
+//
+//     Chest Layer
+//     |   |-- Chest marking 1
+//     |   |-- Chest marking 2
+//     |   |-- Chest Brute damage overlay
+//     |   |-- Chest Burn damage overlay
+//     |-- UndergarmentBottom Layer
+//     |   |-- UndergarmentBottom marking 1
+//     |-- UndergarmentTop Layer
+//     |-- Overlay Layer
+//     |-- Tail Layer
+//         |-- Tail marking 1
+//
+//
+// APPLYING VISUALS
+//
+// Layers and textures are applied to both the body and the organ using the pattern:
+//
+//     ApplyVisual(Entity<Comp> ent, Entity<SpriteComp?> target)
+//
+// The target is either the body or the organ. The function finds the layers it
+// needs to change by key. Do not use indices, as they can change whenever another
+// system adds more layers.
+//
+// Each system should also provide an ApplyOrganVisual(Entity<Comp> ent) wrapper
+// which does a TryComp for the organ's sprite, then calls
+// ApplyVisual(ent, (ent.Owner, sprite)).
 //
 // TODO: VisualBodyComp, VisualOrganMarkingsComponent, and OrganDamageVisualsComponent should share an interface.
 // TODO: VisualBodyComp stuff should always happen first. The ordering of the other comps should also be deterministic and definable.
