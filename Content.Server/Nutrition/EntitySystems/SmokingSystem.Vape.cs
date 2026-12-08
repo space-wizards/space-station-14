@@ -11,6 +11,7 @@ using Content.Shared.IdentityManagement;
 using Content.Shared.Interaction;
 using Content.Shared.Nutrition;
 using Content.Shared.Nutrition.EntitySystems;
+using Content.Shared.Verbs;
 
 /// <summary>
 /// System for vapes
@@ -25,6 +26,34 @@ namespace Content.Server.Nutrition.EntitySystems
         [Dependency] private IngestionSystem _ingestion = default!;
         [Dependency] private ExplosionSystem _explosionSystem = default!;
         [Dependency] private PopupSystem _popupSystem = default!;
+
+        /// <summary>
+        /// Checks if the interacting user can use the vape, and adds the interaction verb if they can.
+        /// </summary>
+        [SubscribeLocalEvent]
+        private void OnVerb(Entity<VapeComponent> entity, ref GetVerbsEvent<ActivationVerb> args)
+        {
+            if (!args.CanInteract || !args.CanAccess)
+                return;
+
+            var user = args.User;
+
+            if (!CanUseVape(entity, user, user, showPopup: false)
+                || !_solutionContainerSystem.TryGetRefillableSolution(entity.Owner, out _, out var solution))
+                return;
+
+            var isEmpty = solution.Contents.Count == 0;
+
+            var verb = new ActivationVerb
+            {
+                Act = () => TryUseVape(entity, user, user),
+                Text = Loc.GetString("vape-component-verb-text"),
+                Message = Loc.GetString(!isEmpty ? "vape-component-verb-description-enabled" : "vape-component-verb-description-empty", ("item", entity.Owner)),
+                Disabled = isEmpty,
+            };
+
+            args.Verbs.Add(verb);
+        }
 
         [SubscribeLocalEvent]
         private void OnVapeActivatedEvent(Entity<VapeComponent> entity, ref ActivateInWorldEvent args)
@@ -44,19 +73,26 @@ namespace Content.Server.Nutrition.EntitySystems
             args.Handled = TryUseVape(entity, args.User, args.Target);
         }
 
+        /// <summary>
+        /// Checks if the user has a free mouth and the target can be vaped into.
+        /// </summary>
+        private bool CanUseVape(Entity<VapeComponent> entity, EntityUid user, EntityUid target, bool showPopup = true)
+        {
+            return _solutionContainerSystem.TryGetRefillableSolution(entity.Owner, out _, out _)
+                && HasComp<BloodstreamComponent>(target)
+                && _ingestion.HasMouthAvailable(user, target, showPopup);
+        }
+
         private bool TryUseVape(Entity<VapeComponent> entity, EntityUid user, EntityUid? target)
         {
             var delay = entity.Comp.Delay;
             var forced = true;
             var exploded = false;
 
-            if (!_solutionContainerSystem.TryGetRefillableSolution(entity.Owner, out _, out var solution)
-                || !HasComp<BloodstreamComponent>(target)
-                || !_ingestion.HasMouthAvailable(user, target.Value)
-                )
-            {
+            if (target == null
+                || !CanUseVape(entity, user, target.Value)
+                || !_solutionContainerSystem.TryGetRefillableSolution(entity.Owner, out _, out var solution))
                 return false;
-            }
 
             if (solution.Contents.Count == 0)
             {
