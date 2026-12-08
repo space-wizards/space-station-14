@@ -908,7 +908,7 @@ namespace Content.Server.Database
             }
 
             // The log window selects every type by default so just ignore the filter if it requests all.
-            if (filter.Types != null && filter.Types.Count != AllLogTypesCount)
+            if (filter.Types?.Count > 0 && filter.Types.Count != AllLogTypesCount)
             {
                 query = query.Where(log => filter.Types.Contains(log.Type));
             }
