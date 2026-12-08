@@ -117,7 +117,7 @@
       Performer:
       - condition: !type:OnFireCondition
           inverted: true
-        toggled: true
+        toggled: true # Disables exiting stasis, but allows you to enter it.
   - type: ConfirmableAction
     popup: suicide-regen-action-popup
     confirmWhenToggled: false
