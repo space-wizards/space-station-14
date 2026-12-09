@@ -11,7 +11,6 @@ public sealed partial class ContainerAirComponent : Component
 {
     /// <summary>
     /// Volume of <see cref="Air"/> when this component initializes.
-    /// Set it in the prototype or before adding the component at runtime.
     /// </summary>
     [DataField(required: true)]
     public float AirVolume;
