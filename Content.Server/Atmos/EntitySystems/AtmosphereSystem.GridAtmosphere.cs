@@ -283,11 +283,12 @@ public sealed partial class AtmosphereSystem
             var direction = (AtmosDirection)(1 << i);
             var offset = tile.GridIndices.Offset(direction);
             if (grid.Comp.Tiles.GetValueOrDefault(offset) is not { } adj
-                || adj.AirtightData.BlockedDirections.HasFlag(direction.GetOpposite())
-                || adj.Air is not { } air)
+                || adj.Air is not { } air
+                || adj.AirtightData.BlockedDirections.HasFlag(direction.GetOpposite()))
                 continue;
 
-            adjacent[count++] = air;
+            count++;
+            adjacent[count] = air;
         }
 
         if (count > 0)
