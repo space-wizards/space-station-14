@@ -10,7 +10,6 @@ using Robust.Client.Graphics;
 using Robust.Shared.Configuration;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
-using System.Diagnostics;
 
 namespace Content.Client.Body;
 
@@ -222,11 +221,8 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
         if (!Resolve(target.Owner, ref target.Comp, false))
             return;
 
-        if (!_sprite.LayerMapTryGet(target, ent.Comp.Layer, out var index, false) || !TryInitLayers(ent))
-        {
-            Log.Error($"Layer with key '{ent.Comp.Layer}' does not exist on entity {ToPrettyString(target)}! Trace:\n{Environment.StackTrace}");
+        if (!_sprite.LayerMapTryGet(target, ent.Comp.Layer, out var index, true))
             return;
-        }
 
         _sprite.LayerSetData(target, index, ent.Comp.Data);
 
@@ -251,6 +247,10 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
     private void ApplyOrganVisual(Entity<VisualOrganComponent> ent)
     {
         if (!TryComp<SpriteComponent>(ent, out var sprite))
+            return;
+
+        if (!_sprite.LayerMapTryGet((ent.Owner, sprite), ent.Comp.Layer, out _, false)
+            && !TryInitLayers(ent))
             return;
 
         ApplyVisual(ent, (ent.Owner, sprite));
@@ -417,7 +417,7 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
             applied.Add(marking);
         }
 
-        ent.Comp.AppliedMarkingsByTarget[target.Owner] = applied; // Offbrand
+        ent.Comp.AppliedMarkingsByTarget[target.Owner] = applied;
     }
 
     /// <summary>
