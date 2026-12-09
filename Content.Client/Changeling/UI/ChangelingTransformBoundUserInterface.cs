@@ -60,11 +60,13 @@ public sealed partial class ChangelingTransformBoundUserInterface(EntityUid owne
                 continue;
 
             // Options for selecting identities.
+            var isSelected = currentIdentity == identity.Identity;
             var option = new RadialMenuActionOption<NetEntity>(SendIdentitySelect, EntMan.GetNetEntity(identity.Identity.Value))
             {
                 IconSpecifier = RadialMenuIconSpecifier.With(identity.Identity.Value),
                 ToolTip = Loc.GetString("changeling-transform-bui-select-entity", ("entity", identity.Identity)),
-                IsSelected = currentIdentity == identity.Identity
+                IsSelected = isSelected,
+                IsDisabled = isSelected
             };
             buttons.Add(option);
 
@@ -78,9 +80,10 @@ public sealed partial class ChangelingTransformBoundUserInterface(EntityUid owne
             var dropOption = new RadialMenuActionOption<NetEntity>(SendIdentityDrop, EntMan.GetNetEntity(identity.Identity.Value))
             {
                 IconSpecifier = RadialMenuIconSpecifier.With(identity.Identity.Value),
-                ToolTip = (currentIdentity == identity.Identity)
+                ToolTip = isSelected
                     ? Loc.GetString("changeling-transform-bui-drop-identity-cannot-drop")
                     : Loc.GetString("changeling-transform-bui-drop-identity-entity", ("entity", identity.Identity)),
+                IsDisabled = !droppable
             };
             if(!droppable)
                 dropOption.AddStyleClass(StyleClass.Negative);
