@@ -17,9 +17,9 @@
   - type: RetractableItemAction
     spawnedPrototype: Armblade
     summonSounds:
-      collection: armblade # Placeholder
+      collection: armblade
     retractSounds:
-      collection: armblade # Placeholder
+      collection: armblade
   - type: ChangelingHorrorDisable
     toggleOff: true
 
