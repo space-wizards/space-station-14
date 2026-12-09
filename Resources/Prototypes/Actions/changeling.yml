@@ -17,9 +17,9 @@
   - type: RetractableItemAction
     spawnedPrototype: Armblade
     summonSounds:
-      collection: gib # Placeholder
+      collection: armblade # Placeholder
     retractSounds:
-      collection: gib # Placeholder
+      collection: armblade # Placeholder
   - type: ChangelingHorrorDisable
     toggleOff: true
 
@@ -654,7 +654,7 @@
       cleanseRate: 5
     - !type:PlaySound
       sound:
-        path: /Audio/Effects/lightburn.ogg # Good god please grant us more SFX
+        collection: RapidRecovery # Good god please grant us more SFX // I'm here to rescue you. I love you.
 
 - type: entity
   parent: BaseAction
