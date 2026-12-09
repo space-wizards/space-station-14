@@ -72,7 +72,7 @@
 
 - type: entity
   name: CentComm rubber stamp
-  parent: RubberStampBase
+  parent: [RubberStampBase, BaseCentcommContraband]
   id: RubberStampCentcom
   categories: [ DoNotMap ]
   components:
