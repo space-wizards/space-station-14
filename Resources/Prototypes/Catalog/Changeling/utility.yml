@@ -82,8 +82,9 @@
 
 - type: listing
   id: ChangelingRapidRecoveryII
-  name: changeling-catalog-rapid-recovery-name
-  description: changeling-catalog-rapid-recovery-desc
+  name: changeling-catalog-rapid-recovery-tier-2-name
+  description: changeling-catalog-rapid-recovery-tier-2-desc
+  icon: { sprite: /Textures/Interface/Actions/changeling2.rsi, state: fleshmend }
   applyToMob: true
   cost:
     ChangelingDNA: 10
@@ -92,20 +93,27 @@
   conditions:
   - !type:ListingLimitedStockCondition
     stock: 1
+  - !type:BuyBeforeCondition
+    whitelist:
+    - ChangelingRapidRecovery
   productUpgradeId: ChangelingRapidRecoveryIII
 
 - type: listing
   id: ChangelingRapidRecoveryIII
-  name: changeling-catalog-rapid-recovery-name
-  description: changeling-catalog-rapid-recovery-desc
+  name: changeling-catalog-rapid-recovery-tier-3-name
+  description: changeling-catalog-rapid-recovery-tier-3-desc
+  icon: { sprite: /Textures/Interface/Actions/changeling2.rsi, state: fleshmend }
   applyToMob: true
   cost:
-    ChangelingDNA: 10
+    ChangelingDNA: 5
   categories:
   - ChangelingStoreUtility
   conditions:
   - !type:ListingLimitedStockCondition
     stock: 1
+  - !type:BuyBeforeCondition
+    whitelist:
+    - ChangelingRapidRecoveryII
   productUpgradeId: ChangelingRapidRecoveryIII
 
 # Health Sense

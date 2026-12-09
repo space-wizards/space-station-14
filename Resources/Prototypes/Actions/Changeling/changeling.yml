@@ -444,9 +444,9 @@
   name: Rapid Recovery+
   components:
   - type: Sprite
-    sprite: Interface/Actions/changeling2.rsi
     layers:
     - state: fleshmend
+    - state: tier2
   - type: EntityEffectAction
     targetUser: true
     effects:
@@ -477,9 +477,9 @@
   name: Rapid Recovery++
   components:
   - type: Sprite
-    sprite: Interface/Actions/changeling2.rsi
     layers:
     - state: fleshmend
+    - state: tier3
   - type: DoAfterArgs
     examineText: null # Silent!
   - type: EntityEffectAction
