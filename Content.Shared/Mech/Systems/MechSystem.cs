@@ -2,6 +2,7 @@ using Content.Shared.Actions;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Destructible;
+using Content.Shared.DoAfter;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Components;
 using Content.Shared.Mech.Components;
@@ -11,7 +12,9 @@ using Content.Shared.Power.EntitySystems;
 using Content.Shared.PowerCell;
 using Content.Shared.PowerCell.Components;
 using Content.Shared.Storage.Components;
+using Content.Shared.Tools;
 using Content.Shared.Tools.Components;
+using Content.Shared.Tools.Systems;
 using Content.Shared.Vehicle;
 using Content.Shared.Vehicle.Components;
 using Content.Shared.Vehicle.Systems;
@@ -22,6 +25,7 @@ using Content.Shared.Whitelist;
 using Robust.Shared.Collections;
 using Robust.Shared.Containers;
 using Robust.Shared.Network;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
 namespace Content.Shared.Mech.Systems;
@@ -43,8 +47,12 @@ public abstract partial class MechSystem : EntitySystem
     [Dependency] private SharedBatterySystem _battery = default!;
     [Dependency] private ItemSlotsSystem _itemSlots = default!;
     [Dependency] private PowerCellSystem _powerCell = default!;
+    [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private SharedToolSystem _toolSystem = default!;
     [Dependency] protected VehicleSystem Vehicle = default!;
     [Dependency] private EntityWhitelistSystem _whitelistSystem = default!;
+
+    private static readonly ProtoId<ToolQualityPrototype> PryingQuality = "Prying";
 
     [SubscribeLocalEvent]
     private void OnMechCanMoveEvent(Entity<MechComponent> ent, ref VehicleCanRunEvent args)
@@ -89,6 +97,33 @@ public abstract partial class MechSystem : EntitySystem
 
         if (!panelComp.Open || args.User == mech.Owner)
             args.Cancelled = true;
+    }
+
+    [SubscribeLocalEvent]
+    private void OnInteractUsing(EntityUid uid, MechComponent component, InteractUsingEvent args)
+    {
+        if (TryComp<WiresPanelComponent>(uid, out var panel) && !panel.Open)
+            return;
+
+        if (!_toolSystem.HasQuality(args.Used, PryingQuality) || !_powerCell.HasBattery(uid))
+            return;
+
+        var doAfterEventArgs = new DoAfterArgs(EntityManager, args.User, component.BatteryRemovalDelay,
+            new RemoveBatteryEvent(), uid, target: uid, used: args.Used)
+        {
+            BreakOnMove = true
+        };
+
+        _doAfter.TryStartDoAfter(doAfterEventArgs);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnRemoveBattery(EntityUid uid, MechComponent component, RemoveBatteryEvent args)
+    {
+        if (args.Cancelled || args.Handled)
+            return;
+
+        args.Handled = RemoveBattery(uid);
     }
 
     private void UpdateMechBatteryState(EntityUid uid, MechComponent mech)

@@ -3,19 +3,12 @@ using Content.Server.Atmos.EntitySystems;
 using Content.Server.Body.Systems;
 using Content.Server.Mech.Components;
 using Content.Shared.Atmos;
-using Content.Shared.DoAfter;
-using Content.Shared.Interaction;
 using Content.Shared.Mech;
 using Content.Shared.Mech.Components;
 using Content.Shared.Mech.Systems;
 using Content.Shared.Power.EntitySystems;
-using Content.Shared.PowerCell;
-using Content.Shared.Tools;
-using Content.Shared.Tools.Systems;
 using Content.Shared.Vehicle.Components;
-using Content.Shared.Wires;
 using Robust.Server.GameObjects;
-using Robust.Shared.Prototypes;
 
 namespace Content.Server.Mech.Systems;
 
@@ -23,40 +16,8 @@ namespace Content.Server.Mech.Systems;
 public sealed partial class ServerMechSystem : MechSystem
 {
     [Dependency] private AtmosphereSystem _atmosphere = default!;
-    [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
-    [Dependency] private SharedToolSystem _toolSystem = default!;
-    [Dependency] private PowerCellSystem _powerCell = default!;
     [Dependency] private SharedBatterySystem _battery = default!;
-
-    private static readonly ProtoId<ToolQualityPrototype> PryingQuality = "Prying";
-
-    [SubscribeLocalEvent]
-    private void OnInteractUsing(EntityUid uid, MechComponent component, InteractUsingEvent args)
-    {
-        if (TryComp<WiresPanelComponent>(uid, out var panel) && !panel.Open)
-            return;
-
-        if (!_toolSystem.HasQuality(args.Used, PryingQuality) || !_powerCell.HasBattery(uid))
-            return;
-
-        var doAfterEventArgs = new DoAfterArgs(EntityManager, args.User, component.BatteryRemovalDelay,
-            new RemoveBatteryEvent(), uid, target: uid, used: args.Used)
-        {
-            BreakOnMove = true
-        };
-
-        _doAfter.TryStartDoAfter(doAfterEventArgs);
-    }
-
-    [SubscribeLocalEvent]
-    private void OnRemoveBattery(EntityUid uid, MechComponent component, RemoveBatteryEvent args)
-    {
-        if (args.Cancelled || args.Handled)
-            return;
-
-        args.Handled = RemoveBattery(uid);
-    }
 
     [SubscribeLocalEvent]
     private void OnMapInit(EntityUid uid, MechComponent component, MapInitEvent args)
@@ -107,7 +68,6 @@ public sealed partial class ServerMechSystem : MechSystem
         }
 
         var (batteryCharge, batteryMaxCharge) = _battery.GetCharge(uid);
-
         var state = new MechBoundUiState
         {
             EquipmentStates = ev.States,
