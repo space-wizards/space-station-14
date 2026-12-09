@@ -97,6 +97,8 @@
     fillBaseName: watertank-2-
   - type: ExaminableSolution
     solution: tank
+  - type: MixableSolution
+    solution: tank
 
 - type: entity
   parent: WaterTank
@@ -182,8 +184,6 @@
       reagents:
       - ReagentId: Water
         Quantity: 3840 # This is *100, 000* on /tg/
-  - type: ExaminableSolution
-    solution: tank
   - type: ReagentTank
     transferAmount: 100
 
