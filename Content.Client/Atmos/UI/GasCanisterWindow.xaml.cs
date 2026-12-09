@@ -72,13 +72,9 @@ namespace Content.Client.Atmos.UI
         public void SetPortStatus(bool status)
         {
             if (status)
-            {
                 PortStatusLabel.Text = Loc.GetString("comp-gas-canister-ui-port-connected");
-            }
             else
-            {
                 PortStatusLabel.Text = Loc.GetString("comp-gas-canister-ui-port-disconnected");
-            }
         }
 
         public void SetTankLabel(string? label)
@@ -112,6 +108,7 @@ namespace Content.Client.Atmos.UI
 
             if (!ReleasePressureSlider.Grabbed)
                 ReleasePressureSlider.SetValueWithoutEvent(pressure);
+
             ReleasePressure.Value = pressure;
         }
 

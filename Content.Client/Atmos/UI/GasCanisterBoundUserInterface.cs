@@ -51,7 +51,6 @@ public sealed class GasCanisterBoundUserInterface(EntityUid owner, Enum uiKey) :
     /// <summary>
     /// Update the UI state based on server-sent info
     /// </summary>
-    /// <param name="state"></param>
     protected override void UpdateState(BoundUserInterfaceState state)
     {
         base.UpdateState(state);

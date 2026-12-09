@@ -1,4 +1,5 @@
 using Content.Shared.Anomaly;
+using Content.Shared.Anomaly.Components;
 using JetBrains.Annotations;
 using Robust.Client.UserInterface;
 

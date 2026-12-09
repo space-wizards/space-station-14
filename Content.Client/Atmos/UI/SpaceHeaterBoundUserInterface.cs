@@ -52,7 +52,7 @@ public sealed class SpaceHeaterBoundUserInterface(EntityUid owner, Enum uiKey) :
     }
 
     /// <summary>
-    ///     Update the UI state based on server-sent info
+    /// Update the UI state based on server-sent info.
     /// </summary>
     /// <param name="state"></param>
     protected override void UpdateState(BoundUserInterfaceState state)
