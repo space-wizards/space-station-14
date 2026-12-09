@@ -1,8 +1,8 @@
 using System.Numerics;
 using Content.Shared.Access.Systems;
 using Content.Shared.ActionBlocker;
+using Content.Shared.Body.Systems;
 using Content.Shared.Clothing;
-using Content.Shared.Damage.Systems;
 using Content.Shared.DoAfter;
 using Content.Shared.Emp;
 using Content.Shared.Examine;
@@ -14,6 +14,9 @@ using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Station.Systems;
+using Content.Shared.StationRecords;
+using Content.Shared.StationRecords.Components;
+using Content.Shared.StationRecords.Systems;
 using Content.Shared.Verbs;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
@@ -28,7 +31,6 @@ public abstract partial class SharedSuitSensorSystem : EntitySystem
     [Dependency] private MobStateSystem _mobStateSystem = default!;
     [Dependency] private SharedPopupSystem _popupSystem = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
-    [Dependency] private MobThresholdSystem _mobThresholdSystem = default!;
     [Dependency] private SharedInteractionSystem _interactionSystem = default!;
     [Dependency] private SharedDoAfterSystem _doAfterSystem = default!;
     [Dependency] private ActionBlockerSystem _actionBlocker = default!;
@@ -36,7 +38,8 @@ public abstract partial class SharedSuitSensorSystem : EntitySystem
     [Dependency] private SharedIdCardSystem _idCardSystem = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private StationRecordsSystem _records = default!;
+    [Dependency] private HealthSeveritySystem _severity = default!;
 
     [Dependency] private EntityQuery<SuitSensorComponent> _sensorQuery = default!;
 
@@ -371,16 +374,27 @@ public abstract partial class SharedSuitSensorSystem : EntitySystem
         var userJob = Loc.GetString("suit-sensor-component-unknown-job");
         var userJobIcon = "JobIconNoId";
         var userJobDepartments = new List<string>();
+        string? userJobProto = null;
 
         if (_idCardSystem.TryFindIdCard(sensor.User.Value, out var card))
         {
-            if (card.Comp.FullName != null)
-                userName = card.Comp.FullName;
-            if (card.Comp.LocalizedJobTitle != null)
-                userJob = card.Comp.LocalizedJobTitle;
-            userJobIcon = card.Comp.JobIcon;
+            if (card.Value.Comp.FullName != null)
+                userName = card.Value.Comp.FullName;
+            if (card.Value.Comp.LocalizedJobTitle != null)
+                userJob = card.Value.Comp.LocalizedJobTitle;
+            if (card.Value.Comp.JobPrototype != null)
+                userJobProto = card.Value.Comp.JobPrototype;
 
-            foreach (var department in card.Comp.JobDepartments)
+            if (TryComp<StationRecordKeyStorageComponent>(card.Value.Owner, out var keyStorage)
+                && keyStorage.Key is { } key
+                && _records.TryGetRecord<GeneralStationRecord>(key, out var record))
+            {
+                userJobProto = record.JobPrototype;
+            }
+
+            userJobIcon = card.Value.Comp.JobIcon;
+
+            foreach (var department in card.Value.Comp.JobDepartments)
                 userJobDepartments.Add(Loc.GetString(ProtoMan.Index(department).Name));
         }
 
@@ -389,30 +403,11 @@ public abstract partial class SharedSuitSensorSystem : EntitySystem
         if (TryComp(sensor.User.Value, out MobStateComponent? mobState))
             isAlive = !_mobStateSystem.IsDead(sensor.User.Value, mobState);
 
-        // get mob total damage
-        var totalDamage = _damageable.GetTotalDamage(sensor.User.Value).Int();
-
-        // Get mob total damage crit threshold
-        int? totalDamageThreshold = null;
-        if (_mobThresholdSystem.TryGetThresholdForState(sensor.User.Value, MobState.Critical, out var critThreshold))
-            totalDamageThreshold = critThreshold.Value.Int();
-
         // finally, form suit sensor status
-        var status = new SuitSensorStatus(GetNetEntity(sensor.User.Value), GetNetEntity(ent.Owner), userName, userJob, userJobIcon, userJobDepartments);
+        var status = new SuitSensorStatus(GetNetEntity(sensor.User.Value), GetNetEntity(ent.Owner), userName, userJob, userJobIcon, userJobDepartments, userJobProto);
         switch (sensor.Mode)
         {
-            case SuitSensorMode.SensorBinary:
-                status.IsAlive = isAlive;
-                break;
-            case SuitSensorMode.SensorVitals:
-                status.IsAlive = isAlive;
-                status.TotalDamage = totalDamage;
-                status.TotalDamageThreshold = totalDamageThreshold;
-                break;
             case SuitSensorMode.SensorCords:
-                status.IsAlive = isAlive;
-                status.TotalDamage = totalDamage;
-                status.TotalDamageThreshold = totalDamageThreshold;
                 EntityCoordinates coordinates;
 
                 if (transform.GridUid != null)
@@ -432,9 +427,16 @@ public abstract partial class SharedSuitSensorSystem : EntitySystem
                 }
 
                 status.Coordinates = GetNetCoordinates(coordinates);
+                goto case SuitSensorMode.SensorVitals;
+
+            case SuitSensorMode.SensorVitals:
+                status.IconIndex = _severity.GetDamageSeverity((sensor.User.Value, mobState, null, null), MobState.Alive, 5);
+                goto case SuitSensorMode.SensorBinary;
+
+            case SuitSensorMode.SensorBinary:
+                status.IsAlive = isAlive;
                 break;
         }
-
         return status;
     }
 }

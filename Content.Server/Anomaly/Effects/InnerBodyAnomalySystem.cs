@@ -21,7 +21,7 @@ namespace Content.Server.Anomaly.Effects;
 public sealed partial class InnerBodyAnomalySystem : SharedInnerBodyAnomalySystem
 {
     [Dependency] private IAdminLogManager _adminLog = default!;
-    [Dependency] private AnomalySystem _anomaly = default!;
+    [Dependency] private ServerAnomalySystem _anomaly = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private GibbingSystem _gibbing = default!;
     [Dependency] private IChatManager _chat = default!;
