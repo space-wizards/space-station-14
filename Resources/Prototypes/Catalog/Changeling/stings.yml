@@ -1,3 +1,5 @@
+# Stings theoretically fall into other categories, but there is so many, might as well keep them in their own file.
+
 # Extract DNA
 - type: listing
   id: ChangelingStingDna

@@ -362,6 +362,10 @@
   name: Rapid Recovery
   description: "Rapidly closes our wounds and purges chemicals out of our bloodstream. It is painful and weakens us. \n\nRequires 10 Chemicals."
   components:
+  - type: ActionUpgrade
+    effectedLevels:
+      2: ActionChangelingRapidRecoveryII
+      3: ActionChangelingRapidRecoveryIII
   - type: Action
     useDelay: 1
     itemIconStyle: BigAction
