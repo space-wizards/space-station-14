@@ -25,6 +25,8 @@
       - SemiAuto
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/batrifle.ogg
+      params:
+        variation: 0.075
   - type: ChamberMagazineAmmoProvider
     soundRack:
       path: /Audio/Weapons/Guns/Cock/sf_rifle_cock.ogg
@@ -54,9 +56,9 @@
     price: 500
 
 - type: entity
-  name: AKMS
   parent: [BaseWeaponRifle, BaseSecurityContraband]
   id: WeaponRifleAk
+  name: AKM
   description: A somewhat battered combat rifle of a design originating from old Earth. Favored by criminals, militias, and terrorists due to its famed reliability and easy-to-manufacture design. Feeds from .30 rifle magazines.
   components:
   - type: Sprite
@@ -74,6 +76,8 @@
     angleDecay: 9.5
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/rifle2.ogg
+      params:
+        variation: 0.075
   - type: ChamberMagazineAmmoProvider
     soundRack:
       path: /Audio/Weapons/Guns/Cock/ltrifle_cock.ogg
@@ -128,6 +132,8 @@
     angleDecay: 9.5
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/ltrifle.ogg
+      params:
+        variation: 0.075
   - type: ItemSlots
     slots:
       gun_magazine:
@@ -203,9 +209,11 @@
     sprite: Objects/Weapons/Guns/Rifles/estoc.rsi
   - type: Gun
     minAngle: 21
-    maxAngle: 32 
+    maxAngle: 32
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/estocshot.ogg
+      params:
+        variation: 0.075
     shotsPerBurst: 3
     selectedMode: Burst
     availableModes:

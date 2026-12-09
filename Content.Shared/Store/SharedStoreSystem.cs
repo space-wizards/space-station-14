@@ -209,12 +209,24 @@ public abstract partial class SharedStoreSystem : EntitySystem
                 return false;
         }
 
+        // test if this needs to be cancelled
+        var ev = new StoreCurrencyChangedEvent()
+        {
+            Changes = currency
+        };
+
+        RaiseLocalEvent(uid, ev);
+
+        if (ev.Cancelled)
+            return true;
+
         foreach (var type in currency)
         {
             if (!store.Balance.TryAdd(type.Key, type.Value))
                 store.Balance[type.Key] += type.Value;
         }
 
+        DirtyField(uid, store, nameof(StoreComponent.Balance));
         UpdateUserInterface(null, uid, store);
         return true;
     }
@@ -222,6 +234,13 @@ public abstract partial class SharedStoreSystem : EntitySystem
     private void OnIntrinsicStoreAction(Entity<StoreComponent> ent, ref IntrinsicStoreActionEvent args)
     {
         ToggleUi(args.Performer, ent.Owner, ent.Comp);
+    }
+
+    public override void Update(float frameTime)
+    {
+        base.Update(frameTime);
+
+        UpdateGenerator(frameTime);
     }
 }
 
@@ -251,3 +270,14 @@ public sealed class CurrencyInsertAttemptEvent : CancellableEntityEventArgs
     }
 }
 
+/// <summary>
+/// Raised when someone tries to change the amount of currency in a store.
+/// If this is cancelled, the currency will be considered "consumed" and <see cref="TryAddCurrency"/> will not return false.
+/// </summary>
+public sealed class StoreCurrencyChangedEvent : CancellableEntityEventArgs
+{
+    /// <summary>
+    ///  Currency changes that are attempted
+    /// </summary>
+    public Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2> Changes = new();
+}
