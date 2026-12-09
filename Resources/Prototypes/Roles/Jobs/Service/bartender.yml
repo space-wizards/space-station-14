@@ -1,4 +1,5 @@
 - type: job
+  parent: BaseStationCrewJob
   id: Bartender
   name: job-name-bartender
   description: job-description-bartender

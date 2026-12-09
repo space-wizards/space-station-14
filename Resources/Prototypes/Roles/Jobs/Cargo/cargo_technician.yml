@@ -1,4 +1,5 @@
 - type: job
+  parent: BaseStationCrewJob
   id: CargoTechnician
   name: job-name-cargotech
   description: job-description-cargotech

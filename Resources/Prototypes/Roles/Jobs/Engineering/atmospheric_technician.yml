@@ -1,4 +1,5 @@
 - type: job
+  parent: BaseStationCrewJob
   id: AtmosphericTechnician
   name: job-name-atmostech
   description: job-description-atmostech

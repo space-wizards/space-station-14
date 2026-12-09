@@ -1,4 +1,5 @@
 - type: job
+  parent: BaseStationCrewJob
   id: Quartermaster
   name: job-name-qm
   description: job-description-qm

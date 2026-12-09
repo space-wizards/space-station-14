@@ -1,4 +1,5 @@
 - type: job
+  parent: BaseStationCrewJob
   id: ChiefEngineer
   name: job-name-ce
   description: job-description-ce

@@ -1,4 +1,5 @@
 - type: job
+  parent: BaseStationCrewJob
   id: HeadOfPersonnel
   name: job-name-hop
   description: job-description-hop

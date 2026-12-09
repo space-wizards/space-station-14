@@ -1,4 +1,5 @@
 - type: job
+  parent: BaseStationCrewJob
   id: Janitor
   name: job-name-janitor
   description: job-description-janitor

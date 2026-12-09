@@ -1,4 +1,5 @@
 - type: job
+  parent: BaseStationCrewJob
   id: CentralCommandOfficial
   name: job-name-centcommoff
   description: job-description-centcommoff

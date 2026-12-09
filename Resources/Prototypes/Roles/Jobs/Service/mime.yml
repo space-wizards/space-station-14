@@ -1,4 +1,5 @@
 - type: job
+  parent: BaseStationCrewJob
   id: Mime
   name: job-name-mime
   description: job-description-mime

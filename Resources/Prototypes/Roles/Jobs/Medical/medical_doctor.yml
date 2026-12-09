@@ -1,4 +1,5 @@
 - type: job
+  parent: BaseStationCrewJob
   id: MedicalDoctor
   name: job-name-doctor
   description: job-description-doctor
