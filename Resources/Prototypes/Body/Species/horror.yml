@@ -96,6 +96,9 @@
   # it speaks like a SPOOKY MONSTER!!!!
   - type: Speech
     speechVerb: Horror
+  - type: Bloodstream
+    bleedReductionAmount: 1
+    bloodRefreshAmount: 2
   - type: PassiveDamage
     allowedStates: # it is hard to kill
     - Alive
@@ -108,7 +111,6 @@
         Piercing: -2
         Slash: -2
         Poison: -1
-        Radiation: -0.5
   - type: MeleeWeapon # Same as ArmbladeHorror,
     soundHit:
       collection: AlienClaw
