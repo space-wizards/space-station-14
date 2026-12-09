@@ -207,7 +207,7 @@ public sealed partial class ServerMechSystem : MechSystem
     [SubscribeLocalEvent]
     private void OnGetFilterAir(Entity<MechComponent> ent, ref GetFilterAirEvent args)
     {
-        if (args.Air != null || !_containerAir.TryGetAir(ent, out var air))
+        if (args.Air != null || !_containerAir.TryGetAirtightAir(ent, out var air))
             return;
 
         args.Air = air;
