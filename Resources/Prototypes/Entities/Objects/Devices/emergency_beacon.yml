@@ -23,7 +23,7 @@
     sound:
       path: /Audio/Items/Flare/flare_on.ogg
   - type: TwoStageTrigger # This delays the actual beacon to give antags time to escape
-    triggerDelay: 30
+    triggerDelay: 10
     components:
     - type: PointLight
       color: "#0000FF"
@@ -31,7 +31,7 @@
       radius: 1.1
       falloff: 1
   - type: TimerTrigger # This will delete the beacon and play beeps
-    delay: 210 # Active for 3 minutes plus 30 second delay
+    delay: 190 # Active for 3 minutes plus 10 second delay
     examinable: false
     beepSound:
       path: "/Audio/Effects/beep1.ogg"
