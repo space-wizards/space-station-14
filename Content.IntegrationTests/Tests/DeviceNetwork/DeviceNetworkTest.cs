@@ -1,24 +1,31 @@
+#nullable enable
 using System.Numerics;
 using Content.IntegrationTests.Fixtures;
+using Content.IntegrationTests.Fixtures.Attributes;
 using Content.Shared.DeviceNetwork;
 using Content.Shared.DeviceNetwork.Systems;
+using Content.Shared.DeviceNetwork.Components;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
-using Content.Shared.DeviceNetwork.Components;
+using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests.DeviceNetwork;
 
-[TestFixture]
 [TestOf(typeof(DeviceNetworkComponent))]
 [TestOf(typeof(WiredNetworkComponent))]
 [TestOf(typeof(WirelessNetworkComponent))]
 public sealed class DeviceNetworkTest : GameTest
 {
+    private const string DummyNetworkDevice = "DummyNetworkDevice";
+    private const string DummyWiredNetworkDevice = "DummyWiredNetworkDevice";
+    private const string WirelessNetworkDeviceDummy = "WirelessNetworkDeviceDummy";
+    private static readonly EntProtoId CableApcExtension = "CableApcExtension";
+
     [TestPrototypes]
-    private const string Prototypes = @"
+    private const string Prototypes = $@"
 - type: entity
-  name: DummyNetworkDevice
-  id: DummyNetworkDevice
+  name: {DummyNetworkDevice}
+  id: {DummyNetworkDevice}
   components:
     - type: DeviceNetwork
       deviceNets:
@@ -27,8 +34,8 @@ public sealed class DeviceNetworkTest : GameTest
       receiveFrequency: 100
 
 - type: entity
-  name: DummyWiredNetworkDevice
-  id: DummyWiredNetworkDevice
+  name: {DummyWiredNetworkDevice}
+  id: {DummyWiredNetworkDevice}
   components:
     - type: DeviceNetwork
       deviceNets:
@@ -39,8 +46,8 @@ public sealed class DeviceNetworkTest : GameTest
     - type: ApcPowerReceiver
 
 - type: entity
-  name: WirelessNetworkDeviceDummy
-  id: WirelessNetworkDeviceDummy
+  name: {WirelessNetworkDeviceDummy}
+  id: {WirelessNetworkDeviceDummy}
   components:
     - type: DeviceNetwork
       transmitFrequency: 100
@@ -49,24 +56,20 @@ public sealed class DeviceNetworkTest : GameTest
       - Wireless
     - type: WirelessNetwork
       range: 100
-        ";
+";
+
+    [SidedDependency(Side.Server)] private DeviceNetworkSystem _sDeviceNetworkSystem = default!;
+    [SidedDependency(Side.Server)] private DeviceNetworkTestSystem _sDeviceNetworkTestSystem = default!;
 
     [Test]
     public async Task NetworkDeviceSendAndReceive()
     {
-        var pair = Pair;
-        var server = pair.Server;
-
-        var entityManager = server.ResolveDependency<IEntityManager>();
-        var deviceNetSystem = entityManager.EntitySysManager.GetEntitySystem<DeviceNetworkSystem>();
-        var deviceNetTestSystem = entityManager.EntitySysManager.GetEntitySystem<DeviceNetworkTestSystem>();
-
         EntityUid device1 = default;
         EntityUid device2 = default;
-        DeviceNetworkComponent networkComponent1 = null;
-        DeviceNetworkComponent networkComponent2 = null;
+        DeviceNetworkComponent networkComponent1 = null!;
+        DeviceNetworkComponent networkComponent2 = null!;
 
-        await server.WaitAssertion(() =>
+        await Server.WaitAssertion(() =>
         {
             var payload = new TestPayload
             {
@@ -75,74 +78,63 @@ public sealed class DeviceNetworkTest : GameTest
                 TestBool = true
             };
 
-            device1 = entityManager.Spawn("DummyNetworkDevice", MapCoordinates.Nullspace);
-
-            Assert.That(entityManager.TryGetComponent(device1, out networkComponent1), Is.True);
-            Assert.Multiple(() =>
+            device1 = SSpawn(DummyNetworkDevice);
+            networkComponent1 = SComp<DeviceNetworkComponent>(device1);
+            using (Assert.EnterMultipleScope())
             {
                 Assert.That(networkComponent1.ReceiveFrequency, Is.Not.Null);
                 Assert.That(networkComponent1.Address, Is.Not.EqualTo(DeviceAddress.Invalid));
-            });
+            }
 
-            device2 = entityManager.Spawn("DummyNetworkDevice", MapCoordinates.Nullspace);
-
-            Assert.That(entityManager.TryGetComponent(device2, out networkComponent2), Is.True);
-            Assert.Multiple(() =>
+            device2 = SSpawn(DummyNetworkDevice);
+            networkComponent2 = SComp<DeviceNetworkComponent>(device2);
+            using (Assert.EnterMultipleScope())
             {
                 Assert.That(networkComponent1.ReceiveFrequency, Is.Not.Null);
                 Assert.That(networkComponent2.Address, Is.Not.EqualTo(DeviceAddress.Invalid));
 
                 Assert.That(networkComponent1.Address, Is.Not.EqualTo(networkComponent2.Address));
-            });
+            }
 
-            deviceNetSystem.SendPacket(device1, networkComponent2.Address, ref payload, networkComponent2.ReceiveFrequency.Value);
-            Assert.That(payload, Is.EqualTo(deviceNetTestSystem.LastPayload));
+            _sDeviceNetworkSystem.SendPacket(device1, networkComponent2.Address, ref payload, networkComponent2.ReceiveFrequency!.Value);
+            Assert.That(payload, Is.EqualTo(_sDeviceNetworkTestSystem.LastPayload));
         });
     }
 
     [Test]
     public async Task WirelessNetworkDeviceSendAndReceive()
     {
-        var pair = Pair;
-        var server = pair.Server;
-        var testMap = await pair.CreateTestMap();
-        var coordinates = testMap.GridCoords;
-
-        var entityManager = server.ResolveDependency<IEntityManager>();
-        var deviceNetSystem = entityManager.EntitySysManager.GetEntitySystem<DeviceNetworkSystem>();
-        var deviceNetTestSystem = entityManager.EntitySysManager.GetEntitySystem<DeviceNetworkTestSystem>();
+        await CreateTestMap();
+        var coordinates = TestMap.GridCoords;
 
         EntityUid device1 = default;
         EntityUid device2 = default;
-        DeviceNetworkComponent networkComponent1 = null;
-        DeviceNetworkComponent networkComponent2 = null;
-        WirelessNetworkComponent wirelessNetworkComponent = null;
+        DeviceNetworkComponent networkComponent1 = null!;
+        DeviceNetworkComponent networkComponent2 = null!;
+        WirelessNetworkComponent wirelessNetworkComponent = null!;
 
-        await server.WaitAssertion(() =>
+        await Server.WaitAssertion(() =>
         {
-            device1 = entityManager.SpawnAtPosition("WirelessNetworkDeviceDummy", coordinates);
+            device1 = SSpawnAtPosition(WirelessNetworkDeviceDummy, coordinates);
+            networkComponent1 = SComp<DeviceNetworkComponent>(device1);
+            wirelessNetworkComponent = SComp<WirelessNetworkComponent>(device1);
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(entityManager.TryGetComponent(device1, out networkComponent1), Is.True);
-                Assert.That(entityManager.TryGetComponent(device1, out wirelessNetworkComponent), Is.True);
-            });
-            Assert.Multiple(() =>
+            using (Assert.EnterMultipleScope())
             {
                 Assert.That(networkComponent1.ReceiveFrequency, Is.Not.Null);
                 Assert.That(networkComponent1.Address, Is.Not.EqualTo(DeviceAddress.Invalid));
-            });
+            }
 
-            device2 = entityManager.Spawn("WirelessNetworkDeviceDummy", new MapCoordinates(new Vector2(0, 50), testMap.MapId));
+            device2 = SSpawnAtPosition(WirelessNetworkDeviceDummy, new EntityCoordinates(TestMap.Grid, new Vector2(0, 50)));
 
-            Assert.That(entityManager.TryGetComponent(device2, out networkComponent2), Is.True);
-            Assert.Multiple(() =>
+            networkComponent2 = SComp<DeviceNetworkComponent>(device2);
+            using (Assert.EnterMultipleScope())
             {
                 Assert.That(networkComponent2.ReceiveFrequency, Is.Not.Null);
                 Assert.That(networkComponent2.Address, Is.Not.EqualTo(DeviceAddress.Invalid));
 
                 Assert.That(networkComponent1.Address, Is.Not.EqualTo(networkComponent2.Address));
-            });
+            }
 
             var payload = new TestPayload
             {
@@ -151,9 +143,9 @@ public sealed class DeviceNetworkTest : GameTest
                 TestBool = true
             };
 
-            deviceNetSystem.SendPacket(device1, networkComponent2.Address, ref payload, networkComponent2.ReceiveFrequency.Value);
+            _sDeviceNetworkSystem.SendPacket(device1, networkComponent2.Address, ref payload, networkComponent2.ReceiveFrequency.Value);
 
-            Assert.That(payload, Is.EqualTo(deviceNetTestSystem.LastPayload));
+            Assert.That(payload, Is.EqualTo(_sDeviceNetworkTestSystem.LastPayload));
 
             wirelessNetworkComponent.Range = 0;
 
@@ -164,57 +156,45 @@ public sealed class DeviceNetworkTest : GameTest
                 TestBool = true
             };
 
-            deviceNetSystem.SendPacket(device1, networkComponent2.Address, ref secondPayload, networkComponent2.ReceiveFrequency.Value);
-            Assert.That(secondPayload, Is.Not.EqualTo(deviceNetTestSystem.LastPayloadSecond));
+            _sDeviceNetworkSystem.SendPacket(device1, networkComponent2.Address, ref secondPayload, networkComponent2.ReceiveFrequency.Value);
+            Assert.That(secondPayload, Is.Not.EqualTo(_sDeviceNetworkTestSystem.LastPayloadSecond));
         });
     }
 
     [Test]
     public async Task WiredNetworkDeviceSendAndReceive()
     {
-        var pair = Pair;
-        var server = pair.Server;
-        var testMap = await pair.CreateTestMap();
-        var coordinates = testMap.GridCoords;
-
-        var entityManager = server.ResolveDependency<IEntityManager>();
-        var deviceNetSystem = entityManager.EntitySysManager.GetEntitySystem<DeviceNetworkSystem>();
-        var deviceNetTestSystem = entityManager.EntitySysManager.GetEntitySystem<DeviceNetworkTestSystem>();
+        await CreateTestMap();
+        var coordinates = TestMap.GridCoords;
 
         EntityUid device1 = default;
         EntityUid device2 = default;
-        DeviceNetworkComponent networkComponent1 = null;
-        DeviceNetworkComponent networkComponent2 = null;
-        WiredNetworkComponent wiredNetworkComponent = null;
+        DeviceNetworkComponent networkComponent1 = null!;
+        DeviceNetworkComponent networkComponent2 = null!;
+        WiredNetworkComponent wiredNetworkComponent = null!;
 
-        await server.WaitRunTicks(2);
-        await server.WaitIdleAsync();
-
-        await server.WaitAssertion(() =>
+        await Server.WaitAssertion(() =>
         {
-            device1 = entityManager.SpawnAtPosition("DummyWiredNetworkDevice", coordinates);
+            device1 = SSpawnAtPosition(DummyWiredNetworkDevice, coordinates);
+            networkComponent1 = SComp<DeviceNetworkComponent>(device1);
+            wiredNetworkComponent = SComp<WiredNetworkComponent>(device1);
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(entityManager.TryGetComponent(device1, out networkComponent1), Is.True);
-                Assert.That(entityManager.TryGetComponent(device1, out wiredNetworkComponent), Is.True);
-            });
-            Assert.Multiple(() =>
+            using (Assert.EnterMultipleScope())
             {
                 Assert.That(networkComponent1.ReceiveFrequency, Is.Not.Null);
                 Assert.That(networkComponent1.Address, Is.Not.EqualTo(DeviceAddress.Invalid));
-            });
+            }
 
-            device2 = entityManager.SpawnAtPosition("DummyWiredNetworkDevice", coordinates);
+            device2 = SSpawnAtPosition(DummyWiredNetworkDevice, coordinates);
+            networkComponent2 = SComp<DeviceNetworkComponent>(device2);
 
-            Assert.That(entityManager.TryGetComponent(device2, out networkComponent2), Is.True);
-            Assert.Multiple(() =>
+            using (Assert.EnterMultipleScope())
             {
                 Assert.That(networkComponent2.ReceiveFrequency, Is.Not.Null);
                 Assert.That(networkComponent2.Address, Is.Not.EqualTo(DeviceAddress.Invalid));
 
                 Assert.That(networkComponent1.Address, Is.Not.EqualTo(networkComponent2.Address));
-            });
+            }
 
             var payload = new TestPayload
             {
@@ -223,13 +203,13 @@ public sealed class DeviceNetworkTest : GameTest
                 TestBool = true
             };
 
-            deviceNetSystem.SendPacket(device1, networkComponent2.Address, ref payload, networkComponent2.ReceiveFrequency.Value);
+            _sDeviceNetworkSystem.SendPacket(device1, networkComponent2.Address, ref payload, networkComponent2.ReceiveFrequency.Value);
 
-            entityManager.SpawnAtPosition("CableApcExtension", coordinates);
+            SSpawnAtPosition(CableApcExtension, coordinates);
 
-            deviceNetSystem.SendPacket(device1, networkComponent2.Address, ref payload, networkComponent2.ReceiveFrequency.Value);
+            _sDeviceNetworkSystem.SendPacket(device1, networkComponent2.Address, ref payload, networkComponent2.ReceiveFrequency.Value);
 
-            Assert.That(payload, Is.EqualTo(deviceNetTestSystem.LastPayload));
+            Assert.That(payload, Is.EqualTo(_sDeviceNetworkTestSystem.LastPayload));
         });
     }
 }
