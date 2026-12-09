@@ -45,18 +45,16 @@ public sealed partial class AnomalyCriticalInstabilitySystem : EntitySystem
     /// If new behaviour does not have <see cref="AnomalyCriticalInstabilityComponent"/> - removes it from anomaly and stabilizes it.
     /// </summary>
     [SubscribeLocalEvent]
-    private void OnBehaviourChange(Entity<AnomalyCriticalInstabilityComponent> ent, ref AnomalyBehaviorChangedEvent args)
+    private void OnShutdown(Entity<AnomalyCriticalInstabilityComponent> ent, ref ComponentShutdown args)
     {
-        if (args.New.HasValue && ProtoMan.Index(args.New.Value)
-                                         .Components.TryGetComponent<AnomalyCriticalInstabilityComponent>(Factory, out _))
-        {
-            return;
-        }
-
         if (!TryComp<AnomalyComponent>(ent, out var anomalyComp))
             return;
 
-        Stabilize(ent, anomalyComp);
+        RemComp<JitteringComponent>(ent);
+        if (!HasComp<AnomalySupercriticalComponent>(ent))
+        {
+            Stabilize(ent, anomalyComp);
+        }
     }
 
     /// <summary> If component is still on anomaly upon pulse - supercrit the anomaly. </summary>
@@ -66,7 +64,7 @@ public sealed partial class AnomalyCriticalInstabilitySystem : EntitySystem
         _anomaly.StartSupercriticalEvent(ent.Owner);
     }
 
-    /// <summary> If stabilization allowed - try to stabilize anomaly. </summary>
+    /// <summary> If stabilization allowed - remove this behaviour. </summary>
     [SubscribeLocalEvent]
     private void OnStabilityChange(Entity<AnomalyCriticalInstabilityComponent> ent, ref AnomalyStabilityChangedEvent args)
     {
@@ -77,7 +75,7 @@ public sealed partial class AnomalyCriticalInstabilitySystem : EntitySystem
         if (!TryComp<AnomalyComponent>(args.Anomaly, out var anomalyComp) || args.Stability > 0.5)
             return;
 
-        Stabilize(ent, anomalyComp);
+        _anomaly.SetBehavior((ent, anomalyComp), null);
     }
 
     /// <summary>
@@ -121,9 +119,6 @@ public sealed partial class AnomalyCriticalInstabilitySystem : EntitySystem
     private void Stabilize(Entity<AnomalyCriticalInstabilityComponent> ent, AnomalyComponent anomalyComp)
     {
         _anomaly.ChangeAnomalyStability(ent, 0.5f);
-
         _anomaly.RefreshPulseTimer(ent, anomalyComp);
-
-        RemComp<JitteringComponent>(ent);
     }
 }

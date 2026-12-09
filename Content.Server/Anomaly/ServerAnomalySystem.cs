@@ -186,13 +186,16 @@ public sealed partial class ServerAnomalySystem : AnomalySystem
     /// </summary>
     /// <param name="anomaly"> Anomaly entity. </param>
     /// <param name="behaviorProto"> Prototype of behaviour to be set. </param>
-    public void SetBehavior(Entity<AnomalyComponent> anomaly, ProtoId<AnomalyBehaviorPrototype> behaviorProto)
+    public void SetBehavior(Entity<AnomalyComponent> anomaly, ProtoId<AnomalyBehaviorPrototype>? behaviorProto)
     {
         if (anomaly.Comp.CurrentBehavior == behaviorProto)
             return;
 
         if (anomaly.Comp.CurrentBehavior != null)
             RemoveBehavior(anomaly, anomaly.Comp.CurrentBehavior.Value);
+
+        if(!behaviorProto.HasValue)
+            return;
 
         anomaly.Comp.CurrentBehavior = behaviorProto;
         var behavior = ProtoMan.Index(behaviorProto);
