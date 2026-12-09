@@ -287,8 +287,8 @@ public sealed partial class AtmosphereSystem
                 || adj.AirtightData.BlockedDirections.HasFlag(direction.GetOpposite()))
                 continue;
 
-            count++;
             adjacent[count] = air;
+            count++;
         }
 
         if (count > 0)
