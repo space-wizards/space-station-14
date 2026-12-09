@@ -1,8 +1,10 @@
+using System.Linq;
 using System.Numerics;
 using Content.Client.StatusIcon;
 using Content.Client.UserInterface.Systems;
 using Content.Shared.Body.Systems;
 using Content.Shared.Damage.Components;
+using Content.Shared.Damage.Prototypes;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
@@ -77,8 +79,8 @@ public sealed class EntityHealthBarOverlay : Overlay
                 xform.MapID != args.MapId)
                 continue;
 
-            var damageModel = _damageable.GetDamageModel((uid, damageableComponent));
-            if (damageModel == DamageModel.None)
+            if (!_damageable.CanBeDamagedBy((uid, damageableComponent),
+                DamageContainers.Select(s => new ProtoId<DamageContainerPrototype>(s)).ToList()))
                 continue;
 
             if (!spriteQuery.TryGetComponent(uid, out var sprite))
