@@ -1,5 +1,5 @@
-using System.Diagnostics.CodeAnalysis;
 using Content.Shared.DeviceLinking.Events;
+using Content.Shared.DeviceLinking.Payloads;
 using Content.Shared.Examine;
 using Content.Shared.Popups;
 using Content.Shared.Power.Components;
@@ -8,6 +8,7 @@ using Content.Shared.Weapons.Ranged.Components;
 using JetBrains.Annotations;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Content.Shared.Weapons.Ranged.Systems;
 
@@ -48,6 +49,13 @@ public sealed partial class BatteryWeaponFireModesSystem : EntitySystem
             TrySetFireMode((ent.Owner, null), protoId);
     }
 
+    [SubscribeLocalEvent]
+    private void OnLogicSignalReceived(Entity<BatteryWeaponFireModesComponent> ent, ref SignalReceivedEvent<LogicStatePayload> args)
+    {
+        SignalReceivedEvent ev = args;
+        OnSignalReceived(ent, ref ev);
+    }
+
     /// <summary>
     /// Sets fire mode to next one by index.
     /// </summary>
@@ -64,7 +72,7 @@ public sealed partial class BatteryWeaponFireModesSystem : EntitySystem
     }
 
     /// <summary>
-    /// Attempts to 
+    /// Attempts to
     /// </summary>
     /// <param name="ent"></param>
     /// <param name="index"></param>
@@ -243,4 +251,3 @@ public enum BatteryWeaponFireModesUiKey
 {
     Key
 }
-
