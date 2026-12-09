@@ -1,3 +1,6 @@
+using System.Diagnostics.CodeAnalysis;
+using System.Linq;
+using System.Numerics;
 using Content.Client.Pinpointer.UI;
 using Content.Client.UserInterface.Controls;
 using Content.Shared.Atmos.Components;
@@ -11,50 +14,70 @@ using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
-using System.Diagnostics.CodeAnalysis;
-using System.Linq;
-using System.Numerics;
 
 namespace Content.Client.Atmos.Consoles;
 
+/// <summary>
+/// A window for monitoring the atmos pipe network and querying the gas pipe sensors on a station.
+/// </summary>
 [GenerateTypedNameReferences]
 public sealed partial class AtmosMonitoringConsoleWindow : FancyWindow
 {
-    private readonly IEntityManager _entManager;
-    private readonly IPrototypeManager _protoManager;
+    [Dependency] private IEntityManager _entManager = default!;
+    [Dependency] private IPrototypeManager _protoManager = default!;
     private readonly SpriteSystem _spriteSystem;
 
-    private EntityUid? _owner;
+    private EntityUid? _console;
     private NetEntity? _focusEntity;
     private int? _focusNetId;
 
-    private bool _autoScrollActive = false;
+    private bool _autoScrollActive;
 
     private readonly Color _unfocusedDeviceColor = Color.DimGray;
-    private ProtoId<NavMapBlipPrototype> _navMapConsoleProtoId = "NavMapConsole";
-    private ProtoId<NavMapBlipPrototype> _gasPipeSensorProtoId = "GasPipeSensor";
+    private readonly ProtoId<NavMapBlipPrototype> _navMapConsoleProtoId = "NavMapConsole";
+    private readonly ProtoId<NavMapBlipPrototype> _gasPipeSensorProtoId = "GasPipeSensor";
 
-    private readonly Vector2[] _pipeLayerOffsets = { new Vector2(0f, 0f), new Vector2(0.25f, 0.25f), new Vector2(-0.25f, -0.25f) };
+    private readonly Vector2[] _pipeLayerOffsets = [new(0f, 0f), new(0.25f, 0.25f), new(-0.25f, -0.25f)];
 
-    public AtmosMonitoringConsoleWindow(AtmosMonitoringConsoleBoundUserInterface userInterface, EntityUid? owner)
+    /// <inheritdoc cref="AtmosMonitoringConsoleWindow" />
+    public AtmosMonitoringConsoleWindow()
     {
         RobustXamlLoader.Load(this);
-        _entManager = IoCManager.Resolve<IEntityManager>();
-        _protoManager = IoCManager.Resolve<IPrototypeManager>();
+        IoCManager.InjectDependencies(this);
         _spriteSystem = _entManager.System<SpriteSystem>();
 
+        StationName.SetMessage(Loc.GetString("atmos-monitoring-window-unknown-location"));
+        NavMap.Visible = false;
+
+        // Set trackable entity selected action
+        NavMap.TrackedEntitySelectedAction += SetTrackedEntityFromNavMap;
+
+        // Set tab container headers
+        MasterTabContainer.SetTabTitle(0, Loc.GetString("atmos-monitoring-window-tab-networks"));
+
+        // Set UI toggles
+        ShowPipeNetwork.OnToggled += _ => OnShowPipeNetworkToggled();
+        ShowGasPipeSensors.OnToggled += _ => OnShowGasPipeSensors();
+    }
+
+    /// <summary>
+    /// Sets the console that this window represents.
+    /// </summary>
+    public void SetConsole(EntityUid console)
+    {
         // Pass the owner to nav map
-        _owner = owner;
-        NavMap.Owner = _owner;
+        _console = console;
+        NavMap.Owner = _console;
 
         // Set nav map grid uid
         var stationName = Loc.GetString("atmos-monitoring-window-unknown-location");
         EntityCoordinates? consoleCoords = null;
 
-        if (_entManager.TryGetComponent<TransformComponent>(owner, out var xform))
+        if (_entManager.TryGetComponent<TransformComponent>(_console, out var xform))
         {
             consoleCoords = xform.Coordinates;
             NavMap.MapUid = xform.GridUid;
+            NavMap.Visible = true;
 
             // Assign station name
             if (_entManager.TryGetComponent<MetaDataComponent>(xform.GridUid, out var stationMetaData))
@@ -65,45 +88,31 @@ public sealed partial class AtmosMonitoringConsoleWindow : FancyWindow
 
             StationName.SetMessage(msg);
         }
-
         else
         {
             StationName.SetMessage(stationName);
             NavMap.Visible = false;
         }
 
-        // Set trackable entity selected action
-        NavMap.TrackedEntitySelectedAction += SetTrackedEntityFromNavMap;
-
         // Update nav map
         NavMap.ForceNavMapUpdate();
 
-        // Set tab container headers
-        MasterTabContainer.SetTabTitle(0, Loc.GetString("atmos-monitoring-window-tab-networks"));
-
-        // Set UI toggles
-        ShowPipeNetwork.OnToggled += _ => OnShowPipeNetworkToggled();
-        ShowGasPipeSensors.OnToggled += _ => OnShowGasPipeSensors();
-
         // Set nav map colors
-        if (!_entManager.TryGetComponent<AtmosMonitoringConsoleComponent>(_owner, out var console))
+        if (!_entManager.TryGetComponent<AtmosMonitoringConsoleComponent>(_console, out var atmosConsole))
             return;
 
-        NavMap.TileColor = console.NavMapTileColor;
-        NavMap.WallColor = console.NavMapWallColor;
+        NavMap.TileColor = atmosConsole.NavMapTileColor;
+        NavMap.WallColor = atmosConsole.NavMapWallColor;
 
         // Initalize
-        UpdateUI(consoleCoords, Array.Empty<AtmosMonitoringConsoleEntry>());
+        UpdateUI(consoleCoords, []);
     }
 
     #region Toggle handling
 
     private void OnShowPipeNetworkToggled()
     {
-        if (_owner == null)
-            return;
-
-        if (!_entManager.TryGetComponent<AtmosMonitoringConsoleComponent>(_owner.Value, out var console))
+        if (!_entManager.TryGetComponent<AtmosMonitoringConsoleComponent>(_console, out var console))
             return;
 
         NavMap.ShowPipeNetwork = ShowPipeNetwork.Pressed;
@@ -123,10 +132,7 @@ public sealed partial class AtmosMonitoringConsoleWindow : FancyWindow
 
     private void OnShowGasPipeSensors()
     {
-        if (_owner == null)
-            return;
-
-        if (!_entManager.TryGetComponent<AtmosMonitoringConsoleComponent>(_owner.Value, out var console))
+        if (!_entManager.TryGetComponent<AtmosMonitoringConsoleComponent>(_console, out var console))
             return;
 
         foreach (var (netEnt, device) in console.AtmosDevices)
@@ -144,28 +150,24 @@ public sealed partial class AtmosMonitoringConsoleWindow : FancyWindow
 
     #endregion
 
-    public void UpdateUI
-        (EntityCoordinates? consoleCoords,
+    public void UpdateUI(EntityCoordinates? consoleCoords,
         AtmosMonitoringConsoleEntry[] atmosNetworks)
     {
-        if (_owner == null)
-            return;
-
-        if (!_entManager.TryGetComponent<AtmosMonitoringConsoleComponent>(_owner.Value, out var console))
+        if (!_entManager.TryGetComponent<AtmosMonitoringConsoleComponent>(_console, out var console))
             return;
 
         // Reset nav map values
         NavMap.TrackedCoordinates.Clear();
         NavMap.TrackedEntities.Clear();
 
-        if (_focusEntity != null && !console.AtmosDevices.Any(x => x.Key == _focusEntity))
+        if (_focusEntity != null && console.AtmosDevices.All(x => x.Key != _focusEntity))
             ClearFocus();
 
         // Add tracked entities to the nav map
         UpdateNavMapBlips();
 
         // Show the monitor location
-        var consoleNetEnt = _entManager.GetNetEntity(_owner);
+        var consoleNetEnt = _entManager.GetNetEntity(_console);
 
         if (consoleCoords != null && consoleNetEnt != null)
         {
@@ -184,19 +186,21 @@ public sealed partial class AtmosMonitoringConsoleWindow : FancyWindow
 
         // Clear excess children from the tables
         while (AtmosNetworksTable.ChildCount > atmosNetworks.Length)
+        {
             AtmosNetworksTable.RemoveChild(AtmosNetworksTable.GetChild(AtmosNetworksTable.ChildCount - 1));
+        }
 
         // Update all entries in each table
-        for (int index = 0; index < atmosNetworks.Length; index++)
+        for (var index = 0; index < atmosNetworks.Length; index++)
         {
             var entry = atmosNetworks.ElementAt(index);
-            UpdateUIEntry(entry, index, AtmosNetworksTable, console);
+            UpdateUIEntry(entry, index, AtmosNetworksTable);
         }
     }
 
     private void UpdateNavMapBlips()
     {
-        if (_owner == null || !_entManager.TryGetComponent<AtmosMonitoringConsoleComponent>(_owner.Value, out var console))
+        if (!_entManager.TryGetComponent<AtmosMonitoringConsoleComponent>(_console, out var console))
             return;
 
         if (NavMap.Visible)
@@ -249,7 +253,7 @@ public sealed partial class AtmosMonitoringConsoleWindow : FancyWindow
         NavMap.TrackedEntities[metaData.NetEntity] = blip;
     }
 
-    private void UpdateUIEntry(AtmosMonitoringConsoleEntry data, int index, Control table, AtmosMonitoringConsoleComponent console)
+    private void UpdateUIEntry(AtmosMonitoringConsoleEntry data, int index, Control table)
     {
         // Make new UI entry if required
         if (index >= table.ChildCount)
@@ -257,7 +261,7 @@ public sealed partial class AtmosMonitoringConsoleWindow : FancyWindow
             var newEntryContainer = new AtmosMonitoringEntryContainer(data);
 
             // On click
-            newEntryContainer.FocusButton.OnButtonUp += args =>
+            newEntryContainer.FocusButton.OnButtonUp += _ =>
             {
                 if (_focusEntity == newEntryContainer.Data.NetEntity)
                 {
@@ -273,7 +277,7 @@ public sealed partial class AtmosMonitoringConsoleWindow : FancyWindow
                 }
 
                 // Update affected UI elements across all tables
-                UpdateConsoleTable(console, AtmosNetworksTable, _focusEntity);
+                UpdateConsoleTable(AtmosNetworksTable, _focusEntity);
             };
 
             // Add the entry to the current table
@@ -283,26 +287,23 @@ public sealed partial class AtmosMonitoringConsoleWindow : FancyWindow
         // Update values and UI elements
         var tableChild = table.GetChild(index);
 
-        if (tableChild is not AtmosMonitoringEntryContainer)
+        if (tableChild is not AtmosMonitoringEntryContainer entryContainer)
         {
             table.RemoveChild(tableChild);
-            UpdateUIEntry(data, index, table, console);
+            UpdateUIEntry(data, index, table);
 
             return;
         }
 
-        var entryContainer = (AtmosMonitoringEntryContainer)tableChild;
         entryContainer.UpdateEntry(data, data.NetEntity == _focusEntity);
     }
 
-    private void UpdateConsoleTable(AtmosMonitoringConsoleComponent console, Control table, NetEntity? currTrackedEntity)
+    private void UpdateConsoleTable(Control table, NetEntity? currTrackedEntity)
     {
         foreach (var tableChild in table.Children)
         {
-            if (tableChild is not AtmosAlarmEntryContainer)
+            if (tableChild is not AtmosAlarmEntryContainer entryContainer)
                 continue;
-
-            var entryContainer = (AtmosAlarmEntryContainer)tableChild;
 
             if (entryContainer.NetEntity != currTrackedEntity)
                 entryContainer.RemoveAsFocus();
@@ -317,7 +318,7 @@ public sealed partial class AtmosMonitoringConsoleWindow : FancyWindow
         if (focusEntity == null)
             return;
 
-        if (!_entManager.TryGetComponent<AtmosMonitoringConsoleComponent>(_owner, out var console))
+        if (!_entManager.TryGetComponent<AtmosMonitoringConsoleComponent>(_console, out var console))
             return;
 
         foreach (var (netEnt, device) in console.AtmosDevices)
@@ -353,11 +354,10 @@ public sealed partial class AtmosMonitoringConsoleWindow : FancyWindow
         if (!_autoScrollActive)
             return;
 
-        var scroll = AtmosNetworksTable.Parent as ScrollContainer;
-        if (scroll == null)
+        if (AtmosNetworksTable.Parent is not ScrollContainer scroll)
             return;
 
-        if (!TryGetNextScrollPosition(out float? nextScrollPosition))
+        if (!TryGetNextScrollPosition(out var nextScrollPosition))
             return;
 
         scroll.VScrollTarget = nextScrollPosition.Value;
@@ -370,12 +370,10 @@ public sealed partial class AtmosMonitoringConsoleWindow : FancyWindow
     {
         nextScrollPosition = null;
 
-        var scroll = AtmosNetworksTable.Parent as ScrollContainer;
-        if (scroll == null)
+        if (AtmosNetworksTable.Parent is not ScrollContainer scroll)
             return false;
 
-        var container = scroll.Children.ElementAt(0) as BoxContainer;
-        if (container == null || container.Children.Count() == 0)
+        if (scroll.Children.ElementAt(0) is not BoxContainer container || !container.Children.Any())
             return false;
 
         // Exit if the heights of the children haven't been initialized yet
@@ -386,15 +384,13 @@ public sealed partial class AtmosMonitoringConsoleWindow : FancyWindow
 
         foreach (var control in container.Children)
         {
-            if (control is not AtmosMonitoringEntryContainer)
+            if (control is not AtmosMonitoringEntryContainer entry)
                 continue;
-
-            var entry = (AtmosMonitoringEntryContainer)control;
 
             if (entry.Data.NetEntity == _focusEntity)
                 return true;
 
-            nextScrollPosition += control.Height;
+            nextScrollPosition += entry.Height;
         }
 
         // Failed to find control
@@ -426,17 +422,14 @@ public sealed partial class AtmosMonitoringConsoleWindow : FancyWindow
         UpdateNavMapBlips();
         NavMap.ForceNavMapUpdate();
 
-        if (!_entManager.TryGetComponent<AtmosMonitoringConsoleComponent>(_owner, out var console))
+        if (!_entManager.HasComponent<AtmosMonitoringConsoleComponent>(_console))
             return;
 
-        for (int index = 0; index < AtmosNetworksTable.ChildCount; index++)
+        for (var index = 0; index < AtmosNetworksTable.ChildCount; index++)
         {
             var entry = (AtmosMonitoringEntryContainer)AtmosNetworksTable.GetChild(index);
 
-            if (entry == null)
-                continue;
-
-            UpdateUIEntry(entry.Data, index, AtmosNetworksTable, console);
+            UpdateUIEntry(entry.Data, index, AtmosNetworksTable);
         }
     }
 }
