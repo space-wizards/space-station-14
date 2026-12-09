@@ -225,12 +225,12 @@ public abstract partial class SharedCargoSystem : EntitySystem
 
         Dirty(ent);
     }
-    public int GetBasketCost(List<CargoOrderItemData> basket)
+    public int GetBasketCost(List<CargoOrderItemData> basket, bool ignoreNumOrdered = false)
     {
         return basket.Sum(item =>
         {
             var proto = ProtoMan.Index<CargoProductPrototype>(item.Product);
-            return proto.Cost * item.Quantity;
+            return proto.Cost * (ignoreNumOrdered ? item.Quantity : (item.Quantity - item.NumOrdered));
         });
     }
 
@@ -245,10 +245,10 @@ public abstract partial class SharedCargoSystem : EntitySystem
         }
         return total;
     }
-    public int GetBasketTotalCost(List<CargoOrderItemData> basket)
+    public int GetBasketTotalCost(List<CargoOrderItemData> basket, bool ignoreNumOrdered = false)
     {
-        var cost = GetBasketCost(basket);
-        var containers = PackBasketIntoContainers(ref basket, true);
+        var cost = GetBasketCost(basket, ignoreNumOrdered);
+        var containers = PackBasketIntoContainers(ref basket, ignoreNumOrdered);
         cost += GetContainersCost(containers);
         return cost;
     }

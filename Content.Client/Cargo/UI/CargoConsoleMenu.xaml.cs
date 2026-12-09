@@ -254,7 +254,7 @@ namespace Content.Client.Cargo.UI
 
                     BasketTotal =
                     {
-                        Text = Loc.GetString("cargo-console-menu-points-amount", ("amount", _cargoSystem.GetBasketTotalCost(order.Basket).ToString())),
+                        Text = Loc.GetString("cargo-console-menu-points-amount", ("amount", _cargoSystem.GetBasketTotalCost(order.Basket, true).ToString())),
                     },
 
                     ContainerCost =
@@ -347,7 +347,7 @@ namespace Content.Client.Cargo.UI
 
                     BasketTotal =
                     {
-                        Text = Loc.GetString("cargo-console-menu-points-amount", ("amount", _cargoSystem.GetBasketTotalCost(order.Basket).ToString())),
+                        Text = Loc.GetString("cargo-console-menu-points-amount", ("amount", _cargoSystem.GetBasketTotalCost(order.Basket, true).ToString())),
                     },
 
                     ContainerCost =
@@ -441,7 +441,7 @@ namespace Content.Client.Cargo.UI
             AddItemRows(singleTotals, 0, basket, Basket);
 
             ContainerCost.Text = Loc.GetString("cargo-console-menu-points-amount", ("amount", _cargoSystem.GetContainersCost(containers).ToString()));
-            BasketTotal.Text = Loc.GetString("cargo-console-menu-points-amount", ("amount", _cargoSystem.GetBasketTotalCost(basket).ToString()));
+            BasketTotal.Text = Loc.GetString("cargo-console-menu-points-amount", ("amount", _cargoSystem.GetBasketTotalCost(basket, true).ToString()));
         }
 
         public void PopulateAccountActions()

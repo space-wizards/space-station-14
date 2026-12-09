@@ -100,7 +100,10 @@ public sealed partial class CargoSystem
             else if (FulfillOrder(containers.First(), xform.Coordinates, telepad.PrinterOutput))
             {
                 if (currentOrder.Basket.All(item => item.NumOrdered >= item.Quantity))
+                {
                     telepad.CurrentOrders.Remove(currentOrder);
+                    currentOrder.AssignedEntity = null;
+                }
 
                 var teleportSound = telepad.TeleportSound;
                 var audioParams = teleportSound.Params;

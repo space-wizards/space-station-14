@@ -263,9 +263,9 @@ public sealed partial class CargoSystem
         }
 
         // Refund the order if it was canceled after being approved.
-        if (order.Approved && ProtoMan.Resolve(order.Product, out var product) && TryComp<StationBankAccountComponent>(dbUid, out var bank))
+        if (order.Approved && TryComp<StationBankAccountComponent>(dbUid, out var bank))
         {
-            var cost = product.Cost * (order.OrderQuantity - order.NumDispatched);
+            var cost = GetBasketTotalCost(order.Basket);
             UpdateBankAccount((dbUid, bank), cost, order.Account);
         }
 
@@ -540,7 +540,7 @@ public sealed partial class CargoSystem
         if (!SpawnContainer(container, spawn, out var containerEntity))
             return false;
 
-        var printed = Spawn(paperProto, spawn);
+        var printed = SpawnAtPosition(paperProto, spawn);
         if (TryComp<PaperComponent>(printed, out var paper))
         {
             _metaSystem.SetEntityName(printed, container.LabelName);
@@ -851,7 +851,7 @@ public sealed partial class CargoSystem
         bool onlyShowThisAccount = false
     )
     {
-        return RelevantOrders(station, station.Comp.Orders, account, approved, onlyShowThisAccount);
+        return RelevantOrders(station, station.Comp.Orders.Concat(station.Comp.DeliveredOrders).ToList(), account, approved, onlyShowThisAccount);
     }
 
 

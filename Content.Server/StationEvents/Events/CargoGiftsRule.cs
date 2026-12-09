@@ -64,7 +64,6 @@ public sealed partial class CargoGiftsRule : StationEventSystem<CargoGiftsRuleCo
             _cargoSystem.AddAndApproveOrder(
                     station!.Value,
                     basket,
-                    qty,
                     Loc.GetString(component.Sender),
                     Loc.GetString(component.Description),
                     Loc.GetString(component.Dest),
