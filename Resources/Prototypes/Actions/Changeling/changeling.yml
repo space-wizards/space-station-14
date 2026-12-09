@@ -509,6 +509,10 @@
   name: Adaptive Camouflage
   description: "Augments the color of our skin to blend in with the environment, becoming invisible. \n\nDrains 1.5 Chemicals per second."
   components:
+  - type: ActionUpgrade
+    effectedLevels:
+      2: ActionChangelingAdaptiveCamouflageII
+      3: ActionChangelingAdaptiveCamouflageIII
   - type: Action
     useDelay: 5
     raiseOnAction: true
@@ -555,11 +559,48 @@
     innate: false
     prioritized: true
     data:
-      maxVisibility: 0.33
+      maxVisibility: 0.3
       minVisibility: -0.25
       shimmerFrequency: 0
       changeOnMovement: true
-      passiveVisibilityRate: -0.2
-      movementVisibilityRate: 0.15
+      passiveVisibilityRate: -0.4
+      movementVisibilityRate: 0.3
   - type: InstantAction
     event: !type:ToggleActionEvent
+
+- type: entity
+  parent: ActionChangelingAdaptiveCamouflage
+  id: ActionChangelingAdaptiveCamouflageII
+  name: Adaptive Camouflage+
+  description: "Augments the color of our skin to blend in with the environment, becoming invisible. \n\nDrains 1 Chemical per second."
+  components:
+  - type: Sprite
+    sprite: Interface/Actions/changeling2.rsi
+    layers:
+    - state: "invis_off"
+      map: [ "enum.ActionVisuals.Icon" ]
+    - state: "invis_on"
+      map: [ "enum.ActionVisuals.IconToggled" ]
+    - state: tier2
+  - type: ActionDrainsSatiation
+    satiationType: Chemicals
+    amount: 1 # The base regen of chemicals is 0.5, so this makes it 0.5 chemical per 1 second.
+
+- type: entity
+  parent: ActionChangelingAdaptiveCamouflageII
+  id: ActionChangelingAdaptiveCamouflageIII
+  name: Adaptive Camouflage++
+  description: "Augments the color of our skin to blend in with the environment, becoming invisible. \n\nDrains 1 Chemical per second."
+  components:
+  - type: Sprite
+    sprite: Interface/Actions/changeling2.rsi
+    layers:
+    - state: "invis_off"
+      map: [ "enum.ActionVisuals.Icon" ]
+    - state: "invis_on"
+      map: [ "enum.ActionVisuals.IconToggled" ]
+    - state: tier3
+  - type: Stealth
+    data:
+      minVisibility: -0.5
+      movementVisibilityRate: 0.2

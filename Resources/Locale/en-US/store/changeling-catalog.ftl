@@ -66,11 +66,18 @@ changeling-catalog-rapid-recovery-desc = Rapidly spends chemicals to heal wounds
                                          Causes jittering and increases damage taken temporarily. Can be used while unconscious or cuffed.
 
 changeling-catalog-rapid-recovery-tier-2-name = Rapid Recovery+
-changeling-catalog-rapid-recovery-tier-2-desc = Increase amount of healing done.
+changeling-catalog-rapid-recovery-tier-2-desc = Increases amount of healing done.
 
 changeling-catalog-rapid-recovery-tier-3-name = Rapid Recovery++
 changeling-catalog-rapid-recovery-tier-3-desc = Becomes silent and unexaminable.
 
+# Adaptive Camouflage
 changeling-catalog-adaptive-camouflage-name = Adaptive Camouflage
 changeling-catalog-adaptive-camouflage-desc = Allows you to become fully invisible when standing still and partially invisible when moving. Passively drains chemicals.
                                          Can be used while unconscious or cuffed.
+
+changeling-catalog-adaptive-camouflage-tier-2-name = Adaptive Camouflage+
+changeling-catalog-adaptive-camouflage-tier-2-desc = Drastically lowers the amount of Chemicals used to maintain invisibility.
+
+changeling-catalog-adaptive-camouflage-tier-3-name = Adaptive Camouflage++
+changeling-catalog-adaptive-camouflage-tier-3-desc = Allows slightly more movement before breaking invisibility.
