@@ -198,7 +198,7 @@
   id: ChangelingVoiceMimicDummy
   categories: [ HideSpawnMenu ]
   components:
-  - type:  VoiceMask
+  - type: VoiceMask
     action: ActionChangelingVoiceMimic
     isInnate: true
     changeIDName: false

@@ -85,7 +85,9 @@ public sealed partial class VoiceMaskSystem : EntitySystem
         // all masks should be inactive on creation
         ent.Comp.Active = false;
 
-        _actions.AddAction(ent, ref ent.Comp.ActionEntity, ent.Comp.Action);
+        if (ent.Comp.ActionEntity == null)
+            _actions.AddAction(ent, ref ent.Comp.ActionEntity, ent.Comp.Action);
+
         _uiSystem.SetUi((ent, null), VoiceMaskUIKey.Key, new InterfaceData(UiGeneratedName));
         _identity.QueueIdentityUpdate(ent.Owner);
     }

@@ -45,6 +45,7 @@
     whitelist:
     - ChangelingVoiceMimic
   productComponents: ChangelingVoiceMimicIIDummy
+  productUpgradeId: ChangelingVoiceMimicII
 
 # Fake Mindshield
 - type: listing
