@@ -4,7 +4,7 @@ namespace Content.Server.Anomaly.Components;
 /// <summary>
 /// prohibits the possibility of anomalies appearing in the specified radius around the entity
 /// </summary>
-[RegisterComponent, Access(typeof(AnomalySystem))]
+[RegisterComponent, Access(typeof(ServerAnomalySystem))]
 public sealed partial class AntiAnomalyZoneComponent : Component
 {
     /// <summary>

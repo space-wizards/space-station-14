@@ -241,3 +241,46 @@
   - !type:ListingLimitedStockCondition
     stock: 1
   productAction: ActionChangelingFleshtomb
+
+- type: listing
+  id: ChangelingRapidRecovery
+  name: changeling-catalog-rapid-recovery-name
+  description: changeling-catalog-rapid-recovery-desc
+  applyToMob: true
+  cost:
+    ChangelingDNA: 10
+  categories:
+  - ChangelingStoreUtility
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+  productAction: ActionChangelingRapidRecovery
+
+- type: listing
+  id: ChangelingHealthSense # Trust the space humanoid-devouring alien to be your doctor, it will end well.
+  name: changeling-catalog-health-sense-name
+  description: changeling-catalog-health-sense-desc
+  icon: { sprite: /Textures/Interface/Actions/changeling2.rsi, state: health_sense }
+  applyToMob: true
+  cost:
+    ChangelingDNA: 5
+  categories:
+  - ChangelingStoreUtility
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+  productComponents: ChangelingHealthSenseDummy
+
+- type: listing
+  id: ChangelingAdaptiveCamouflage
+  name: changeling-catalog-adaptive-camouflage-name
+  description: changeling-catalog-adaptive-camouflage-desc
+  applyToMob: true
+  cost:
+    ChangelingDNA: 15
+  categories:
+  - ChangelingStoreStealth
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+  productAction: ActionChangelingAdaptiveCamouflage
