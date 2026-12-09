@@ -110,9 +110,7 @@ public sealed class OrganCommand : ToolshedCommand
         return organs.Where(it => Is(it, category));
     }
 
-
-
-    [CommandImplementation("swap")]
+    [CommandImplementation("swap_type")]
     public void Swap(ProtoId<OrganCategoryPrototype> category, EntityUid firstBody, EntityUid secondBody)
     {
         _organRelation ??= GetSys<OrganRelationSystem>();
@@ -130,6 +128,7 @@ public sealed class OrganCommand : ToolshedCommand
         Swap(firstOrgan, secondOrgan);
     }
 
+    [CommandImplementation("swap")]
     public void Swap(EntityUid firstOrgan, EntityUid secondOrgan)
     {
         _organRelation ??= GetSys<OrganRelationSystem>();
