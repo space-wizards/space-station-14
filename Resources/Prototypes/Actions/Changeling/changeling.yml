@@ -339,6 +339,7 @@
       sound:
         collection: gib
 
+# Rapid Recovery
 - type: entity
   parent: BaseDoAfterAction
   id: ActionChangelingRapidRecovery
@@ -412,3 +413,67 @@
     - !type:PlaySound
       sound:
         path: /Audio/Effects/lightburn.ogg # Good god please grant us more SFX
+
+- type: entity
+  parent: ActionChangelingRapidRecovery
+  id: ActionChangelingRapidRecoveryII
+  name: Rapid Recovery+
+  components:
+  - type: Sprite
+    sprite: Interface/Actions/changeling2.rsi
+    layers:
+    - state: fleshmend
+  - type: EntityEffectAction
+    targetUser: true
+    effects:
+    - !type:EvenHealthChange
+      damage:
+        Burn: -3
+        Toxin: -6
+        Airloss: -6
+        Brute: -10
+    - !type:ModifyBleed
+      amount: -3
+    - !type:ModifyBloodLevel
+      amount: 15
+    - !type:Jitter
+    - !type:ModifyStatusEffect
+      effectProto: StatusEffectFrail # Reduced combat viability
+      time: 10
+      type: Update
+    - !type:CleanBloodstream
+      cleanseRate: 10
+    - !type:PlaySound
+      sound:
+        path: /Audio/Effects/lightburn.ogg # Good god please grant us more SFX
+
+- type: entity
+  parent: ActionChangelingRapidRecoveryII
+  id: ActionChangelingRapidRecoveryIII
+  name: Rapid Recovery++
+  components:
+  - type: Sprite
+    sprite: Interface/Actions/changeling2.rsi
+    layers:
+    - state: fleshmend
+  - type: DoAfterArgs
+    examineText: null # Silent!
+  - type: EntityEffectAction
+    targetUser: true
+    effects:
+    - !type:EvenHealthChange
+      damage:
+        Burn: -3
+        Toxin: -6
+        Airloss: -6
+        Brute: -10
+    - !type:ModifyBleed
+      amount: -3
+    - !type:ModifyBloodLevel
+      amount: 15
+    - !type:ModifyStatusEffect
+      effectProto: StatusEffectFrail # Reduced combat viability
+      time: 10
+      type: Update
+    - !type:CleanBloodstream
+      cleanseRate: 10
