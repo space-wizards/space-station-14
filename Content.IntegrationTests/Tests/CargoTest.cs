@@ -5,11 +5,12 @@ using Content.IntegrationTests.Fixtures.Attributes;
 using Content.Server.Cargo.Components;
 using Content.Server.Cargo.Systems;
 using Content.Shared.Cargo.Prototypes;
+using Content.Shared.Containers;
+using Content.Shared.EntityTable;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Stacks;
 using Content.Shared.Storage;
 using Content.Shared.Tools.Components;
-using Robust.Shared.GameObjects;
 using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests;
@@ -21,12 +22,7 @@ public sealed class CargoTest : GameTest
     /// </summary>
     private static readonly HashSet<ProtoId<CargoProductPrototype>> Ignored =
     [
-        // This is ignored because it is explicitly intended to be able to sell for more than it costs.
-        new("FunCrateGambling"),
     ];
-
-    [SidedDependency(Side.Server)]
-    private readonly IComponentFactory _sCompFact = null!;
 
     [SidedDependency(Side.Server)]
     private readonly PricingSystem _sPricing = null!;
@@ -34,41 +30,87 @@ public sealed class CargoTest : GameTest
     [SidedDependency(Side.Server)]
     private readonly CargoSystem _sCargo = null!;
 
+    [SidedDependency(Side.Server)]
+    private readonly EntityTableSystem _sTable = null!;
+
+    /// <summary>
+    /// When set to true, prints the costs and sell prices of every cargo product.
+    /// This should always be false on master.
+    /// </summary>
+    private static readonly bool LogPriceInfo = false;
+
     [Test]
     public async Task NoCargoOrderArbitrage()
     {
-        var pair = Pair;
-        var server = pair.Server;
+        void PrintLogHeader() => TestContext.Out.WriteLineAsync($"{"Proto ID",-50} |  {"Cost",-6}  |  {"Sell Price",-8}");
+        void PrintLogLine(string protoId, int cost, double price) => TestContext.Out.WriteLineAsync($"{$"{protoId}",-50} |  {$"${cost}",6}  |  ${price,-8}");
 
-        var testMap = await pair.CreateTestMap();
+        await Pair.CreateTestMap();
+        var coordinates = Pair.TestMap!.GridCoords;
 
-        var entManager = server.ResolveDependency<IEntityManager>();
-        var protoManager = server.ResolveDependency<IPrototypeManager>();
-        var pricing = server.ResolveDependency<IEntitySystemManager>().GetEntitySystem<PricingSystem>();
+        Dictionary<EntProtoId, double> priceCache = new();
 
-        await server.WaitAssertion(() =>
+        await Server.WaitAssertion(() =>
         {
-            Assert.Multiple(() =>
+            if (LogPriceInfo)
+                PrintLogHeader();
+
+            using (Assert.EnterMultipleScope())
             {
-                foreach (var proto in protoManager.EnumeratePrototypes<CargoProductPrototype>())
+                foreach (var proto in SProtoMan.EnumeratePrototypes<CargoProductPrototype>())
                 {
                     if (Ignored.Contains(proto.ID))
                         continue;
+                    var productProto = SProtoMan.Index<EntityPrototype>(proto.Product);
+                    var price = 0.0;
+                    var contentsChecked = false;
+                    if (productProto.TryComp<EntityTableContainerFillComponent>(out var fill, SEntMan.ComponentFactory)
+                        && fill.Containers.Count > 0)
+                    {
+                        foreach (var container in fill.Containers)
+                        {
+                            foreach (var item in _sTable.AverageSpawns(container.Value))
+                            {
+                                price += GetPrice(item.spawn) * item.Item2;
+                            }
+                        }
+                        contentsChecked = true;
+                    }
 
-                    var ent = entManager.SpawnEntity(proto.Product, testMap.MapCoords);
-                    var price = pricing.GetPrice(ent);
+                    var ent = SSpawnAtPosition(proto.Product, coordinates);
+                    price += _sPricing.GetPrice(ent, includeContents: !contentsChecked);
 
-                    Assert.That(price, Is.AtMost(proto.Cost), $"Found arbitrage on {proto.ID} cargo product! Cost is {proto.Cost} but sell is {price}!");
+                    Assert.That(
+                        price,
+                        Is.AtMost(proto.Cost),
+                        $"Found arbitrage on {proto.ID} cargo product! Cost is {proto.Cost} but sell is {price}!"
+                    );
+
+                    // TODO: Make this export to a csv
+                    if (LogPriceInfo)
+                        PrintLogLine(proto.ID, proto.Cost, price);
+
                     SDeleteNow(ent);
                 }
-            });
+            }
         });
+
+        double GetPrice(EntProtoId id)
+        {
+            if (!priceCache.TryGetValue(id, out var price))
+            {
+                var ent = SSpawnAtPosition(id, coordinates);
+                priceCache[id] = price = _sPricing.GetPrice(ent);
+                SDeleteNow(ent);
+            }
+            return price;
+        }
     }
 
     [Test]
     public async Task NoCargoBountyArbitrageTest()
     {
-        await Pair.CreateTestMap();
+        await CreateTestMap();
         var coordinates = Pair.TestMap!.GridCoords;
 
         await Server.WaitAssertion(() =>
@@ -107,7 +149,7 @@ public sealed class CargoTest : GameTest
                 foreach (var (proto, staticPriceComp) in protoIds)
                 {
                     if (
-                        proto.TryComp<StackPriceComponent>(out var stackPriceComp, _sCompFact)
+                        proto.TryComp<StackPriceComponent>(out var stackPriceComp, SEntMan.ComponentFactory)
                         && stackPriceComp.Price > 0
                     )
                     {
@@ -118,7 +160,7 @@ public sealed class CargoTest : GameTest
                         );
                     }
 
-                    if (proto.HasComp<StackComponent>(_sCompFact))
+                    if (proto.HasComp<StackComponent>(SEntMan.ComponentFactory))
                     {
                         Assert.That(
                             staticPriceComp.Price,
@@ -138,7 +180,7 @@ public sealed class CargoTest : GameTest
     [Test]
     public async Task NoSliceableBountyArbitrageTest()
     {
-        await Pair.CreateTestMap();
+        await CreateTestMap();
         var coordinates = Pair.TestMap!.GridCoords;
 
         var bounties = SProtoMan.EnumeratePrototypes<CargoBountyPrototype>().ToList();
@@ -222,7 +264,7 @@ public sealed class CargoTest : GameTest
     [Test]
     public async Task StackPrice()
     {
-        await Pair.CreateTestMap();
+        await CreateTestMap();
         var coordinates = Pair.TestMap!.GridCoords;
         await Server.WaitAssertion(() =>
         {
@@ -242,7 +284,7 @@ public sealed class CargoTest : GameTest
                 foreach (var (proto, comp) in Pair.GetPrototypesWithComponent<MobPriceComponent>())
                 {
                     Assert.That(
-                        proto.TryComp<MobStateComponent>(out _, _sCompFact),
+                        proto.TryComp<MobStateComponent>(out _, SEntMan.ComponentFactory),
                         $"Found {nameof(MobPriceComponent)} on {proto.ID}, but no {nameof(MobStateComponent)}!"
                     );
                 }

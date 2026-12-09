@@ -200,9 +200,6 @@ public sealed class JobUIComparer : IComparer<JobPrototype>
             return 0;
         }
 
-        var cmp = -xWeight.Value.CompareTo(yWeight.Value);
-        if (cmp != 0)
-            return cmp;
-        return string.Compare(x.ID, y.ID, StringComparison.Ordinal);
+        return -xWeight.Value.CompareTo(yWeight.Value);
     }
 }
