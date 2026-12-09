@@ -47,8 +47,9 @@
     sound:
       path: /Audio/Effects/teleport_arrival.ogg
   - type: SecretDataAnomaly
-    randomStartSecretMin: 0
-    randomStartSecretMax: 2
+    randomStartSecret:
+      min: 0
+      max: 2
   - type: DamageOnInteract
     damage:
       types:
