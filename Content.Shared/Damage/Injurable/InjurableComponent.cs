@@ -5,6 +5,7 @@ using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared.Damage.Components;
+
 /// <summary>
 /// Manages the damage of a <see cref="DamageableComponent" /> with a 'simple damage' model
 /// </summary>

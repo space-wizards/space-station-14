@@ -18,6 +18,7 @@ namespace Content.IntegrationTests.Tests.Damageable;
 /// </summary>
 [TestFixture]
 [TestOf(typeof(IDamageModelComponent))]
+[TestOf(typeof(IDamageModelSystem))]
 [TestOf(typeof(DamageableComponent))]
 [TestOf(typeof(DamageableSystem))]
 public sealed class DamageAllPrototypesTest : GameTest

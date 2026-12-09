@@ -230,8 +230,8 @@ public sealed partial class ExplosionSystem
             totalDamageTarget = _destructibleSystem.DestroyedAt(uid, destructible);
         }
 
-        if (totalDamageTarget == FixedPoint2.MaxValue
-            || !_damageableQuery.TryComp(uid, out var damageable)
+        if (!_damageableQuery.TryComp(uid, out var damageable)
+            || totalDamageTarget == FixedPoint2.MaxValue
             || _damageableSystem.GetDamageModel(uid) == DamageModel.None)
         {
             for (var i = 0; i < explosionTolerance.Length; i++)
@@ -245,7 +245,6 @@ public sealed partial class ExplosionSystem
         // We are assuming airtight entities don't need to relay since they shouldn't have inventories.
         var modifiers = _damageableSystem.GetDamageModifierSet((uid, damageable));
         var explosionComp = _explosionResistanceQuery.CompOrNull(uid);
-
 
         // What multiple of each explosion type damage set will result in the damage exceeding the required amount? This
         // does not support entities dynamically changing explosive resistances (e.g. via clothing). But these probably
