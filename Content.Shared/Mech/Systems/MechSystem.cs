@@ -6,9 +6,10 @@ using Content.Shared.Interaction.Components;
 using Content.Shared.Mech.Components;
 using Content.Shared.Popups;
 using Content.Shared.Storage.Components;
+using Content.Shared.Tools.Components;
 using Content.Shared.Vehicle;
-using Content.Shared.Vehicle.Systems;
 using Content.Shared.Vehicle.Components;
+using Content.Shared.Vehicle.Systems;
 using Content.Shared.Verbs;
 using Content.Shared.Weapons.Melee;
 using Content.Shared.Whitelist;
@@ -41,6 +42,13 @@ public abstract partial class MechSystem : EntitySystem
     {
         if (ent.Comp.Broken || ent.Comp.Integrity <= 0 || ent.Comp.Energy <= 0)
             args.CanRun = false;
+    }
+
+    [SubscribeLocalEvent]
+    private void OnToolUseAttempt(Entity<VehicleOperatorComponent> ent, ref ToolUserAttemptUseEvent args)
+    {
+        if (ent.Comp.Vehicle is { } vehicle && args.Target == vehicle)
+            args.Cancelled = true;
     }
 
     [SubscribeLocalEvent]
@@ -142,9 +150,7 @@ public abstract partial class MechSystem : EntitySystem
         if (_net.IsClient)
             return;
 
-        _actions.AddAction(pilot, ref component.MechCycleActionEntity, component.MechCycleAction, mech);
-        _actions.AddAction(pilot, ref component.MechUiActionEntity, component.MechUiAction, mech);
-        _actions.AddAction(pilot, ref component.MechEjectActionEntity, component.MechEjectAction, mech);
+        _actions.GrantContainedActions(pilot, mech);
     }
 
     private void RemoveUser(EntityUid mech, EntityUid pilot)

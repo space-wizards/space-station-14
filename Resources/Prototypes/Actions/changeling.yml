@@ -110,6 +110,14 @@
     useDelay: 2
     checkCanInteract: false # You can heal even if you are killed
     checkConsciousness: false
+  - type: ActionRequirements
+    failPopup: changeling-action-fail-on-fire
+    failPopupType: MediumCaution # Youre on fire so we make it more noticable cause youre likely panicked
+    requirements:
+      Performer:
+      - condition: !type:OnFireCondition
+          inverted: true
+        toggled: true # Disables exiting stasis, but allows you to enter it.
   - type: ConfirmableAction
     popup: suicide-regen-action-popup
     confirmWhenToggled: false
@@ -458,6 +466,13 @@
     sprite: Interface/Actions/changeling2.rsi
     layers:
     - state: screech
+  - type: ActionRequirements
+    failPopup: changeling-action-fail-on-fire
+    failPopupType: MediumCaution
+    requirements:
+      Performer:
+      - condition: !type:OnFireCondition
+          inverted: true
   - type: Action
     useDelay: 20 # rebalanced
     raiseOnAction: true
@@ -600,6 +615,10 @@
   - type: ActionRequirements
     requirements:
       Performer:
+      - condition: !type:OnFireCondition
+          inverted: true
+        failPopup: changeling-action-fail-on-fire
+        failPopupType: MediumCaution
       - condition: !type:WhitelistCondition
           blacklist:
             components:
@@ -654,3 +673,64 @@
     - !type:PlaySound
       sound:
         path: /Audio/Effects/lightburn.ogg # Good god please grant us more SFX
+
+- type: entity
+  parent: BaseAction
+  id: ActionChangelingAdaptiveCamouflage
+  name: Adaptive Camouflage
+  description: "Augments the color of our skin to blend in with the environment, becoming invisible. \n\nDrains 1.5 Chemicals per second."
+  components:
+  - type: Action
+    useDelay: 5
+    raiseOnAction: true
+    checkCanInteract: false
+    checkConsciousness: false
+  - type: Sprite
+    sprite: Interface/Actions/changeling2.rsi
+    layers:
+    - state: "invis_off"
+      map: [ "enum.ActionVisuals.Icon" ]
+    - state: "invis_on"
+      map: [ "enum.ActionVisuals.IconToggled" ]
+  - type: ActionRequirements
+    failPopup: changeling-not-enough-chemicals
+    failPopupType: SmallCaution
+    requirements:
+      Performer:
+      - condition: !type:OnFireCondition
+          inverted: true
+        failPopup: changeling-action-fail-on-fire
+        failPopupType: MediumCaution
+        toggled: false
+      - condition: !type:WhitelistCondition
+          blacklist:
+            components:
+            - ChangelingHorror # An invisible horror form would be hilarious, but it is LOUD time, not YOU CANT SEE ME AND I EAT YOU time.
+        failPopup: changeling-adaptive-camouflage-in-horror-form
+        failPopupType: SmallCaution
+      - condition: !type:SatiationCondition
+          satiationType: Chemicals
+          min: 10 # We don't remove it, we just need some baseline to work with. It gets drained anyway.
+        toggled: false
+  - type: ActionToggleOnIgnite
+  - type: ChangelingHorrorDisable # It would be hilarious. It really would, but no.
+    toggleOff: true
+  - type: ActionDrainsSatiation
+    satiationType: Chemicals
+    amount: 1.5 # The base regen of chemicals is 0.5, so this makes it 1 chemical per 1 second.
+  - type: TogglableStealth
+    itemToggle: false
+    actionToggle: true
+  - type: Stealth
+    enabled: false
+    innate: false
+    prioritized: true
+    data:
+      maxVisibility: 0.33
+      minVisibility: -0.25
+      shimmerFrequency: 0
+      changeOnMovement: true
+      passiveVisibilityRate: -0.2
+      movementVisibilityRate: 0.15
+  - type: InstantAction
+    event: !type:ToggleActionEvent

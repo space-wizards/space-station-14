@@ -19,7 +19,7 @@ public sealed partial class AnomalySynchronizerSystem : EntitySystem
 {
     [Dependency] private EntityLookupSystem _entityLookup = default!;
     [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private SharedAnomalySystem _anomaly = default!;
+    [Dependency] private AnomalySystem _anomaly = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private DeviceLinkSystem _deviceLink = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
