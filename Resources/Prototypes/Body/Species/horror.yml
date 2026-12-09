@@ -96,6 +96,9 @@
   # it speaks like a SPOOKY MONSTER!!!!
   - type: Speech
     speechVerb: Horror
+  - type: Bloodstream
+    bleedReductionAmount: 1
+    bloodRefreshAmount: 2
   - type: PassiveDamage
     allowedStates: # it is hard to kill
     - Alive
@@ -107,6 +110,7 @@
         Blunt: -2
         Piercing: -2
         Slash: -2
+        Poison: -1
   - type: MeleeWeapon # Same as ArmbladeHorror,
     soundHit:
       collection: AlienClaw
@@ -136,6 +140,7 @@
   - type: Vocal
     emoteSounds: null # there should be a way to not make them scream but oh well
   - type: ChangelingHorror # marks them as a changeling horror
+    gracePeriod: 15
     spawnEffects:
     - !type:EvenHealthChange # why not
       damage:
