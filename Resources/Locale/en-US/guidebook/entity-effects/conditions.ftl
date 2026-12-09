@@ -106,3 +106,9 @@ entity-condition-guidebook-bloodlevel =
     }
 
 entity-condition-guidebook-is-sleeping-condition = sleeping
+
+entity-condition-guidebook-on-fire-condition =
+    the mob is { $inverted ->
+                    [true] not on fire
+                    *[false] on fire
+                   }

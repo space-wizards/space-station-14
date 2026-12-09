@@ -34,7 +34,7 @@ public sealed partial class BuildMech : IGraphAction
         }
 
         var containerSystem = entityManager.EntitySysManager.GetEntitySystem<ContainerSystem>();
-        var mechSys = entityManager.System<MechSystem>();
+        var mechSys = entityManager.System<ServerMechSystem>();
 
         if (!containerSystem.TryGetContainer(uid, Container, out var container, containerManager))
         {
@@ -58,7 +58,7 @@ public sealed partial class BuildMech : IGraphAction
         containerSystem.Remove(cell, container);
 
         var transform = entityManager.GetComponent<TransformComponent>(uid);
-        var mech = entityManager.SpawnEntity(MechPrototype, transform.Coordinates);
+        var mech = entityManager.SpawnAtPosition(MechPrototype, transform.Coordinates);
 
         if (entityManager.TryGetComponent<MechComponent>(mech, out var mechComp) && mechComp.BatterySlot.ContainedEntity == null)
         {
@@ -72,4 +72,3 @@ public sealed partial class BuildMech : IGraphAction
         entityManager.QueueDeleteEntity(uid);
     }
 }
-

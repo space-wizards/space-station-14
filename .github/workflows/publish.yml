@@ -7,17 +7,17 @@ concurrency:
 on:
   workflow_dispatch:
     inputs:
+      version:
+        description: Optional version tag to apply to the released commit and push (used as-is, e.g. 'v2026.08.0'. See the last used version number at https://github.com/space-wizards/space-station-14/tags); adds no tag when empty.
+        required: false
+        type: string
       dry_run:
         description: Simulate a publish without any external side effects (no push, no PR, no CDN/Discord/RSS uploads, fail at the end to not clog list of successfu PRs because workflow relies on that).
         required: false
         default: false
         type: boolean
-      version:
-        description: Optional version tag to apply to the released commit and push (used as-is, e.g. 'v2026.08.0'); adds no tag when empty.
-        required: false
-        type: string
       skip_changelog_and_tag:
-        description: Skip changelog generation, committing it and tagging sources.
+        description: Skip changelog generation, committing it and tagging sources. (ONLY use this if something failed and you need to bypass it).
         required: false
         default: false
         type: boolean
@@ -136,12 +136,19 @@ jobs:
     - name: Create PR from stable to master
       env:
         GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        PR_TITLE: Stable to master sync after publish${{ inputs.version && format(' ({0})', inputs.version) || '' }}
+        PR_LABELS: "T: Backmerge PR"
+        PR_BODY: |
+          Merges stable into master, and updates changelog if applicable.
+
+          When merging this PR, **DO NOT** squash, **DO NOT** use the merge queue.
+          **DO NOT** delete `Stable` branch after merging.
       run: |
         if [ -z "$(gh pr list --repo "$GITHUB_REPOSITORY" --head stable --base master --state open --json number --jq '.[].number')" ]; then
           if [ "$DRY_RUN" = "true" ]; then
-            gh pr create --dry-run --repo "$GITHUB_REPOSITORY" --base master --head stable --title "Stable to master sync after release" --body "Sync from release to master." || echo "::warning::DRY-RUN: PR would not be created (see gh output above)."
+            gh pr create --dry-run --repo "$GITHUB_REPOSITORY" --base master --head stable --title "$PR_TITLE" --body "$PR_BODY" --label "$PR_LABELS" || echo "::warning::DRY-RUN: PR would not be created (see gh output above)."
           else
-            gh pr create --repo "$GITHUB_REPOSITORY" --base master --head stable --title "Update changelog" --body "Sync from release to master."
+            gh pr create --repo "$GITHUB_REPOSITORY" --base master --head stable --title "$PR_TITLE" --body "$PR_BODY" --label "$PR_LABELS"
           fi
         else
           echo "Merge from stable to master PR already exist, skipping."
