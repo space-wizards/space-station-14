@@ -1,6 +1,6 @@
-using System.Diagnostics;
 using Content.Shared.Damage.Components;
 using Content.Shared.FixedPoint;
+using Robust.Shared.Utility;
 
 namespace Content.Shared.Damage.Systems;
 
@@ -65,7 +65,7 @@ public sealed partial class InjurableSystem
     [SubscribeLocalEvent]
     public void OnGetDamageModel(Entity<InjurableComponent> ent, ref GetDamageModelEvent args)
     {
-        Debug.Assert(args.Model != DamageModel.None, $"Multiple damage models are being used at the same time for {ent}");
+        DebugTools.Assert(args.Model == DamageModel.None);
 
         args.Model = DamageModel.Injurable;
     }
