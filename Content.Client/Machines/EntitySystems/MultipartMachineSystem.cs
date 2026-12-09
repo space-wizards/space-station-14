@@ -16,14 +16,14 @@ namespace Content.Client.Machines.EntitySystems;
 /// </summary>
 public sealed partial class MultipartMachineSystem : SharedMultipartMachineSystem
 {
+    private static readonly EntProtoId GhostPrototype = "MultipartMachineGhost";
+
     [Dependency] private SpriteSystem _sprite = default!;
     [Dependency] private MetaDataSystem _metaData = default!;
 
     [Dependency] private EntityQuery<SpriteComponent> _spriteQuery;
     [Dependency] private EntityQuery<MultipartMachineGhostComponent> _ghostQuery;
     [Dependency] private EntityQuery<MultipartMachineComponent> _machineQuery;
-
-    private static readonly EntProtoId GhostPrototype = "MultipartMachineGhost";
 
     /// <summary>
     /// Handles spawning several ghost sprites to show where the different parts of the machine

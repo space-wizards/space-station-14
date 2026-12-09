@@ -199,6 +199,7 @@ public sealed partial class MultipartMachineSystem : SharedMultipartMachineSyste
             Rescan(ent);
     }
 
+    /// <summary> Rescans upon part comp shutdown. </summary>
     [SubscribeLocalEvent]
     private void OnPartShutdown(Entity<MultipartMachinePartComponent> ent, ref ComponentShutdown args)
     {

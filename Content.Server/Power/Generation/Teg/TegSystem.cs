@@ -252,6 +252,7 @@ public sealed partial class TegSystem : EntitySystem
 
         if (_multipart.TryGetPartEntity((uid, multipartComp), TegParts.CirculatorA, out var circA))
             UpdateCirculatorAppearance(circA.Value, powerReceiver.Powered);
+
         if (_multipart.TryGetPartEntity((uid, multipartComp), TegParts.CirculatorB, out var circB))
             UpdateCirculatorAppearance(circB.Value, powerReceiver.Powered);
     }
