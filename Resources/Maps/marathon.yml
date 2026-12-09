@@ -4,7 +4,7 @@ meta:
   engineVersion: 298.0.0
   forkId: ""
   forkVersion: ""
-  time: 12/09/2026 23:01:33
+  time: 12/04/2026 19:24:30
   entityCount: 23929
 maps:
 - 5350
@@ -138,8 +138,7 @@ entities:
       bodyStatus: InAir
       angularDamping: 0.05
     - type: OccluderTree
-    - type: RadiationGridResistance
-    - type: ImplicitRoof
+    - type: GridPathfinding
     - type: Fixtures
       fixtures: {}
     - type: GridSplitNode
@@ -204,7 +203,7 @@ entities:
       - 23927
       - 23928
       - 23929
-    - type: GasTileOverlay
+    - type: ExplosionAirtightGrid
     - type: MapGrid
       chunks:
         -1,0:
@@ -567,6 +566,9 @@ entities:
           ind: 0,-5
           tiles: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH0AAAAAAgB9AAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB9AAAAAAIAfgAAAAAAAH0AAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==
           version: 7
+    - type: RadiationGridResistance
+    - type: Shuttle
+      dampingModifier: 0.25
     - type: GridAtmosphere
       version: 2
       data:
@@ -2975,21 +2977,19 @@ entities:
           14,3:
             2: 12288
         chunkSize: 4
-    - type: TileHistory
-      chunkHistory: {}
-    - type: Shuttle
-      dampingModifier: 0.25
-    - type: Gravity
-      gravityShakeSound: !type:SoundPathSpecifier
-        path: /Audio/Effects/alert.ogg
-    - type: GravityShake
-      shakeTimes: 10
+    - type: GasTileOverlay
     - type: SpreaderGrid
     - type: BecomesStation
       id: Marathon
-    - type: ExplosionAirtightGrid
+    - type: GravityShake
+      shakeTimes: 10
+    - type: ImplicitRoof
     - type: Broadphase
-    - type: GridPathfinding
+    - type: Gravity
+      gravityShakeSound: !type:SoundPathSpecifier
+        path: /Audio/Effects/alert.ogg
+    - type: TileHistory
+      chunkHistory: {}
   - uid: 5350
     components:
     - type: MetaData
@@ -7056,7 +7056,7 @@ entities:
       pos: 34.5,45.5
     - type: Door
       state: Opening
-      secondsUntilStateChange: -63016.99
+      secondsUntilStateChange: -62732.83
     - type: DeviceLinkSource
       lastSignals:
         DoorStatus: True
@@ -60358,6 +60358,17 @@ entities:
       parent: 30
       rot: -1.5707963267948966 rad
       pos: 51.5,24.5
+  - uid: 12973
+    components:
+    - type: Transform
+      parent: 30
+      pos: 50.5,24.5
+  - uid: 12983
+    components:
+    - type: Transform
+      parent: 30
+      rot: 3.141592653589793 rad
+      pos: 48.5,23.5
   - uid: 13034
     components:
     - type: Transform
@@ -60375,6 +60386,12 @@ entities:
     - type: Transform
       parent: 30
       pos: 35.5,-15.5
+  - uid: 18374
+    components:
+    - type: Transform
+      parent: 30
+      rot: -1.5707963267948966 rad
+      pos: 50.5,23.5
   - uid: 20281
     components:
     - type: Transform
@@ -60435,27 +60452,6 @@ entities:
       parent: 30
       rot: -1.5707963267948966 rad
       pos: 30.5,-3.5
-- proto: ConveyorBeltLeft
-  entities:
-  - uid: 18374
-    components:
-    - type: Transform
-      parent: 30
-      pos: 50.5,24.5
-- proto: ConveyorBeltRight
-  entities:
-  - uid: 12973
-    components:
-    - type: Transform
-      parent: 30
-      rot: -1.5707963267948966 rad
-      pos: 50.5,23.5
-  - uid: 12983
-    components:
-    - type: Transform
-      parent: 30
-      rot: 3.141592653589793 rad
-      pos: 48.5,23.5
 - proto: CorporateCircuitBoard
   entities:
   - uid: 21605
@@ -68355,18 +68351,18 @@ entities:
       parent: 30
       rot: -1.5707963267948966 rad
       pos: -60.5,-23.5
-    - type: ActiveEmergencyLight
     - type: PointLight
       enabled: True
+    - type: ActiveEmergencyLight
   - uid: 19657
     components:
     - type: Transform
       parent: 30
       rot: 1.5707963267948966 rad
       pos: -58.5,-23.5
-    - type: ActiveEmergencyLight
     - type: PointLight
       enabled: True
+    - type: ActiveEmergencyLight
   - uid: 19661
     components:
     - type: Transform
@@ -68390,9 +68386,9 @@ entities:
       parent: 30
       rot: 1.5707963267948966 rad
       pos: -14.5,42.5
-    - type: ActiveEmergencyLight
     - type: PointLight
       enabled: True
+    - type: ActiveEmergencyLight
   - uid: 19769
     components:
     - type: Transform
@@ -68423,9 +68419,9 @@ entities:
       parent: 30
       rot: -1.5707963267948966 rad
       pos: -34.5,6.5
-    - type: ActiveEmergencyLight
     - type: PointLight
       enabled: True
+    - type: ActiveEmergencyLight
   - uid: 20375
     components:
     - type: Transform
@@ -68438,9 +68434,9 @@ entities:
       parent: 30
       rot: 1.5707963267948966 rad
       pos: -28.5,10.5
-    - type: ActiveEmergencyLight
     - type: PointLight
       enabled: True
+    - type: ActiveEmergencyLight
   - uid: 21205
     components:
     - type: Transform
@@ -68459,18 +68455,18 @@ entities:
       parent: 30
       rot: -1.5707963267948966 rad
       pos: 12.5,-28.5
-    - type: ActiveEmergencyLight
     - type: PointLight
       enabled: True
+    - type: ActiveEmergencyLight
   - uid: 21332
     components:
     - type: Transform
       parent: 30
       rot: 1.5707963267948966 rad
       pos: 14.5,-28.5
-    - type: ActiveEmergencyLight
     - type: PointLight
       enabled: True
+    - type: ActiveEmergencyLight
   - uid: 21375
     components:
     - type: Transform
@@ -68500,18 +68496,18 @@ entities:
       parent: 30
       rot: 1.5707963267948966 rad
       pos: -15.5,31.5
-    - type: ActiveEmergencyLight
     - type: PointLight
       enabled: True
+    - type: ActiveEmergencyLight
   - uid: 21386
     components:
     - type: Transform
       parent: 30
       rot: -1.5707963267948966 rad
       pos: -3.5,31.5
-    - type: ActiveEmergencyLight
     - type: PointLight
       enabled: True
+    - type: ActiveEmergencyLight
   - uid: 21388
     components:
     - type: Transform
@@ -68523,18 +68519,18 @@ entities:
     - type: Transform
       parent: 30
       pos: 37.5,41.5
-    - type: ActiveEmergencyLight
     - type: PointLight
       enabled: True
+    - type: ActiveEmergencyLight
   - uid: 21437
     components:
     - type: Transform
       parent: 30
       rot: 3.141592653589793 rad
       pos: 25.5,33.5
-    - type: ActiveEmergencyLight
     - type: PointLight
       enabled: True
+    - type: ActiveEmergencyLight
   - uid: 21678
     components:
     - type: Transform
@@ -72153,10 +72149,10 @@ entities:
     - type: Transform
       parent: 30
       pos: -71.47805,-56.360016
-    - type: RefillableSolution
-      solution: food
     - type: Tag
       tags: []
+    - type: RefillableSolution
+      solution: food
 - proto: FoodCondimentPacketSalt
   entities:
   - uid: 19521
@@ -72164,10 +72160,10 @@ entities:
     - type: Transform
       parent: 30
       pos: -71.649925,-56.485016
-    - type: RefillableSolution
-      solution: food
     - type: Tag
       tags: []
+    - type: RefillableSolution
+      solution: food
 - proto: FoodContainerEgg
   entities:
   - uid: 1762
@@ -74441,12 +74437,12 @@ entities:
     - type: Transform
       parent: 30
       pos: 3.5,-54.5
-    - type: AtmosPipeColor
-      color: '#947507FF'
     - type: Label
       currentLabel: TEG Supply
     - type: NameModifier
       baseName: gas pipe sensor
+    - type: AtmosPipeColor
+      color: '#947507FF'
   - uid: 10653
     components:
     - type: MetaData
@@ -74455,12 +74451,12 @@ entities:
       parent: 30
       rot: -1.5707963267948966 rad
       pos: -32.5,-10.5
-    - type: AtmosPipeColor
-      color: '#03FCD3FF'
     - type: Label
       currentLabel: Cryogenics
     - type: NameModifier
       baseName: gas pipe sensor
+    - type: AtmosPipeColor
+      color: '#03FCD3FF'
 - proto: GasPipeSensorDistribution
   entities:
   - uid: 11070
@@ -95034,10 +95030,10 @@ entities:
       parent: 30
       rot: 3.141592653589793 rad
       pos: 5.5,-58.5
-    - type: AtmosPipeColor
-      color: '#3AB334FF'
     - type: GasPressureRegulator
       threshold: 95000
+    - type: AtmosPipeColor
+      color: '#3AB334FF'
 - proto: GasThermoMachineFreezer
   entities:
   - uid: 482
@@ -96004,12 +96000,12 @@ entities:
       parent: 30
       rot: 3.141592653589793 rad
       pos: 9.5,-14.5
-    - type: AtmosPipeColor
-      color: '#0055CCFF'
     - type: LinkedDeviceNetwork
       deviceLists:
       - 11361
       configurators: []
+    - type: AtmosPipeColor
+      color: '#0055CCFF'
   - uid: 11664
     components:
     - type: Transform
@@ -97540,12 +97536,12 @@ entities:
       parent: 30
       rot: 3.141592653589793 rad
       pos: 7.5,-14.5
-    - type: AtmosPipeColor
-      color: '#990000FF'
     - type: LinkedDeviceNetwork
       deviceLists:
       - 11361
       configurators: []
+    - type: AtmosPipeColor
+      color: '#990000FF'
   - uid: 11681
     components:
     - type: Transform
@@ -110543,7 +110539,6 @@ entities:
     - type: Transform
       parent: 30
       pos: 4.3357787,-46.395798
-    - type: ActionsContainer
     - type: GasTank
       toggleActionEntity: 9163
     - type: ContainerContainer
@@ -110551,6 +110546,7 @@ entities:
         actions: !type:Container
           ents:
           - 9163
+    - type: ActionsContainer
 - proto: NitrousOxideCanister
   entities:
   - uid: 7289
@@ -123530,6 +123526,8 @@ entities:
       parent: 30
       rot: 1.5707963267948966 rad
       pos: -20.5,-52.5
+    - type: SignalSwitch
+      state: True
     - type: DeviceLinkSource
       linkedPorts:
         23813:
@@ -123553,8 +123551,6 @@ entities:
         23819:
         - source: Pressed
           sink: Toggle
-    - type: SignalSwitch
-      state: True
   - uid: 23883
     components:
     - type: Transform
@@ -123624,6 +123620,8 @@ entities:
       parent: 30
       rot: 1.5707963267948966 rad
       pos: -36.5,56.5
+    - type: SignalSwitch
+      state: True
     - type: DeviceLinkSource
       linkedPorts:
         20391:
@@ -123676,8 +123674,6 @@ entities:
           sink: Open
         - source: Off
           sink: Close
-    - type: SignalSwitch
-      state: True
   - uid: 3131
     components:
     - type: Transform
@@ -133386,51 +133382,51 @@ entities:
       linkedPorts:
         11639:
         - source: Left
-          sink: Reverse
-        - source: Right
           sink: Forward
+        - source: Right
+          sink: Reverse
         - source: Middle
           sink: Off
         12096:
         - source: Left
-          sink: Reverse
-        - source: Right
           sink: Forward
+        - source: Right
+          sink: Reverse
         - source: Middle
           sink: Off
         6726:
         - source: Left
-          sink: Reverse
-        - source: Right
           sink: Forward
+        - source: Right
+          sink: Reverse
         - source: Middle
           sink: Off
         12031:
         - source: Left
-          sink: Reverse
-        - source: Right
           sink: Forward
+        - source: Right
+          sink: Reverse
         - source: Middle
           sink: Off
         16126:
         - source: Left
-          sink: Reverse
-        - source: Right
           sink: Forward
+        - source: Right
+          sink: Reverse
         - source: Middle
           sink: Off
         11932:
         - source: Left
-          sink: Reverse
-        - source: Right
           sink: Forward
+        - source: Right
+          sink: Reverse
         - source: Middle
           sink: Off
         12231:
         - source: Left
-          sink: Reverse
-        - source: Right
           sink: Forward
+        - source: Right
+          sink: Reverse
         - source: Middle
           sink: Off
   - uid: 11717
@@ -133441,101 +133437,101 @@ entities:
     - type: DeviceLinkSource
       linkedPorts:
         8500:
-        - source: Left
-          sink: Reverse
-        - source: Right
-          sink: Forward
         - source: Middle
           sink: Off
+        - source: Right
+          sink: Reverse
+        - source: Left
+          sink: Forward
         8466:
-        - source: Left
-          sink: Reverse
-        - source: Right
-          sink: Forward
         - source: Middle
           sink: Off
+        - source: Right
+          sink: Reverse
+        - source: Left
+          sink: Forward
         8503:
-        - source: Left
-          sink: Reverse
-        - source: Right
-          sink: Forward
         - source: Middle
           sink: Off
+        - source: Right
+          sink: Reverse
+        - source: Left
+          sink: Forward
         11691:
-        - source: Left
-          sink: Reverse
-        - source: Right
-          sink: Forward
         - source: Middle
           sink: Off
+        - source: Right
+          sink: Reverse
+        - source: Left
+          sink: Forward
         21238:
         - source: Left
-          sink: Reverse
-        - source: Right
           sink: Forward
+        - source: Right
+          sink: Reverse
         - source: Middle
           sink: Off
         20281:
         - source: Left
-          sink: Reverse
-        - source: Right
           sink: Forward
+        - source: Right
+          sink: Reverse
         - source: Middle
           sink: Off
         22308:
         - source: Left
-          sink: Reverse
-        - source: Right
           sink: Forward
+        - source: Right
+          sink: Reverse
         - source: Middle
           sink: Off
         22309:
         - source: Left
-          sink: Reverse
-        - source: Right
           sink: Forward
+        - source: Right
+          sink: Reverse
         - source: Middle
           sink: Off
         22310:
         - source: Left
-          sink: Reverse
-        - source: Right
           sink: Forward
+        - source: Right
+          sink: Reverse
         - source: Middle
           sink: Off
         22311:
         - source: Left
-          sink: Reverse
-        - source: Right
           sink: Forward
+        - source: Right
+          sink: Reverse
         - source: Middle
           sink: Off
         22312:
         - source: Left
-          sink: Reverse
-        - source: Right
           sink: Forward
+        - source: Right
+          sink: Reverse
         - source: Middle
           sink: Off
         22313:
         - source: Left
-          sink: Reverse
-        - source: Right
           sink: Forward
+        - source: Right
+          sink: Reverse
         - source: Middle
           sink: Off
         22314:
         - source: Left
-          sink: Reverse
-        - source: Right
           sink: Forward
+        - source: Right
+          sink: Reverse
         - source: Middle
           sink: Off
         22316:
         - source: Left
-          sink: Reverse
-        - source: Right
           sink: Forward
+        - source: Right
+          sink: Reverse
         - source: Middle
           sink: Off
   - uid: 11866
@@ -133547,37 +133543,37 @@ entities:
       linkedPorts:
         11702:
         - source: Left
-          sink: Reverse
-        - source: Right
           sink: Forward
+        - source: Right
+          sink: Reverse
         - source: Middle
           sink: Off
         11979:
         - source: Left
-          sink: Reverse
-        - source: Right
           sink: Forward
+        - source: Right
+          sink: Reverse
         - source: Middle
           sink: Off
         11755:
         - source: Left
-          sink: Reverse
-        - source: Right
           sink: Forward
+        - source: Right
+          sink: Reverse
         - source: Middle
           sink: Off
         11865:
         - source: Left
-          sink: Reverse
-        - source: Right
           sink: Forward
+        - source: Right
+          sink: Reverse
         - source: Middle
           sink: Off
         12014:
         - source: Left
-          sink: Reverse
-        - source: Right
           sink: Forward
+        - source: Right
+          sink: Reverse
         - source: Middle
           sink: Off
   - uid: 12013
@@ -133589,30 +133585,30 @@ entities:
       linkedPorts:
         11780:
         - source: Left
-          sink: Reverse
-        - source: Right
           sink: Forward
+        - source: Right
+          sink: Reverse
         - source: Middle
           sink: Off
         12047:
         - source: Left
-          sink: Reverse
-        - source: Right
           sink: Forward
+        - source: Right
+          sink: Reverse
         - source: Middle
           sink: Off
         11926:
         - source: Left
-          sink: Reverse
-        - source: Right
           sink: Forward
+        - source: Right
+          sink: Reverse
         - source: Middle
           sink: Off
         11978:
         - source: Left
-          sink: Reverse
-        - source: Right
           sink: Forward
+        - source: Right
+          sink: Reverse
         - source: Middle
           sink: Off
   - uid: 18373
@@ -133624,37 +133620,37 @@ entities:
       linkedPorts:
         12943:
         - source: Left
-          sink: Reverse
-        - source: Right
           sink: Forward
+        - source: Right
+          sink: Reverse
         - source: Middle
           sink: Off
         12944:
         - source: Left
-          sink: Reverse
-        - source: Right
           sink: Forward
+        - source: Right
+          sink: Reverse
         - source: Middle
           sink: Off
         12961:
         - source: Left
-          sink: Reverse
-        - source: Right
           sink: Forward
+        - source: Right
+          sink: Reverse
         - source: Middle
           sink: Off
         12973:
         - source: Left
-          sink: Reverse
-        - source: Right
           sink: Forward
+        - source: Right
+          sink: Reverse
         - source: Middle
           sink: Off
         18374:
         - source: Left
-          sink: Reverse
-        - source: Right
           sink: Forward
+        - source: Right
+          sink: Reverse
         - source: Middle
           sink: Off
         12974:
@@ -133666,16 +133662,16 @@ entities:
           sink: Off
         12983:
         - source: Left
-          sink: Reverse
-        - source: Right
           sink: Forward
+        - source: Right
+          sink: Reverse
         - source: Middle
           sink: Off
         13034:
         - source: Left
-          sink: Reverse
-        - source: Right
           sink: Forward
+        - source: Right
+          sink: Reverse
         - source: Middle
           sink: Off
         13048:
