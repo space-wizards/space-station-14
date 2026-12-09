@@ -1,7 +1,6 @@
 using Content.Shared.DeviceNetwork.Systems;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
-using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
 namespace Content.Shared.DeviceNetwork.Components;
 
@@ -20,7 +19,7 @@ public sealed partial class DeviceNetworkComponent : Component
     /// All currently connected networks.
     /// </summary>
     [DataField, AutoNetworkedField]
-    public Dictionary<ProtoId<DeviceNetworkPrototype>, EntityUid> ConnectedNets = new();
+    public Dictionary<ProtoId<DeviceNetworkPrototype>, EntityUid> ConnectedNets = new(1);
 
     /// <summary>
     /// The device address paired with its optional localized prefix.
