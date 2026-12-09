@@ -9,7 +9,7 @@ namespace Content.Shared.Damage.Systems;
 public sealed partial class DamageableSystem
 {
     /// <returns>If the damage container can take the given damage type</returns>
-    private bool SupportsType(ProtoId<DamageContainerPrototype>? container, ProtoId<DamageTypePrototype> type)
+    internal bool SupportsType(ProtoId<DamageContainerPrototype>? container, ProtoId<DamageTypePrototype> type)
     {
         if (container is null)
             return true;
@@ -35,6 +35,7 @@ public sealed partial class DamageableSystem
     ///     Useful for some unfriendly folk. Also ensures that cached values are updated and that a damage changed
     ///     event is raised.
     /// </remarks>
+    [Obsolete("Don't rely on this to set an entities damage. Depending on the damage model the changed field may be a report only.")]
     public void SetDamage(Entity<DamageableComponent?> ent, DamageSpecifier damage)
     {
         if (!_damageableQuery.Resolve(ent, ref ent.Comp, false))
@@ -373,7 +374,8 @@ public sealed partial class DamageableSystem
 
     public void ClearAllDamage(Entity<DamageableComponent?> ent)
     {
-        SetAllDamage(ent, FixedPoint2.Zero);
+        var ev = new ClearAllDamageEvent();
+        RaiseLocalEvent(ent, ref ev);
     }
 
     /// <summary>
@@ -382,6 +384,7 @@ public sealed partial class DamageableSystem
     /// <remarks>
     ///     Does nothing If the given damage value is negative.
     /// </remarks>
+    [Obsolete("Don't rely on this to set an entities damage. Depending on the damage model the changed field may be a report only.")]
     public void SetAllDamage(Entity<DamageableComponent?> ent, FixedPoint2 newValue)
     {
         if (!_damageableQuery.Resolve(ent, ref ent.Comp, false))
@@ -418,7 +421,6 @@ public sealed partial class DamageableSystem
     /// <summary>
     /// Gets the damages currently sustained by an entity.
     /// </summary>
-    [Obsolete("Do not rely on the ability to determine a numerically quantifiable amount of damage")]
     public DamageSpecifier GetAllDamage(Entity<DamageableComponent?> ent)
     {
         if (!_damageableQuery.Resolve(ent, ref ent.Comp))
@@ -430,7 +432,6 @@ public sealed partial class DamageableSystem
     /// <summary>
     /// Gets the total amount of damage currently sustained by an entity.
     /// </summary>
-    [Obsolete("Do not rely on the ability to determine a numerically quantifiable amount of damage")]
     public FixedPoint2 GetTotalDamage(Entity<DamageableComponent?> ent)
     {
         if (!_damageableQuery.Resolve(ent, ref ent.Comp, false))
@@ -442,7 +443,6 @@ public sealed partial class DamageableSystem
     /// <summary>
     /// Gets the total amount of damage currently sustained by an entity, indexed by damage group.
     /// </summary>
-    [Obsolete("Do not rely on the ability to determine a numerically quantifiable amount of damage")]
     public IReadOnlyDictionary<ProtoId<DamageGroupPrototype>, FixedPoint2> GetDamagePerGroup(Entity<DamageableComponent?> ent)
     {
         if (!_damageableQuery.Resolve(ent, ref ent.Comp))
@@ -454,12 +454,36 @@ public sealed partial class DamageableSystem
     /// <summary>
     /// Returns whether the entity can be damaged by the given type of damage
     /// </summary>
-    [Obsolete("Do not rely on the ability to determine if an entity will be able to be damaged by something")]
-    public bool CanBeDamagedBy(Entity<InjurableComponent?> ent, ProtoId<DamageTypePrototype> type)
+    public bool CanBeDamagedBy(Entity<DamageableComponent?> ent, ProtoId<DamageTypePrototype> type)
     {
-        if (!_injurableQuery.Resolve(ent, ref ent.Comp, false))
+        if (!_damageableQuery.Resolve(ent, ref ent.Comp, false))
             return false;
 
-        return SupportsType(ent.Comp.DamageContainer, type);
+        var ev = new GetCanBeDamagedByEvent(type);
+        RaiseLocalEvent(ent, ref ev);
+
+        return ev.CanDamage;
+    }
+
+    public DamageModel GetDamageModel(Entity<DamageableComponent?> ent)
+    {
+        if (!_damageableQuery.Resolve(ent, ref ent.Comp, false))
+            return DamageModel.None;
+
+        var ev = new GetDamageModelEvent();
+        RaiseLocalEvent(ent, ref ev);
+
+        return ev.Model;
+    }
+
+    public DamageContainerPrototype GetDamageContainer(Entity<DamageableComponent?> ent)
+    {
+        if (!_damageableQuery.Resolve(ent, ref ent.Comp, false))
+            return DamageModel.None;
+
+        var ev = new GetDamageModelEvent();
+        RaiseLocalEvent(ent, ref ev);
+
+        return ev.Model;
     }
 }

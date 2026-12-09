@@ -5,12 +5,11 @@ using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared.Damage.Components;
-
 /// <summary>
 /// Manages the damage of a <see cref="DamageableComponent" /> with a 'simple damage' model
 /// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
-public sealed partial class InjurableComponent : Component
+public sealed partial class InjurableComponent : IDamageModelComponent
 {
     /// <summary>
     ///     This <see cref="DamageContainerPrototype"/> specifies what damage types are supported by this component.

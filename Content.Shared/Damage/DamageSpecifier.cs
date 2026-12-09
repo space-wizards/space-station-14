@@ -22,6 +22,7 @@ namespace Content.Shared.Damage
     {
         /// <summary>
         ///     Main DamageSpecifier dictionary. Most DamageSpecifier functions exist to somehow modifying this.
+        ///     Depending on the damage model used this may only report the current damage and changing this value may not reflect dealing or healing damage.
         /// </summary>
         [DataField("types")]
         public Dictionary<ProtoId<DamageTypePrototype>, FixedPoint2> DamageDict { get; set; } = new();
@@ -53,6 +54,22 @@ namespace Content.Shared.Damage
             foreach (var value in DamageDict.Values)
             {
                 if (value > FixedPoint2.Zero)
+                    return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Returns true if the specifier contains any negative damage values.
+        /// Differs from <see cref="Empty"/> as a damage specifier might contain entries with zeroes.
+        /// This also returns false if the specifier only contains positive values.
+        /// </summary>
+        public bool AnyNegative()
+        {
+            foreach (var value in DamageDict.Values)
+            {
+                if (value < FixedPoint2.Zero)
                     return true;
             }
 
