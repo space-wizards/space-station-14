@@ -14,7 +14,6 @@ using Robust.Shared.Network;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
-using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
@@ -24,7 +23,7 @@ using Content.Shared.Actions;
 
 namespace Content.Shared.Anomaly;
 
-public abstract partial class SharedAnomalySystem : EntitySystem
+public abstract partial class AnomalySystem : EntitySystem
 {
     [Dependency] protected IGameTiming Timing = default!;
     [Dependency] private INetManager _net = default!;
@@ -37,16 +36,9 @@ public abstract partial class SharedAnomalySystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedMapSystem _map = default!;
 
-    [Dependency] private EntityQuery<PhysicsComponent> _physQuery = default!;
+    [Dependency] private EntityQuery<PhysicsComponent> _physQuery;
 
-    public override void Initialize()
-    {
-        base.Initialize();
-
-        SubscribeLocalEvent<AnomalyComponent, MeleeThrowOnHitStartEvent>(OnAnomalyThrowStart);
-        SubscribeLocalEvent<AnomalyComponent, LandEvent>(OnLand);
-    }
-
+    [SubscribeLocalEvent]
     private void OnAnomalyThrowStart(Entity<AnomalyComponent> ent, ref MeleeThrowOnHitStartEvent args)
     {
         if (!TryComp<CorePoweredThrowerComponent>(args.Weapon, out var corePowered) || !TryComp<PhysicsComponent>(ent, out var body))
@@ -59,6 +51,7 @@ public abstract partial class SharedAnomalySystem : EntitySystem
         ChangeAnomalyStability(ent, Random.NextFloat(corePowered.StabilityPerThrow.X, corePowered.StabilityPerThrow.Y), ent.Comp);
     }
 
+    [SubscribeLocalEvent]
     private void OnLand(Entity<AnomalyComponent> ent, ref LandEvent args)
     {
         // revert back to static, but only if the object was dynamic (such as thrown anomalies, but not anomaly infected players)

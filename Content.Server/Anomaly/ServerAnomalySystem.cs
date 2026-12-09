@@ -24,7 +24,7 @@ namespace Content.Server.Anomaly;
 /// <summary>
 /// This handles logic and interactions relating to <see cref="AnomalyComponent"/>
 /// </summary>
-public sealed partial class AnomalySystem : SharedAnomalySystem
+public sealed partial class ServerAnomalySystem : AnomalySystem
 {
     [Dependency] private IConfigurationManager _configuration = default!;
     [Dependency] private AmbientSoundSystem _ambient = default!;
@@ -44,20 +44,7 @@ public sealed partial class AnomalySystem : SharedAnomalySystem
 
     private static readonly ProtoId<WeightedRandomPrototype> WeightListProto = "AnomalyBehaviorList";
 
-    /// <inheritdoc/>
-    public override void Initialize()
-    {
-        base.Initialize();
-        SubscribeLocalEvent<AnomalyComponent, MapInitEvent>(OnMapInit);
-        SubscribeLocalEvent<AnomalyComponent, ComponentShutdown>(OnShutdown);
-        SubscribeLocalEvent<AnomalyComponent, StartCollideEvent>(OnStartCollide);
-        SubscribeLocalEvent<AnomalyStabilityChangedEvent>(OnVesselAnomalyStabilityChanged);
-
-        InitializeGenerator();
-        InitializeVessel();
-        InitializeCommands();
-    }
-
+    [SubscribeLocalEvent]
     private void OnMapInit(Entity<AnomalyComponent> anomaly, ref MapInitEvent args)
     {
         anomaly.Comp.NextPulseTime = Timing.CurTime + GetPulseLength(anomaly.Comp) * 3; // longer the first time
@@ -81,6 +68,7 @@ public sealed partial class AnomalySystem : SharedAnomalySystem
         Dirty(anomaly);
     }
 
+    [SubscribeLocalEvent]
     private void OnShutdown(Entity<AnomalyComponent> anomaly, ref ComponentShutdown args)
     {
         if (anomaly.Comp.CurrentBehavior is not null)
@@ -89,6 +77,7 @@ public sealed partial class AnomalySystem : SharedAnomalySystem
         EndAnomaly(anomaly, spawnCore: false);
     }
 
+    [SubscribeLocalEvent]
     private void OnStartCollide(Entity<AnomalyComponent> anomaly, ref StartCollideEvent args)
     {
         if (!TryComp<AnomalousParticleComponent>(args.OtherEntity, out var particle))
