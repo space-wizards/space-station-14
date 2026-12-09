@@ -34,9 +34,6 @@ changeling-catalog-blind-sting-upgrade-two-desc = Reduces the Chemical cost of t
 changeling-catalog-cryogenic-sting-name = Cryogenic Sting
 changeling-catalog-cryogenic-sting-desc = Causes movement slowdown in the target. Perfect for keeping prey from running away. Can be used on self.
 
-changeling-catalog-cryogenic-sting-upgrade-name = Cryogenic Sting+
-changeling-catalog-cryogenic-sting-upgrade-desc = Reduces the Chemical cost of the Cryogenic stinger.
-
 # Lethal Sting
 
 changeling-catalog-lethal-sting-name = Lethal Sting

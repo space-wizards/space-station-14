@@ -86,7 +86,6 @@
     stock: 1
   productUpgradeId: ChangelingStingBlindIII
 
-# Cryogenic Sting
 - type: listing
   id: ChangelingStingCryogenic
   name: changeling-catalog-cryogenic-sting-name
@@ -101,25 +100,6 @@
   - !type:ListingLimitedStockCondition
     stock: 1
   productAction: ActionChangelingStingCryogenic
-  productUpgradeId: ChangelingStingCryogenicII
-
-- type: listing
-  id: ChangelingStingCryogenicII
-  name: changeling-catalog-cryogenic-sting-upgrade-name
-  description: changeling-catalog-cryogenic-sting-upgrade-desc
-  icon: { sprite: /Textures/Interface/Actions/changeling2.rsi, state: cryogenic_sting }
-  applyToMob: true
-  cost:
-    ChangelingDNA: 5
-  categories:
-  - ChangelingStoreCombat
-  conditions:
-  - !type:BuyBeforeCondition
-    whitelist:
-    - ChangelingStingCryogenic
-  - !type:ListingLimitedStockCondition
-    stock: 1
-  productUpgradeId: ChangelingStingCryogenicII
 
 - type: listing
   id: ChangelingStingLead
