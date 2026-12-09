@@ -63,7 +63,6 @@ public abstract partial class SharedStationAiSystem : EntitySystem
     [Dependency] private SharedUserInterfaceSystem _uiSystem = default!;
     [Dependency] private StationAiVisionSystem _vision = default!;
     [Dependency] private MobStateSystem _mobState = default!;
-    [Dependency] private SharedInteractionSystem _interaction = default!;
 
     // StationAiHeld is added to anything inside of an AI core.
     // StationAiHolder indicates it can hold an AI positronic brain (e.g. holocard / core).
