@@ -130,10 +130,10 @@ public sealed partial class TestPair
         {
             var prefMan = Client.ResolveDependency<IClientPreferencesManager>();
             prefMan.UpdateCharacter(new HumanoidCharacterProfile(), 0);
-            prefMan.SelectCharacter(0);
 
-            var prefs = prefMan.Preferences;
-            foreach (var slot in prefs!.Characters.Keys.Where(key => key != 0))
+            var slotsToDelete = prefMan.Preferences!.Characters.Keys.Where(key => key != 0).ToList();
+            prefMan.SelectCharacter(0);
+            foreach (var slot in slotsToDelete)
             {
                 prefMan.DeleteCharacter(slot);
             }
