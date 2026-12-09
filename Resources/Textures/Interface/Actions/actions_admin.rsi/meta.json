@@ -1,7 +1,7 @@
 {
 	"version": 1,
 	"license": "CC-BY-SA-3.0",
-	"copyright": "Created by Astroskier (Github)",
+	"copyright": "cargo_interface created by Astroskier (Github), solar_interface created by pok24 (Discord) based on work by Astroskier",
 	"size": {
 		"x": 32,
 		"y": 32
