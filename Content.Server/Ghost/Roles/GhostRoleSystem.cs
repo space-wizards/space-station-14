@@ -806,6 +806,8 @@ public sealed partial class GhostRoleSystem : EntitySystem
             QueueDel(uid);
 
         args.TookRole = true;
+
+        _followerSystem.TransferFollowers(uid, mob);
     }
 
     private bool CanTakeGhost(EntityUid uid, GhostRoleComponent? component = null)
@@ -902,15 +904,12 @@ public sealed partial class GhostRoleSystem : EntitySystem
 
     public void OnGhostRoleRadioMessage(Entity<GhostRoleMobSpawnerComponent> entity, ref GhostRoleRadioMessage args)
     {
-        if (!ProtoMan.Resolve(args.ProtoId, out var ghostRoleProto))
+        // if the prototype chosen isn't actually part of the selectable options, ignore it
+        if (!entity.Comp.SelectablePrototypes.Contains(args.ProtoId))
             return;
 
-        // if the prototype chosen isn't actually part of the selectable options, ignore it
-        foreach (var selectableProto in entity.Comp.SelectablePrototypes)
-        {
-            if (selectableProto == ghostRoleProto.EntityPrototype.Id)
-                return;
-        }
+        if (!ProtoMan.Resolve(args.ProtoId, out var ghostRoleProto))
+            return;
 
         SetMode(entity.Owner, ghostRoleProto, ghostRoleProto.Name, entity.Comp);
     }

@@ -1,6 +1,6 @@
-using Content.Server.Atmos.EntitySystems;
 using Content.Server.Xenoarchaeology.Artifact.XAE.Components;
 using Content.Shared.Atmos.Components;
+using Content.Shared.Atmos.EntitySystems;
 using Content.Shared.Xenoarchaeology.Artifact;
 using Content.Shared.Xenoarchaeology.Artifact.XAE;
 using Robust.Shared.Random;
@@ -31,8 +31,8 @@ public sealed partial class XAEIgniteSystem : BaseXAESystem<XAEIgniteComponent>
             if (!_flammables.TryGetComponent(target, out var fl))
                 continue;
 
-            fl.FireStacks += component.FireStack.Next(_random);
-            _flammable.Ignite(target, ent.Owner, fl);
+            _flammable.AdjustFireStacks((target, fl), component.FireStack.Next(_random));
+            _flammable.Ignite((target, fl), ent.Owner);
         }
     }
 }
