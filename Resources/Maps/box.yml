@@ -1,10 +1,10 @@
 meta:
   format: 7
   category: Map
-  engineVersion: 297.0.0
+  engineVersion: 298.0.0
   forkId: ""
   forkVersion: ""
-  time: 12/01/2026 13:55:00
+  time: 12/09/2026 22:19:16
   entityCount: 28889
 maps:
 - 780
@@ -145,13 +145,13 @@ entities:
     components:
     - type: MetaData
     - type: Transform
+    - type: OccluderTree
     - type: Map
       mapPaused: True
-    - type: GridTree
-    - type: Broadphase
-    - type: OccluderTree
     - type: ChunkContainer
       chunkEntities: []
+    - type: GridTree
+    - type: Broadphase
   - uid: 5691
     components:
     - type: MetaData
@@ -164,6 +164,110 @@ entities:
     - type: Transform
       parent: 780
       pos: 0.50032806,0.50115013
+    - type: Physics
+      linearDamping: 0.05
+      fixedRotation: False
+      bodyType: Dynamic
+      bodyStatus: InAir
+      angularDamping: 0.05
+    - type: OccluderTree
+    - type: RadiationGridResistance
+    - type: ImplicitRoof
+    - type: Fixtures
+      fixtures: {}
+    - type: GridSplitNode
+    - type: Joint
+      joints:
+        docking46345: !type:WeldJoint
+          stiffness: 608945.3
+          damping: 67841.66
+          localAnchorB: -0.5,-1
+          localAnchorA: -66.5,22
+          id: docking46345
+          bodyB: 11906
+          bodyA: 8364
+    - type: ChunkContainer
+      chunkEntities:
+      - 26839
+      - 26840
+      - 26841
+      - 26842
+      - 26843
+      - 26844
+      - 26845
+      - 26846
+      - 26847
+      - 26848
+      - 28310
+      - 28311
+      - 28312
+      - 28313
+      - 28314
+      - 28315
+      - 28316
+      - 28317
+      - 28318
+      - 28828
+      - 28831
+      - 28832
+      - 28833
+      - 28834
+      - 28835
+      - 28836
+      - 28837
+      - 28838
+      - 28839
+      - 28840
+      - 28841
+      - 28842
+      - 28843
+      - 28844
+      - 28845
+      - 28846
+      - 28847
+      - 28848
+      - 28849
+      - 28850
+      - 28851
+      - 28852
+      - 28853
+      - 28854
+      - 28855
+      - 28856
+      - 28857
+      - 28858
+      - 28859
+      - 28860
+      - 28861
+      - 28862
+      - 28863
+      - 28864
+      - 28865
+      - 28866
+      - 28867
+      - 28868
+      - 28869
+      - 28870
+      - 28871
+      - 28872
+      - 28873
+      - 28874
+      - 28875
+      - 28876
+      - 28877
+      - 28878
+      - 28879
+      - 28880
+      - 28881
+      - 28882
+      - 28883
+      - 28884
+      - 28885
+      - 28886
+      - 28887
+      - 28888
+      - 28889
+    - type: GasTileOverlay
     - type: MapGrid
       chunks:
         -1,-1:
@@ -562,20 +666,6 @@ entities:
           ind: 1,-7
           tiles: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB4AAAAAAIAeAAAAAACAHgAAAAAAQB4AAAAAAAAeAAAAAABAHgAAAAAAgB4AAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAeAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB4AAAAAAEAeAAAAAACAHgAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==
           version: 7
-    - type: Broadphase
-    - type: Physics
-      linearDamping: 0.05
-      fixedRotation: False
-      bodyType: Dynamic
-      bodyStatus: InAir
-      angularDamping: 0.05
-    - type: Fixtures
-      fixtures: {}
-    - type: BecomesStation
-      id: Boxstation
-    - type: Gravity
-      gravityShakeSound: !type:SoundPathSpecifier
-        path: /Audio/Effects/alert.ogg
     - type: GridAtmosphere
       version: 2
       data:
@@ -3402,117 +3492,51 @@ entities:
           2,-25:
             1: 36211
         chunkSize: 4
-    - type: Joint
-      joints:
-        docking46345: !type:WeldJoint
-          stiffness: 608945.3
-          damping: 67841.66
-          localAnchorB: -0.5,-1
-          localAnchorA: -66.5,22
-          id: docking46345
-          bodyB: 11906
-          bodyA: 8364
-    - type: OccluderTree
-    - type: Shuttle
-      dampingModifier: 0.25
-    - type: RadiationGridResistance
-    - type: GravityShake
-      shakeTimes: 10
-    - type: GasTileOverlay
-    - type: SpreaderGrid
-    - type: GridPathfinding
-    - type: ImplicitRoof
-    - type: ExplosionAirtightGrid
     - type: TileHistory
       chunkHistory: {}
-    - type: ChunkContainer
-      chunkEntities:
-      - 26839
-      - 26840
-      - 26841
-      - 26842
-      - 26843
-      - 26844
-      - 26845
-      - 26846
-      - 26847
-      - 26848
-      - 28310
-      - 28311
-      - 28312
-      - 28313
-      - 28314
-      - 28315
-      - 28316
-      - 28317
-      - 28318
-      - 28828
-      - 28831
-      - 28832
-      - 28833
-      - 28834
-      - 28835
-      - 28836
-      - 28837
-      - 28838
-      - 28839
-      - 28840
-      - 28841
-      - 28842
-      - 28843
-      - 28844
-      - 28845
-      - 28846
-      - 28847
-      - 28848
-      - 28849
-      - 28850
-      - 28851
-      - 28852
-      - 28853
-      - 28854
-      - 28855
-      - 28856
-      - 28857
-      - 28858
-      - 28859
-      - 28860
-      - 28861
-      - 28862
-      - 28863
-      - 28864
-      - 28865
-      - 28866
-      - 28867
-      - 28868
-      - 28869
-      - 28870
-      - 28871
-      - 28872
-      - 28873
-      - 28874
-      - 28875
-      - 28876
-      - 28877
-      - 28878
-      - 28879
-      - 28880
-      - 28881
-      - 28882
-      - 28883
-      - 28884
-      - 28885
-      - 28886
-      - 28887
-      - 28888
-      - 28889
-    - type: GridSplitNode
+    - type: Shuttle
+      dampingModifier: 0.25
+    - type: Gravity
+      gravityShakeSound: !type:SoundPathSpecifier
+        path: /Audio/Effects/alert.ogg
+    - type: GravityShake
+      shakeTimes: 10
+    - type: SpreaderGrid
+    - type: BecomesStation
+      id: Boxstation
+    - type: ExplosionAirtightGrid
+    - type: Broadphase
+    - type: GridPathfinding
   - uid: 11906
     components:
     - type: MetaData
     - type: Transform
       parent: 780
       pos: -65.477554,25.17142
+    - type: Physics
+      linearDamping: 0.05
+      fixedRotation: False
+      bodyType: Dynamic
+      bodyStatus: InAir
+      angularDamping: 0.05
+    - type: OccluderTree
+    - type: RadiationGridResistance
+    - type: ImplicitRoof
+    - type: Fixtures
+      fixtures: {}
+    - type: GridSplitNode
+    - type: Joint
+      joints:
+        docking46345: !type:WeldJoint
+          stiffness: 380.58975
+          damping: 42.400917
+          localAnchorB: -0.5,-1
+          localAnchorA: -66.5,22
+          id: docking46345
+          bodyB: 11906
+          bodyA: 8364
+    - type: ChunkContainer
+      chunkEntities: []
     - type: MapGrid
       index: 1
       chunks:
@@ -3528,41 +3552,17 @@ entities:
           ind: 0,0
           tiles: eAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==
           version: 7
-    - type: Broadphase
-    - type: Physics
-      linearDamping: 0.05
-      fixedRotation: False
-      bodyType: Dynamic
-      bodyStatus: InAir
-      angularDamping: 0.05
-    - type: Fixtures
-      fixtures: {}
+    - type: TileHistory
+      chunkHistory: {}
+    - type: Shuttle
+      dampingModifier: 0.25
     - type: Gravity
       gravityShakeSound: !type:SoundPathSpecifier
         path: /Audio/Effects/alert.ogg
-    - type: Joint
-      joints:
-        docking46345: !type:WeldJoint
-          stiffness: 380.58975
-          damping: 42.400917
-          localAnchorB: -0.5,-1
-          localAnchorA: -66.5,22
-          id: docking46345
-          bodyB: 11906
-          bodyA: 8364
-    - type: OccluderTree
-    - type: Shuttle
-      dampingModifier: 0.25
-    - type: RadiationGridResistance
     - type: SpreaderGrid
-    - type: GridPathfinding
-    - type: ImplicitRoof
     - type: ExplosionAirtightGrid
-    - type: TileHistory
-      chunkHistory: {}
-    - type: ChunkContainer
-      chunkEntities: []
-    - type: GridSplitNode
+    - type: Broadphase
+    - type: GridPathfinding
 - proto: AcousticGuitarInstrument
   entities:
   - uid: 19976
@@ -6925,26 +6925,26 @@ entities:
       parent: 8364
       rot: -1.5707963267948966 rad
       pos: -44.5,-28.5
+    - type: DeviceLinkSink
+      invokeCounter: 1
     - type: DeviceLinkSource
       linkedPorts:
         18040:
         - source: DoorStatus
           sink: Close
-    - type: DeviceLinkSink
-      invokeCounter: 1
   - uid: 18039
     components:
     - type: Transform
       parent: 8364
       rot: -1.5707963267948966 rad
       pos: -44.5,-30.5
+    - type: DeviceLinkSink
+      invokeCounter: 1
     - type: DeviceLinkSource
       linkedPorts:
         18233:
         - source: DoorStatus
           sink: Close
-    - type: DeviceLinkSink
-      invokeCounter: 1
 - proto: AirlockExternalGlassShuttleEmergencyLocked
   entities:
   - uid: 682
@@ -7610,12 +7610,11 @@ entities:
       parent: 8364
       rot: 3.141592653589793 rad
       pos: -66.5,21.5
+    - type: Physics
+      canCollide: False
     - type: Door
       state: Open
       changeAirtight: False
-    - type: Docking
-      dockJointId: docking46345
-      dockedWith: 21828
     - type: DeviceLinkSource
       linkedPorts:
         1495:
@@ -7624,51 +7623,52 @@ entities:
       lastSignals:
         DoorStatus: False
         DockStatus: True
-    - type: Physics
-      canCollide: False
+    - type: Docking
+      dockJointId: docking46345
+      dockedWith: 21828
   - uid: 5209
     components:
     - type: Transform
       parent: 8364
       rot: 1.5707963267948966 rad
       pos: 93.5,-29.5
+    - type: DeviceLinkSink
+      invokeCounter: 1
     - type: DeviceLinkSource
       linkedPorts:
         1727:
         - source: DoorStatus
           sink: Close
-    - type: DeviceLinkSink
-      invokeCounter: 1
   - uid: 12644
     components:
     - type: Transform
       parent: 8364
       rot: 1.5707963267948966 rad
       pos: 93.5,-26.5
+    - type: DeviceLinkSink
+      invokeCounter: 1
     - type: DeviceLinkSource
       linkedPorts:
         12643:
         - source: DoorStatus
           sink: Close
-    - type: DeviceLinkSink
-      invokeCounter: 1
   - uid: 21828
     components:
     - type: Transform
       parent: 11906
       pos: -0.5,-0.5
+    - type: Physics
+      canCollide: False
     - type: Door
       state: Open
       changeAirtight: False
-    - type: Docking
-      dockJointId: docking46345
-      dockedWith: 562
     - type: DeviceLinkSource
       lastSignals:
         DoorStatus: False
         DockStatus: True
-    - type: Physics
-      canCollide: False
+    - type: Docking
+      dockJointId: docking46345
+      dockedWith: 562
 - proto: AirlockHeadOfPersonnelLocked
   entities:
   - uid: 5647
@@ -10281,12 +10281,12 @@ entities:
     - type: Transform
       parent: 8364
       pos: -8.5,-54.5
-    - type: AccessReader
-      accessListsOriginal:
-      - - Engineering
     - type: PowerNetworkBattery
       supplyRampPosition: 1.347667
       loadingNetworkDemand: 10
+    - type: AccessReader
+      accessListsOriginal:
+      - - Engineering
   - uid: 16487
     components:
     - type: MetaData
@@ -10339,13 +10339,13 @@ entities:
     - type: Transform
       parent: 8364
       pos: 30.5,-26.5
-    - type: AccessReader
-      accessListsOriginal:
-      - - Engineering
     - type: PowerNetworkBattery
       loadingNetworkDemand: 55
       currentSupply: 55
       currentReceiving: 55.01975
+    - type: AccessReader
+      accessListsOriginal:
+      - - Engineering
   - uid: 17905
     components:
     - type: MetaData
@@ -79094,12 +79094,6 @@ entities:
       parent: 8364
       rot: 1.5707963267948966 rad
       pos: -41.5,-27.5
-  - uid: 4598
-    components:
-    - type: Transform
-      parent: 8364
-      rot: 1.5707963267948966 rad
-      pos: -61.5,-15.5
   - uid: 5639
     components:
     - type: Transform
@@ -79112,17 +79106,6 @@ entities:
       parent: 8364
       rot: 1.5707963267948966 rad
       pos: -59.5,-15.5
-  - uid: 6226
-    components:
-    - type: Transform
-      parent: 8364
-      pos: -57.5,-15.5
-  - uid: 6227
-    components:
-    - type: Transform
-      parent: 8364
-      rot: -1.5707963267948966 rad
-      pos: -57.5,-16.5
   - uid: 6228
     components:
     - type: Transform
@@ -79145,7 +79128,8 @@ entities:
     components:
     - type: Transform
       parent: 8364
-      pos: -61.5,-16.5
+      rot: 1.5707963267948966 rad
+      pos: -61.5,-15.5
   - uid: 6232
     components:
     - type: Transform
@@ -79392,6 +79376,26 @@ entities:
     - type: Transform
       parent: 8364
       pos: 90.5,-27.5
+- proto: ConveyorBeltLeft
+  entities:
+  - uid: 6226
+    components:
+    - type: Transform
+      parent: 8364
+      pos: -61.5,-16.5
+- proto: ConveyorBeltRight
+  entities:
+  - uid: 4598
+    components:
+    - type: Transform
+      parent: 8364
+      rot: -1.5707963267948966 rad
+      pos: -57.5,-16.5
+  - uid: 6227
+    components:
+    - type: Transform
+      parent: 8364
+      pos: -57.5,-15.5
 - proto: CorporateCircuitBoard
   entities:
   - uid: 27914
@@ -79583,6 +79587,10 @@ entities:
     - type: Transform
       parent: 8364
       pos: -44.5,10.5
+    - type: Construction
+      containers:
+      - EntityStorageComponent
+      - entity_storage
     - type: EntityStorage
       air:
         temperature: 293.1496
@@ -79591,10 +79599,6 @@ entities:
           Oxygen: 5.001885
           Nitrogen: 18.816614
         immutable: False
-    - type: Construction
-      containers:
-      - EntityStorageComponent
-      - entity_storage
   - uid: 13325
     components:
     - type: Transform
@@ -79719,6 +79723,10 @@ entities:
     - type: Transform
       parent: 8364
       pos: -23.5,2.5
+    - type: Construction
+      containers:
+      - EntityStorageComponent
+      - entity_storage
     - type: EntityStorage
       air:
         temperature: 293.1496
@@ -79745,15 +79753,15 @@ entities:
           ent: null
           showEnts: False
           occludes: True
-    - type: Construction
-      containers:
-      - EntityStorageComponent
-      - entity_storage
   - uid: 14177
     components:
     - type: Transform
       parent: 8364
       pos: -51.5,-18.5
+    - type: Construction
+      containers:
+      - EntityStorageComponent
+      - entity_storage
     - type: EntityStorage
       air:
         temperature: 293.1496
@@ -79780,15 +79788,15 @@ entities:
           ent: null
           showEnts: False
           occludes: True
-    - type: Construction
-      containers:
-      - EntityStorageComponent
-      - entity_storage
   - uid: 16395
     components:
     - type: Transform
       parent: 8364
       pos: -10.5,-41.5
+    - type: Construction
+      containers:
+      - EntityStorageComponent
+      - entity_storage
     - type: EntityStorage
       air:
         temperature: 293.1496
@@ -79815,10 +79823,6 @@ entities:
           ent: null
           showEnts: False
           occludes: True
-    - type: Construction
-      containers:
-      - EntityStorageComponent
-      - entity_storage
 - proto: CrateHydroponicsSeeds
   entities:
   - uid: 13263
@@ -79898,6 +79902,10 @@ entities:
     - type: Transform
       parent: 8364
       pos: -28.5,-6.5
+    - type: Construction
+      containers:
+      - EntityStorageComponent
+      - entity_storage
     - type: EntityStorage
       air:
         temperature: 293.1496
@@ -79924,10 +79932,6 @@ entities:
           ent: null
           showEnts: False
           occludes: True
-    - type: Construction
-      containers:
-      - EntityStorageComponent
-      - entity_storage
 - proto: CrateJanitorialSupplies
   entities:
   - uid: 27563
@@ -90231,167 +90235,167 @@ entities:
     - type: Transform
       parent: 8364
       pos: -2.5,1.5
+    - type: ActiveEmergencyLight
     - type: Battery
       startingCharge: 30000
     - type: PointLight
       enabled: True
-    - type: ActiveEmergencyLight
   - uid: 21309
     components:
     - type: Transform
       parent: 8364
       pos: 0.5,-29.5
+    - type: ActiveEmergencyLight
     - type: Battery
       startingCharge: 30000
     - type: PointLight
       enabled: True
-    - type: ActiveEmergencyLight
   - uid: 21310
     components:
     - type: Transform
       parent: 8364
       pos: 20.5,-12.5
+    - type: ActiveEmergencyLight
     - type: Battery
       startingCharge: 30000
     - type: PointLight
       enabled: True
-    - type: ActiveEmergencyLight
   - uid: 21311
     components:
     - type: Transform
       parent: 8364
       pos: 35.5,-4.5
+    - type: ActiveEmergencyLight
     - type: Battery
       startingCharge: 30000
     - type: PointLight
       enabled: True
-    - type: ActiveEmergencyLight
   - uid: 21410
     components:
     - type: Transform
       parent: 8364
       pos: -44.5,-4.5
+    - type: ActiveEmergencyLight
     - type: Battery
       startingCharge: 30000
     - type: PointLight
       enabled: True
-    - type: ActiveEmergencyLight
   - uid: 21429
     components:
     - type: Transform
       parent: 8364
       pos: -42.5,5.5
+    - type: ActiveEmergencyLight
     - type: Battery
       startingCharge: 30000
     - type: PointLight
       enabled: True
-    - type: ActiveEmergencyLight
   - uid: 21440
     components:
     - type: Transform
       parent: 8364
       pos: -10.5,-29.5
+    - type: ActiveEmergencyLight
     - type: Battery
       startingCharge: 30000
     - type: PointLight
       enabled: True
-    - type: ActiveEmergencyLight
   - uid: 21463
     components:
     - type: Transform
       parent: 8364
       rot: -1.5707963267948966 rad
       pos: -6.5,-13.5
+    - type: ActiveEmergencyLight
     - type: Battery
       startingCharge: 30000
     - type: PointLight
       enabled: True
-    - type: ActiveEmergencyLight
   - uid: 21465
     components:
     - type: Transform
       parent: 8364
       rot: 3.141592653589793 rad
       pos: 10.5,-18.5
+    - type: ActiveEmergencyLight
     - type: Battery
       startingCharge: 30000
     - type: PointLight
       enabled: True
-    - type: ActiveEmergencyLight
   - uid: 21472
     components:
     - type: Transform
       parent: 8364
       rot: -1.5707963267948966 rad
       pos: -15.5,-16.5
+    - type: ActiveEmergencyLight
     - type: Battery
       startingCharge: 30000
     - type: PointLight
       enabled: True
-    - type: ActiveEmergencyLight
   - uid: 21474
     components:
     - type: Transform
       parent: 8364
       pos: 39.5,-55.5
+    - type: ActiveEmergencyLight
     - type: Battery
       startingCharge: 30000
     - type: PointLight
       enabled: True
-    - type: ActiveEmergencyLight
   - uid: 21475
     components:
     - type: Transform
       parent: 8364
       rot: -1.5707963267948966 rad
       pos: 74.5,-22.5
+    - type: ActiveEmergencyLight
     - type: Battery
       startingCharge: 30000
     - type: PointLight
       enabled: True
-    - type: ActiveEmergencyLight
   - uid: 21476
     components:
     - type: Transform
       parent: 8364
       pos: 79.5,-43.5
+    - type: ActiveEmergencyLight
     - type: Battery
       startingCharge: 30000
     - type: PointLight
       enabled: True
-    - type: ActiveEmergencyLight
   - uid: 21477
     components:
     - type: Transform
       parent: 8364
       rot: 1.5707963267948966 rad
       pos: 57.5,-21.5
+    - type: ActiveEmergencyLight
     - type: Battery
       startingCharge: 30000
     - type: PointLight
       enabled: True
-    - type: ActiveEmergencyLight
   - uid: 21483
     components:
     - type: Transform
       parent: 8364
       rot: 1.5707963267948966 rad
       pos: 53.5,-1.5
+    - type: ActiveEmergencyLight
     - type: Battery
       startingCharge: 30000
     - type: PointLight
       enabled: True
-    - type: ActiveEmergencyLight
   - uid: 21484
     components:
     - type: Transform
       parent: 8364
       pos: -32.5,6.5
+    - type: ActiveEmergencyLight
     - type: Battery
       startingCharge: 30000
     - type: PointLight
       enabled: True
-    - type: ActiveEmergencyLight
   - uid: 22259
     components:
     - type: Transform
@@ -95050,10 +95054,10 @@ entities:
     - type: Transform
       parent: 8364
       pos: -35.798805,-43.6252
-    - type: Tag
-      tags: []
     - type: RefillableSolution
       solution: food
+    - type: Tag
+      tags: []
 - proto: FoodCondimentPacketSalt
   entities:
   - uid: 15589
@@ -95061,10 +95065,10 @@ entities:
     - type: Transform
       parent: 8364
       pos: -35.53318,-43.578323
-    - type: Tag
-      tags: []
     - type: RefillableSolution
       solution: food
+    - type: Tag
+      tags: []
 - proto: FoodKebabSkewer
   entities:
   - uid: 21797
@@ -95177,10 +95181,10 @@ entities:
       parent: 8364
       rot: 1.5707963267948966 rad
       pos: 12.5,-59.5
-    - type: GasFilter
-      enabled: True
     - type: AtmosPipeColor
       color: '#3AB334FF'
+    - type: GasFilter
+      enabled: True
   - uid: 17248
     components:
     - type: MetaData
@@ -95189,10 +95193,10 @@ entities:
       parent: 8364
       rot: 1.5707963267948966 rad
       pos: 16.5,-59.5
-    - type: GasFilter
-      enabled: True
     - type: AtmosPipeColor
       color: '#3AB334FF'
+    - type: GasFilter
+      enabled: True
   - uid: 17260
     components:
     - type: MetaData
@@ -95201,11 +95205,11 @@ entities:
       parent: 8364
       rot: 3.141592653589793 rad
       pos: 21.5,-48.5
+    - type: AtmosPipeColor
+      color: '#3AB334FF'
     - type: GasFilter
       filteredGas: Plasma
       enabled: True
-    - type: AtmosPipeColor
-      color: '#3AB334FF'
   - uid: 17263
     components:
     - type: MetaData
@@ -95214,10 +95218,10 @@ entities:
       parent: 8364
       rot: 3.141592653589793 rad
       pos: 21.5,-52.5
-    - type: GasFilter
-      enabled: True
     - type: AtmosPipeColor
       color: '#3AB334FF'
+    - type: GasFilter
+      enabled: True
   - uid: 17264
     components:
     - type: MetaData
@@ -95226,10 +95230,10 @@ entities:
       parent: 8364
       rot: 3.141592653589793 rad
       pos: 21.5,-56.5
-    - type: GasFilter
-      enabled: True
     - type: AtmosPipeColor
       color: '#3AB334FF'
+    - type: GasFilter
+      enabled: True
   - uid: 17838
     components:
     - type: Transform
@@ -120947,10 +120951,10 @@ entities:
       parent: 8364
       rot: 3.141592653589793 rad
       pos: 17.5,-86.5
-    - type: GasPressureRegulator
-      threshold: 95000
     - type: AtmosPipeColor
       color: '#3AB334FF'
+    - type: GasPressureRegulator
+      threshold: 95000
 - proto: GasThermoMachineFreezer
   entities:
   - uid: 3805
@@ -121071,10 +121075,10 @@ entities:
       parent: 8364
       rot: 3.141592653589793 rad
       pos: 15.5,-56.5
-    - type: AtmosPipeColor
-      color: '#FF1212FF'
     - type: GasValve
       open: False
+    - type: AtmosPipeColor
+      color: '#FF1212FF'
   - uid: 22843
     components:
     - type: MetaData
@@ -132630,14 +132634,14 @@ entities:
       parent: 8364
       pos: -14.5,41.5
       anchored: True
-    - type: Lock
-      locked: False
     - type: Physics
       bodyType: Static
     - type: Label
       currentLabel: 5
     - type: NameModifier
       baseName: disabler safe
+    - type: Lock
+      locked: False
 - proto: GunSafeLaserCarbine
   entities:
   - uid: 26316
@@ -132650,6 +132654,10 @@ entities:
       anchored: True
     - type: Physics
       bodyType: Static
+    - type: Label
+      currentLabel: 4
+    - type: NameModifier
+      baseName: laser safe
     - type: EntityStorage
       air:
         temperature: 293.14673
@@ -132669,10 +132677,6 @@ entities:
           ent: null
           showEnts: False
           occludes: True
-    - type: Label
-      currentLabel: 4
-    - type: NameModifier
-      baseName: laser safe
 - proto: GunSafePistolMk58
   entities:
   - uid: 4933
@@ -132701,6 +132705,10 @@ entities:
       anchored: True
     - type: Physics
       bodyType: Static
+    - type: Label
+      currentLabel: 4
+    - type: NameModifier
+      baseName: lecter safe
     - type: ContainerContainer
       containers:
         entity_storage: !type:Container
@@ -132717,10 +132725,6 @@ entities:
           ent: null
           showEnts: False
           occludes: True
-    - type: Label
-      currentLabel: 4
-    - type: NameModifier
-      baseName: lecter safe
 - proto: GunSafeShotgunKammerer
   entities:
   - uid: 26317
@@ -132733,6 +132737,10 @@ entities:
       anchored: True
     - type: Physics
       bodyType: Static
+    - type: Label
+      currentLabel: 3
+    - type: NameModifier
+      baseName: kammerer safe
     - type: EntityStorage
       air:
         temperature: 293.14673
@@ -132754,10 +132762,6 @@ entities:
           ent: null
           showEnts: False
           occludes: True
-    - type: Label
-      currentLabel: 3
-    - type: NameModifier
-      baseName: kammerer safe
 - proto: GunSafeSubMachineGunDrozd
   entities:
   - uid: 8594
@@ -132770,6 +132774,10 @@ entities:
       anchored: True
     - type: Physics
       bodyType: Static
+    - type: Label
+      currentLabel: 3
+    - type: NameModifier
+      baseName: drozd safe
     - type: EntityStorage
       air:
         temperature: 293.14673
@@ -132791,10 +132799,6 @@ entities:
           ent: null
           showEnts: False
           occludes: True
-    - type: Label
-      currentLabel: 3
-    - type: NameModifier
-      baseName: drozd safe
 - proto: GyroscopeUnanchored
   entities:
   - uid: 25012
@@ -134705,6 +134709,8 @@ entities:
     - type: Transform
       parent: 8364
       pos: 37.5,-4.5
+    - type: Pullable
+      prevFixedRotation: True
     - type: EntityStorage
       air:
         temperature: 293.14673
@@ -134713,8 +134719,6 @@ entities:
           Oxygen: 1.7459903
           Nitrogen: 6.568249
         immutable: False
-    - type: Pullable
-      prevFixedRotation: True
   - uid: 8196
     components:
     - type: Transform
@@ -138169,20 +138173,20 @@ entities:
       parent: 8364
       pos: -13.5,40.5
       anchored: False
-    - type: TriggerOnProximity
-      enabled: False
     - type: Physics
       bodyType: Dynamic
+    - type: TriggerOnProximity
+      enabled: False
   - uid: 7703
     components:
     - type: Transform
       parent: 8364
       pos: -14.5,40.5
       anchored: False
-    - type: TriggerOnProximity
-      enabled: False
     - type: Physics
       bodyType: Dynamic
+    - type: TriggerOnProximity
+      enabled: False
   - uid: 28721
     components:
     - type: Transform
@@ -157203,6 +157207,10 @@ entities:
     - type: Transform
       parent: 8364
       pos: -8.5,40.5
+    - type: Label
+      currentLabel: Double, Jetpack
+    - type: NameModifier
+      baseName: suit storage unit
     - type: EntityStorage
       air:
         temperature: 293.14673
@@ -157220,10 +157228,6 @@ entities:
           - 4931
           showEnts: False
           occludes: True
-    - type: Label
-      currentLabel: Double, Jetpack
-    - type: NameModifier
-      baseName: suit storage unit
   - uid: 19941
     components:
     - type: MetaData
@@ -157231,6 +157235,10 @@ entities:
     - type: Transform
       parent: 8364
       pos: -8.5,42.5
+    - type: Label
+      currentLabel: Double, Jetpack
+    - type: NameModifier
+      baseName: suit storage unit
     - type: EntityStorage
       air:
         temperature: 293.14673
@@ -157248,10 +157256,6 @@ entities:
           - 19946
           showEnts: False
           occludes: True
-    - type: Label
-      currentLabel: Double, Jetpack
-    - type: NameModifier
-      baseName: suit storage unit
   - uid: 26315
     components:
     - type: MetaData
@@ -157259,6 +157263,10 @@ entities:
     - type: Transform
       parent: 8364
       pos: -9.5,40.5
+    - type: Label
+      currentLabel: Double, Jetpack
+    - type: NameModifier
+      baseName: suit storage unit
     - type: ContainerContainer
       containers:
         entity_storage: !type:Container
@@ -157268,10 +157276,6 @@ entities:
           - 26322
           showEnts: False
           occludes: True
-    - type: Label
-      currentLabel: Double, Jetpack
-    - type: NameModifier
-      baseName: suit storage unit
   - uid: 28717
     components:
     - type: MetaData
@@ -157279,6 +157283,10 @@ entities:
     - type: Transform
       parent: 8364
       pos: -9.5,42.5
+    - type: Label
+      currentLabel: Double, Jetpack
+    - type: NameModifier
+      baseName: suit storage unit
     - type: ContainerContainer
       containers:
         entity_storage: !type:Container
@@ -157288,10 +157296,6 @@ entities:
           - 28718
           showEnts: False
           occludes: True
-    - type: Label
-      currentLabel: Double, Jetpack
-    - type: NameModifier
-      baseName: suit storage unit
 - proto: SuitStorageWarden
   entities:
   - uid: 9085
