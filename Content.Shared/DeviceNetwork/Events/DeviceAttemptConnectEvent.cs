@@ -1,4 +1,4 @@
-﻿using Content.Shared.DeviceNetwork.Components;
+using Content.Shared.DeviceNetwork.Components;
 using Content.Shared.DeviceNetwork.Components.Networks;
 
 namespace Content.Shared.DeviceNetwork.Events;

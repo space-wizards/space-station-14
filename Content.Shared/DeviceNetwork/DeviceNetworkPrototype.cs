@@ -1,4 +1,4 @@
-﻿using Content.Shared.DeviceNetwork.Components.Networks;
+using Content.Shared.DeviceNetwork.Components.Networks;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared.DeviceNetwork;
