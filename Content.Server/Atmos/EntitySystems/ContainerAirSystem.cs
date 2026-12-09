@@ -90,13 +90,4 @@ public sealed partial class ContainerAirSystem : EntitySystem
         args.Gas = air;
         args.Handled = true;
     }
-
-    [SubscribeLocalEvent]
-    private static void OnGetFilterAir(Entity<ContainerAirComponent> ent, ref GetFilterAirEvent args)
-    {
-        if (args.Air != null)
-            return;
-
-        args.Air = ent.Comp.Air;
-    }
 }
