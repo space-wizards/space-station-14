@@ -1,4 +1,3 @@
-using System.Linq;
 using Content.Client.Stylesheets;
 using Content.Client.UserInterface.Controls;
 using Content.Shared.Changeling.Components;
@@ -83,7 +82,7 @@ public sealed partial class ChangelingTransformBoundUserInterface(EntityUid owne
                     ? Loc.GetString("changeling-transform-bui-drop-identity-cannot-drop")
                     : Loc.GetString("changeling-transform-bui-drop-identity-entity", ("entity", identity.Identity)),
             };
-            if(droppable)
+            if(!droppable)
                 dropOption.AddStyleClass(StyleClass.Negative);
 
             dropButtons.Add(dropOption);
