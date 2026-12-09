@@ -16,6 +16,7 @@ namespace Content.Client.Body;
 public sealed partial class VisualBodySystem
 {
     private static readonly ProtoId<ShaderPrototype> Shader = "Masked";
+    private static readonly ProtoId<ShaderPrototype> DisplacedMaskedShader = "DisplacedMasked";
 
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private BloodstreamSystem _bloodstreamSystem = default!;
@@ -189,6 +190,8 @@ public sealed partial class VisualBodySystem
                     maskLayerKey,
                     out _
                 );
+
+                target.Comp.LayerSetShader(overlayLayerKey, DisplacedMaskedShader);
             }
 
             if (ent.Comp.Displacement == null)
