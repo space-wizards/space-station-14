@@ -51,7 +51,7 @@ public abstract partial class PowerStateSystem : EntitySystem
 
         var powerStateEnt = (ent, ent.Comp);
         var hasPower = SetPowerLoadGetHasPower(powerStateEnt, isWorking);
-        
+
         var ev = new TurnedOnStateChanged(isWorking);
         RaiseLocalEvent(ent, ref ev);
 
