@@ -39,6 +39,7 @@
   id: ChangelingStingBlind
   name: changeling-catalog-blind-sting-name
   description: changeling-catalog-blind-sting-desc
+  icon: { sprite: /Textures/Interface/Actions/changeling2.rsi, state: blind_sting }
   applyToMob: true
   cost:
     ChangelingDNA: 10
@@ -48,43 +49,6 @@
   - !type:ListingLimitedStockCondition
     stock: 1
   productAction: ActionChangelingStingBlind
-  productUpgradeId: ChangelingStingBlindII
-
-- type: listing
-  id: ChangelingStingBlindII
-  name: changeling-catalog-blind-sting-upgrade-name
-  description: changeling-catalog-blind-sting-upgrade-desc
-  applyToMob: true
-  icon: { sprite: Interface/Actions/changeling2.rsi, state: blind_sting }
-  cost:
-    ChangelingDNA: 10
-  categories:
-  - ChangelingStoreCombat
-  conditions:
-  - !type:BuyBeforeCondition
-    whitelist:
-    - ChangelingStingBlind
-  - !type:ListingLimitedStockCondition
-    stock: 1
-  productUpgradeId: ChangelingStingBlindIII
-
-- type: listing
-  id: ChangelingStingBlindIII
-  name: changeling-catalog-blind-sting-upgrade-two-name
-  description: changeling-catalog-blind-sting-upgrade-two-desc
-  applyToMob: true
-  icon: { sprite: Interface/Actions/changeling2.rsi, state: blind_sting }
-  cost:
-    ChangelingDNA: 5
-  categories:
-  - ChangelingStoreCombat
-  conditions:
-  - !type:BuyBeforeCondition
-    whitelist:
-    - ChangelingStingBlindII
-  - !type:ListingLimitedStockCondition
-    stock: 1
-  productUpgradeId: ChangelingStingBlindIII
 
 - type: listing
   id: ChangelingStingCryogenic
