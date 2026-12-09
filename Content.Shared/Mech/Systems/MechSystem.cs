@@ -20,8 +20,8 @@ using Content.Shared.Vehicle.Components;
 using Content.Shared.Vehicle.Systems;
 using Content.Shared.Verbs;
 using Content.Shared.Weapons.Melee;
-using Content.Shared.Wires;
 using Content.Shared.Whitelist;
+using Content.Shared.Wires;
 using Robust.Shared.Collections;
 using Robust.Shared.Containers;
 using Robust.Shared.Network;
@@ -100,16 +100,18 @@ public abstract partial class MechSystem : EntitySystem
     }
 
     [SubscribeLocalEvent]
-    private void OnInteractUsing(EntityUid uid, MechComponent component, InteractUsingEvent args)
+    private void OnInteractUsing(Entity<MechComponent> mech, ref InteractUsingEvent args)
     {
-        if (TryComp<WiresPanelComponent>(uid, out var panel) && !panel.Open)
+        if (TryComp<WiresPanelComponent>(mech, out var panel) && !panel.Open)
             return;
 
-        if (!_toolSystem.HasQuality(args.Used, PryingQuality) || !_powerCell.HasBattery(uid))
+        if (!_toolSystem.HasQuality(args.Used, PryingQuality) ||
+            !TryComp<PowerCellSlotComponent>(mech, out var cellSlotComp) ||
+            !_powerCell.HasBattery((mech.Owner, cellSlotComp)))
             return;
 
-        var doAfterEventArgs = new DoAfterArgs(EntityManager, args.User, component.BatteryRemovalDelay,
-            new RemoveBatteryEvent(), uid, target: uid, used: args.Used)
+        var doAfterEventArgs = new DoAfterArgs(EntityManager, args.User, mech.Comp.BatteryRemovalDelay,
+            new RemoveBatteryEvent(), mech, target: mech, used: args.Used)
         {
             BreakOnMove = true
         };
@@ -118,12 +120,12 @@ public abstract partial class MechSystem : EntitySystem
     }
 
     [SubscribeLocalEvent]
-    private void OnRemoveBattery(EntityUid uid, MechComponent component, RemoveBatteryEvent args)
+    private void OnRemoveBattery(Entity<MechComponent> mech, ref RemoveBatteryEvent args)
     {
         if (args.Cancelled || args.Handled)
             return;
 
-        args.Handled = RemoveBattery(uid);
+        args.Handled = RemoveBattery(mech);
     }
 
     private void UpdateMechBatteryState(EntityUid uid, MechComponent mech)
