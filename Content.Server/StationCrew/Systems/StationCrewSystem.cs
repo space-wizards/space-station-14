@@ -8,6 +8,10 @@ using Robust.Shared.Configuration;
 
 namespace Content.Server.StationCrew.Systems;
 
+/// <summary>
+/// This system can handle anything in regard to station crew.
+/// For example, it handles automatically calling the shuttle if too many crew members perished.
+/// </summary>
 public sealed partial class StationCrewSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _config = default!;
@@ -18,11 +22,17 @@ public sealed partial class StationCrewSystem : EntitySystem
     /// </summary>
     private float _massCasualtyPercentageShuttleCall;
 
+
     public override void Initialize()
     {
         base.Initialize();
 
-        Subs.CVar(_config, CCVars.EmergencyShuttleAutoCallMassCasualty, value => _massCasualtyPercentageShuttleCall = value, true);
+        Subs.CVar(_config, CCVars.EmergencyShuttleAutoCallMassCasualty, OnCFGValueChanged, true);
+    }
+
+    private void OnCFGValueChanged(float value)
+    {
+        _massCasualtyPercentageShuttleCall = value;
     }
 
     /// <summary>

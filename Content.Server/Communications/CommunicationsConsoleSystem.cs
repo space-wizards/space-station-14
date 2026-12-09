@@ -40,13 +40,18 @@ public sealed partial class CommunicationsConsoleSystem : EntitySystem
 
     private const float UIUpdateInterval = 5.0f;
 
-    protected TimeSpan EmergencyShuttleUnlockTime;
+    private TimeSpan _emergencyShuttleUnlockTime;
 
     public override void Initialize()
     {
-        Subs.CVar(_cfg, CCVars.EmergencyShuttleCallUnlock, value => EmergencyShuttleUnlockTime = TimeSpan.FromMinutes(value), true);
+        Subs.CVar(_cfg, CCVars.EmergencyShuttleCallUnlock, OnCFGValueChanged, true);
         SubscribeLocalEvent<RoundEndSystemChangedEvent>(_ => OnGenericBroadcastEvent());
         SubscribeLocalEvent((ref AlertLevelDelayFinishedEvent ev) => OnGenericBroadcastEvent());
+    }
+
+    private void OnCFGValueChanged(float value)
+    {
+        _emergencyShuttleUnlockTime = TimeSpan.FromMinutes(value);
     }
 
     public override void Update(float frameTime)
@@ -157,7 +162,7 @@ public sealed partial class CommunicationsConsoleSystem : EntitySystem
         if (_emergency.EmergencyShuttleArrived || !_roundEndSystem.CanCallOrRecall())
             return false;
 
-        if (EmergencyShuttleUnlockTime > _ticker.GetRoundTime())
+        if (_emergencyShuttleUnlockTime > _ticker.GetRoundTime())
             return false;
 
         // Ensure that we can communicate with the shuttle (either call or recall)
