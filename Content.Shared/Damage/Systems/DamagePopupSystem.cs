@@ -19,13 +19,13 @@ public sealed partial class DamagePopupSystem : EntitySystem
     [Dependency] private EntityQuery<DamageableComponent> _damageableQuery;
 
     [SubscribeLocalEvent]
-    private void OnDamageChange(Entity<DamagePopupComponent> ent, ref DamageDealtEvent args)
+    private void OnDamageChange(Entity<DamagePopupComponent> ent, ref DamageChangedEvent args)
     {
-        if (!_damageableQuery.TryComp(ent, out var damageable))
+        if (args.DamageDelta == null)
             return;
 
-        var damageTotal = _damageable.GetTotalDamage((ent, damageable));
-        var damageDelta = args.Total;
+        var damageTotal = _damageable.GetTotalDamage((ent, args.Damageable));
+        var damageDelta = args.DamageDelta.GetTotal();
 
         var msg = ent.Comp.Type switch
         {
