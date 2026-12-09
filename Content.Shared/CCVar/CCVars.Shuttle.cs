@@ -128,6 +128,12 @@ public sealed partial class CCVars
         CVarDef.Create("shuttle.emergency_early_launch_allowed", false, CVar.SERVER | CVar.REPLICATED);
 
     /// <summary>
+    ///     The time in minutes that needs to pass in a round before the shuttle can be called.
+    /// </summary>
+    public static readonly CVarDef<float> EmergencyShuttleCallUnlock =
+        CVarDef.Create("shuttle.emergency_call_unlock", 30f, CVar.SERVER | CVar.REPLICATED);
+
+    /// <summary>
     ///     How long the emergency shuttle remains docked with the station, in seconds.
     /// </summary>
     public static readonly CVarDef<float> EmergencyShuttleDockTime =
@@ -182,7 +188,13 @@ public sealed partial class CCVars
     /// </summary>
     [CVarControl(AdminFlags.Server | AdminFlags.Mapping, min: 0, max: int.MaxValue)]
     public static readonly CVarDef<int> EmergencyShuttleAutoCallTime =
-        CVarDef.Create("shuttle.auto_call_time", 90, CVar.SERVERONLY);
+        CVarDef.Create("shuttle.auto_call_time", 120, CVar.SERVERONLY);
+
+    /// <summary>
+    ///     The percentage of crew to have died to automatically call the shuttle.
+    /// </summary>
+    public static readonly CVarDef<float> EmergencyShuttleAutoCallMassCasualty =
+        CVarDef.Create("shuttle.auto_call_mass_casualty", 0.7f, CVar.SERVERONLY);
 
     /// <summary>
     ///     Time in minutes after the round was extended (by recalling the shuttle) to call
