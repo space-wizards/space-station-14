@@ -11,9 +11,10 @@
       sprite: Clothing/Mask/gas.rsi
     - type: Clothing
       sprite: Clothing/Mask/gas.rsi
-    - type: ChameleonClothing
+    - type: ChameleonItem
       slot: [mask]
       copyTarget: ClothingMaskGas
+    - type: ChameleonItemEMP
     - type: BreathMask
     - type: IdentityBlocker # need that for default ClothingMaskGas
     - type: HideLayerClothing

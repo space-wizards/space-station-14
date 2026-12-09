@@ -19,8 +19,7 @@
     examineWearer: changeling-flesh-clothing-examine-wearer
     examineOthers: null # stealthy unless stripped
   - type: ChangelingFleshClothing
-  - type: ChameleonClothing # has the component, but not the BUI, so that it cannot be set manually
-    affectedByEmp: false
+  - type: ChameleonItem # has the component, but not the BUI, so that it cannot be set manually
     canBeSetByController: false
     showVerb: false
   - type: FlavorProfile
@@ -42,7 +41,7 @@
   - type: Clothing
     slots:
     - back
-  - type: ChameleonClothing
+  - type: ChameleonItem
     copyTarget: ChangelingFleshClothingBack
     slot:
     - back
@@ -61,7 +60,7 @@
   - type: Clothing
     slots:
     - belt
-  - type: ChameleonClothing
+  - type: ChameleonItem
     copyTarget: ChangelingFleshClothingBelt
     slot:
     - belt
@@ -82,7 +81,7 @@
   - type: Clothing
     slots:
     - ears
-  - type: ChameleonClothing
+  - type: ChameleonItem
     copyTarget: ChangelingFleshClothingEars
     slot:
     - ears
@@ -102,7 +101,7 @@
   - type: Clothing
     slots:
     - eyes
-  - type: ChameleonClothing
+  - type: ChameleonItem
     copyTarget: ChangelingFleshClothingEyes
     slot:
     - eyes
@@ -123,7 +122,7 @@
   - type: Clothing
     slots:
     - gloves
-  - type: ChameleonClothing
+  - type: ChameleonItem
     copyTarget: ChangelingFleshClothingGloves
     slot:
     - gloves
@@ -142,7 +141,7 @@
   - type: Clothing
     slots:
     - head
-  - type: ChameleonClothing
+  - type: ChameleonItem
     copyTarget: ChangelingFleshClothingHead
     slot:
     - head
@@ -160,13 +159,13 @@
   - type: Clothing
     slots:
     - mask
-  - type: ChameleonClothing
+  - type: ChameleonItem
     copyTarget: ChangelingFleshClothingMask
     slot:
     - mask
   - type: StaticPrice # same as ClothingMaskBase
     price: 25
-  # identity blockers are dynamically added by ChameleonClothingSystem
+  # identity blockers are dynamically added by ChameleonItemSystem
   # TODO: check if we need to do the same for HideLayerClothingComponent
 
 - type: entity
@@ -182,7 +181,7 @@
   - type: Clothing
     slots:
     - neck
-  - type: ChameleonClothing
+  - type: ChameleonItem
     copyTarget: ChangelingFleshClothingNeck
     slot:
     - neck
@@ -203,7 +202,7 @@
   - type: Clothing
     slots:
     - innerclothing
-  - type: ChameleonClothing
+  - type: ChameleonItem
     copyTarget: ChangelingFleshClothingInner
     slot:
     - innerclothing
@@ -221,7 +220,7 @@
   - type: Clothing
     slots:
     - outerClothing
-  - type: ChameleonClothing
+  - type: ChameleonItem
     copyTarget: ChangelingFleshClothingOuter
     slot:
     - outerClothing
@@ -241,7 +240,7 @@
   - type: Clothing
     slots:
     - feet
-  - type: ChameleonClothing
+  - type: ChameleonItem
     copyTarget: ChangelingFleshClothingFeet
     slot:
     - feet
@@ -262,7 +261,7 @@
     sprite: Objects/Tanks/generic.rsi
     slots:
     - suitStorage
-  - type: ChameleonClothing
+  - type: ChameleonItem
     copyTarget: ChangelingFleshClothingSuitStorage
     slot:
     - suitStorage

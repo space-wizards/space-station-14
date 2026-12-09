@@ -3,8 +3,8 @@ using Content.Server.Atmos.EntitySystems;
 using Content.Shared.Atmos.Components;
 using Content.Shared.Body.Systems;
 using Content.Shared.Cloning.Events;
-using Content.Shared.Clothing.Components;
-using Content.Shared.Clothing.EntitySystems;
+using Content.Shared.Chameleon.Components;
+using Content.Shared.Chameleon.Systems;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
 using Content.Shared.FixedPoint;
@@ -44,7 +44,7 @@ public sealed partial class CloningSystem
     [Dependency] private PaperSystem _paper = default!;
     [Dependency] private VocalSystem _vocal = default!;
     [Dependency] private MovementSpeedModifierSystem _movementSpeedModifier = default!;
-    [Dependency] private SharedChameleonClothingSystem _chameleonClothing = default!;
+    [Dependency] private SharedChameleonItemSystem _chameleon = default!;
     [Dependency] private PullingSystem _pulling = default!;
     [Dependency] private BloodstreamSystem _bloodstream = default!;
     [Dependency] private SharedCreamPieSystem _creampie = default!;
@@ -66,7 +66,7 @@ public sealed partial class CloningSystem
         SubscribeLocalEvent<PaperComponent, CloningItemEvent>(OnCloneItemPaper);
         SubscribeLocalEvent<ForensicsComponent, CloningItemEvent>(OnCloneItemForensics);
         SubscribeLocalEvent<StoreComponent, CloningItemEvent>(OnCloneItemStore);
-        SubscribeLocalEvent<ChameleonClothingComponent, CloningItemEvent>(OnCloneItemChameleon);
+        SubscribeLocalEvent<ChameleonItemComponent, CloningItemEvent>(OnCloneItemChameleon);
 
         // These are for cloning components that cannot be cloned using CopyComp.
         // Put them into CloningSettingsPrototype.EventComponents to have them be applied to the clone.
@@ -121,10 +121,10 @@ public sealed partial class CloningSystem
         }
     }
 
-    private void OnCloneItemChameleon(Entity<ChameleonClothingComponent> ent, ref CloningItemEvent args)
+    private void OnCloneItemChameleon(Entity<ChameleonItemComponent> ent, ref CloningItemEvent args)
     {
         // copy the prototype the original is mimicing
-        _chameleonClothing.SetSelectedPrototype(args.CloneUid, ent.Comp.CopyTarget);
+        _chameleon.SetSelectedPrototype((args.CloneUid, ent.Comp), ent.Comp.CopyTarget);
     }
 
     private void OnCloneVocal(Entity<VocalComponent> ent, ref CloningEvent args)

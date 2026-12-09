@@ -12,6 +12,7 @@
       sprite: Clothing/Eyes/Glasses/sunglasses.rsi
     - type: Clothing
       sprite: Clothing/Eyes/Glasses/sunglasses.rsi
-    - type: ChameleonClothing
+    - type: ChameleonItem
       slot: [eyes]
       copyTarget: ClothingEyesGlassesSunglasses
+    - type: ChameleonItemEMP

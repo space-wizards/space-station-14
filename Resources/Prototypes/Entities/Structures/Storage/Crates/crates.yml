@@ -888,3 +888,152 @@
   - type: StealthOnMove
     passiveVisibilityRate: -0.10
     movementVisibilityRate: 0.10
+
+- type: entity
+  parent: CrateSecure
+  id: CrateChameleon
+  name: chameleon crate
+  components:
+  - type: GenericVisualizer #ensure all type of crates work, including lockboxes which have additional visuals
+    visuals:
+      enum.PaperLabelVisuals.HasLabel:
+        enum.PaperLabelVisuals.Layer:
+          True: { visible: true }
+          False: { visible: false }
+      enum.PaperLabelVisuals.LabelType:
+        enum.PaperLabelVisuals.Layer:
+          Paper: { state: paper }
+          Bounty: { state: bounty }
+          CaptainsPaper: { state: captains_paper }
+          Invoice: { state: invoice }
+      enum.StorageVisuals.Open:
+        lid_overlay:
+          True: { visible: false }
+          False: { visible: true }
+  - type: ChameleonItem
+    slot: [PREVENTEQUIP]
+    copyTarget: CrateSecure
+    whitelist:
+      tags:
+        - WhitelistChameleonCrate
+    canBeSetByController: false
+  - type: ChameleonItemEMP
+  - type: UserInterface
+    interfaces:
+      enum.ChameleonUiKey.Key:
+        type: ChameleonBoundUserInterface
+  - type: WhitelistChameleon
+    valid: false
+
+- type: entity # this crate is randomly chameleoned on spawn, and also transfers access of that initialised crate to appear as it
+  parent: CrateChameleon
+  id: CrateChameleonRandom
+  name: chameleon crate
+  suffix: Random, Inherits Access
+  components:
+  - type: ChameleonItem
+    showVerb: false
+  - type: ChameleonItemEMP
+    affectedByEmp: false
+  - type: ChameleonItemInitialise
+    initialiseList:
+    - CrateEngineeringFoamGrenade
+    - CrateParticleDecelerators
+    - CrateEngineeringSingularityContainment
+    - CrateHydroponicsSeedsExotic
+    - CrateHydroponicsSeedsMedicinal
+    - CrateChemistryP
+    - CrateChemistryS
+    - CrateChemistryD
+    - CrateVirologyBiosuit
+    - CrateMaterialPlasma
+    - CrateScienceBiosuit
+    - CrateCrewMonitoring
+    - CrateEvaKit
+    - CrateVendingMachineRestockEngineeringFilled
+    - CrateVendingMachineRestockMedicalFilled
+    - CrateVendingMachineRestockChemVendFilled
+    - CrateVendingMachineRestockNutriMaxFilled
+    - CrateVendingMachineRestockSeedsFilled
+    - CrateVendingMachineRestockRoboticsFilled
+  - type: ChameleonItemAccessReader
+    oneTime: true
+    retainedAccess: [["SyndicateAgent", "NuclearOperative"]]
+  - type: AccessReader
+
+- type: entity
+  parent: [BaseItem, SelectableLock] # while you can write on it, this isn't actually paper, it just pretends to be.
+  id: PaperChameleon
+  name: paper
+  description: A piece of white paper.
+  suffix: Chameleon
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/bureaucracy.rsi
+    layers:
+    - state: paper
+  - type: Item
+    sprite: Objects/Misc/bureaucracy.rsi
+    size: Tiny
+    inhandVisuals:
+      left:
+      - state: paper-inhand-left
+      right:
+      - state: paper-inhand-right
+  - type: Clothing # some non-clothing items are wearable, EG: Guns
+    quickEquip: false
+    slots:
+    - SUITSTORAGE
+    - BACK
+    - BELT
+  - type: ChameleonItem
+    slot:
+    - PREVENTEQUIP
+    - SUITSTORAGE
+    whitelist:
+      tags:
+        - WhitelistChameleonPapercraft
+    copyTarget: PaperChameleon
+    spawnEntity: true
+  - type: ChameleonItemEMP
+  - type: ChameleonItemSize
+  - type: ChameleonItemCopy
+    onlyValid: false
+    whitelist:
+      components: #these are mostly the same as the chameleon projector for consistency. Can't promise everything will be the same.
+      - Anchorable
+      - Item
+      tags:
+      - Bot # for funny bot moments
+    blacklist:
+      components: # TODO: This blacklist should be cut down by a lot once Chameleon Projector code is less buggy. See #40510
+      - ChameleonDisguise # no becoming kleiner
+      - Door # no faking doors
+      - MindContainer # no (also has visualiser issues)
+      - Pda # PDAs currently make you invisible /!\
+      - SubFloorHide # no hiding under the floor
+      - Wall # Walls make you invisible
+      tags:
+      - Catwalk # Catwalks make you invisible
+      - Window # Windows make you invisible
+  - type: ChameleonItemReset
+    resetTarget: PaperChameleon
+    sound: /Audio/Effects/unwrap.ogg
+  - type: UserInterface
+    interfaces:
+      enum.ChameleonUiKey.Key:
+        type: ChameleonBoundUserInterface
+      enum.PaperUiKey.Key:
+        type: PaperBoundUserInterface
+  - type: ActivatableUI
+    key: enum.PaperUiKey.Key
+    requiresComplex: false
+  - type: Paper
+    content: syndicate-business-card-base
+    examinable: false
+  - type: PaperVisuals
+  - type: Tag
+    tags:
+    - Document # required to fit in a folder
+    - WhitelistChameleon
+    - WhitelistChameleonPapercraft # this tag is also used to prevent it being used as a label

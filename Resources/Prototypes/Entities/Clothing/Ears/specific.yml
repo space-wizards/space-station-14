@@ -11,6 +11,7 @@
       sprite: Clothing/Ears/Headsets/base.rsi
     - type: Clothing
       sprite: Clothing/Ears/Headsets/base.rsi
-    - type: ChameleonClothing
+    - type: ChameleonItem
       slot: [ears]
       copyTarget: ClothingHeadsetGrey
+    - type: ChameleonItemEMP

@@ -129,3 +129,4 @@
   - type: WhitelistChameleon
     tags:
     - WhitelistChameleonCrate
+    - WhitelistChameleonPapercraft

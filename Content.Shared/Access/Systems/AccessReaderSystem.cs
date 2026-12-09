@@ -719,30 +719,19 @@ public sealed partial class AccessReaderSystem : EntitySystem
     /// </summary>
     /// <param name="ent"></param>
     /// <param name="access"></param>
-    public void ReplaceOriginalAccess(Entity<AccessReaderComponent> ent, List<HashSet<ProtoId<AccessLevelPrototype>>> access)
+    public void SetOriginalAccesses(Entity<AccessReaderComponent> ent, List<HashSet<ProtoId<AccessLevelPrototype>>> accesses)
     {
-        ent.Comp.AccessListsOriginal = access;
-        Dirty(ent);
-    }
+        if (ent.Comp.AccessListsOriginal == null)
+            return;
 
-    /// <summary>
-    /// Gets accesses that have been added that are not in the original list
-    /// </summary>
-    /// <param name="ent"></param>
-    /// <returns></returns>
-    public List<HashSet<ProtoId<AccessLevelPrototype>>> CompareNewAccess(AccessReaderComponent comp)
-    {
-        List<HashSet<ProtoId<AccessLevelPrototype>>> accessDiff = new();
-        if (comp.AccessListsOriginal == null)
-            return accessDiff;
+        ent.Comp.AccessListsOriginal.Clear();
 
-        foreach (var accs in comp.AccessLists)
+        foreach (var access in accesses)
         {
-            if (!comp.AccessListsOriginal.Contains(accs))
-                accessDiff.Add(accs);
+            ent.Comp.AccessListsOriginal.Add(access);
         }
 
-        return accessDiff;
+        Dirty(ent);
     }
 
     #endregion

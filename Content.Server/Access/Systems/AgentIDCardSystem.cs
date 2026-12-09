@@ -1,8 +1,8 @@
-using Content.Server.Clothing.Systems;
 using Content.Server.Implants;
 using Content.Shared.Access.Components;
 using Content.Shared.Access.Systems;
-using Content.Shared.Clothing.Components;
+using Content.Shared.Chameleon.Components;
+using Content.Shared.Chameleon.Systems;
 using Content.Shared.Implants;
 using Content.Shared.Inventory;
 using Content.Shared.PDA;
@@ -13,7 +13,7 @@ namespace Content.Server.Access.Systems;
 public sealed partial class AgentIdCardSystem : SharedAgentIdCardSystem
 {
     [Dependency] private SharedIdCardSystem _card = default!;
-    [Dependency] private ChameleonClothingSystem _chameleon = default!;
+    [Dependency] private SharedChameleonItemSystem _chameleon = default!;
     [Dependency] private ChameleonControllerSystem _chamController = default!;
 
     [SubscribeLocalEvent]
@@ -53,7 +53,7 @@ public sealed partial class AgentIdCardSystem : SharedAgentIdCardSystem
         if (!proto.TryComp<PdaComponent>(out var comp, EntityManager.ComponentFactory))
             return;
 
-        if (TryComp<ChameleonClothingComponent>(ent, out var chameleonComp) && chameleonComp.CanBeSetByController)
-            _chameleon.SetSelectedPrototype(ent, comp.IdCard, component: chameleonComp);
+        if (TryComp<ChameleonItemComponent>(ent, out var chameleonComp) && chameleonComp.CanBeSetByController)
+            _chameleon.SetSelectedPrototype((ent, chameleonComp), comp.IdCard);
     }
 }

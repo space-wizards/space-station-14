@@ -113,6 +113,8 @@
         components:
         - Paper
       blacklist:
+        components:
+        - ChameleonItem
         tags:
         - Book
 

@@ -1,7 +1,7 @@
-using Content.Server.Clothing.Systems;
+using Content.Server.Chameleon.Systems;
 using Content.Server.Preferences.Managers;
 using Content.Shared.Clothing;
-using Content.Shared.Clothing.Components;
+using Content.Shared.Chameleon.Components;
 using Content.Shared.Implants;
 using Content.Shared.Implants.Components;
 using Content.Shared.Inventory;
@@ -19,7 +19,7 @@ public sealed partial class ChameleonControllerSystem : SharedChameleonControlle
 {
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private StationSpawningSystem _stationSpawningSystem = default!;
-    [Dependency] private ChameleonClothingSystem _chameleonClothingSystem = default!;
+    [Dependency] private ServerChameleonItemSystem _chameleon = default!;
     [Dependency] private IServerPreferencesManager _preferences = default!;
     [Dependency] private UseDelaySystem _delay = default!;
 
@@ -29,7 +29,7 @@ public sealed partial class ChameleonControllerSystem : SharedChameleonControlle
 
         SubscribeLocalEvent<ChameleonControllerImplantComponent, ChameleonControllerSelectedOutfitMessage>(OnSelected);
 
-        SubscribeLocalEvent<ChameleonClothingComponent, InventoryRelayedEvent<ChameleonControllerOutfitSelectedEvent>>(ChameleonControllerOutfitItemSelected);
+        SubscribeLocalEvent<ChameleonItemComponent, InventoryRelayedEvent<ChameleonControllerOutfitSelectedEvent>>(ChameleonControllerOutfitItemSelected);
     }
 
     private void OnSelected(Entity<ChameleonControllerImplantComponent> ent, ref ChameleonControllerSelectedOutfitMessage args)
@@ -101,12 +101,12 @@ public sealed partial class ChameleonControllerSystem : SharedChameleonControlle
         defaultRoleLoadout.SetDefault(profile, null, ProtoMan); // only sets the default if the player has no loadout
     }
 
-    private void ChameleonControllerOutfitItemSelected(Entity<ChameleonClothingComponent> ent, ref InventoryRelayedEvent<ChameleonControllerOutfitSelectedEvent> args)
+    private void ChameleonControllerOutfitItemSelected(Entity<ChameleonItemComponent> ent, ref InventoryRelayedEvent<ChameleonControllerOutfitSelectedEvent> args)
     {
         if (!ent.Comp.CanBeSetByController || !_inventory.TryGetContainingSlot(ent.Owner, out var slot))
             return;
 
-        _chameleonClothingSystem.SetSelectedPrototype(ent, GetGearForSlot(args, slot.Name), component: ent.Comp);
+        _chameleon.SetSelectedPrototype(ent, GetGearForSlot(args, slot.Name));
     }
 
     public string? GetGearForSlot(InventoryRelayedEvent<ChameleonControllerOutfitSelectedEvent> ev, string slotName)

@@ -1559,7 +1559,7 @@
   id: Wheat # SpecialDigestible: OrganAnimalRuminantStomach. ConstructionGraph: StrawHat
 
 - type: Tag
-  id: WhitelistChameleon # Used by SharedChameleonClothingSystem to validate if tagged entity can be a disguise.
+  id: WhitelistChameleon # Used by SharedChameleonItemSystem to validate if tagged entity can be a disguise.
 
 - type: Tag
   id: WhitelistChameleonIdCard # Chameleon key for AgentIDCard
@@ -1569,6 +1569,9 @@
 
 - type: Tag
   id: WhitelistChameleonCrate # Chameleon key for Chameleon Crates
+
+- type: Tag
+  id: WhitelistChameleonPapercraft
 
 - type: Tag
   id: Windoor # Used in ConstructionGraph "Windoor" to navigate between Windoor, PlasmaWindoor, and UraniumWindoor airlocks.

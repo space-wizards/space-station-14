@@ -9,10 +9,13 @@
       tags: [] # ignore "WhitelistChameleon" tag
     - type: Sprite
       sprite: Clothing/Back/Backpacks/backpack.rsi
-    - type: ChameleonClothing
+    - type: ChameleonItem
       slot: [back]
       copyTarget: ClothingBackpack
-      requireTag: Backpack
+      whitelist:
+        tags:
+          - Backpack
+    - type: ChameleonItemEMP
     - type: UserInterface
       interfaces:
         enum.StorageUiKey.Key:

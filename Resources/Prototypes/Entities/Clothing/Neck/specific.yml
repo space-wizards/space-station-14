@@ -13,6 +13,7 @@
       sprite: Clothing/Neck/Scarfs/red.rsi
     - type: Clothing
       sprite: Clothing/Neck/Scarfs/red.rsi
-    - type: ChameleonClothing
+    - type: ChameleonItem
       slot: [NECK]
       copyTarget: ClothingNeckScarfStripedRed
+    - type: ChameleonItemEMP

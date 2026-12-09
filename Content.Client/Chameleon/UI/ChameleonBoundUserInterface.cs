@@ -1,24 +1,23 @@
-using Content.Client.Clothing.Systems;
-using Content.Shared.Clothing.Components;
-using Content.Shared.Tag;
+using Content.Client.Chameleon.Systems;
+using Content.Shared.Chameleon.Components;
 using JetBrains.Annotations;
 using Robust.Client.UserInterface;
 using Robust.Shared.Prototypes;
 
-namespace Content.Client.Clothing.UI;
+namespace Content.Client.Chameleon.UI;
 
 [UsedImplicitly]
 public sealed partial class ChameleonBoundUserInterface : BoundUserInterface
 {
     [Dependency] private IPrototypeManager _proto = default!;
-    private readonly ChameleonClothingSystem _chameleon;
+    private readonly ClientChameleonItemSystem _chameleon;
 
     [ViewVariables]
     private ChameleonMenu? _menu;
 
     public ChameleonBoundUserInterface(EntityUid owner, Enum uiKey) : base(owner, uiKey)
     {
-        _chameleon = EntMan.System<ChameleonClothingSystem>();
+        _chameleon = EntMan.System<ClientChameleonItemSystem>();
     }
 
     protected override void Open()
@@ -35,7 +34,7 @@ public sealed partial class ChameleonBoundUserInterface : BoundUserInterface
         if (state is not ChameleonBoundUserInterfaceState st)
             return;
 
-        var targets = _chameleon.GetValidTargets(st.Slot, st.RequiredTag);
+        var targets = _chameleon.GetValidTargets(st.Slot, st.Whitelist);
         _menu?.UpdateState(targets, st.SelectedId);
     }
 

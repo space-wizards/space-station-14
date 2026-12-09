@@ -13,9 +13,10 @@
       sprite: Clothing/Hands/Gloves/Color/black.rsi
     - type: Clothing
       sprite: Clothing/Hands/Gloves/Color/black.rsi
-    - type: ChameleonClothing
+    - type: ChameleonItem
       slot: [gloves]
       copyTarget: ClothingHandsGlovesColorBlack
+    - type: ChameleonItemEMP
     - type: Fiber
       fiberMaterial: fibers-chameleon
     - type: FingerprintMask

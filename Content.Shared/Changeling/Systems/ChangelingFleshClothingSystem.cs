@@ -1,4 +1,6 @@
 using Content.Shared.Alert;
+using Content.Shared.Chameleon.Components;
+using Content.Shared.Chameleon.Systems;
 using Content.Shared.Changeling.Components;
 using Content.Shared.Clothing.Components;
 using Content.Shared.Clothing.EntitySystems;
@@ -10,7 +12,7 @@ namespace Content.Shared.Changeling.Systems;
 
 public sealed partial class ChangelingFleshClothingSystem : EntitySystem
 {
-    [Dependency] private SharedChameleonClothingSystem _chameleonClothing = default!;
+    [Dependency] private SharedChameleonItemSystem _chameleon = default!;
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private INetManager _net = default!;
     [Dependency] private AlertsSystem _alerts = default!;
@@ -90,7 +92,7 @@ public sealed partial class ChangelingFleshClothingSystem : EntitySystem
 
     /// <summary>
     /// Spawns the given clothing items into empty inventory slots.
-    /// If the item has <see cref ="ChameleonClothingComponent"/> and <see cref ="ChangelingFleshClothingComponent"/> then
+    /// If the item has <see cref ="ChameleonItemComponent"/> and <see cref ="ChangelingFleshClothingComponent"/> then
     /// it will have its visuals changed to match the item another given player is wearing in the same slot.
     /// </summary>
     public void SpawnAndTransformClothing(Entity<InventoryComponent?> target, Entity<InventoryComponent?> original, Dictionary<string, EntProtoId> clothingPrototypes)
@@ -122,10 +124,9 @@ public sealed partial class ChangelingFleshClothingSystem : EntitySystem
             // If the item in our slot is flesh clothing then set the chameleon prototype to mirror the target.
             if (HasComp<ChangelingFleshClothingComponent>(targetItem))
             {
-                if (TryComp<ChameleonClothingComponent>(originalItem, out var originalChameleonComp))
-                    _chameleonClothing.SetSelectedPrototype(targetItem.Value, originalChameleonComp.CopyTarget, validate: false); // If it is also a chameleon item then use whatever that is mimicing.
-                else
-                    _chameleonClothing.SetSelectedPrototype(targetItem.Value, chameleonProtoId, validate: false); // We don't validate because a lot of clothing is not chameleon whitelisted, like warden's beret.
+                if (TryComp<ChameleonItemComponent>(originalItem, out var originalChameleonComp))
+                    _chameleon.SetSelectedPrototype((targetItem.Value, originalChameleonComp), originalChameleonComp.CopyTarget, validate: false); // If it is also a chameleon item then use whatever that is mimicing.
+                    // We don't validate because a lot of clothing is not chameleon whitelisted, like warden's beret.
             }
         }
     }

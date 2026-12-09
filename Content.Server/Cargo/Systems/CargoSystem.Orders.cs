@@ -523,15 +523,6 @@ public sealed partial class CargoSystem
         var val = Loc.GetString("cargo-console-paper-print-name", ("orderNumber", order.OrderId));
         _metaSystem.SetEntityName(printed, val);
 
-        var orderName = product.Name;
-        if (TryComp<ChameleonClothingComponent>(item, out var chameleon) // Allow for stealth items to have their paperwork match what they look like
-            && !string.IsNullOrEmpty(chameleon.CopyTarget)
-            && ProtoMan.Resolve(chameleon.CopyTarget, out EntityPrototype? proto)
-            && proto != null)
-        {
-            orderName = proto.Name;
-        }
-
         var accountProto = ProtoMan.Index(order.Account);
 
         _paperSystem.SetContent(
@@ -539,8 +530,8 @@ public sealed partial class CargoSystem
             Loc.GetString(
                 "cargo-console-paper-print-text",
                 ("orderNumber", order.OrderId),
-                ("itemName", orderName),
-                ("orderQuantity", chameleon == null ? order.OrderQuantity : 1),
+                ("itemName", product.Name),
+                ("orderQuantity", order.OrderQuantity),
                 ("requester", order.Requester),
                 (
                     "reason",
@@ -562,6 +553,9 @@ public sealed partial class CargoSystem
         // attempt to attach the label to the item
         if (_paperLabelQuery.TryComp(item, out var label))
             _slots.TryInsert(item, label.LabelSlot, printed, null);
+
+        var ev = new FulfilledCargoOrderEvent(order, accountProto, printed);
+        RaiseLocalEvent(item, ref ev);
 
         return true;
     }

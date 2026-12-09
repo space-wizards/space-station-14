@@ -1602,10 +1602,13 @@
   - type: Tag
     tags: # ignore "WhitelistChameleon" tag
     - DoorBumpOpener
-  - type: ChameleonClothing
+  - type: ChameleonItem
     slot: [idcard]
     copyTarget: PassengerPDA
-    requireTag: WhitelistChameleonPDA
+    whitelist:
+      tags:
+       - WhitelistChameleonPDA
+  - type: ChameleonItemEMP
   - type: UserInterface
     interfaces:
       enum.PdaUiKey.Key:

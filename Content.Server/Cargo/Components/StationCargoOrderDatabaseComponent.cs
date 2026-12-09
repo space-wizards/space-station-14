@@ -75,3 +75,12 @@ public record struct FulfillCargoOrderEvent(Entity<StationDataComponent> Station
     /// </summary>
     public bool Handled = false;
 }
+
+/// <summary>
+/// Raised on an entity immediately after it is purchased via cargo order.
+/// </summary>
+/// <param name="Order">The ordered entity's CargoOrderData</param>
+/// <param name="Account">The account that ordered it</param>
+/// <param name="Label">The label attached to it</param>
+[ByRefEvent]
+public record struct FulfilledCargoOrderEvent(CargoOrderData Order, CargoAccountPrototype Account, EntityUid Label);

@@ -35,6 +35,7 @@
     tags: # ignore "WhitelistChameleon" tag
     - ClothMade
     - Recyclable
-  - type: ChameleonClothing
+  - type: ChameleonItem
     slot: [innerclothing]
     copyTarget: ClothingUniformJumpsuitColorBlack
+  - type: ChameleonItemEMP

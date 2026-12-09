@@ -12,9 +12,10 @@
       sprite: Clothing/Head/Hats/beret.rsi
     - type: Clothing
       sprite: Clothing/Head/Hats/beret.rsi
-    - type: ChameleonClothing
+    - type: ChameleonItem
       slot: [HEAD]
       copyTarget: ClothingHeadHatBeret
+    - type: ChameleonItemEMP
 
 - type: entity
   parent: ClothingHeadHatFedoraBrown

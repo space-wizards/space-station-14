@@ -998,10 +998,13 @@
   - type: Tag
     tags:
     - DoorBumpOpener
-  - type: ChameleonClothing
+  - type: ChameleonItem
     slot: [idcard]
     copyTarget: PassengerIDCard
-    requireTag: WhitelistChameleonIdCard
+    whitelist:
+      tags:
+        - WhitelistChameleonIdCard
+  - type: ChameleonItemEMP
   - type: UserInterface
     interfaces:
       enum.AgentIDCardUiKey.Key:

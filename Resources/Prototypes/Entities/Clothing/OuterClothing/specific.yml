@@ -11,9 +11,10 @@
       sprite: Clothing/OuterClothing/Vests/vest.rsi
     - type: Clothing
       sprite: Clothing/OuterClothing/Vests/vest.rsi
-    - type: ChameleonClothing
+    - type: ChameleonItem
       slot: [outerClothing]
       copyTarget: ClothingOuterVest
+    - type: ChameleonItemEMP
     - type: Armor
       modifiers:
         coefficients:

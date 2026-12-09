@@ -183,9 +183,10 @@
         - state: inhand-right
           color: "#3f3f3f"
         - state: soles-inhand-right
-    - type: ChameleonClothing
+    - type: ChameleonItem
       slot: [FEET]
       copyTarget: ClothingShoesColorBlack
+    - type: ChameleonItemEMP
 
 - type: entity
   parent: ClothingShoesChameleon

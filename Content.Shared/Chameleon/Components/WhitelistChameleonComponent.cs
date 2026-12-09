@@ -1,15 +1,15 @@
-using Content.Shared.Clothing.EntitySystems;
+using Content.Shared.Chameleon.Systems;
 using Content.Shared.Tag;
-using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
+using Robust.Shared.GameStates;
 
-namespace Content.Shared.Clothing.Components;
+namespace Content.Shared.Chameleon.Components;
 
 /// <summary>
 ///     Acts the same as the WhitelistChameleon Tag in allowing entities to be recognised as chameleonable
 /// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
-[Access(typeof(SharedChameleonClothingSystem))]
+[Access(typeof(SharedChameleonItemSystem))]
 public sealed partial class WhitelistChameleonComponent : Component
 {
     /// <summary>
@@ -22,5 +22,5 @@ public sealed partial class WhitelistChameleonComponent : Component
     /// List of supplementary tags to specify what chameleon lists this entity should appear in.
     /// </summary>
     [DataField, ViewVariables, AutoNetworkedField]
-    public HashSet<ProtoId<TagPrototype>> Tags = new();
+    public List<ProtoId<TagPrototype>>? Tags;
 }

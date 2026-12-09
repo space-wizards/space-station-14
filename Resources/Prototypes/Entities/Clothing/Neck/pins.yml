@@ -21,11 +21,10 @@
   id: ClothingGenderPinBase
   abstract: true
   components:
-  - type: ChameleonClothing
+  - type: ChameleonItem
     slot: Neck
 #    copyTarget: ClothingNeckLGBTPin
     requireTag: GenderPin
-    affectedByEmp: false
   - type: UserInterface
     interfaces:
       enum.ChameleonUiKey.Key:
@@ -47,7 +46,7 @@
     state: lgbt
   - type: Clothing
     equippedPrefix: lgbt
-  - type: ChameleonClothing
+  - type: ChameleonItem
     copyTarget: ClothingNeckLGBTPin
 
 - type: entity
@@ -60,7 +59,7 @@
     state: ally
   - type: Clothing
     equippedPrefix: ally
-  - type: ChameleonClothing
+  - type: ChameleonItem
     copyTarget: ClothingNeckAllyPin
 
 - type: entity
@@ -73,7 +72,7 @@
     state: aro
   - type: Clothing
     equippedPrefix: aro
-  - type: ChameleonClothing
+  - type: ChameleonItem
     copyTarget: ClothingNeckAromanticPin
 
 - type: entity
@@ -86,7 +85,7 @@
     state: aroace
   - type: Clothing
     equippedPrefix: aroace
-  - type: ChameleonClothing
+  - type: ChameleonItem
     copyTarget: ClothingNeckAroacePin
 
 - type: entity
@@ -99,7 +98,7 @@
     state: asex
   - type: Clothing
     equippedPrefix: asex
-  - type: ChameleonClothing
+  - type: ChameleonItem
     copyTarget: ClothingNeckAsexualPin
 
 - type: entity
@@ -112,7 +111,7 @@
     state: bi
   - type: Clothing
     equippedPrefix: bi
-  - type: ChameleonClothing
+  - type: ChameleonItem
     copyTarget: ClothingNeckBisexualPin
 
 - type: entity
@@ -125,7 +124,7 @@
     state: gay
   - type: Clothing
     equippedPrefix: gay
-  - type: ChameleonClothing
+  - type: ChameleonItem
     copyTarget: ClothingNeckGayPin
 
 - type: entity
@@ -138,7 +137,7 @@
     state: inter
   - type: Clothing
     equippedPrefix: inter
-  - type: ChameleonClothing
+  - type: ChameleonItem
     copyTarget: ClothingNeckIntersexPin
 
 - type: entity
@@ -151,7 +150,7 @@
     state: les
   - type: Clothing
     equippedPrefix: les
-  - type: ChameleonClothing
+  - type: ChameleonItem
     copyTarget: ClothingNeckLesbianPin
 
 - type: entity
@@ -164,7 +163,7 @@
     state: non
   - type: Clothing
     equippedPrefix: non
-  - type: ChameleonClothing
+  - type: ChameleonItem
     copyTarget: ClothingNeckNonBinaryPin
 
 - type: entity
@@ -177,7 +176,7 @@
     state: pan
   - type: Clothing
     equippedPrefix: pan
-  - type: ChameleonClothing
+  - type: ChameleonItem
     copyTarget: ClothingNeckPansexualPin
 
 - type: entity
@@ -190,7 +189,7 @@
     state: plural
   - type: Clothing
     equippedPrefix: plural
-  - type: ChameleonClothing
+  - type: ChameleonItem
     copyTarget: ClothingNeckPluralPin
 
 - type: entity
@@ -203,7 +202,7 @@
     state: omni
   - type: Clothing
     equippedPrefix: omni
-  - type: ChameleonClothing
+  - type: ChameleonItem
     copyTarget: ClothingNeckOmnisexualPin
 
 - type: entity
@@ -216,7 +215,7 @@
     state: gender
   - type: Clothing
     equippedPrefix: gender
-  - type: ChameleonClothing
+  - type: ChameleonItem
     copyTarget: ClothingNeckGenderqueerPin
 
 - type: entity
@@ -229,7 +228,7 @@
     state: fluid
   - type: Clothing
     equippedPrefix: fluid
-  - type: ChameleonClothing
+  - type: ChameleonItem
     copyTarget: ClothingNeckGenderfluidPin
 
 - type: entity
@@ -242,7 +241,7 @@
     state: trans
   - type: Clothing
     equippedPrefix: trans
-  - type: ChameleonClothing
+  - type: ChameleonItem
     copyTarget: ClothingNeckTransPin
 
 - type: entity
