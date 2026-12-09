@@ -126,26 +126,24 @@ public sealed partial class GunSystem : SharedGunSystem
         var fromCoordinates = GetCoordinates(ev.Coordinates);
         var shotAngle = ev.Angle;
         var distance = ev.Distance;
+        var shotAngleVec = shotAngle.ToVec();
+        var impactFlashLength = vizComp.ImpactFlash != null ? 0.5f : 0.0f;
 
         if (distance >= 1f)
         {
             if (vizComp.MuzzleFlash != null)
             {
-                var coords = fromCoordinates.Offset(shotAngle.ToVec().Normalized() / 2);
-                SpawnHitscan(coords, shotAngle, vizComp.MuzzleFlash, 1f, vizComp.LightColor, vizComp.LightRadius);
+                SpawnHitscan(fromCoordinates, shotAngle, vizComp.MuzzleFlash, 1f, vizComp.LightColor, vizComp.LightRadius);
             }
 
             if (vizComp.TravelFlash != null)
             {
-                var shotAngleVec = shotAngle.ToVec();
                 var muzzleFlashLength = vizComp.MuzzleFlash != null ? 1.0f : 0.0f;
-                var impactFlashLength = vizComp.ImpactFlash != null ? 0.5f : 0.0f;
                 var actualDistance = distance - muzzleFlashLength - impactFlashLength;
                 var segments = Math.Max(1, (int)MathF.Round(actualDistance));
                 var segmentLength = actualDistance / segments;
 
                 var startCoords = fromCoordinates.Offset(shotAngleVec * muzzleFlashLength);
-                startCoords = startCoords.Offset(shotAngleVec * segmentLength / 2);
 
                 for (var i = 0; i < segments; i++)
                 {
@@ -158,8 +156,8 @@ public sealed partial class GunSystem : SharedGunSystem
 
         if (vizComp.ImpactFlash != null)
         {
-            var coords = fromCoordinates.Offset(shotAngle.ToVec() * distance);
-            SpawnHitscan(coords, shotAngle.FlipPositive(), vizComp.ImpactFlash, 1f, vizComp.LightColor, vizComp.LightRadius);
+            var coords = fromCoordinates.Offset(shotAngleVec * (distance - impactFlashLength));
+            SpawnHitscan(coords, shotAngle, vizComp.ImpactFlash, 1f, vizComp.LightColor, vizComp.LightRadius);
         }
     }
 
