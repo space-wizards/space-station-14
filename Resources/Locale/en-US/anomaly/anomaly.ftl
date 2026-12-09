@@ -95,4 +95,7 @@ anomaly-behavior-inconstancy = [color=crimson]Impermanence has been detected. Pa
 anomaly-behavior-fast = [color=crimson]The pulsation frequency is strongly increased.[/color]
 anomaly-behavior-strenght = [color=crimson]The pulsation power is significantly increased.[/color]
 anomaly-behavior-moving = [color=crimson]Coordinate instability was detected.[/color]
+anomaly-behavior-critical-instability = [color=crimson]Supercritical state on next pulse! Behaviour change is required IMMIDIATELY![/color]
 anomaly-secret-admin = [color=red](ERROR)[/color]
+
+anomaly-behavior-critical-instability-announcement = Detecting anomaly entering critical instability state. Anomaly location: {$location}

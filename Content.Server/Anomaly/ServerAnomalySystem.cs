@@ -181,7 +181,12 @@ public sealed partial class ServerAnomalySystem : AnomalySystem
         return weightList.Pick(_random);
     }
 
-    private void SetBehavior(Entity<AnomalyComponent> anomaly, ProtoId<AnomalyBehaviorPrototype> behaviorProto)
+    /// <summary>
+    /// Sets anomaly behaviour.
+    /// </summary>
+    /// <param name="anomaly"> Anomaly entity. </param>
+    /// <param name="behaviorProto"> Prototype of behaviour to be set. </param>
+    public void SetBehavior(Entity<AnomalyComponent> anomaly, ProtoId<AnomalyBehaviorPrototype> behaviorProto)
     {
         if (anomaly.Comp.CurrentBehavior == behaviorProto)
             return;

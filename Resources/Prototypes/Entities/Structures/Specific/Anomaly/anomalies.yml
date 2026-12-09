@@ -58,6 +58,9 @@
     damage:
       types:
         Radiation: 10
+  - type: StatusEffects
+    allowed:
+    - Jitter
 
 - type: entity
   id: AnomalyPyroclastic
