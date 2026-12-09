@@ -131,7 +131,7 @@ public sealed partial class RCDSystem : EntitySystem
         var user = args.User;
         var location = args.ClickLocation;
 
-        if(!ProtoMan.TryIndex(component.ProtoId, out var prototype))
+        if (!ProtoMan.TryIndex(component.ProtoId, out var prototype))
             return;
 
         // Initial validity checks
@@ -338,7 +338,7 @@ public sealed partial class RCDSystem : EntitySystem
 
     public bool IsRCDOperationStillValid(EntityUid uid, RCDComponent component, EntityUid gridUid, MapGridComponent mapGrid, TileRef tile, Vector2i position, Direction direction, EntityUid? target, EntityUid user, bool popMsgs = true)
     {
-        if(!ProtoMan.TryIndex(component.ProtoId, out var prototype))
+        if (!ProtoMan.TryIndex(component.ProtoId, out var prototype))
             return false;
 
         // Check that the RCD has enough ammo to get the job done
@@ -384,8 +384,7 @@ public sealed partial class RCDSystem : EntitySystem
 
     private bool IsConstructionLocationValid(EntityUid uid, RCDComponent component, EntityUid gridUid, MapGridComponent mapGrid, TileRef tile, Vector2i position, Direction direction, EntityUid user, bool popMsgs = true)
     {
-
-        if(!ProtoMan.TryIndex(component.ProtoId, out var prototype))
+        if (!ProtoMan.TryIndex(component.ProtoId, out var prototype))
             return false;
 
         // Check rule: Must build on empty tile

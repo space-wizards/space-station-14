@@ -54,7 +54,7 @@ public sealed partial class RCDConstructionGhostSystem : EntitySystem
             return;
         }
 
-        if(!ProtoMan.TryIndex(rcd.ProtoId, out var prototype))
+        if (!ProtoMan.TryIndex(rcd.ProtoId, out var prototype))
             return;
 
         // Update the direction the RCD prototype based on the placer direction
