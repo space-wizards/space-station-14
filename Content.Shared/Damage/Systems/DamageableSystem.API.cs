@@ -475,15 +475,4 @@ public sealed partial class DamageableSystem
 
         return ev.Model;
     }
-
-    public DamageContainerPrototype GetDamageContainer(Entity<DamageableComponent?> ent)
-    {
-        if (!_damageableQuery.Resolve(ent, ref ent.Comp, false))
-            return DamageModel.None;
-
-        var ev = new GetDamageModelEvent();
-        RaiseLocalEvent(ent, ref ev);
-
-        return ev.Model;
-    }
 }
