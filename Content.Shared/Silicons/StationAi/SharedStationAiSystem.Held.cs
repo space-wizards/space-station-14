@@ -164,8 +164,9 @@ public abstract partial class SharedStationAiSystem
             return;
 
         if (!args.CanComplexInteract
-            || !HasComp<StationAiHeldComponent>(args.User)
-            || !args.CanInteract)
+            || !args.CanInteract
+            || !args.CanAccess
+            || !HasComp<StationAiHeldComponent>(args.User))
         {
             return;
         }
@@ -173,9 +174,6 @@ public abstract partial class SharedStationAiSystem
         var user = args.User;
 
         var target = args.Target;
-
-        if (!_interaction.InRangeUnobstructed(user, target))
-            return;
 
         var isOpen = _uiSystem.IsUiOpen(target, AiUi.Key, user);
 
