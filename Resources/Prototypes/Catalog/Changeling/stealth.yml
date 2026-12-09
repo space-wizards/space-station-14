@@ -27,6 +27,24 @@
   - !type:ListingLimitedStockCondition
     stock: 1
   productComponents: ChangelingVoiceMimicDummy
+  productUpgradeId: ChangelingVoiceMimicII
+
+- type: listing
+  id: ChangelingVoiceMimicII
+  name: changeling-catalog-voice-mimic-tier-2-name
+  description: changeling-catalog-voice-mimic-tier-2-desc
+  icon: { sprite: /Textures/Interface/Actions/changeling2.rsi, state: mimicry}
+  cost:
+    ChangelingDNA: 10
+  categories:
+  - ChangelingStoreStealth
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+  - !type:BuyBeforeCondition
+    whitelist:
+    - ChangelingVoiceMimic
+  productComponents: ChangelingVoiceMimicIIDummy
 
 # Fake Mindshield
 - type: listing

@@ -149,6 +149,7 @@
     layers:
     - state: "shop"
 
+# Voice Mimicry
 - type: entity
   parent: BaseAction
   id: ActionChangelingVoiceMimic
@@ -163,6 +164,18 @@
     - state: mimicry
   - type: InstantAction
     event: !type:VoiceMaskSetNameEvent
+
+- type: entity
+  parent: ActionChangelingVoiceMimic
+  id: ActionChangelingVoiceMimicII
+  name: Voice Mimicry+
+  description: Model your identity to imitate someone else.
+  components:
+  - type: Sprite
+    sprite: Interface/Actions/changeling2.rsi
+    layers:
+    - state: mimicry
+    - state: tier2
 
 - type: entity
   parent: BaseAction

@@ -1,12 +1,19 @@
+# Armblade
 changeling-catalog-arm-blade-name = Retractable Armblade
 changeling-catalog-arm-blade-desc = Transform your arm into a terrifying blade made of flesh and bone. Can double as means of prying open powered doors. Can be toggled.
 
+# Flesh Clothing
 changeling-catalog-flesh-clothing-name = Flesh Clothing
 changeling-catalog-flesh-clothing-desc = Your body's surface will adapt to mirror the clothing of any person you are transforming into. However, these clothing items are non-functional and will make you easy to identify as a changeling if someone tries to remove them. Can be toggled.
 
+# Voice Mimicry
 changeling-catalog-voice-mimic-name = Voice Mimicry
 changeling-catalog-voice-mimic-desc = Change your vocal coords at will to imitate existing (and imaginary) crew members. Perfect for luring in prey.
 
+changeling-catalog-voice-mimic-tier-2-name = Voice Mimicry+
+changeling-catalog-voice-mimic-tier-2-desc = Subtly shifts your face to make your recognizable as the voice you mimic.
+
+# Biodegrade
 changeling-catalog-biodegrade-name = Biodegrade
 changeling-catalog-biodegrade-desc = You learn to utilize acid glands within your body to vomit acid over constraints, setting yourself free.
 

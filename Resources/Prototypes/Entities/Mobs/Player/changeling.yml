@@ -207,6 +207,15 @@
     titleText: changeling-voice-mimic-window-title
 
 - type: entity # dummy prototype for the store listing
+  parent: ChangelingVoiceMimicDummy
+  id: ChangelingVoiceMimicIIDummy
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: VoiceMask
+    action: ActionChangelingVoiceMimicII
+    overrideIdentity: true
+
+- type: entity # dummy prototype for the store listing
   id: ChangelingNightVisionDummy
   categories: [ HideSpawnMenu ]
   components:
