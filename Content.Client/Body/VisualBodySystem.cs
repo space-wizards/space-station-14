@@ -10,6 +10,7 @@ using Robust.Client.Graphics;
 using Robust.Shared.Configuration;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
+using System.Diagnostics;
 
 namespace Content.Client.Body;
 
@@ -221,8 +222,11 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
         if (!Resolve(target.Owner, ref target.Comp, false))
             return;
 
-        if (!_sprite.LayerMapTryGet(target, ent.Comp.Layer, out var index, true))
+        if (!_sprite.LayerMapTryGet(target, ent.Comp.Layer, out var index, false) || !TryInitLayers(ent))
+        {
+            Log.Error($"Layer with key '{ent.Comp.Layer}' does not exist on entity {ToPrettyString(target)}! Trace:\n{Environment.StackTrace}");
             return;
+        }
 
         _sprite.LayerSetData(target, index, ent.Comp.Data);
 
