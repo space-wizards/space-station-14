@@ -150,3 +150,5 @@
   id: Masked
   kind: source
   path: "/Textures/Shaders/mask.swsl"
+  params:
+    uBinaryMask: 1.0

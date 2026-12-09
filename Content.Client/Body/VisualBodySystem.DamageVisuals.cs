@@ -163,7 +163,12 @@ public sealed partial class VisualBodySystem
                 _sprite.LayerSetColor(target, overlayLayerKey, color);
             target.Comp.LayerSetShader(overlayLayerKey, Shader);
 
-            var maskLayerIdx = _sprite.AddLayer(target, new SpriteSpecifier.Rsi(ent.Comp.MaskPath, organLayer.ToString()));
+            SpriteSpecifier.Rsi rsi;
+            if (visualOrgan.Data.RsiPath != null && visualOrgan.Data.State != null)
+                rsi = new SpriteSpecifier.Rsi(new ResPath(visualOrgan.Data.RsiPath!), visualOrgan.Data.State!);
+            else
+                rsi = new SpriteSpecifier.Rsi(ent.Comp.MaskPath, organLayer.ToString());
+            var maskLayerIdx = _sprite.AddLayer(target, rsi);
             _sprite.LayerMapSet(target, maskLayerKey, maskLayerIdx);
             var ok = _sprite.TryGetLayer(target, maskLayerIdx, out var maskLayer, true);
 

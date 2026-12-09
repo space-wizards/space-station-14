@@ -1,5 +1,6 @@
 uniform sampler2D uMask;
 uniform highp vec4 uMaskUV;
+uniform highp float uBinaryMask;
 
 varying highp vec2 vMaskUV;
 
@@ -10,5 +11,7 @@ void vertex()
 
 void fragment()
 {
-    COLOR.rgba = zTexture(UV) * texture2D(uMask, vMaskUV);
+    highp vec4 mask = texture2D(uMask, vMaskUV);
+    highp vec4 binary = vec4(step(0.001, mask.a));
+    COLOR.rgba = zTexture(UV) * mix(mask, binary, uBinaryMask);
 }
