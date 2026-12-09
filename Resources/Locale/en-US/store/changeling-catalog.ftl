@@ -11,30 +11,30 @@ changeling-catalog-biodegrade-name = Biodegrade
 changeling-catalog-biodegrade-desc = You learn to utilize acid glands within your body to vomit acid over constraints, setting yourself free.
 
 # Extract DNA
-
 changeling-catalog-sting-dna-name = Extract DNA
 changeling-catalog-sting-dna-desc = Learn to utilize your stinger to absorb the identity of unsuspecting victims. Does not grant DNA to your store or count as devouring.
 
-changeling-catalog-sting-dna-upgrade-name = Extract DNA+
-changeling-catalog-sting-dna-upgrade-desc = Further increase your proficiency with the DNA stinger, halving chemical cost and cooldown.
-
 # Blind Sting
-
 changeling-catalog-blind-sting-name = Blind Sting
 changeling-catalog-blind-sting-desc = Causes eye damage and temporary blindness in the target. Good to escape or initiate a fight. Can be used on self.
 
+# Cryo Sting
 changeling-catalog-cryogenic-sting-name = Cryogenic Sting
 changeling-catalog-cryogenic-sting-desc = Causes movement slowdown in the target. Perfect for keeping prey from running away. Can be used on self.
 
+# Lethal Sting
 changeling-catalog-lethal-sting-name = Lethal Sting
 changeling-catalog-lethal-sting-desc = Causes very slow damage to the target. Useless in combat, but ensures they will require medical attention. Can be used on self.
 
+# Mute Sting
 changeling-catalog-mute-sting-name = Mute Sting
 changeling-catalog-mute-sting-desc = Causes the target to be incapable of speech. Imperceptible until the target tries to speak. Can be used on self.
 
+# Armblade Sting
 changeling-catalog-armblade-sting-name = Armblade Sting
 changeling-catalog-armblade-sting-desc = Causes the target to spontaneously grow a dulled armblade after a lengthy delay. Instant with increased duration when used on corpses. Can be used on self.
 
+# Hemotox Sting
 changeling-catalog-hemotoxin-sting-name = Hemotoxin Sting
 changeling-catalog-hemotoxin-sting-desc = Causes extreme damage to the blood cells of the target. Very noticeable but very deadly if left untreated. Can be used on self.
 

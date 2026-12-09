@@ -1,5 +1,4 @@
 # Extract DNA
-
 - type: listing
   id: ChangelingStingDna
   name: changeling-catalog-sting-dna-name
@@ -15,7 +14,6 @@
   productAction: ActionChangelingStingDna
 
 # Blind Sting
-
 - type: listing
   id: ChangelingStingBlind
   name: changeling-catalog-blind-sting-name
