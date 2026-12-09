@@ -38,7 +38,7 @@ public sealed partial class TestPair
             prefMan.SelectCharacter(0);
 
             var prefs = prefMan.Preferences;
-            foreach (var slot in prefs!.Characters.Keys.ToList().Where(key => key != 0))
+            foreach (var slot in prefs!.Characters.Keys.Where(key => key != 0))
             {
                 prefMan.DeleteCharacter(slot);
             }

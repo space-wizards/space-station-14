@@ -70,7 +70,7 @@ public sealed partial class TestPair
         var prefMan = Server.ResolveDependency<IServerPreferencesManager>();
         var prefs = prefMan.GetPreferences(userId);
 
-        // Automatic preference resetting only resets slot 0.
+        // This helper modifies the profile in slot 0.
         Assert.That(prefs.SelectedCharacterIndex, Is.EqualTo(0));
 
         var profile = (HumanoidCharacterProfile)prefs.Characters[0];
@@ -103,7 +103,7 @@ public sealed partial class TestPair
         var profile = (HumanoidCharacterProfile)prefs.Characters[0];
         var dictionary = new Dictionary<ProtoId<JobPrototype>, JobPriority>(profile.JobPriorities);
 
-        // Automatic preference resetting only resets slot 0.
+        // This helper modifies the profile in slot 0.
         Assert.That(prefs.SelectedCharacterIndex, Is.EqualTo(0));
 
         if (highCount != 0)
