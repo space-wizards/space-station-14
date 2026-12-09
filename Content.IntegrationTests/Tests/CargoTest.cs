@@ -64,36 +64,69 @@ public sealed class CargoTest : GameTest
                     if (Ignored.Contains(proto.ID))
                         continue;
 
-                    var productProto = SProtoMan.Index<EntityPrototype>(proto.Product);
-                    var price = 0.0;
-                    var contentsChecked = false;
-                    if (productProto.TryComp<EntityTableContainerFillComponent>(out var fill, SEntMan.ComponentFactory)
-                        && fill.Containers.Count > 0)
+                    if (proto.Product.Count() == 0)
                     {
-                        foreach (var container in fill.Containers)
+                        Assert.Fail($"CargoProductPrototype {proto.ID} has no products defined.");
+                        continue;
+                    }
+                    var price = 0.0;
+                    var singleContainer = proto.Container == null;
+                    if (singleContainer)
+                    {
+                        var productProto = SProtoMan.Index<EntityPrototype>(proto.Product.First());
+
+                        var contentsChecked = false;
+                        if (productProto.TryComp<EntityTableContainerFillComponent>(out var fill, SEntMan.ComponentFactory)
+                            && fill.Containers.Count > 0)
                         {
-                            foreach (var item in _sTable.AverageSpawns(container.Value))
+                            foreach (var container in fill.Containers)
                             {
-                                price += GetPrice(item.spawn) * item.Item2;
+                                foreach (var item in _sTable.AverageSpawns(container.Value))
+                                {
+                                    price += GetPrice(item.spawn) * item.Item2;
+                                }
                             }
+                            contentsChecked = true;
                         }
-                        contentsChecked = true;
+
+                        var ent = SSpawnAtPosition(proto.Product.First(), coordinates);
+                        price += _sPricing.GetPrice(ent, includeContents: !contentsChecked);
+
+                        Assert.That(
+                            price,
+                            Is.AtMost(proto.Cost),
+                            $"Found arbitrage on {proto.ID} cargo product! Cost is {proto.Cost} but sell is {price}!"
+                        );
+
+                        // TODO: Make this export to a csv
+                        if (LogPriceInfo)
+                            PrintLogLine(proto.ID, proto.Cost, price);
+
+                        SDeleteNow(ent);
+                        continue;
                     }
 
-                    var ent = SSpawnAtPosition(proto.Product, coordinates);
-                    price += _sPricing.GetPrice(ent, includeContents: !contentsChecked);
+                    List<CargoOrderItemData> basket = [new CargoOrderItemData(proto.ID, 1)];
+                    var containers = _sCargo.PackBasketIntoContainers(ref basket);
+                    if (containers.Count() != 1)
+                    {
+                        Assert.Fail($"CargoProductPrototype {proto.ID} spawns packs into multiple containers.");
+                        continue;
+                    }
 
-                    Assert.That(
-                        price,
-                        Is.AtMost(proto.Cost),
-                        $"Found arbitrage on {proto.ID} cargo product! Cost is {proto.Cost} but sell is {price}!"
-                    );
+                    if (!_sCargo.SpawnContainer(containers.First(), coordinates, out var containerEntity))
+                        Assert.Fail($"CargoProductPrototype {proto.ID} could not spawn.");
 
-                    // TODO: Make this export to a csv
+                    price += _sPricing.GetPrice(containerEntity);
+
+                    var cost = _sCargo.GetBasketTotalCost(basket);
+
+                    Assert.That(price, Is.AtMost(cost),
+                        $"Found arbitrage on {proto.ID} cargo product! Cost is {cost} but sell price is {price}!");
+
                     if (LogPriceInfo)
-                        PrintLogLine(proto.ID, proto.Cost, price);
-
-                    SDeleteNow(ent);
+                        PrintLogLine(proto.ID, cost, price);
+                    SDeleteNow(containerEntity);
                 }
             }
         });
