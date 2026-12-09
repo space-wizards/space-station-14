@@ -11,6 +11,7 @@ namespace Content.Shared.Actions.Components;
 /// Can optionally use entity effects to do things such as subtracting satiation.
 /// </summary>
 [RegisterComponent, NetworkedComponent, Access(typeof(ActionRequirementsSystem))]
+[AutoGenerateComponentState]
 public sealed partial class ActionRequirementsComponent : Component
 {
     /// <summary>
@@ -32,14 +33,14 @@ public sealed partial class ActionRequirementsComponent : Component
     /// Gets "Performer", "Target" and "Action" passed into it as identities.
     /// This will be overridden by <see cref="ActionRequirementCondition.FailPopup"/>.
     /// </summary>
-    [DataField]
+    [DataField, AutoNetworkedField]
     public LocId? FailPopup;
 
     /// <summary>
     /// The type the popup for the performer should be.
     /// This will be overridden by <see cref="ActionRequirementCondition.FailPopupType"/>.
     /// </summary>
-    [DataField]
+    [DataField, AutoNetworkedField]
     public PopupType FailPopupType = PopupType.Small;
 }
 
