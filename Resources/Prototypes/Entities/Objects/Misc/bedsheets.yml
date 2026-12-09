@@ -194,7 +194,7 @@
 - type: entity
   id: BedsheetIan
   parent: BedsheetBase
-  name: ian's bedsheet
+  name: ian bedsheet
   components:
   - type: Sprite
     state: sheetian
