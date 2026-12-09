@@ -271,19 +271,16 @@ public sealed partial class ServerFlammableSystem : FlammableSystem
     }
 
     [SubscribeLocalEvent]
-    private void OnDamageChanged(Entity<IgniteOnHeatDamageComponent> ent, ref DamageChangedEvent args)
+    private void OnDamageDealt(Entity<IgniteOnHeatDamageComponent> ent, ref DamageDealtEvent args)
     {
         var component = ent.Comp;
+
         // Make sure the entity is flammable
         if (!TryComp<FlammableComponent>(ent, out var flammable))
             return;
 
-        // Make sure the damage delta isn't null
-        if (args.DamageDelta == null)
-            return;
-
         // Check if its' taken any heat damage, and give the value
-        if (args.DamageDelta.DamageDict.TryGetValue("Heat", out FixedPoint2 value))
+        if (args.Damage.DamageDict.TryGetValue("Heat", out var value))
         {
             // Make sure the value is greater than the threshold
             if (value <= component.Threshold)
