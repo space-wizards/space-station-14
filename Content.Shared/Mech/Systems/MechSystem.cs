@@ -17,6 +17,7 @@ using Content.Shared.Vehicle.Components;
 using Content.Shared.Vehicle.Systems;
 using Content.Shared.Verbs;
 using Content.Shared.Weapons.Melee;
+using Content.Shared.Wires;
 using Content.Shared.Whitelist;
 using Robust.Shared.Collections;
 using Robust.Shared.Containers;
@@ -71,6 +72,23 @@ public abstract partial class MechSystem : EntitySystem
             return;
 
         UpdateMechBatteryState(ent.Owner, mech);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnItemSlotInsertAttempt(Entity<MechComponent> mech, ref ItemSlotInsertAttemptEvent args)
+    {
+        if (args.Cancelled)
+            return;
+
+        if (!TryComp<PowerCellSlotComponent>(mech, out var cellSlotComp) ||
+            !TryComp<WiresPanelComponent>(mech, out var panelComp))
+            return;
+
+        if (!_itemSlots.TryGetSlot(mech.Owner, cellSlotComp.CellSlotId, out var cellSlot) || cellSlot != args.Slot)
+            return;
+
+        if (!panelComp.Open || args.User == mech.Owner)
+            args.Cancelled = true;
     }
 
     private void UpdateMechBatteryState(EntityUid uid, MechComponent mech)
