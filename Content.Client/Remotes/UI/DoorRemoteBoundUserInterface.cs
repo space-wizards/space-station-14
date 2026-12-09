@@ -31,11 +31,13 @@ public sealed class DoorRemoteBoundUserInterface(EntityUid owner, Enum uiKey) : 
         {
             var modeOption = modeOptions[i];
 
+            var isSelected = modeOption.Mode == selectedMode;
             var option = new RadialMenuActionOption<OperatingMode>(HandleRadialMenuClick, modeOption.Mode)
             {
                 IconSpecifier = RadialMenuIconSpecifier.With(modeOption.Icon),
                 ToolTip = Loc.GetString(modeOption.Tooltip),
-                IsSelected = modeOption.Mode == selectedMode,
+                IsSelected = isSelected,
+                IsDisabled = isSelected,
                 Order = i
             };
             options.Add(option);
