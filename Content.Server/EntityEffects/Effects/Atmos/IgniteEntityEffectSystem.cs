@@ -1,5 +1,5 @@
-using Content.Server.Atmos.EntitySystems;
 using Content.Shared.Atmos.Components;
+using Content.Shared.Atmos.EntitySystems;
 using Content.Shared.EntityEffects;
 using Content.Shared.EntityEffects.Effects.Atmos;
 
@@ -17,7 +17,6 @@ public sealed partial class IngiteEntityEffectSystem : EntityEffectSystem<Flamma
     {
         // TODO: Proper BodySystem Metabolism Effect relay...
         // TODO: If this fucks over downstream shitmed, I give you full approval to use whatever shitcode method you need to fix it. Metabolism is awful.
-        _flammable.Ignite(entity, entity, flammable: entity.Comp);
+        _flammable.Ignite(entity.AsNullable(), entity);
     }
 }
-

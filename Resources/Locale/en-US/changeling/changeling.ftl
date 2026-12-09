@@ -71,8 +71,12 @@ changeling-fleshtomb-not-dead = We can only entomb a corpse.
 changeling-rapid-recovery-dead = We aren't strong enough.
 changeling-rapid-recovery-in-horror-form = Our form is already rapidly healing.
 
+# adaptive camouflage
+changeling-adaptive-camouflage-in-horror-form = We have no need to hide!
+
 # other
 changeling-action-fail-generic = We cannot do this right now.
+changeling-action-fail-on-fire = We cannot do this while on fire!
 changeling-paused-map-name = Changeling identity storage map
 changeling-cocoon-success = We encase {THE($target)} in a fleshy tomb.
 changeling-cocoon-doafter = [color=red]{ CAPITALIZE(SUBJECT($user)) } { CONJUGATE-BE($user) } covering { THE($target) } in a fleshy mass![/color]

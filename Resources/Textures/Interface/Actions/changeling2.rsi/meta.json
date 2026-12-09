@@ -86,6 +86,12 @@
             "name": "fleshmend"
         },
         {
+            "name": "invis_on"
+        },
+        {
+            "name": "invis_off"
+        },
+        {
             "name": "tier1"
         },
         {

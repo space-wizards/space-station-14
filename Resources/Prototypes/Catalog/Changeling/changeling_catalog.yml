@@ -153,6 +153,20 @@
   productAction: ActionChangelingRapidRecovery
 
 - type: listing
+  id: ChangelingAdaptiveCamouflage
+  name: changeling-catalog-adaptive-camouflage-name
+  description: changeling-catalog-adaptive-camouflage-desc
+  applyToMob: true
+  cost:
+    ChangelingDNA: 15
+  categories:
+  - ChangelingStoreStealth
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+  productAction: ActionChangelingAdaptiveCamouflage
+
+- type: listing
   id: ChangelingHealthSense # Trust the space humanoid-devouring alien to be your doctor, it will end well.
   name: changeling-catalog-health-sense-name
   description: changeling-catalog-health-sense-desc
