@@ -75,34 +75,6 @@
     popupType: Medium
     selfMessage: changeling-sting-success
 
-- type: entity
-  parent: ActionChangelingStingDna
-  id: ActionChangelingStingDnaII
-  name: Extract DNA+
-  description: "Sneakily absorb the identity of unsuspecting victims. Does not grant DNA to your store or objective progress. \n\nRequires 25 Chemicals."
-  components:
-  - type: Action
-    useDelay: 10
-  - type: Sprite
-    layers:
-    - state: "extract_dna_off"
-      map: ["enum.ActionVisuals.Icon"]
-    - state: "extract_dna_on"
-      map: ["enum.ActionVisuals.IconToggled"]
-      visible: false
-    - state: "tier1"
-  - type: ActionRequirements
-    requirements:
-      Performer:
-      - condition: !type:SatiationCondition
-          satiationType: Chemicals
-          min: 25
-    effects:
-      Performer:
-      - !type:Satiate
-        satiationType: Chemicals
-        factor: -25
-
 # Blind Sting
 - type: entity
   parent: BaseActionChangelingSting
@@ -131,6 +103,7 @@
       type: Update
       time: 20
 
+# Cryo sting
 - type: entity
   parent: BaseActionChangelingSting
   id: ActionChangelingStingCryogenic
@@ -151,6 +124,7 @@
       reagent: Fresium
       quantity: 10 # About 20 seconds of slowdown.
 
+# Lethal sting
 - type: entity
   parent: BaseActionChangelingSting
   id: ActionChangelingStingLead
@@ -182,6 +156,7 @@
       reagent: Lead
       quantity: 7.5 # Exactly 100 poison damage over 3 minutes. 150 at 4.5min
 
+# Mute sting
 - type: entity
   parent: BaseActionChangelingSting
   id: ActionChangelingStingMute
@@ -203,6 +178,7 @@
       type: Update
       time: 50
 
+# Armblade sting
 - type: entity
   parent: BaseActionChangelingSting
   id: ActionChangelingStingArmblade
@@ -247,6 +223,7 @@
       type: Update
       time: 120 # On dead/crit, transfer the 30s to the duration instead. Means you can also maintain it "permanently" on corpses as long as youre around + want to spend fuck ton of chemicals.
 
+# Hemotox sting
 - type: entity
   parent: BaseActionChangelingSting
   id: ActionChangelingStingHemotoxin

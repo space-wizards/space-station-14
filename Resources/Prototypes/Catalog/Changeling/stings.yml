@@ -12,26 +12,7 @@
   conditions:
   - !type:ListingLimitedStockCondition
     stock: 1
-  productUpgradeId: ChangelingStingDnaII
   productAction: ActionChangelingStingDna
-
-- type: listing
-  id: ChangelingStingDnaII
-  name: changeling-catalog-sting-dna-upgrade-name
-  description: changeling-catalog-sting-dna-upgrade-desc
-  applyToMob: true
-  icon: { sprite: Interface/Actions/changeling2.rsi, state: extract_dna_on }
-  cost:
-    ChangelingDNA: 5
-  categories:
-  - ChangelingStoreStealth
-  conditions:
-  - !type:BuyBeforeCondition
-    whitelist:
-    - ChangelingStingDna
-  - !type:ListingLimitedStockCondition
-    stock: 1
-  productUpgradeId: ChangelingStingDnaII
 
 # Blind Sting
 
@@ -50,6 +31,7 @@
     stock: 1
   productAction: ActionChangelingStingBlind
 
+# Cryo sting
 - type: listing
   id: ChangelingStingCryogenic
   name: changeling-catalog-cryogenic-sting-name
@@ -65,6 +47,7 @@
     stock: 1
   productAction: ActionChangelingStingCryogenic
 
+# Lethal sting
 - type: listing
   id: ChangelingStingLead
   name: changeling-catalog-lethal-sting-name
@@ -80,6 +63,7 @@
     stock: 1
   productAction: ActionChangelingStingLead
 
+# Mute sting
 - type: listing
   id: ChangelingStingMute
   name: changeling-catalog-mute-sting-name
@@ -95,6 +79,7 @@
     stock: 1
   productAction: ActionChangelingStingMute
 
+# Armblade sting
 - type: listing
   id: ChangelingStingArmblade
   name: changeling-catalog-armblade-sting-name
@@ -110,6 +95,7 @@
     stock: 1
   productAction: ActionChangelingStingArmblade
 
+# Hemotox sting
 - type: listing
   id: ChangelingStingHemotoxin
   name: changeling-catalog-hemotoxin-sting-name
