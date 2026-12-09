@@ -216,18 +216,23 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
         ApplyVisual(ent, body);
     }
 
-    private void ApplyVisual(Entity<VisualOrganComponent> ent, EntityUid target)
+    private void ApplyVisual(Entity<VisualOrganComponent> ent, Entity<SpriteComponent?> target)
     {
+        if (!Resolve(target.Owner, ref target.Comp, false))
+            return;
+
         if (!_sprite.LayerMapTryGet(target, ent.Comp.Layer, out var index, true))
             return;
 
         _sprite.LayerSetData(target, index, ent.Comp.Data);
 
+        var targetSprite = new Entity<SpriteComponent>(target, target.Comp);
+
         var displacement = ent.Comp.Displacement;
         if (displacement != null && ProtoMan.Resolve(displacement, out var displacementProto))
         {
             _displacement.TryAddDisplacement(displacementProto.Displacement,
-                (target, Comp<SpriteComponent>(target)),
+                targetSprite,
                 index,
                 ent.Comp.Layer,
                 out _);
@@ -244,17 +249,7 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
         if (!TryComp<SpriteComponent>(ent, out var sprite))
             return;
 
-        var target = new Entity<SpriteComponent?>(ent.Owner, sprite);
-        if (_sprite.LayerMapTryGet(target, ent.Comp.Layer, out var index, false))
-        {
-            _sprite.LayerSetData(target, index, ent.Comp.Data);
-            return;
-        }
-
-        if (sprite.AllLayers.Count() != 1)
-            return;
-
-        _sprite.LayerSetData(target, 0, ent.Comp.Data);
+        ApplyVisual(ent, (ent.Owner, sprite));
     }
 
     private void RemoveVisual(Entity<VisualOrganComponent> ent, EntityUid target, bool resetSprite = false)

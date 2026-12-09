@@ -51,8 +51,8 @@ public sealed partial class VisualBodySystem
 
         if (oldDisplacement != displacement && HasComp<DamageVisualsOnOrgansComponent>(body))
         {
+            RemoveOrganLayers(ent);
             RemoveLayers(ent, body.Value);
-            SetupLayers(ent, body.Value);
         }
 
         UpdateOrganOverlay(ent);
@@ -92,11 +92,14 @@ public sealed partial class VisualBodySystem
     [SubscribeLocalEvent]
     private void OnOrganGotInserted(Entity<OrganDamageVisualsComponent> ent, ref OrganGotInsertedEvent args)
     {
+        RemoveOrganLayers(ent);
+
         if (Comp<OrganComponent>(ent).Body is not { } body
             || !HasComp<DamageVisualsOnOrgansComponent>(body))
             return;
 
-        SetupLayers(ent, args.Target);
+        RemoveLayers(ent, args.Target);
+
         UpdateOverlay(ent, args.Target);
         UpdateOrganOverlay(ent);
     }
@@ -111,8 +114,6 @@ public sealed partial class VisualBodySystem
         RemoveOrganLayers(ent);
         if (ent.Comp.RemoveOverlayOnDropped)
             return;
-
-        SetupLayers(ent, ent.Owner);
 
         // Pre calc as organ has already been removed from body
         DamageSpecifier? damage = null;
@@ -184,7 +185,8 @@ public sealed partial class VisualBodySystem
                     out _
                 );
             }
-            else
+
+            if (ent.Comp.Displacement == null)
             {
                 _displacement.EnsureDisplacementIsNotOnSprite(
                     targetSprite,
@@ -203,7 +205,6 @@ public sealed partial class VisualBodySystem
                 ParameterTexture = "uMask",
                 ParameterUV = "uMaskUV",
             };
-
         }
 
         ent.Comp.LayersInitialized.Add(target.Owner);
@@ -220,10 +221,21 @@ public sealed partial class VisualBodySystem
 
         var visualOrgan = Comp<VisualOrganComponent>(ent);
 
+        var targetSprite = new Entity<SpriteComponent>(target, target.Comp);
+
         foreach (var (group, data) in ent.Comp.DamageGroups)
         {
             var maskLayerKey = $"{visualOrgan.Layer}-{group}-mask";
             var overlayLayerKey = $"{visualOrgan.Layer}-{group}-layer";
+
+            _displacement.EnsureDisplacementIsNotOnSprite(
+                    targetSprite,
+                    overlayLayerKey
+                );
+            _displacement.EnsureDisplacementIsNotOnSprite(
+                targetSprite,
+                maskLayerKey
+            );
 
             _sprite.RemoveLayer(target, maskLayerKey, false);
             _sprite.RemoveLayer(target, overlayLayerKey, false);
