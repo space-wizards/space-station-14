@@ -54,6 +54,15 @@ public sealed partial class InjurableSystem
     /// Returns whether the entity can be damaged by the given type of damage
     /// </summary>
     [SubscribeLocalEvent]
+    public void CanBeDamagedBy(Entity<InjurableComponent> ent, ref GetCanBeDamagedByContainerEvent args)
+    {
+        args.CanDamage = (ent.Comp.DamageContainer != null && args.Containers.Contains(ent.Comp.DamageContainer.Value)) ? true : args.CanDamage;
+    }
+
+    /// <summary>
+    /// Returns whether the entity can be damaged by the given type of damage
+    /// </summary>
+    [SubscribeLocalEvent]
     public void OnGetDamageModel(Entity<InjurableComponent> ent, ref GetDamageModelEvent args)
     {
         Debug.Assert(args.Model != DamageModel.None, $"Multiple damage models are being used at the same time for {ent}");

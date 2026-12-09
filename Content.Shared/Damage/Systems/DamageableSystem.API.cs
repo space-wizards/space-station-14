@@ -465,6 +465,20 @@ public sealed partial class DamageableSystem
         return ev.CanDamage;
     }
 
+    /// <summary>
+    /// Returns whether the entity can be damaged by the given type of damage
+    /// </summary>
+    public bool CanBeDamagedBy(Entity<DamageableComponent?> ent, List<ProtoId<DamageContainerPrototype>> containers)
+    {
+        if (!_damageableQuery.Resolve(ent, ref ent.Comp, false))
+            return false;
+
+        var ev = new GetCanBeDamagedByContainerEvent(containers);
+        RaiseLocalEvent(ent, ref ev);
+
+        return ev.CanDamage;
+    }
+
     public DamageModel GetDamageModel(Entity<DamageableComponent?> ent)
     {
         if (!_damageableQuery.Resolve(ent, ref ent.Comp, false))

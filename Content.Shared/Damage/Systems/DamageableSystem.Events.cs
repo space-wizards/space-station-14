@@ -138,6 +138,13 @@ public sealed class GetCanBeDamagedByEvent(ProtoId<DamageTypePrototype> type) : 
 }
 
 [ByRefEvent]
+public sealed class GetCanBeDamagedByContainerEvent(List<ProtoId<DamageContainerPrototype>> containers) : EntityEventArgs
+{
+    public readonly List<ProtoId<DamageContainerPrototype>> Containers = containers;
+    public bool CanDamage = false;
+}
+
+[ByRefEvent]
 public record struct ClearAllDamageEvent();
 
 [ByRefEvent]

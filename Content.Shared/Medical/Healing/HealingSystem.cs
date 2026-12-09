@@ -48,12 +48,8 @@ public sealed partial class HealingSystem : EntitySystem
         if (!TryComp(args.Used, out HealingComponent? healing))
             return;
 
-        if (!TryComp<InjurableComponent>(target, out var injurable))
-            return;
-
         if (healing.DamageContainers is not null &&
-            injurable.DamageContainer is not null &&
-            !healing.DamageContainers.Contains(injurable.DamageContainer.Value))
+            _damageable.CanBeDamagedBy(target.AsNullable(), healing.DamageContainers))
         {
             return;
         }
