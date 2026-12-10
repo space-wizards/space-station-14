@@ -129,6 +129,7 @@ public sealed class OrganCommand : ToolshedCommand
     }
 
     [CommandImplementation("swap")]
+    // TODO: allow organ swapping without children, the children of the swapped organ will need to be transferred to the other organ.
     public void Swap(EntityUid firstOrgan, EntityUid secondOrgan)
     {
         _organRelation ??= GetSys<OrganRelationSystem>();
