@@ -103,7 +103,7 @@ public sealed partial class AtmosphereSystem
             var gridUid = ent.Owner;
             var tilePos = tile.GridIndices;
 
-            _decalSystem.TryAddBurntDecal(gridUid, tilePos);
+            _decalSystem.AddBurntDecals(gridUid, tilePos);
 
             if (tile.Air.Temperature > Atmospherics.FireMinimumTemperatureToSpread)
             {

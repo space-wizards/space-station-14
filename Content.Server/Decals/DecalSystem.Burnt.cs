@@ -8,7 +8,7 @@ namespace Content.Server.Decals;
 
 public sealed partial class DecalSystem
 {
-    [Dependency] private IRobustRandom _robustRandom = default!;
+    [Dependency] private IRobustRandom _random = default!;
 
     private string[] _burntDecals = [];
 
@@ -17,6 +17,7 @@ public sealed partial class DecalSystem
     /// </summary>
     public const int MaxBurntDecalsPerTile = 4;
 
+    [SubscribeLocalEvent]
     private void OnDecalPrototypesReloaded(PrototypesReloadedEventArgs ev)
     {
         if (ev.WasModified<DecalPrototype>())
@@ -25,30 +26,43 @@ public sealed partial class DecalSystem
 
     private void CacheBurntDecals()
     {
-        _burntDecals = [.. PrototypeManager.EnumeratePrototypes<DecalPrototype>().Where(p => p.Tags.Contains("burnt")).Select(p => p.ID)];
+        _burntDecals = [.. ProtoMan.EnumeratePrototypes<DecalPrototype>().Where(p => p.Tags.Contains("burnt")).Select(p => p.ID)];
     }
 
     /// <summary>
-    /// Attempts to place a single random burnt decal on a grid tile.
-    /// No decal is placed if the tile already has <paramref name="maxDecals"/> or more burnt decals.
+    /// Places <paramref name="count"/> random burnt decals on a grid tile
+    /// without exceeding <paramref name="maxDecals"/> burnt decals on it.
     /// </summary>
-    public bool TryAddBurntDecal(EntityUid gridId, Vector2i tilePos, int maxDecals = MaxBurntDecalsPerTile)
+    /// <returns>The number of decals placed.</returns>
+    public int AddBurntDecals(EntityUid gridId, Vector2i tilePos, int count = 1, int maxDecals = MaxBurntDecalsPerTile)
     {
-        if (_burntDecals.Length == 0)
-            return false;
+        if (_burntDecals.Length == 0 || count <= 0)
+            return 0;
 
         var decals = GetDecalsInRange(gridId, tilePos);
         var burntCount = 0;
         foreach (var (_, decal) in decals)
         {
-            if (Array.IndexOf(_burntDecals, decal.Id) == -1)
+            // Count decals only on this tile.
+            if (decal.Coordinates.Floored() != tilePos)
                 continue;
 
-            burntCount++;
-            if (burntCount >= maxDecals)
-                return false;
+            if (Array.IndexOf(_burntDecals, decal.Id) != -1)
+                burntCount++;
         }
 
-        return TryAddDecal(_burntDecals[_robustRandom.Next(_burntDecals.Length)], new EntityCoordinates(gridId, tilePos), out _, cleanable: true);
+        var toPlace = Math.Min(count, maxDecals - burntCount);
+        var coords = new EntityCoordinates(gridId, tilePos);
+        var placed = 0;
+
+        for (var i = 0; i < toPlace; i++)
+        {
+            if (TryAddDecal(_burntDecals[_random.Next(_burntDecals.Length)], coords, out _, cleanable: true))
+                placed++;
+            else
+                break;
+        }
+
+        return placed;
     }
 }

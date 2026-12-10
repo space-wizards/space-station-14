@@ -13,9 +13,6 @@
   fireStates: 3
   temperature: 800
   burntDecals: true
-  burntDecalMinIntensity: 1
-  burntDecalIntensityPerDecal: 5
-  burntDecalMaxPerExplosion: 2
 
 - type: explosion
   id: Clake
@@ -33,6 +30,7 @@
   texturePath: /Textures/Effects/fire_greyscale.rsi
   fireStates: 3
   temperature: 800
+  burntDecals: true
 
 - type: explosion
   id: DemolitionCharge
@@ -50,9 +48,7 @@
   fireStates: 3
   temperature: 800
   burntDecals: true
-  burntDecalMinIntensity: 1
   burntDecalIntensityPerDecal: 6
-  burntDecalMaxPerExplosion: 2
 
 - type: explosion
   id: MicroBomb
@@ -71,9 +67,7 @@
   fireStates: 3
   temperature: 800
   burntDecals: true
-  burntDecalMinIntensity: 1
   burntDecalIntensityPerDecal: 4
-  burntDecalMaxPerExplosion: 3
 
 - type: explosion
   id: Radioactive
@@ -118,9 +112,6 @@
   fireStates: 3
   temperature: 800
   burntDecals: true
-  burntDecalMinIntensity: 1
-  burntDecalIntensityPerDecal: 5
-  burntDecalMaxPerExplosion: 2
 
 - type: explosion
   id: PowerSink
@@ -139,9 +130,7 @@
   fireStates: 3
   temperature: 800
   burntDecals: true
-  burntDecalMinIntensity: 1
   burntDecalIntensityPerDecal: 3
-  burntDecalMaxPerExplosion: 4
 
 - type: explosion
   id: HardBomb
@@ -162,7 +151,6 @@
   burntDecals: true
   burntDecalMinIntensity: 2
   burntDecalIntensityPerDecal: 3
-  burntDecalMaxPerExplosion: 4
 
 - type: explosion
   id: FireBomb
@@ -177,9 +165,7 @@
   fireStacks: 2
   temperature: 1500
   burntDecals: true
-  burntDecalMinIntensity: 1
   burntDecalIntensityPerDecal: 2
-  burntDecalMaxPerExplosion: 4
 
 - type: explosion
   id: XenoborgAntiStructureExplosion
@@ -194,3 +180,4 @@
   texturePath: /Textures/Effects/fire_greyscale.rsi
   fireStates: 3
   temperature: 800
+  burntDecals: true

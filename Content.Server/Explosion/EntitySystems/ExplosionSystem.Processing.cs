@@ -554,12 +554,8 @@ public sealed partial class ExplosionSystem
         if (!type.BurntDecals || intensity < type.BurntDecalMinIntensity)
             return;
 
-        var count = Math.Clamp((int)(intensity / type.BurntDecalIntensityPerDecal), 1, type.BurntDecalMaxPerExplosion);
-
-        for (var i = 0; i < count; i++)
-        {
-            _decalSystem.TryAddBurntDecal(gridId, tile);
-        }
+        var count = Math.Max(1, (int)(intensity / type.BurntDecalIntensityPerDecal));
+        _decalSystem.AddBurntDecals(gridId, tile, count);
     }
 
     private ProtoId<ContentTileDefinition>? GetNextTile((ContentTileDefinition tileDef, Vector2i gridIndices) tile,
@@ -991,7 +987,8 @@ sealed class Explosion
 
         foreach (var (gridId, tile, intensity, type) in _pendingDecals)
         {
-            _system.PlaceBurntDecals(gridId, tile, intensity, type);
+            if (_entMan.EntityExists(gridId))
+                _system.PlaceBurntDecals(gridId, tile, intensity, type);
         }
         _pendingDecals.Clear();
     }

@@ -67,7 +67,7 @@ public sealed partial class ExplosionPrototype : IPrototype
     /// Whether this explosion type leaves burnt decals on grid tiles it affects.
     /// </summary>
     [DataField]
-    public bool BurntDecals = false;
+    public bool BurntDecals;
 
     /// <summary>
     /// Minimum explosion intensity at a tile required to place any burnt decals.
@@ -81,12 +81,6 @@ public sealed partial class ExplosionPrototype : IPrototype
     /// </summary>
     [DataField]
     public float BurntDecalIntensityPerDecal = 5f;
-
-    /// <summary>
-    /// Maximum number of burnt decals this explosion can place on a single tile per pass.
-    /// </summary>
-    [DataField]
-    public int BurntDecalMaxPerExplosion = 2;
 
     /// <summary>
     ///     Color emitted by a point light at the center of the explosion.
