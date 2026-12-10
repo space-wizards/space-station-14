@@ -9,14 +9,11 @@ public sealed partial class InjurableSystem
     [SubscribeLocalEvent]
     private void OnDamageDealt(Entity<InjurableComponent> ent, ref DamageDealtEvent args)
     {
-        if (!_damageableQuery.TryGetComponent(ent, out var damageable))
-            return;
-
         var damageDone = new DamageSpecifier();
 
         damageDone.DamageDict.EnsureCapacity(args.Damage.DamageDict.Count);
 
-        var dict = damageable.Damage.DamageDict;
+        var dict = args.Damageable.Damage.DamageDict;
         foreach (var (type, value) in args.Damage.DamageDict)
         {
             if (!_damageable.SupportsType(ent.Comp.DamageContainer, type))
@@ -32,7 +29,7 @@ public sealed partial class InjurableSystem
         }
 
         if (!damageDone.Empty)
-            _damageable.OnEntityDamageChanged((ent, damageable), damageDone, args.InterruptsDoAfters, args.Origin);
+            _damageable.OnEntityDamageChanged((ent, args.Damageable), damageDone, args.InterruptsDoAfters, args.Origin);
     }
 
     [SubscribeLocalEvent]
@@ -41,31 +38,22 @@ public sealed partial class InjurableSystem
         _damageable.SetAllDamage(ent.Owner, FixedPoint2.Zero);
     }
 
-    /// <summary>
-    /// Returns whether the entity can be damaged by the given type of damage
-    /// </summary>
     [SubscribeLocalEvent]
-    public void CanBeDamagedBy(Entity<InjurableComponent> ent, ref GetCanBeDamagedByEvent args)
+    private void CanBeDamagedBy(Entity<InjurableComponent> ent, ref GetCanBeDamagedByEvent args)
     {
         args.CanDamage = _damageable.SupportsType(ent.Comp.DamageContainer, args.Type) ? true : args.CanDamage;
     }
 
-    /// <summary>
-    /// Returns whether the entity can be damaged by the given type of damage
-    /// </summary>
     [SubscribeLocalEvent]
-    public void CanBeDamagedBy(Entity<InjurableComponent> ent, ref GetCanBeDamagedByContainerEvent args)
+    private void CanBeDamagedBy(Entity<InjurableComponent> ent, ref GetCanBeDamagedByContainerEvent args)
     {
         args.CanDamage = (ent.Comp.DamageContainer != null && args.Containers.Contains(ent.Comp.DamageContainer.Value)) ? true : args.CanDamage;
     }
 
-    /// <summary>
-    /// Returns whether the entity can be damaged by the given type of damage
-    /// </summary>
     [SubscribeLocalEvent]
-    public void OnGetDamageModel(Entity<InjurableComponent> ent, ref GetDamageModelEvent args)
+    private void OnGetDamageModel(Entity<InjurableComponent> ent, ref GetDamageModelEvent args)
     {
-        DebugTools.Assert(args.Model == DamageModel.None);
+        DebugTools.Assert(args.Model == DamageModel.None, $"Multiple damage models found on {ent.ToString()}");
 
         args.Model = DamageModel.Injurable;
     }

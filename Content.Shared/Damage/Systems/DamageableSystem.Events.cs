@@ -52,7 +52,7 @@ public sealed class DamageModifyEvent(DamageSpecifier damage, EntityUid? origin 
 /// <param name="Origin">The originator of the damage</param>
 /// <param name="InterruptsDoAfters">If the damage being dealt will interrupt do-afters</param>
 [ByRefEvent]
-public readonly record struct DamageDealtEvent(DamageSpecifier Damage, EntityUid? Origin, bool InterruptsDoAfters)
+public readonly record struct DamageDealtEvent(DamageSpecifier Damage, EntityUid? Origin, DamageableComponent Damageable, bool InterruptsDoAfters)
 {
     /// <summary>
     /// A cached version of <see cref="DamageSpecifier.AnyPositive"/> for <see cref="Damage"/>.
@@ -60,9 +60,19 @@ public readonly record struct DamageDealtEvent(DamageSpecifier Damage, EntityUid
     public readonly bool AnyPositive = Damage.AnyPositive();
 
     /// <summary>
+    /// A cached version of <see cref="DamageSpecifier.AnyNegative"/> for <see cref="Damage"/>.
+    /// </summary>
+    public readonly bool AnyNegative = Damage.AnyNegative();
+
+    /// <summary>
     /// A cached value of <see cref="DamageSpecifier.GetTotal"/> for <see cref="Damage"/>.
     /// </summary>
     public readonly FixedPoint2 Total = Damage.GetTotal();
+
+    /// <summary>
+    /// A cached value of the <see cref="DamageableComponent"> for the entity this is being called on.
+    /// </summary>
+    public readonly DamageableComponent Damageable = Damageable;
 }
 
 [Obsolete("Will be replaced with damage-model specific events; general 'took damage' can be served by DamageDealtEvent")]

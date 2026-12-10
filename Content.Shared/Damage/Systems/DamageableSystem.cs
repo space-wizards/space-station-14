@@ -44,7 +44,8 @@ public sealed partial class DamageableSystem : EntitySystem
     ///     This updates cached damage information, flags the component as dirty, and raises a damage changed event.
     ///     The damage changed event is used by other systems, such as damage thresholds.
     /// </remarks>
-    internal void OnEntityDamageChanged(
+    [Access(typeof(IDamageModelSystem), Other = AccessPermissions.None)]
+    public void OnEntityDamageChanged(
         Entity<DamageableComponent> ent,
         DamageSpecifier? damageDelta = null,
         bool interruptsDoAfters = true,
