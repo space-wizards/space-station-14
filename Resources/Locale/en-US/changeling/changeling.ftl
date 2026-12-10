@@ -15,7 +15,10 @@ changeling-devour-begin-windup-self = Our uncanny mouth reveals itself with othe
 changeling-devour-begin-windup-others = { CAPITALIZE(POSS-ADJ($user)) } uncanny mouth reveals itself with otherworldly hunger.
 changeling-devour-begin-consume-self = Our uncanny mouth digs deep into its victim.
 changeling-devour-begin-consume-others = { CAPITALIZE(POSS-ADJ($user)) } uncanny mouth digs deep into { POSS-ADJ($user) } victim.
-changeling-devour-consume-complete-self = Our uncanny mouth retreats, biomass consumed.
+changeling-devour-consume-complete-self = { $slotsLeft ->
+                    [1] Biomass consumed. We must purge identities to obtain more.
+                    *[other] Our uncanny mouth retreats. Biomass consumed.
+                   }
 changeling-devour-consume-complete-others = { CAPITALIZE(POSS-ADJ($user)) } uncanny mouth retreats.
 
 changeling-devour-doafter-windup = [color=red]{ CAPITALIZE(POSS-ADJ($user)) } face is splitting open, preparing to feast![/color]

@@ -43,7 +43,7 @@ changeling-catalog-night-vision-name = Night Vision
 changeling-catalog-night-vision-desc = You modify your photoreceptors and heighten your senses as to become able to see in complete darkness.
 
 changeling-catalog-horror-form-name = Horror Form
-changeling-catalog-horror-form-desc = Adds a night-unstoppable juggernaut to your transformation menu. While transformed, it will burn through your DNA points and stun you when you run out. Transforming back early safely avoids the stun.
+changeling-catalog-horror-form-desc = Adds a night-unstoppable juggernaut to your transformation menu. While transformed, it will burn through your DNA points and stun you when you run out. Transforming back early avoids the stun.
 
                                       Needs 3 devours to be purchased.
                                       Can only be used when alive and unrestrained.
