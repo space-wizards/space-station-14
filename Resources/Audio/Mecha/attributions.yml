@@ -1,11 +1,18 @@
+- files: ["nominal.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Taken from TG station."
+  source: "https://github.com/tgstation/tgstation/blob/26937abeb259b74f9525ccd4469b52fb9c26c65d/sound/vehicles/mecha/nominal.ogg"
+
 - files: ["mechmove03.ogg"]
   license: "CC-BY-NC-SA-3.0"
   copyright: "Taken from TG station."
   source: "https://github.com/tgstation/tgstation/commit/d4f678a1772007ff8d7eddd21cf7218c8e07bfc0"
+
 - files: ["sound_mecha_hydraulic.ogg"]
   license: "CC-BY-NC-SA-3.0"
   copyright: "Taken from TG station."
   source: "https://github.com/tgstation/tgstation/commit/5cfc65fe3e4dcd196d6a90372e49a377ee3cb83b"
+
 - files: ["sound_mecha_powerloader_step.ogg"]
   license: "CC-BY-NC-SA-3.0"
   copyright: "Taken from TG station."

@@ -17,9 +17,9 @@
   - type: RetractableItemAction
     spawnedPrototype: Armblade
     summonSounds:
-      collection: gib # Placeholder
+      collection: armblade
     retractSounds:
-      collection: gib # Placeholder
+      collection: armblade
   - type: ChangelingHorrorDisable
     toggleOff: true
 
@@ -110,6 +110,14 @@
     useDelay: 2
     checkCanInteract: false # You can heal even if you are killed
     checkConsciousness: false
+  - type: ActionRequirements
+    failPopup: changeling-action-fail-on-fire
+    failPopupType: MediumCaution # Youre on fire so we make it more noticable cause youre likely panicked
+    requirements:
+      Performer:
+      - condition: !type:OnFireCondition
+          inverted: true
+        toggled: true # Disables exiting stasis, but allows you to enter it.
   - type: ConfirmableAction
     popup: suicide-regen-action-popup
     confirmWhenToggled: false
@@ -458,10 +466,18 @@
     sprite: Interface/Actions/changeling2.rsi
     layers:
     - state: screech
+  - type: ActionRequirements
+    failPopup: changeling-action-fail-on-fire
+    failPopupType: MediumCaution
+    requirements:
+      Performer:
+      - condition: !type:OnFireCondition
+          inverted: true
   - type: Action
     useDelay: 20 # rebalanced
     raiseOnAction: true
   - type: ScreechAction
+    screechSound: /Audio/Effects/Changeling/changeling_screech_strong.ogg
     range: 8
     effects:
     - !type:MovementSpeedModifier
@@ -600,6 +616,10 @@
   - type: ActionRequirements
     requirements:
       Performer:
+      - condition: !type:OnFireCondition
+          inverted: true
+        failPopup: changeling-action-fail-on-fire
+        failPopupType: MediumCaution
       - condition: !type:WhitelistCondition
           blacklist:
             components:
@@ -653,7 +673,7 @@
       cleanseRate: 5
     - !type:PlaySound
       sound:
-        path: /Audio/Effects/lightburn.ogg # Good god please grant us more SFX
+        collection: RapidRecovery # Good god please grant us more SFX // I'm here to rescue you. I love you.
 
 - type: entity
   parent: BaseAction
@@ -678,6 +698,11 @@
     failPopupType: SmallCaution
     requirements:
       Performer:
+      - condition: !type:OnFireCondition
+          inverted: true
+        failPopup: changeling-action-fail-on-fire
+        failPopupType: MediumCaution
+        toggled: false
       - condition: !type:WhitelistCondition
           blacklist:
             components:
@@ -688,6 +713,7 @@
           satiationType: Chemicals
           min: 10 # We don't remove it, we just need some baseline to work with. It gets drained anyway.
         toggled: false
+  - type: ActionToggleOnIgnite
   - type: ChangelingHorrorDisable # It would be hilarious. It really would, but no.
     toggleOff: true
   - type: ActionDrainsSatiation
