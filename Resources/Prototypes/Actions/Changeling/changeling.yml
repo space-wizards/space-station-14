@@ -156,6 +156,9 @@
   name: Voice Mimicry
   description: Model your vocal cords to imitate the voice of someone else.
   components:
+  - type: ActionUpgrade
+    effectedLevels:
+      2: ActionChangelingVoiceMimicII
   - type: Action
     itemIconStyle: BigAction
     raiseOnAction: true
@@ -183,6 +186,8 @@
     layers:
     - state: mimicry
     - state: tier2
+  - type: VoiceMask
+    overrideIdentity: true
 
 - type: entity
   parent: BaseAction
