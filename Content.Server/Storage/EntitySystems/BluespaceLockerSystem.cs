@@ -104,13 +104,7 @@ public sealed partial class BluespaceLockerSystem : EntitySystem
                 }
 
             // Move contained air
-            if (component.BehaviorProperties.TransportGas &&
-                _containerAir.TryGetAir(uid, out var air) &&
-                _containerAir.TryGetAir(target.Value.uid, out var targetAir))
-            {
-                air.CopyFrom(targetAir);
-                targetAir.Clear();
-            }
+            TransferGas(target.Value.uid, uid, component);
 
             // Bluespace effects
             if (component.BehaviorProperties.BluespaceEffectOnTeleportSource)
@@ -325,13 +319,7 @@ public sealed partial class BluespaceLockerSystem : EntitySystem
             }
 
         // Move contained air
-        if (component.BehaviorProperties.TransportGas &&
-            _containerAir.TryGetAir(target.Value.uid, out var targetAir) &&
-            _containerAir.TryGetAir(uid, out var air))
-        {
-            targetAir.CopyFrom(air);
-            air.Clear();
-        }
+        TransferGas(uid, target.Value.uid, component);
 
         // Open and empty target
         if (target.Value.storageComponent.Open)
@@ -361,6 +349,17 @@ public sealed partial class BluespaceLockerSystem : EntitySystem
             BluespaceEffect(target.Value.uid, component, target.Value.bluespaceLockerComponent);
 
         DestroyAfterLimit(uid, component, transportedEntities);
+    }
+
+    private void TransferGas(EntityUid uid, EntityUid target, BluespaceLockerComponent component)
+    {
+        if (!component.BehaviorProperties.TransportGas ||
+            !_containerAir.TryGetAir(uid, out var air) ||
+            !_containerAir.TryGetAir(target, out var targetAir))
+            return;
+
+        targetAir.CopyFrom(air);
+        air.Clear();
     }
 
     private void DestroyAfterLimit(EntityUid uid, BluespaceLockerComponent component, int transportedEntities)
