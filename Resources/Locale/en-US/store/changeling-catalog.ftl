@@ -11,7 +11,7 @@ changeling-catalog-voice-mimic-name = Voice Mimicry
 changeling-catalog-voice-mimic-desc = Change your vocal coords at will to imitate existing (and imaginary) crew members. Perfect for luring in prey.
 
 changeling-catalog-voice-mimic-tier-2-name = Voice Mimicry+
-changeling-catalog-voice-mimic-tier-2-desc = Subtly shifts your face to make your recognizable as the voice you mimic.
+changeling-catalog-voice-mimic-tier-2-desc = Subtly shifts your face to make you recognizable as the voice you mimic.
 
 # Biodegrade
 changeling-catalog-biodegrade-name = Biodegrade
