@@ -63,6 +63,7 @@ public sealed partial class MultipartMachineSystem : SharedMultipartMachineSyste
                 || !_spriteQuery.TryComp(protoEnt, out var protoSprite))
                 continue;
 
+            // TODO: fix engine lacking a way to do copy without a proper entity underneath
             _sprite.CopySprite((protoEnt, protoSprite), (ghostEnt, ghostSprite));
             _sprite.SetColor((ghostEnt, ghostSprite), protoSprite.Color.WithAlpha(part.GhostTransparency));
 
