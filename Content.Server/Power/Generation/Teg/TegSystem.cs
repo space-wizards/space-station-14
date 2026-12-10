@@ -334,15 +334,17 @@ public sealed partial class TegSystem : EntitySystem
     private void OnSyncPayload(Entity<TegGeneratorComponent> ent, ref DeviceNetworkPacketEvent<TegSensorSyncPayload> args)
     {
         if (!_multipartQuery.TryComp(ent.Owner, out var multipartComp)
-            || !_multipart.IsAssembled((ent.Owner, multipartComp)))
+            || !_multipart.IsAssembled((ent.Owner, multipartComp))
+            || !_multipart.TryGetPartEntity((ent.Owner, multipartComp), TegParts.CirculatorA, out var circA)
+            || !_multipart.TryGetPartEntity((ent.Owner, multipartComp), TegParts.CirculatorB, out var circB))
             return;
 
         var supplier = Comp<PowerSupplierComponent>(ent);
 
         var dataPayload = new TegSensorPayload
         {
-            CirculatorA = GetCirculatorSensorData(_multipart.GetPartEntity((ent.Owner, multipartComp), TegParts.CirculatorA)!.Value),
-            CirculatorB = GetCirculatorSensorData(_multipart.GetPartEntity((ent.Owner, multipartComp), TegParts.CirculatorB)!.Value),
+            CirculatorA = GetCirculatorSensorData(circA.Value),
+            CirculatorB = GetCirculatorSensorData(circB.Value),
             LastGeneration = ent.Comp.LastGeneration,
             PowerOutput = supplier.CurrentSupply,
             RampPosition = ent.Comp.RampPosition,
