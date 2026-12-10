@@ -150,13 +150,16 @@
   - type: ToggleClothing
     action: ActionTogglePhaseCloak
     disableOnUnequip: true
-  - type: ComponentToggler
-    parent: true
-    components:
-    - type: Stealth
+  - type: TogglableStealth
+  - type: Stealth
+    enabled: false
+    innate: false # We grant the stealth to the ninja, not the suit.
+    prioritized: true
+    data:
       minVisibility: 0.1
-      lastVisibility: 0.1
+      visibility: 0.1
       shimmerFrequency: 0.05
+      changeOnMovement: false
   - type: PowerCellDraw
     drawRate: 1.8 # 200 seconds on the default cell
   - type: ToggleCellDraw
@@ -308,3 +311,13 @@
   - type: StaticPrice
     price: 1500
 
+- type: entity
+  parent: ClothingOuterBase
+  id: ClothingOuterSuitTramDriver
+  name: tram driver suit
+  description: It protects from everything that could distract you. That is, nothing at all.
+  components:
+  - type: Sprite
+    sprite: Clothing/OuterClothing/Suits/tramdriver.rsi
+  - type: Clothing
+    sprite: Clothing/OuterClothing/Suits/tramdriver.rsi

@@ -278,12 +278,11 @@ public sealed partial class MappingState : GameplayStateBase
     private MappingPrototype? Register<T>(T? prototype, string id, MappingPrototype topLevel) where T : class, IPrototype, IInheritingPrototype
     {
         {
-            if (prototype == null &&
-                _prototypeManager.TryIndex(id, out prototype) &&
+            if (_prototypeManager.TryIndex(id, out prototype) &&
                 prototype is EntityPrototype entity)
             {
                 if (entity.HideSpawnMenu || entity.Abstract)
-                    prototype = null;
+                    return null;
             }
         }
 

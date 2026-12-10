@@ -45,365 +45,205 @@
   parent: [PresentBase, BaseItem]
   suffix: Filled Safe
   components:
-  - type: SpawnItemsOnUse
-    items:
+  - type: SpawnTableOnUse
+    table: !type:AllSelector
+      children:
+      - !type:NestedSelector
+        tableId: PresentSafeTable
       - id: PresentTrash
-      - id: Bucket
-        orGroup: GiftPool
-      - id: JetpackMiniFilled
-        orGroup: GiftPool
-      - id: PlushieGhost
-        orGroup: GiftPool
-      - id: PlushieBee
-        orGroup: GiftPool
-      - id: PlushieRGBee
-        orGroup: GiftPool
-      - id: PlushieNuke
-        orGroup: GiftPool
-      - id: PlushieRouny
-        orGroup: GiftPool
-      - id: PlushieLizard #Weh!
-        orGroup: GiftPool
-      - id: PlushieRainbowLizard
-        orGroup: GiftPool
-      - id: PlushieNar
-        orGroup: GiftPool
-      - id: PlushieCarp
-        orGroup: GiftPool
-      - id: PlushieMagicarp
-        orGroup: GiftPool
-      - id: PlushieHolocarp
-        orGroup: GiftPool
-      - id: PlushieRainbowCarp
-        orGroup: GiftPool
-      - id: PlushieSlime
-        orGroup: GiftPool
-      - id: PlushieSnake
-        orGroup: GiftPool
-      - id: PlushieVox
-        orGroup: GiftPool
-      - id: PlushieRatvar
-        orGroup: GiftPool
-      - id: PlushieSpaceLizard
-        orGroup: GiftPool
-      - id: PlushieSharkBlue
-        orGroup: GiftPool
-      - id: PlushieSharkPink
-        orGroup: GiftPool
-      - id: PlushieSharkGrey
-        orGroup: GiftPool
-      - id: ToyAmongPequeno
-        orGroup: GiftPool
-      - id: PlushieDiona
-        orGroup: GiftPool
-      - id: PlushieArachind
-        orGroup: GiftPool
-      - id: PlushieSheep
-        orGroup: GiftPool
-      - id: PlushieSpaceSheep
-        orGroup: GiftPool
-      - id: ClothingNeckCloakMoth
-        orGroup: GiftPool
-      - id: TennisBall
-        orGroup: GiftPool
-      - id: ToyMouse
-        orGroup: GiftPool
-      - id: ToyAi
-        orGroup: GiftPool
-      - id: ToyNuke
-        orGroup: GiftPool
-      - id: ToyFigurinePassenger
-        orGroup: GiftPool
-      - id: ToyFigurineGriffin
-        orGroup: GiftPool
-      - id: ToyHonk
-        orGroup: GiftPool
-      - id: ToyIan
-        orGroup: GiftPool
-      - id: ToyMarauder
-        orGroup: GiftPool
-      - id: ToyMauler
-        orGroup: GiftPool
-      - id: ToyGygax
-        orGroup: GiftPool
-      - id: ToyOdysseus
-        orGroup: GiftPool
-      - id: ToyFigurineOwlman
-        orGroup: GiftPool
-      - id: ToyDeathRipley
-        orGroup: GiftPool
-      - id: ToyPhazon
-        orGroup: GiftPool
-      - id: ToyFireRipley
-        orGroup: GiftPool
-      - id: ToyReticence
-        orGroup: GiftPool
-      - id: ToyRipley
-        orGroup: GiftPool
-      - id: ToySeraph
-        orGroup: GiftPool
-      - id: ToyDurand
-        orGroup: GiftPool
-      - id: ToyFigurineSkeleton
-        orGroup: GiftPool
-      - id: FoamBlade
-        orGroup: GiftPool
-      - id: AcousticGuitarInstrument
-        orGroup: GiftPool
-      - id: ViolinInstrument
-        orGroup: GiftPool
-      - id: TrumpetInstrument
-        orGroup: GiftPool
-      - id: ElectricGuitarInstrument
-        orGroup: GiftPool
-      - id: AccordionInstrument
-        orGroup: GiftPool
-      - id: HarmonicaInstrument
-        orGroup: GiftPool
-      - id: TromboneInstrument
-        orGroup: GiftPool
-      - id: FrenchHornInstrument
-        orGroup: GiftPool
-      - id: BanjoInstrument
-        orGroup: GiftPool
-      - id: SaxophoneInstrument
-        orGroup: GiftPool
-      - id: GlockenspielInstrument
-        orGroup: GiftPool
-      - id: RecorderInstrument
-        orGroup: GiftPool
-      - id: FluteInstrument
-        orGroup: GiftPool
-      - id: ClarinetInstrument
-        orGroup: GiftPool
-      - id: CelloInstrument
-        orGroup: GiftPool
-      - id: KalimbaInstrument
-        orGroup: GiftPool
-      - id: MicrophoneInstrument
-        orGroup: GiftPool
-      - id: BassGuitarInstrument
-        orGroup: GiftPool
-      - id: FretlessBassGuitarInstrument
-        orGroup: GiftPool
-      - id: OcarinaInstrument
-        orGroup: GiftPool
-      - id: PanFluteInstrument
-        orGroup: GiftPool
-      - id: SynthesizerInstrument
-        orGroup: GiftPool
-      - id: BagpipeInstrument
-        orGroup: GiftPool
-      - id: GunpetInstrument
-        orGroup: GiftPool
-      - id: RockGuitarInstrument
-        orGroup: GiftPool
-      - id: MusicBoxInstrument
-        orGroup: GiftPool
-      - id: ViolaInstrument
-        orGroup: GiftPool
-      - id: ClothingNeckCloakTrans
-        orGroup: GiftPool
-      - id: ClothingNeckCloakAdmin
-        orGroup: GiftPool
-      - id: ToyFigurineSkeleton
-        orGroup: GiftPool
-      - id: Basketball
-        orGroup: GiftPool
-      - id: Football
-        orGroup: GiftPool
-      - id: BalloonCorgi
-        orGroup: GiftPool
-      - id: PonderingOrb
-        orGroup: GiftPool
-      - id: Skub
-        orGroup: GiftPool
-      - id: ClothingEyesGlassesGarGiga
-        orGroup: GiftPool
-      - id: ClothingEyesGlassesGarOrange
-        orGroup: GiftPool
-      - id: ClothingEyesGlassesGar
-        orGroup: GiftPool
-      - id: ClothingNeckBling
-        orGroup: GiftPool
-      - id: ClothingHeadHelmetCosmonaut
-        orGroup: GiftPool
-      - id: ClothingShoeSlippersDuck
-        orGroup: GiftPool
-      - id: ClothingUnderSocksBee
-        orGroup: GiftPool
-      - id: ClothingUnderSocksCoder
-        orGroup: GiftPool
-      - id: ClothingBeltUtilityFilled
-        orGroup: GiftPool
-      - id: WeaponFlareGun
-        orGroup: GiftPool
-      - id: ResearchDisk
-        orGroup: GiftPool
-      - id: Machete
-        orGroup: GiftPool
-      - id: BaseBallBat
-        orGroup: GiftPool
-      - id: CombatKnife
-        orGroup: GiftPool
-      - id: FlashlightLantern
-        orGroup: GiftPool
-      - id: Spear
-        orGroup: GiftPool
-      - id: LidSalami
-        orGroup: GiftPool
-      - id: Soap
-        orGroup: GiftPool
-      - id: SoapHomemade
-        orGroup: GiftPool
-      - id: SoapNT
-        orGroup: GiftPool
-      - id: SoapDeluxe
-        orGroup: GiftPool
-      - id: SoapSyndie
-        orGroup: GiftPool
-      - id: SoapOmega
-        orGroup: GiftPool
-      - id: BedsheetCosmos
-        orGroup: GiftPool
-      - id: BedsheetIan
-        orGroup: GiftPool
-      - id: FoodBoxDonkpocket
-        orGroup: GiftPool
-      - id: FoodBoxDonkpocketSpicy
-        orGroup: GiftPool
-      - id: FoodBoxDonkpocketTeriyaki
-        orGroup: GiftPool
-      - id: FoodBoxDonkpocketPizza
-        orGroup: GiftPool
-      - id: FoodBoxDonkpocketStonk
-        orGroup: GiftPool
-      - id: FoodBoxDonkpocketCarp
-        orGroup: GiftPool
-      - id: FoodBoxDonkpocketBerry
-        orGroup: GiftPool
-      - id: FoodBoxDonkpocketHonk
-        orGroup: GiftPool
-      - id: FoodBoxDonkpocketMoth
-        orGroup: GiftPool
-      - id: ClothingHandsGlovesColorPurple
-        orGroup: GiftPool
-      - id: ClothingHandsGlovesColorYellow
-        orGroup: GiftPool
-      - id: ClothingHandsGlovesColorYellowBudget
-        orGroup: GiftPool
-      - id: ClothingEyesGlassesSunglasses
-        orGroup: GiftPool
-      - id: ClothingHeadHatOutlawHat
-        orGroup: GiftPool
-      - id: ClothingHeadHatSantahat
-        orGroup: GiftPool
-      - id: ClothingHeadHatUshanka
-        orGroup: GiftPool
-      - id: ClothingHeadHatXmasCrown
-        orGroup: GiftPool
-      - id: ClothingHeadHatBunny
-        orGroup: GiftPool
-      - id: ClothingHeadHatFlowerWreath
-        orGroup: GiftPool
-      - id: FoodPoppy
-        orGroup: GiftPool
-      - id: ClothingMaskClown
-        orGroup: GiftPool
-      - id: ClothingOuterCoatGentle
-        orGroup: GiftPool
-      - id: ClothingOuterCoatJensen
-        orGroup: GiftPool
-      - id: ClothingOuterHoodieBlack
-        orGroup: GiftPool
-      - id: ClothingOuterHoodieGrey
-        orGroup: GiftPool
-      - id: ClothingOuterVestWebMerc
-        orGroup: GiftPool
-      - id: ClothingShoesFlippers
-        orGroup: GiftPool
-      - id: ClothingUniformJumpsuitAncient
-        orGroup: GiftPool
-      - id: ClothingUniformJumpsuitDetectiveGrey
-        orGroup: GiftPool
-      - id: ClothingUniformJumpsuitColorMaroon
-        orGroup: GiftPool
-      - id: ClothingUniformColorRainbow
-        orGroup: GiftPool
-      - id: ClothingUniformJumpskirtColorRainbow
-        orGroup: GiftPool
-      - id: ClothingUniformOveralls
-        orGroup: GiftPool
-      - id: ClothingUniformJumpskirtDetectiveGrey
-        orGroup: GiftPool
-      - id: ClothingUniformJumpskirtColorMaroon
-        orGroup: GiftPool
-      - id: ClothingUniformJumpskirtJanimaid
-        orGroup: GiftPool
-      - id: PersonalAI
-        orGroup: GiftPool
-      - id: DiceBag
-        orGroup: GiftPool
-      - id: CrayonBox
-        orGroup: GiftPool
-      - id: ClothingHeadHatCatEars
-        orGroup: GiftPool
-      - id: ClothingHeadHatDogEars
-        orGroup: GiftPool
-      - id: ToySword
-        orGroup: GiftPool
-      - id: RevolverCapGun
-        orGroup: GiftPool
-      - id: Ash
-        orGroup: GiftPool
-      - id: Coal1
-        orGroup: GiftPool
-      - id: MiningDrill
-        orGroup: GiftPool
-      - id: CowToolboxFilled
-        orGroup: GiftPool
-      - id: ClothingUniformJumpsuitEngineeringHazard
-        orGroup: GiftPool
-      - id: Bola
-        orGroup: GiftPool
-      - id: GlowstickGreen
-        orGroup: GiftPool
-      - id: GlowstickBlue
-        orGroup: GiftPool
-      - id: GlowstickPurple
-        orGroup: GiftPool
-      - id: GlowstickRed
-        orGroup: GiftPool
-      - id: GlowstickYellow
-        orGroup: GiftPool
-      - id: ToyRubberDuck
-        orGroup: GiftPool
-      - id: BalloonSyn
-        orGroup: GiftPool
-      - id: RGBStaff
-        orGroup: GiftPool
     sound:
       path: /Audio/Effects/unwrap.ogg
+
+- type: entityTable
+  id: PresentSafeTable
+  table: !type:GroupSelector # TODO This can probably be ordered/grouped better. Could also probably make better use of what EntityTables can do.
+    children:
+    - id: Bucket
+    - id: JetpackMiniFilled
+    - id: PlushieGhost
+    - id: PlushieBee
+    - id: PlushieRGBee
+    - id: PlushieNuke
+    - id: PlushieRouny
+    - id: PlushieLizard #Weh!
+    - id: PlushieRainbowLizard
+    - id: PlushieNar
+    - id: PlushieCarp
+    - id: PlushieMagicarp
+    - id: PlushieHolocarp
+    - id: PlushieRainbowCarp
+    - id: PlushieSlime
+    - id: PlushieSnake
+    - id: PlushieVox
+    - id: PlushieRatvar
+    - id: PlushieSpaceLizard
+    - id: PlushieSharkBlue
+    - id: PlushieSharkPink
+    - id: PlushieSharkGrey
+    - id: ToyAmongPequeno
+    - id: PlushieDiona
+    - id: PlushieArachnid
+    - id: PlushieSheep
+    - id: PlushieSpaceSheep
+    - id: ClothingNeckCloakMoth
+    - id: TennisBall
+    - id: ToyMouse
+    - id: ToyAi
+    - id: ToyNuke
+    - id: ToyFigurinePassenger
+    - id: ToyFigurineGriffin
+    - id: ToyHonk
+    - id: ToyIan
+    - id: ToyMarauder
+    - id: ToyMauler
+    - id: ToyGygax
+    - id: ToyOdysseus
+    - id: ToyFigurineOwlman
+    - id: ToyDeathRipley
+    - id: ToyPhazon
+    - id: ToyFireRipley
+    - id: ToyReticence
+    - id: ToyRipley
+    - id: ToySeraph
+    - id: ToyDurand
+    - id: ToyFigurineSkeleton
+      weight: 2 # Perivously had 2 entries
+    - id: FoamBlade
+    - id: AcousticGuitarInstrument
+    - id: ViolinInstrument
+    - id: TrumpetInstrument
+    - id: ElectricGuitarInstrument
+    - id: AccordionInstrument
+    - id: HarmonicaInstrument
+    - id: TromboneInstrument
+    - id: FrenchHornInstrument
+    - id: BanjoInstrument
+    - id: SaxophoneInstrument
+    - id: GlockenspielInstrument
+    - id: RecorderInstrument
+    - id: FluteInstrument
+    - id: ClarinetInstrument
+    - id: CelloInstrument
+    - id: KalimbaInstrument
+    - id: MicrophoneInstrument
+    - id: BassGuitarInstrument
+    - id: FretlessBassGuitarInstrument
+    - id: OcarinaInstrument
+    - id: PanFluteInstrument
+    - id: SynthesizerInstrument
+    - id: BagpipeInstrument
+    - id: GunpetInstrument
+    - id: RockGuitarInstrument
+    - id: MusicBoxInstrument
+    - id: ViolaInstrument
+    - id: ClothingNeckCloakTrans
+    - id: ClothingNeckCloakAdmin
+    - id: Basketball
+    - id: Football
+    - id: BalloonCorgi
+    - id: PonderingOrb
+    - id: Skub
+    - id: ClothingEyesGlassesGarGiga
+    - id: ClothingEyesGlassesGarOrange
+    - id: ClothingEyesGlassesGar
+    - id: ClothingNeckBling
+    - id: ClothingHeadHelmetCosmonaut
+    - id: ClothingShoeSlippersDuck
+    - id: ClothingUnderSocksBee
+    - id: ClothingUnderSocksCoder
+    - id: ClothingBeltUtilityFilled
+    - id: WeaponFlareGun
+    - id: ResearchDisk
+    - id: Machete
+    - id: BaseBallBat
+    - id: CombatKnife
+    - id: FlashlightLantern
+    - id: Spear
+    - id: LidSalami
+    - id: Soap
+    - id: SoapHomemade
+    - id: SoapNT
+    - id: SoapDeluxe
+    - id: SoapSyndie
+    - id: SoapOmega
+    - id: BedsheetCosmos
+    - id: BedsheetIan
+    - id: FoodBoxDonkpocket
+    - id: FoodBoxDonkpocketSpicy
+    - id: FoodBoxDonkpocketTeriyaki
+    - id: FoodBoxDonkpocketPizza
+    - id: FoodBoxDonkpocketStonk
+    - id: FoodBoxDonkpocketCarp
+    - id: FoodBoxDonkpocketBerry
+    - id: FoodBoxDonkpocketHonk
+    - id: FoodBoxDonkpocketMoth
+    - id: ClothingHandsGlovesColorPurple
+    - id: ClothingHandsGlovesColorYellow
+    - id: ClothingHandsGlovesColorYellowBudget
+    - id: ClothingEyesGlassesSunglasses
+    - id: ClothingHeadHatOutlawHat
+    - id: ClothingHeadHatSantahat
+    - id: ClothingHeadHatUshanka
+    - id: ClothingHeadHatXmasCrown
+    - id: ClothingHeadHatBunny
+    - id: ClothingHeadHatFlowerWreath
+    - id: FoodPoppy
+    - id: ClothingMaskClown
+    - id: ClothingOuterCoatGentle
+    - id: ClothingOuterCoatJensen
+    - id: ClothingOuterHoodieBlack
+    - id: ClothingOuterHoodieGrey
+    - id: ClothingOuterVestWebMerc
+    - id: ClothingShoesFlippers
+    - id: ClothingUniformJumpsuitAncient
+    - id: ClothingUniformJumpsuitDetectiveGrey
+    - id: ClothingUniformJumpsuitColorMaroon
+    - id: ClothingUniformColorRainbow
+    - id: ClothingUniformJumpskirtColorRainbow
+    - id: ClothingUniformOveralls
+    - id: ClothingUniformJumpskirtDetectiveGrey
+    - id: ClothingUniformJumpskirtColorMaroon
+    - id: ClothingUniformJumpskirtJanimaid
+    - id: PersonalAI
+    - id: DiceBag
+    - id: CrayonBox
+    - id: ClothingHeadHatCatEars
+    - id: ClothingHeadHatDogEars
+    - id: ToySword
+    - id: RevolverCapGun
+    - id: Ash
+    - id: Coal1
+    - id: MiningDrill
+    - id: CowToolboxFilled
+    - id: ClothingUniformJumpsuitEngineeringHazard
+    - id: Bola
+    - id: GlowstickGreen
+    - id: GlowstickBlue
+    - id: GlowstickPurple
+    - id: GlowstickRed
+    - id: GlowstickYellow
+    - id: ToyRubberDuck
+    - id: BalloonSyn
+    - id: RGBStaff
 
 - type: entity
   id: PresentRandomCoal
   parent: [PresentBase, BaseItem]
   suffix: Filled Coal
   components:
-  - type: SpawnItemsOnUse
-    items:
+  - type: SpawnTableOnUse
+    table: !type:AllSelector
+      children:
+      - !type:GroupSelector
+        children:
+        - id: Coal1
+        - id: Coal5
+          weight: 0.4
+        - id: Coal10
+          weight: 0.2
+        - id: Coal15
+          weight: 0.1
       - id: PresentTrash
-      - id: Coal1
-        orGroup: GiftPool
-      - id: Coal5
-        prob: .4
-        orGroup: GiftPool
-      - id: Coal10
-        prob: .2
-        orGroup: GiftPool
-      - id: Coal15
-        prob: .1
-        orGroup: GiftPool
     sound:
       path: /Audio/Effects/unwrap.ogg
 
@@ -412,35 +252,30 @@
   parent: [PresentBase, BaseItem]
   suffix: Filled Cash
   components:
-  - type: SpawnItemsOnUse
-    items:
+  - type: SpawnTableOnUse
+    table: !type:AllSelector
+      children:
+      - !type:GroupSelector
+        children:
+        - id: SpaceCash
+          weight: 1
+        - id: SpaceCash10
+          weight: 10
+        - id: SpaceCash100
+          weight: 50
+        - id: SpaceCash500
+          weight: 100
+        - id: SpaceCash1000
+          weight: 1
+        - id: SpaceCash2500
+          weight: 0.4
+        - id: SpaceCash5000
+          weight: 0.2
+        - id: SpaceCash10000
+          weight: 0.1
+        - id: SpaceCash1000000
+          weight: 0.0001
       - id: PresentTrash
-      - id: SpaceCash
-        prob: .01
-        orGroup: GiftPool
-      - id: SpaceCash10
-        prob: .1
-        orGroup: GiftPool
-      - id: SpaceCash100
-        prob: .5
-        orGroup: GiftPool
-      - id: SpaceCash500
-        orGroup: GiftPool
-      - id: SpaceCash1000
-        prob: .01
-        orGroup: GiftPool
-      - id: SpaceCash2500
-        prob: .004
-        orGroup: GiftPool
-      - id: SpaceCash5000
-        prob: .002
-        orGroup: GiftPool
-      - id: SpaceCash10000
-        prob: .001
-        orGroup: GiftPool
-      - id: SpaceCash1000000
-        prob: .000001
-        orGroup: GiftPool
     sound:
       path: /Audio/Effects/unwrap.ogg
 

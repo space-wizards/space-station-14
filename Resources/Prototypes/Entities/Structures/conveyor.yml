@@ -1,4 +1,5 @@
 - type: entity
+  parent: StructureHealthMachineFlimsy
   id: ConveyorBelt
   name: conveyor belt
   description: A conveyor belt, commonly used to transport large numbers of items elsewhere quite quickly.
@@ -6,11 +7,12 @@
     mode: SnapgridCenter
   components:
   - type: Rotatable
-    rotateWhileAnchored: true
+    rotateWhileAnchored: false
   - type: Clickable
   - type: InteractionOutline
   - type: Transform
     anchored: true
+  - type: Anchorable
   - type: Sprite
     sprite: Structures/conveyor.rsi
     state: conveyor_stopped
@@ -36,7 +38,7 @@
   - type: DeviceNetwork
     deviceNetId: Wireless
     receiveFrequencyId: BasicDevice
-  - type: WirelessNetworkConnection
+  - type: WirelessNetwork
     range: 200
   - type: DeviceLinkSink
     ports:
@@ -53,20 +55,72 @@
           Reverse: { state: conveyor_started_r }
   - type: Construction
     graph: ConveyorGraph
-    node: entity
+    node: conveyor
   - type: Damageable
-    damageModifierSet: Metallic
-  - type: Injurable
-    damageContainer: StructuralInorganic
+    damageModifierSet: PlasticMod
   - type: Destructible
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 200
+        damage: 50
       behaviors:
-      # if ConveyorBeltAssembly becomes craftable, maybe spawn some of the ingredients?
-      - !type:DoActsBehavior
-        acts: [ "Destruction" ]
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          SheetPlastic1:
+            min: 0
+            max: 1
+          SheetSteel1:
+            min: 0
+            max: 1
+
+- type: entity
+  parent: ConveyorBelt
+  id: ConveyorBeltLeft
+  name: conveyor belt left
+  description: A conveyor belt, commonly used to transport large numbers of items elsewhere quite quickly. This segment turns 90 degrees to the left.
+  components:
+  - type: Conveyor
+    cornerDirection: Left
+  - type: Sprite
+    sprite: Structures/conveyor.rsi
+    state: conveyor_left_stopped
+    drawdepth: HighFloorObjects
+  - type: GenericVisualizer
+    visuals:
+      enum.ConveyorVisuals.State:
+        enum.ConveyorState.Off:
+          Off: { state: conveyor_left_stopped }
+          Forward: { state: conveyor_left_started }
+          Reverse: { state: conveyor_left_started_r }
+  - type: Construction
+    graph: ConveyorGraph
+    node: conveyor_left
+
+- type: entity
+  parent: ConveyorBelt
+  id: ConveyorBeltRight
+  name: conveyor belt right
+  description: A conveyor belt, commonly used to transport large numbers of items elsewhere quite quickly. This segment turns 90 degrees to the right.
+  components:
+  - type: Conveyor
+    cornerDirection: Right
+  - type: Sprite
+    sprite: Structures/conveyor.rsi
+    state: conveyor_right_stopped
+    drawdepth: HighFloorObjects
+  - type: GenericVisualizer
+    visuals:
+      enum.ConveyorVisuals.State:
+        enum.ConveyorState.Off:
+          Off: { state: conveyor_right_stopped }
+          Forward: { state: conveyor_right_started }
+          Reverse: { state: conveyor_right_started_r }
+  - type: Construction
+    graph: ConveyorGraph
+    node: conveyor_right
 
 - type: entity
   id: ConveyorBeltAssembly

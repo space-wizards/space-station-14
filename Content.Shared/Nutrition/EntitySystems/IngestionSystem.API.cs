@@ -1,4 +1,4 @@
-﻿using System.Diagnostics.CodeAnalysis;
+using System.Diagnostics.CodeAnalysis;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.EntityEffects.Effects.Body;
@@ -74,20 +74,21 @@ public sealed partial class IngestionSystem
     /// </summary>
     /// <param name="user">The one performing the action</param>
     /// <param name="target">The target whose mouth is checked</param>
+    /// <param name="showPopup">Whether to show popups if the check fails.</param>
     /// <returns>True if the user has a free mouth that can reach the target, otherwise False</returns>
-    public bool HasMouthAvailable(EntityUid user, EntityUid target)
+    public bool HasMouthAvailable(EntityUid user, EntityUid target, bool showPopup = true)
     {
-        return HasMouthAvailable(user, target, DefaultFlags);
+        return HasMouthAvailable(user, target, DefaultFlags, showPopup);
     }
 
-    /// <inheritdoc cref="HasMouthAvailable(EntityUid, EntityUid)"/>
+    /// <inheritdoc cref="HasMouthAvailable(EntityUid, EntityUid, bool)"/>
     /// Overflow which takes custom flags for a mouth being blocked, in case the entity has a mouth not on the face.
-    public bool HasMouthAvailable(EntityUid user, EntityUid target, SlotFlags flags)
+    public bool HasMouthAvailable(EntityUid user, EntityUid target, SlotFlags flags, bool showPopup = true)
     {
         if (!_transform.GetMapCoordinates(user).InRange(_transform.GetMapCoordinates(target), MaxFeedDistance))
         {
-            var message = Loc.GetString("interaction-system-user-interaction-cannot-reach");
-            _popup.PopupEntity(message, user, user);
+            if (showPopup)
+                _popup.PopupEntity(Loc.GetString("interaction-system-user-interaction-cannot-reach"), user, user);
             return false;
         }
 
@@ -97,7 +98,7 @@ public sealed partial class IngestionSystem
         if (!attempt.Cancelled)
             return true;
 
-        if (attempt.Blocker != null)
+        if (attempt.Blocker != null && showPopup)
             _popup.PopupEntity(Loc.GetString("ingestion-remove-mask", ("entity", attempt.Blocker.Value)), target, user);
 
         return false;
@@ -150,27 +151,20 @@ public sealed partial class IngestionSystem
 
     #region EdibleComponent
 
+    /// <summary>
+    /// Spawns trash for the edible entity, placing it in the same hand if held, otherwise spawning it nearby.
+    /// </summary>
+    /// <param name="entity">Edible entity that will spawn trash.</param>
+    /// <param name="user">Optional user that will attempt to pickup spawned trash.</param>
     public void SpawnTrash(Entity<EdibleComponent> entity, EntityUid? user = null)
     {
-        if (entity.Comp.Trash.Count == 0)
-            return;
-
-        var position = _transform.GetMapCoordinates(entity);
-        var trashes = entity.Comp.Trash;
-        var pickup = user != null && _hands.IsHolding(user.Value, entity, out _);
-
-        foreach (var trash in trashes)
+        var pickup = user is not null && _hands.TryDrop(user.Value, entity);
+        foreach (var trash in entity.Comp.Trash)
         {
-            var spawnedTrash = EntityManager.PredictedSpawn(trash, position);
+            var spawnedTrash = PredictedSpawnNextToOrDrop(trash, entity);
 
-            // If the user is holding the item
-            if (!pickup)
-                continue;
-
-            // Put the trash in the user's hand
-            // I am 100% confident we don't need this check but rider gets made at me if it's not here.
-            if (user != null)
-                _hands.TryPickupAnyHand(user.Value, spawnedTrash);
+            if (pickup)
+                _hands.TryPickupAnyHand(user!.Value, spawnedTrash);
         }
     }
 
@@ -235,9 +229,9 @@ public sealed partial class IngestionSystem
                 foreach (var effect in entry.Effects)
                 {
                     // ignores any effect conditions, just cares about how much it can hydrate
-                    if (effect is SatiateHunger hunger)
+                    if (effect is Satiate satiate && satiate.SatiationType == SatiationSystem.Hunger)
                     {
-                        total += hunger.Factor * quantity.Quantity.Float();
+                        total += satiate.Factor * quantity.Quantity.Float();
                     }
                 }
             }
@@ -286,9 +280,9 @@ public sealed partial class IngestionSystem
                 foreach (var effect in entry.Effects)
                 {
                     // ignores any effect conditions, just cares about how much it can hydrate
-                    if (effect is SatiateThirst thirst)
+                    if (effect is Satiate satiate && satiate.SatiationType == SatiationSystem.Thirst)
                     {
-                        total += thirst.Factor * quantity.Quantity.Float();
+                        total += satiate.Factor * quantity.Quantity.Float();
                     }
                 }
             }

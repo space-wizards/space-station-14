@@ -1,0 +1,1158 @@
+meta:
+  format: 7
+  category: Grid
+  engineVersion: 298.0.0
+  forkId: ""
+  forkVersion: ""
+  time: 12/07/2026 19:31:03
+  entityCount: 107
+maps: []
+grids:
+- 292
+orphans:
+- 292
+nullspace:
+- 104
+- 105
+tilemap:
+  0: Space
+  47: FloorGrass
+  2: FloorShuttleBlack
+  81: FloorShuttleBlue
+  1: FloorShuttleGrey
+  82: FloorShuttleOrange
+  85: FloorShuttleWhite
+  120: Lattice
+  121: Plating
+entities:
+- proto: ""
+  entities:
+  - uid: 292
+    components:
+    - type: MetaData
+      name: NT-Arrivals 1101
+    - type: Transform
+      parent: invalid
+    - type: Physics
+      linearDamping: 0.05
+      fixedRotation: False
+      bodyType: Dynamic
+      bodyStatus: InAir
+      angularDamping: 0.05
+    - type: GridPathfinding
+    - type: Gravity
+      gravityShakeSound: !type:SoundPathSpecifier
+        path: /Audio/Effects/alert.ogg
+    - type: DeviceNetwork
+      transmitFrequencyId: ArrivalsShuttleTimer
+    - type: TileHistory
+      chunkHistory: {}
+    - type: Godmode
+    - type: SpreaderGrid
+    - type: Broadphase
+    - type: GasTileOverlay
+    - type: OccluderTree
+    - type: Fixtures
+      fixtures: {}
+    - type: RadiationGridResistance
+    - type: Shuttle
+      dampingModifier: 0.25
+    - type: MapGrid
+      chunks:
+        -1,-1:
+          ind: -1,-1
+          tiles: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAeAAAAAAAAHkAAAAAAAB5AAAAAAAAeQAAAAAAAHkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHkAAAAAAAABAAAAAAAAVQAAAAAAAFUAAAAAAABVAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB5AAAAAAAAVQAAAAAAAFEAAAAAAABRAAAAAAAAUQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUgAAAAAAAFEAAAAAAABRAAAAAAAAVQAAAAAAAFEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHkAAAAAAAB5AAAAAAAAeQAAAAAAAHkAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB4AAAAAAAAeAAAAAAAAHkAAAAAAABVAAAAAAAAUQAAAAAAAA==
+          version: 7
+        0,0:
+          ind: 0,0
+          tiles: eQAAAAAAAHgAAAAAAAB4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==
+          version: 7
+        -1,0:
+          ind: -1,0
+          tiles: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAeAAAAAAAAHgAAAAAAAB5AAAAAAAAeQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==
+          version: 7
+        0,-1:
+          ind: 0,-1
+          tiles: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHkAAAAAAAB5AAAAAAAAeQAAAAAAAHgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABVAAAAAAAAVQAAAAAAAAEAAAAAAAB5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUQAAAAAAAFEAAAAAAABVAAAAAAAAeQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFUAAAAAAABRAAAAAAAAUQAAAAAAAFIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB5AAAAAAAAeQAAAAAAAHkAAAAAAAB5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVQAAAAAAAHkAAAAAAAB4AAAAAAAAeAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==
+          version: 7
+    - type: BecomesStation
+      id: Empty
+    - type: ExplosionAirtightGrid
+    - type: ChunkContainer
+      chunkEntities:
+      - 104
+      - 105
+    - type: ImplicitRoof
+    - type: GridAtmosphere
+      version: 2
+      data:
+        uniqueMixes:
+        - temperature: 293.15
+          volume: 2500
+          moles:
+            Oxygen: 20.078888
+            Nitrogen: 75.53487
+        - temperature: 293.15
+          volume: 2500
+          moles:
+            Oxygen: 21.824879
+            Nitrogen: 82.10312
+        tiles:
+          -1,-1:
+            0: 3
+            1: 65532
+          -1,0:
+            1: 65535
+          -2,-2:
+            1: 34816
+          -2,-1:
+            1: 34952
+          -1,-2:
+            1: 65520
+          0,0:
+            1: 65535
+          0,1:
+            1: 32687
+            0: 80
+          0,2:
+            1: 307
+          -2,0:
+            1: 34952
+          -2,1:
+            1: 2184
+          -1,1:
+            1: 65455
+            0: 80
+          -1,2:
+            1: 3310
+          0,-2:
+            1: 65392
+          0,-1:
+            1: 65531
+            0: 4
+        chunkSize: 4
+- proto: AirCanister
+  entities:
+  - uid: 12
+    components:
+    - type: Transform
+      parent: 292
+      pos: -1.5,-0.5
+      anchored: True
+    - type: Physics
+      bodyType: Static
+- proto: AirlockCentralCommandGlassLocked
+  entities:
+  - uid: 1
+    components:
+    - type: Transform
+      parent: 292
+      pos: -0.5,-1.5
+    - type: Godmode
+    missingComponents:
+    - Destructible
+    - Anchorable
+- proto: AirlockGlassShuttle
+  entities:
+  - uid: 10
+    components:
+    - type: Transform
+      parent: 292
+      rot: -1.5707963267948966 rad
+      pos: -4.5,-2.5
+    - type: Godmode
+    missingComponents:
+    - Destructible
+    - Anchorable
+  - uid: 71
+    components:
+    - type: Transform
+      parent: 292
+      rot: 1.5707963267948966 rad
+      pos: 3.5,-2.5
+    - type: Godmode
+    missingComponents:
+    - Destructible
+    - Anchorable
+- proto: ArrivalsShuttleTimer
+  entities:
+  - uid: 99
+    components:
+    - type: Transform
+      parent: 292
+      pos: -4.5,-1.5
+    - type: Godmode
+    missingComponents:
+    - Destructible
+    - Anchorable
+  - uid: 100
+    components:
+    - type: Transform
+      parent: 292
+      pos: 3.5,-1.5
+    - type: Godmode
+    missingComponents:
+    - Destructible
+    - Anchorable
+- proto: AtmosDeviceFanDirectional
+  entities:
+  - uid: 166
+    components:
+    - type: Transform
+      parent: 292
+      rot: 1.5707963267948966 rad
+      pos: 3.5,-2.5
+    - type: Godmode
+  - uid: 167
+    components:
+    - type: Transform
+      parent: 292
+      rot: -1.5707963267948966 rad
+      pos: -4.5,-2.5
+    - type: Godmode
+- proto: CableApcExtensionUncuttable
+  entities:
+  - uid: 14
+    components:
+    - type: Transform
+      parent: 292
+      pos: -1.5,0.5
+  - uid: 15
+    components:
+    - type: Transform
+      parent: 292
+      pos: 0.5,-4.5
+  - uid: 20
+    components:
+    - type: Transform
+      parent: 292
+      pos: -1.5,-0.5
+  - uid: 36
+    components:
+    - type: Transform
+      parent: 292
+      pos: -0.5,-0.5
+  - uid: 39
+    components:
+    - type: Transform
+      parent: 292
+      pos: -2.5,-4.5
+  - uid: 41
+    components:
+    - type: Transform
+      parent: 292
+      pos: -1.5,-4.5
+  - uid: 42
+    components:
+    - type: Transform
+      parent: 292
+      pos: 1.5,-0.5
+  - uid: 43
+    components:
+    - type: Transform
+      parent: 292
+      pos: 0.5,-0.5
+  - uid: 44
+    components:
+    - type: Transform
+      parent: 292
+      pos: -2.5,-0.5
+  - uid: 45
+    components:
+    - type: Transform
+      parent: 292
+      pos: -0.5,-1.5
+  - uid: 46
+    components:
+    - type: Transform
+      parent: 292
+      pos: -0.5,-3.5
+  - uid: 47
+    components:
+    - type: Transform
+      parent: 292
+      pos: -0.5,-4.5
+  - uid: 48
+    components:
+    - type: Transform
+      parent: 292
+      pos: -0.5,-2.5
+  - uid: 49
+    components:
+    - type: Transform
+      parent: 292
+      pos: 1.5,-4.5
+- proto: ChairPilotSeat
+  entities:
+  - uid: 59
+    components:
+    - type: Transform
+      parent: 292
+      rot: 3.141592653589793 rad
+      pos: -2.5,-4.5
+    - type: Godmode
+    missingComponents:
+    - Destructible
+    - Anchorable
+  - uid: 69
+    components:
+    - type: Transform
+      parent: 292
+      rot: -1.5707963267948966 rad
+      pos: 2.5,-3.5
+    - type: Godmode
+    missingComponents:
+    - Destructible
+    - Anchorable
+  - uid: 72
+    components:
+    - type: Transform
+      parent: 292
+      rot: 3.141592653589793 rad
+      pos: -1.5,-4.5
+    - type: Godmode
+    missingComponents:
+    - Destructible
+    - Anchorable
+  - uid: 75
+    components:
+    - type: Transform
+      parent: 292
+      rot: 3.141592653589793 rad
+      pos: 1.5,-4.5
+    - type: Godmode
+    missingComponents:
+    - Destructible
+    - Anchorable
+  - uid: 77
+    components:
+    - type: Transform
+      parent: 292
+      rot: 1.5707963267948966 rad
+      pos: -3.5,-3.5
+    - type: Godmode
+    missingComponents:
+    - Destructible
+    - Anchorable
+  - uid: 80
+    components:
+    - type: Transform
+      parent: 292
+      rot: 3.141592653589793 rad
+      pos: -0.5,-0.5
+    - type: Godmode
+    missingComponents:
+    - Destructible
+    - Anchorable
+  - uid: 84
+    components:
+    - type: Transform
+      parent: 292
+      rot: 3.141592653589793 rad
+      pos: 0.5,-4.5
+    - type: Godmode
+    missingComponents:
+    - Destructible
+    - Anchorable
+- proto: ChunkEntity
+  entities:
+  - uid: 104
+    components:
+    - type: DecalChunk
+      maxDecalId: 38
+      decals:
+        version: 1
+        nodes:
+        - node:
+            id: BrickTileWhiteInnerNe
+            color: '#96DAFFFF'
+          decals:
+            36: -4,-4
+        - node:
+            id: BrickTileWhiteInnerNe
+            color: '#E6E6E6FF'
+          decals:
+            33: -3,-3
+            35: -1,-1
+        - node:
+            id: BrickTileWhiteInnerNw
+            color: '#E6E6E6FF'
+          decals:
+            34: -1,-1
+        - node:
+            id: BrickTileWhiteInnerSw
+            color: '#E6E6E6FF'
+          decals:
+            30: -3,-4
+        - node:
+            id: VentSmall
+            color: '#FFFFFFFF'
+          decals:
+            38: -1,-4
+    - type: ChunkEntity
+      root: 292
+      chunk: -1,-1
+  - uid: 105
+    components:
+    - type: DecalChunk
+      maxDecalId: 39
+      decals:
+        version: 1
+        nodes:
+        - node:
+            id: BrickTileWhiteInnerNw
+            color: '#96DAFFFF'
+          decals:
+            37: 2,-4
+        - node:
+            id: BrickTileWhiteInnerNw
+            color: '#E6E6E6FF'
+          decals:
+            32: 1,-3
+        - node:
+            id: MiniTileWhiteInnerSe
+            color: '#E6E6E6FF'
+          decals:
+            39: 1,-4
+    - type: ChunkEntity
+      root: 292
+      chunk: 0,-1
+- proto: ClosetWallEmergencyFilledRandom
+  entities:
+  - uid: 62
+    components:
+    - type: Transform
+      parent: 292
+      pos: -2.5,-1.5
+    - type: Godmode
+    missingComponents:
+    - Destructible
+    - Anchorable
+- proto: ClosetWallFireFilledRandom
+  entities:
+  - uid: 81
+    components:
+    - type: Transform
+      parent: 292
+      pos: 1.5,-1.5
+    - type: Godmode
+    missingComponents:
+    - Destructible
+    - Anchorable
+- proto: ClothingMaskBreath
+  entities:
+  - uid: 98
+    components:
+    - type: Transform
+      parent: 292
+      pos: -0.73182595,-4.4055357
+- proto: ComputerShuttle
+  entities:
+  - uid: 51
+    components:
+    - type: Transform
+      parent: 292
+      rot: -1.5707963267948966 rad
+      pos: 0.5,-0.5
+    missingComponents:
+    - Anchorable
+- proto: CrowbarRed
+  entities:
+  - uid: 73
+    components:
+    - type: Transform
+      parent: 292
+      pos: -1.5910884,-2.322428
+  - uid: 74
+    components:
+    - type: Transform
+      parent: 292
+      pos: -1.2438662,-2.3432615
+- proto: DebugAPCRecharging
+  entities:
+  - uid: 9
+    components:
+    - type: Transform
+      parent: 292
+      pos: -1.5,0.5
+    - type: Godmode
+    missingComponents:
+    - Destructible
+    - Anchorable
+- proto: ExtinguisherCabinetFilled
+  entities:
+  - uid: 56
+    components:
+    - type: Transform
+      parent: 292
+      pos: 0.5,0.5
+- proto: GasPassiveVent
+  entities:
+  - uid: 8
+    components:
+    - type: Transform
+      parent: 292
+      rot: -1.5707963267948966 rad
+      pos: 2.5,-0.5
+    - type: Godmode
+    - type: AtmosPipeColor
+      color: '#990000FF'
+    missingComponents:
+    - Destructible
+    - Anchorable
+- proto: GasPipeBend
+  entities:
+  - uid: 23
+    components:
+    - type: Transform
+      parent: 292
+      rot: 1.5707963267948966 rad
+      pos: 0.5,-0.5
+    - type: Godmode
+    - type: AtmosPipeColor
+      color: '#990000FF'
+    missingComponents:
+    - Destructible
+    - Anchorable
+- proto: GasPipeStraight
+  entities:
+  - uid: 11
+    components:
+    - type: Transform
+      parent: 292
+      pos: 0.5,-1.5
+    - type: Godmode
+    - type: AtmosPipeColor
+      color: '#990000FF'
+    missingComponents:
+    - Destructible
+    - Anchorable
+  - uid: 13
+    components:
+    - type: Transform
+      parent: 292
+      rot: 1.5707963267948966 rad
+      pos: 1.5,-0.5
+    - type: Godmode
+    - type: AtmosPipeColor
+      color: '#990000FF'
+    missingComponents:
+    - Destructible
+    - Anchorable
+  - uid: 16
+    components:
+    - type: Transform
+      parent: 292
+      rot: 3.141592653589793 rad
+      pos: -1.5,-1.5
+    - type: Godmode
+    - type: AtmosPipeColor
+      color: '#0055CCFF'
+    missingComponents:
+    - Destructible
+    - Anchorable
+- proto: GasPort
+  entities:
+  - uid: 37
+    components:
+    - type: Transform
+      parent: 292
+      pos: -1.5,-0.5
+    - type: Godmode
+    - type: AtmosPipeColor
+      color: '#0055CCFF'
+    missingComponents:
+    - Destructible
+    - Anchorable
+- proto: GasVentPump
+  entities:
+  - uid: 6
+    components:
+    - type: Transform
+      parent: 292
+      rot: 3.141592653589793 rad
+      pos: -1.5,-2.5
+    - type: Godmode
+    - type: AtmosPipeColor
+      color: '#0055CCFF'
+    missingComponents:
+    - Destructible
+    - Anchorable
+- proto: GasVentScrubber
+  entities:
+  - uid: 38
+    components:
+    - type: Transform
+      parent: 292
+      rot: 3.141592653589793 rad
+      pos: 0.5,-2.5
+    - type: Godmode
+    - type: AtmosPipeColor
+      color: '#990000FF'
+    missingComponents:
+    - Destructible
+    - Anchorable
+- proto: GeneratorWallmountAPULV
+  entities:
+  - uid: 88
+    components:
+    - type: Transform
+      parent: 292
+      pos: -2.5,-0.5
+    - type: Godmode
+    missingComponents:
+    - Anchorable
+    - Destructible
+- proto: GravityGeneratorMini
+  entities:
+  - uid: 102
+    components:
+    - type: Transform
+      parent: 292
+      pos: -3.5,-0.5
+    - type: Godmode
+    missingComponents:
+    - Destructible
+    - Anchorable
+- proto: Grille
+  entities:
+  - uid: 18
+    components:
+    - type: Transform
+      parent: 292
+      pos: -3.5,-1.5
+    - type: Godmode
+    missingComponents:
+    - Anchorable
+    - Destructible
+  - uid: 27
+    components:
+    - type: Transform
+      parent: 292
+      pos: 1.5,-5.5
+    - type: Godmode
+    missingComponents:
+    - Anchorable
+    - Destructible
+  - uid: 29
+    components:
+    - type: Transform
+      parent: 292
+      pos: 0.5,-5.5
+    - type: Godmode
+    missingComponents:
+    - Anchorable
+    - Destructible
+  - uid: 30
+    components:
+    - type: Transform
+      parent: 292
+      pos: -2.5,-5.5
+    - type: Godmode
+    missingComponents:
+    - Anchorable
+    - Destructible
+  - uid: 31
+    components:
+    - type: Transform
+      parent: 292
+      pos: -1.5,-5.5
+    - type: Godmode
+    missingComponents:
+    - Anchorable
+    - Destructible
+  - uid: 32
+    components:
+    - type: Transform
+      parent: 292
+      pos: -0.5,0.5
+    - type: Godmode
+    missingComponents:
+    - Anchorable
+    - Destructible
+  - uid: 34
+    components:
+    - type: Transform
+      parent: 292
+      pos: -1.5,-1.5
+    - type: Godmode
+    missingComponents:
+    - Anchorable
+    - Destructible
+  - uid: 35
+    components:
+    - type: Transform
+      parent: 292
+      pos: 0.5,-1.5
+    - type: Godmode
+    missingComponents:
+    - Anchorable
+    - Destructible
+  - uid: 50
+    components:
+    - type: Transform
+      parent: 292
+      pos: 2.5,-1.5
+    - type: Godmode
+    missingComponents:
+    - Anchorable
+    - Destructible
+  - uid: 52
+    components:
+    - type: Transform
+      parent: 292
+      pos: -0.5,-5.5
+    - type: Godmode
+    missingComponents:
+    - Anchorable
+    - Destructible
+- proto: Gyroscope
+  entities:
+  - uid: 103
+    components:
+    - type: Transform
+      parent: 292
+      rot: 3.141592653589793 rad
+      pos: 2.5,-0.5
+    - type: Godmode
+    missingComponents:
+    - Destructible
+    - Anchorable
+- proto: MedkitFilled
+  entities:
+  - uid: 70
+    components:
+    - type: Transform
+      parent: 292
+      pos: 0.49947074,-2.4743912
+- proto: NitrogenTankFilled
+  entities:
+  - uid: 97
+    components:
+    - type: Transform
+      parent: 292
+      pos: -0.21099257,-4.634702
+- proto: OxygenTankFilled
+  entities:
+  - uid: 85
+    components:
+    - type: Transform
+      parent: 292
+      pos: -0.49571484,-4.523591
+- proto: PosterLegitNanotrasenLogo
+  entities:
+  - uid: 87
+    components:
+    - type: Transform
+      parent: 292
+      pos: 1.5,-0.5
+    - type: Godmode
+    missingComponents:
+    - Destructible
+    - Anchorable
+- proto: PoweredLEDSmallLight
+  entities:
+  - uid: 93
+    components:
+    - type: Transform
+      parent: 292
+      rot: 1.5707963267948966 rad
+      pos: -1.5,-0.5
+    - type: Godmode
+    missingComponents:
+    - Destructible
+- proto: Poweredlight
+  entities:
+  - uid: 92
+    components:
+    - type: Transform
+      parent: 292
+      rot: 1.5707963267948966 rad
+      pos: -3.5,-3.5
+    - type: Godmode
+    missingComponents:
+    - Destructible
+  - uid: 95
+    components:
+    - type: Transform
+      parent: 292
+      rot: -1.5707963267948966 rad
+      pos: 2.5,-3.5
+    - type: Godmode
+    missingComponents:
+    - Destructible
+- proto: Rack
+  entities:
+  - uid: 91
+    components:
+    - type: Transform
+      parent: 292
+      pos: -0.5,-4.5
+    - type: Godmode
+    missingComponents:
+    - Anchorable
+    - Destructible
+- proto: ShuttleWindow
+  entities:
+  - uid: 5
+    components:
+    - type: Transform
+      parent: 292
+      pos: 0.5,-1.5
+    - type: Godmode
+    missingComponents:
+    - Destructible
+    - Anchorable
+  - uid: 7
+    components:
+    - type: Transform
+      parent: 292
+      pos: -1.5,-1.5
+    - type: Godmode
+    missingComponents:
+    - Destructible
+    - Anchorable
+  - uid: 25
+    components:
+    - type: Transform
+      parent: 292
+      pos: 0.5,-5.5
+    - type: Godmode
+    missingComponents:
+    - Destructible
+    - Anchorable
+  - uid: 26
+    components:
+    - type: Transform
+      parent: 292
+      pos: 1.5,-5.5
+    - type: Godmode
+    missingComponents:
+    - Destructible
+    - Anchorable
+  - uid: 28
+    components:
+    - type: Transform
+      parent: 292
+      pos: -0.5,-5.5
+    - type: Godmode
+    missingComponents:
+    - Destructible
+    - Anchorable
+  - uid: 40
+    components:
+    - type: Transform
+      parent: 292
+      pos: -3.5,-1.5
+    - type: Godmode
+    missingComponents:
+    - Destructible
+    - Anchorable
+  - uid: 58
+    components:
+    - type: Transform
+      parent: 292
+      pos: -1.5,-5.5
+    - type: Godmode
+    missingComponents:
+    - Destructible
+    - Anchorable
+  - uid: 63
+    components:
+    - type: Transform
+      parent: 292
+      pos: 2.5,-1.5
+    - type: Godmode
+    missingComponents:
+    - Destructible
+    - Anchorable
+  - uid: 76
+    components:
+    - type: Transform
+      parent: 292
+      pos: -0.5,0.5
+    - type: Godmode
+    missingComponents:
+    - Destructible
+    - Anchorable
+  - uid: 96
+    components:
+    - type: Transform
+      parent: 292
+      pos: -2.5,-5.5
+    - type: Godmode
+    missingComponents:
+    - Destructible
+    - Anchorable
+- proto: StairDark
+  entities:
+  - uid: 3
+    components:
+    - type: Transform
+      parent: 292
+      pos: -0.5,-2.5
+    - type: Godmode
+    missingComponents:
+    - Anchorable
+    - Damageable
+    - Destructible
+- proto: TableReinforced
+  entities:
+  - uid: 21
+    components:
+    - type: Transform
+      parent: 292
+      pos: -1.5,-2.5
+    - type: Godmode
+    missingComponents:
+    - Destructible
+  - uid: 78
+    components:
+    - type: Transform
+      parent: 292
+      pos: 0.5,-2.5
+    - type: Godmode
+    missingComponents:
+    - Destructible
+- proto: Thruster
+  entities:
+  - uid: 57
+    components:
+    - type: Transform
+      parent: 292
+      rot: -1.5707963267948966 rad
+      pos: 3.5,-0.5
+    - type: Godmode
+    missingComponents:
+    - Destructible
+    - Anchorable
+  - uid: 60
+    components:
+    - type: Transform
+      parent: 292
+      pos: -3.5,0.5
+    - type: Godmode
+    missingComponents:
+    - Destructible
+    - Anchorable
+  - uid: 61
+    components:
+    - type: Transform
+      parent: 292
+      rot: 1.5707963267948966 rad
+      pos: -4.5,-0.5
+    - type: Godmode
+    missingComponents:
+    - Destructible
+    - Anchorable
+  - uid: 66
+    components:
+    - type: Transform
+      parent: 292
+      rot: 3.141592653589793 rad
+      pos: 3.5,-5.5
+    - type: Godmode
+    missingComponents:
+    - Destructible
+    - Anchorable
+  - uid: 79
+    components:
+    - type: Transform
+      parent: 292
+      rot: 3.141592653589793 rad
+      pos: -4.5,-5.5
+    - type: Godmode
+    missingComponents:
+    - Destructible
+    - Anchorable
+  - uid: 86
+    components:
+    - type: Transform
+      parent: 292
+      pos: 2.5,0.5
+    - type: Godmode
+    missingComponents:
+    - Destructible
+    - Anchorable
+- proto: ToolboxEmergencyFilled
+  entities:
+  - uid: 64
+    components:
+    - type: Transform
+      parent: 292
+      pos: -1.4905525,-2.5748706
+- proto: WallShuttle
+  entities:
+  - uid: 2
+    components:
+    - type: Transform
+      parent: 292
+      pos: 3.5,-1.5
+    - type: Godmode
+    missingComponents:
+    - Destructible
+    - Construction
+    - Anchorable
+  - uid: 4
+    components:
+    - type: Transform
+      parent: 292
+      pos: -4.5,-1.5
+    - type: Godmode
+    missingComponents:
+    - Destructible
+    - Construction
+    - Anchorable
+  - uid: 17
+    components:
+    - type: Transform
+      parent: 292
+      pos: 3.5,-4.5
+    - type: Godmode
+    missingComponents:
+    - Destructible
+    - Construction
+    - Anchorable
+  - uid: 19
+    components:
+    - type: Transform
+      parent: 292
+      pos: -4.5,-4.5
+    - type: Godmode
+    missingComponents:
+    - Destructible
+    - Construction
+    - Anchorable
+  - uid: 22
+    components:
+    - type: Transform
+      parent: 292
+      pos: 2.5,-5.5
+    - type: Godmode
+    missingComponents:
+    - Destructible
+    - Construction
+    - Anchorable
+  - uid: 24
+    components:
+    - type: Transform
+      parent: 292
+      pos: -3.5,-5.5
+    - type: Godmode
+    missingComponents:
+    - Destructible
+    - Construction
+    - Anchorable
+  - uid: 33
+    components:
+    - type: Transform
+      parent: 292
+      pos: -1.5,0.5
+    - type: Godmode
+    missingComponents:
+    - Destructible
+    - Anchorable
+  - uid: 53
+    components:
+    - type: Transform
+      parent: 292
+      pos: -2.5,-1.5
+    - type: Godmode
+    missingComponents:
+    - Destructible
+    - Anchorable
+  - uid: 54
+    components:
+    - type: Transform
+      parent: 292
+      pos: -2.5,-0.5
+    - type: Godmode
+    missingComponents:
+    - Destructible
+    - Anchorable
+  - uid: 68
+    components:
+    - type: Transform
+      parent: 292
+      pos: 0.5,0.5
+    - type: Godmode
+    missingComponents:
+    - Destructible
+    - Anchorable
+  - uid: 82
+    components:
+    - type: Transform
+      parent: 292
+      pos: 1.5,-0.5
+    - type: Godmode
+    missingComponents:
+    - Destructible
+    - Anchorable
+  - uid: 83
+    components:
+    - type: Transform
+      parent: 292
+      pos: 1.5,-1.5
+    - type: Godmode
+    missingComponents:
+    - Destructible
+    - Anchorable
+  - uid: 89
+    components:
+    - type: Transform
+      parent: 292
+      pos: -4.5,-3.5
+    - type: Godmode
+    missingComponents:
+    - Destructible
+    - Anchorable
+  - uid: 90
+    components:
+    - type: Transform
+      parent: 292
+      pos: 3.5,-3.5
+    - type: Godmode
+    missingComponents:
+    - Destructible
+    - Anchorable
+- proto: WallShuttleDiagonal
+  entities:
+  - uid: 55
+    components:
+    - type: Transform
+      parent: 292
+      pos: -2.5,0.5
+    - type: Godmode
+    missingComponents:
+    - Destructible
+    - Anchorable
+  - uid: 65
+    components:
+    - type: Transform
+      parent: 292
+      pos: 2.5,-4.5
+    - type: Godmode
+    missingComponents:
+    - Destructible
+    - Anchorable
+  - uid: 67
+    components:
+    - type: Transform
+      parent: 292
+      rot: -1.5707963267948966 rad
+      pos: 1.5,0.5
+    - type: Godmode
+    missingComponents:
+    - Destructible
+    - Anchorable
+  - uid: 94
+    components:
+    - type: Transform
+      parent: 292
+      rot: -1.5707963267948966 rad
+      pos: -3.5,-4.5
+    - type: Godmode
+    missingComponents:
+    - Destructible
+    - Anchorable
+...
