@@ -28,48 +28,48 @@ public sealed partial class ContainerAirSystem : EntitySystem
     /// <summary>
     /// Gets an entity's stored mixture without creating or resetting it.
     /// </summary>
-    /// <param name="uid">The entity to check.</param>
+    /// <param name="ent">The entity to check.</param>
     /// <param name="air">The mixture, if the entity has one.</param>
     [PublicAPI]
-    public bool TryGetAir(EntityUid uid, [NotNullWhen(true)] out GasMixture? air)
+    public bool TryGetAir(Entity<ContainerAirComponent?> ent, [NotNullWhen(true)] out GasMixture? air)
     {
-        if (!TryComp<ContainerAirComponent>(uid, out var component))
+        if (!Resolve(ent, ref ent.Comp, false))
         {
             air = null;
             return false;
         }
 
-        air = component.Air;
+        air = ent.Comp.Air;
         return true;
     }
 
     /// <summary>
     /// Gets an entity's stored air mixture if its air store is airtight.
     /// </summary>
-    /// <param name="uid">The entity to check.</param>
+    /// <param name="ent">The entity to check.</param>
     /// <param name="air">The mixture, if the entity has an airtight air store.</param>
     [PublicAPI]
-    public bool TryGetAirtightAir(EntityUid uid, [NotNullWhen(true)] out GasMixture? air)
+    public bool TryGetAirtightAir(Entity<ContainerAirComponent?> ent, [NotNullWhen(true)] out GasMixture? air)
     {
-        if (!TryComp<ContainerAirComponent>(uid, out var component) || !component.Airtight)
+        if (!Resolve(ent, ref ent.Comp, false) || !ent.Comp.Airtight)
         {
             air = null;
             return false;
         }
 
-        air = component.Air;
+        air = ent.Comp.Air;
         return true;
     }
 
     /// <summary>
     /// Gets the nearest airtight mixture in an entity's container chain.
     /// </summary>
-    /// <param name="uid">The entity whose atmosphere to find.</param>
+    /// <param name="ent">The entity whose atmosphere to find.</param>
     /// <param name="air">The nearest airtight mixture, if one is found.</param>
     [PublicAPI]
-    public bool TryGetAirFor(EntityUid uid, [NotNullWhen(true)] out GasMixture? air)
+    public bool TryGetAirFor(Entity<TransformComponent?> ent, [NotNullWhen(true)] out GasMixture? air)
     {
-        foreach (var container in _containers.GetContainingContainers((uid, null)))
+        foreach (var container in _containers.GetContainingContainers(ent))
         {
             if (!TryComp<ContainerAirComponent>(container.Owner, out var component))
                 continue;
