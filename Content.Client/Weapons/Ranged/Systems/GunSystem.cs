@@ -54,8 +54,8 @@ public sealed partial class GunSystem : SharedGunSystem
     [Dependency] private SpriteTreeSystem _spriteTree = default!;
     [Dependency] private SharedPointLightSystem _pointLight = default!;
 
-    [Dependency] private EntityQuery<SpriteComponent> _spriteQuery = default!;
-    [Dependency] private EntityQuery<PointLightComponent> _lightQuery = default!;
+    [Dependency] private EntityQuery<SpriteComponent> _spriteQuery;
+    [Dependency] private EntityQuery<PointLightComponent> _lightQuery;
 
     public static readonly EntProtoId HitscanProto = "HitscanEffect";
     private GunTargetEntityComparer _comparer = default!;
@@ -199,16 +199,12 @@ public sealed partial class GunSystem : SharedGunSystem
                 }
         };
 
-        if (_lightQuery.TryComp(ent, out var targetComp))
+        if (color != null)
         {
-            if (color == null)
-                RemComp<PointLightComponent>(ent);
-            else
-            {
-                _pointLight.SetColor(ent, color.Value, targetComp);
-                if (radius != null)
-                    _pointLight.SetRadius(ent, radius.Value, targetComp);
-            }
+            var light = _pointLight.EnsureLight(ent);
+            _pointLight.SetColor(ent, color.Value, light);
+            if (radius != null)
+                _pointLight.SetRadius(ent, radius.Value, light);
         }
 
         _animPlayer.Play(ent, anim, "hitscan-effect");
