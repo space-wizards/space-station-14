@@ -59,9 +59,6 @@
       maxDuration: 10 # 300.0
       startValue: 5.0
       endValue: 1.5
-  - type: TriggerOnActivate
-  - type: TwoStageTrigger
-  - type: RemoveComponentsOnTrigger
   - type: Tag
     tags:
     - Trash
