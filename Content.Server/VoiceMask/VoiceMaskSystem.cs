@@ -66,20 +66,6 @@ public sealed partial class VoiceMaskSystem : EntitySystem
         _identity.QueueIdentityUpdate(ent.Owner);
     }
 
-    [SubscribeLocalEvent]
-    private void OnShutdown(Entity<VoiceMaskComponent> ent, ref ComponentShutdown args)
-    {
-        if (!ent.Comp.IsInnate)
-            return;
-
-        if (ent.Comp.ActionEntity == null)
-            return;
-
-        _actions.RemoveAction(ent.Comp.ActionEntity);
-        _uiSystem.CloseUi((ent, null), VoiceMaskUIKey.Key);
-        _identity.QueueIdentityUpdate(ent.Owner);
-    }
-
     /// <summary>
     ///  Toggles this mask off it it isn't the mask turned on
     /// </summary>
