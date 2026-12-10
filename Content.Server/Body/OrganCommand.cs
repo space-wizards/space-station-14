@@ -140,18 +140,6 @@ public sealed class OrganCommand : ToolshedCommand
         if (firstBody == secondBody)
             return;
 
-        void MoveOrgan(EntityUid parent, EntityUid organ)
-        {
-            _organRelation ??= GetSys<OrganRelationSystem>();
-            var children = Children(organ).ToList();
-            _organRelation.Orphan(organ);
-            Attach(parent, organ);
-            foreach (var child in children)
-            {
-                MoveOrgan(organ, child);
-            }
-        }
-
         var firstParent = Parent(firstOrgan);
         var secondParent = Parent(secondOrgan);
 
@@ -171,5 +159,17 @@ public sealed class OrganCommand : ToolshedCommand
         MoveOrgan(firstParent.Value, secondOrgan);
 
         return;
+    }
+
+    private void MoveOrgan(EntityUid parent, EntityUid organ)
+    {
+        _organRelation ??= GetSys<OrganRelationSystem>();
+        var children = Children(organ).ToList();
+        _organRelation.Orphan(organ);
+        Attach(parent, organ);
+        foreach (var child in children)
+        {
+            MoveOrgan(organ, child);
+        }
     }
 }
