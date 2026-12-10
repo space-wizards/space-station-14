@@ -15,14 +15,14 @@ stack-reinforced-plasma-glass = reinforced plasma glass
 stack-reinforced-uranium-glass = reinforced uranium glass
 stack-gunpowder = gunpowder
 stack-cardboard = cardboard
+stack-cloth = cloth
+stack-silk = silk
+stack-cotton = cotton
+stack-durathread = durathread
 
 stack-bones = {$amount ->
     [1] bone
     *[other] bones
-}
-stack-cloth = {$amount ->
-    [1] cloth
-    *[other] cloths
 }
 stack-lv-cable = {$amount ->
     [1] lv cable
@@ -44,10 +44,6 @@ stack-wood-plank = {$amount ->
     [1] wood plank
     *[other] wood planks
 }
-stack-durathread = {$amount ->
-    [1] durathread
-    *[other] durathreads
-}
 stack-rods = {$amount ->
     [1] rod
     *[other] rods
@@ -68,17 +64,13 @@ stack-diamond = {$amount ->
     [1] diamond
     *[other] diamonds
 }
-stack-silk = {$amount ->
-    [1] silk
-    *[other] silks
-}
-stack-cotton = {$amount ->
-    [1] cotton
-    *[other] cottons
-}
 stack-artifact-fragment = artifact {$amount ->
     [1] fragment
     *[other] fragments
+}
+stack-xenoborg-crystal = xenoborg {$amount ->
+    [1] crystal
+    *[other] crystals
 }
 stack-conveyor-belt = {$amount ->
     [1] conveyor belt
@@ -124,6 +116,7 @@ stack-inflatable-wall = inflatable wall
 stack-inflatable-door = inflatable door
 stack-ointment = ointment
 stack-aloe-cream = aloe cream
+stack-dragon-tail-compress = dragon's tail compress
 stack-gauze = gauze
 stack-brutepack = brutepack
 stack-bloodpack = bloodpack
@@ -172,6 +165,9 @@ stack-white-steel-slats-tile-continuous = white steel continuous slat tile
 stack-steel-dark-checker-tile = steel dark checker tile
 stack-steel-light-checker-tile = steel light checker tile
 stack-steel-tile = steel tile
+stack-plastic-tile = plastic tile
+stack-plastic-dark-tile = dark plastic tile
+stack-plastic-white-tile = white plastic tile
 stack-wood-floor = wood floor
 stack-techmaint-floor = techmaint floor
 stack-techmaint-floor-dark = dark techmaint floor
@@ -254,15 +250,21 @@ stack-large-wood-floor = large wood floor
 stack-red-circuit-floor = red-circuit floor
 stack-asteroid-astro-sand-floor = asteroid astro-sand floor
 stack-desert-astro-sand-floor = desert astro-sand floor
-stack-xeno-floor = xeno floor
-stack-xeno-steel = xeno steel tile
-stack-xeno-steel-corner = xeno steel corner tile
-stack-xenoborg = xenoborg tile
-stack-xeno-maint = xeno techmaint
-stack-dark-squiggly = dark steel squiggly tile
 stack-white-marble-floor = white marble floor
+stack-white-marble-mono-floor = white marble mono floor
 stack-dark-marble-floor = dark marble floor
+stack-dark-marble-mono-floor = dark marble mono floor
 stack-plasma-marble-floor = plasmarble floor
 stack-uranium-marble-floor = uranium marble floor
 stack-astro-ironsand-floor = astro-ironsand floor
 stack-astro-ironsand-floor-borderless = borderless astro-ironsand floor
+stack-exo-hull-floor = exodermis hull floor
+stack-exo-viscera-floor = exodermis viscera floor
+stack-exo-techmaint-floor = exodermis techmaint floor
+stack-exo-horizontal-floor = exodermis horizontal floor
+stack-exo-vertical-floor = exodermis vertical floor
+stack-exo-corner-ne-floor = exodermis NE corner floor
+stack-exo-corner-nw-floor = exodermis NW corner floor
+stack-exo-corner-se-floor = exodermis SE corner floor
+stack-exo-corner-sw-floor = exodermis SW corner floor
+stack-exo-borg-floor = mechadermis floor

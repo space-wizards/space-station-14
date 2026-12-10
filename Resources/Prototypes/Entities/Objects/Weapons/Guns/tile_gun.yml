@@ -21,8 +21,14 @@
   - type: Tool
     qualities:
     - Prying
+  - type: BlockItemNameInHand
+  - type: CustomSpriteAmmoCounter
+    loadedAmmoSprite: Interface/ItemStatus/Tiles/not_spent.png
+    spentAmmoSprite: Interface/ItemStatus/Tiles/spent.png
+    numberOfRows: 3
   - type: AmmoCounter
   - type: Gun
+    projectileSpeed: 35
     fireRate: 4
     maxAngle: 15
     minAngle: 1
@@ -38,8 +44,8 @@
     whitelist:
       components:
       - FloorTile
-    capacity: 30
-    proto: FloorTileItemXenoborg
+    capacity: 27
+    proto: FloorTileItemExoBorg
     soundInsert:
       path: /Audio/Weapons/Guns/MagIn/tile_load.ogg
   - type: ContainerContainer

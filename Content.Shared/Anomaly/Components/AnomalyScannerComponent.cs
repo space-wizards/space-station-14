@@ -1,4 +1,3 @@
-﻿using Content.Shared.Anomaly;
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
 
@@ -8,7 +7,7 @@ namespace Content.Shared.Anomaly.Components;
 /// This is used for scanning anomalies and
 /// displaying information about them in the ui
 /// </summary>
-[RegisterComponent, Access(typeof(SharedAnomalyScannerSystem))]
+[RegisterComponent, Access(typeof(AnomalyScannerSystem))]
 [NetworkedComponent]
 public sealed partial class AnomalyScannerComponent : Component
 {
@@ -35,4 +34,7 @@ public sealed partial class AnomalyScannerComponent : Component
     /// </summary>
     [DataField]
     public bool IgnoreSecret;
+
+    [DataField]
+    public LocId DoAfterExamineText = "anomaly-scanner-doafter-examine";
 }

@@ -4,6 +4,7 @@
     - disconnect
     - help
     - list
+    - loglevel
     - quit
     - hardquit
     - svbind
