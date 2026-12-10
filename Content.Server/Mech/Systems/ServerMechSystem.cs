@@ -3,22 +3,12 @@ using Content.Server.Atmos.EntitySystems;
 using Content.Server.Body.Systems;
 using Content.Server.Mech.Components;
 using Content.Shared.Atmos;
-using Content.Shared.DoAfter;
-using Content.Shared.FixedPoint;
-using Content.Shared.Interaction;
 using Content.Shared.Mech;
 using Content.Shared.Mech.Components;
 using Content.Shared.Mech.Systems;
-using Content.Shared.Power.Components;
 using Content.Shared.Power.EntitySystems;
-using Content.Shared.Tools;
-using Content.Shared.Tools.Systems;
 using Content.Shared.Vehicle.Components;
-using Content.Shared.Wires;
-using Robust.Server.Containers;
 using Robust.Server.GameObjects;
-using Robust.Shared.Containers;
-using Robust.Shared.Prototypes;
 
 namespace Content.Server.Mech.Systems;
 
@@ -26,68 +16,13 @@ namespace Content.Server.Mech.Systems;
 public sealed partial class ServerMechSystem : MechSystem
 {
     [Dependency] private AtmosphereSystem _atmosphere = default!;
-    [Dependency] private SharedBatterySystem _battery = default!;
-    [Dependency] private ContainerSystem _container = default!;
-    [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
-    [Dependency] private SharedToolSystem _toolSystem = default!;
-
-    private static readonly ProtoId<ToolQualityPrototype> PryingQuality = "Prying";
-
-    [SubscribeLocalEvent]
-    private void OnInteractUsing(EntityUid uid, MechComponent component, InteractUsingEvent args)
-    {
-        if (TryComp<WiresPanelComponent>(uid, out var panel) && !panel.Open)
-            return;
-
-        if (component.BatterySlot.ContainedEntity == null && TryComp<BatteryComponent>(args.Used, out var battery))
-        {
-            InsertBattery(uid, args.Used, component, battery);
-            return;
-        }
-
-        if (!_toolSystem.HasQuality(args.Used, PryingQuality) || component.BatterySlot.ContainedEntity == null)
-            return;
-
-        var doAfterEventArgs = new DoAfterArgs(EntityManager, args.User, component.BatteryRemovalDelay,
-            new RemoveBatteryEvent(), uid, target: uid, used: args.Used)
-        {
-            BreakOnMove = true
-        };
-
-        _doAfter.TryStartDoAfter(doAfterEventArgs);
-    }
-
-    [SubscribeLocalEvent]
-    private void OnInsertBattery(EntityUid uid, MechComponent component, EntInsertedIntoContainerMessage args)
-    {
-        if (args.Container != component.BatterySlot || !TryComp<BatteryComponent>(args.Entity, out var battery))
-            return;
-
-        component.Energy = _battery.GetCharge(args.Entity).Charge;
-        component.MaxEnergy = battery.MaxCharge;
-
-        Dirty(uid, component);
-        Vehicle.RefreshCanRun(uid);
-    }
-
-    [SubscribeLocalEvent]
-    private void OnRemoveBattery(EntityUid uid, MechComponent component, RemoveBatteryEvent args)
-    {
-        if (args.Cancelled || args.Handled)
-            return;
-
-        RemoveBattery(uid, component);
-
-        args.Handled = true;
-    }
+    [Dependency] private SharedBatterySystem _battery = default!;
 
     [SubscribeLocalEvent]
     private void OnMapInit(EntityUid uid, MechComponent component, MapInitEvent args)
     {
-        // TODO: this should just be damage and battery
         component.Integrity = component.MaxIntegrity;
-        component.Energy = component.MaxEnergy;
 
         Vehicle.RefreshCanRun(uid);
         Dirty(uid, component);
@@ -132,10 +67,13 @@ public sealed partial class ServerMechSystem : MechSystem
             RaiseLocalEvent(ent, ev);
         }
 
+        var (batteryCharge, batteryMaxCharge) = _battery.GetCharge(uid);
         var state = new MechBoundUiState
         {
-            EquipmentStates = ev.States
+            EquipmentStates = ev.States,
+            Battery = new MechBatteryUiState(batteryCharge, batteryMaxCharge)
         };
+
         _ui.SetUiState(uid, MechUiKey.Key, state);
     }
 
@@ -145,67 +83,6 @@ public sealed partial class ServerMechSystem : MechSystem
 
         _ui.CloseUi(uid, MechUiKey.Key);
         Vehicle.RefreshCanRun(uid);
-    }
-
-    public override bool TryChangeEnergy(EntityUid uid, FixedPoint2 delta, MechComponent? component = null)
-    {
-        if (!Resolve(uid, ref component))
-            return false;
-
-        if (!base.TryChangeEnergy(uid, delta, component))
-            return false;
-
-        var battery = component.BatterySlot.ContainedEntity;
-        if (battery == null)
-            return false;
-
-        if (!TryComp<BatteryComponent>(battery, out var batteryComp))
-            return false;
-
-        _battery.SetCharge((battery.Value, batteryComp), _battery.GetCharge(battery.Value).Charge + delta.Float());
-        // TODO: Power cells are predicted now, so no need to duplicate the charge level
-        var charge = _battery.GetCharge(battery.Value).Charge;
-        if (charge != component.Energy) //if there's a discrepency, we have to resync them
-        {
-            Log.Debug($"Battery charge was not equal to mech charge. Battery {charge}. Mech {component.Energy}");
-            component.Energy = charge;
-            Dirty(uid, component);
-        }
-        Vehicle.RefreshCanRun(uid);
-        return true;
-    }
-
-    public void InsertBattery(EntityUid uid, EntityUid toInsert, MechComponent? component = null, BatteryComponent? battery = null)
-    {
-        if (!Resolve(uid, ref component, false))
-            return;
-
-        if (!Resolve(toInsert, ref battery, false))
-            return;
-
-        _container.Insert(toInsert, component.BatterySlot);
-        component.Energy = _battery.GetCharge(toInsert).Charge;
-        component.MaxEnergy = battery.MaxCharge;
-
-        Vehicle.RefreshCanRun(uid);
-
-        Dirty(uid, component);
-        UpdateUserInterface(uid, component);
-    }
-
-    public void RemoveBattery(EntityUid uid, MechComponent? component = null)
-    {
-        if (!Resolve(uid, ref component))
-            return;
-
-        _container.EmptyContainer(component.BatterySlot);
-        component.Energy = 0;
-        component.MaxEnergy = 0;
-
-        Vehicle.RefreshCanRun(uid);
-
-        Dirty(uid, component);
-        UpdateUserInterface(uid, component);
     }
 
     #region Atmos Handling
