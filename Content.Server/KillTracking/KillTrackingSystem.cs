@@ -15,14 +15,7 @@ public sealed partial class KillTrackingSystem : EntitySystem
 {
     [Dependency] private KillLimitConditionSystem _killLimit = default!;
 
-    /// <inheritdoc/>
-    public override void Initialize()
-    {
-        // Add damage to LifetimeDamage before MobStateChangedEvent gets raised
-        SubscribeLocalEvent<KillTrackerComponent, DamageChangedEvent>(OnDamageChanged, before: [typeof(MobThresholdSystem)]);
-        SubscribeLocalEvent<KillTrackerComponent, MobStateChangedEvent>(OnMobStateChanged);
-    }
-
+    [SubscribeLocalEvent(before: [typeof(MobThresholdSystem)])]
     private void OnDamageChanged(EntityUid uid, KillTrackerComponent component, DamageChangedEvent args)
     {
         if (args.DamageDelta == null)
@@ -43,8 +36,11 @@ public sealed partial class KillTrackingSystem : EntitySystem
         component.LifetimeDamage[source] = damage + args.DamageDelta.GetTotal();
     }
 
-    private void OnMobStateChanged(EntityUid uid, KillTrackerComponent component, MobStateChangedEvent args)
+    [SubscribeLocalEvent]
+    private void OnMobStateChanged(Entity<KillTrackerComponent> ent, ref MobStateChangedEvent args)
     {
+        var component = ent.Comp;
+        var uid = ent.Owner;
         if (args.NewMobState != component.KillState || args.OldMobState >= args.NewMobState)
             return;
 
@@ -98,6 +94,9 @@ public sealed partial class KillTrackingSystem : EntitySystem
         RaiseLocalEvent(uid, ref ev, true);
     }
 
+    /// <summary>
+    /// Removes killed entity from all kill-lists. Is used to
+    /// </summary>
     // TODO: This can be replaced with entity references when they are implemented; it's just used to clear out tracking.
     [SubscribeLocalEvent]
     private void OnShutdown(Entity<KillTrackerComponent> entity, ref ComponentShutdown args)
@@ -129,6 +128,10 @@ public sealed partial class KillTrackingSystem : EntitySystem
         return maxSource;
     }
 
+    /// <summary> Sets status that should be considered as killed for kill-tracker for specified entity. </summary>
+    /// <param name="entity"> Entity, for which we want to check kill state. </param>
+    /// <param name="state"> State to consider as 'kill' for mob. </param>
+    /// <returns> True if kill state was set, false otherwise. </returns>
     public bool TrySetKillState(Entity<KillTrackerComponent?> entity, MobState state)
     {
         if (!Resolve(entity, ref entity.Comp))
