@@ -95,7 +95,7 @@ public abstract partial class MechSystem : EntitySystem
         if (!_itemSlots.TryGetSlot(mech.Owner, cellSlotComp.CellSlotId, out var cellSlot) || cellSlot != args.Slot)
             return;
 
-        if (!panelComp.Open || args.User == mech.Owner)
+        if (args.User == mech.Owner || args.User != null && !panelComp.Open)
             args.Cancelled = true;
     }
 
