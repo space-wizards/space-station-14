@@ -55,7 +55,6 @@ public sealed partial class GunSystem : SharedGunSystem
     [Dependency] private SharedPointLightSystem _pointLight = default!;
 
     [Dependency] private EntityQuery<SpriteComponent> _spriteQuery;
-    [Dependency] private EntityQuery<PointLightComponent> _lightQuery;
 
     public static readonly EntProtoId HitscanProto = "HitscanEffect";
     private GunTargetEntityComparer _comparer = default!;
@@ -147,8 +146,7 @@ public sealed partial class GunSystem : SharedGunSystem
 
                 for (var i = 0; i < segments; i++)
                 {
-                    var coords = startCoords;
-                    coords = coords.Offset(shotAngleVec * i * segmentLength);
+                    var coords = startCoords.Offset(shotAngleVec * i * segmentLength);
                     SpawnHitscan(coords, shotAngle, vizComp.TravelFlash, segmentLength, vizComp.LightColor, vizComp.LightRadius);
                 }
             }
