@@ -195,7 +195,7 @@ public sealed partial class CCVars
     ///     automatic call for emergency evacuation shuttle call.
     /// </summary>
     public static readonly CVarDef<float> EmergencyShuttleAutoCallDueToCrewDeadUnlockTime =
-        CVarDef.Create("shuttle.auto_call_due_to_crew_dead_unlock_time", 30f, CVar.SERVER | CVar.REPLICATED);
+        CVarDef.Create("shuttle.auto_call_due_to_crew_dead_unlock_time", 6f, CVar.SERVER | CVar.REPLICATED);
 
     /// <summary>
     ///     The percentage of crew to have died to automatically call the shuttle.
