@@ -9,7 +9,7 @@ namespace Content.Server.Anomaly.Effects;
 
 public sealed partial class EntityAnomalySystem : SharedEntityAnomalySystem
 {
-    [Dependency] private SharedAnomalySystem _anomaly = default!;
+    [Dependency] private AnomalySystem _anomaly = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private SharedMapSystem _mapSystem = default!;
 
