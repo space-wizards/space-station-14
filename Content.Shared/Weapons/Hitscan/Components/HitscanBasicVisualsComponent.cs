@@ -37,5 +37,5 @@ public sealed partial class HitscanBasicVisualsComponent : Component
     /// Radius of the light hitscan emits, leave null for no light.
     /// </summary>
     [DataField]
-    public float? LightRadius;
+    public float LightRadius = 5f;
 }

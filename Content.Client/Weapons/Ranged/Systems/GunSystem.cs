@@ -161,7 +161,7 @@ public sealed partial class GunSystem : SharedGunSystem
         }
     }
 
-    private void SpawnHitscan(EntityCoordinates coords, Angle angle, SpriteSpecifier? ss, float distance, Color? color, float? radius)
+    private void SpawnHitscan(EntityCoordinates coords, Angle angle, SpriteSpecifier? ss, float distance, Color? color, float radius)
     {
         if (ss is not SpriteSpecifier.Rsi rsi)
             return;
@@ -203,8 +203,7 @@ public sealed partial class GunSystem : SharedGunSystem
         {
             var light = _pointLight.EnsureLight(ent);
             _pointLight.SetColor(ent, color.Value, light);
-            if (radius != null)
-                _pointLight.SetRadius(ent, radius.Value, light);
+            _pointLight.SetRadius(ent, radius, light);
         }
 
         _animPlayer.Play(ent, anim, "hitscan-effect");
