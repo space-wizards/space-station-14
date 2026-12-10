@@ -157,10 +157,17 @@
   components:
   - type: Action
     itemIconStyle: BigAction
+    raiseOnAction: true
   - type: Sprite
     sprite: Interface/Actions/changeling2.rsi
     layers:
     - state: mimicry
+  - type: VoiceMask
+    isInnate: false
+    changeIDName: false
+    # this is set to false as to not mess with a changeling's ability to disguise.
+    accentHide: false
+    titleText: changeling-voice-mimic-window-title
   - type: InstantAction
     event: !type:VoiceMaskSetNameEvent
 
