@@ -2971,9 +2971,6 @@
   - type: Tag
     tags:
     - Flower
-  - type: TriggerOnActivate
-  - type: TwoStageTrigger
-  - type: RemoveComponentsOnTrigger
 
 - type: entity
   parent: FoodProduceBase
