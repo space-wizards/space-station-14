@@ -77,24 +77,25 @@ public sealed partial class ChangelingDevourSystem : EntitySystem
         if (!CanDevour(ent.AsNullable(), target))
             return;
 
-        if (_net.IsServer)
-        {
-            ent.Comp.CurrentDevourSound = _audio.Stop(ent.Comp.CurrentDevourSound);
-            ent.Comp.CurrentDevourSound = _audio.PlayPvs(ent.Comp.DevourWindupNoise, ent)?.Entity;
-        }
-
         var ev = new ChangelingDevourAttemptEvent() { Target = target };
         RaiseLocalEvent(ent.Owner, ref ev);
 
         if (ev.Cancelled)
             return;
 
+        if (_net.IsServer)
+        {
+            ent.Comp.CurrentDevourSound = _audio.Stop(ent.Comp.CurrentDevourSound);
+            ent.Comp.CurrentDevourSound = _audio.PlayPvs(ent.Comp.DevourWindupNoise, ent)?.Entity;
+        }
+
         _adminLogger.Add(LogType.Action, LogImpact.Medium, $"{ent:player} started changeling devour windup against {target:player}");
 
         _doAfterSystem.TryStartDoAfter(new DoAfterArgs(EntityManager, ent, ent.Comp.DevourWindupTime * ev.WindupMultiplier, new ChangelingDevourWindupDoAfterEvent()
         {
             DevourMultiplier = ev.DevourMultiplier,
-            BreakOnDamage = ev.BreakOnDamage
+            BreakOnDamage = ev.BreakOnDamage,
+            DevourSound = ev.DevourSound
 
         }, ent, target: target, used: ent)
         {
@@ -147,7 +148,7 @@ public sealed partial class ChangelingDevourSystem : EntitySystem
         }
 
         if (_net.IsServer)
-            ent.Comp.CurrentDevourSound = _audio.PlayPvs(ent.Comp.ConsumeNoise, ent)?.Entity;
+            ent.Comp.CurrentDevourSound = _audio.PlayPvs(args.DevourSound ?? ent.Comp.ConsumeNoise, ent)?.Entity;
 
         _adminLogger.Add(LogType.Action, LogImpact.Medium, $"{ToPrettyString(ent.Owner):player} began to devour {ToPrettyString(target):player}'s identity");
         _doAfterSystem.TryStartDoAfter(new DoAfterArgs(EntityManager,

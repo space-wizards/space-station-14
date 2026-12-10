@@ -164,8 +164,9 @@ public abstract partial class SharedStationAiSystem
             return;
 
         if (!args.CanComplexInteract
-            || !HasComp<StationAiHeldComponent>(args.User)
-            || !args.CanInteract)
+            || !args.CanInteract
+            || !args.CanAccess
+            || !HasComp<StationAiHeldComponent>(args.User))
         {
             return;
         }
