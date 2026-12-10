@@ -283,23 +283,23 @@ public sealed partial class VoiceMaskSystem : EntitySystem
     private void OpenUI(VoiceMaskSetNameEvent ev)
     {
         var maskEntity = ev.Action.Comp.Container;
+        var actionEntity = ev.Action.Owner;
 
+        if (TryComp<VoiceMaskComponent>(actionEntity, out var voiceActionComp))
+        {
+            if (!_uiSystem.HasUi(actionEntity, VoiceMaskUIKey.Key))
+                return;
 
-        if (TryComp<VoiceMaskComponent>(maskEntity, out var voiceMaskComp))
+            _uiSystem.OpenUi(actionEntity, VoiceMaskUIKey.Key, ev.Performer);
+            UpdateUI((actionEntity, voiceActionComp));
+        }
+        else if (TryComp<VoiceMaskComponent>(maskEntity, out var voiceMaskComp))
         {
             if (!_uiSystem.HasUi(maskEntity.Value, VoiceMaskUIKey.Key))
                 return;
 
             _uiSystem.OpenUi(maskEntity.Value, VoiceMaskUIKey.Key, ev.Performer);
             UpdateUI((maskEntity.Value, voiceMaskComp));
-        }
-        else if (TryComp<VoiceMaskComponent>(ev.Action, out var voiceActionComp))
-        {
-            if (!_uiSystem.HasUi(ev.Action, VoiceMaskUIKey.Key))
-                return;
-
-            _uiSystem.OpenUi(ev.Action.Owner, VoiceMaskUIKey.Key, ev.Performer);
-            UpdateUI((ev.Action, voiceActionComp));
         }
     }
 
