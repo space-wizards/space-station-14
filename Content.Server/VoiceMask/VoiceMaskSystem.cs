@@ -251,7 +251,7 @@ public sealed partial class VoiceMaskSystem : EntitySystem
         entity.Comp.Active = !entity.Comp.Active;
 
         var ev = new VoiceMaskToggledEvent(entity.Owner, args.Actor, entity.Comp.Active);
-        RaiseLocalEvent(entity.Owner, ev);
+        RaiseLocalEvent(args.Actor, ev);
 
         // Update identity because of possible name override
         _identity.QueueIdentityUpdate(args.Actor);
