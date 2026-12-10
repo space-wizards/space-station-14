@@ -285,19 +285,13 @@ public sealed partial class VoiceMaskSystem : EntitySystem
         var maskEntity = ev.Action.Comp.Container;
         var actionEntity = ev.Action.Owner;
 
-        if (TryComp<VoiceMaskComponent>(actionEntity, out var voiceActionComp))
+        if (TryComp<VoiceMaskComponent>(actionEntity, out var voiceActionComp) && _uiSystem.HasUi(actionEntity, VoiceMaskUIKey.Key))
         {
-            if (!_uiSystem.HasUi(actionEntity, VoiceMaskUIKey.Key))
-                return;
-
             _uiSystem.OpenUi(actionEntity, VoiceMaskUIKey.Key, ev.Performer);
             UpdateUI((actionEntity, voiceActionComp));
         }
-        else if (TryComp<VoiceMaskComponent>(maskEntity, out var voiceMaskComp))
+        else if (TryComp<VoiceMaskComponent>(maskEntity, out var voiceMaskComp) && _uiSystem.HasUi(maskEntity.Value, VoiceMaskUIKey.Key))
         {
-            if (!_uiSystem.HasUi(maskEntity.Value, VoiceMaskUIKey.Key))
-                return;
-
             _uiSystem.OpenUi(maskEntity.Value, VoiceMaskUIKey.Key, ev.Performer);
             UpdateUI((maskEntity.Value, voiceMaskComp));
         }
