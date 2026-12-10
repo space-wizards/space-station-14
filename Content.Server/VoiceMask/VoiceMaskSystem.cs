@@ -46,20 +46,24 @@ public sealed partial class VoiceMaskSystem : EntitySystem
         // Transform speaker name events
         SubscribeLocalEvent<VoiceMaskComponent, InventoryRelayedEvent<TransformSpeakerNameEvent>>(OnTransformSpeakerNameInventory);
         SubscribeLocalEvent<VoiceMaskComponent, ImplantRelayEvent<TransformSpeakerNameEvent>>(OnTransformSpeakerNameImplant);
+        SubscribeLocalEvent<VoiceMaskComponent, ActionRelayedEvent<TransformSpeakerNameEvent>>(OnTransformSpeakerNameAction);
         SubscribeLocalEvent<VoiceMaskComponent, TransformSpeakerNameEvent>(OnInnateTransformSpeakerName);
 
         // See identity attempt events
         SubscribeLocalEvent<VoiceMaskComponent, ImplantRelayEvent<SeeIdentityAttemptEvent>>(OnSeeIdentityAttemptEvent);
+        SubscribeLocalEvent<VoiceMaskComponent, ActionRelayedEvent<SeeIdentityAttemptEvent>>(OnSeeIdentityAttemptActionEvent);
         SubscribeLocalEvent<VoiceMaskComponent, SeeIdentityAttemptEvent>(OnInnateSeeIdentityAttemptEvent);
 
         // Transform speech events
         SubscribeLocalEvent<VoiceMaskComponent, InventoryRelayedEvent<TransformSpeechEvent>>(OnTransformSpeechInventory, before: [typeof(AccentSystem)]);
         SubscribeLocalEvent<VoiceMaskComponent, ImplantRelayEvent<TransformSpeechEvent>>(OnTransformSpeechImplant, before: [typeof(AccentSystem)]);
+        SubscribeLocalEvent<VoiceMaskComponent, ActionRelayedEvent<TransformSpeechEvent>>(OnTransformSpeechAction, before: [typeof(AccentSystem)]);
         SubscribeLocalEvent<VoiceMaskComponent, TransformSpeechEvent>(OnTransformSpeech, before: [typeof(AccentSystem)]);
 
         // Voice mask transform things
         SubscribeLocalEvent<VoiceMaskComponent, InventoryRelayedEvent<VoiceMaskToggledEvent>>((ent, ref ev) => OnVoiceMaskToggledEvent(ent, ref ev.Args));
         SubscribeLocalEvent<VoiceMaskComponent, ImplantRelayEvent<VoiceMaskToggledEvent>>((ent, ref ev) => OnVoiceMaskToggledEvent(ent, ref ev.Args));
+        SubscribeLocalEvent<VoiceMaskComponent, ActionRelayedEvent<VoiceMaskToggledEvent>>((ent, ref ev) => OnVoiceMaskToggledEvent(ent, ref ev.Args));
         SubscribeLocalEvent<VoiceMaskComponent, VoiceMaskToggledEvent>(OnVoiceMaskToggledEvent);
 
         // Other events
@@ -79,14 +83,15 @@ public sealed partial class VoiceMaskSystem : EntitySystem
 
     private void OnMapInit(Entity<VoiceMaskComponent> ent, ref MapInitEvent args)
     {
+        _uiSystem.SetUi((ent, null), VoiceMaskUIKey.Key, new InterfaceData(UiGeneratedName));
+
         if (!ent.Comp.IsInnate)
             return;
 
         // all masks should be inactive on creation
         ent.Comp.Active = false;
 
-        _actions.AddAction(ent, ent.Comp.Action);
-        _uiSystem.SetUi((ent, null), VoiceMaskUIKey.Key, new InterfaceData(UiGeneratedName));
+        _actions.AddAction(ent, ref ent.Comp.ActionEntity, ent.Comp.Action);
         _identity.QueueIdentityUpdate(ent.Owner);
     }
 
@@ -135,12 +140,22 @@ public sealed partial class VoiceMaskSystem : EntitySystem
         TransformSpeech(entity, args.Args);
     }
 
+    private void OnTransformSpeechAction(Entity<VoiceMaskComponent> entity, ref ActionRelayedEvent<TransformSpeechEvent> args)
+    {
+        TransformSpeech(entity, args.Args);
+    }
+
     private void OnInnateTransformSpeakerName(Entity<VoiceMaskComponent> ent, ref TransformSpeakerNameEvent args)
     {
         TransformVoice(ent, args);
     }
 
     private void OnTransformSpeakerNameInventory(Entity<VoiceMaskComponent> entity, ref InventoryRelayedEvent<TransformSpeakerNameEvent> args)
+    {
+        TransformVoice(entity, args.Args);
+    }
+
+    private void OnTransformSpeakerNameAction(Entity<VoiceMaskComponent> entity, ref ActionRelayedEvent<TransformSpeakerNameEvent> args)
     {
         TransformVoice(entity, args.Args);
     }
@@ -159,6 +174,14 @@ public sealed partial class VoiceMaskSystem : EntitySystem
     }
 
     private void OnSeeIdentityAttemptEvent(Entity<VoiceMaskComponent> entity, ref ImplantRelayEvent<SeeIdentityAttemptEvent> args)
+    {
+        if (!entity.Comp.OverrideIdentity || !entity.Comp.Active)
+            return;
+
+        args.Args.NameOverride = GetCurrentVoiceName(entity);
+    }
+
+    private void OnSeeIdentityAttemptActionEvent(Entity<VoiceMaskComponent> entity, ref ActionRelayedEvent<SeeIdentityAttemptEvent> args)
     {
         if (!entity.Comp.OverrideIdentity || !entity.Comp.Active)
             return;
@@ -257,14 +280,23 @@ public sealed partial class VoiceMaskSystem : EntitySystem
     {
         var maskEntity = ev.Action.Comp.Container;
 
-        if (!TryComp<VoiceMaskComponent>(maskEntity, out var voiceMaskComp))
-            return;
 
-        if (!_uiSystem.HasUi(maskEntity.Value, VoiceMaskUIKey.Key))
-            return;
+        if (TryComp<VoiceMaskComponent>(maskEntity, out var voiceMaskComp))
+        {
+            if (!_uiSystem.HasUi(maskEntity.Value, VoiceMaskUIKey.Key))
+                return;
 
-        _uiSystem.OpenUi(maskEntity.Value, VoiceMaskUIKey.Key, ev.Performer);
-        UpdateUI((maskEntity.Value, voiceMaskComp));
+            _uiSystem.OpenUi(maskEntity.Value, VoiceMaskUIKey.Key, ev.Performer);
+            UpdateUI((maskEntity.Value, voiceMaskComp));
+        }
+        else if (TryComp<VoiceMaskComponent>(ev.Action, out var voiceActionComp))
+        {
+            if (!_uiSystem.HasUi(ev.Action, VoiceMaskUIKey.Key))
+                return;
+
+            _uiSystem.OpenUi(ev.Action.Owner, VoiceMaskUIKey.Key, ev.Performer);
+            UpdateUI((ev.Action, voiceActionComp));
+        }
     }
 
     private void UpdateUI(Entity<VoiceMaskComponent> entity)
