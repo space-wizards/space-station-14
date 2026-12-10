@@ -237,9 +237,23 @@ public abstract partial class AnomalySystem : EntitySystem
         if (!Resolve(uid, ref component))
             return;
 
-        var newVal = component.Stability + change;
+        SetAnomalyStability(uid, component, component.Stability + change);
+    }
 
-        component.Stability = Math.Clamp(newVal, 0, 1);
+    /// <summary>
+    /// Sets anomaly stability to provided value. Clamps value between [0,1] before setting.
+    /// </summary>
+    /// <param name="uid"> Anomaly entity. </param>
+    /// <param name="component"> Component for anomaly that <see cref="uid"/> anomaly holds. </param>
+    /// <param name="newVal"> New stability value, from 0 to 1. </param>
+    public void SetAnomalyStability(EntityUid uid, AnomalyComponent component, float newVal)
+    {
+        var clamped = Math.Clamp(newVal, 0, 1);
+        // float magic so comparison requires tolerance
+        const float tolerance = 0.001f;
+        if(Math.Abs(component.Stability - clamped) < tolerance)
+            return;
+
         Dirty(uid, component);
 
         var ev = new AnomalyStabilityChangedEvent(uid, component.Stability, component.Severity);

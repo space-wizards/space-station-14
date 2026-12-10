@@ -29,9 +29,10 @@ public sealed partial class AnomalyCriticalInstabilitySystem : EntitySystem
         _anomaly.ChangeAnomalyStability(ent, ent.Comp.StabilityChangeOnInit);
 
         // make new timer a little more random
-        var timeUntilBoom = TimeSpan.FromSeconds(ent.Comp.SetTimerAfterInitSeconds);
-        _anomaly.RefreshPulseTimer(ent, anomalyComp, timeUntilBoom);
-        _jitter.DoJitter(ent, timeUntilBoom, true);
+        var proposedNextPulse = TimeSpan.FromSeconds(ent.Comp.SetTimerAfterInitSeconds);
+        var actualTimeUntilBoom = _anomaly.RefreshPulseTimer(ent, anomalyComp, proposedNextPulse);
+        DebugTools.Assert(actualTimeUntilBoom.HasValue);
+        _jitter.DoJitter(ent, actualTimeUntilBoom.Value, true);
 
         var channel = ent.Comp.AnnouncementChannel;
         var announcementLoc = ent.Comp.AnnouncementText;
@@ -93,6 +94,7 @@ public sealed partial class AnomalyCriticalInstabilitySystem : EntitySystem
         // force-reset to instable state, it will just hide imminent detonation severity
         if (anomalyComp.DestabilizingParticleType == particleComp.ParticleType)
         {
+            // stability is clamped so it is not 'add', but actually 'set'
             _anomaly.ChangeAnomalyStability(ent, 1, anomalyComp);
         }
     }
@@ -118,7 +120,9 @@ public sealed partial class AnomalyCriticalInstabilitySystem : EntitySystem
 
     private void Stabilize(Entity<AnomalyCriticalInstabilityComponent> ent, AnomalyComponent anomalyComp)
     {
-        _anomaly.ChangeAnomalyStability(ent, 0.5f);
+        // force stability drop. If it was due to ONLY behaviour change - we will force it from max(1) to stable(0.5)
+        // and if it was due to particle - we will force it down to 0, which is bad but oh well...
+        _anomaly.SetAnomalyStability(ent, anomalyComp, 0.5f);
         _anomaly.RefreshPulseTimer(ent, anomalyComp);
     }
 }

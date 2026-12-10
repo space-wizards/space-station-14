@@ -194,10 +194,11 @@ public sealed partial class ServerAnomalySystem : AnomalySystem
         if (anomaly.Comp.CurrentBehavior != null)
             RemoveBehavior(anomaly, anomaly.Comp.CurrentBehavior.Value);
 
-        if(!behaviorProto.HasValue)
+        anomaly.Comp.CurrentBehavior = behaviorProto;
+
+        if (!behaviorProto.HasValue)
             return;
 
-        anomaly.Comp.CurrentBehavior = behaviorProto;
         var behavior = ProtoMan.Index(behaviorProto);
         EntityManager.AddComponents(anomaly, behavior.Components);
 
