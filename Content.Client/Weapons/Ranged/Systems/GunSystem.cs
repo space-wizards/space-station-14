@@ -142,7 +142,7 @@ public sealed partial class GunSystem : SharedGunSystem
                 var segments = Math.Max(1, (int)MathF.Round(actualDistance));
                 var segmentLength = actualDistance / segments;
 
-                var startCoords = fromCoordinates.Offset(shotAngleVec * muzzleFlashLength);
+                var startCoords = fromCoordinates.Offset(shotAngleVec * (muzzleFlashLength + (segmentLength - 1f) * 0.5f));
 
                 for (var i = 0; i < segments; i++)
                 {
