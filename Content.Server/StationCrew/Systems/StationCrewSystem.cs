@@ -1,10 +1,12 @@
-﻿using Content.Server.RoundEnd;
+using Content.Server.RoundEnd;
 using Content.Shared.CCVar;
+using Content.Shared.GameTicking;
+using Content.Shared.Mind;
 using Content.Shared.Mobs;
-using Content.Shared.Mobs.Components;
+using Content.Shared.Mobs.Systems;
 using Content.Shared.StationCrew.Components;
-using Content.Shared.StatusIcon.Components;
 using Robust.Shared.Configuration;
+using Robust.Shared.Player;
 
 namespace Content.Server.StationCrew.Systems;
 
@@ -16,23 +18,55 @@ public sealed partial class StationCrewSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _config = default!;
     [Dependency] private RoundEndSystem _roundEnd = default!;
+    [Dependency] private GameTicker _ticker = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+
+    private int _totalCount;
 
     /// <summary>
     /// This is the percentage of dead crew that would cause a shuttle call.
     /// </summary>
     private float _massCasualtyPercentageShuttleCall;
 
+    private TimeSpan _emergencyCallEnabledAfter;
+    private bool _isEmergencyCallDueToDeathTallEnabled;
+    private IDisposable? _configSubscriptions;
 
     public override void Initialize()
     {
         base.Initialize();
 
-        Subs.CVar(_config, CCVars.EmergencyShuttleAutoCallMassCasualty, OnCFGValueChanged, true);
+        _configSubscriptions = _config.SubscribeMultiple()
+               .OnValueChanged(CCVars.EmergencyShuttleAutoCallDueToCrewDeadEnabled, value => _isEmergencyCallDueToDeathTallEnabled = value, true)
+               .OnValueChanged(CCVars.EmergencyShuttleAutoCallDueToCrewDeadUnlockTime, value => _emergencyCallEnabledAfter = TimeSpan.FromMinutes(value), true)
+               .OnValueChanged(CCVars.EmergencyShuttleAutoCallDueToCrewDeadThreshold, value => _massCasualtyPercentageShuttleCall = value, true);
     }
 
-    private void OnCFGValueChanged(float value)
+    public override void Shutdown()
     {
-        _massCasualtyPercentageShuttleCall = value;
+        base.Shutdown();
+        _configSubscriptions?.Dispose();
+    }
+
+    /// <summary> Resets dead counter and total counter. </summary>
+    [SubscribeLocalEvent]
+    private void OnRoundRestart(Entity<StationCrewComponent> ent, ref RoundRestartCleanupEvent args)
+    {
+        _totalCount = 0;
+    }
+
+    /// <summary> When player detaches from body for some reason - try to check conditions for evac. </summary>
+    [SubscribeLocalEvent]
+    private void OnPlayerDetached(EntityUid uid, StationCrewComponent component, PlayerDetachedEvent args)
+    {
+        TryCallDueToMassCasualty();
+    }
+
+    /// <summary> Adds to total counter each time entity with component is initialized. </summary>
+    [SubscribeLocalEvent]
+    private void OnInit(Entity<StationCrewComponent> ent, ref MapInitEvent args)
+    {
+        _totalCount++;
     }
 
     /// <summary>
@@ -44,34 +78,41 @@ public sealed partial class StationCrewSystem : EntitySystem
         if (args.NewMobState != MobState.Dead)
             return;
 
-        TryCallMassCasualty();
+        TryCallDueToMassCasualty();
     }
 
     /// <summary>
     /// Check whether enough station crew have died to automatically call the shuttle and do so.
     /// </summary>
-    private void TryCallMassCasualty()
+    private void TryCallDueToMassCasualty()
     {
-        var totalCounter = 0;
-        var deadCounter = 0;
-
-        var query = EntityQueryEnumerator<JobStatusComponent, MobStateComponent>();
-        while (query.MoveNext(out var jobStatus, out var mobState))
-        {
-            if (!jobStatus.IsCrew)
-                continue;
-
-            totalCounter++;
-
-            if (mobState.CurrentState == MobState.Dead)
-                deadCounter++;
-        }
-        // Never, and I mean, NEVER divide by zero or you'll doom us all!
-        if (totalCounter == 0 || (float) deadCounter / totalCounter < _massCasualtyPercentageShuttleCall)
+        if (!_isEmergencyCallDueToDeathTallEnabled || _ticker.GetRoundTime() < _emergencyCallEnabledAfter)
             return;
 
-        var announcement = "round-end-system-mass-casualty-announcement";
-        var announcer = "round-end-system-mass-casualty-sender-announcement";
+        var activeCount = CountAliveCrew();
+
+        float inactiveCount = _totalCount - activeCount;
+        if (_totalCount == 0 || inactiveCount / _totalCount < _massCasualtyPercentageShuttleCall)
+            return;
+
+        const string announcement = "round-end-system-mass-casualty-announcement";
+        const string announcer = "round-end-system-mass-casualty-sender-announcement";
         _roundEnd.RequestRoundEnd(null, null, false, announcement, announcer, true);
+    }
+
+    private int CountAliveCrew()
+    {
+        var count = 0;
+        var query = EntityQueryEnumerator<StationCrewComponent, MindComponent>();
+        while (query.MoveNext(out _, out var mindComponent))
+        {
+            if (mindComponent.CurrentEntity is not { } crewMemberEntity)
+                continue;
+
+            if(_mobState.IsAlive(crewMemberEntity))
+                count++;
+        }
+
+        return count;
     }
 }

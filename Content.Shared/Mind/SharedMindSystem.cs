@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Content.Shared.Administration.Logs;
@@ -723,6 +722,15 @@ public abstract partial class SharedMindSystem : EntitySystem
             return null;
 
         return _random.Pick(_pickingMinds);
+    }
+
+    /// <summary> Count minds in pool. </summary>
+    public int CountInPool(IMindPool pool, params EntityCondition[] conditions)
+    {
+        _pickingMinds.Clear();
+        pool.FindMinds(_pickingMinds, _dependency, conditions: conditions);
+
+        return _pickingMinds.Count;
     }
 
     /// <summary>
