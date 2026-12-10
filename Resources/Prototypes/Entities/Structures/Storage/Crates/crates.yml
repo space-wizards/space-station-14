@@ -358,6 +358,8 @@
   name: livestock crate
   components:
   - type: EntityStorage
+  - type: ContainerAir
+    airVolume: 200
     airtight: false
   - type: Sprite
     sprite: Structures/Storage/Crates/livestock.rsi
@@ -449,10 +451,12 @@
     bodyType: Dynamic
   - type: EntityStorage
     capacity: 1
-    airtight: false
     whitelist:
       sizes:
       - Tiny
+  - type: ContainerAir
+    airVolume: 200
+    airtight: false
   - type: Fixtures
     fixtures:
       fix1:
@@ -788,7 +792,6 @@
   - type: Grave
   - type: ProRottingContainer
   - type: EntityStorage
-    airtight: true
     isCollidableWhenOpen: false
     closeSound:
       path: /Audio/Items/shovel_dig.ogg

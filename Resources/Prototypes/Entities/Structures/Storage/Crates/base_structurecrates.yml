@@ -24,6 +24,8 @@
         layer:
         - MachineLayer
   - type: EntityStorage
+  - type: ContainerAir
+    airVolume: 200
   - type: PlaceableSurface
     isPlaceable: false # defaults to closed.
   - type: EntityStorageVisuals

@@ -13,6 +13,8 @@
     breakOnAccessBreaker: false
   - type: EntityStorage
     capacity: 1 # Its smol.
+  - type: ContainerAir
+    airVolume: 200
   # - type: EntityTableContainerFill
     # containers:
       # entity_storage:

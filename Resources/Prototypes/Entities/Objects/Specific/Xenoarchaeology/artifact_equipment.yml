@@ -47,6 +47,8 @@
       whitelist:
         components:
         - XenoArtifact
+    - type: ContainerAir
+      airVolume: 200
     - type: Weldable
     - type: SuppressArtifactContainer
     - type: RadiationBlockingContainer

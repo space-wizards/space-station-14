@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server.Atmos.EntitySystems;
 using Content.Server.Explosion.EntitySystems;
 using Content.Server.Resist;
 using Content.Server.Storage.Components;
@@ -8,15 +9,15 @@ using Content.Shared.Coordinates;
 using Content.Shared.DoAfter;
 using Content.Shared.Lock;
 using Content.Shared.Mind.Components;
+using Content.Shared.Shuttles.Components;
 using Content.Shared.Station.Components;
 using Content.Shared.Storage.Components;
 using Content.Shared.Storage.EntitySystems;
 using Content.Shared.Tools.Systems;
 using Robust.Shared.Containers;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
-using Robust.Shared.Prototypes;
-using Content.Shared.Shuttles.Components;
 
 namespace Content.Server.Storage.EntitySystems;
 
@@ -26,22 +27,14 @@ public sealed partial class BluespaceLockerSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedContainerSystem _containerSystem = default!;
     [Dependency] private EntityStorageSystem _entityStorage = default!;
+    [Dependency] private ContainerAirSystem _containerAir = default!;
     [Dependency] private WeldableSystem _weldableSystem = default!;
     [Dependency] private LockSystem _lockSystem = default!;
     [Dependency] private SharedDoAfterSystem _doAfterSystem = default!;
     [Dependency] private SharedTransformSystem _transformSystem = default!;
     [Dependency] private ExplosionSystem _explosionSystem = default!;
 
-    public override void Initialize()
-    {
-        base.Initialize();
-
-        SubscribeLocalEvent<BluespaceLockerComponent, ComponentStartup>(OnStartup);
-        SubscribeLocalEvent<BluespaceLockerComponent, StorageBeforeOpenEvent>(PreOpen);
-        SubscribeLocalEvent<BluespaceLockerComponent, StorageAfterCloseEvent>(PostClose);
-        SubscribeLocalEvent<BluespaceLockerComponent, BluespaceLockerDoAfterEvent>(OnDoAfter);
-    }
-
+    [SubscribeLocalEvent]
     private void OnStartup(EntityUid uid, BluespaceLockerComponent component, ComponentStartup args)
     {
         GetTarget(uid, component, true);
@@ -67,6 +60,7 @@ public sealed partial class BluespaceLockerSystem : EntitySystem
         Spawn(effectSourceComponent.BehaviorProperties.BluespaceEffectPrototype, effectTargetUid.ToCoordinates());
     }
 
+    [SubscribeLocalEvent]
     private void PreOpen(EntityUid uid, BluespaceLockerComponent component, ref StorageBeforeOpenEvent args)
     {
         EntityStorageComponent? entityStorageComponent = null;
@@ -110,10 +104,12 @@ public sealed partial class BluespaceLockerSystem : EntitySystem
                 }
 
             // Move contained air
-            if (component.BehaviorProperties.TransportGas)
+            if (component.BehaviorProperties.TransportGas &&
+                _containerAir.TryGetAir(uid, out var air) &&
+                _containerAir.TryGetAir(target.Value.uid, out var targetAir))
             {
-                entityStorageComponent.Air.CopyFrom(target.Value.storageComponent.Air);
-                target.Value.storageComponent.Air.Clear();
+                air.CopyFrom(targetAir);
+                targetAir.Clear();
             }
 
             // Bluespace effects
@@ -267,17 +263,19 @@ public sealed partial class BluespaceLockerSystem : EntitySystem
         }
     }
 
+    [SubscribeLocalEvent]
     private void PostClose(EntityUid uid, BluespaceLockerComponent component, ref StorageAfterCloseEvent args)
     {
         PostClose(uid, component);
     }
 
-    private void OnDoAfter(EntityUid uid, BluespaceLockerComponent component, DoAfterEvent args)
+    [SubscribeLocalEvent]
+    private void OnDoAfter(Entity<BluespaceLockerComponent> ent, ref BluespaceLockerDoAfterEvent args)
     {
         if (args.Handled || args.Cancelled)
             return;
 
-        PostClose(uid, component, false);
+        PostClose(ent.Owner, ent.Comp, false);
 
         args.Handled = true;
     }
@@ -327,10 +325,12 @@ public sealed partial class BluespaceLockerSystem : EntitySystem
             }
 
         // Move contained air
-        if (component.BehaviorProperties.TransportGas)
+        if (component.BehaviorProperties.TransportGas &&
+            _containerAir.TryGetAir(target.Value.uid, out var targetAir) &&
+            _containerAir.TryGetAir(uid, out var air))
         {
-            target.Value.storageComponent.Air.CopyFrom(entityStorageComponent.Air);
-            entityStorageComponent.Air.Clear();
+            targetAir.CopyFrom(air);
+            air.Clear();
         }
 
         // Open and empty target
