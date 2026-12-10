@@ -17,9 +17,9 @@
   - type: RetractableItemAction
     spawnedPrototype: Armblade
     summonSounds:
-      collection: gib # Placeholder
+      collection: armblade
     retractSounds:
-      collection: gib # Placeholder
+      collection: armblade
   - type: ChangelingHorrorDisable
     toggleOff: true
 
@@ -477,6 +477,7 @@
     useDelay: 20 # rebalanced
     raiseOnAction: true
   - type: ScreechAction
+    screechSound: /Audio/Effects/Changeling/changeling_screech_strong.ogg
     range: 8
     effects:
     - !type:MovementSpeedModifier
@@ -672,7 +673,7 @@
       cleanseRate: 5
     - !type:PlaySound
       sound:
-        path: /Audio/Effects/lightburn.ogg # Good god please grant us more SFX
+        collection: RapidRecovery # Good god please grant us more SFX // I'm here to rescue you. I love you.
 
 - type: entity
   parent: BaseAction

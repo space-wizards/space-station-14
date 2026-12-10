@@ -68,7 +68,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: Blood
-        Quantity: 50
+        Quantity: 100
   - type: CombatMode
   - type: MeleeWeapon
     soundHit:
@@ -107,4 +107,3 @@
   suffix: "Salvage Ruleset"
   components:
   - type: SalvageMobRestrictions
-
