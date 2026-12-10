@@ -43,7 +43,10 @@ changeling-catalog-night-vision-name = Night Vision
 changeling-catalog-night-vision-desc = You modify your photoreceptors and heighten your senses as to become able to see in complete darkness.
 
 changeling-catalog-horror-form-name = Horror Form
-changeling-catalog-horror-form-desc = Turns you into a nigh-unstoppable juggernaut. Using this ability is exhausting, as it burns through DNA points. When running out of DNA, you will be forced out of this form and stunned. Needs 3 devours to be purchased.
+changeling-catalog-horror-form-desc = Adds a night-unstoppable juggernaut to your transformation menu. While transformed, it will burn through your DNA points and stun you when you run out. Transforming back early safely avoids the stun.
+
+                                      Needs 3 devours to be purchased.
+                                      Can only be used when alive and unrestrained.
 
 changeling-catalog-fleshtomb-name = Fleshtomb
 changeling-catalog-fleshtomb-desc = Preserve a corpse in a fleshy prison, slowly harvesting their DNA. It is very fragile and must be preserved in proper atmosphere to not fall apart.
