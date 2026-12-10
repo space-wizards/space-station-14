@@ -103,11 +103,13 @@
     solutions:
     - SolutionCryoBuffer
   - type: CryoPod
-  - type: CryoPodAir
   - type: Climbable # so that ejected bodies don't get stuck
     vaultable: false
   - type: ContainerTemperature
     coldDamageThreshold: 213
+  - type: ContainerAir
+    airVolume: 2000
+    airtight: true
   - type: GuideHelp
     guides:
     - Cryogenics
