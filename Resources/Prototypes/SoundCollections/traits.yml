@@ -76,9 +76,16 @@
   - /Audio/Voice/Zombie/zombie-2.ogg
   - /Audio/Voice/Zombie/zombie-3.ogg
   - /Audio/Voice/Vox/shriek1.ogg
+# Changeling sounds
   - /Audio/Effects/Changeling/devour_consume.ogg
   - /Audio/Effects/Changeling/devour_windup.ogg
+  - /Audio/Effects/Changeling/horror_consume.ogg
   - /Audio/Effects/Changeling/changeling_transform.ogg
+  - /Audio/Effects/Changeling/armblade1.ogg
+  - /Audio/Effects/Changeling/armblade2.ogg
+  - /Audio/Effects/Changeling/armblade3.ogg
+  - /Audio/Effects/Changeling/headslug_infest.ogg
+
   - /Audio/Effects/gib1.ogg
   - /Audio/Effects/gib2.ogg
   - /Audio/Effects/gib3.ogg

@@ -1081,9 +1081,9 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: Sugar
-        Quantity: 40
+        Quantity: 80
       - ReagentId: Butter
-        Quantity: 20
+        Quantity: 40
   - type: Solution
     solution:
       reagents:

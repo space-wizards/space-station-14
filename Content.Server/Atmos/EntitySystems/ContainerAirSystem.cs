@@ -1,4 +1,4 @@
-﻿using System.Diagnostics.CodeAnalysis;
+using System.Diagnostics.CodeAnalysis;
 using Content.Server.Atmos.Components;
 using Content.Shared.Atmos;
 using JetBrains.Annotations;
