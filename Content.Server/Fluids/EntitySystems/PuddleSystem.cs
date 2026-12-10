@@ -50,8 +50,6 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
 
         SubscribeLocalEvent<PuddleComponent, SpreadNeighborsEvent>(OnPuddleSpread);
         SubscribeLocalEvent<PuddleComponent, SlipEvent>(OnPuddleSlip);
-
-        SubscribeLocalEvent<PuddleBlockerComponent, AnchorStateChangedEvent>(OnBlockerAnchored);
     }
 
     // TODO: This can be predicted once https://github.com/space-wizards/RobustToolbox/pull/5849 is merged
@@ -357,17 +355,18 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
         return split;
     }
 
+    [SubscribeLocalEvent]
     private void OnBlockerAnchored(Entity<PuddleBlockerComponent> ent, ref AnchorStateChangedEvent args)
     {
         if (!args.Anchored)
             return;
 
         var xform = Transform(ent);
-        if (xform.GridUid is null || !TryComp<MapGridComponent>(xform.GridUid, out var grid))
+        if (!TryComp<MapGridComponent>(xform.GridUid, out var grid))
             return;
 
         var tile = _map.TileIndicesFor(xform.GridUid.Value, grid, xform.Coordinates);
-        var anchored = _map.GetAnchoredEntitiesEnumerator(xform.GridUid.Value, grid, tile);
+        var anchored = _map.GetAnchoredEntities(xform.GridUid.Value, grid, tile);
 
         while (anchored.MoveNext(out var uid))
         {
@@ -512,7 +511,7 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
         if (!TryComp<MapGridComponent>(gridId, out var mapGrid))
             return false;
 
-        var blockers = _map.GetAnchoredEntitiesEnumerator(gridId, mapGrid, tileRef.GridIndices);
+        var blockers = _map.GetAnchoredEntities(gridId, mapGrid, tileRef.GridIndices);
         while (blockers.MoveNext(out var ent))
         {
             if (_puddleBlockerQuery.HasComponent(ent.Value))
