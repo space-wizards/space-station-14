@@ -68,7 +68,7 @@ public sealed partial class MultipartMachineSystem : SharedMultipartMachineSyste
 
             _metaData.SetEntityName(ghostEnt, entProto.Name);
             _metaData.SetEntityDescription(ghostEnt, entProto.Description);
-            QueueDel(protoEnt);
+            Del(protoEnt);
         }
     }
 
