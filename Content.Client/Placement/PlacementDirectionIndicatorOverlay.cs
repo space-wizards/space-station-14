@@ -11,8 +11,8 @@ using Robust.Shared.Prototypes;
 namespace Content.Client.Placement;
 
 /// <summary>
-/// Draws a directional arrow during entity placement preview for any entity prototype
-/// that has a <see cref="PlacementDirectionIndicatorComponent"/>.
+/// Draws a placement direction indicator during entity placement preview for any
+/// entity prototype that has a <see cref="PlacementDirectionIndicatorComponent"/>.
 /// </summary>
 public sealed partial class PlacementDirectionIndicatorOverlay : Overlay
 {

@@ -4,7 +4,7 @@ using Robust.Shared.Utility;
 namespace Content.Client.Placement;
 
 /// <summary>
-/// Marker component that causes a directional arrow to be drawn during placement preview.
+/// Causes a placement direction indicator to be drawn during placement preview.
 /// </summary>
 [RegisterComponent]
 public sealed partial class PlacementDirectionIndicatorComponent : Component
