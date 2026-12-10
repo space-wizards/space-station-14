@@ -479,6 +479,9 @@ public sealed partial class DamageableSystem
         return ev.CanDamage;
     }
 
+    /// <summary>
+    /// Returns the <see cref="DamageModel"/> an entity is using, <see cref="DamageModel.None"/> if it can't take damage.
+    /// </summary>
     public DamageModel GetDamageModel(Entity<DamageableComponent?> ent)
     {
         if (!_damageableQuery.Resolve(ent, ref ent.Comp, false))
