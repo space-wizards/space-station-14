@@ -40,7 +40,7 @@
   conditions:
   - !type:ListingLimitedStockCondition
     stock: 1
-  productComponents: ChangelingVoiceMimicDummy
+  productAction: ActionChangelingVoiceMimic
 
 - type: listing
   id: ChangelingBiodegrade
