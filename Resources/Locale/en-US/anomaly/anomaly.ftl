@@ -32,6 +32,7 @@ anomaly-scanner-particle-unstable-unknown = - [color=plum]Unstable type:[/color]
 anomaly-scanner-particle-containment-unknown = - [color=goldenrod]Containment type:[/color] [color=red]ERROR[/color]
 anomaly-scanner-particle-transformation-unknown = - [color=#6b75fa]Transformation type:[/color] [color=red]ERROR[/color]
 anomaly-scanner-pulse-timer = Time until next pulse: [color=gray]{$time}[/color]
+anomaly-scanner-doafter-examine = { CAPITALIZE(SUBJECT($user)) } {CONJUGATE-BE($user)} [color=plum]scanning an anomaly[/color].
 
 anomaly-gorilla-core-slot-name = Anomaly core
 anomaly-gorilla-charge-none = It has no [bold]anomaly core[/bold] inside of it.
@@ -69,9 +70,6 @@ anomaly-generator-charges = {$charges ->
     *[other] {$charges} charges
 }
 anomaly-generator-announcement = An anomaly has been generated!
-
-anomaly-command-pulse = Pulses a target anomaly
-anomaly-command-supercritical = Makes a target anomaly go supercritical
 
 # Flavor text on the footer
 anomaly-generator-flavor-left = Anomaly may spawn inside the operator.

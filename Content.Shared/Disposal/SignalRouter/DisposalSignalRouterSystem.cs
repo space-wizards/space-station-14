@@ -1,8 +1,9 @@
-using Content.Shared.DeviceLinking;
 using Content.Shared.DeviceLinking.Events;
 using Content.Shared.Disposal.Tube;
 using Content.Shared.Disposal.Unit;
 using System.Linq;
+using Content.Shared.DeviceLinking.Payloads;
+using Content.Shared.DeviceLinking.Systems;
 
 namespace Content.Shared.Disposal.SignalRouter;
 
@@ -11,7 +12,7 @@ namespace Content.Shared.Disposal.SignalRouter;
 /// </summary>
 public sealed partial class DisposalSignalRouterSystem : EntitySystem
 {
-    [Dependency] private SharedDeviceLinkSystem _deviceLink = default!;
+    [Dependency] private DeviceLinkSystem _deviceLink = default!;
     [Dependency] private DisposalTubeSystem _disposalTube = default!;
 
     public override void Initialize()
@@ -38,6 +39,13 @@ public sealed partial class DisposalSignalRouterSystem : EntitySystem
             : args.Port == ent.Comp.OnPort;
 
         Dirty(ent);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnLogicSignalReceived(Entity<DisposalSignalRouterComponent> ent, ref SignalReceivedEvent<LogicStatePayload> args)
+    {
+        SignalReceivedEvent ev = args;
+        OnSignalReceived(ent, ref ev);
     }
 
     private void OnGetNextDirection(Entity<DisposalSignalRouterComponent> ent, ref GetDisposalsNextDirectionEvent args)

@@ -1,5 +1,6 @@
 using System.Buffers;
 using System.Diagnostics;
+using System.Numerics.Tensors;
 using Content.Server.NodeContainer.NodeGroups;
 using Content.Shared.Atmos;
 using Content.Shared.Atmos.Components;
@@ -366,10 +367,9 @@ public partial class AtmosphereSystem
                 mixtMoles[i] = mixture.TotalMoles;
             }
 
-            // TODO NumericsHelpers need a method that substitutes NaNs with zeros. AVX-512 has one iirc but for 256/128 we need to do some masking bs
-            NumericsHelpers.Multiply(mixtMoles, Atmospherics.R);
-            NumericsHelpers.Multiply(mixtMoles, mixtTemp);
-            NumericsHelpers.Divide(mixtMoles, mixtVol, pressures);
+            TensorPrimitives.Multiply(mixtMoles, Atmospherics.R, mixtMoles);
+            TensorPrimitives.Multiply(mixtMoles, mixtTemp, mixtMoles);
+            TensorPrimitives.Divide(mixtMoles, mixtVol, pressures);
         }
         finally
         {
@@ -539,13 +539,26 @@ public partial class AtmosphereSystem
     [PublicAPI]
     public TileMixtureEnumerator GetAdjacentTileMixtures(Entity<GridAtmosphereComponent?> grid, Vector2i tile, bool includeBlocked = false, bool excite = false)
     {
-        // TODO ATMOS includeBlocked and excite parameters are unhandled currently.
+        // TODO ATMOS includeBlocked parameter is unhandled currently.
         if (!_gridAtmosQuery.Resolve(grid, ref grid.Comp, false))
             return TileMixtureEnumerator.Empty;
 
-        return !grid.Comp.Tiles.TryGetValue(tile, out var atmosTile)
-            ? TileMixtureEnumerator.Empty
-            : new TileMixtureEnumerator(atmosTile.AdjacentTiles);
+        if (!grid.Comp.Tiles.TryGetValue(tile, out var atmosTile))
+            return TileMixtureEnumerator.Empty;
+
+        if (excite)
+        {
+            foreach (var adjacent in atmosTile.AdjacentTiles)
+            {
+                if (adjacent == null)
+                    continue;
+
+                AddActiveTile(grid.Comp, adjacent);
+                InvalidateVisuals(grid.Owner, adjacent.GridIndices);
+            }
+        }
+
+        return new TileMixtureEnumerator(atmosTile.AdjacentTiles);
     }
 
     /// <summary>
