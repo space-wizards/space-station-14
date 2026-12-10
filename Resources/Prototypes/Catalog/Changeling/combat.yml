@@ -33,4 +33,3 @@
     lock: true
   productEvent: !type:ChangelingUnlockHorrorEvent
   raiseProductEventOnUser: true
-
