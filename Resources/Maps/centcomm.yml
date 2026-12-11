@@ -4,7 +4,7 @@ meta:
   engineVersion: 298.0.0
   forkId: ""
   forkVersion: ""
-  time: 12/10/2026 00:11:17
+  time: 12/11/2026 13:57:03
   entityCount: 9842
 maps: []
 grids:
@@ -26336,17 +26336,6 @@ entities:
     - type: Transform
       parent: 1668
       pos: 24.5,11.5
-  - uid: 1625
-    components:
-    - type: Transform
-      parent: 1668
-      pos: 24.5,12.5
-  - uid: 1626
-    components:
-    - type: Transform
-      parent: 1668
-      rot: 1.5707963267948966 rad
-      pos: 22.5,12.5
   - uid: 1627
     components:
     - type: Transform
@@ -26361,18 +26350,6 @@ entities:
       parent: 1668
       rot: -1.5707963267948966 rad
       pos: 23.5,10.5
-  - uid: 1751
-    components:
-    - type: Transform
-      parent: 1668
-      rot: 3.141592653589793 rad
-      pos: 22.5,10.5
-  - uid: 2085
-    components:
-    - type: Transform
-      parent: 1668
-      rot: -1.5707963267948966 rad
-      pos: 24.5,10.5
   - uid: 3264
     components:
     - type: Transform
@@ -26482,6 +26459,29 @@ entities:
       pos: -0.5,32.5
 - proto: ConveyorBeltRight
   entities:
+  - uid: 1625
+    components:
+    - type: Transform
+      parent: 1668
+      rot: -1.5707963267948966 rad
+      pos: 24.5,10.5
+  - uid: 1626
+    components:
+    - type: Transform
+      parent: 1668
+      rot: 3.141592653589793 rad
+      pos: 22.5,10.5
+  - uid: 1751
+    components:
+    - type: Transform
+      parent: 1668
+      rot: 1.5707963267948966 rad
+      pos: 22.5,12.5
+  - uid: 2085
+    components:
+    - type: Transform
+      parent: 1668
+      pos: 24.5,12.5
   - uid: 3646
     components:
     - type: Transform
@@ -53287,7 +53287,7 @@ entities:
           sink: Forward
         - source: Off
           sink: Off
-        2085:
+        1626:
         - source: On
           sink: Forward
         - source: Off
@@ -53297,7 +53297,7 @@ entities:
           sink: Forward
         - source: Off
           sink: Off
-        1625:
+        1751:
         - source: On
           sink: Forward
         - source: Off
@@ -53307,12 +53307,12 @@ entities:
           sink: Forward
         - source: Off
           sink: Off
-        1626:
+        2085:
         - source: On
           sink: Forward
         - source: Off
           sink: Off
-        1751:
+        1625:
         - source: On
           sink: Forward
         - source: Off
