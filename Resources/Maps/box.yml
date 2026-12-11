@@ -4,7 +4,7 @@ meta:
   engineVersion: 298.0.0
   forkId: ""
   forkVersion: ""
-  time: 12/09/2026 22:19:16
+  time: 12/11/2026 13:23:27
   entityCount: 28889
 maps:
 - 780
@@ -79253,11 +79253,6 @@ entities:
       parent: 8364
       rot: 1.5707963267948966 rad
       pos: 20.5,28.5
-  - uid: 9263
-    components:
-    - type: Transform
-      parent: 8364
-      pos: 22.5,28.5
   - uid: 9935
     components:
     - type: Transform
@@ -79396,6 +79391,11 @@ entities:
     - type: Transform
       parent: 8364
       pos: -57.5,-15.5
+  - uid: 9263
+    components:
+    - type: Transform
+      parent: 8364
+      pos: 22.5,28.5
 - proto: CorporateCircuitBoard
   entities:
   - uid: 27914
