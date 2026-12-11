@@ -101,7 +101,7 @@
 - type: entity
   id: TowelColorCentcom
   name: centcomm towel
-  parent: [BaseTowel, BaseCentcommContraband]
+  parent: BaseTowel
   components:
   - type: Sprite
     layers:

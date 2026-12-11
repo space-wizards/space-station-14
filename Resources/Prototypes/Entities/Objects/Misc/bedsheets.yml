@@ -56,7 +56,7 @@
 
 - type: entity
   id: BedsheetCaptain
-  parent: [BedsheetBase, BaseCommandContraband]
+  parent: BedsheetBase
   name: captain's bedsheet
   description: It has a Nanotrasen symbol on it, and was woven with a revolutionary new kind of thread guaranteed to have 0.01% permeability for most non-chemical substances, popular among most modern captains.
   components:
@@ -70,7 +70,7 @@
 
 - type: entity
   id: BedsheetCE
-  parent: [BedsheetBase, BaseCommandContraband]
+  parent: BedsheetBase
   name: ce's bedsheet
   description: It's decorated with a wrench emblem. It's highly reflective and stain resistant, so you don't need to worry about ruining it with oil.
   components:
@@ -85,7 +85,7 @@
 - type: entity
   id: BedsheetCentcom
   parent: [BedsheetBase, BaseCentcommContraband]
-  name: CentComm bedsheet
+  name: centcomm bedsheet
   description: Woven with advanced nanothread for warmth as well as being very decorated, essential for all officials.
   components:
   - type: Sprite
@@ -109,7 +109,7 @@
 
 - type: entity
   id: BedsheetCMO
-  parent: [BedsheetBase, BaseCommandContraband]
+  parent: BedsheetBase
   name: cmo's bedsheet
   description: It's a sterilized blanket that has a cross emblem. There's some cat fur on it, likely from Runtime.
   components:
@@ -165,7 +165,7 @@
 
 - type: entity
   id: BedsheetHOP
-  parent: [BedsheetBase, BaseCommandContraband]
+  parent: BedsheetBase
   name: hop's bedsheet
   description: It's decorated with a key emblem. For those rare moments when you can rest and cuddle with Ian without someone screaming for you over the radio.
   components:
@@ -179,7 +179,7 @@
 
 - type: entity
   id: BedsheetHOS
-  parent: [BedsheetBase, BaseCommandContraband]
+  parent: BedsheetBase
   name: hos's bedsheet
   description: It's decorated with a shield emblem. While crime doesn't sleep, you do, but you are still THE LAW!
   components:
@@ -256,7 +256,7 @@
 
 - type: entity
   id: BedsheetQM
-  parent: [BedsheetBase, BaseCommandContraband]
+  parent: BedsheetBase
   name: qm's bedsheet
   components:
   - type: Sprite
@@ -279,7 +279,7 @@
 
 - type: entity
   id: BedsheetRD
-  parent: [BedsheetBase, BaseCommandContraband]
+  parent: BedsheetBase
   name: rd's bedsheet
   description: It appears to have a beaker emblem, and is made out of fire-resistant material, although it probably won't protect you in the event of fires you're familiar with every day.
   components:
@@ -348,7 +348,7 @@
 
 - type: entity
   id: BedsheetWiz
-  parent: [BedsheetBase, BaseMagicalContraband]
+  parent: BedsheetBase
   name: wizard's bedsheet
   description: A special fabric enchanted with magic so you can have an enchanted night. It even glows!
   components:
