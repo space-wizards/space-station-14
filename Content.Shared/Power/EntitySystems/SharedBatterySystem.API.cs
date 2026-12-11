@@ -86,7 +86,7 @@ public abstract partial class SharedBatterySystem
     [PublicAPI]
     public bool TryUseCharge(Entity<BatteryComponent?> ent, float amount)
     {
-        if (!Resolve(ent, ref ent.Comp, false) || amount > GetCharge(ent))
+        if (!float.IsFinite(amount) || amount < 0f || !Resolve(ent, ref ent.Comp, false) || amount > GetCharge(ent))
             return false;
 
         UseCharge(ent, amount);
