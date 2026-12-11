@@ -75,7 +75,11 @@ public readonly record struct DamageDealtEvent(DamageSpecifier Damage, EntityUid
     public readonly DamageableComponent Damageable = Damageable;
 }
 
-[Obsolete("Will be replaced with damage-model specific events; general 'took damage' can be served by DamageDealtEvent")]
+/// <summary>
+/// Event raised when an entity with <see cref="DamageableComponent" /> has taken some amount of damage.
+/// It is called after <see cref="DamageDealtEvent"/> has already been handled by the damage model.
+/// It would be more accurate to think of this as a PostDamageChangedEvent
+/// </summary>
 public sealed class DamageChangedEvent : EntityEventArgs
 {
     /// <summary>
