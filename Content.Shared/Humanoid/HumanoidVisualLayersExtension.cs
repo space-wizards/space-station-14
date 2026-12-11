@@ -32,6 +32,7 @@ namespace Content.Shared.Humanoid
             switch (layer)
             {
                 case HumanoidVisualLayers.Head:
+                    yield return HumanoidVisualLayers.Special;
                     yield return HumanoidVisualLayers.Snout;
                     yield return HumanoidVisualLayers.Eyes;
                     yield return HumanoidVisualLayers.Eyelids;
