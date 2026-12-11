@@ -218,9 +218,9 @@
     handItems:
     - ArmbladeDull
     spawnSound:
-      collection: gib # Same as ActionRetractableItemArmblade
+      collection: armblade # Same as ActionRetractableItemArmblade
     despawnSound:
-      collection: gib # Same as ActionRetractableItemArmblade
+      collection: armblade # Same as ActionRetractableItemArmblade
 
 # The horror form needs to be handless; this serves as a very hacky fix for it.
 - type: entity
@@ -232,3 +232,12 @@
     handItems:
     - ArmbladeHorror
     - ArmbladeHorror
+
+- type: entity
+  parent: StatusEffectBase
+  id: StatusEffectGlowing
+  name: Glowing
+  components:
+  - type: PointLight
+    radius: 6.0
+    color: "#fffb00"
