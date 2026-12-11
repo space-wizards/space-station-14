@@ -258,13 +258,10 @@ public abstract partial class MechSystem : EntitySystem
         mechComponent.CurrentSelectedEquipment = equipment;
         Dirty(mech, mechComponent);
 
-        if (!_net.IsServer)
-            return;
-
         var popupString = equipment != null
             ? Loc.GetString("mech-equipment-select-popup", ("item", equipment))
             : Loc.GetString("mech-equipment-select-none-popup");
 
-        _popup.PopupEntity(popupString, mech);
+        _popup.PopupEntity(popupString, mech, pilot);
     }
 }
