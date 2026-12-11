@@ -2,6 +2,7 @@ using System.Linq;
 using Content.Shared.FixedPoint;
 using Content.Shared.Mech.Components;
 using Content.Shared.Mech.Equipment.Components;
+using Content.Shared.PowerCell.Components;
 using JetBrains.Annotations;
 
 namespace Content.Shared.Mech.Systems;
@@ -140,25 +141,55 @@ public abstract partial class MechSystem
     }
 
     /// <summary>
-    /// Attempts to change the amount of energy in the mech.
+    /// Inserts a power cell into the mech's battery slot.
     /// </summary>
     /// <param name="uid">The mech itself.</param>
-    /// <param name="delta">The change in energy.</param>
-    /// <param name="component"></param>
-    /// <returns>If the energy was successfully changed.</returns>
+    /// <param name="toInsert">The power cell to insert.</param>
     [PublicAPI]
-    public virtual bool TryChangeEnergy(EntityUid uid, FixedPoint2 delta, MechComponent? component = null)
+    public bool InsertBattery(EntityUid uid, EntityUid toInsert)
     {
-        if (!Resolve(uid, ref component))
+        if (!HasComp<MechComponent>(uid) ||
+            !TryComp<PowerCellSlotComponent>(uid, out var powerCellSlot) ||
+            !_powerCell.TryGetBatteryFromEntityOrSlot(toInsert, out _))
+        {
             return false;
+        }
 
-        if (component.Energy + delta < 0)
-            return false;
+        return _itemSlots.TryInsert(uid, powerCellSlot.CellSlotId, toInsert, null);
+    }
 
-        component.Energy = FixedPoint2.Clamp(component.Energy + delta, 0, component.MaxEnergy);
-        Dirty(uid, component);
-        UpdateUserInterface(uid, component);
-        return true;
+    /// <summary>
+    /// Ejects the power cell from the mech's battery slot.
+    /// </summary>
+    /// <param name="uid">The mech itself.</param>
+    [PublicAPI]
+    public bool RemoveBattery(EntityUid uid)
+    {
+        return HasComp<MechComponent>(uid) && _powerCell.TryEjectBatteryFromSlot(uid, out _);
+    }
+
+    /// <summary>
+    /// Attempts to spend energy from the mech's battery.
+    /// </summary>
+    /// <param name="uid">The mech itself.</param>
+    /// <param name="amount">The amount of energy to spend.</param>
+    /// <returns>Whether the energy was successfully spent.</returns>
+    [PublicAPI]
+    public bool TryUseEnergy(EntityUid uid, float amount)
+    {
+        return HasComp<MechComponent>(uid) && _powerCell.TryUseCharge(uid, amount);
+    }
+
+    /// <summary>
+    /// Checks if the mech's battery has enough charge for the given energy cost.
+    /// </summary>
+    /// <param name="uid">The mech itself.</param>
+    /// <param name="amount">The amount of energy to spend.</param>
+    /// <returns>Whether the mech has enough charge to spend the energy.</returns>
+    [PublicAPI]
+    public bool CanUseEnergy(EntityUid uid, float amount)
+    {
+        return HasComp<MechComponent>(uid) && _powerCell.HasCharge(uid, amount);
     }
 
     /// <summary>

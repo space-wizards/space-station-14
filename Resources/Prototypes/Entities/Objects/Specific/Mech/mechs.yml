@@ -106,7 +106,15 @@
     containers:
       mech-pilot-slot: !type:ContainerSlot
       mech-equipment-container: !type:Container
-      mech-battery-slot: !type:ContainerSlot
+  - type: PowerCellSlot
+    cellSlotId: mech-battery-slot
+    fitsInCharger: true
+  - type: ItemSlots
+    slots:
+      mech-battery-slot:
+        name: power-cell-slot-component-slot-name-default
+        disableEject: true
+        swap: false
   - type: Damageable
     damageModifierSet: SteelMod
   - type: FootstepModifier
