@@ -11,7 +11,7 @@ public sealed partial class ThrowVelocityModifierSystem : EntitySystem
 {
     [Dependency] private SharedPhysicsSystem _physics = default!;
 
-    [Dependency] private EntityQuery<PhysicsComponent> _physicsQuery = default!;
+    [Dependency] private EntityQuery<PhysicsComponent> _physicsQuery;
 
     [SubscribeLocalEvent]
     private void OnThrown(Entity<ThrowVelocityModifierComponent> ent, ref ThrownEvent args)

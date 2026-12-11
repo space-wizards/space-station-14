@@ -1,9 +1,11 @@
+using Robust.Shared.GameStates;
+
 namespace Content.Shared.Throwing;
 
 /// <summary>
 /// Applies veolicty multiplier on thrown item.
 /// </summary>
-[RegisterComponent]
+[RegisterComponent, NetworkedComponent]
 public sealed partial class ThrowVelocityModifierComponent : Component
 {
     /// <summary>
