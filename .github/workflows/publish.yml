@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Optional version tag to apply to the released commit and push (used as-is, e.g. 'v2026.08.0'. See the last used version number at https://github.com/space-wizards/space-station-14/tags); adds no tag when empty.
+        description: Version tag to apply to the released commit and push (used as-is, e.g. 'wizards-2027-01-v1'. See the last used version number at https://github.com/space-wizards/space-station-14/tags); adds no tag when empty.
         required: false
         type: string
       dry_run:
