@@ -4,7 +4,7 @@ meta:
   engineVersion: 298.0.0
   forkId: ""
   forkVersion: ""
-  time: 12/11/2026 13:48:39
+  time: 12/11/2026 14:52:07
   entityCount: 27226
 maps:
 - 1
@@ -7462,7 +7462,7 @@ entities:
       pos: -131.5,-45.5
     - type: Door
       state: Opening
-      secondsUntilStateChange: -102965.32
+      secondsUntilStateChange: -102990.95
     - type: DeviceLinkSource
       lastSignals:
         DoorStatus: True
@@ -158480,6 +158480,13 @@ entities:
           sink: Forward
         - source: Middle
           sink: Off
+        27037:
+        - source: Left
+          sink: Reverse
+        - source: Right
+          sink: Forward
+        - source: Middle
+          sink: Off
     - type: Label
       currentLabel: Space Conveyor
     - type: NameModifier
@@ -175672,7 +175679,7 @@ entities:
       pos: -54.5,-25.5
     - type: Door
       state: Opening
-      secondsUntilStateChange: -303072.12
+      secondsUntilStateChange: -303097.75
     - type: DeviceLinkSource
       lastSignals:
         DoorStatus: True
