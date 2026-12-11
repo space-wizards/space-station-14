@@ -224,7 +224,7 @@ public sealed partial class RevenantComponent : Component
             { "Cold", 200 },
         }
     };
-    
+
     /// The scaling for passively chilling surroundings.
     /// </summary>
     [DataField]
