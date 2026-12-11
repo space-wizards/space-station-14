@@ -135,7 +135,7 @@ public sealed partial class CartridgeLoaderSystem
         if (!GetDiskPrograms(ent).Contains(program))
             return false;
 
-        PredictedQueueDel(program);
+        QueueDel(program);
 
         return true;
     }
@@ -152,6 +152,9 @@ public sealed partial class CartridgeLoaderSystem
             return false;
 
         if (MetaData(cartridge).EntityPrototype is not { } cartridgeProto)
+            return false;
+
+        if (_itemSlotsSystem.GetItemOrNull(ent.Owner, CartridgeLoaderComponent.CartridgeSlotId) != cartridge)
             return false;
 
         foreach (var program in GetDiskPrograms(ent))

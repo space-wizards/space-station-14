@@ -1,14 +1,15 @@
-﻿using System.Collections.Concurrent;
+using System.Collections.Concurrent;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Content.Server.Administration.Systems;
 using Content.Server.Database;
-using Content.Server.GameTicking;
+using Content.Server.EUI;
 using Content.Shared.Administration.Logs;
 using Content.Shared.CCVar;
 using Content.Shared.Chat;
 using Content.Shared.Database;
+using Content.Shared.GameTicking;
 using Content.Shared.Mind;
 using Content.Shared.Players.PlayTimeTracking;
 using Prometheus;
@@ -29,6 +30,7 @@ public sealed partial class AdminLogManager : SharedAdminLogManager, IAdminLogMa
 {
     [Dependency] private IConfigurationManager _configuration = default!;
     [Dependency] private ILogManager _logManager = default!;
+    [Dependency] private EuiManager _euis = default!;
     [Dependency] private IServerDbManager _db = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IDynamicTypeFactory _typeFactory = default!;
@@ -631,6 +633,23 @@ public sealed partial class AdminLogManager : SharedAdminLogManager, IAdminLogMa
 
     public Task<int> CountLogs(int round)
     {
+        // Rounds in the cache are counted from memory instead of db when possible.
+        // It can briefly differ from the database due to logs getting flushed but close enough.
+        if (TryGetCache(round, out var cache))
+            return Task.FromResult(cache.Count);
+
         return _db.CountAdminLogs(round);
+    }
+
+    public void OpenEui(ICommonSession admin, string? search = null, Guid? targetPlayer = null)
+    {
+        var ui = new AdminLogsEui();
+        _euis.OpenEui(ui, admin);
+
+        List<Guid>? userList = null;
+        if (targetPlayer is not null)
+            userList = [targetPlayer.Value];
+
+        ui.SetLogFilter(search, userList);
     }
 }

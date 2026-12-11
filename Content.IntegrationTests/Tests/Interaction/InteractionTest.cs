@@ -16,6 +16,7 @@ using Content.Shared.Interaction;
 using Content.Shared.Item.ItemToggle;
 using Content.Shared.Mind;
 using Content.Shared.Players;
+using Content.Shared.Weapons.Melee;
 using Content.Shared.Weapons.Ranged.Systems;
 using Robust.Client.Input;
 using Robust.Client.State;
@@ -119,6 +120,7 @@ public abstract partial class InteractionTest : GameTest
     [SidedDependency(Side.Server)] protected SharedUserInterfaceSystem SUiSys = default!;
     [SidedDependency(Side.Server)] protected SharedCombatModeSystem SCombatMode = default!;
     [SidedDependency(Side.Server)] protected SharedGunSystem SGun = default!;
+    [SidedDependency(Side.Server)] protected SharedMeleeWeaponSystem SMelee = default!;
 
     // CLIENT dependencies
     protected IClientGameTiming CTiming => CGameTiming;
@@ -188,7 +190,7 @@ public abstract partial class InteractionTest : GameTest
 
         // Setup map.
         if (TestMapPath == null)
-            await Pair.CreateTestMap();
+            await CreateTestMap();
         else
             await Pair.LoadTestMap(TestMapPath.Value);
 

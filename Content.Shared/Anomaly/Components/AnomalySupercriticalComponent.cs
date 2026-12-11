@@ -1,4 +1,4 @@
-﻿using Robust.Shared.GameStates;
+using Robust.Shared.GameStates;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
 namespace Content.Shared.Anomaly.Components;
@@ -7,7 +7,7 @@ namespace Content.Shared.Anomaly.Components;
 /// Tracks anomalies going supercritical
 /// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
-[Access(typeof(SharedAnomalySystem))]
+[Access(typeof(AnomalySystem))]
 [AutoGenerateComponentPause]
 public sealed partial class AnomalySupercriticalComponent : Component
 {
