@@ -447,6 +447,7 @@ public sealed partial class ListingDataWithCostModifiers : ListingData
         }
     }
 
+    // Makes the listings readable via VV
     public override string ToString()
     {
         return $"{ID} - {Name}";

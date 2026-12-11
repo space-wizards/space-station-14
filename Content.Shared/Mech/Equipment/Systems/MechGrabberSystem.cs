@@ -1,7 +1,6 @@
 using System.Linq;
 using Content.Shared.DoAfter;
 using Content.Shared.Interaction;
-using Content.Shared.Mech.Components;
 using Content.Shared.Mech.Equipment.Components;
 using Content.Shared.Mech.Systems;
 using Content.Shared.Mobs.Components;
@@ -109,6 +108,7 @@ public sealed partial class MechGrabberSystem : EntitySystem
             Contents = GetNetEntityList(component.ItemContainer.ContainedEntities.ToList()),
             MaxContents = component.MaxContents
         };
+
         args.States.Add(GetNetEntity(uid), state);
     }
 
@@ -120,6 +120,10 @@ public sealed partial class MechGrabberSystem : EntitySystem
         var target = args.Target;
 
         if (args.Target == args.User || component.DoAfter != null)
+            return;
+
+        if (!TryComp<MechEquipmentComponent>(uid, out var equipmentComponent) ||
+            equipmentComponent.EquipmentOwner is not { } mech)
             return;
 
         if (TryComp<PhysicsComponent>(target, out var physics) && physics.BodyType == BodyType.Static ||
@@ -138,17 +142,13 @@ public sealed partial class MechGrabberSystem : EntitySystem
         if (_vehicle.GetOperatorOrNull(args.User) == target)
             return;
 
-        if (!TryComp<MechComponent>(args.User, out var mech))
-            return;
-
-        if (mech.Energy + component.GrabEnergyDelta < 0)
+        if (!_mech.CanUseEnergy(mech, component.GrabEnergyCost))
             return;
 
         if (!_interaction.InRangeUnobstructed(args.User, target))
             return;
 
         args.Handled = true;
-
         component.AudioStream = _audio.PlayPredicted(component.GrabSound, uid, args.User)?.Entity;
         var doAfterArgs = new DoAfterArgs(EntityManager, args.User, component.GrabDelay, new GrabberDoAfterEvent(), uid, target: target, used: uid)
         {
@@ -174,7 +174,7 @@ public sealed partial class MechGrabberSystem : EntitySystem
 
         if (!TryComp<MechEquipmentComponent>(uid, out var equipmentComponent) || equipmentComponent.EquipmentOwner == null)
             return;
-        if (!_mech.TryChangeEnergy(equipmentComponent.EquipmentOwner.Value, component.GrabEnergyDelta))
+        if (!_mech.TryUseEnergy(equipmentComponent.EquipmentOwner.Value, component.GrabEnergyCost))
             return;
 
         _container.Insert(args.Args.Target.Value, component.ItemContainer);

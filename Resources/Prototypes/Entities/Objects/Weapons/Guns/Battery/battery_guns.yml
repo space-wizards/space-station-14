@@ -21,6 +21,8 @@
       path: /Audio/Weapons/Guns/Gunshots/laser.ogg
       params:
         variation: 0.075
+    soundEmpty:
+      path: /Audio/Weapons/Guns/Empty/empty_beep.ogg
   - type: Battery
     maxCharge: 1000
     startingCharge: 1000
@@ -60,6 +62,8 @@
     selectedMode: SemiAuto
     availableModes:
     - SemiAuto
+    soundEmpty:
+      path: /Audio/Weapons/Guns/Empty/empty_beep.ogg
   - type: BatteryAmmoProvider
     proto: RedLaser
     fireCost: 62.5
@@ -87,6 +91,8 @@
       path: /Audio/Weapons/Guns/Gunshots/laser.ogg
       params:
         variation: 0.075
+    soundEmpty:
+      path: /Audio/Weapons/Guns/Empty/empty_beep.ogg
   - type: BatteryAmmoProvider
     proto: RedLightLaser
     fireCost: 50
