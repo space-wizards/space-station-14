@@ -101,7 +101,6 @@ namespace Content.Client.Body;
 // which does a TryComp for the organ's sprite, then calls
 // ApplyVisual(ent, (ent.Owner, sprite)).
 //
-// TODO: VisualBodyComp, VisualOrganMarkingsComponent, and OrganDamageVisualsComponent should share an interface.
 // TODO: VisualBodyComp stuff should always happen first. The ordering of the other comps should also be deterministic and definable.
 // TODO: Split this file out, each comp should be one file.
 //
@@ -147,12 +146,18 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
         }
     }
 
-    // This refuses to start before OrganGotInsertedEvent
-    // idk how to fix
     [SubscribeLocalEvent]
     private void OnCompStartup(Entity<VisualOrganComponent> ent, ref ComponentStartup args)
     {
         TryInitLayers(ent);
+        ApplyOrganVisual(ent);
+
+        if (Comp<OrganComponent>(ent).Body is not { } body)
+            return;
+
+        ApplyVisual(ent, body);
+
+        ent.Comp.OrganInitialized = true;
     }
 
     /// <summary>
@@ -194,11 +199,17 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
 
     private void OnOrganGotInserted(Entity<VisualOrganComponent> ent, ref OrganGotInsertedEvent args)
     {
+        if (!ent.Comp.OrganInitialized)
+            return;
+
         ApplyVisual(ent, args.Target);
     }
 
     private void OnOrganGotRemoved(Entity<VisualOrganComponent> ent, ref OrganGotRemovedEvent args)
     {
+        if (!ent.Comp.OrganInitialized)
+            return;
+
         RemoveVisual(ent, args.Target);
 
         if (ent.Comp.RemoveOverlayOnDropped)
@@ -207,6 +218,9 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
 
     private void OnOrganState(Entity<VisualOrganComponent> ent, ref AfterAutoHandleStateEvent args)
     {
+        if (!ent.Comp.OrganInitialized)
+            return;
+
         ApplyOrganVisual(ent);
 
         if (Comp<OrganComponent>(ent).Body is not { } body)
@@ -249,8 +263,7 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
         if (!TryComp<SpriteComponent>(ent, out var sprite))
             return;
 
-        if (!_sprite.LayerMapTryGet((ent.Owner, sprite), ent.Comp.Layer, out _, false)
-            && !TryInitLayers(ent))
+        if (!_sprite.LayerMapTryGet((ent.Owner, sprite), ent.Comp.Layer, out _, true))
             return;
 
         ApplyVisual(ent, (ent.Owner, sprite));
@@ -269,14 +282,36 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
         _displacement.EnsureDisplacementIsNotOnSprite((target, Comp<SpriteComponent>(target)), ent.Comp.Layer);
     }
 
+    [SubscribeLocalEvent]
+    private void OnCompStartup(Entity<VisualOrganMarkingsComponent> ent, ref ComponentStartup args)
+    {
+        if (TryComp<VisualOrganComponent>(ent, out var visual))
+            TryInitLayers((ent.Owner, visual));
+
+        ApplyOrganMarkings(ent);
+
+        if (Comp<OrganComponent>(ent).Body is not { } body)
+            return;
+
+        ApplyMarkings(ent, body);
+
+        ent.Comp.OrganInitialized = true;
+    }
+
     private void OnMarkingsGotInserted(Entity<VisualOrganMarkingsComponent> ent, ref OrganGotInsertedEvent args)
     {
+        if (!ent.Comp.OrganInitialized)
+            return;
+
         ApplyOrganMarkings(ent);
         ApplyMarkings(ent, args.Target);
     }
 
     private void OnMarkingsGotRemoved(Entity<VisualOrganMarkingsComponent> ent, ref OrganGotRemovedEvent args)
     {
+        if (!ent.Comp.OrganInitialized)
+            return;
+
         RemoveMarkings(ent, args.Target);
 
         if (ent.Comp.RemoveOverlayOnDropped)
@@ -285,6 +320,9 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
 
     private void OnMarkingsState(Entity<VisualOrganMarkingsComponent> ent, ref AfterAutoHandleStateEvent args)
     {
+        if (!ent.Comp.OrganInitialized)
+            return;
+
         RemoveOrganMarkings(ent);
         ApplyOrganMarkings(ent);
 
@@ -310,6 +348,9 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
     protected override void SetOrganMarkings(Entity<VisualOrganMarkingsComponent> ent, Dictionary<HumanoidVisualLayers, List<Marking>> markings, Dictionary<HumanoidVisualLayers, DisplacementData> displacement)
     {
         base.SetOrganMarkings(ent, markings, displacement);
+
+        if (!ent.Comp.OrganInitialized)
+            return;
 
         RemoveOrganMarkings(ent);
         ApplyOrganMarkings(ent);
@@ -375,8 +416,7 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
         if (!TryComp<SpriteComponent>(ent, out var sprite) || !TryComp<VisualOrganComponent>(ent, out var visual))
             return;
 
-        if (!_sprite.LayerMapTryGet((ent.Owner, sprite), visual.Layer, out _, false)
-            && !TryInitLayers((ent.Owner, visual)))
+        if (!_sprite.LayerMapTryGet((ent.Owner, sprite), visual.Layer, out _, true))
             return;
 
         ApplyMarkings(ent, (ent.Owner, sprite));

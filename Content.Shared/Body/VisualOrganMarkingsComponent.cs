@@ -12,7 +12,7 @@ namespace Content.Shared.Body;
 /// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState(raiseAfterAutoHandleState: true, fieldDeltas: true)]
 [Access(typeof(SharedVisualBodySystem))]
-public sealed partial class VisualOrganMarkingsComponent : Component
+public sealed partial class VisualOrganMarkingsComponent : IVisualOrganComponent
 {
     /// <summary>
     /// Defines the type of markings this organ can take
@@ -50,12 +50,6 @@ public sealed partial class VisualOrganMarkingsComponent : Component
     /// </summary>
     [ViewVariables]
     public Dictionary<EntityUid, List<Marking>> AppliedMarkingsByTarget = new();
-
-    /// <summary>
-    /// If the overlay will be removed when the organ is removed from the body.
-    /// </summary>
-    [DataField]
-    public bool RemoveOverlayOnDropped;
 }
 
 /// <summary>

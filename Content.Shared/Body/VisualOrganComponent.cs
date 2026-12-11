@@ -11,7 +11,7 @@ namespace Content.Shared.Body;
 /// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
 [Access(typeof(SharedVisualBodySystem))]
-public sealed partial class VisualOrganComponent : Component
+public sealed partial class VisualOrganComponent : IVisualOrganComponent
 {
     /// <summary>
     /// The sprite layer on the entity that this contributes to
@@ -43,12 +43,6 @@ public sealed partial class VisualOrganComponent : Component
     /// </summary>
     [DataField, AutoNetworkedField]
     public ProtoId<DisplacementDataPrototype>? Displacement;
-
-    /// <summary>
-    /// If the overlay will be removed when the organ is removed from the body.
-    /// </summary>
-    [DataField]
-    public bool RemoveOverlayOnDropped;
 
     /// <summary>
     /// If set, will change the state of the organ sprite when removed from the body if <see cref="RemoveOverlayOnDropped"> is also true.
