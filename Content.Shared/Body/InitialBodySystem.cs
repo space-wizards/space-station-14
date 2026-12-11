@@ -2,7 +2,6 @@ using System.Numerics;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
-using Robust.Shared.Prototypes; // Offbrand
 
 namespace Content.Shared.Body;
 

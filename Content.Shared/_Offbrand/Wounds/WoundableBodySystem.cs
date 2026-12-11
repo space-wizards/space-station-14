@@ -17,7 +17,7 @@ public sealed partial class WoundableBodySystem : OffbrandDamageSystem
     [Dependency] private StatusEffectsSystem _statusEffects = default!;
     [Dependency] private WoundableOrganSystem _woundableOrgan = default!;
     [Dependency] private WoundableSystem _woundable = default!;
-    [Dependency] protected IRobustRandom RobustRandom = default!;
+    [Dependency] private IRobustRandom RobustRandom = default!;
 
     public override void Initialize()
     {
