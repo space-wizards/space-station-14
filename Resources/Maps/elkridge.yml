@@ -4,7 +4,7 @@ meta:
   engineVersion: 298.0.0
   forkId: ""
   forkVersion: ""
-  time: 12/09/2026 22:39:59
+  time: 12/11/2026 13:28:26
   entityCount: 18721
 maps:
 - 1
@@ -5571,7 +5571,7 @@ entities:
       pos: 16.5,24.5
     - type: Door
       state: Opening
-      secondsUntilStateChange: -19651.523
+      secondsUntilStateChange: -19817.723
     - type: DeviceLinkSource
       lastSignals:
         DoorStatus: True
@@ -5754,7 +5754,7 @@ entities:
       pos: 4.5,-15.5
     - type: Door
       state: Opening
-      secondsUntilStateChange: -14585.926
+      secondsUntilStateChange: -14752.126
     - type: DeviceLinkSource
       lastSignals:
         DoorStatus: True
@@ -5829,7 +5829,7 @@ entities:
       pos: 9.5,-11.5
     - type: Door
       state: Opening
-      secondsUntilStateChange: -15570.325
+      secondsUntilStateChange: -15736.525
     - type: DeviceLinkSource
       lastSignals:
         DoorStatus: True
@@ -103894,6 +103894,11 @@ entities:
           sink: Forward
         - source: Off
           sink: Off
+        15420:
+        - source: On
+          sink: Forward
+        - source: Off
+          sink: Off
 - proto: SignAnomaly
   entities:
   - uid: 14567
@@ -112193,6 +112198,20 @@ entities:
         - source: Middle
           sink: Off
         7809:
+        - source: Left
+          sink: Reverse
+        - source: Right
+          sink: Forward
+        - source: Middle
+          sink: Off
+        7839:
+        - source: Left
+          sink: Reverse
+        - source: Right
+          sink: Forward
+        - source: Middle
+          sink: Off
+        7838:
         - source: Left
           sink: Reverse
         - source: Right
