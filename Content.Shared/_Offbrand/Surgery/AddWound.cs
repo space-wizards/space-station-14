@@ -21,7 +21,7 @@ public sealed partial class AddWound : IGraphAction
         {
             var woundableSystem = entityManager.System<WoundableBodySystem>();
             // woundableSystem.TryWound((uid, woundable), Wound, Damages);
-            throw new NotImplementedException($"TODO make this organ-aware...");
+            // throw new NotImplementedException($"TODO make this organ-aware...");
         }
     }
 }

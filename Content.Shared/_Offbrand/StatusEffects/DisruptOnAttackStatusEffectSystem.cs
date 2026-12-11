@@ -50,4 +50,3 @@ public sealed class DisruptOnAttackEvent(EntityUid damaged, EntityUid origin) : 
     public readonly EntityUid Damaged = damaged;
     public readonly EntityUid Origin = origin;
 }
-

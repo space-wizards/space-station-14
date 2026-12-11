@@ -35,10 +35,13 @@ namespace Content.Server.Storage.EntitySystems
 
             foreach (var entry in ungrouped)
             {
+                if (entry.PrototypeId == null)
+                    continue;
+
                 var protUid = Spawn(entry.PrototypeId, MapCoordinates.Nullspace);
 
                 // Calculate the average price of the possible spawned items
-                args.Price += _pricing.GetPrice(protUid) * entry.SpawnProbability * entry.GetAmount(getAverage: true);
+                args.Price += _pricing.GetPrice(protUid, pricingStack: args.PricingStack) * entry.SpawnProbability * entry.GetAmount(getAverage: true);
 
                 Del(protUid);
             }
@@ -47,10 +50,13 @@ namespace Content.Server.Storage.EntitySystems
             {
                 foreach (var entry in group.Entries)
                 {
+                    if (entry.PrototypeId == null)
+                        continue;
+
                     var protUid = Spawn(entry.PrototypeId, MapCoordinates.Nullspace);
 
                     // Calculate the average price of the possible spawned items
-                    args.Price += _pricing.GetPrice(protUid) *
+                    args.Price += _pricing.GetPrice(protUid, pricingStack: args.PricingStack) *
                                   (entry.SpawnProbability / group.CumulativeProbability) *
                                   entry.GetAmount(getAverage: true);
 
@@ -70,19 +76,19 @@ namespace Content.Server.Storage.EntitySystems
             if (component.Uses <= 0)
                 return;
 
-            var coords = Transform(args.User).Coordinates;
+            var xform = Transform(args.User);
             var spawnEntities = GetSpawns(component.Items, _random);
             EntityUid? entityToPlaceInHands = null;
 
             foreach (var proto in spawnEntities)
             {
-                entityToPlaceInHands = Spawn(proto, coords);
+                entityToPlaceInHands = SpawnNextToOrDrop(proto, args.User, xform);
                 _adminLogger.Add(LogType.EntitySpawn, LogImpact.Low, $"{ToPrettyString(args.User)} used {ToPrettyString(uid)} which spawned {ToPrettyString(entityToPlaceInHands.Value)}");
             }
 
             // The entity is often deleted, so play the sound at its position rather than parenting
             if (component.Sound != null)
-                _audio.PlayPvs(component.Sound, coords);
+                _audio.PlayPvs(component.Sound, xform.Coordinates);
 
             component.Uses--;
 
@@ -96,7 +102,7 @@ namespace Content.Server.Storage.EntitySystems
             }
 
             if (entityToPlaceInHands != null)
-                _hands.PickupOrDrop(args.User, entityToPlaceInHands.Value);
+                _hands.TryPickupAnyHand(args.User, entityToPlaceInHands.Value);
 
             args.Handled = true;
         }

@@ -1,9 +1,8 @@
 using System.Numerics;
 using Content.Client.StatusIcon;
 using Content.Client.UserInterface.Systems;
+using Content.Shared.Body.Systems;
 using Content.Shared.Damage.Components;
-using Content.Shared.Damage.Systems;
-using Content.Shared.FixedPoint;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
@@ -27,16 +26,15 @@ public sealed class EntityHealthBarOverlay : Overlay
 
     private readonly SharedTransformSystem _transform;
     private readonly MobStateSystem _mobStateSystem;
-    private readonly MobThresholdSystem _mobThresholdSystem;
     private readonly StatusIconSystem _statusIconSystem;
     private readonly SpriteSystem _spriteSystem;
     private readonly ProgressColorSystem _progressColor;
-    private readonly DamageableSystem _damageable;
+    private readonly HealthSeveritySystem _severity;
 
 
     public override OverlaySpace Space => OverlaySpace.WorldSpaceBelowFOV;
     public HashSet<string> DamageContainers = new();
-    public ProtoId<HealthIconPrototype>? StatusIcon;
+    public ProtoId<StatusIconPrototype>? StatusIcon;
 
     public EntityHealthBarOverlay(IEntityManager entManager, IPrototypeManager prototype)
     {
@@ -44,11 +42,10 @@ public sealed class EntityHealthBarOverlay : Overlay
         _prototype = prototype;
         _transform = _entManager.System<SharedTransformSystem>();
         _mobStateSystem = _entManager.System<MobStateSystem>();
-        _mobThresholdSystem = _entManager.System<MobThresholdSystem>();
         _statusIconSystem = _entManager.System<StatusIconSystem>();
         _spriteSystem = _entManager.System<SpriteSystem>();
         _progressColor = _entManager.System<ProgressColorSystem>();
-        _damageable = _entManager.System<DamageableSystem>();
+        _severity = _entManager.System<HealthSeveritySystem>();
     }
 
     protected override void Draw(in OverlayDrawArgs args)
@@ -63,12 +60,10 @@ public sealed class EntityHealthBarOverlay : Overlay
         var rotationMatrix = Matrix3Helpers.CreateRotation(-rotation);
         _prototype.Resolve(StatusIcon, out var statusIcon);
 
-        var query = _entManager.AllEntityQueryEnumerator<MobThresholdsComponent, MobStateComponent, DamageableComponent, InjurableComponent>();
+        var query = _entManager.AllEntityQueryEnumerator<MobStateComponent, DamageableComponent>();
         while (query.MoveNext(out var uid,
-            out var mobThresholdsComponent,
             out var mobStateComponent,
-            out var damageableComponent,
-            out var injurableComponent))
+            out var damageableComponent))
         {
             if (statusIcon != null && !_statusIconSystem.IsVisible((uid, _entManager.GetComponent<MetaDataComponent>(uid)), statusIcon))
                 continue;
@@ -76,9 +71,6 @@ public sealed class EntityHealthBarOverlay : Overlay
             // We want the stealth user to still be able to see his health bar himself
             if (!xformQuery.TryGetComponent(uid, out var xform) ||
                 xform.MapID != args.MapId)
-                continue;
-
-            if (injurableComponent.DamageContainer == null || !DamageContainers.Contains(injurableComponent.DamageContainer))
                 continue;
 
             if (!spriteQuery.TryGetComponent(uid, out var sprite))
@@ -93,8 +85,16 @@ public sealed class EntityHealthBarOverlay : Overlay
                 continue;
 
             // we are all progressing towards death every day
-            if (CalcProgress(uid, mobStateComponent, damageableComponent, mobThresholdsComponent) is not { } deathProgress)
-                continue;
+            var testState = mobStateComponent.CurrentState > MobState.Alive ? MobState.Critical : MobState.Alive;
+            var isCritical = false;
+            float severity = 1f - _severity.GetPainPercent(
+                    (uid, null, damageableComponent));
+            if (severity == 0f)
+            {
+                severity = 1f - _severity.GetDamagePercent(
+                    (uid, mobStateComponent, damageableComponent), testState);
+                isCritical = true;
+            }
 
             var worldPosition = _transform.GetWorldPosition(xform);
             var worldMatrix = Matrix3Helpers.CreateTranslation(worldPosition);
@@ -107,14 +107,14 @@ public sealed class EntityHealthBarOverlay : Overlay
             var yOffset = bounds.Height * EyeManager.PixelsPerMeter / 2 - 3f;
             var widthOfMob = bounds.Width * EyeManager.PixelsPerMeter;
 
-            var position = new Vector2(-widthOfMob / EyeManager.PixelsPerMeter / 2, yOffset / EyeManager.PixelsPerMeter);
-            var color = GetProgressColor(deathProgress.ratio, deathProgress.inCrit);
+            var position = new Vector2(sprite.Offset.X - widthOfMob / EyeManager.PixelsPerMeter / 2, sprite.Offset.Y + yOffset / EyeManager.PixelsPerMeter);
+            var color = GetProgressColor(severity, isCritical);
 
             // Hardcoded width of the progress bar because it doesn't match the texture.
             const float startX = 8f;
             var endX = widthOfMob - 8f;
 
-            var xProgress = (endX - startX) * deathProgress.ratio + startX;
+            var xProgress = (endX - startX) * severity + startX;
 
             var boxBackground = new Box2(new Vector2(startX, 0f) / EyeManager.PixelsPerMeter, new Vector2(endX, 3f) / EyeManager.PixelsPerMeter);
             boxBackground = boxBackground.Translated(position);
@@ -128,40 +128,6 @@ public sealed class EntityHealthBarOverlay : Overlay
             pixelDarken = pixelDarken.Translated(position);
             handle.DrawRect(pixelDarken, Black.WithAlpha(128));
         }
-
-        handle.SetTransform(Matrix3x2.Identity);
-    }
-
-    /// <summary>
-    /// Returns a ratio between 0 and 1, and whether the entity is in crit.
-    /// </summary>
-    private (float ratio, bool inCrit)? CalcProgress(EntityUid uid, MobStateComponent component, DamageableComponent dmg, MobThresholdsComponent thresholds)
-    {
-        var totalDamage = _damageable.GetTotalDamage((uid, dmg));
-        if (_mobStateSystem.IsAlive(uid, component))
-        {
-            if (!_mobThresholdSystem.TryGetThresholdForState(uid, MobState.Critical, out var threshold, thresholds) &&
-                !_mobThresholdSystem.TryGetThresholdForState(uid, MobState.Dead, out threshold, thresholds))
-                return (1, false);
-
-            var ratio = 1 - ((FixedPoint2)(totalDamage / threshold)).Float();
-            return (ratio, false);
-        }
-
-        if (_mobStateSystem.IsCritical(uid, component))
-        {
-            if (!_mobThresholdSystem.TryGetThresholdForState(uid, MobState.Critical, out var critThreshold, thresholds) ||
-                !_mobThresholdSystem.TryGetThresholdForState(uid, MobState.Dead, out var deadThreshold, thresholds))
-            {
-                return (1, true);
-            }
-
-            var ratio = 1 - ((totalDamage - critThreshold) / (deadThreshold - critThreshold)).Value.Float();
-
-            return (ratio, true);
-        }
-
-        return (0, true);
     }
 
     public Color GetProgressColor(float progress, bool crit)

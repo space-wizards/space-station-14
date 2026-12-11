@@ -1,9 +1,8 @@
-﻿using Content.Server.Administration;
+using Content.Server.Administration;
 using Content.Server.Cargo.Components;
-using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Administration;
 using Content.Shared.Cargo;
-using Content.Shared.Chemistry.Components.SolutionManager;
+using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.Materials;
 using Content.Shared.Mobs.Components;
@@ -26,7 +25,6 @@ public sealed partial class PricingSystem : EntitySystem
 {
     [Dependency] private IConsoleHost _consoleHost = default!;
     [Dependency] private IRobustRandom _random = default!;
-    [Dependency] private IPrototypeManager _prototypeManager = default!;
     [Dependency] private MobStateSystem _mobStateSystem = default!;
     [Dependency] private SharedSolutionContainerSystem _solutionContainerSystem = default!;
 
@@ -130,32 +128,12 @@ public sealed partial class PricingSystem : EntitySystem
         args.Price += entity.Comp.RandomPrice ?? 0;
     }
 
-    private double GetSolutionPrice(EntityUid entity)
-    {
-        var price = 0.0;
-
-        foreach (var (_, soln) in _solutionContainerSystem.EnumerateSolutions(entity))
-        {
-            var solution = soln.Comp.Solution;
-            foreach (var (reagent, quantity) in solution.Contents)
-            {
-                if (!_prototypeManager.TryIndex<ReagentPrototype>(reagent.Prototype, out var reagentProto))
-                    continue;
-
-                // TODO check ReagentData for price information?
-                price += (float) quantity * reagentProto.PricePerUnit;
-            }
-        }
-
-        return price;
-    }
-
     private double GetMaterialPrice(PhysicalCompositionComponent component)
     {
         double price = 0;
         foreach (var (id, quantity) in component.MaterialComposition)
         {
-            price += _prototypeManager.Index<MaterialPrototype>(id).Price * quantity;
+            price += ProtoMan.Index<MaterialPrototype>(id).Price * quantity;
         }
         return price;
     }
@@ -166,14 +144,14 @@ public sealed partial class PricingSystem : EntitySystem
 
         if (recipe.Result is { } result)
         {
-            price += GetEstimatedPrice(_prototypeManager.Index(result));
+            price += GetEstimatedPrice(ProtoMan.Index(result));
         }
 
         if (recipe.ResultReagents is { } resultReagents)
         {
             foreach (var (reagent, amount) in resultReagents)
             {
-                price += (_prototypeManager.Index(reagent).PricePerUnit * amount).Double();
+                price += (ProtoMan.Index(reagent).PricePerUnit * amount).Double();
             }
         }
 
@@ -213,20 +191,51 @@ public sealed partial class PricingSystem : EntitySystem
     /// Appraises an entity, returning it's price.
     /// </summary>
     /// <param name="uid">The entity to appraise.</param>
+    /// <param name="includeContents">Whether to include the price of contained entities.</param>
+    /// <param name="pricingStack">The stack used to detect recursive pricing, see <see cref="PriceCalculationEvent.PricingStack"/>.</param>
     /// <returns>The price of the entity.</returns>
     /// <remarks>
     /// This fires off an event to calculate the price.
-    /// Calculating the price of an entity that somehow contains itself will likely hang.
+    /// Recursive price handlers are detected and broken by returning the entity's own price.
     /// </remarks>
-    public double GetPrice(EntityUid uid, bool includeContents = true)
+    public double GetPrice(EntityUid uid, bool includeContents = true, HashSet<string>? pricingStack = null)
     {
-        var ev = new PriceCalculationEvent();
+        pricingStack ??= new HashSet<string>();
+
+        // Detect recursive pricing (e.g. a spawn handler pricing an ancestor prototype).
+        var prototypeId = MetaData(uid).EntityPrototype?.ID;
+
+        if (prototypeId != null && !pricingStack.Add(prototypeId))
+            return GetOwnPrice(uid);
+
+        var ev = new PriceCalculationEvent { PricingStack = pricingStack };
         RaiseLocalEvent(uid, ref ev);
+
+        if (prototypeId != null)
+            pricingStack.Remove(prototypeId);
 
         if (ev.Handled)
             return ev.Price;
 
-        var price = ev.Price;
+        var price = ev.Price + GetOwnPrice(uid);
+
+        if (includeContents && TryComp<ContainerManagerComponent>(uid, out var containers))
+        {
+            foreach (var container in containers.Containers.Values)
+            {
+                foreach (var ent in container.ContainedEntities)
+                {
+                    price += GetPrice(ent, pricingStack: pricingStack);
+                }
+            }
+        }
+
+        return price;
+    }
+
+    private double GetOwnPrice(EntityUid uid)
+    {
+        var price = 0.0;
         //TODO: Add an OpaqueToAppraisal component or similar for blocking the recursive descent into containers, or preventing material pricing.
         // DO NOT FORGET TO UPDATE ESTIMATED PRICING
         price += GetMaterialsPrice(uid);
@@ -239,17 +248,6 @@ public sealed partial class PricingSystem : EntitySystem
         if (oldPrice.Equals(price))
         {
             price += GetStaticPrice(uid);
-        }
-
-        if (includeContents && TryComp<ContainerManagerComponent>(uid, out var containers))
-        {
-            foreach (var container in containers.Containers.Values)
-            {
-                foreach (var ent in container.ContainedEntities)
-                {
-                    price += GetPrice(ent);
-                }
-            }
         }
 
         return price;
@@ -306,7 +304,7 @@ public sealed partial class PricingSystem : EntitySystem
             var solution = soln.Comp.Solution;
             foreach (var (reagent, quantity) in solution.Contents)
             {
-                if (!_prototypeManager.TryIndex<ReagentPrototype>(reagent.Prototype, out var reagentProto))
+                if (!ProtoMan.TryIndex<ReagentPrototype>(reagent.Prototype, out var reagentProto))
                     continue;
 
                 // TODO check ReagentData for price information?
@@ -328,7 +326,7 @@ public sealed partial class PricingSystem : EntitySystem
         {
             foreach (var (reagent, quantity) in solution.Contents)
             {
-                if (!_prototypeManager.TryIndex<ReagentPrototype>(reagent.Prototype, out var reagentProto))
+                if (!ProtoMan.TryIndex<ReagentPrototype>(reagent.Prototype, out var reagentProto))
                     continue;
 
                 // TODO check ReagentData for price information?

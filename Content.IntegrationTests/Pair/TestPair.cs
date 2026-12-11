@@ -1,4 +1,4 @@
-﻿#nullable enable
+#nullable enable
 using System.Collections.Generic;
 using Content.Client.IoC;
 using Content.Client.Parallax.Managers;
@@ -21,8 +21,6 @@ namespace Content.IntegrationTests.Pair;
 /// </summary>
 public sealed partial class TestPair : RobustIntegrationTest.TestPair
 {
-    private List<NetUserId> _modifiedProfiles = new();
-
     public ContentPlayerData? PlayerData => Player?.Data.ContentData();
 
     protected override async Task Initialize()
@@ -40,7 +38,7 @@ public sealed partial class TestPair : RobustIntegrationTest.TestPair
         var settings = (PoolSettings)Settings;
         if (!settings.DummyTicker)
         {
-            var gameTicker = Server.System<GameTicker>();
+            var gameTicker = Server.System<ServerGameTicker>();
             await Server.WaitPost(() => gameTicker.RestartRound());
         }
     }
