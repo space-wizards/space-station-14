@@ -187,12 +187,7 @@ public sealed partial class MetabolizerSystem : EntitySystem
         var actualEntity = ent.Comp2?.Body ?? solutionOwner.Value;
         var isDead = _mobStateSystem.IsDead(actualEntity);
 
-        // Only update the solutions if something actually changed them.
-        // Most of the time the only reagents in a bloodstream are blood so.
         var metabolized = new HashSet<ProtoId<ReagentPrototype>>(); // Offbrand
-        var changed = false;
-        var transferChanged = false;
-
         foreach (var (reagent, quantity) in list)
         {
             if (!ProtoMan.TryIndex(reagent.Prototype, out var proto))
@@ -212,14 +207,12 @@ public sealed partial class MetabolizerSystem : EntitySystem
                     if (remove)
                         solution.RemoveReagent(reagent, mostToTransfer);
                     transferSolution.AddReagent(reagent, mostToTransfer * solutionData.TransferEfficacy);
-                    transferChanged = true;
                 }
                 else if (remove)
                 {
                     solution.RemoveReagent(reagent, FixedPoint2.New(1));
                 }
 
-                changed = true;
                 continue;
             }
 
@@ -243,8 +236,6 @@ public sealed partial class MetabolizerSystem : EntitySystem
             // still remove reagents
             if (isDead && !proto.WorksOnTheDead)
                 continue;
-
-            var actualEntity = ent.Comp2?.Body ?? solutionOwner.Value;
 
             // Begin Offbrand - status effects
             foreach (var effect in entry.StatusEffects)
@@ -283,7 +274,6 @@ public sealed partial class MetabolizerSystem : EntitySystem
                         break;
                     case AdjustReagent:
                         _entityEffects.ApplyEffect(solutionEntity.Value, effect, scale);
-                        changed = true;
                         break;
                     default:
                         _entityEffects.ApplyEffect(actualEntity, effect, scale);
@@ -300,7 +290,6 @@ public sealed partial class MetabolizerSystem : EntitySystem
                     solution.RemoveReagent(reagent, mostToRemove);
                 }
                 // End Offbrand
-                changed = true;
 
                 // We have processed a reagant, so count it towards the cap
                 reagentsProcessed += 1;
@@ -310,17 +299,51 @@ public sealed partial class MetabolizerSystem : EntitySystem
                     foreach (var (metabolite, ratio) in entry.Metabolites)
                     {
                         transferSolution.AddReagent(metabolite, mostToRemove * ratio);
-                        transferChanged = true;
                     }
                 }
+                // Begin Offbrand
+                else if (transferSolution is not null && solutionData.TransferMetabolized)
+                {
+                    transferSolution.AddReagent(reagent, mostToRemove);
+                }
+                // End Offbrand
             }
         }
 
-        if (changed)
-            _solutionContainerSystem.UpdateChemicals(solutionEntity.Value);
+        // Begin Offbrand
+        var dirtied = false;
+        foreach (var reagent in ent.Comp1.MetabolizingReagents[stage])
+        {
+            if (metabolized.Contains(reagent))
+                continue;
 
-        if (transferChanged && transferSolutionEntity is not null)
+            dirtied = true;
+            var proto = ProtoMan.Index(reagent);
+            var actualEntity = ent.Comp2?.Body ?? solutionOwner.Value;
+
+            if (proto.Metabolisms is null)
+                continue;
+
+            if (!proto.Metabolisms.Metabolisms.TryGetValue(stage, out var entry))
+                continue;
+
+            foreach (var effect in entry.StatusEffects)
+            {
+                _statusEffects.TryRemoveStatusEffect(actualEntity, effect.StatusEffect);
+            }
+        }
+        if (dirtied)
+        {
+            ent.Comp1.MetabolizingReagents[stage] = metabolized;
+            Dirty(ent, ent.Comp1);
+        }
+        // End Offbrand
+
+        _solutionContainerSystem.UpdateChemicals(solutionEntity.Value);
+        if (transferSolutionEntity is not null)
+        {
             _solutionContainerSystem.UpdateChemicals(transferSolutionEntity.Value);
+        }
     }
 
     /// <summary>
@@ -479,3 +502,4 @@ public sealed partial class MetabolizerSystem : EntitySystem
         return false;
     }
 }
+

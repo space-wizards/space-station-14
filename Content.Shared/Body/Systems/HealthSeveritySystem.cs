@@ -1,3 +1,4 @@
+using Content.Shared._Offbrand.Wounds;
 using Content.Shared.Body.Components;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
@@ -9,6 +10,7 @@ using Content.Shared.Mobs.Systems;
 using Content.Shared.StatusEffectNew;
 using Content.Shared.Traits.Assorted;
 using JetBrains.Annotations;
+using System.Linq;
 
 namespace Content.Shared.Body.Systems;
 
@@ -17,10 +19,20 @@ namespace Content.Shared.Body.Systems;
 /// </summary>
 public sealed partial class HealthSeveritySystem : EntitySystem
 {
+    [Dependency] private ShockThresholdsSystem _shockThresholds = default!;
+    [Dependency] private BloodstreamSystem _bloodstreamSystem = default!;
     [Dependency] private MobStateSystem _mobStateSystem = default!;
     [Dependency] private MobThresholdSystem _mobThresholdSystem = default!;
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private StatusEffectsSystem _statusEffects = default!;
+    [Dependency] private PainSystem _pain = default!;
+    [Dependency] private PerfusionSystem _perfusionSystem = default!;
+
+    [PublicAPI]
+    public bool IsCritical(EntityUid target)
+    {
+        return _mobStateSystem.IsCritical(target);
+    }
 
     /// <summary>
     /// Converts bleeding progress into an alert severity.
@@ -43,6 +55,8 @@ public sealed partial class HealthSeveritySystem : EntitySystem
         if (!Resolve(ent, ref ent.Comp, logMissing: false))
             return 0;
 
+        _bloodstreamSystem.EffectiveBleedLevel((ent.Owner, ent.Comp));
+
         return ent.Comp.BleedAmount / ent.Comp.MaxBleedAmount;
     }
 
@@ -56,7 +70,7 @@ public sealed partial class HealthSeveritySystem : EntitySystem
     /// <inheritdoc cref="PercentageToSeverity" path="/returns"/>
     [PublicAPI]
     public short GetDamageSeverity(
-        Entity<MobStateComponent?, MobThresholdsComponent?, DamageableComponent?> ent,
+        Entity<MobStateComponent?, DamageableComponent?> ent,
         MobState targetMobState,
         int maxSeverity,
         float failurePercent = 0f,
@@ -80,6 +94,32 @@ public sealed partial class HealthSeveritySystem : EntitySystem
     /// <returns>Progress from 0 to 1, or <paramref name="failurePercent"/> if unavailable.</returns>
     [PublicAPI]
     public float GetDamagePercent(
+        Entity<MobStateComponent?, DamageableComponent?> ent,
+        MobState targetMobState,
+        float failurePercent = 0f,
+        bool severityWithinBand = true)
+    {
+        if (!Resolve(ent, ref ent.Comp1, ref ent.Comp2, logMissing: false))
+            return 0;
+
+        if (!HasComp<WoundableBodyComponent>(ent))
+            return GetDamagePercentLegacy((ent.Owner, ent.Comp1, null, ent.Comp2), targetMobState, failurePercent, severityWithinBand);
+
+        if (!TryComp<BrainDamageThresholdsComponent>(ent, out var brain))
+            return failurePercent;
+
+        var ev = new GetBrainDamageEvent(0);
+        RaiseLocalEvent(ent.Owner, ref ev);
+
+        var totalDamage = ev.BrainDamage;
+
+        var threshold = brain.DamageStateThresholds.Last(e => e.Value == MobState.Dead).Key;
+
+        var ratio = (totalDamage / threshold).Float();
+        return Math.Clamp(ratio, 0f, 1f);
+    }
+
+    private float GetDamagePercentLegacy(
         Entity<MobStateComponent?, MobThresholdsComponent?, DamageableComponent?> ent,
         MobState targetMobState,
         float failurePercent = 0f,
@@ -120,10 +160,30 @@ public sealed partial class HealthSeveritySystem : EntitySystem
     /// <inheritdoc cref="PercentageToSeverity" path="/returns"/>
     [PublicAPI]
     public short GetPainSeverity(
-        Entity<DamageOverlayComponent?, InjurableComponent?, MobThresholdsComponent?, DamageableComponent?> ent,
+        Entity<DamageOverlayComponent?, DamageableComponent?> ent,
         int maxSeverity)
     {
         return PercentageToSeverity(GetPainPercent(ent), maxSeverity);
+    }
+
+    [PublicAPI]
+    public float GetPainPercent(Entity<DamageOverlayComponent?, DamageableComponent?> ent)
+    {
+        if (!Resolve(ent, ref ent.Comp1, ref ent.Comp2, logMissing: false))
+            return 0;
+
+        if (!HasComp<WoundableBodyComponent>(ent))
+            return GetPainPercentLegacy((ent.Owner, ent.Comp1, null, null, ent.Comp2));
+
+        if (_shockThresholds.IsCritical(ent.Owner))
+            return 1f;
+
+        if (!TryComp<ShockThresholdsComponent>(ent, out var shockThresholds))
+            return 0f;
+
+        var dict = shockThresholds.Thresholds;
+        var percentageToPainCrit = _pain.GetShock(ent.Owner).Float() / dict.Keys.Last().Float();
+        return Math.Clamp(percentageToPainCrit, 0f, 1f);
     }
 
     /// <summary>
@@ -131,7 +191,7 @@ public sealed partial class HealthSeveritySystem : EntitySystem
     /// </summary>
     /// <returns>A value from 0 to 1, or 0 if required data is unavailable.</returns>
     [PublicAPI]
-    public float GetPainPercent(Entity<DamageOverlayComponent?, InjurableComponent?, MobThresholdsComponent?, DamageableComponent?> ent)
+    public float GetPainPercentLegacy(Entity<DamageOverlayComponent?, InjurableComponent?, MobThresholdsComponent?, DamageableComponent?> ent)
     {
         if (!Resolve(ent, ref ent.Comp1, ref ent.Comp2, ref ent.Comp3, ref ent.Comp4, logMissing: false))
             return 0;
@@ -167,7 +227,7 @@ public sealed partial class HealthSeveritySystem : EntitySystem
     /// <inheritdoc cref="PercentageToSeverity" path="/param[@name='maxSeverity']"/>
     /// <inheritdoc cref="PercentageToSeverity" path="/returns"/>
     [PublicAPI]
-    public short GetAsphyxiationSeverity(Entity<MobThresholdsComponent?, DamageableComponent?> ent, int maxSeverity)
+    public short GetAsphyxiationSeverity(Entity<DamageableComponent?> ent, int maxSeverity)
     {
         return PercentageToSeverity(GetAsphyxiationPercent(ent), maxSeverity);
     }
@@ -177,7 +237,23 @@ public sealed partial class HealthSeveritySystem : EntitySystem
     /// </summary>
     /// <returns>A value from 0 to 1, or 0 if required data is unavailable.</returns>
     [PublicAPI]
-    public float GetAsphyxiationPercent(Entity<MobThresholdsComponent?, DamageableComponent?> ent)
+    public float GetAsphyxiationPercent(Entity<DamageableComponent?> ent)
+    {
+        if (!Resolve(ent, ref ent.Comp, logMissing: false))
+            return 0;
+
+        if (!HasComp<PerfusionComponent>(ent.Owner))
+            return GetAsphyxiationPercentLegacy((ent.Owner, null, ent.Comp));
+
+        return 1f - _perfusionSystem.Spo2(ent.Owner).Float();
+    }
+
+    /// <summary>
+    /// Gets airloss damage as a fraction of the incapacitation threshold.
+    /// </summary>
+    /// <returns>A value from 0 to 1, or 0 if required data is unavailable.</returns>
+    [PublicAPI]
+    public float GetAsphyxiationPercentLegacy(Entity<MobThresholdsComponent?, DamageableComponent?> ent)
     {
         if (!Resolve(ent, ref ent.Comp1, ref ent.Comp2, logMissing: false))
             return 0;
