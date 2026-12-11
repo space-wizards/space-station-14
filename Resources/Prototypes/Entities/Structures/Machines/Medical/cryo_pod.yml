@@ -110,6 +110,8 @@
   - type: ContainerAir
     airVolume: 2000
     airtight: true
+    air:
+      volume: 2000
   - type: GuideHelp
     guides:
     - Cryogenics
