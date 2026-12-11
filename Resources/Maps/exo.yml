@@ -4,7 +4,7 @@ meta:
   engineVersion: 298.0.0
   forkId: ""
   forkVersion: ""
-  time: 12/11/2026 14:59:39
+  time: 12/11/2026 22:59:53
   entityCount: 20126
 maps:
 - 1
@@ -6451,7 +6451,7 @@ entities:
       pos: 11.5,-30.5
     - type: Door
       state: Opening
-      secondsUntilStateChange: -319888.3
+      secondsUntilStateChange: -320357.9
     - type: DeviceLinkSource
       lastSignals:
         DoorStatus: True
@@ -6888,7 +6888,7 @@ entities:
       pos: 34.5,-36.5
     - type: Door
       state: Opening
-      secondsUntilStateChange: -95386.06
+      secondsUntilStateChange: -95855.664
     - type: DeviceLinkSource
       lastSignals:
         DoorStatus: True
@@ -56699,6 +56699,13 @@ entities:
     - type: Transform
       parent: 2
       pos: -47.64084,-45.744957
+- proto: DrinkRumBottleFull
+  entities:
+  - uid: 6835
+    components:
+    - type: Transform
+      parent: 2
+      pos: 10.692463,-88.9877
 - proto: DrinkShaker
   entities:
   - uid: 7086
@@ -56732,6 +56739,11 @@ entities:
     - type: Transform
       parent: 2
       pos: -25.331253,-38.492313
+  - uid: 6836
+    components:
+    - type: Transform
+      parent: 2
+      pos: 10.473713,-89.4252
 - proto: DrinkSpaceLube
   entities:
   - uid: 485
@@ -97653,20 +97665,6 @@ entities:
     - type: Transform
       parent: 2
       pos: 42.132645,-45.052124
-- proto: RubberStampApproved
-  entities:
-  - uid: 6835
-    components:
-    - type: Transform
-      parent: 2
-      pos: 10.343814,-89.30273
-- proto: RubberStampDenied
-  entities:
-  - uid: 6836
-    components:
-    - type: Transform
-      parent: 2
-      pos: 10.625064,-89.474724
 - proto: RustedThruster
   entities:
   - uid: 15355
