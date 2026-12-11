@@ -27,6 +27,8 @@
     - SemiAuto
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/shotgun.ogg
+      params:
+        variation: 0.075
     soundEmpty:
       path: /Audio/Weapons/Guns/Empty/empty.ogg
   - type: CustomSpriteAmmoCounter
@@ -81,6 +83,8 @@
     - FullAuto
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/shotgun.ogg
+      params:
+        variation: 0.075
     soundEmpty:
       path: /Audio/Weapons/Guns/Empty/empty.ogg
   - type: ItemSlots
@@ -322,7 +326,7 @@
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/hushpup.ogg
       params:
-        volume: -3
+        variation: 0.075
         rolloffFactor: 1.3
     fireRate: 2
   - type: GunSpreadModifier

@@ -1,3 +1,4 @@
+using Content.Shared.Body.Systems;
 using Content.Shared._Offbrand.Wounds;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
@@ -19,6 +20,7 @@ public abstract partial class SharedDamageOverlaySystem : EntitySystem
     [Dependency] private MobThresholdSystem _mobThresholdSystem = default!;
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private StatusEffectsSystem _statusEffects = default!;
+    [Dependency] private HealthSeveritySystem _severity = default!;
     [Dependency] private PerfusionSystem _perfusion = default!; // Offbrand
     [Dependency] private PainSystem _pain = default!; // Offbrand
 
@@ -50,7 +52,6 @@ public abstract partial class SharedDamageOverlaySystem : EntitySystem
     protected void ClearOverlay(Entity<DamageOverlayComponent> entity)
     {
         entity.Comp.CurrentState = MobState.Alive;
-        entity.Comp.DeadLevel = 0f;
         entity.Comp.CritLevel = 0f;
         entity.Comp.PainLevel = 0f;
         entity.Comp.OxygenLevel = 0f;
@@ -60,58 +61,23 @@ public abstract partial class SharedDamageOverlaySystem : EntitySystem
         DirtyField(entity, entity.Comp, nameof(DamageOverlayComponent.PainLevel));
         DirtyField(entity, entity.Comp, nameof(DamageOverlayComponent.OxygenLevel));
         DirtyField(entity, entity.Comp, nameof(DamageOverlayComponent.CritLevel));
-        DirtyField(entity, entity.Comp, nameof(DamageOverlayComponent.DeadLevel));
     }
 
-    //TODO: Jezi: adjust oxygen and hp overlays to use appropriate systems once bodysim is implemented
     protected void UpdateOverlays(Entity<DamageOverlayComponent> entity,
         MobStateComponent? mobState = null,
         DamageableComponent? damageable = null,
         MobThresholdsComponent? thresholds = null,
         InjurableComponent? injurable = null)
     {
-        // Begin Offbrand Changes
         TryUpdateSimpleOverlays(entity, mobState, damageable, thresholds, injurable);
-        TryUpdateWoundableOverlays(entity);
     }
 
+    [SubscribeLocalEvent]
     private void OnPotentiallyUpdateDamageOverlay(Entity<DamageOverlayComponent> entity, ref PotentiallyUpdateDamageOverlayEvent args)
     {
         UpdateOverlays(entity, null);
     }
 
-    private void TryUpdateWoundableOverlays(Entity<DamageOverlayComponent> entity)
-    {
-        if (!TryComp<PainComponent>(entity, out var pain) ||
-            !TryComp<ShockThresholdsComponent>(entity, out var shockThresholds) ||
-            !TryComp<BrainDamageThresholdsComponent>(entity, out var brainThresholds) ||
-            !TryComp<PerfusionComponent>(entity, out var perfusion))
-            return;
-
-        entity.Comp.AlwaysRenderAll = true;
-        var maxBrain = brainThresholds.DamageStateThresholds.Keys.Max();
-        var maxShock = shockThresholds.Thresholds.Keys.Max();
-
-        switch (brainThresholds.CurrentState)
-        {
-            case MobState.Alive or MobState.Critical:
-            {
-                entity.Comp.CritLevel = FixedPoint2.Clamp(brainThresholds.DisplayDamage / maxBrain, 0, 1).Float();
-                entity.Comp.PainLevel = FixedPoint2.Clamp(_pain.GetShock((entity, pain)) / maxShock, 0, 1).Float();
-                entity.Comp.OxygenLevel = FixedPoint2.Clamp(1 - _perfusion.Spo2((entity, perfusion)), 0, 1).Float();
-                entity.Comp.DeadLevel = 0;
-                break;
-            }
-            case MobState.Dead:
-            {
-                entity.Comp.CritLevel = 0;
-                entity.Comp.PainLevel = 0;
-                entity.Comp.OxygenLevel = 0;
-                break;
-            }
-        }
-
-    }
 
     private void TryUpdateSimpleOverlays(Entity<DamageOverlayComponent> entity,
         MobStateComponent? mobState = null,
@@ -121,76 +87,35 @@ public abstract partial class SharedDamageOverlaySystem : EntitySystem
     {
         // End Offbrand Changes
         if (mobState == null && !_mobStateQuery.TryComp(entity, out mobState) ||
-            thresholds == null && !_thresholdsQuery.TryComp(entity, out thresholds) ||
-            damageable == null && !_damageableQuery.TryComp(entity, out damageable) ||
-            injurable == null && !_injurableQuery.TryComp(entity, out injurable))
+            damageable == null && !_damageableQuery.TryComp(entity, out damageable))
             return;
 
-        if (!_mobThresholdSystem.TryGetIncapThreshold(entity, out var foundThreshold, thresholds))
-            return; //this entity cannot die or crit!!
-
-        if (!thresholds.ShowOverlays)
-        {
-            ClearOverlay(entity);
-            return; //this entity intentionally has no overlays
-        }
-
-        var damagePerGroup = _damageable.GetDamagePerGroup((entity, damageable));
-        var critThreshold = foundThreshold.Value;
         entity.Comp.CurrentState = mobState.CurrentState;
 
         switch (mobState.CurrentState)
         {
             case MobState.Alive:
             {
-                FixedPoint2 painLevel = 0;
-                entity.Comp.PainLevel = 0;
+                entity.Comp.PainLevel = _severity.GetPainPercent((entity.Owner, entity.Comp, damageable));
 
-                if (!_statusEffects.TryEffectsWithComp<PainNumbnessStatusEffectComponent>(entity, out _))
-                {
-                    foreach (var painDamageType in injurable.PainDamageGroups)
-                    {
-                        damagePerGroup.TryGetValue(painDamageType, out var painDamage);
-                        painLevel += painDamage;
-                    }
-
-                    entity.Comp.PainLevel = FixedPoint2.Min(1f, painLevel / critThreshold).Float();
-
-                    if (entity.Comp.PainLevel < 0.05f) // Don't show damage overlay if they're near enough to max.
-                    {
-                        entity.Comp.PainLevel = 0;
-                    }
-                }
-
-                if (damagePerGroup.TryGetValue("Airloss", out var oxyDamage))
-                {
-                    entity.Comp.OxygenLevel = FixedPoint2.Min(1f, oxyDamage / critThreshold).Float();
-                }
+                entity.Comp.OxygenLevel = _severity.GetAsphyxiationPercent((entity.Owner, damageable));
 
                 entity.Comp.CritLevel = 0;
-                entity.Comp.DeadLevel = 0;
 
                 DirtyField(entity, entity.Comp, nameof(DamageOverlayComponent.PainLevel));
                 DirtyField(entity, entity.Comp, nameof(DamageOverlayComponent.OxygenLevel));
                 DirtyField(entity, entity.Comp, nameof(DamageOverlayComponent.CritLevel));
-                DirtyField(entity, entity.Comp, nameof(DamageOverlayComponent.DeadLevel));
 
                 break;
             }
             case MobState.Critical:
             {
-                if (!_mobThresholdSystem.TryGetDeadPercentage(entity,
-                        FixedPoint2.Max(0.0, _damageable.GetTotalDamage((entity, damageable))),
-                        out var critLevel))
-                    return;
-                entity.Comp.CritLevel = critLevel.Value.Float();
+                entity.Comp.CritLevel = _severity.GetDamagePercent((entity.Owner, mobState, damageable), MobState.Critical, severityWithinBand: false);
 
                 entity.Comp.PainLevel = 0;
-                entity.Comp.DeadLevel = 0;
 
                 DirtyField(entity, entity.Comp, nameof(DamageOverlayComponent.PainLevel));
                 DirtyField(entity, entity.Comp, nameof(DamageOverlayComponent.CritLevel));
-                DirtyField(entity, entity.Comp, nameof(DamageOverlayComponent.DeadLevel));
 
                 break;
             }

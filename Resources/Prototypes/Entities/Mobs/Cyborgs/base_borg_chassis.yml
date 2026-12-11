@@ -35,7 +35,7 @@
     baseWalkSpeed : 2.5
     baseSprintSpeed : 4.5
   - type: Sprite
-    sprite: Mobs/Silicon/chassis.rsi
+    sprite: Mobs/Silicon/Chassis/robot.rsi
   - type: RotationVisuals
     horizontalRotation: 90
   - type: MobState
@@ -381,6 +381,11 @@
   parent: BaseBorgChassis
   abstract: true
   components:
+  - type: InteractionPopup
+    interactSuccessString: petting-success-derelict-cyborg
+    interactFailureString: petting-failure-derelict-cyborg
+    interactSuccessSound:
+      path: /Audio/Ambience/Objects/periodic_beep.ogg
   - type: NpcFactionMember
     factions:
     - NanoTrasen #The seemingly best fit. It was a regular NT cyborg once, after all.
@@ -401,6 +406,11 @@
   parent: BaseBorgChassis # We don't want them to see Nukies or have syndi comms, their database is out of date
   abstract: true
   components:
+  - type: InteractionPopup
+    interactSuccessString: petting-success-derelict-cyborg
+    interactFailureString: petting-failure-derelict-cyborg
+    interactSuccessSound:
+      path: /Audio/Ambience/Objects/periodic_beep.ogg
   - type: SiliconLawProvider
     laws: SyndicateStatic #Non-subverted version so they can still be changed
   - type: StartIonStormed
@@ -449,8 +459,6 @@
     - NamesXenoborg
   - type: NameIdentifier
     group: Xenoborg
-  - type: Sprite
-    sprite: Mobs/Silicon/chassis.rsi
   - type: MobThresholds
     thresholds: # slightly tankier than a normal borg
       0: Alive

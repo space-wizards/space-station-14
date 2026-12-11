@@ -120,6 +120,10 @@ public sealed partial class StoreSystem
             component.BalanceSpent.TryAdd(currency, FixedPoint2.Zero);
 
             component.BalanceSpent[currency] += amount;
+
+            var ev = new StoreCurrencyChangedEvent();
+            ev.Changes.Add(currency, -amount);
+            RaiseLocalEvent(uid, ev);
         }
 
         //apply components
@@ -193,6 +197,18 @@ public sealed partial class StoreSystem
                     HandleRefundComp(uid, component, listing.ProductActionEntity.Value);
 
                 return;
+            }
+
+            // Make sure any upgrades further in the chain have the correct action entity to upgrade.
+            if (listing.ProductUpgradeId != null)
+            {
+                foreach (var nextUpgrade in component.FullListingsCatalog)
+                {
+                    if (listing.ProductUpgradeId == nextUpgrade.ID && nextUpgrade.ProductActionEntity == null)
+                    {
+                        nextUpgrade.ProductActionEntity = upgradeActionId;
+                    }
+                }
             }
 
             listing.ProductActionEntity = upgradeActionId;

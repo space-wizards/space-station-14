@@ -15,7 +15,7 @@
 
 - files: ["atreides.ogg", "c-20r.ogg", "flaregun.ogg", "mateba.ogg", "minigun.ogg", "mk58.ogg"]
   license: "CC-BY-SA-3.0"
-  copyright: "Taken from CM-SS13"
+  copyright: "Taken from CM-SS13, atreides, c-20, mateba, mk58 modified by Carrionamita"
   source: "https://gitlab.com/cmdevs/colonial-warfare/-/tree/32cb5892413243cc74bb2d11df8e3085f8ef1164/sound/weapons"
 
 - files: ["rocket-launcher.ogg", "taser2.ogg"]
@@ -33,14 +33,9 @@
   copyright: "Taken from vgstation"
   source: "https://github.com/vgstation-coders/vgstation13/commit/23303188abe6fe31b114a218a1950d7325a23730"
 
-- files: ["estocshot.ogg"]
-  license: "CC-BY-SA-3.0"
-  copyright: "machinegun-one-shot.wav by DeltaCode. Converted to .OGG and MONO by august-sun"
-  source: "https://freesound.org/people/DeltaCode/sounds/668347/"
-
 - files: ["hushpup.ogg"]
   license: "CC-BY-4.0"
-  copyright: "Created by UnderlinedDesigns and DrinkingWindGames (https://freesound.org/people/DrinkingWindGames/sounds/789647), modified by Halycon"
+  copyright: "Created by UnderlinedDesigns and DrinkingWindGames (https://freesound.org/people/DrinkingWindGames/sounds/789647), modified by Halycon and Carrionamita"
   source: "https://freesound.org/people/UnderlinedDesigns/sounds/188499/"
 
 - files: ["xenofirebeam.ogg"]
@@ -55,10 +50,30 @@
 
 - files: ["nanite_gun.ogg"]
   license: "CC-BY-SA-3.0"
-  copyright: "Created by sadiefei"
+  copyright: "Created by Carrionamita"
   source: "https://freesound.org/people/torn.rugged.audio.35/sounds/45934/"
 
 - files: ["rocket1.ogg"]
   license: "CC0-1.0"
   copyright: "Created by northern87, edited by beck-thompson (github)"
   source: "https://freesound.org/people/northern87/sounds/88532/"
+
+- files: ["silenced.ogg", "laser.ogg", "revolver.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Taken from tgstation, modified by Carrionamita"
+  source: "https://github.com/tgstation/tgstation/commit/436ba869ebcd0b60b63973fb7562f447ee655205/"
+
+- files: ["grenade_launcher.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Taken from freesound.org, modified by Carrionamita"
+  source: "https://freesound.org/people/LeMudCrab/sounds/163458/"
+
+- files: ["sniper.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Taken from freesound.org, modified by Carrionamita"
+  source: "https://freesound.org/people/SuperPhat/sounds/514228/"
+
+- files: ["batrifle.ogg", "laser3.ogg", "pistol.ogg", "rifle2.ogg", "shotgun.ogg", "mosin.ogg", "smg.ogg", "ltrifle.ogg", "gun_sentry.ogg", "estocshot.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Taken from CEV-Eris, modified by Carrionamita"
+  source: "https://github.com/discordia-space/CEV-Eris/blob/01f7518e0f8177734a6579aba2bbf76024aa96c4/sound/weapons"

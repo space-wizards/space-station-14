@@ -155,8 +155,12 @@ public sealed partial class MetabolizerSystem : EntitySystem
         return true;
     }
 
-    private void TryMetabolizeStage(Entity<MetabolizerComponent, OrganComponent?, SolutionManagerComponent?> ent, ProtoId<MetabolismStagePrototype> stage)
+    private void TryMetabolizeStage(Entity<MetabolizerComponent, OrganComponent?, SolutionManagerComponent?> ent, ProtoId<MetabolismStagePrototype> stage, ref int reagentsProcessed)
     {
+        // Have we already processed all the reagents this organ can handle?
+        if (reagentsProcessed >= ent.Comp1.MaxReagentsProcessable)
+            return;
+
         if (!ent.Comp1.Solutions.TryGetValue(stage, out var solutionData))
             return;
 
@@ -180,13 +184,18 @@ public sealed partial class MetabolizerSystem : EntitySystem
         var rand = SharedRandomExtensions.PredictedRandom(_gameTiming, GetNetEntity(ent), GetNetEntity(solutionOwner));
         rand.Shuffle(list);
 
-        var isDead = _mobStateSystem.IsDead(solutionOwner.Value);
+        var actualEntity = ent.Comp2?.Body ?? solutionOwner.Value;
+        var isDead = _mobStateSystem.IsDead(actualEntity);
 
+        // Only update the solutions if something actually changed them.
+        // Most of the time the only reagents in a bloodstream are blood so.
         var metabolized = new HashSet<ProtoId<ReagentPrototype>>(); // Offbrand
-        int reagents = 0;
+        var changed = false;
+        var transferChanged = false;
+
         foreach (var (reagent, quantity) in list)
         {
-            if (!ProtoMan.TryIndex<ReagentPrototype>(reagent.Prototype, out var proto))
+            if (!ProtoMan.TryIndex(reagent.Prototype, out var proto))
                 continue;
 
             // Skip blood reagents
@@ -203,12 +212,14 @@ public sealed partial class MetabolizerSystem : EntitySystem
                     if (remove)
                         solution.RemoveReagent(reagent, mostToTransfer);
                     transferSolution.AddReagent(reagent, mostToTransfer * solutionData.TransferEfficacy);
+                    transferChanged = true;
                 }
                 else if (remove)
                 {
                     solution.RemoveReagent(reagent, FixedPoint2.New(1));
                 }
 
+                changed = true;
                 continue;
             }
 
@@ -219,13 +230,13 @@ public sealed partial class MetabolizerSystem : EntitySystem
 
             // Begin Offbrand Removals - No
             // we're done here entirely if this is true
-            // if (reagents >= ent.Comp1.MaxReagentsProcessable)
-            //     return;
+            // if (reagentsProcessed >= ent.Comp1.MaxReagentsProcessable)
+            //     break;
             // End Offbrand Removals - No
 
-            var scale = (float) mostToRemove;
+            var scale = (float)mostToRemove;
             if (!solutionData.MetabolizeAll)
-                scale /= (float) rate;
+                scale /= (float)rate;
 
             // if it's possible for them to be dead, and they are,
             // then we shouldn't process any effects, but should probably
@@ -272,6 +283,7 @@ public sealed partial class MetabolizerSystem : EntitySystem
                         break;
                     case AdjustReagent:
                         _entityEffects.ApplyEffect(solutionEntity.Value, effect, scale);
+                        changed = true;
                         break;
                     default:
                         _entityEffects.ApplyEffect(actualEntity, effect, scale);
@@ -288,60 +300,27 @@ public sealed partial class MetabolizerSystem : EntitySystem
                     solution.RemoveReagent(reagent, mostToRemove);
                 }
                 // End Offbrand
+                changed = true;
 
                 // We have processed a reagant, so count it towards the cap
-                reagents += 1;
+                reagentsProcessed += 1;
 
                 if (transferSolution is not null && entry.Metabolites is not null)
                 {
                     foreach (var (metabolite, ratio) in entry.Metabolites)
                     {
                         transferSolution.AddReagent(metabolite, mostToRemove * ratio);
+                        transferChanged = true;
                     }
                 }
-                // Begin Offbrand
-                else if (transferSolution is not null && solutionData.TransferMetabolized)
-                {
-                    transferSolution.AddReagent(reagent, mostToRemove);
-                }
-                // End Offbrand
             }
         }
 
-        // Begin Offbrand
-        var dirtied = false;
-        foreach (var reagent in ent.Comp1.MetabolizingReagents[stage])
-        {
-            if (metabolized.Contains(reagent))
-                continue;
+        if (changed)
+            _solutionContainerSystem.UpdateChemicals(solutionEntity.Value);
 
-            dirtied = true;
-            var proto = ProtoMan.Index(reagent);
-            var actualEntity = ent.Comp2?.Body ?? solutionOwner.Value;
-
-            if (proto.Metabolisms is null)
-                continue;
-
-            if (!proto.Metabolisms.Metabolisms.TryGetValue(stage, out var entry))
-                continue;
-
-            foreach (var effect in entry.StatusEffects)
-            {
-                _statusEffects.TryRemoveStatusEffect(actualEntity, effect.StatusEffect);
-            }
-        }
-        if (dirtied)
-        {
-            ent.Comp1.MetabolizingReagents[stage] = metabolized;
-            Dirty(ent, ent.Comp1);
-        }
-        // End Offbrand
-
-        _solutionContainerSystem.UpdateChemicals(solutionEntity.Value);
-        if (transferSolutionEntity is not null)
-        {
+        if (transferChanged && transferSolutionEntity is not null)
             _solutionContainerSystem.UpdateChemicals(transferSolutionEntity.Value);
-        }
     }
 
     /// <summary>
@@ -384,9 +363,10 @@ public sealed partial class MetabolizerSystem : EntitySystem
         _organQuery.Resolve(ent, ref ent.Comp2, logMissing: false);
         _solutionQuery.Resolve(ent, ref ent.Comp3, logMissing: false);
 
+        var reagents = 0;
         foreach (var stage in ent.Comp1.Stages)
         {
-            TryMetabolizeStage(ent, stage);
+            TryMetabolizeStage(ent, stage, ref reagents);
         }
     }
 
@@ -499,4 +479,3 @@ public sealed partial class MetabolizerSystem : EntitySystem
         return false;
     }
 }
-

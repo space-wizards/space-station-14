@@ -41,6 +41,7 @@ public sealed partial class BloodstreamSystem : EntitySystem
     [Dependency] private MobStateSystem _mobStateSystem = default!;
     [Dependency] private DamageableSystem _damageableSystem = default!;
     [Dependency] private MetabolizerSystem _metabolizer = default!;
+    [Dependency] private HealthSeveritySystem _severity = default!;
 
     public override void Update(float frameTime)
     {
@@ -200,18 +201,16 @@ public sealed partial class BloodstreamSystem : EntitySystem
     }
 
     [SubscribeLocalEvent]
-    private void OnDamageChanged(Entity<BloodstreamComponent> ent, ref DamageChangedEvent args)
+    private void OnDamageDealt(Entity<BloodstreamComponent> ent, ref DamageDealtEvent args)
     {
-        // The incoming state from the server raises a DamageChangedEvent as well.
+        // The incoming state from the server raises a DamageDealtEvent as well.
         // But the changes to the bloodstream have also been dirtied,
         // so we prevent applying them twice.
         if (_timing.ApplyingState)
             return;
 
-        if (args.DamageDelta is null || !args.DamageIncreased)
-        {
+        if (!args.AnyPositive)
             return;
-        }
 
         // TODO probably cache this or something. humans get hurt a lot
         if (!ProtoMan.Resolve(ent.Comp.DamageBleedModifiers, out var modifiers))
@@ -219,7 +218,7 @@ public sealed partial class BloodstreamSystem : EntitySystem
 
         // some reagents may deal and heal different damage types in the same tick, which means DamageIncreased will be true
         // but we only want to consider the dealt damage when causing bleeding
-        var damage = DamageSpecifier.GetPositive(args.DamageDelta);
+        var damage = DamageSpecifier.GetPositive(args.Damage);
         var bloodloss = DamageSpecifier.ApplyModifierSet(damage, modifiers);
 
         if (bloodloss.Empty)
@@ -553,13 +552,17 @@ public sealed partial class BloodstreamSystem : EntitySystem
         // Begin Offbrand
         var bleedLevel = EffectiveBleedLevel((ent, ent.Comp));
 
-        if (bleedLevel == 0)
+        var severity = (short)(_severity.GetBleedSeverity(ent.Owner,
+                _alertsSystem.GetSeverityRange(ent.Comp.BleedingAlert))
+                + _alertsSystem.GetMinSeverity(ent.Comp.BleedingAlert));
+
+        if (severity == 0)
             _alertsSystem.ClearAlert(ent.Owner, ent.Comp.BleedingAlert);
         else
         {
-            var severity = (short)Math.Clamp(Math.Round(bleedLevel, MidpointRounding.ToZero), 0, 10);
             _alertsSystem.ShowAlert(ent.Owner, ent.Comp.BleedingAlert, severity);
         }
+
         // End Offbrand
 
         return true;

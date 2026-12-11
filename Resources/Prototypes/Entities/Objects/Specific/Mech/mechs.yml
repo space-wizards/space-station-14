@@ -6,12 +6,25 @@
   components:
   - type: MobMover
   - type: Mech
-  - type: MechAir
+    baseState: base
+    openState: open
+    brokenState: broken
+  - type: Sprite
+    drawdepth: Mobs
+    noRot: true
+    layers:
+    - map: [ "enum.MechVisualLayers.Base" ]
+      state: base
   - type: Vehicle
     canAttack: true
+    entrySuccessSound: !type:SoundPathSpecifier
+      path: /Audio/Mecha/nominal.ogg
   - type: ContainerVehicle
     containerId: "mech-pilot-slot"
   - type: ContainerVehicleEntry
+  - type: ContainerAir
+    airVolume: 70
+    airtight: false
   - type: AirFilter
     # everything except oxygen and nitrogen
     gases:
@@ -73,11 +86,15 @@
   - type: GravityAffected
   - type: Clickable
   - type: WiresPanel
+  - type: ActionGrant
+    actions:
+    - ActionMechCycleEquipment
+    - ActionMechOpenUI
+    - ActionMechEject
   - type: Fixtures
     fixtures:
       fix1:
-        shape:
-          !type:PhysShapeCircle
+        shape: !type:PhysShapeCircle
           radius: 0.45
         density: 1000
         mask:
@@ -89,7 +106,15 @@
     containers:
       mech-pilot-slot: !type:ContainerSlot
       mech-equipment-container: !type:Container
-      mech-battery-slot: !type:ContainerSlot
+  - type: PowerCellSlot
+    cellSlotId: mech-battery-slot
+    fitsInCharger: true
+  - type: ItemSlots
+    slots:
+      mech-battery-slot:
+        name: power-cell-slot-component-slot-name-default
+        disableEject: true
+        swap: false
   - type: Damageable
     damageModifierSet: SteelMod
   - type: FootstepModifier
@@ -100,15 +125,13 @@
     - Robotics
   - type: Destructible
     thresholds:
-    - trigger:
-        !type:DamageTrigger
+    - trigger: !type:DamageTrigger
         damage: 400
       behaviors:
       - !type:PlaySoundBehavior
         sound:
           collection: MetalBreak
-    - trigger:
-        !type:DamageTrigger
+    - trigger: !type:DamageTrigger
         damage: 275
       behaviors:
       - !type:PlaySoundBehavior
@@ -116,25 +139,16 @@
           collection: MetalBreak
 
 - type: entity
-  id: MechRipley
   parent: BaseMech
+  id: MechRipley
   name: Ripley APLU
   description: Versatile and lightly armored, the Ripley is useful for almost any heavy work scenario. The "APLU" stands for Autonomous Power Loading Unit.
   components:
   - type: Sprite
-    drawdepth: Mobs
-    noRot: true
-    sprite: Objects/Specific/Mech/mecha.rsi
-    layers:
-    - map: [ "enum.MechVisualLayers.Base" ]
-      state: ripley
+    sprite: Objects/Specific/Mech/Mechs/ripley.rsi
   - type: FootstepModifier
     footstepSoundCollection:
       path: /Audio/Mecha/sound_mecha_powerloader_step.ogg
-  - type: Mech
-    baseState: ripley
-    openState: ripley-open
-    brokenState: ripley-broken
   - type: Vehicle
     transferDamageModifier:
       coefficients:
@@ -146,7 +160,7 @@
         Shock: 0.75
     operatorWhitelist:
       components:
-        - HumanoidProfile
+      - HumanoidProfile
   - type: VehicleHandBlocker
     blockedHands: 2
   - type: MeleeWeapon
@@ -174,24 +188,15 @@
   parent: BaseMech
   id: MechHonker
   name: H.O.N.K.
-  description: "Produced by \"Tyranny of Honk, INC\", this exosuit is designed as heavy clown-support. Used to spread the fun and joy of life. HONK!"
+  description: Produced by "Tyranny of Honk, INC", this exosuit is designed as heavy clown-support. Used to spread the fun and joy of life. HONK!
   components:
   - type: Sprite
-    drawdepth: Mobs
-    noRot: true
-    sprite: Objects/Specific/Mech/mecha.rsi
-    layers:
-    - map: [ "enum.MechVisualLayers.Base" ]
-      state: honker
+    sprite: Objects/Specific/Mech/Mechs/honker.rsi
   - type: FootstepModifier
     footstepSoundCollection:
       collection: FootstepClown
       params:
         variation: 0.17
-  - type: Mech
-    baseState: honker
-    openState: honker-open
-    brokenState: honker-broken
   - type: Vehicle
     transferDamageModifier:
       coefficients:
@@ -221,24 +226,15 @@
   parent: BaseMech
   id: MechHamtr
   name: HAMTR
-  description: "An experimental mech which uses a brain–computer interface to connect directly to a hamsters brain."
+  description: An experimental mech which uses a brain–computer interface to connect directly to a hamsters brain.
   components:
   - type: Sprite
-    drawdepth: Mobs
-    noRot: true
-    sprite: Objects/Specific/Mech/mecha.rsi
-    layers:
-    - map: [ "enum.MechVisualLayers.Base" ]
-      state: hamtr
+    sprite: Objects/Specific/Mech/Mechs/hamtr.rsi
   - type: FootstepModifier
     footstepSoundCollection:
       path: /Audio/Mecha/sound_mecha_powerloader_step.ogg
   - type: Mech
-    baseState: hamtr
-    openState: hamtr-open
-    brokenState: hamtr-broken
     maxEquipmentAmount: 2
-    airtight: true
     equipmentWhitelist:
       tags:
       - SmallMech
@@ -264,6 +260,8 @@
   - type: MovementSpeedModifier
     baseWalkSpeed: 2.4
     baseSprintSpeed: 3.7
+  - type: ContainerAir
+    airtight: true
 
 - type: entity
   parent: MechHamtr
@@ -284,17 +282,11 @@
   description: A miniature exosuit from Nanotrasen, developed to let the irreplaceable station pets live a little longer.
   components:
   - type: Sprite
-    drawdepth: Mobs
-    noRot: true
-    sprite: Objects/Specific/Mech/mecha.rsi
-    layers:
-    - map: [ "enum.MechVisualLayers.Base" ]
-      state: vim
+    sprite: Objects/Specific/Mech/Mechs/vim.rsi
   - type: Fixtures
     fixtures:
       fix1:
-        shape:
-          !type:PhysShapeCircle
+        shape: !type:PhysShapeCircle
           radius: 0.15
         density: 80
         mask:
@@ -307,11 +299,7 @@
       params:
         volume: -10
   - type: Mech
-    baseState: vim
-    openState: vim-open
-    brokenState: vim-broken
     maxEquipmentAmount: 0
-    airtight: true
   - type: Vehicle
     requiresHands: false
     transferDamageModifier:
@@ -337,6 +325,8 @@
   - type: Access
     tags:
     - Maintenance
+  - type: ContainerAir
+    airtight: true
   # TOOD: buzz / chime actions
   # TODO: builtin flashlight
 

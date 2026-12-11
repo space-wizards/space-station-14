@@ -105,10 +105,12 @@ public sealed partial class ShuttleSystem
 
         var selfImmune = component.Invulnerable;
         var otherImmune = component.Harmless;
+        var otherShove = 1f;
         if (TryComp<ShuttleComponent>(args.OtherEntity, out var comp))
         {
             selfImmune |= comp.Harmless;
             otherImmune |= comp.Invulnerable;
+            otherShove = comp.CollisionShoveFactor;
         }
 
         for (var i = 0; i < worldPoints.Length; i++)
@@ -148,8 +150,8 @@ public sealed partial class ShuttleSystem
             var audioParams = AudioParams.Default.WithVariation(SharedContentAudioSystem.DefaultVariation).AddVolume(volume);
             _audio.PlayPvs(_shuttleImpactSound, coordinates, audioParams);
 
-            // if we're not enabled or both grids are immune to damaging collisions, stop after playing sound
-            if (!_enabled || selfImmune && otherImmune)
+            // if we're not enabled, stop after playing sound
+            if (!_enabled)
                 continue;
 
             // Convert the collision point directly to tile indices
@@ -190,8 +192,8 @@ public sealed partial class ShuttleSystem
             var totalInertia = ourVelocity * ourMass + otherVelocity * otherMass;
             var inelasticVel = totalInertia / (ourMass + otherMass);
 
-            DoGridImpact((args.OurEntity, ourGrid, ourXform, ourBody), args.OurFixture, inelasticVel, ourVelocity, ourTile, ourTiles, toUsEnergy, !selfImmune);
-            DoGridImpact((args.OtherEntity, otherGrid, otherXform, otherBody), args.OtherFixture, inelasticVel, otherVelocity, otherTile, otherTiles, toOtherEnergy, !otherImmune);
+            DoGridImpact((args.OurEntity, ourGrid, ourXform, ourBody), args.OurFixture, inelasticVel, ourVelocity, ourTile, ourTiles, toUsEnergy, !selfImmune, component.CollisionShoveFactor);
+            DoGridImpact((args.OtherEntity, otherGrid, otherXform, otherBody), args.OtherFixture, inelasticVel, otherVelocity, otherTile, otherTiles, toOtherEnergy, !otherImmune, otherShove);
         }
     }
 
@@ -202,7 +204,8 @@ public sealed partial class ShuttleSystem
                               Vector2i tile,
                               int tiles,
                               float energy,
-                              bool destructive)
+                              bool destructive,
+                              float shoveFactor)
     {
         // for readability to not have .Comp1 .Comp2 for everything
         var (_, grid, xform, body) = ent;
@@ -220,6 +223,7 @@ public sealed partial class ShuttleSystem
         if (destructive)
             ProcessImpactZone(ent, grid, tile, energy, deltaV.Normalized(), radius);
 
+        deltaV *= shoveFactor;
         // throw every entity on grid if the impulse is not negligible
         if (deltaV.Length() > _minImpulseVelocity)
             ThrowEntitiesOnGrid(ent, xform, -deltaV);

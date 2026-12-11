@@ -194,15 +194,17 @@ public abstract partial class SharedChangelingIdentitySystem : EntitySystem
     /// <param name="ent">The Changeling.</param>
     /// <param name="target">The target to clone.</param>
     /// <param name="devoured">Whether this identity was granted via devouring, aka granted DNA to the changeling.</param>
-    public EntityUid? GrantIdentity(Entity<ChangelingIdentityComponent?> ent, EntityUid target, bool devoured = false)
+    /// <param name="bypassLimit">Whether to bypass the identity limit.</param>
+    public EntityUid? GrantIdentity(Entity<ChangelingIdentityComponent?> ent, EntityUid target, bool devoured = false, bool bypassLimit = false)
     {
         if (!Resolve(ent.Owner, ref ent.Comp))
             return null;
 
-        var clone = CloneToPausedMap(ent.Comp.IdentityCloningSettings, target);
-
-        if (clone == null)
-            return null;
+        EntityUid? clone = null;
+        if (bypassLimit || HasFreeDisguiseSlot(ent))
+        {
+            clone = CloneToPausedMap(ent.Comp.IdentityCloningSettings, target);
+        }
 
         var isNew = false;
 
@@ -215,10 +217,10 @@ public abstract partial class SharedChangelingIdentitySystem : EntitySystem
             isNew = true; // Data didn't exist before so its not an update.
         }
 
-        UpdateIdentityData(newIdentity, clone.Value, target);
+        UpdateIdentityData(newIdentity, clone, target);
         AddDevouredReference(ent!, target);
 
-        newIdentity.GrantedDna = devoured;
+        newIdentity.GrantedDna |= devoured;
 
         if (newIdentity.Original == ent)
         {
@@ -230,7 +232,8 @@ public abstract partial class SharedChangelingIdentitySystem : EntitySystem
         var ev = new ChangelingGainedOrUpdatedIdentityEvent(ent, newIdentity, isNew);
         RaiseLocalEvent(ent, ref ev, true); // Broadcast it to allow the mind tracker to update.
 
-        HandlePvsOverride(ent, clone.Value);
+        if (clone != null)
+            HandlePvsOverride(ent, clone.Value);
         Dirty(ent);
 
         return clone;
@@ -254,6 +257,18 @@ public abstract partial class SharedChangelingIdentitySystem : EntitySystem
     public int GetSafeIdentityCount(Entity<ChangelingIdentityComponent> ent)
     {
         return ent.Comp.ConsumedIdentities.Count((e) => e.Identity != null && IsSafe(e.Identity.Value));
+    }
+
+    /// <summary>
+    /// Returns the amount of identity slots the changeling still has.
+    /// </summary>
+    /// <returns>The amount.</returns>
+    public int GetRemainingIdentityCount(Entity<ChangelingIdentityComponent?> ent)
+    {
+        if (!Resolve(ent, ref ent.Comp))
+            return 0;
+
+        return ent.Comp.MaxStoredDisguises - ent.Comp.ConsumedIdentities.Where(k => !HasComp<ChangelingUncountedIdentityComponent>(k.Identity)).Count(data => data.Identity != null);
     }
 
     /// <summary>
@@ -354,7 +369,7 @@ public abstract partial class SharedChangelingIdentitySystem : EntitySystem
         if (!Resolve(ent, ref ent.Comp, false))
             return false;
 
-        return ent.Comp.ConsumedIdentities.Where(k => !HasComp<ChangelingUncountedIdentityComponent>(k.Identity)).Count(data => data.Identity != null) < ent.Comp.MaxStoredDisguises;
+        return GetRemainingIdentityCount(ent) > 0;
     }
 
     /// <summary>
@@ -402,7 +417,7 @@ public abstract partial class SharedChangelingIdentitySystem : EntitySystem
     /// <param name="data">The existing data.</param>
     /// <param name="identity">The changeling identity to use.</param>
     /// <param name="original">The original entity of the identity.</param>
-    public void UpdateIdentityData(ChangelingIdentityData data, EntityUid identity, EntityUid original)
+    public void UpdateIdentityData(ChangelingIdentityData data, EntityUid? identity, EntityUid original)
     {
         data.Identity = identity;
         data.Original = original;

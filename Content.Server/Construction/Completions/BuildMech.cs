@@ -1,7 +1,5 @@
 using Content.Server.Mech.Systems;
 using Content.Shared.Construction;
-using Content.Shared.Mech.Components;
-using Content.Shared.Power.Components;
 using JetBrains.Annotations;
 using Robust.Server.Containers;
 using Robust.Shared.Containers;
@@ -34,7 +32,7 @@ public sealed partial class BuildMech : IGraphAction
         }
 
         var containerSystem = entityManager.EntitySysManager.GetEntitySystem<ContainerSystem>();
-        var mechSys = entityManager.System<MechSystem>();
+        var mechSys = entityManager.System<ServerMechSystem>();
 
         if (!containerSystem.TryGetContainer(uid, Container, out var container, containerManager))
         {
@@ -45,25 +43,29 @@ public sealed partial class BuildMech : IGraphAction
         if (container.ContainedEntities.Count != 1)
         {
             sawmill.Warning($"Mech construct entity {uid} did not have exactly one item in the specified '{Container}' container! Aborting build mech action.");
+            return;
         }
 
         var cell = container.ContainedEntities[0];
 
-        if (!entityManager.TryGetComponent<BatteryComponent>(cell, out var batteryComponent))
+        if (!containerSystem.Remove(cell, container))
         {
-            sawmill.Warning($"Mech construct entity {uid} had an invalid entity in container \"{Container}\"! Aborting build mech action.");
+            sawmill.Warning($"Mech construct entity {uid} could not remove its power cell from container \"{Container}\". Aborting build mech action.");
             return;
         }
 
-        containerSystem.Remove(cell, container);
-
         var transform = entityManager.GetComponent<TransformComponent>(uid);
-        var mech = entityManager.SpawnEntity(MechPrototype, transform.Coordinates);
+        var mech = entityManager.SpawnAtPosition(MechPrototype, transform.Coordinates);
 
-        if (entityManager.TryGetComponent<MechComponent>(mech, out var mechComp) && mechComp.BatterySlot.ContainedEntity == null)
+        if (!mechSys.InsertBattery(mech, cell))
         {
-            mechSys.InsertBattery(mech, cell, mechComp, batteryComponent);
-            containerSystem.Insert(cell, mechComp.BatterySlot);
+            sawmill.Warning($"Mech construct entity {uid} could not transfer its power cell to the new mech.");
+            entityManager.QueueDeleteEntity(mech);
+
+            if (!containerSystem.Insert(cell, container))
+                sawmill.Error($"Mech construct entity {uid} could not return its power cell to container \"{Container}\".");
+
+            return;
         }
 
         var entChangeEv = new ConstructionChangeEntityEvent(mech, uid);
@@ -72,4 +74,3 @@ public sealed partial class BuildMech : IGraphAction
         entityManager.QueueDeleteEntity(uid);
     }
 }
-

@@ -149,7 +149,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: JuiceTomato
-        Quantity: 50
+        Quantity: 100
   - type: DamageStateVisuals
     states:
       Alive:

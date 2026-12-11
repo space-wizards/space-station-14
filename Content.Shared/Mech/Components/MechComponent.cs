@@ -1,8 +1,8 @@
 using Content.Shared.FixedPoint;
+using Content.Shared.Mech.Systems;
 using Content.Shared.Whitelist;
 using Robust.Shared.Containers;
 using Robust.Shared.GameStates;
-using Robust.Shared.Prototypes;
 
 namespace Content.Shared.Mech.Components;
 
@@ -11,6 +11,7 @@ namespace Content.Shared.Mech.Components;
 /// powered via an internal battery.
 /// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[Access(typeof(MechSystem))]
 public sealed partial class MechComponent : Component
 {
     /// <summary>
@@ -24,29 +25,6 @@ public sealed partial class MechComponent : Component
     /// </summary>
     [DataField, AutoNetworkedField]
     public FixedPoint2 MaxIntegrity = 250;
-
-    /// <summary>
-    /// How much energy the mech has.
-    /// Derived from the currently inserted battery.
-    /// </summary>
-    [ViewVariables(VVAccess.ReadWrite), AutoNetworkedField]
-    public FixedPoint2 Energy = 0;
-
-    /// <summary>
-    /// The maximum amount of energy the mech can have.
-    /// Derived from the currently inserted battery.
-    /// </summary>
-    [DataField, AutoNetworkedField]
-    public FixedPoint2 MaxEnergy = 0;
-
-    /// <summary>
-    /// The slot the battery is stored in.
-    /// </summary>
-    [ViewVariables]
-    public ContainerSlot BatterySlot = default!;
-
-    [ViewVariables]
-    public readonly string BatterySlotId = "mech-battery-slot";
 
     /// <summary>
     /// Whether the mech has been destroyed and is no longer pilotable.
@@ -88,42 +66,14 @@ public sealed partial class MechComponent : Component
     [DataField]
     public float BatteryRemovalDelay = 2;
 
-    /// <summary>
-    /// Whether or not the mech is airtight.
-    /// </summary>
-    /// <remarks>
-    /// This needs to be redone
-    /// when mech internals are added
-    /// </remarks>
-    [DataField]
-    public bool Airtight;
-
-    /// <summary>
-    /// The equipment that the mech initially has when it spawns.
-    /// Good for things like nukie mechs that start with guns.
-    /// </summary>
-    [DataField]
-    public List<EntProtoId> StartingEquipment = new();
-
-    #region Action Prototypes
-    [DataField]
-    public EntProtoId MechCycleAction = "ActionMechCycleEquipment";
-    [DataField]
-    public EntProtoId MechUiAction = "ActionMechOpenUI";
-    [DataField]
-    public EntProtoId MechEjectAction = "ActionMechEject";
-    #endregion
-
     #region Visualizer States
     [DataField]
     public string? BaseState;
+
     [DataField]
     public string? OpenState;
+
     [DataField]
     public string? BrokenState;
     #endregion
-
-    [DataField] public EntityUid? MechCycleActionEntity;
-    [DataField] public EntityUid? MechUiActionEntity;
-    [DataField] public EntityUid? MechEjectActionEntity;
 }
