@@ -429,7 +429,6 @@ public sealed partial class MappingState : GameplayStateBase
             {
                 matches.Add(prototype);
             }
-
             else if (prototype.Prototype.ID.Contains(args.Text, OrdinalIgnoreCase)
                     && !matches.Contains(prototype))
             {
