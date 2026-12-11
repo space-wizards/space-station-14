@@ -49,18 +49,6 @@ namespace Content.Shared.Humanoid
                 case HumanoidVisualLayers.Snout:
                     yield return HumanoidVisualLayers.SnoutCover;
                     break;
-                case HumanoidVisualLayers.LArm:
-                    yield return HumanoidVisualLayers.LHand;
-                    break;
-                case HumanoidVisualLayers.RArm:
-                    yield return HumanoidVisualLayers.RHand;
-                    break;
-                case HumanoidVisualLayers.LLeg:
-                    yield return HumanoidVisualLayers.LFoot;
-                    break;
-                case HumanoidVisualLayers.RLeg:
-                    yield return HumanoidVisualLayers.RFoot;
-                    break;
                 case HumanoidVisualLayers.Chest:
                     yield return HumanoidVisualLayers.UndergarmentBottom;
                     yield return HumanoidVisualLayers.UndergarmentTop;
