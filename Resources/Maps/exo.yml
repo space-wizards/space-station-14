@@ -4,7 +4,7 @@ meta:
   engineVersion: 298.0.0
   forkId: ""
   forkVersion: ""
-  time: 12/11/2026 14:16:39
+  time: 12/11/2026 14:59:39
   entityCount: 20126
 maps:
 - 1
@@ -6451,7 +6451,7 @@ entities:
       pos: 11.5,-30.5
     - type: Door
       state: Opening
-      secondsUntilStateChange: -320201.03
+      secondsUntilStateChange: -319888.3
     - type: DeviceLinkSource
       lastSignals:
         DoorStatus: True
@@ -6888,7 +6888,7 @@ entities:
       pos: 34.5,-36.5
     - type: Door
       state: Opening
-      secondsUntilStateChange: -95698.77
+      secondsUntilStateChange: -95386.06
     - type: DeviceLinkSource
       lastSignals:
         DoorStatus: True
@@ -9482,10 +9482,6 @@ entities:
     - type: Transform
       parent: 2
       pos: 72.5,-73.5
-    - type: LinkedDeviceNetwork
-      deviceLists: []
-      configurators:
-      - invalid
 - proto: BlastDoorXenoOpen
   entities:
   - uid: 16098
