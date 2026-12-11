@@ -616,7 +616,6 @@
   parent: ActionChangelingAdaptiveCamouflageII
   id: ActionChangelingAdaptiveCamouflageIII
   name: Adaptive Camouflage++
-  description: "Augments the color of our skin to blend in with the environment, becoming invisible. \n\nDrains 1 Chemical per second."
   components:
   - type: Sprite
     sprite: Interface/Actions/changeling2.rsi

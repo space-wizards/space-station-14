@@ -45,25 +45,31 @@ changeling-catalog-armblade-sting-desc = Causes the target to spontaneously grow
 changeling-catalog-hemotoxin-sting-name = Hemotoxin Sting
 changeling-catalog-hemotoxin-sting-desc = Causes extreme damage to the blood cells of the target. Very noticeable but very deadly if left untreated. Can be used on self.
 
+# Last Resort
 changeling-catalog-last-resort-name = Last Resort
 changeling-catalog-last-resort-desc = Gib your current body and escape as a weak head slug. If you infest a humanoid corpse, you can return to a full changeling body. Can only be bought when at least one body has been devoured.
 
                                       Warning! This resets your progress as a changeling, removing your store purchases and absorbed identities!
 
+# Fake Mindshield
 changeling-catalog-voice-mindshield-name = Fake Mindshield
 changeling-catalog-voice-mindshield-desc = Modify your neuron's natural waves to copy those produced by Nanotrasen mindshield implants, making you look mindshielded to security members. Can be toggled.
 
+# Night Vision
 changeling-catalog-night-vision-name = Night Vision
 changeling-catalog-night-vision-desc = You modify your photoreceptors and heighten your senses as to become able to see in complete darkness.
 
+# Horror Form
 changeling-catalog-horror-form-name = Horror Form
 changeling-catalog-horror-form-desc = Turns you into a nigh-unstoppable juggernaut. Using this ability is exhausting, as it burns through DNA points. When running out of DNA, you will be forced out of this form and stunned. Needs 3 devours to be purchased.
 
+# Fleshtomb
 changeling-catalog-fleshtomb-name = Fleshtomb
 changeling-catalog-fleshtomb-desc = Preserve a corpse in a fleshy prison, slowly harvesting their DNA. It is very fragile and must be preserved in proper atmosphere to not fall apart.
 
                                     Gives a small bonus if the corpse was never in a fleshtomb before.
 
+# Health Sense
 changeling-catalog-health-sense-name = Health Sense [EXPERIMENTAL]
 changeling-catalog-health-sense-desc = Allows you to perceive the health state of everyone around you as if you were wearing a Medical HUD.
 
