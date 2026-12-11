@@ -724,15 +724,6 @@ public abstract partial class SharedMindSystem : EntitySystem
         return _random.Pick(_pickingMinds);
     }
 
-    /// <summary> Count minds in pool. </summary>
-    public int CountInPool(IMindPool pool, params EntityCondition[] conditions)
-    {
-        _pickingMinds.Clear();
-        pool.FindMinds(_pickingMinds, _dependency, conditions: conditions);
-
-        return _pickingMinds.Count;
-    }
-
     /// <summary>
     /// Filters minds from a hashset using a single <see cref="EntityCondition"/>.
     /// </summary>
