@@ -60,12 +60,10 @@ public sealed class EntityHealthBarOverlay : Overlay
         var rotationMatrix = Matrix3Helpers.CreateRotation(-rotation);
         _prototype.Resolve(StatusIcon, out var statusIcon);
 
-        var query = _entManager.AllEntityQueryEnumerator<MobThresholdsComponent, MobStateComponent, DamageableComponent, InjurableComponent>();
+        var query = _entManager.AllEntityQueryEnumerator<MobStateComponent, DamageableComponent>();
         while (query.MoveNext(out var uid,
-            out var mobThresholdsComponent,
             out var mobStateComponent,
-            out var damageableComponent,
-            out var injurableComponent))
+            out var damageableComponent))
         {
             if (statusIcon != null && !_statusIconSystem.IsVisible((uid, _entManager.GetComponent<MetaDataComponent>(uid)), statusIcon))
                 continue;
@@ -73,9 +71,6 @@ public sealed class EntityHealthBarOverlay : Overlay
             // We want the stealth user to still be able to see his health bar himself
             if (!xformQuery.TryGetComponent(uid, out var xform) ||
                 xform.MapID != args.MapId)
-                continue;
-
-            if (injurableComponent.DamageContainer == null || !DamageContainers.Contains(injurableComponent.DamageContainer))
                 continue;
 
             if (!spriteQuery.TryGetComponent(uid, out var sprite))
@@ -91,8 +86,15 @@ public sealed class EntityHealthBarOverlay : Overlay
 
             // we are all progressing towards death every day
             var testState = mobStateComponent.CurrentState > MobState.Alive ? MobState.Critical : MobState.Alive;
-            float severity = 1f - _severity.GetDamagePercent(
-                    (uid, mobStateComponent, mobThresholdsComponent, damageableComponent), testState);
+            var isCritical = false;
+            float severity = 1f - _severity.GetPainPercent(
+                    (uid, null, damageableComponent));
+            if (severity == 0f)
+            {
+                severity = 1f - _severity.GetDamagePercent(
+                    (uid, mobStateComponent, damageableComponent), testState);
+                isCritical = true;
+            }
 
             var worldPosition = _transform.GetWorldPosition(xform);
             var worldMatrix = Matrix3Helpers.CreateTranslation(worldPosition);
@@ -106,7 +108,7 @@ public sealed class EntityHealthBarOverlay : Overlay
             var widthOfMob = bounds.Width * EyeManager.PixelsPerMeter;
 
             var position = new Vector2(sprite.Offset.X - widthOfMob / EyeManager.PixelsPerMeter / 2, sprite.Offset.Y + yOffset / EyeManager.PixelsPerMeter);
-            var color = GetProgressColor(severity, _mobStateSystem.IsCritical(uid, mobStateComponent));
+            var color = GetProgressColor(severity, isCritical);
 
             // Hardcoded width of the progress bar because it doesn't match the texture.
             const float startX = 8f;

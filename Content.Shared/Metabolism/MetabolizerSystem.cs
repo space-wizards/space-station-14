@@ -319,7 +319,6 @@ public sealed partial class MetabolizerSystem : EntitySystem
 
             dirtied = true;
             var proto = ProtoMan.Index(reagent);
-            var actualEntity = ent.Comp2?.Body ?? solutionOwner.Value;
 
             if (proto.Metabolisms is null)
                 continue;

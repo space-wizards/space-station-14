@@ -32,7 +32,6 @@ using Microsoft.Extensions.ObjectPool;
 using Robust.Server.Containers;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
-using Content.Shared._Offbrand.Wounds; // Offbrand
 
 namespace Content.Server.NPC.Systems;
 
@@ -339,11 +338,11 @@ public sealed partial class NPCUtilitySystem : EntitySystem
             }
             case TargetIsAliveCon:
             {
-                return _mobState.IsAlive(targetUid) && !_healthRanking.IsCritical(targetUid) ? 1f : 0f; // Offbrand
+                return _mobState.IsAlive(targetUid) ? 1f : 0f;
             }
             case TargetIsCritCon:
             {
-                return _healthRanking.IsCritical(targetUid) ? 1f : 0f; // Offbrand
+                return _mobState.IsCritical(targetUid) ? 1f : 0f;
             }
             case TargetIsDeadCon:
             {

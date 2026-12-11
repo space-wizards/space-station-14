@@ -241,7 +241,7 @@ public sealed partial class HealingSystem : EntitySystem
         if (!Resolve(ent, ref ent.Comp1, ref ent.Comp2, false))
             return mod;
 
-        var percentDamage = _severity.GetDamagePercent((ent.Owner, null, ent.Comp2, ent.Comp1), MobState.Alive);
+        var percentDamage = _severity.GetPainPercent((ent.Owner, null, ent.Comp1));
         //basically make it scale from 1 to the multiplier.
 
         var output = percentDamage * (mod - 1) + 1;
