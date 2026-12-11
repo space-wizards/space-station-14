@@ -1,5 +1,4 @@
 - type: job
-  parent: BaseStationCrewJob
   id: HeadOfPersonnel
   name: job-name-hop
   description: job-description-hop
@@ -83,4 +82,3 @@
     mask: ClothingMaskNeckGaiterRed
     neck: ClothingNeckCloakHop
     outerClothing: ClothingOuterWinterHoP
-

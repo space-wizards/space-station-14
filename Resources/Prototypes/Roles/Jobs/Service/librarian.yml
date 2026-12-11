@@ -1,5 +1,4 @@
 - type: job
-  parent: BaseStationCrewJob
   id: Librarian
   name: job-name-librarian
   description: job-description-librarian

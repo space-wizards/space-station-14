@@ -1,7 +1,6 @@
 # Best job.
 
 - type: job
-  parent: BaseStationCrewJob
   id: ChiefMedicalOfficer
   name: job-name-cmo
   description: job-description-cmo

@@ -1,5 +1,4 @@
 - type: job
-  parent: BaseStationCrewJob
   id: SalvageSpecialist
   name: job-name-salvagespec
   description: job-description-salvagespec
@@ -38,4 +37,3 @@
     outerClothing: ClothingOuterWinterMiner
     neck: ClothingNeckScarfStripedBrown
     gloves: ClothingHandsGlovesColorBlack
-

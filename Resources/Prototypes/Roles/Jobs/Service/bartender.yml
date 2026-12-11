@@ -1,5 +1,4 @@
 - type: job
-  parent: BaseStationCrewJob
   id: Bartender
   name: job-name-bartender
   description: job-description-bartender
@@ -40,4 +39,3 @@
     neck: ClothingNeckScarfStripedBlack
     outerClothing: ClothingOuterArmorBasicSlim
     gloves: ClothingHandsGlovesColorBlack
-

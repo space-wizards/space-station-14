@@ -1,5 +1,4 @@
 - type: job
-  parent: BaseStationCrewJob
   id: HeadOfSecurity
   name: job-name-hos
   description: job-description-hos

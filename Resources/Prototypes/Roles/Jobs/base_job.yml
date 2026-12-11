@@ -1,7 +1,0 @@
-- type: job
-  abstract: true
-  id: BaseStationCrewJob
-  special:
-  - !type:AddComponentSpecial
-    components:
-    - type: StationCrew # This does not mean they aren't antags.

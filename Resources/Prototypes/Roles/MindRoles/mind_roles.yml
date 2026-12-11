@@ -109,7 +109,7 @@
   id: MindRoleJob
   name: Job Role
   components:
-  - type: StationCrewMindRoleComponent
+  - type: StationCrewMindRole
   # JobPrototype is filled by SharedJobSystem
 
 # Silicon

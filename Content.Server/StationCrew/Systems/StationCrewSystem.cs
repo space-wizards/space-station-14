@@ -2,8 +2,10 @@ using Content.Server.RoundEnd;
 using Content.Shared.CCVar;
 using Content.Shared.GameTicking;
 using Content.Shared.Mind;
+using Content.Shared.Mind.Components;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Roles;
 using Content.Shared.StationCrew.Components;
 using Robust.Shared.Configuration;
 using Robust.Shared.Player;
@@ -20,6 +22,7 @@ public sealed partial class StationCrewSystem : EntitySystem
     [Dependency] private RoundEndSystem _roundEnd = default!;
     [Dependency] private GameTicker _ticker = default!;
     [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private SharedRoleSystem _role = default!;
 
     private int _totalCount;
 
@@ -40,12 +43,6 @@ public sealed partial class StationCrewSystem : EntitySystem
                .OnValueChanged(CCVars.EmergencyShuttleAutoCallDueToCrewDeadEnabled, value => _isEmergencyCallDueToDeathTallEnabled = value, true)
                .OnValueChanged(CCVars.EmergencyShuttleAutoCallDueToCrewDeadUnlockTime, value => _emergencyCallEnabledAfter = TimeSpan.FromMinutes(value), true)
                .OnValueChanged(CCVars.EmergencyShuttleAutoCallDueToCrewDeadThreshold, value => _massCasualtyPercentageShuttleCall = value, true);
-    }
-
-    public override void Shutdown()
-    {
-        base.Shutdown();
-        _configSubscriptions?.Dispose();
     }
 
     /// <summary> Resets dead counter and total counter. </summary>
@@ -73,9 +70,12 @@ public sealed partial class StationCrewSystem : EntitySystem
     /// This checks for mass casualty of crew and automatically calls an un-recallable shuttle.
     /// </summary>
     [SubscribeLocalEvent]
-    private void OnMobStateChanged(Entity<StationCrewMindRoleComponent> crew, ref MobStateChangedEvent args)
+    private void OnMobStateChanged(Entity<MindContainerComponent> crew, ref MobStateChangedEvent args)
     {
-        if (args.NewMobState != MobState.Dead)
+        if (args.NewMobState != MobState.Dead || crew.Comp.LastMind == null)
+            return;
+
+        if (!_role.MindHasRole<StationCrewMindRoleComponent>(crew.Comp.LastMind.Value, out _))
             return;
 
         TryCallDueToMassCasualty();
@@ -114,5 +114,12 @@ public sealed partial class StationCrewSystem : EntitySystem
         }
 
         return count;
+    }
+
+    public override void Shutdown()
+    {
+        base.Shutdown();
+
+        _configSubscriptions?.Dispose();
     }
 }

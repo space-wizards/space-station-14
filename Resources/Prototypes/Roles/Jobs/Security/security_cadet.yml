@@ -1,5 +1,4 @@
 - type: job
-  parent: BaseStationCrewJob
   id: SecurityCadet
   name: job-name-cadet
   description: job-description-cadet

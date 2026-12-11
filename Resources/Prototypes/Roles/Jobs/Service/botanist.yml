@@ -1,5 +1,4 @@
 - type: job
-  parent: BaseStationCrewJob
   id: Botanist
   name: job-name-botanist
   description: job-description-botanist

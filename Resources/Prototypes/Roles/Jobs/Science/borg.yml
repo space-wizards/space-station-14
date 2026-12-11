@@ -1,7 +1,6 @@
 # No idea why it's in sci but we ball.
 # Why is this one file?
 - type: job
-  parent: BaseStationCrewJob
   id: StationAi
   name: job-name-station-ai
   description: job-description-station-ai
@@ -17,7 +16,6 @@
   applyTraits: false
 
 - type: job
-  parent: BaseStationCrewJob
   id: Borg
   name: job-name-borg
   description: job-description-borg
