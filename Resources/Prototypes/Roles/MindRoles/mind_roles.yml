@@ -108,6 +108,8 @@
   parent: BaseMindRole
   id: MindRoleJob
   name: Job Role
+  components:
+  - type: StationCrewMindRoleComponent
   # JobPrototype is filled by SharedJobSystem
 
 # Silicon

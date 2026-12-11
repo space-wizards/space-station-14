@@ -50,21 +50,21 @@ public sealed partial class StationCrewSystem : EntitySystem
 
     /// <summary> Resets dead counter and total counter. </summary>
     [SubscribeLocalEvent]
-    private void OnRoundRestart(Entity<StationCrewComponent> ent, ref RoundRestartCleanupEvent args)
+    private void OnRoundRestart(Entity<StationCrewMindRoleComponent> ent, ref RoundRestartCleanupEvent args)
     {
         _totalCount = 0;
     }
 
     /// <summary> When player detaches from body for some reason - try to check conditions for evac. </summary>
     [SubscribeLocalEvent]
-    private void OnPlayerDetached(EntityUid uid, StationCrewComponent component, PlayerDetachedEvent args)
+    private void OnPlayerDetached(EntityUid uid, StationCrewMindRoleComponent component, PlayerDetachedEvent args)
     {
         TryCallDueToMassCasualty();
     }
 
     /// <summary> Adds to total counter each time entity with component is initialized. </summary>
     [SubscribeLocalEvent]
-    private void OnInit(Entity<StationCrewComponent> ent, ref MapInitEvent args)
+    private void OnInit(Entity<StationCrewMindRoleComponent> ent, ref MapInitEvent args)
     {
         _totalCount++;
     }
@@ -73,7 +73,7 @@ public sealed partial class StationCrewSystem : EntitySystem
     /// This checks for mass casualty of crew and automatically calls an un-recallable shuttle.
     /// </summary>
     [SubscribeLocalEvent]
-    private void OnMobStateChanged(Entity<StationCrewComponent> crew, ref MobStateChangedEvent args)
+    private void OnMobStateChanged(Entity<StationCrewMindRoleComponent> crew, ref MobStateChangedEvent args)
     {
         if (args.NewMobState != MobState.Dead)
             return;
@@ -103,7 +103,7 @@ public sealed partial class StationCrewSystem : EntitySystem
     private int CountAliveCrew()
     {
         var count = 0;
-        var query = EntityQueryEnumerator<StationCrewComponent, MindComponent>();
+        var query = EntityQueryEnumerator<StationCrewMindRoleComponent, MindComponent>();
         while (query.MoveNext(out _, out var mindComponent))
         {
             if (mindComponent.CurrentEntity is not { } crewMemberEntity)
