@@ -147,6 +147,8 @@
       - VimPilot # Pets
   - type: ContainerAir
     airVolume: 200
+    air:
+      volume: 200
   - type: Appearance
   - type: GenericVisualizer
     visuals:

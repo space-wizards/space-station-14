@@ -55,6 +55,8 @@
       path: /Audio/Misc/zip.ogg
   - type: ContainerAir
     airVolume: 200
+    air:
+      volume: 200
   - type: EntityStorageLayingDownOverride
   - type: Appearance
   - type: EntityStorageVisuals

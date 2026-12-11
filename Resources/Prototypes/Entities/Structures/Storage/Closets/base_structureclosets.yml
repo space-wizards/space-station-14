@@ -47,6 +47,8 @@
   - type: EntityStorage
   - type: ContainerAir
     airVolume: 200
+    air:
+      volume: 200
   - type: ContainerContainer
     containers:
       entity_storage: !type:Container
@@ -143,6 +145,8 @@
       path: /Audio/Items/deconstruct.ogg
   - type: ContainerAir
     airVolume: 200
+    air:
+      volume: 200
   - type: ContainerContainer
     containers:
       entity_storage: !type:Container
@@ -271,6 +275,8 @@
   - type: EntityStorage
   - type: ContainerAir
     airVolume: 200
+    air:
+      volume: 200
   - type: ContainerContainer
     containers:
       entity_storage: !type:Container

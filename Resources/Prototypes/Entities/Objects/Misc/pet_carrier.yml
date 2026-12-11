@@ -38,6 +38,8 @@
         - VimPilot # If it can fit in a Vim it can fit in a pet carrier.
   - type: ContainerAir
     airVolume: 200
+    air:
+      volume: 200
     airtight: false
   - type: Weldable
   - type: ResistLocker

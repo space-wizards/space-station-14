@@ -357,9 +357,7 @@
   id: CrateLivestock
   name: livestock crate
   components:
-  - type: EntityStorage
   - type: ContainerAir
-    airVolume: 200
     airtight: false
   - type: Sprite
     sprite: Structures/Storage/Crates/livestock.rsi
@@ -455,7 +453,6 @@
       sizes:
       - Tiny
   - type: ContainerAir
-    airVolume: 200
     airtight: false
   - type: Fixtures
     fixtures:
