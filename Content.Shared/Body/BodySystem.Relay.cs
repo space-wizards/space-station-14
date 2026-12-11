@@ -48,6 +48,7 @@ public sealed partial class BodySystem
         SubscribeLocalEvent<BodyComponent, HealWoundsEvent>(RefRelayBodyEvent);
         SubscribeLocalEvent<BodyComponent, GetBleedLevelEvent>(RefRelayBodyEvent);
         SubscribeLocalEvent<BodyComponent, ClampWoundsEvent>(RefRelayBodyEvent);
+        SubscribeLocalEvent<BodyComponent, GetBrainDamageEvent>(RefRelayBodyEvent);
         // End Offbrand
 
         SubscribeLocalEvent<BodyComponent, EmoteEvent>(RefRelayBodyEvent);
