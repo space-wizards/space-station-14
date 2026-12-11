@@ -186,7 +186,7 @@ public sealed partial class ChangelingDevourSystem : EntitySystem
         if (!CanDevour(ent.AsNullable(), target)) // Check again if the conditions are still met.
             return;
 
-        var selfMessage = Loc.GetString("changeling-devour-consume-complete-self", ("user", Identity.Entity(ent.Owner, EntityManager)));
+        var selfMessage = Loc.GetString("changeling-devour-consume-complete-self", ("user", Identity.Entity(ent.Owner, EntityManager)), ("slotsLeft", _changelingIdentity.GetRemainingIdentityCount(ent.Owner)));
         var othersMessage = Loc.GetString("changeling-devour-consume-complete-others", ("user", Identity.Entity(ent.Owner, EntityManager)));
         _popupSystem.PopupEntity(
             selfMessage,

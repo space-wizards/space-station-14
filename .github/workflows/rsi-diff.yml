@@ -1,10 +1,14 @@
 name: Diff RSIs
 
 on:
-  pull_request_target:
+  pull_request:
     types: [ opened, reopened, synchronize, ready_for_review ]
     paths:
       - '**.rsi/**.png'
+
+permissions:
+  contents: read
+  issues: write # writes comment
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number }}

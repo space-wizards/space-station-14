@@ -199,6 +199,18 @@ public sealed partial class StoreSystem
                 return;
             }
 
+            // Make sure any upgrades further in the chain have the correct action entity to upgrade.
+            if (listing.ProductUpgradeId != null)
+            {
+                foreach (var nextUpgrade in component.FullListingsCatalog)
+                {
+                    if (listing.ProductUpgradeId == nextUpgrade.ID && nextUpgrade.ProductActionEntity == null)
+                    {
+                        nextUpgrade.ProductActionEntity = upgradeActionId;
+                    }
+                }
+            }
+
             listing.ProductActionEntity = upgradeActionId;
 
             if (upgradeActionId != null)

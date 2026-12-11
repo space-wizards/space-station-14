@@ -33,6 +33,7 @@
   name: changeling-catalog-voice-mimic-name
   description: changeling-catalog-voice-mimic-desc
   icon: { sprite: /Textures/Interface/Actions/changeling2.rsi, state: mimicry}
+  applyToMob: true
   cost:
     ChangelingDNA: 10
   categories:
@@ -40,7 +41,7 @@
   conditions:
   - !type:ListingLimitedStockCondition
     stock: 1
-  productComponents: ChangelingVoiceMimicDummy
+  productAction: ActionChangelingVoiceMimic
 
 - type: listing
   id: ChangelingBiodegrade
