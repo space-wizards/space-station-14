@@ -47,9 +47,10 @@ public sealed partial class StationCrewSystem : EntitySystem
 
     /// <summary> Resets dead counter and total counter. </summary>
     [SubscribeLocalEvent]
-    private void OnRoundRestart(Entity<StationCrewMindRoleComponent> ent, ref RoundRestartCleanupEvent args)
+    private void OnRoundRestart(GameRunLevelChangedEvent args)
     {
-        _totalCount = 0;
+        if (args.New == GameRunLevel.InRound)
+            _totalCount = 0;
     }
 
     /// <summary> When player detaches from body for some reason - try to check conditions for evac. </summary>
