@@ -167,7 +167,10 @@ public sealed partial class SimpleRadialMenu : RadialMenu
         if (imageControl != null)
             button.AddChild(imageControl);
 
-        if (model is RadialMenuActionOptionBase { IsDisabled: false } actionOption)
+        if (model.IsDisabled)
+            button.Disabled = true;
+
+        if (model is RadialMenuActionOptionBase actionOption)
         {
             button.OnPressed += _ =>
             {
