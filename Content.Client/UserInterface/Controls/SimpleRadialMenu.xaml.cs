@@ -16,7 +16,7 @@ namespace Content.Client.UserInterface.Controls;
 [GenerateTypedNameReferences]
 public sealed partial class SimpleRadialMenu : RadialMenu
 {
-    static readonly private RadialMenuOptionComparer Comparer = new();
+    private static readonly RadialMenuOptionComparer Comparer = new();
 
     private EntityUid? _attachMenuToEntity;
 
@@ -146,6 +146,14 @@ public sealed partial class SimpleRadialMenu : RadialMenu
         var button = settings.UseSectors
             ? ConvertToButtonWithSector(model, settings)
             : new RadialMenuButton();
+
+        button.IsSelected = model.IsSelected;
+
+        foreach (var styleClassToAdd in model.StyleClasses)
+        {
+            button.AddStyleClass(styleClassToAdd);
+        }
+
         button.SetSize = new Vector2(64f, 64f);
         button.ToolTip = model.ToolTip;
         var imageControl = model.IconSpecifier switch
@@ -158,6 +166,9 @@ public sealed partial class SimpleRadialMenu : RadialMenu
 
         if (imageControl != null)
             button.AddChild(imageControl);
+
+        if (model.IsDisabled)
+            button.Disabled = true;
 
         if (model is RadialMenuActionOptionBase actionOption)
         {
@@ -223,16 +234,6 @@ public sealed partial class SimpleRadialMenu : RadialMenu
             DrawBorder = settings.DisplayBorders,
             DrawBackground = !settings.NoBackground
         };
-        if (model.BackgroundColor.HasValue)
-        {
-            button.BackgroundColor = model.BackgroundColor.Value;
-        }
-
-        if (model.HoverBackgroundColor.HasValue)
-        {
-            button.HoverBackgroundColor = model.HoverBackgroundColor.Value;
-        }
-
         return button;
     }
 
@@ -338,6 +339,8 @@ public sealed record RadialMenuEntityPrototypeIconSpecifier(EntProtoId ProtoId) 
 /// <summary> Container for common options for radial menu button. </summary>
 public abstract class RadialMenuOptionBase
 {
+    private List<string>? _styleClasses;
+
     /// <summary>
     /// Tooltip to be displayed when button is hovered.
     /// Used for ordering if no order is given.
@@ -350,22 +353,31 @@ public abstract class RadialMenuOptionBase
     /// </summary>
     public int? Order { get; init; }
 
-    /// <summary>
-    /// Color for button background.
-    /// Is used only with sector radial (<see cref="SimpleRadialMenuSettings.UseSectors"/>).
-    /// </summary>
-    public Color? BackgroundColor { get; set; }
-
-    /// <summary>
-    /// Color for button background when it is hovered.
-    /// Is used only with sector radial (<see cref="SimpleRadialMenuSettings.UseSectors"/>).
-    /// </summary>
-    public Color? HoverBackgroundColor { get; set; }
+    /// <summary> Style classes to be applied to the radial menu button. </summary>
+    public IReadOnlyCollection<string> StyleClasses => _styleClasses ?? [];
 
     /// <summary>
     /// Specifier that describes icon to be used for radial menu button.
     /// </summary>
     public RadialMenuIconSpecifier? IconSpecifier { get; set; }
+
+    /// <summary>
+    /// Marker, that button should have 'active' background color.
+    /// </summary>
+    public bool IsSelected { get; init; }
+
+    /// <summary>
+    /// Marker, that button should be disabled and not clickable.
+    /// </summary>
+    public bool IsDisabled { get; init; }
+
+    /// <summary> Adds StyleClass that will be applied to radial button control. </summary>
+    public void AddStyleClass(string styleClass)
+    {
+        _styleClasses ??= [];
+
+        _styleClasses.Add(styleClass);
+    }
 }
 
 /// <summary> Base type for model of radial menu button with some action on button pressed. </summary>
@@ -377,7 +389,17 @@ public abstract class RadialMenuActionOptionBase(Action onPressed) : RadialMenuO
 }
 
 /// <summary> Strong-typed model for radial menu button with action, stores provided data to be used upon button press. </summary>
-public sealed class RadialMenuActionOption<T>(Action<T> onPressed, T data) : RadialMenuActionOptionBase(onPressed: () => onPressed(data));
+public sealed class RadialMenuActionOption<T> : RadialMenuActionOptionBase
+{
+    /// <summary> Strong-typed model for radial menu button with action, stores provided data to be used upon button press. </summary>
+    public RadialMenuActionOption(Action<T> onPressed, T data) : base(onPressed: () => onPressed(data))
+    {
+    }
+
+    public RadialMenuActionOption() : base(onPressed: () => { })
+    {
+    }
+}
 
 /// <summary>
 /// Model for radial menu button that represents reference for next layer of radial buttons.
@@ -418,4 +440,3 @@ public sealed class SimpleRadialMenuSettings
     /// </summary>
     public bool NoBackground = false;
 }
-
