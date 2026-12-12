@@ -549,6 +549,15 @@ public sealed partial class ExplosionSystem
         damagedTiles.Add((tileRef.GridIndices, new Tile(tileDef.TileId)));
     }
 
+    internal void PlaceBurntDecals(EntityUid gridId, Vector2i tile, float intensity, ExplosionPrototype type)
+    {
+        if (!type.BurntDecals || intensity < type.BurntDecalMinIntensity)
+            return;
+
+        var count = Math.Max(1, (int)(intensity / type.BurntDecalIntensityPerDecal));
+        _decalSystem.AddBurntDecals(gridId, tile, count);
+    }
+
     private ProtoId<ContentTileDefinition>? GetNextTile((ContentTileDefinition tileDef, Vector2i gridIndices) tile,
         TileHistoryComponent? history,
         ref (TileHistoryChunk? Chunk, Vector2i Indices)? chunk)
@@ -687,6 +696,7 @@ sealed class Explosion
     ///     the explosion trigger chunk regeneration & shuttle-system processing every tick.
     /// </summary>
     private readonly Dictionary<Entity<MapGridComponent>, List<(Vector2i, Tile)>> _tileUpdateDict = new();
+    private readonly List<(EntityUid GridId, Vector2i Tile, float Intensity, ExplosionPrototype Type)> _pendingDecals = [];
 
     /// <summary>
     ///     Total area that the explosion covers.
@@ -927,6 +937,8 @@ sealed class Explosion
                         ExplosionType,
                         currentGrid.Comp2,
                         ref _currentChunk);
+
+                    _pendingDecals.Add((currentGrid.Owner, _currentEnumerator.Current, _currentIntensity, ExplosionType));
                 }
             }
             else
@@ -972,6 +984,13 @@ sealed class Explosion
             }
         }
         _tileUpdateDict.Clear();
+
+        foreach (var (gridId, tile, intensity, type) in _pendingDecals)
+        {
+            if (_entMan.EntityExists(gridId))
+                _system.PlaceBurntDecals(gridId, tile, intensity, type);
+        }
+        _pendingDecals.Clear();
     }
 }
 

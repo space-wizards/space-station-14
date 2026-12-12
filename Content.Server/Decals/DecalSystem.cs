@@ -33,6 +33,8 @@ public sealed partial class DecalSystem : SharedDecalSystem
         SubscribeLocalEvent<TileChangedEvent>(OnTileChanged);
         SubscribeLocalEvent<BeforeSerializationEvent>(OnBeforeSerialization);
         SubscribeLocalEvent<PostGridSplitEvent>(OnGridSplit);
+
+        CacheBurntDecals();
     }
 
     [SubscribeLocalEvent]
