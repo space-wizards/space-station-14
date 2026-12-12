@@ -1,0 +1,5 @@
+- type: localizedDataset
+  id: ComputerVirusQuotes
+  values:
+    prefix: virus-sentient-quote-
+    count: 9

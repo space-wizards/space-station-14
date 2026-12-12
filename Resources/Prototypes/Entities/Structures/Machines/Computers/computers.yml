@@ -117,11 +117,23 @@
         whitelist:
           components:
           - ShuttleDestinationCoordinates
+      floppy_slot:
+        name: name-floppy-drive
+        insertOnInteract: true
+        ejectOnInteract: false
+        insertSound:
+          path: /Audio/Machines/terminal_insert_disc.ogg
+        ejectSound:
+          path: /Audio/Machines/terminal_insert_disc.ogg
+        whitelist:
+          tags:
+            - ComputerFloppyDisk
   - type: ContainerContainer
     containers:
       board: !type:Container
         ents: []
       disk_slot: !type:ContainerSlot {}
+      floppy_slot: !type:ContainerSlot {}
   - type: GuideHelp
     guides:
     - ShuttleCraft
@@ -412,6 +424,7 @@
         showEnts: False
         occludes: True
         ents: []
+      floppy_slot: !type:ContainerSlot {}
   - type: AccessReader
     access: [["Command"]]
   - type: Lock
@@ -588,6 +601,7 @@
       board: !type:Container
       IdCardConsole-privilegedId: !type:ContainerSlot
       IdCardConsole-targetId: !type:ContainerSlot
+      floppy_slot: !type:ContainerSlot {}
 
 - type: entity
   parent: BaseComputerAiAccess
@@ -1362,10 +1376,22 @@
           components:
           - SiliconLawProvider
           - Item
+      floppy_slot:
+        name: name-floppy-drive
+        insertOnInteract: true
+        ejectOnInteract: false
+        insertSound:
+          path: /Audio/Machines/terminal_insert_disc.ogg
+        ejectSound:
+          path: /Audio/Machines/terminal_insert_disc.ogg
+        whitelist:
+          tags:
+            - ComputerFloppyDisk
   - type: ContainerContainer
     containers:
       circuit_holder: !type:ContainerSlot
       board: !type:Container
+      floppy_slot: !type:ContainerSlot {}
 
 - type: entity
   id: StationAiFixerComputer
@@ -1420,10 +1446,22 @@
           components:
           - StationAiHolder
           - Item
+      floppy_slot:
+        name: name-floppy-drive
+        insertOnInteract: true
+        ejectOnInteract: false
+        insertSound:
+          path: /Audio/Machines/terminal_insert_disc.ogg
+        ejectSound:
+          path: /Audio/Machines/terminal_insert_disc.ogg
+        whitelist:
+          tags:
+            - ComputerFloppyDisk
   - type: ContainerContainer
     containers:
       station_ai_holder: !type:ContainerSlot
       board: !type:Container
+      floppy_slot: !type:ContainerSlot {}
   - type: ActivatableUI
     key: enum.StationAiFixerConsoleUiKey.Key
   - type: UserInterface

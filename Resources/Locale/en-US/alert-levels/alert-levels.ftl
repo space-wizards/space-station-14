@@ -35,3 +35,7 @@ alert-level-delta-instructions = Crewmembers are advised to listen to heads of s
 alert-level-epsilon = Epsilon
 alert-level-epsilon-announcement = Central Command has ordered the Epsilon security level on the station. Consider all contracts terminated.
 alert-level-epsilon-instructions = Consider all contracts terminated.
+
+alert-level-honk = Honk
+alert-level-honk-announcement = Attention! Critical honk levels detected across the station. Code Honk is now in effect.
+alert-level-honk-instructions = Put on your clown shoes, arm yourself with pies, watch out for banana peels, and maintain maximum silliness at all times.

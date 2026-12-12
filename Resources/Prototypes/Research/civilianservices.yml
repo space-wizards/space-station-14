@@ -229,6 +229,20 @@
   - PushHorn
   - BorgModuleAdvancedClowning
 
+- type: technology
+  id: ComputerDisks
+  name: research-technology-computer-disks
+  icon:
+    sprite: Objects/Misc/module.rsi
+    state: datadisk_icon
+  discipline: CivilianServices
+  tier: 2
+  cost: 5000
+  recipeUnlocks:
+  - DiskComputerVirusDisco
+  - DiskComputerVirusSentient
+  - DiskComputerVirusClownKeyboard
+
 # Tier 3
 
 - type: technology

@@ -508,3 +508,15 @@
           amount: 2
         - id: Spoon
           amount: 2
+
+- type: entity
+  parent: FloppyDiskBox
+  id: FloppyDiskBoxDisk
+  suffix: Empty Disks
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: DiskComputerEmpty
+          amount: 4
