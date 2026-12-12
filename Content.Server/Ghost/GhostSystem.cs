@@ -552,7 +552,7 @@ namespace Content.Server.Ghost
         /// <param name="uid">The entity.</param>
         /// <param name="mindId">Their mind.</param>
         /// <returns>True if the entity is capable of ghosting, otherwise False.</returns>
-        public bool CanEntityGhost(EntityUid uid, EntityUid? mindId)
+        public bool CanEntityGhost(EntityUid uid, EntityUid? mindId = null)
         {
             // If no mind was provided we just use the last mind of the entity.
             // Technically that is still what decides ghosting at that point.
