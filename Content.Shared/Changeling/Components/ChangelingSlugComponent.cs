@@ -47,7 +47,7 @@ public sealed partial class ChangelingSlugComponent : Component
     /// The sound to play when starting the takeover.
     /// </summary>
     [DataField]
-    public SoundSpecifier? Sound = new SoundPathSpecifier("/Audio/Effects/Fluids/splat.ogg");
+    public SoundSpecifier? Sound = new SoundPathSpecifier("/Audio/Effects/Changeling/headslug_infest.ogg");
 }
 
 /// <summary>

@@ -1042,10 +1042,15 @@
   parent: [MobCat, SolutionLarge, FoodBase]
   description: It's a cake. It's a cat. It's a cak.
   components:
-  - type: EntityTableContainerFill # drops nothing on gib
+  - type: EntityTableContainerFill # cak cat made of cake cak organs
     containers:
       body_organs: !type:AllSelector
-        children: []
+        children:
+        - id: OrganCakLungs
+        - id: OrganAnimalHeart
+        - id: OrganCakStomach
+        - id: OrganCakLiver
+        - id: OrganCakKidneys
   - type: Edible
     requireDead: false
   - type: CollisionWake
@@ -1056,7 +1061,7 @@
   - type: ToolRefinable
     refineResult:
     - id: FoodCakeBirthdaySlice
-      amount: 5
+      amount: 1 # only one since all of its organs (except the heart, so 4 organs) are edible
   - type: Destructible
     thresholds:
     - trigger: !type:DamageTypeTrigger
@@ -1066,8 +1071,8 @@
       - !type:SpawnEntitiesBehavior
         spawn:
           FoodCakeBirthdaySlice:
-            min: 3
-            max: 5
+            min: 1
+            max: 1
   - type: InjectableSolution
     solution: food
   - type: RefillableSolution
@@ -1076,9 +1081,9 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: Sugar
-        Quantity: 40
+        Quantity: 80
       - ReagentId: Butter
-        Quantity: 20
+        Quantity: 40
   - type: Solution
     solution:
       reagents:
