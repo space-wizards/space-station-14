@@ -264,6 +264,13 @@
   name: ninja visor
   description: An advanced visor protecting a ninja's eyes from flashing lights.
   components:
+  - type: NightVision
+    relayOverlay: true
+    action: ActionToggleNightVision
+    overlayColor: "#00FF0050"
+    lightingColor: "#00FF0050"
+    noiseAmount: 1
+    noiseMultiplier: 2
   - type: Sprite
     sprite: Clothing/Eyes/Glasses/ninjavisor.rsi
   - type: Clothing
