@@ -45,6 +45,10 @@
         layer:
         - MachineLayer
   - type: EntityStorage
+    closeSound:
+      path: /Audio/Effects/locker_close.ogg
+    openSound:
+      path: /Audio/Effects/locker_open.ogg
   - type: ContainerContainer
     containers:
       entity_storage: !type:Container
