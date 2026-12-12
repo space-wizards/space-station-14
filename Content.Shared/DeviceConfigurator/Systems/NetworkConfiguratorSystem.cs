@@ -138,7 +138,7 @@ public sealed partial class NetworkConfiguratorSystem : EntitySystem
             return;
 
         var address = _deviceNetwork.GetAddress(target);
-        if (target.Comp.Address == 0)
+        if (target.Comp.Address == DeviceAddress.Invalid)
         {
             // This primarily checks if the entity in question is pre-map init or not.
             // This is because otherwise, anything that uses DeviceNetwork will not

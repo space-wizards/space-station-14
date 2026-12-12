@@ -44,6 +44,8 @@ entities:
       gravityShakeSound: !type:SoundPathSpecifier
         path: /Audio/Effects/alert.ogg
     - type: DeviceNetwork
+      deviceNets:
+      - Private
       transmitFrequencyId: ArrivalsShuttleTimer
     - type: TileHistory
       chunkHistory: {}

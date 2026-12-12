@@ -27,4 +27,3 @@
     back: ClothingBackpack # we COULD use the eletropack, but an electropack that doesn't work and that security doesn't remember handing out is probably more suspicious
     gloves: ClothingHandsGlovesColorBlack
     id: PrisonerPDA # PDA instead of the ID alone so that a chameleon PDA isn't just left as-is
-

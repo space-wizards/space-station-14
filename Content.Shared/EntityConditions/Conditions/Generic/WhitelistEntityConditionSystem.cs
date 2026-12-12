@@ -43,4 +43,3 @@ public sealed partial class WhitelistCondition : EntityConditionBase<WhitelistCo
         return GuidebookDescription is { } locId ? Loc.GetString(locId) : string.Empty;
     }
 }
-

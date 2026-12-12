@@ -354,7 +354,7 @@ public sealed partial class StatusEffectsSystem
     {
         if (!_containerQuery.TryComp(uid, out var container))
             return false;
-        
+
         foreach (var effect in container.ActiveStatusEffects?.ContainedEntities ?? [])
         {
             var meta = MetaData(effect);
@@ -367,7 +367,7 @@ public sealed partial class StatusEffectsSystem
                 }
                 if (!_effectQuery.TryComp(effect, out var effectComp))
                     continue;
-                
+
                 SetStatusEffectEndTime(effect, effectComp.StartEffectTime + duration.Value);
                 return true;
             }
