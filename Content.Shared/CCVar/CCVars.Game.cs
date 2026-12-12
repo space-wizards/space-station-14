@@ -253,6 +253,12 @@ public sealed partial class CCVars
         CVarDef.Create("game.ipintel_enabled", false, CVar.SERVERONLY);
 
     /// <summary>
+    /// Which service IPIntel asks about a connecting address: "getipintel" (getipintel.net) or "vpndetection" (vpndetection.io).
+    /// </summary>
+    public static readonly CVarDef<string> GameIPIntelProvider =
+        CVarDef.Create("game.ipintel_provider", "getipintel", CVar.SERVERONLY);
+
+    /// <summary>
     /// Whether clients which are flagged as a VPN will be denied
     /// </summary>
     public static readonly CVarDef<bool> GameIPIntelRejectBad =
@@ -294,6 +300,20 @@ public sealed partial class CCVars
     /// </summary>
     public static readonly CVarDef<string> GameIPIntelFlags =
         CVarDef.Create("game.ipintel_flags", "b", CVar.SERVERONLY);
+
+    /// <summary>
+    /// Optional key for the vpndetection provider, sent as a bearer token. Lookups work without one, but the VPN flag
+    /// needs a free key from https://vpndetection.io to be answered reliably; an answer without it counts as unknown.
+    /// Terms: https://vpndetection.io/terms, privacy: https://vpndetection.io/privacy
+    /// </summary>
+    public static readonly CVarDef<string> GameIPIntelVpnDetectionKey =
+        CVarDef.Create("game.ipintel_vpndetection_key", string.Empty, CVar.SERVERONLY | CVar.CONFIDENTIAL);
+
+    /// <summary>
+    /// The URL of the VPNDetection API, used when game.ipintel_provider is "vpndetection".
+    /// </summary>
+    public static readonly CVarDef<string> GameIPIntelVpnDetectionBase =
+        CVarDef.Create("game.ipintel_vpndetection_base", "https://api.vpndetection.io", CVar.SERVERONLY);
 
     /// <summary>
     /// Maximum amount of requests per Minute. For free you get 15.

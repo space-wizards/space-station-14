@@ -2,6 +2,7 @@ using System.Buffers.Binary;
 using System.Collections.Concurrent;
 using System.Net;
 using System.Net.Sockets;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Content.Server.Chat.Managers;
@@ -19,6 +20,7 @@ namespace Content.Server.Connection.IPIntel;
 public sealed class IPIntel
 {
     private readonly IIPIntelApi _api;
+    private readonly IIPIntelApi _vpnDetectionApi;
     private readonly IServerDbManager _db;
     private readonly IChatManager _chatManager;
     private readonly IGameTiming _gameTiming;
@@ -27,6 +29,7 @@ public sealed class IPIntel
     private readonly ConcurrentDictionary<IPAddress, Lazy<Task<IPIntelResult>>> _pendingLookups = new();
 
     public IPIntel(IIPIntelApi api,
+        IIPIntelApi vpnDetectionApi,
         IServerDbManager db,
         IConfigurationManager cfg,
         ILogManager logManager,
@@ -34,6 +37,7 @@ public sealed class IPIntel
         IGameTiming gameTiming)
     {
         _api = api;
+        _vpnDetectionApi = vpnDetectionApi;
         _db = db;
         _chatManager = chatManager;
         _gameTiming = gameTiming;
@@ -41,6 +45,7 @@ public sealed class IPIntel
         _sawmill = logManager.GetSawmill("ipintel");
 
         cfg.OnValueChanged(CCVars.GameIPIntelEmail, b => _contactEmail = b, true);
+        cfg.OnValueChanged(CCVars.GameIPIntelProvider, b => _provider = b, true);
         cfg.OnValueChanged(CCVars.GameIPIntelEnabled, b => _enabled = b, true);
         cfg.OnValueChanged(CCVars.GameIPIntelRejectUnknown, b => _rejectUnknown = b, true);
         cfg.OnValueChanged(CCVars.GameIPIntelRejectBad, b => _rejectBad = b, true);
@@ -78,6 +83,7 @@ public sealed class IPIntel
 
     // CCVars
     private string? _contactEmail;
+    private string? _provider;
     private bool _enabled;
     private bool _rejectUnknown;
     private bool _rejectBad;
@@ -134,8 +140,8 @@ public sealed class IPIntel
             }
         }
 
-        // Ensure our contact email is good to use.
-        if (string.IsNullOrEmpty(_contactEmail) || !_contactEmail.Contains('@') || !_contactEmail.Contains('.'))
+        // Ensure our contact email is good to use. Only getipintel.net asks for one.
+        if (!UseVpnDetection && (string.IsNullOrEmpty(_contactEmail) || !_contactEmail.Contains('@') || !_contactEmail.Contains('.')))
         {
             _sawmill.Error("IPIntel is enabled, but contact email is empty or not a valid email, treating this connection like an unknown IPIntel response.");
             return _rejectUnknown ? (true, Loc.GetString("generic-misconfigured")) : (false, string.Empty);
@@ -171,7 +177,8 @@ public sealed class IPIntel
         // Info about flag B: https://getipintel.net/free-proxy-vpn-tor-detection-api/#flagsb
         // TLDR: We don't care about knowing if a connection is compromised.
         // We just want to know if it's a vpn. This also speeds up the request by quite a bit. (A full scan can take 200ms to 5 seconds. This will take at most 120ms)
-        using var request = await _api.GetIPScore(ip);
+        var useVpnDetection = UseVpnDetection;
+        using var request = await (useVpnDetection ? _vpnDetectionApi : _api).GetIPScore(ip);
 
         if (request.StatusCode == HttpStatusCode.TooManyRequests)
         {
@@ -181,6 +188,9 @@ public sealed class IPIntel
         }
 
         var response = await request.Content.ReadAsStringAsync();
+        if (useVpnDetection)
+            return ParseVpnDetection(request.StatusCode, response);
+
         var score = Parse.Float(response);
 
         if (request.StatusCode == HttpStatusCode.OK)
@@ -200,6 +210,54 @@ public sealed class IPIntel
         }
 
         return new IPIntelResult(0, IPIntelResultCode.Errored);
+    }
+
+    private bool UseVpnDetection => _provider == "vpndetection";
+
+    private IPIntelResult ParseVpnDetection(HttpStatusCode status, string response)
+    {
+        if (status != HttpStatusCode.OK)
+        {
+            _sawmill.Error($"VPNDetection returned status code {status}. A 401 means game.ipintel_vpndetection_key is wrong.");
+            return new IPIntelResult(0, IPIntelResultCode.Errored);
+        }
+
+        if (!TryParseVpnDetectionScore(response, out var score))
+        {
+            _sawmill.Warning("VPNDetection answered without a VPN flag, treating this connection like an unknown response. Set game.ipintel_vpndetection_key to a free key.");
+            return new IPIntelResult(0, IPIntelResultCode.Errored);
+        }
+
+        _failedRequests = 0;
+        return new IPIntelResult(score, IPIntelResultCode.Success);
+    }
+
+    /// <summary>
+    /// Maps a VPNDetection answer onto IPIntel's 0 to 1 score: 1 for a VPN or Tor address, 0 otherwise.
+    /// A missing VPN flag is no answer, never a clean one.
+    /// </summary>
+    internal static bool TryParseVpnDetectionScore(string response, out float score)
+    {
+        score = 0;
+        try
+        {
+            using var json = JsonDocument.Parse(response);
+            var root = json.RootElement;
+            if (root.ValueKind != JsonValueKind.Object
+                || !root.TryGetProperty("is_vpn", out var vpn)
+                || vpn.ValueKind is not (JsonValueKind.True or JsonValueKind.False))
+            {
+                return false;
+            }
+
+            var tor = root.TryGetProperty("is_tor", out var torFlag) && torFlag.ValueKind == JsonValueKind.True;
+            score = vpn.GetBoolean() || tor ? 1f : 0f;
+            return true;
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
     }
 
     private Task<IPIntelResult> QueryIPIntelSingle(IPAddress ip)
