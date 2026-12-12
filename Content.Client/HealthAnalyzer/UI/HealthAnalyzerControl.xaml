@@ -1,10 +1,15 @@
 <BoxContainer
     xmlns="https://spacestation14.io"
-    xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
-    VerticalExpand="True"
-    Orientation="Vertical">
+    xmlns:ui="using:Content.Client.HealthAnalyzer.UI" VerticalExpand="True"
+    xmlns:controls="using:Content.Client.UserInterface.Controls"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    Orientation="Vertical"
+    d:DataContext="{d:DesignInstance Type=ui:HealthAnalyzerControl, IsDesignTimeCreatable=True}"
+    mc:Ignorable="d">
     <Label
         Name="NoPatientDataText"
+        Visible="{Binding !HasPatient}"
         Text="{Loc health-analyzer-window-no-patient-data-text}" />
 
     <BoxContainer
@@ -12,36 +17,37 @@
         Margin="0 0 0 5"
         Orientation="Vertical">
         <BoxContainer Orientation="Horizontal" Margin="0 0 0 5">
-            <SpriteView OverrideDirection="South" Scale="2 2" Name="SpriteView" Access="Public" SetSize="64 64" />
-            <TextureRect Name="NoDataTex" Access="Public" SetSize="64 64" Visible="false" Stretch="KeepAspectCentered" TexturePath="/Textures/Interface/Misc/health_analyzer_out_of_range.png"/>
+            <SpriteView OverrideDirection="South" Scale="2 2" Name="SpriteView" SetSize="64 64" Visible="{Binding IsInRange}" />
+            <TextureRect Name="NoDataTex" SetSize="64 64" Visible="{Binding !IsInRange}" Stretch="KeepAspectCentered" TexturePath="/Textures/Interface/Misc/health_analyzer_out_of_range.png"/>
             <BoxContainer Margin="5 0 0 0" Orientation="Vertical" VerticalAlignment="Top">
                 <RichTextLabel Name="NameLabel" SetWidth="150" />
-                <Label Name="SpeciesLabel" VerticalAlignment="Top" StyleClasses="LabelSubText" />
+                <Label Name="SpeciesLabel" VerticalAlignment="Top" StyleClasses="LabelSubText" Text="{Binding SpeciesText}" />
             </BoxContainer>
             <Label Margin="0 0 5 0" HorizontalExpand="True" HorizontalAlignment="Right" VerticalExpand="True"
                    VerticalAlignment="Top" Name="ScanModeLabel"
-                   Text="{Loc 'health-analyzer-window-entity-unknown-text'}" />
+                   Text="{Binding ScanModeText}" FontColorOverride="{Binding ScanModeColor}" />
         </BoxContainer>
 
         <controls:Separator StyleClasses="LowDivider"/>
 
         <GridContainer Margin="0 5 0 0" Columns="2">
             <Label Text="{Loc 'health-analyzer-window-entity-status-text'}" />
-            <Label Name="StatusLabel" />
+            <Label Name="StatusLabel" Text="{Binding StatusText}" />
             <Label Text="{Loc 'health-analyzer-window-entity-temperature-text'}" />
             <Label Name="TemperatureLabel"
-                   Text= "{Loc 'health-analyzer-window-entity-unknown-temperature-text'}"/>
+                   Text="{Binding TemperatureText}"/>
             <Label Text="{Loc 'health-analyzer-window-entity-blood-level-text'}" />
-            <Label Name="BloodLabel" />
+            <Label Name="BloodLabel" Text="{Binding BloodText}" />
             <Label Text="{Loc 'health-analyzer-window-entity-damage-total-text'}" />
-            <Label Name="DamageLabel" />
+            <Label Name="DamageLabel" Text="{Binding DamageText}" />
         </GridContainer>
     </BoxContainer>
 
-    <controls:Separator Name="AlertsDivider" Visible="False" StyleClasses="LowDivider"/>
+    <controls:Separator Name="AlertsDivider" Visible="{Binding ShowAlerts}" StyleClasses="LowDivider"/>
 
-    <BoxContainer Name="AlertsContainer" Visible="False" Margin="0 5" Orientation="Vertical" HorizontalAlignment="Center">
-
+    <BoxContainer Name="AlertsContainer" Visible="{Binding ShowAlerts}" Margin="0 5" Orientation="Vertical" HorizontalAlignment="Center">
+        <RichTextLabel Text="{Loc 'health-analyzer-window-entity-unrevivable-text'}" Visible="{Binding State.Unrevivable}" Margin="0 4" MaxWidth="300" />
+        <RichTextLabel Text="{Loc 'health-analyzer-window-entity-bleeding-text'}" Visible="{Binding State.Bleeding}" Margin="0 4" MaxWidth="300" />
     </BoxContainer>
 
     <controls:Separator StyleClasses="LowDivider"/>
