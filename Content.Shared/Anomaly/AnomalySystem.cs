@@ -104,13 +104,25 @@ public abstract partial class AnomalySystem : EntitySystem
         RaiseLocalEvent(uid, ref ev, true);
     }
 
-    public void RefreshPulseTimer(EntityUid uid, AnomalyComponent? component = null)
+    /// <summary>
+    /// Sets anomaly pulse timer, either to a random value based on the pulse length and variation,
+    /// or to a specific value (if provided).
+    /// </summary>
+    /// <param name="uid"> Anomaly entity. </param>
+    /// <param name="component"> Anomaly component (will attempt resolving if not provided). </param>
+    /// <param name="value"> Time until next pulse. If null - value, provided by <see cref="GetPulseLength"/> will be used.</param>
+    /// <returns> Delay until next pulse, if pulse timer was set successfully. </returns>
+    public TimeSpan? RefreshPulseTimer(EntityUid uid, AnomalyComponent? component = null, TimeSpan? value = null)
     {
         if (!Resolve(uid, ref component))
-            return;
+            return null;
+
+        value ??= GetPulseLength(component);
 
         var variation = Random.NextFloat(-component.PulseVariation, component.PulseVariation) + 1;
-        component.NextPulseTime = Timing.CurTime + GetPulseLength(component) * variation;
+        var nextPulseIn = value.Value * variation;
+        component.NextPulseTime = Timing.CurTime + nextPulseIn;
+        return nextPulseIn;
     }
 
     /// <summary>
@@ -225,9 +237,23 @@ public abstract partial class AnomalySystem : EntitySystem
         if (!Resolve(uid, ref component))
             return;
 
-        var newVal = component.Stability + change;
+        SetAnomalyStability(uid, component, component.Stability + change);
+    }
 
-        component.Stability = Math.Clamp(newVal, 0, 1);
+    /// <summary>
+    /// Sets anomaly stability to provided value. Clamps value between [0,1] before setting.
+    /// </summary>
+    /// <param name="uid"> Anomaly entity. </param>
+    /// <param name="component"> Component for anomaly that <see cref="uid"/> anomaly holds. </param>
+    /// <param name="newVal"> New stability value, from 0 to 1. </param>
+    public void SetAnomalyStability(EntityUid uid, AnomalyComponent component, float newVal)
+    {
+        var clamped = Math.Clamp(newVal, 0, 1);
+        // float magic so comparison requires tolerance
+        const float tolerance = 0.001f;
+        if(Math.Abs(component.Stability - clamped) < tolerance)
+            return;
+
         Dirty(uid, component);
 
         var ev = new AnomalyStabilityChangedEvent(uid, component.Stability, component.Severity);

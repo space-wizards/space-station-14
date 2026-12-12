@@ -673,6 +673,22 @@
     cost: 25
 
 - type: entity
+  parent: BaseGameRule
+  id: AnomalyCriticalDestabilization
+  components:
+  - type: StationEvent
+    weight: 1
+    reoccurrenceDelay: 10
+    occursDuringRoundEnd: false
+    earliestStart: 25
+    minimumPlayers: 15
+  - type: DynamicRuleCost
+    cost: 75
+  - type: AnomalyForceBehaviourRule
+    anomalyCount: 1
+    behaviourToSet: CritifcalInstability
+
+- type: entity
   id: GreytideVirus
   parent: BaseStationEventShortDelay
   components:
