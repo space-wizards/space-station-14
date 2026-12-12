@@ -3206,7 +3206,7 @@ entities:
           - Open
         - - Middle
           - Close
-- proto: WallXenoborg
+- proto: ShuttleWallXenoborg
   entities:
   - uid: 2
     components:
@@ -3571,7 +3571,7 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: -1.5,-1.5
-- proto: WallXenoborgDiagonal
+- proto: ShuttleWallXenoborgDiagonal
   entities:
   - uid: 88
     components:
@@ -3699,7 +3699,7 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 3.5,2.5
-- proto: XenoborgWindow
+- proto: ShuttleXenoborgWindow
   entities:
   - uid: 3
     components:
