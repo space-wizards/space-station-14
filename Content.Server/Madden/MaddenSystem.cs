@@ -13,6 +13,7 @@ using Content.Shared.Roles;
 using Content.Shared.Roles.Components;
 using Robust.Shared.Audio;
 using Robust.Shared.Containers;
+using Robust.Shared.Map.Components;
 using Robust.Shared.Player;
 
 namespace Content.Server.Madden;
@@ -40,6 +41,12 @@ public sealed partial class MaddenSystem : EntitySystem
 
     [SubscribeLocalEvent]
     private void OnUnequip(Entity<MaddeningComponent> ent, ref DroppedEvent args)
+    {
+        HandleMaddeningItemMove(ent);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnParentChange(Entity<MaddeningComponent> ent, ref EntParentChangedMessage args)
     {
         HandleMaddeningItemMove(ent);
     }
@@ -78,9 +85,9 @@ public sealed partial class MaddenSystem : EntitySystem
     {
         var newVictim = EntityUid.Invalid;
 
-        if (_container.TryGetOuterContainer(ent.Owner, Transform(ent), out var container) &&
-            _mind.TryGetMind(container.Owner, out _, out _))
-            newVictim = container.Owner;
+        var getActing = GetActingParent(ent);
+        if (_mind.TryGetMind(getActing, out _, out _))
+            newVictim = getActing;
 
         if (newVictim != ent.Comp.MaddenedEntity)
         {
@@ -88,6 +95,20 @@ public sealed partial class MaddenSystem : EntitySystem
             ent.Comp.MaddenedEntity = null;
             Enmadden(newVictim, ent);
         }
+    }
+
+    public EntityUid GetActingParent(EntityUid ent)
+    {
+        var xform = Transform(ent);
+        var parent = xform.ParentUid;
+
+        if (HasComp<MapGridComponent>(parent) || HasComp<MapComponent>(parent))
+            return ent;
+
+        if (HasComp<ActorComponent>(parent))
+            return parent;
+
+        return GetActingParent(parent);
     }
 
     public void Enmadden(EntityUid victim, Entity<MaddeningComponent> maddeningEnt)
