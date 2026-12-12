@@ -67,6 +67,7 @@
       base: water
   - type: PlacementReplacement
     key: tileOverlay
+  - type: PuddleBlocker
 
 - type: entity
   parent: FloorWaterEntity
