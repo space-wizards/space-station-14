@@ -57,6 +57,13 @@ public sealed partial class MicrowaveMealRecipePrototype : IPrototype
     /// </remarks>
     [DataField]
     public int Priority;
+    
+    // new stuffies
+    [DataField] 
+    public string ApplianceType; // prolly will get rid of both of these
+    
+    [DataField]
+    public int WrongAppliancePenalty;
 }
 
 /// <summary>
