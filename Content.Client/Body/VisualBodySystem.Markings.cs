@@ -9,6 +9,7 @@ using Robust.Shared.Configuration;
 using Robust.Shared.Utility;
 using System.Linq;
 using Robust.Shared.Prototypes;
+
 namespace Content.Client.Body;
 
 public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<VisualOrganMarkingsComponent>

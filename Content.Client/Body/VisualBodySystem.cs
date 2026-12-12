@@ -1,8 +1,5 @@
-using Content.Client.DisplacementMap;
 using Content.Shared.Body;
 using Content.Shared.CCVar;
-using Content.Shared.Humanoid.Markings;
-using Robust.Client.GameObjects;
 using Robust.Shared.Configuration;
 
 namespace Content.Client.Body;
