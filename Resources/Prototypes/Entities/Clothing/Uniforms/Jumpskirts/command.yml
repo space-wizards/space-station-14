@@ -32,7 +32,7 @@
     sprite: Clothing/Uniforms/Jumpskirts/Command/commandgeneric.rsi
 
 - type: entity
-  parent: ClothingUniformSkirtBase
+  parent: [ClothingUniformSkirtBase, BaseCommandContraband]
   id: ClothingUniformJumpskirtCapFormalDress
   name: captain's formal dress
   description: A dress for special occasions.
