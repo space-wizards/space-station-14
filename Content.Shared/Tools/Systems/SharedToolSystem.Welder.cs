@@ -116,23 +116,26 @@ public abstract partial class SharedToolSystem
             && SolutionContainerSystem.TryGetDrainableSolution(target, out var targetSoln, out var targetSolution)
             && SolutionContainerSystem.TryGetSolution(entity.Owner, entity.Comp.FuelSolutionName, out var solution, out var welderSolution))
         {
-            var trans = FixedPoint2.Min(welderSolution.AvailableVolume, targetSolution.Volume);
-            if (trans > 0)
+            if (welderSolution.AvailableVolume <= 0)
             {
+                _popup.PopupEntity(Loc.GetString("welder-component-already-full", ("owner", entity.Owner)), entity, args.User);
+            }
+            else if (targetSolution.Volume <= 0)
+            {
+                _popup.PopupEntity(Loc.GetString("welder-component-no-fuel-in-tank", ("target", args.Target)), entity, args.User);
+            }
+            else if (!targetSolution.ContainsReagent(entity.Comp.FuelReagent))
+            {
+                _popup.PopupEntity(Loc.GetString("welder-component-no-fuel-reagent-in-tank", ("target", args.Target), ("owner", entity.Owner)), entity, args.User);
+            }
+            else
+            {
+                var trans = FixedPoint2.Min(welderSolution.AvailableVolume, targetSolution.Volume);
                 var drained = SolutionContainerSystem.Drain(target, targetSoln.Value, trans);
                 SolutionContainerSystem.TryAddSolution(solution.Value, drained);
                 _audioSystem.PlayPredicted(entity.Comp.WelderRefill, entity, user: args.User);
                 _popup.PopupEntity(Loc.GetString("welder-component-after-interact-refueled-message"), entity, args.User);
             }
-            else if (welderSolution.AvailableVolume <= 0)
-            {
-                _popup.PopupEntity(Loc.GetString("welder-component-already-full", ("owner", entity.Owner)), entity, args.User);
-            }
-            else
-            {
-                _popup.PopupEntity(Loc.GetString("welder-component-no-fuel-in-tank", ("target", args.Target)), entity, args.User);
-            }
-
             args.Handled = true;
         }
     }
