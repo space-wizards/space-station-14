@@ -3,6 +3,7 @@ using Content.Client.UserInterface.Controls;
 using Content.Shared.Mech;
 using Content.Shared.Mech.Components;
 using JetBrains.Annotations;
+using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controllers;
 
 namespace Content.Client.Mech.Ui;
@@ -11,7 +12,7 @@ namespace Content.Client.Mech.Ui;
 public sealed partial class MechEquipmentRadialUIController : UIController
 {
     [Dependency] private IEntityManager _entManager = default!;
-    [Dependency] private PopupSystem _popup = default!;
+    [UISystemDependency] private PopupSystem _popup = default!;
 
     private SimpleRadialMenu? _menu;
 
