@@ -626,3 +626,15 @@
       amount: 1
   products:
     Hypersomnolene: 1
+
+- type: reaction
+  id: AquaEvanesco
+  reactants:
+    Razorium:
+      amount: 1
+    Holywater:
+      amount: 1
+    Plasma:
+      amount: 1
+  products:
+    AquaEvanesco: 3
