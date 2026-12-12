@@ -27,22 +27,10 @@
     enum.HumanoidVisualLayers.RArm:
       limit: 1
       required: false
-    enum.HumanoidVisualLayers.LHand:
-      limit: 1
-      required: false
-    enum.HumanoidVisualLayers.RHand:
-      limit: 1
-      required: false
     enum.HumanoidVisualLayers.LLeg:
       limit: 1
       required: false
     enum.HumanoidVisualLayers.RLeg:
-      limit: 1
-      required: false
-    enum.HumanoidVisualLayers.LFoot:
-      limit: 1
-      required: false
-    enum.HumanoidVisualLayers.RFoot:
       limit: 1
       required: false
     enum.HumanoidVisualLayers.Tail:
@@ -66,12 +54,8 @@
       Head: OrganHorrorHead
       ArmLeft: OrganHorrorArmLeft
       ArmRight: OrganHorrorArmRight
-      HandRight: OrganHorrorHandRight
-      HandLeft: OrganHorrorHandLeft
       LegLeft: OrganHorrorLegLeft
       LegRight: OrganHorrorLegRight
-      FootLeft: OrganHorrorFootLeft
-      FootRight: OrganHorrorFootRight
       Brain: OrganHorrorBrain
       Eyes: OrganHorrorEyes
       Tongue: OrganHorrorTongue
@@ -226,28 +210,12 @@
   id: OrganHorrorArmRight
 
 - type: entity
-  parent: [ OrganBaseHandLeft, OrganHorrorExternal ]
-  id: OrganHorrorHandLeft
-
-- type: entity
-  parent: [ OrganBaseHandRight, OrganHorrorExternal ]
-  id: OrganHorrorHandRight
-
-- type: entity
   parent: [ OrganBaseLegLeft, OrganHorrorExternal ]
   id: OrganHorrorLegLeft
 
 - type: entity
   parent: [ OrganBaseLegRight, OrganHorrorExternal ]
   id: OrganHorrorLegRight
-
-- type: entity
-  parent: [ OrganBaseFootLeft, OrganHorrorExternal ]
-  id: OrganHorrorFootLeft
-
-- type: entity
-  parent: [ OrganBaseFootRight, OrganHorrorExternal ]
-  id: OrganHorrorFootRight
 
 - type: entity
   parent: [ OrganBaseBrain, OrganHorrorInternal ]
