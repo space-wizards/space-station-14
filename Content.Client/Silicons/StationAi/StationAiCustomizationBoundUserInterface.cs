@@ -17,7 +17,7 @@ public sealed class StationAiCustomizationBoundUserInterface(EntityUid owner, En
         base.Open();
 
         _menu = this.CreateWindow<StationAiCustomizationMenu>();
-        _menu.SetConsole(Owner);
+        _menu.SetOwner(Owner);
 
         _menu.SendStationAiCustomizationMessageAction += SendStationAiCustomizationMessage;
     }

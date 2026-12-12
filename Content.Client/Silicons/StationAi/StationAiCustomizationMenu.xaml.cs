@@ -39,18 +39,15 @@ public sealed partial class StationAiCustomizationMenu : FancyWindow
     /// <summary>
     /// Sets the console this window represents; populates the set of acceptable customizations.
     /// </summary>
-    public void SetConsole(EntityUid console)
+    public void SetOwner(EntityUid owner)
     {
         // Load customization data
-        _entManager.TryGetComponent<StationAiCoreComponent>(console, out var stationAiCore);
-        _stationAiSystem.TryGetHeld((console, stationAiCore), out var insertedAi);
-        _entManager.TryGetComponent<StationAiCustomizationComponent>(insertedAi, out var stationAiCustomization);
+        _entManager.TryGetComponent<StationAiCustomizationComponent>(owner, out var stationAiCustomization);
 
         // Create UI entries for each group of customizations
         var groupPrototypes = _protoManager.EnumeratePrototypes<StationAiCustomizationGroupPrototype>();
         groupPrototypes = groupPrototypes.OrderBy(x => x.ID); // To ensure consistency in presentation
 
-        CustomizationGroupsContainer.RemoveAllChildren();
         foreach (var groupPrototype in groupPrototypes)
         {
             StationAiCustomizationPrototype? selectedPrototype = null;
