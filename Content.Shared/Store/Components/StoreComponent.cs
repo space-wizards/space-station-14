@@ -56,13 +56,7 @@ public sealed partial class StoreComponent : Component
     /// Cached list of listings items with modifiers.
     /// </summary>
     [DataField]
-    public List<StoreListing> FullListingsCatalog = new();
-
-    /// <summary>
-    /// All available listings from the last time that it was checked.
-    /// </summary>
-    [ViewVariables]
-    public HashSet<StoreListing> LastAvailableListings = new();
+    public Dictionary<ListingId, StoreListing> FullListingsCatalog = new();
 
     /// <summary>
     ///     All current entities bought from this shop. Useful for keeping track of refunds and upgrades.

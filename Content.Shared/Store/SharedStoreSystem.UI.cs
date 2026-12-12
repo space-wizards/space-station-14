@@ -54,7 +54,7 @@ public abstract partial class SharedStoreSystem
     /// <param name="user">The person who if opening the store ui. Listings are filtered based on this.</param>
     /// <param name="store">The store entity itself</param>
     /// <param name="component">The store component being refreshed.</param>
-    public void UpdateUserInterface(EntityUid? user, EntityUid store, StoreComponent? component = null)
+    /*public void UpdateUserInterface(EntityUid? user, EntityUid store, StoreComponent? component = null)
     {
         if (!Resolve(store, ref component))
             return;
@@ -84,7 +84,7 @@ public abstract partial class SharedStoreSystem
         var state = new StoreUpdateState(component.LastAvailableListings, allCurrency, showFooter, component.RefundAllowed);
         UpdateRemoteStores(store, state);
         UI.SetUiState(store, StoreUiKey.Key, state);
-    }
+    }*/
 
     /// <summary>
     /// Updates any remote store connections to a specific store.

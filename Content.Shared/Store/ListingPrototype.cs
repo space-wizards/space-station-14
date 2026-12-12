@@ -1,6 +1,7 @@
 using System.Linq;
 using Content.Shared.EntityConditions;
 using Content.Shared.FixedPoint;
+using Content.Shared.Store.Components;
 using Content.Shared.StoreDiscount.Components;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
@@ -33,7 +34,6 @@ public sealed partial class ListingData : IEquatable<ListingData>, IRobustClonea
         other.ProductUpgradeId,
         other.ProductEvent,
         other.RaiseProductEventOnUser,
-        other.ID,
         other.Categories,
         other.Cost,
         other.RestockTime,
@@ -58,7 +58,6 @@ public sealed partial class ListingData : IEquatable<ListingData>, IRobustClonea
         ProtoId<ListingPrototype>? productUpgradeId,
         object? productEvent,
         bool raiseProductEventOnUser,
-        string id,
         HashSet<ProtoId<StoreCategoryPrototype>> categories,
         IReadOnlyDictionary<ProtoId<CurrencyPrototype>, FixedPoint2> originalCost,
         TimeSpan restockTime,
@@ -79,7 +78,6 @@ public sealed partial class ListingData : IEquatable<ListingData>, IRobustClonea
         ProductUpgradeId = productUpgradeId;
         ProductEvent = productEvent;
         RaiseProductEventOnUser = raiseProductEventOnUser;
-        ID = id;
         Categories = [.. categories];
         Cost = originalCost;
         RestockTime = restockTime;
@@ -87,9 +85,6 @@ public sealed partial class ListingData : IEquatable<ListingData>, IRobustClonea
         DisableRefund = disableRefund;
         ApplyToMob = applyToMob;
     }
-
-    [DataField]
-    public string ID { get; private set; } = default!;
 
     /// <summary>
     /// The name of the listing. If empty, uses the entity's name (if present)
@@ -255,7 +250,6 @@ public sealed partial class ListingData : IEquatable<ListingData>, IRobustClonea
             ProductUpgradeId,
             ProductEvent,
             RaiseProductEventOnUser,
-            ID,
             Categories,
             Cost,
             RestockTime,
@@ -276,6 +270,14 @@ public sealed partial class ListingPrototype : IPrototype
 
     [IncludeDataField]
     public ListingData Data;
+
+    [ViewVariables]
+    public ListingId ListingId;
+
+    public void AssignId(int id)
+    {
+        ListingId = new ListingId(id);
+    }
 }
 
 /// <summary>
@@ -285,6 +287,12 @@ public sealed partial class ListingPrototype : IPrototype
 [DataDefinition, Serializable, NetSerializable]
 public partial struct StoreListing : IEquatable<StoreListing>, IRobustCloneable<StoreListing>
 {
+    /// <summary>
+    /// ID linked to the listing.
+    /// </summary>
+    [DataField]
+    public ListingId ID { get; private set; }
+
     /// <summary>
     /// The static data for this listing.
     /// </summary>
@@ -320,13 +328,15 @@ public partial struct StoreListing : IEquatable<StoreListing>, IRobustCloneable<
     [DataField]
     public bool Locked = false;
 
-    public StoreListing(ListingData listingData)
+    public StoreListing(ListingId id, ListingData listingData)
     {
+        ID = id;
         Data = listingData.Clone();
     }
 
-    public StoreListing(ListingData listingData, EntityUid? productActionEntity, int purchaseAmount)
+    public StoreListing(ListingId id, ListingData listingData, EntityUid? productActionEntity, int purchaseAmount)
     {
+        ID = id;
         Data = listingData.Clone();
         ProductActionEntity = productActionEntity;
         PurchaseAmount = purchaseAmount;
@@ -334,7 +344,7 @@ public partial struct StoreListing : IEquatable<StoreListing>, IRobustCloneable<
 
     public StoreListing Clone()
     {
-        return new StoreListing(Data, ProductActionEntity, PurchaseAmount);
+        return new StoreListing(ID, Data, ProductActionEntity, PurchaseAmount);
     }
 
     /// <summary> Marker, if cost of listing item have any modifiers. </summary>
@@ -469,7 +479,7 @@ public partial struct StoreListing : IEquatable<StoreListing>, IRobustCloneable<
     // Makes the listings readable via VV
     public override string ToString()
     {
-        return $"{ID} - {Name}";
+        return $"{ID} - {Data.Name}";
     }
 }
 
@@ -541,5 +551,17 @@ public interface IListingCondition
     /// <summary>
     /// ID of the listing to check.
     /// </summary>
-    ProtoId<ListingPrototype>? Id { get; set; }
+    ListingId? Id { get; set; }
+}
+
+/// <summary>
+/// Represents a listing stored in a <see cref="StoreComponent"/>.
+/// Positive values are for prototypes, negative values are for custom listings.
+/// Allows for faster dictionary indexing and prevents custom listings
+/// from overlapping with prototypes.
+/// </summary>
+[DataRecord]
+public readonly partial record struct ListingId(int Id)
+{
+    public bool IsCustom => Id < 0;
 }

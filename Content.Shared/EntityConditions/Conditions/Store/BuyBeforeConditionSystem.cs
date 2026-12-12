@@ -11,18 +11,14 @@ public sealed partial class BuyBeforeConditionSystem : EntityConditionSystem<Sto
 {
     protected override void Condition(Entity<StoreComponent> ent, ref EntityConditionEvent<BuyBeforeCondition> args)
     {
-        var allListings = ent.Comp.FullListingsCatalog;
-        var purchasesFound = false;
-
         if (args.Condition.Blacklist != null)
         {
             foreach (var blacklistListing in args.Condition.Blacklist)
             {
-                foreach (var listing in allListings)
-                {
-                    if (listing.ID == blacklistListing.Id && listing.PurchaseAmount > 0)
-                        return;
-                }
+                var id = ProtoMan.Index(blacklistListing).ListingId;
+                if (ent.Comp.FullListingsCatalog.TryGetValue(id, out var listing)
+                    && listing.PurchaseAmount > 0)
+                    return;
             }
         }
 
@@ -30,18 +26,14 @@ public sealed partial class BuyBeforeConditionSystem : EntityConditionSystem<Sto
         {
             foreach (var requiredListing in args.Condition.Whitelist)
             {
-                foreach (var listing in allListings)
+                var id = ProtoMan.Index(requiredListing).ListingId;
+                if (ent.Comp.FullListingsCatalog.TryGetValue(id, out var listing)
+                    && listing.PurchaseAmount > 0)
                 {
-                    if (listing.ID == requiredListing.Id)
-                    {
-                        purchasesFound = listing.PurchaseAmount > 0;
-                        break;
-                    }
+                    args.Result = true;
+                    return;
                 }
             }
-
-            args.Result = purchasesFound;
-            return;
         }
 
         args.Result = true;

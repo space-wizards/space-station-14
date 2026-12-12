@@ -9,37 +9,6 @@ namespace Content.Shared.Store;
 public abstract partial class SharedStoreSystem
 {
     /// <summary>
-    /// Refreshes all listings on a store.
-    /// Do not use if you don't know what you're doing.
-    /// </summary>
-    /// <param name="component">The store to refresh</param>
-    public void RefreshAllListings(StoreComponent component)
-    {
-        var previousState = component.FullListingsCatalog;
-        var newState = GetAllListings();
-        // if we refresh list with existing cost modifiers - they will be removed,
-        // need to restore them
-        if (previousState.Count != 0)
-        {
-            foreach (var previousStateListingItem in previousState)
-            {
-                if (!previousStateListingItem.IsCostModified
-                    || !TryGetListing(newState, previousStateListingItem.Data.ID, out var found))
-                {
-                    continue;
-                }
-
-                foreach (var (modifierSourceId, costModifier) in previousStateListingItem.CostModifiersBySourceId)
-                {
-                    found.Value.AddCostModifier(modifierSourceId, costModifier);
-                }
-            }
-        }
-
-        component.FullListingsCatalog = newState;
-    }
-
-    /// <summary>
     /// Gets all listings from a prototype.
     /// </summary>
     /// <returns>All the listings</returns>
@@ -48,7 +17,7 @@ public abstract partial class SharedStoreSystem
         var clones = new List<StoreListing>(ProtoMan.Count<ListingPrototype>());
         foreach (var prototype in ProtoMan.EnumeratePrototypes<ListingPrototype>())
         {
-            clones.Add(new StoreListing(prototype.Data));
+            clones.Add(new StoreListing(prototype.ListingId, prototype.Data));
         }
 
         return clones;
@@ -105,17 +74,16 @@ public abstract partial class SharedStoreSystem
     {
         listings ??= GetAllListings();
 
-        foreach (var listingModSet in listings)
+        foreach (var listingMods in listings)
         {
-            var listingMods = listingModSet;
-            var listing = listingModSet.Data;
-            if (!ListingHasCategory(listing, categories))
+            var listing = listingMods;
+            if (!ListingHasCategory(listing.Data, categories))
                 continue;
 
             var locked = false;
 
-            if (listing.Conditions != null
-                && !CheckListing(buyer, storeEntity, listing.ID, listing.Conditions, out locked))
+            if (listing.Data.Conditions != null
+                && !CheckListing(buyer, storeEntity, listing.Data.ID, listing.Data.Conditions, out locked))
                 continue;
 
             listing.Locked = locked;
@@ -198,21 +166,6 @@ public abstract partial class SharedStoreSystem
             if (listing.Categories.Contains(cat))
                 return true;
         }
-        return false;
-    }
-
-    private bool TryGetListing(IReadOnlyCollection<StoreListing> collection, string listingId, [NotNullWhen(true)] out StoreListing? found)
-    {
-        foreach(var current in collection)
-        {
-            if (current.Data.ID == listingId)
-            {
-                found = current;
-                return true;
-            }
-        }
-
-        found = null;
         return false;
     }
 }

@@ -20,17 +20,10 @@ public sealed partial class StockEntityConditionSystem : EntityConditionSystem<S
             return;
         }
 
-        var amount = int.MaxValue;
-        foreach (var listing in ent.Comp.FullListingsCatalog)
-        {
-            if (listing.ID != args.Condition.Id)
-                continue;
+        if (!ent.Comp.FullListingsCatalog.TryGetValue(args.Condition.Id, out var listingId))
+            return;
 
-            amount = listing.PurchaseAmount;
-            break;
-        }
-
-        args.Result = amount < args.Condition.Stock;
+        args.Result = listingId.PurchaseAmount < args.Condition.Stock;
     }
 }
 
@@ -42,7 +35,7 @@ public sealed partial class StockCondition : EntityConditionBase<StockCondition>
 {
     /// <inheritdoc/>
     [DataField]
-    public ProtoId<ListingPrototype>? Id { get; set; }
+    public ListingId? Id { get; set; }
 
     /// <summary>
     /// The amount of times this listing can be purchased.
@@ -52,10 +45,6 @@ public sealed partial class StockCondition : EntityConditionBase<StockCondition>
 
     public override string EntityConditionGuidebookText(IPrototypeManager prototype)
     {
-        return Id == null
-            ? string.Empty
-            : Loc.GetString("entity-condition-guidebook-stock-condition",
-            ("name", prototype.Index(Id).Name ?? Id),
-            ("stock", Stock));
+        return ""; // TODO
     }
 }

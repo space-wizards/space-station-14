@@ -14,7 +14,6 @@ using Content.Shared.Store;
 using Content.Shared.Store.Components;
 using Content.Shared.UserInterface;
 using Robust.Shared.Audio.Systems;
-using Robust.Shared.Utility;
 
 namespace Content.Server.Store.Systems;
 
@@ -77,15 +76,12 @@ public sealed partial class StoreSystem
     /// </summary>
     private void OnBuyRequest(EntityUid uid, StoreComponent component, StoreBuyListingMessage msg)
     {
-        var index = component.FullListingsCatalog.FindIndex(x => x.Data.ID.Equals(msg.Listing.Id));
-
-        if (index == -1) //make sure this listing actually exists
+        if (!component.FullListingsCatalog.TryGetValue(msg.Listing.Id, out var listing))
         {
-            Log.Debug("listing does not exist");
+            Log.Debug($"Received a request for a listing with ID {msg.Listing.Id} that does not exist.");
             return;
         }
 
-        var listing = component.FullListingsCatalog[index];
         var listingInfo = listing.Data;
         var buyer = msg.Actor;
 
@@ -98,12 +94,12 @@ public sealed partial class StoreSystem
         {
             TryComp<MindComponent>(component.AccountOwner, out var mindComp);
 
-            if (!CheckListing(mindComp?.OwnedEntity ?? buyer, uid, listing.ID, listing.Conditions, out _))
+            if (!CheckListing(mindComp?.OwnedEntity ?? buyer, uid, listing.ID, listingInfo.Conditions, out _))
                 return;
         }
 
         //check that we have enough money
-        var cost = component.FullListingsCatalog[index].Cost;
+        var cost = listing.Cost;
         foreach (var (currency, amount) in cost)
         {
             if (!component.Balance.TryGetValue(currency, out var balance) || balance < amount)
@@ -173,18 +169,11 @@ public sealed partial class StoreSystem
             {
                 HandleRefundComp(uid, component, actionId.Value);
 
-                if (listingInfo.ProductUpgradeId != null)
+                if (listingInfo.ProductUpgradeId != null
+                    && component.FullListingsCatalog.TryGetValue(listingInfo.ProductUpgradeId, out var upgradeListing))
                 {
-                    for (var i = 0; i < component.FullListingsCatalog.Count; i++)
-                    {
-                        var upgradeListing = component.FullListingsCatalog[i];
-                        if (upgradeListing.Data.ID != listingInfo.ProductUpgradeId)
-                            continue;
-
-                        upgradeListing.ProductActionEntity = actionId.Value;
-                        component.FullListingsCatalog[i] = upgradeListing;
-                        break;
-                    }
+                    upgradeListing.ProductActionEntity = actionId.Value;
+                    component.FullListingsCatalog[listingInfo.ProductUpgradeId] = upgradeListing;
                 }
             }
         }
@@ -205,15 +194,11 @@ public sealed partial class StoreSystem
             }
 
             // Make sure any upgrades further in the chain have the correct action entity to upgrade.
-            if (listing.ProductUpgradeId != null)
+            if (listing.Data.ProductUpgradeId != null
+                && component.FullListingsCatalog.TryGetValue(listing.Data.ProductUpgradeId, out var upgradeListing)
+                && upgradeListing.ProductActionEntity == null)
             {
-                foreach (var nextUpgrade in component.FullListingsCatalog)
-                {
-                    if (listing.ProductUpgradeId == nextUpgrade.ID && nextUpgrade.ProductActionEntity == null)
-                    {
-                        nextUpgrade.ProductActionEntity = upgradeActionId;
-                    }
-                }
+                upgradeListing.ProductActionEntity = upgradeActionId;
             }
 
             listing.ProductActionEntity = upgradeActionId;
@@ -261,7 +246,7 @@ public sealed partial class StoreSystem
 
         var buyFinished = new StoreBuyFinishedEvent(uid, listing);
         RaiseLocalEvent(ref buyFinished);
-        component.FullListingsCatalog[index] = buyFinished.PurchasedItem;
+        component.FullListingsCatalog[msg.Listing] = buyFinished.PurchasedItem;
         UpdateUserInterface(buyer, uid, component);
     }
 
