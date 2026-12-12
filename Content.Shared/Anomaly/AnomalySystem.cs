@@ -86,6 +86,8 @@ public abstract partial class AnomalySystem : EntitySystem
         var stability = Random.NextFloat(minStability, maxStability);
         ChangeAnomalyStability(uid, stability, component);
 
+        ApplySabotagePulse((uid, component));
+
         AdminLog.Add(LogType.Anomaly, LogImpact.Medium, $"Anomaly {ToPrettyString(uid)} pulsed with severity {component.Severity}.");
         if (_net.IsServer)
             Audio.PlayPvs(component.PulseSound, uid);
@@ -371,7 +373,8 @@ public abstract partial class AnomalySystem : EntitySystem
             if (scanner.ScannedAnomaly != anomalyEnt)
                 continue;
 
-            Appearance.SetData(scannerUid, AnomalyScannerVisuals.AnomalyIsSupercritical, value);
+            Appearance.SetData(scannerUid, AnomalyScannerVisuals.AnomalyIsSupercritical,
+                value && !HasComp<AnomalySabotagedComponent>(anomalyEnt));
         }
     }
 
@@ -459,6 +462,9 @@ public abstract partial class AnomalySystem : EntitySystem
             return false;
 
         visual = AnomalyStabilityVisuals.Stable;
+        if (HasComp<AnomalySabotagedComponent>(ent))
+            return true;
+
         if (ent.Comp.Stability <= ent.Comp.DecayThreshold)
         {
             visual = AnomalyStabilityVisuals.Decaying;
