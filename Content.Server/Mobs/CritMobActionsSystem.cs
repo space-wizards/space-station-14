@@ -86,6 +86,10 @@ public sealed partial class CritMobActionsSystem : EntitySystem
                     || !_mobState.IsCritical(uid))
                     return;
 
+                // Double check that they can ghost for SURE
+                if (_mind.TryGetMind(uid, out var mindUid, out _) && !_ghost.CanEntityGhost(uid, mindUid))
+                    return;
+
                 if (lastWords.Length > MaxLastWordsLength)
                 {
                     lastWords = lastWords.Substring(0, MaxLastWordsLength);

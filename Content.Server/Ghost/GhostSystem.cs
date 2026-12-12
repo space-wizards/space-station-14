@@ -547,11 +547,28 @@ namespace Content.Server.Ghost
         }
 
         /// <summary>
-        /// Checks whether the entity is allowed to ghost.
+        /// Checks whether the given entity is capable of ghosting.
         /// </summary>
-        public bool CanEntityGhost(EntityUid uid, EntityUid mindId)
+        /// <param name="uid">The entity.</param>
+        /// <param name="mindId">Their mind.</param>
+        /// <returns>True if the entity is capable of ghosting, otherwise False.</returns>
+        public bool CanEntityGhost(EntityUid uid, EntityUid? mindId)
         {
-            var entityCancelEv = new GhostAttemptEvent(mindId);
+            // If no mind was provided we just use the last mind of the entity.
+            // Technically that is still what decides ghosting at that point.
+            if (mindId == null && _mind.TryGetLastMind(uid, out var mind))
+            {
+                if (mind.Value.Comp.PreventGhosting)
+                    return false;
+
+                mindId = mind.Value.Owner;
+            }
+
+            // Mindless entities, funnily enough, cannot ghost.
+            if (mindId == null)
+                return false;
+
+            var entityCancelEv = new GhostAttemptEvent(mindId.Value);
             RaiseLocalEvent(uid, ref entityCancelEv);
 
             if (entityCancelEv.Cancelled)
