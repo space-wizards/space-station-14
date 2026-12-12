@@ -28,6 +28,8 @@ namespace Content.Server.Database
         public event Action<DatabaseNotification>? OnNotificationReceived;
         private readonly ISerializationManager _serialization;
 
+        private static readonly int AllLogTypesCount = Enum.GetValues<LogType>().Length;
+
         /// <param name="opsLog">Sawmill to trace log database operations to.</param>
         public ServerDbBase(ISawmill opsLog, ISerializationManager serialization)
         {
@@ -905,7 +907,8 @@ namespace Content.Server.Database
                 query = query.Where(log => log.RoundId == filter.Round);
             }
 
-            if (filter.Types != null)
+            // The log window selects every type by default so just ignore the filter if it requests all.
+            if (filter.Types?.Count > 0 && filter.Types.Count != AllLogTypesCount)
             {
                 query = query.Where(log => filter.Types.Contains(log.Type));
             }
@@ -1139,14 +1142,9 @@ namespace Content.Server.Database
 
             var date = DateTime.UtcNow.Subtract(TimeSpan.FromDays(days));
 
-            await foreach (var log in db.DbContext.UploadedResourceLog
-                               .Where(l => date > l.Date)
-                               .AsAsyncEnumerable())
-            {
-                db.DbContext.UploadedResourceLog.Remove(log);
-            }
-
-            await db.DbContext.SaveChangesAsync();
+            await db.DbContext.UploadedResourceLog
+                .Where(x => date > x.Date)
+                .ExecuteDeleteAsync();
         }
 
         #endregion
