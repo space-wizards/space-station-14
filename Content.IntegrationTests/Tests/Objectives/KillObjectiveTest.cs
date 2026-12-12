@@ -26,7 +26,6 @@ public sealed class KillObjectiveTest : GameTest
     private const string Prototypes = $"""
 - type: entity
   id: {KillRandomPersonObjective}
-  description: Do it however you like, just make sure they don't get off the station.
   components:
   - type: Objective
     issuer: TheSyndicate
@@ -38,10 +37,6 @@ public sealed class KillObjectiveTest : GameTest
     - !type:AntagonistTagCondition # Only roll on-station targets.
       tags:
       - OnStation
-    - !type:AntagonistTagCondition # Don't roll unkillable targets.
-      inverted: true
-      tags:
-      - Unkillable
     # Can't have multiple objectives to kill the same person.
     - !type:ObjectiveTargetCondition
       inverted: true
@@ -49,11 +44,9 @@ public sealed class KillObjectiveTest : GameTest
         components:
         - KillPersonCondition
   - type: KillPersonCondition
-    requireMaroon: true
 
 - type: entity
   id: {KillRandomHeadObjective}
-  description: We need this head gone and you probably know why. Make sure they don't make it to CentComm, even if they're dead. Good luck, agent.
   components:
   - type: Objective
     issuer: TheSyndicate
@@ -65,10 +58,6 @@ public sealed class KillObjectiveTest : GameTest
     - !type:AntagonistTagCondition # Only roll on-station targets.
       tags:
       - OnStation
-    - !type:AntagonistTagCondition # Don't roll unkillable targets.
-      inverted: true
-      tags:
-      - Unkillable
     # Can't have multiple objectives to kill the same person.
     - !type:ObjectiveTargetCondition
       inverted: true
@@ -80,12 +69,9 @@ public sealed class KillObjectiveTest : GameTest
         components:
         - CommandStaff
   - type: KillPersonCondition
-    requireDead: true
-    requireMaroon: true
 
 - type: entity
   id: {KillStationAiObjective}
-  description: Nanotrasen proudly boasts about their state of the art artificial intelligence. Remind them it's just another toy that can be broken.
   components:
   - type: Objective
     issuer: TheSyndicate
@@ -98,10 +84,6 @@ public sealed class KillObjectiveTest : GameTest
     - !type:AntagonistTagCondition # Only roll on-station targets.
       tags:
       - OnStation
-    - !type:AntagonistTagCondition # Don't roll unkillable targets.
-      inverted: true
-      tags:
-      - Unkillable
     # Can't have multiple objectives to kill the same person.
     - !type:ObjectiveTargetCondition
       inverted: true
@@ -109,7 +91,6 @@ public sealed class KillObjectiveTest : GameTest
         components:
         - KillPersonCondition
   - type: KillPersonCondition
-    requireDead: true
 """;
 
     public override PoolSettings PoolSettings => new()
