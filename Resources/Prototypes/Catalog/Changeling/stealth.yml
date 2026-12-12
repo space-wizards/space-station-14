@@ -9,8 +9,10 @@
   categories:
   - ChangelingStoreStealth
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store
   productComponents: ChangelingFleshClothingAbilityStoreDummy
 
 # Voice Mimicry
@@ -25,8 +27,10 @@
   categories:
   - ChangelingStoreStealth
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store
   productAction: ActionChangelingVoiceMimic
   productUpgradeId: ChangelingVoiceMimicII
 
@@ -40,11 +44,15 @@
   categories:
   - ChangelingStoreStealth
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
-  - !type:BuyBeforeCondition
-    whitelist:
-    - ChangelingVoiceMimic
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store
+  - check:
+      !type:BuyBeforeCondition
+      whitelist:
+      - ChangelingVoiceMimic
+    target: Store
   productUpgradeId: ChangelingVoiceMimicII
 
 # Fake Mindshield
@@ -58,8 +66,10 @@
   categories:
   - ChangelingStoreStealth
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store
   productComponents: ChangelingFakeMindshieldDummy
 
 # Adaptive Camouflage
@@ -73,8 +83,10 @@
   categories:
   - ChangelingStoreStealth
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store
   productAction: ActionChangelingAdaptiveCamouflage
   productUpgradeId: ChangelingAdaptiveCamouflageII
 
@@ -89,12 +101,16 @@
   categories:
   - ChangelingStoreStealth
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
-  - !type:BuyBeforeCondition
-    whitelist:
-    - ChangelingAdaptiveCamouflage
-  productUpgradeId: ChangelingAdaptiveCamouflageIII
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store
+  - check:
+      !type:BuyBeforeCondition
+      whitelist:
+      - ChangelingAdaptiveCamouflage
+    target: Store
+  productUpgradeId: ChangelingAdaptiveCamouflageII
 
 - type: listing
   id: ChangelingAdaptiveCamouflageIII
@@ -107,9 +123,13 @@
   categories:
   - ChangelingStoreStealth
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
-  - !type:BuyBeforeCondition
-    whitelist:
-    - ChangelingAdaptiveCamouflageII
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store
+  - check:
+      !type:BuyBeforeCondition
+      whitelist:
+      - ChangelingAdaptiveCamouflageII
+    target: Store
   productUpgradeId: ChangelingAdaptiveCamouflageIII
