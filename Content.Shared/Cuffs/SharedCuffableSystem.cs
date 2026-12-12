@@ -769,8 +769,9 @@ public abstract partial class SharedCuffableSystem : EntitySystem
     /// <param name="target">The target to uncuff.</param>
     /// <param name="user">The user who is uncuffing the target.</param>
     /// <param name="cuffsToRemove">The cuffs that are being removed from the target.</param>
+    /// <param name="allowDisarm">If true, the uncuff is able to disarm the target, should the user be in harm mode.</param>
     [PublicAPI]
-    public void Uncuff(Entity<CuffableComponent?> target, EntityUid? user, Entity<HandcuffComponent?> cuffsToRemove, bool disarm = true)
+    public void Uncuff(Entity<CuffableComponent?> target, EntityUid? user, Entity<HandcuffComponent?> cuffsToRemove, bool allowDisarm = true)
     {
         if (!Resolve(target, ref target.Comp) || !Resolve(cuffsToRemove, ref cuffsToRemove.Comp))
             return;
@@ -805,7 +806,7 @@ public abstract partial class SharedCuffableSystem : EntitySystem
 
         var shoved = false;
         // if combat mode is on, shove the person.
-        if (disarm && _combatMode.IsInCombatMode(user) && target != user && user != null)
+        if (allowDisarm && _combatMode.IsInCombatMode(user) && target != user && user != null)
         {
             var eventArgs = new DisarmedEvent(target, user.Value, 1f);
             RaiseLocalEvent(target, ref eventArgs);

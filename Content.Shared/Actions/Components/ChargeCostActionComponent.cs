@@ -18,7 +18,7 @@ public sealed partial class ChargeCostActionComponent : Component
     public float ChargePerUse = 14.4f;
 
     /// <summary>
-    /// Popup shown to the user when there isn't enough power to create an item.
+    /// Popup shown to the user when there isn't enough power to perform an action.
     /// </summary>
     [DataField(required: true)]
     public LocId NoPowerPopup;
