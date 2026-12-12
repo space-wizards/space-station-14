@@ -422,8 +422,18 @@ public sealed partial class MappingState : GameplayStateBase
         var matches = new List<MappingPrototype>();
         foreach (var prototype in _allPrototypes)
         {
+            if (prototype.Prototype == null)
+                continue;
+
             if (prototype.Name.Contains(args.Text, OrdinalIgnoreCase))
+            {
                 matches.Add(prototype);
+            }
+            else if (prototype.Prototype.ID.Contains(args.Text, OrdinalIgnoreCase)
+                    && !matches.Contains(prototype))
+            {
+                matches.Add(prototype);
+            }
         }
 
         matches.Sort(static (a, b) => string.Compare(a.Name, b.Name, OrdinalIgnoreCase));
