@@ -241,6 +241,7 @@ public abstract partial class SharedChameleonItemSystem : EntitySystem
             return;
 
         UpdateSprite(ent, proto);
+        var visualsCopied = false;
 
         // copy name and description, unless it's an ID card
         if (!HasComp<IdCardComponent>(ent))
@@ -254,7 +255,8 @@ public abstract partial class SharedChameleonItemSystem : EntitySystem
         if (TryComp(ent, out ItemComponent? item) &&
             proto.TryComp(out ItemComponent? otherItem, Factory))
         {
-            _itemSystem.CopyVisuals(ent, otherItem, item);
+            _itemSystem.CopyVisuals(ent, otherItem, item, notifyVisualsChanged: false);
+            visualsCopied = true;
         }
         else
         {
@@ -262,7 +264,10 @@ public abstract partial class SharedChameleonItemSystem : EntitySystem
             {
                 var metaEnt = MetaData(ent).EntityPrototype;
                 if (metaEnt != null && metaEnt.TryComp(out ItemComponent? itemProto, Factory))
-                    _itemSystem.CopyVisuals(ent, itemProto, item);
+                {
+                    _itemSystem.CopyVisuals(ent, itemProto, item, notifyVisualsChanged: false);
+                    visualsCopied = true;
+                }
             }
         }
 
@@ -278,7 +283,8 @@ public abstract partial class SharedChameleonItemSystem : EntitySystem
         if (TryComp(ent, out ClothingComponent? clothing) &&
             proto.TryComp(out ClothingComponent? otherClothing, Factory))
         {
-            _clothingSystem.CopyVisuals(ent, otherClothing, clothing);
+            _clothingSystem.CopyVisuals(ent, otherClothing, clothing, notifyVisualsChanged: false);
+            visualsCopied = true;
         }
 
         // properly mark contraband
@@ -291,6 +297,9 @@ public abstract partial class SharedChameleonItemSystem : EntitySystem
         {
             RemComp<ContrabandComponent>(ent);
         }
+
+        if (visualsCopied)
+            _itemSystem.VisualsChanged(ent);
     }
 
     private void UpdateIdentityBlocker(Entity<ChameleonItemComponent> ent, EntityPrototype proto)

@@ -121,12 +121,13 @@ public sealed partial class ChangelingFleshClothingSystem : EntitySystem
                 _inventory.TryEquip(target, targetItem.Value, slotDefinition.Name, silent: true, force: true, inventory: target.Comp);
             }
 
-            // If the item in our slot is flesh clothing then set the chameleon prototype to mirror the target.
-            if (HasComp<ChangelingFleshClothingComponent>(targetItem))
+            // If the item in our slot is flesh clothing and capable of chameleoning then set the chameleon prototype to mirror the target.
+            if (HasComp<ChangelingFleshClothingComponent>(targetItem) && TryComp(targetItem, out ChameleonItemComponent? chameleonComp))
             {
                 if (TryComp<ChameleonItemComponent>(originalItem, out var originalChameleonComp))
-                    _chameleon.SetSelectedPrototype((targetItem.Value, originalChameleonComp), originalChameleonComp.CopyTarget, validate: false); // If it is also a chameleon item then use whatever that is mimicing.
-                    // We don't validate because a lot of clothing is not chameleon whitelisted, like warden's beret.
+                    _chameleon.SetSelectedPrototype((targetItem.Value, chameleonComp), originalChameleonComp.CopyTarget, validate: false); // If the copied clothing is also a chameleon item then use whatever that is mimicking.
+                else  // We don't validate because a lot of clothing is not chameleon whitelisted, like warden's beret.
+                    _chameleon.SetSelectedPrototype((targetItem.Value, chameleonComp), chameleonProtoId, validate: false);
             }
         }
     }

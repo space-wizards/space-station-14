@@ -124,7 +124,8 @@ public sealed partial class CloningSystem
     private void OnCloneItemChameleon(Entity<ChameleonItemComponent> ent, ref CloningItemEvent args)
     {
         // copy the prototype the original is mimicing
-        _chameleon.SetSelectedPrototype((args.CloneUid, ent.Comp), ent.Comp.CopyTarget);
+        if (TryComp(args.CloneUid, out ChameleonItemComponent? chameleonComp))
+            _chameleon.SetSelectedPrototype((args.CloneUid, chameleonComp), ent.Comp.CopyTarget);
     }
 
     private void OnCloneVocal(Entity<VocalComponent> ent, ref CloningEvent args)

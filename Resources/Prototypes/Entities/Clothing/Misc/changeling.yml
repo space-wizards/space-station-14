@@ -42,7 +42,6 @@
     slots:
     - back
   - type: ChameleonItem
-    copyTarget: ChangelingFleshClothingBack
     slot:
     - back
   # does not have storage, it's just a visual replacement for stealth purposes
@@ -61,7 +60,6 @@
     slots:
     - belt
   - type: ChameleonItem
-    copyTarget: ChangelingFleshClothingBelt
     slot:
     - belt
   - type: StaticPrice # same as ClothingBeltBase
@@ -82,7 +80,6 @@
     slots:
     - ears
   - type: ChameleonItem
-    copyTarget: ChangelingFleshClothingEars
     slot:
     - ears
   # not functional, it's just a visual replacement for stealth purposes
@@ -102,7 +99,6 @@
     slots:
     - eyes
   - type: ChameleonItem
-    copyTarget: ChangelingFleshClothingEyes
     slot:
     - eyes
 
@@ -123,7 +119,6 @@
     slots:
     - gloves
   - type: ChameleonItem
-    copyTarget: ChangelingFleshClothingGloves
     slot:
     - gloves
 
@@ -142,7 +137,6 @@
     slots:
     - head
   - type: ChameleonItem
-    copyTarget: ChangelingFleshClothingHead
     slot:
     - head
 
@@ -160,7 +154,6 @@
     slots:
     - mask
   - type: ChameleonItem
-    copyTarget: ChangelingFleshClothingMask
     slot:
     - mask
   - type: StaticPrice # same as ClothingMaskBase
@@ -203,7 +196,6 @@
     slots:
     - innerclothing
   - type: ChameleonItem
-    copyTarget: ChangelingFleshClothingInner
     slot:
     - innerclothing
 
@@ -221,7 +213,6 @@
     slots:
     - outerClothing
   - type: ChameleonItem
-    copyTarget: ChangelingFleshClothingOuter
     slot:
     - outerClothing
 
@@ -241,7 +232,6 @@
     slots:
     - feet
   - type: ChameleonItem
-    copyTarget: ChangelingFleshClothingFeet
     slot:
     - feet
   # not functional, it's just a visual replacement for stealth purposes
@@ -262,7 +252,6 @@
     slots:
     - suitStorage
   - type: ChameleonItem
-    copyTarget: ChangelingFleshClothingSuitStorage
     slot:
     - suitStorage
   # not functional, it's just a visual replacement for stealth purposes
