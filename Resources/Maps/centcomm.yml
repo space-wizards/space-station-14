@@ -4,7 +4,7 @@ meta:
   engineVersion: 298.0.0
   forkId: ""
   forkVersion: ""
-  time: 12/11/2026 13:57:03
+  time: 12/12/2026 13:35:35
   entityCount: 9842
 maps: []
 grids:
@@ -98,50 +98,26 @@ entities:
       bodyType: Dynamic
       bodyStatus: InAir
       angularDamping: 0.05
-    - type: OccluderTree
+    - type: BecomesStation
+      id: centcomm
     - type: RadiationGridResistance
-    - type: ImplicitRoof
+    - type: NavMap
+    - type: GravityShake
+      shakeTimes: 10
+    - type: SpreaderGrid
+    - type: Broadphase
+    - type: Gravity
+      gravityShakeSound: !type:SoundPathSpecifier
+        path: /Audio/Effects/alert.ogg
+    - type: TileHistory
+      chunkHistory: {}
+    - type: ExplosionAirtightGrid
+    - type: Shuttle
+      dampingModifier: 0.25
+    - type: OccluderTree
     - type: Fixtures
       fixtures: {}
     - type: GridSplitNode
-    - type: ChunkContainer
-      chunkEntities:
-      - 9382
-      - 9383
-      - 9386
-      - 9387
-      - 9550
-      - 9551
-      - 9706
-      - 9707
-      - 9708
-      - 9709
-      - 9710
-      - 9711
-      - 9712
-      - 9713
-      - 9714
-      - 9715
-      - 9716
-      - 9717
-      - 9718
-      - 9719
-      - 9720
-      - 9721
-      - 9723
-      - 9724
-      - 9725
-      - 9770
-      - 9771
-      - 9772
-      - 9773
-      - 9774
-      - 9775
-      - 9776
-      - 9777
-      - 9778
-      - 9779
-    - type: GasTileOverlay
     - type: MapGrid
       chunks:
         -1,-1:
@@ -296,6 +272,8 @@ entities:
           ind: -3,-3
           tiles: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAeQAAAAAAAHkAAAAAAAB5AAAAAAAAeQAAAAAAAHkAAAAAAAB5AAAAAAAAeQAAAAAAAHkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==
           version: 7
+    - type: GridPathfinding
+    - type: GasTileOverlay
     - type: GridAtmosphere
       version: 2
       data:
@@ -1101,22 +1079,44 @@ entities:
           -14,0:
             0: 111
         chunkSize: 4
-    - type: NavMap
-    - type: TileHistory
-      chunkHistory: {}
-    - type: Shuttle
-      dampingModifier: 0.25
-    - type: Gravity
-      gravityShakeSound: !type:SoundPathSpecifier
-        path: /Audio/Effects/alert.ogg
-    - type: GravityShake
-      shakeTimes: 10
-    - type: SpreaderGrid
-    - type: BecomesStation
-      id: centcomm
-    - type: ExplosionAirtightGrid
-    - type: Broadphase
-    - type: GridPathfinding
+    - type: ChunkContainer
+      chunkEntities:
+      - 9382
+      - 9383
+      - 9386
+      - 9387
+      - 9550
+      - 9551
+      - 9706
+      - 9707
+      - 9708
+      - 9709
+      - 9710
+      - 9711
+      - 9712
+      - 9713
+      - 9714
+      - 9715
+      - 9716
+      - 9717
+      - 9718
+      - 9719
+      - 9720
+      - 9721
+      - 9723
+      - 9724
+      - 9725
+      - 9770
+      - 9771
+      - 9772
+      - 9773
+      - 9774
+      - 9775
+      - 9776
+      - 9777
+      - 9778
+      - 9779
+    - type: ImplicitRoof
 - proto: AccessConfiguratorUniversal
   entities:
   - uid: 2056
@@ -3845,6 +3845,17 @@ entities:
       parent: 4559
     - type: Physics
       canCollide: False
+    - type: ContainerContainer
+      containers:
+        storagebase: !type:Container
+          ents:
+          - 4617
+          - 4618
+          - 4619
+          - 4620
+          - 4656
+          showEnts: False
+          occludes: True
     - type: Storage
       storedItems:
         4617:
@@ -3862,17 +3873,6 @@ entities:
         4656:
           position: 4,0
           _rotation: South
-    - type: ContainerContainer
-      containers:
-        storagebase: !type:Container
-          ents:
-          - 4617
-          - 4618
-          - 4619
-          - 4620
-          - 4656
-          showEnts: False
-          occludes: True
   - uid: 9577
     components:
     - type: Transform
@@ -4277,7 +4277,22 @@ entities:
       parent: 1610
     - type: Physics
       canCollide: False
-    - type: InsideEntityStorage
+    - type: ContainerContainer
+      containers:
+        storagebase: !type:Container
+          ents:
+          - 4560
+          - 4838
+          - 7566
+          - 9115
+          - 9449
+          - 9457
+          - 9463
+          - 9681
+          - 9682
+          - 9683
+          showEnts: False
+          occludes: True
     - type: Storage
       storedItems:
         4560:
@@ -4310,22 +4325,7 @@ entities:
         9683:
           position: 5,0
           _rotation: South
-    - type: ContainerContainer
-      containers:
-        storagebase: !type:Container
-          ents:
-          - 4560
-          - 4838
-          - 7566
-          - 9115
-          - 9449
-          - 9457
-          - 9463
-          - 9681
-          - 9682
-          - 9683
-          showEnts: False
-          occludes: True
+    - type: InsideEntityStorage
 - proto: Bucket
   entities:
   - uid: 1034
@@ -25474,35 +25474,6 @@ entities:
     - type: Transform
       parent: 1668
       pos: -9.5,-45.5
-    - type: GroupExamine
-      group:
-      - title: null
-        icon: /Textures/Interface/examine-star.png
-        hoverMessage: ""
-        entries:
-        - priority: 0
-          message: This decreases your speed by [color=yellow]10%[/color].
-          component: ClothingSpeedModifier
-        - priority: 0
-          message: >-
-            It provides the following protection:
-
-            - [color=yellow]Blunt[/color] damage reduced by [color=lightblue]80%[/color].
-
-            - [color=yellow]Slash[/color] damage reduced by [color=lightblue]80%[/color].
-
-            - [color=yellow]Piercing[/color] damage reduced by [color=lightblue]80%[/color].
-
-            - [color=yellow]Heat[/color] damage reduced by [color=lightblue]50%[/color].
-
-            - [color=yellow]Radiation[/color] damage reduced by [color=lightblue]100%[/color].
-
-            - [color=yellow]Caustic[/color] damage reduced by [color=lightblue]25%[/color].
-          component: Armor
-        contextText: verb-examine-group-other
-        components:
-        - Armor
-        - ClothingSpeedModifier
   - uid: 4641
     components:
     - type: Transform
@@ -25528,35 +25499,6 @@ entities:
     - type: Transform
       parent: 1668
       pos: 8.5,-45.5
-    - type: GroupExamine
-      group:
-      - title: null
-        icon: /Textures/Interface/examine-star.png
-        hoverMessage: ""
-        entries:
-        - priority: 0
-          message: This decreases your speed by [color=yellow]10%[/color].
-          component: ClothingSpeedModifier
-        - priority: 0
-          message: >-
-            It provides the following protection:
-
-            - [color=yellow]Blunt[/color] damage reduced by [color=lightblue]80%[/color].
-
-            - [color=yellow]Slash[/color] damage reduced by [color=lightblue]80%[/color].
-
-            - [color=yellow]Piercing[/color] damage reduced by [color=lightblue]80%[/color].
-
-            - [color=yellow]Heat[/color] damage reduced by [color=lightblue]50%[/color].
-
-            - [color=yellow]Radiation[/color] damage reduced by [color=lightblue]100%[/color].
-
-            - [color=yellow]Caustic[/color] damage reduced by [color=lightblue]25%[/color].
-          component: Armor
-        contextText: verb-examine-group-other
-        components:
-        - Armor
-        - ClothingSpeedModifier
   - uid: 4652
     components:
     - type: Transform
@@ -45368,14 +45310,6 @@ entities:
     - type: Transform
       parent: 1668
       pos: -33.5,-4.5
-    - type: EntityStorage
-      air:
-        temperature: 293.14673
-        volume: 200
-        moles:
-          Oxygen: 1.7459903
-          Nitrogen: 6.568249
-        immutable: False
     - type: ContainerContainer
       containers:
         entity_storage: !type:Container
@@ -45405,13 +45339,6 @@ entities:
           ent: null
           showEnts: False
           occludes: True
-  - uid: 6790
-    components:
-    - type: MetaData
-      name: ert engineer's locker
-    - type: Transform
-      parent: 1668
-      pos: -32.5,-4.5
     - type: EntityStorage
       air:
         temperature: 293.14673
@@ -45420,6 +45347,13 @@ entities:
           Oxygen: 1.7459903
           Nitrogen: 6.568249
         immutable: False
+  - uid: 6790
+    components:
+    - type: MetaData
+      name: ert engineer's locker
+    - type: Transform
+      parent: 1668
+      pos: -32.5,-4.5
     - type: ContainerContainer
       containers:
         entity_storage: !type:Container
@@ -45449,6 +45383,14 @@ entities:
           ent: null
           showEnts: False
           occludes: True
+    - type: EntityStorage
+      air:
+        temperature: 293.14673
+        volume: 200
+        moles:
+          Oxygen: 1.7459903
+          Nitrogen: 6.568249
+        immutable: False
 - proto: LockerChiefMedicalOfficer
   entities:
   - uid: 6846
@@ -45458,14 +45400,6 @@ entities:
     - type: Transform
       parent: 1668
       pos: -33.5,-10.5
-    - type: EntityStorage
-      air:
-        temperature: 293.14673
-        volume: 200
-        moles:
-          Oxygen: 1.7459903
-          Nitrogen: 6.568249
-        immutable: False
     - type: ContainerContainer
       containers:
         entity_storage: !type:Container
@@ -45494,6 +45428,14 @@ entities:
           ent: null
           showEnts: False
           occludes: True
+    - type: EntityStorage
+      air:
+        temperature: 293.14673
+        volume: 200
+        moles:
+          Oxygen: 1.7459903
+          Nitrogen: 6.568249
+        immutable: False
   - uid: 6865
     components:
     - type: MetaData
@@ -45590,14 +45532,6 @@ entities:
     - type: Transform
       parent: 1668
       pos: -8.5,-29.5
-    - type: EntityStorage
-      air:
-        temperature: 293.14673
-        volume: 200
-        moles:
-          Oxygen: 1.7459903
-          Nitrogen: 6.568249
-        immutable: False
     - type: ContainerContainer
       containers:
         entity_storage: !type:Container
@@ -45618,11 +45552,6 @@ entities:
           ent: null
           showEnts: False
           occludes: True
-  - uid: 5492
-    components:
-    - type: Transform
-      parent: 1668
-      pos: -7.5,-29.5
     - type: EntityStorage
       air:
         temperature: 293.14673
@@ -45631,6 +45560,11 @@ entities:
           Oxygen: 1.7459903
           Nitrogen: 6.568249
         immutable: False
+  - uid: 5492
+    components:
+    - type: Transform
+      parent: 1668
+      pos: -7.5,-29.5
     - type: ContainerContainer
       containers:
         entity_storage: !type:Container
@@ -45651,6 +45585,14 @@ entities:
           ent: null
           showEnts: False
           occludes: True
+    - type: EntityStorage
+      air:
+        temperature: 293.14673
+        volume: 200
+        moles:
+          Oxygen: 1.7459903
+          Nitrogen: 6.568249
+        immutable: False
 - proto: LockerHeadOfSecurity
   entities:
   - uid: 6810
@@ -45756,14 +45698,6 @@ entities:
     - type: Transform
       parent: 1668
       pos: 1.5,-2.5
-    - type: EntityStorage
-      air:
-        temperature: 293.14673
-        volume: 200
-        moles:
-          Oxygen: 1.7459903
-          Nitrogen: 6.568249
-        immutable: False
     - type: ContainerContainer
       containers:
         entity_storage: !type:Container
@@ -45784,13 +45718,6 @@ entities:
           ent: null
           showEnts: False
           occludes: True
-  - uid: 6884
-    components:
-    - type: MetaData
-      name: ert leader's locker
-    - type: Transform
-      parent: 1668
-      pos: -28.5,-4.5
     - type: EntityStorage
       air:
         temperature: 293.14673
@@ -45799,6 +45726,13 @@ entities:
           Oxygen: 1.7459903
           Nitrogen: 6.568249
         immutable: False
+  - uid: 6884
+    components:
+    - type: MetaData
+      name: ert leader's locker
+    - type: Transform
+      parent: 1668
+      pos: -28.5,-4.5
     - type: ContainerContainer
       containers:
         entity_storage: !type:Container
@@ -45827,6 +45761,14 @@ entities:
           ent: null
           showEnts: False
           occludes: True
+    - type: EntityStorage
+      air:
+        temperature: 293.14673
+        volume: 200
+        moles:
+          Oxygen: 1.7459903
+          Nitrogen: 6.568249
+        immutable: False
 - proto: LockerSecurityFilled
   entities:
   - uid: 1594
@@ -46070,7 +46012,6 @@ entities:
     - type: Transform
       parent: 1668
       pos: 35.5,7.5
-    - type: Godmode
     - type: ContainerContainer
       containers:
         jumpsuit: !type:ContainerSlot
@@ -46105,6 +46046,7 @@ entities:
           ent: null
           showEnts: False
           occludes: False
+    - type: Godmode
   - uid: 6047
     components:
     - type: Transform
@@ -53327,6 +53269,8 @@ entities:
     - type: Transform
       parent: 1668
       pos: 3.5,13.5
+    - type: SignalSwitch
+      state: True
     - type: DeviceLinkSource
       linkedPorts:
         1627:
@@ -53336,8 +53280,6 @@ entities:
           sink: Off
       lastSignals:
         Status: True
-    - type: SignalSwitch
-      state: True
   - uid: 2250
     components:
     - type: Transform
