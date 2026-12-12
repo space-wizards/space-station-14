@@ -31,13 +31,14 @@ public sealed class StoreTests : GameTest
   - type: Pda
 
 - type: listing
-  id: TestListing
+  id: TestLimitedStockListing
   categories:
   - Debug
   cost:
     DebugDollar: 10
-    Telecrystal: 10
-
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
 ";
 
     [Test]
