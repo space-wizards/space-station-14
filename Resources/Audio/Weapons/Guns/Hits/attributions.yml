@@ -12,3 +12,13 @@
   license: "CC-BY-SA-3.0"
   copyright: "Created by sadiefei"
   source: "https://github.com/tgstation/tgstation/tree/7501504b0ea029d2cf1c0336d09db5c0959aa412/sound/weapons/effects"
+
+- files: ["bullet_glass1.ogg", "bullet_glass2.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Created by Carrionamita, uses sound effects from Citadel Station 13, and CM-SS13 at 84dc482572649ae7c2264c71ea1fe9fd169e4774"
+  source: "https://github.com/Citadel-Station-13/Citadel-Station-13-RP/tree/cc701aedb633d83eae8339a8b3712ad8ad99cca0/sound"
+
+- files: ["bullet_hit.ogg", "disabler_sear.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Taken from tgstation, modified by Carrionamita"
+  source: "https://github.com/tgstation/tgstation/commit/436ba869ebcd0b60b63973fb7562f447ee655205/"

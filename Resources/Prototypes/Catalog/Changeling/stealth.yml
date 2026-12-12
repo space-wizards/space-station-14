@@ -1,0 +1,115 @@
+# Flesh Clothing
+- type: listing
+  id: ChangelingFleshClothing
+  name: changeling-catalog-flesh-clothing-name
+  description: changeling-catalog-flesh-clothing-desc
+  icon: { sprite: /Textures/Interface/Actions/changeling2.rsi, state: flesh_clothing }
+  cost:
+    ChangelingDNA: 10
+  categories:
+  - ChangelingStoreStealth
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+  productComponents: ChangelingFleshClothingAbilityStoreDummy
+
+# Voice Mimicry
+- type: listing
+  id: ChangelingVoiceMimic
+  name: changeling-catalog-voice-mimic-name
+  description: changeling-catalog-voice-mimic-desc
+  icon: { sprite: /Textures/Interface/Actions/changeling2.rsi, state: mimicry}
+  applyToMob: true
+  cost:
+    ChangelingDNA: 10
+  categories:
+  - ChangelingStoreStealth
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+  productAction: ActionChangelingVoiceMimic
+  productUpgradeId: ChangelingVoiceMimicII
+
+- type: listing
+  id: ChangelingVoiceMimicII
+  name: changeling-catalog-voice-mimic-tier-2-name
+  description: changeling-catalog-voice-mimic-tier-2-desc
+  icon: { sprite: /Textures/Interface/Actions/changeling2.rsi, state: mimicry}
+  cost:
+    ChangelingDNA: 10
+  categories:
+  - ChangelingStoreStealth
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+  - !type:BuyBeforeCondition
+    whitelist:
+    - ChangelingVoiceMimic
+  productUpgradeId: ChangelingVoiceMimicII
+
+# Fake Mindshield
+- type: listing
+  id: ChangelingFakeMindshield
+  name: changeling-catalog-voice-mindshield-name
+  description: changeling-catalog-voice-mindshield-desc
+  icon: { sprite: /Textures/Interface/Actions/changeling2.rsi, state: mindshield_on }
+  cost:
+    ChangelingDNA: 10
+  categories:
+  - ChangelingStoreStealth
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+  productComponents: ChangelingFakeMindshieldDummy
+
+# Adaptive Camouflage
+- type: listing
+  id: ChangelingAdaptiveCamouflage
+  name: changeling-catalog-adaptive-camouflage-name
+  description: changeling-catalog-adaptive-camouflage-desc
+  applyToMob: true
+  cost:
+    ChangelingDNA: 15
+  categories:
+  - ChangelingStoreStealth
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+  productAction: ActionChangelingAdaptiveCamouflage
+  productUpgradeId: ChangelingAdaptiveCamouflageII
+
+- type: listing
+  id: ChangelingAdaptiveCamouflageII
+  name: changeling-catalog-adaptive-camouflage-tier-2-name
+  description: changeling-catalog-adaptive-camouflage-tier-2-desc
+  icon: { sprite: /Textures/Interface/Actions/changeling2.rsi, state: invis_off }
+  applyToMob: true
+  cost:
+    ChangelingDNA: 10
+  categories:
+  - ChangelingStoreStealth
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+  - !type:BuyBeforeCondition
+    whitelist:
+    - ChangelingAdaptiveCamouflage
+  productUpgradeId: ChangelingAdaptiveCamouflageIII
+
+- type: listing
+  id: ChangelingAdaptiveCamouflageIII
+  name: changeling-catalog-adaptive-camouflage-tier-3-name
+  description: changeling-catalog-adaptive-camouflage-tier-3-desc
+  icon: { sprite: /Textures/Interface/Actions/changeling2.rsi, state: invis_off }
+  applyToMob: true
+  cost:
+    ChangelingDNA: 5
+  categories:
+  - ChangelingStoreStealth
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+  - !type:BuyBeforeCondition
+    whitelist:
+    - ChangelingAdaptiveCamouflageII
+  productUpgradeId: ChangelingAdaptiveCamouflageIII

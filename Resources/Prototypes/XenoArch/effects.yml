@@ -755,9 +755,9 @@
   - type: XAEApplyComponents
     components:
     - type: Stealth
-    - type: StealthOnMove
-      passiveVisibilityRate: -0.10
-      movementVisibilityRate: 0.10
+      data:
+        passiveVisibilityRate: -0.10
+        movementVisibilityRate: 0.10
 
 - type: entity
   parent: BaseXenoArtifactEffect

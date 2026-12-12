@@ -27,7 +27,7 @@ public sealed partial class ScreechActionComponent : Component
     /// Sound that will be played by the screech.
     /// </summary>
     [DataField]
-    public SoundSpecifier? ScreechSound = new SoundPathSpecifier("/Audio/Effects/Screech/changeling_screech_strong.ogg", AudioParams.Default.WithVolume(1f));
+    public SoundSpecifier? ScreechSound = new SoundPathSpecifier("/Audio/Effects/Changeling/changeling_screech_strong.ogg", AudioParams.Default.WithVolume(1f));
 
     /// <summary>
     /// Entity effects applied to entities that heard the screech.
