@@ -58,12 +58,6 @@ public sealed class KillObjectiveTest : GameTest
     - !type:AntagonistTagCondition # Only roll on-station targets.
       tags:
       - OnStation
-    # Can't have multiple objectives to kill the same person.
-    - !type:ObjectiveTargetCondition
-      inverted: true
-      whitelist:
-        components:
-        - KillPersonCondition
     - !type:BodyWhitelistCondition
       whitelist:
         components:
@@ -84,12 +78,6 @@ public sealed class KillObjectiveTest : GameTest
     - !type:AntagonistTagCondition # Only roll on-station targets.
       tags:
       - OnStation
-    # Can't have multiple objectives to kill the same person.
-    - !type:ObjectiveTargetCondition
-      inverted: true
-      whitelist:
-        components:
-        - KillPersonCondition
   - type: KillPersonCondition
 """;
 
