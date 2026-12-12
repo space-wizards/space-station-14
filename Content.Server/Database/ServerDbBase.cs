@@ -27,6 +27,7 @@ namespace Content.Server.Database
         private readonly ISawmill _opsLog;
         public event Action<DatabaseNotification>? OnNotificationReceived;
         private readonly ISerializationManager _serialization;
+        public Task DbReadyTask { get; protected set; } = default!;
 
         private static readonly int AllLogTypesCount = Enum.GetValues<LogType>().Length;
 
