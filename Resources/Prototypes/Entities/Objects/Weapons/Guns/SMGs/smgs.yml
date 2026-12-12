@@ -30,6 +30,8 @@
     - FullAuto
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/smg.ogg
+      params:
+        variation: 0.075
     defaultDirection: 1, 0
   - type: ChamberMagazineAmmoProvider
     soundRack:
@@ -76,6 +78,8 @@
     fireRate: 10
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/atreides.ogg
+      params:
+        variation: 0.075
   - type: MagazineVisuals
     magState: mag
     steps: 1
@@ -101,10 +105,12 @@
     unwieldOnUse: false
   - type: GunWieldBonus
     minAngle: -19
-    maxAngle: -16
+    maxAngle: -12
   - type: Gun
     minAngle: 21
     maxAngle: 32
+    angleIncrease: 1.25
+    angleDecay: 20
     shotsPerBurst: 5
     availableModes:
     - Burst
@@ -112,6 +118,8 @@
     - SemiAuto
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/c-20r.ogg
+      params:
+        variation: 0.075
   - type: ChamberMagazineAmmoProvider
     autoEject: true
   - type: MagazineVisuals
@@ -140,6 +148,8 @@
     - Burst
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/c-20r.ogg
+      params:
+        variation: 0.075
   - type: Sprite
     sprite: Objects/Weapons/Guns/SMGs/c20r.rsi
     layers:
@@ -183,14 +193,18 @@
       unwieldOnUse: false
     - type: GunWieldBonus
       minAngle: -19
-      maxAngle: -16
+      maxAngle: -14
     - type: Gun
       minAngle: 21
       maxAngle: 32
+      angleIncrease: 1.5
+      angleDecay: 16
       fireRate: 6
       burstFireRate: 18
       soundGunshot:
         path: /Audio/Weapons/Guns/Gunshots/atreides.ogg
+        params:
+          variation: 0.075
       selectedMode: Burst
       availableModes:
       - Burst
@@ -248,9 +262,9 @@
   - type: Gun
     fireRate: 5.5
     minAngle: 1
-    maxAngle: 6
+    maxAngle: 16
     angleIncrease: 1.5
-    angleDecay: 6
+    angleDecay: 12
     selectedMode: FullAuto
     shotsPerBurst: 5
     burstCooldown: 0.2
@@ -292,6 +306,8 @@
   components:
   - type: Item
     size: Ginormous
+    shape:
+    - 0,0,4,3
     inhandVisuals:
       left:
         - sprite: Objects/Storage/Briefcases/briefcase_brown.rsi
@@ -316,6 +332,8 @@
     - FullAuto
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/atreides.ogg
+      params:
+        variation: 0.075
   - type: ChamberMagazineAmmoProvider
     autoEject: false
   - type: Appearance

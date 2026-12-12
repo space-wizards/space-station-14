@@ -1,4 +1,4 @@
-﻿using System.IO;
+using System.IO;
 using System.Linq;
 using Content.Client.Administration.UI.CustomControls;
 using Content.Client.Eui;
@@ -100,7 +100,11 @@ public sealed partial class AdminLogsEui : BaseEui
         var file = await _dialogManager.SaveFile(new FileDialogFilters(new FileDialogFilters.Group("csv")));
 
         if (file == null)
+        {
+            _currentlyExportingLogs = false;
+            LogsControl.ExportLogs.Disabled = false;
             return;
+        }
 
         try
         {

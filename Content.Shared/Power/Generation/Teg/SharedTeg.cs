@@ -1,4 +1,4 @@
-﻿using Robust.Shared.Serialization;
+using Robust.Shared.Serialization;
 
 namespace Content.Shared.Power.Generation.Teg;
 
@@ -33,4 +33,11 @@ public enum TegCirculatorSpeed
     SpeedStill,
     SpeedSlow,
     SpeedFast
+}
+
+[Serializable, NetSerializable]
+public enum TegParts : byte
+{
+    CirculatorA,
+    CirculatorB,
 }

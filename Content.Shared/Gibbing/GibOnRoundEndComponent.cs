@@ -1,4 +1,4 @@
-﻿using Robust.Shared.Prototypes;
+using Robust.Shared.Prototypes;
 
 namespace Content.Shared.Gibbing.Components;
 
@@ -19,4 +19,10 @@ public sealed partial class GibOnRoundEndComponent : Component
     /// </summary>
     [DataField]
     public EntProtoId? SpawnProto;
+
+    /// <summary>
+    /// If true, items held/equipped by the entity will be deleted.
+    /// </summary>
+    [DataField]
+    public bool DeleteItems;
 }
