@@ -3,15 +3,12 @@ using Content.Shared.Chameleon.Components;
 using Content.Shared.Chameleon.Systems;
 using Robust.Client.GameObjects;
 using Robust.Shared.Prototypes;
-using Robust.Shared.Map;
 
 namespace Content.Client.Chameleon.Systems;
 
 // All valid items for chameleon are calculated on client startup and stored in dictionary.
 public sealed partial class ClientChameleonItemSystem : SharedChameleonItemSystem
 {
-    [Dependency] private SpriteSystem _sprite = default!;
-    [Dependency] private AppearanceSystem _appearance = default!;
     public override void Initialize()
     {
         base.Initialize();
@@ -53,37 +50,5 @@ public sealed partial class ClientChameleonItemSystem : SharedChameleonItemSyste
             borderColor.AccentHColor = otherBorderColor.AccentHColor;
             borderColor.AccentVColor = otherBorderColor.AccentVColor;
         }
-    }
-
-    protected override void UpdateSpriteEnt(EntityUid uid, EntityUid copy)
-    {
-        //if (copy == null)
-        //    return;
-
-        //var copyEnt = Spawn(copy, MapCoordinates.Nullspace); //create temporary entity to get the sprite of
-        /*if (TryComp(copyEnt, out AppearanceComponent? copyApp))
-            _appearance.QueueUpdate(copyEnt, copyApp); //ensure we are updated
-
-        if (TryComp(uid, out SpriteComponent? spriteComp)
-            && TryComp(copyEnt, out SpriteComponent? copyComp))
-        {
-            _appearance.OnChangeData(copyEnt, copyComp); //ensure we are updated
-            _sprite.CopySprite((copyEnt, copyComp), (uid, spriteComp));
-            if (TryComp(uid, out AppearanceComponent? appearance))
-                _appearance.QueueUpdate(uid, appearance); //ensure we are updated
-        }
-        if (TryComp(copyEnt, out GenericVisualizerComponent? visComp))
-        {
-            CopyComp(copyEnt, uid, visComp);
-        }
-        QueueDel(copyEnt);*/
-
-        if (TryComp(uid, out SpriteComponent? spriteComp)
-            && TryComp(copy, out SpriteComponent? copyComp))
-        {
-            _sprite.CopySprite((copy, copyComp), (uid, spriteComp));
-        }
-        if (TryComp(uid, out AppearanceComponent? appearance))
-            _appearance.QueueUpdate(uid, appearance); //ensure we are updated
     }
 }

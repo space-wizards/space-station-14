@@ -15,12 +15,10 @@ using Content.Shared.Inventory;
 using Content.Shared.Inventory.Events;
 using Content.Shared.Item;
 using Content.Shared.Lock;
-using Content.Shared.Polymorph.Components;
 using Content.Shared.Tag;
 using Content.Shared.Verbs;
 using Content.Shared.Whitelist;
 using Robust.Shared.Audio.Systems;
-using Robust.Shared.Map;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
@@ -169,19 +167,18 @@ public abstract partial class SharedChameleonItemSystem : EntitySystem
         SetSelectedPrototype((ent.Owner, chameleonComp), ent.Comp.ResetTarget, false, false);
     }
 
-    [SubscribeLocalEvent(before: [typeof(SharedItemSystem)])]
-    private void OnAfterInteractWith(Entity<ChameleonItemCopyComponent> ent, ref AfterInteractEvent args)
+    [SubscribeLocalEvent(before: [typeof(ActivatableUISystem)])] //For turning back into paper before reading it
+    private void OnActivate(Entity<ChameleonItemResetComponent> ent, ref ActivateInWorldEvent args)
     {
-        if (args.Target == null || !TryComp(ent, out ChameleonItemComponent? chameleonComp))
+        if (!args.Complex) // no mice fooling with the origami
             return;
 
-        if (!_whitelist.CheckBoth(args.Target, ent.Comp.Blacklist, ent.Comp.Whitelist))
+        if (!TryComp(ent, out ChameleonItemComponent? chameleonComp) || ent.Comp.ResetTarget == chameleonComp.CopyTarget)
             return;
 
-        var proto = MetaData(args.Target.Value).EntityPrototype;
+        _audio.PlayPredicted(ent.Comp.Sound, ent, args.User);
 
-        if (proto != null)
-            SetSelectedPrototype((ent.Owner, chameleonComp), proto.ID, false, ent.Comp.OnlyValid, args.Target);
+        SetSelectedPrototype((ent.Owner, chameleonComp), ent.Comp.ResetTarget, false, false);
     }
 
     #endregion
@@ -237,29 +234,15 @@ public abstract partial class SharedChameleonItemSystem : EntitySystem
     // This function is called on a server after user selected new outfit.
     // And after that on a client after state was updated.
     // This 100% makes sure that server and client have exactly same data.
-    protected void UpdateVisuals(Entity<ChameleonItemComponent> ent, EntityUid? copy = null)
+    protected void UpdateVisuals(Entity<ChameleonItemComponent> ent)
     {
         if (string.IsNullOrEmpty(ent.Comp.CopyTarget) ||
             !ProtoMan.Resolve(ent.Comp.CopyTarget, out EntityPrototype? proto))
             return;
 
-        if (copy != null)
-        {
-            var comp = EnsureComp<ChameleonDisguiseComponent>(ent);
-            comp.User = ent;
-            comp.Projector = ent;
-            comp.SourceEntity = copy!.Value;
-            comp.SourceProto = Prototype(copy!.Value)?.ID;
-            Dirty(ent.Owner, comp);
-        }
-        else
-        {
-            RemComp<ChameleonDisguiseComponent>(ent);
-            UpdateSprite(ent, proto);
-        }
+        UpdateSprite(ent, proto);
 
-
-        // copy name and description, unless its an ID card
+        // copy name and description, unless it's an ID card
         if (!HasComp<IdCardComponent>(ent))
         {
             var meta = MetaData(ent);
@@ -275,7 +258,7 @@ public abstract partial class SharedChameleonItemSystem : EntitySystem
         }
         else
         {
-            if (item != null) //if the item we're trying to turn into is not an item but we can hold it, make sure we have *something* for a sprite.
+            if (item != null) //if the entity we're trying to turn into is not an item, but the chameleoning entity is, make sure we have *something* for a sprite.
             {
                 var metaEnt = MetaData(ent).EntityPrototype;
                 if (metaEnt != null && metaEnt.TryComp(out ItemComponent? itemProto, Factory))
@@ -310,17 +293,6 @@ public abstract partial class SharedChameleonItemSystem : EntitySystem
         }
     }
 
-    /// <summary>
-    /// Replace (or add if it wasn't there) a component on this entity with one from another entity
-    /// </summary>
-    public bool ReplaceComp<T>(EntityUid uid, T newComp) where T : Component, new()
-    {
-        RemComp<T>(uid);
-        var destComp = AddComp<T>(uid);
-        _serMan.CopyTo(newComp, ref destComp, notNullableOverride: true);
-        return true;
-    }
-
     private void UpdateIdentityBlocker(Entity<ChameleonItemComponent> ent, EntityPrototype proto)
     {
         if (proto.HasComp<IdentityBlockerComponent>(Factory))
@@ -334,13 +306,11 @@ public abstract partial class SharedChameleonItemSystem : EntitySystem
 
     protected virtual void UpdateSprite(EntityUid uid, EntityPrototype proto) { }
 
-    protected virtual void UpdateSpriteEnt(EntityUid uid, EntityUid copy) { }
-
     /// <summary>
     /// Apply Prototype sprites, as well as update identity blocking, access, and size if appropriate, then update the UI to show selection.
     /// Ensure validation again at this point as well.
     /// </summary>
-    public void SetSelectedPrototype(Entity<ChameleonItemComponent> ent, string? protoId, bool forceUpdate = false, bool validate = true, EntityUid? copyEnt = null)
+    public void SetSelectedPrototype(Entity<ChameleonItemComponent> ent, string? protoId, bool forceUpdate = false, bool validate = true)
     {
         // check that wasn't already selected
         // forceUpdate on component init ignores this check
@@ -372,7 +342,7 @@ public abstract partial class SharedChameleonItemSystem : EntitySystem
         if (TryComp(ent, out ChameleonItemSizeComponent? chameleonSizeComp))
             UpdateSize(ent, proto, chameleonSizeComp);
         UpdateIdentityBlocker(ent, proto);
-        UpdateVisuals(ent, copyEnt);
+        UpdateVisuals(ent);
         UpdateUi(ent);
         Dirty(ent);
     }
@@ -414,18 +384,32 @@ public abstract partial class SharedChameleonItemSystem : EntitySystem
         return true;
     }
 
+    /// <summary>
+    /// Check a list of tags to see if any/all are in the whitelist
+    /// </summary>
     private bool CheckWhitelistTags(EntityWhitelist? whitelist, List<ProtoId<TagPrototype>>? tags)
     {
-        if (whitelist == null || whitelist.Tags == null || tags == null)
+        if (whitelist == null || whitelist.Tags == null || tags == null) //a whitelist and tags are expected
             return false;
 
         foreach (var whitelistTag in whitelist.Tags)
         {
             if (tags.Contains(whitelistTag))
-                return true;
+            {
+                if (!whitelist.RequireAll)
+                    return true;
+            }
+            else
+            {
+                if (whitelist.RequireAll)
+                    return false;
+            }
         }
 
-        return false;
+        if (whitelist.RequireAll)
+            return true;
+        else
+            return false;
     }
 
     /// <summary>
@@ -457,6 +441,10 @@ public abstract partial class SharedChameleonItemSystem : EntitySystem
         return _random.Pick(GetValidTargets(slot, whitelist).ToList());
     }
 
+    /// <summary>
+    /// Get all entities and check for validity, assign them into a pre-prepared dictionary defined by SlotFlags
+    /// Non-Clothing entities are assigned to the PREVENTEQUIP SlotFlag
+    /// </summary>
     protected void PrepareAllVariants()
     {
         _data.Clear();

@@ -10,6 +10,10 @@ namespace Content.Shared.Chameleon.Components;
 /// <summary>
 ///     Allow players to change an entity's sprite with any other sprite from a list.
 /// </summary>
+/// <remarks>
+///     Will copy the state of the entity as it is in the sprite component in the prototype,
+///     this means entities that use visualisers to modify sprites after spawning will not be copied.
+/// </remarks>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
 [Access(typeof(SharedChameleonItemSystem))]
 public sealed partial class ChameleonItemComponent : Component
@@ -52,14 +56,6 @@ public sealed partial class ChameleonItemComponent : Component
     /// </summary>
     [DataField]
     public bool ShowVerb = true;
-
-    /// <summary>
-    /// Spawn an entity to copy sprites from.
-    /// Entities that use their own visualisers that cause post-spawning sprite modifications can be chameleoned reliably using just the prototype
-    /// If true, spawn a copy of the entity we are chameleoning in nullspace temporarily to copy the sprite of.
-    /// </summary>
-    [DataField]
-    public bool SpawnEntity = false;
 }
 
 [Serializable, NetSerializable]
