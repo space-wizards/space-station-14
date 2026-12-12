@@ -48,4 +48,10 @@ public sealed partial class StackPrototype : IPrototype, IInheritingPrototype
     /// </summary>
     [DataField]
     public int? MaxCount { get; private set; }
+
+    [DataField]
+    public int[] SplitAmounts = [1, 5, 10, 20, 30, 50];
+
+    [DataField]
+    public bool CustomSplitAmount;
 }

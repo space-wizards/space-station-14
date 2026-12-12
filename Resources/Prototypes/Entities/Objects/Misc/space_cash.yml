@@ -52,6 +52,10 @@
         mask:
         - ItemMask
   - type: Appearance
+  - type: UserInterface
+    interfaces:
+      enum.SplitAmountUiKey.Key:
+        type: SplitStackBoundUserInterface
 
 - type: material
   id: Credit
