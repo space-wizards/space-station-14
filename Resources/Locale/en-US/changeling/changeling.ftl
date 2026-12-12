@@ -27,6 +27,7 @@ changeling-devour-doafter = [color=red]{ CAPITALIZE(SUBJECT($user)) } { CONJUGAT
 # transformation
 changeling-transform-attempt-self = Our bones snap, muscles tear, one flesh becomes another.
 changeling-transform-attempt-others = { CAPITALIZE(POSS-ADJ($user)) } bones snap, muscles tear, body shifts into another.
+changeling-transform-failed-priority = Something is preventing us from transforming!
 
 changeling-transform-doafter = [color=red]The surface of { POSS-ADJ($user) } skin is melting, taking another shape.[/color]
 
