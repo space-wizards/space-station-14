@@ -1,13 +1,19 @@
-<DefaultWindow
+<ms:AddReagentWindow
     SetSize="250 300"
     Margin="4 0"
-    xmlns="https://spacestation14.io">
+    xmlns="https://spacestation14.io"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ms="clr-namespace:Content.Client.Administration.UI.ManageSolutions"
+    x:Class="Content.Client.Administration.UI.ManageSolutions.AddReagentWindow">
     <BoxContainer Orientation="Vertical">
         <BoxContainer Name="QuantityBox" Orientation="Horizontal" Margin ="0 4">
             <Label Text="{Loc 'admin-add-reagent-window-amount-label'}" Margin="0 0 10 0"/>
         </BoxContainer>
-        <LineEdit Name="SearchBar" PlaceHolder="{Loc 'admin-add-reagent-window-search-placeholder'}" HorizontalExpand="True"  Margin ="0 4"/>
-        <ItemList Name="ReagentList" SelectMode="Single" VerticalExpand="True"  Margin ="0 4"/>
-        <Button Name="AddButton" HorizontalExpand="True" Margin ="0 4" />
+        <LineEdit Name="SearchBar" PlaceHolder="{Loc 'admin-add-reagent-window-search-placeholder'}" HorizontalExpand="True"  Margin ="0 4"
+                  OnTextChanged="UpdateReagentPrototypes"/>
+        <ItemList Name="ReagentList" SelectMode="Single" VerticalExpand="True" Margin ="0 4"
+                  OnItemSelected="ReagentListSelected"
+                  OnItemDeselected="ReagentListDeselected"/>
+        <Button Name="AddButton" HorizontalExpand="True" Margin ="0 4" OnPressed="AddReagent"/>
     </BoxContainer>
-</DefaultWindow>
+</ms:AddReagentWindow>
