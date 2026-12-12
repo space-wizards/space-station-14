@@ -5,6 +5,8 @@ using Content.Shared.Humanoid;
 using Robust.Shared.Containers;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
+using Content.Shared.Damage;
+using Content.Shared.Damage.Prototypes;
 
 namespace Content.Shared.Body;
 
@@ -22,6 +24,7 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
 
         SubscribeLocalEvent<VisualOrganComponent, BodyRelayedEvent<OrganCopyAppearanceEvent>>(OnVisualOrganCopyAppearance);
         SubscribeLocalEvent<VisualOrganMarkingsComponent, BodyRelayedEvent<OrganCopyAppearanceEvent>>(OnMarkingsOrganCopyAppearance);
+        SubscribeLocalEvent<OrganDamageVisualsComponent, BodyRelayedEvent<OrganCopyAppearanceEvent>>(OnOrganDamageCopyAppearance);
         SubscribeLocalEvent<VisualOrganComponent, BodyRelayedEvent<ApplyOrganProfileDataEvent>>(OnVisualOrganApplyProfile);
         SubscribeLocalEvent<VisualOrganMarkingsComponent, BodyRelayedEvent<ApplyOrganMarkingsEvent>>(OnMarkingsOrganApplyMarkings);
 
@@ -142,6 +145,30 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
             return;
 
         SetOrganMarkings(ent, other.Markings, other.MarkingsDisplacement, other.HideableLayers);
+    }
+
+    private void OnOrganDamageCopyAppearance(Entity<OrganDamageVisualsComponent> ent, ref BodyRelayedEvent<OrganCopyAppearanceEvent> args)
+    {
+        if (!TryComp<OrganDamageVisualsComponent>(args.Args.Organ, out var otherVis)
+            || !TryComp<VisualOrganComponent>(args.Args.Organ, out var other)
+            || !TryComp<VisualOrganComponent>(ent, out var organ))
+            return;
+
+        if (!other.Layer.Equals(organ.Layer))
+            return;
+
+        ChangeOrganDamageVisuals(ent, otherVis.DamageGroups, otherVis.MaskPath, otherVis.Displacement);
+    }
+
+    protected virtual void ChangeOrganDamageVisuals(Entity<OrganDamageVisualsComponent> ent,
+        Dictionary<ProtoId<DamageGroupPrototype>, VisualOrganGroup> damageGroups,
+        ResPath maskPath,
+        ProtoId<DisplacementDataPrototype>? displacement)
+    {
+        ent.Comp.DamageGroups = damageGroups.ShallowClone();
+        ent.Comp.MaskPath = maskPath;
+        ent.Comp.Displacement = displacement;
+        Dirty(ent);
     }
 
     private void OnVisualOrganApplyProfile(Entity<VisualOrganComponent> ent, ref BodyRelayedEvent<ApplyOrganProfileDataEvent> args)
