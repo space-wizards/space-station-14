@@ -209,7 +209,7 @@ public sealed partial class MarkingManager
         {
             for (var i = markings.Count - 1; i >= 0; i--)
             {
-                if (!TryGetMarking(markings[i], out var marking) || !layers.Contains(marking.BodyPart))
+                if (!TryGetMarking(markings[i], out var marking) || !layers.Contains(marking.BodyPart) || !HumanoidVisualLayersExtension.Sublayers(markingSet).Contains(marking.BodyPart))
                     markings.RemoveAt(i);
             }
 

@@ -33,15 +33,16 @@ namespace Content.Shared.Humanoid
             {
                 case HumanoidVisualLayers.Head:
                     yield return HumanoidVisualLayers.Head;
+                    yield return HumanoidVisualLayers.Snout;
                     yield return HumanoidVisualLayers.Eyes;
                     yield return HumanoidVisualLayers.Eyelids;
                     yield return HumanoidVisualLayers.OverEyes;
+                    yield return HumanoidVisualLayers.Overlay;
+                    yield return HumanoidVisualLayers.SnoutCover;
+                    yield return HumanoidVisualLayers.FacialHair;
+                    yield return HumanoidVisualLayers.Hair;
                     yield return HumanoidVisualLayers.HeadSide;
                     yield return HumanoidVisualLayers.HeadTop;
-                    yield return HumanoidVisualLayers.Hair;
-                    yield return HumanoidVisualLayers.FacialHair;
-                    yield return HumanoidVisualLayers.Snout;
-                    yield return HumanoidVisualLayers.SnoutCover;
                     break;
                 case HumanoidVisualLayers.Snout:
                     yield return HumanoidVisualLayers.Snout;
@@ -65,7 +66,14 @@ namespace Content.Shared.Humanoid
                     break;
                 case HumanoidVisualLayers.Chest:
                     yield return HumanoidVisualLayers.Chest;
+                    yield return HumanoidVisualLayers.UndergarmentBottom;
+                    yield return HumanoidVisualLayers.UndergarmentTop;
+                    yield return HumanoidVisualLayers.Overlay;
                     yield return HumanoidVisualLayers.Tail;
+                    break;
+                case HumanoidVisualLayers.Eyes:
+                    yield return HumanoidVisualLayers.Eyelids;
+                    yield return HumanoidVisualLayers.OverEyes;
                     break;
                 default:
                     yield break;

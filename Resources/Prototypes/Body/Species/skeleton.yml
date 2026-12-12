@@ -221,8 +221,11 @@
   parent: [ OrganBaseHead, OrganSkeletonPersonExternal ]
   id: OrganSkeletonPersonHead
   components:
-  - type: Sprite
-    state: skull_icon
+  - type: VisualOrgan
+    removeOverlayOnDropped: true
+    itemState: skull_icon
+  - type: VisualOrganMarkings
+    removeOverlayOnDropped: true
 
 - type: entity
   parent: [ OrganBaseArmLeft, OrganSkeletonPersonExternal ]

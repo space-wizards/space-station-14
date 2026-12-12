@@ -12,7 +12,7 @@ namespace Content.Shared.Body;
 /// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState(raiseAfterAutoHandleState: true, fieldDeltas: true)]
 [Access(typeof(SharedVisualBodySystem))]
-public sealed partial class VisualOrganMarkingsComponent : Component
+public sealed partial class VisualOrganMarkingsComponent : IVisualOrganComponent
 {
     /// <summary>
     /// Defines the type of markings this organ can take
@@ -46,10 +46,10 @@ public sealed partial class VisualOrganMarkingsComponent : Component
     public Dictionary<HumanoidVisualLayers, DisplacementData> MarkingsDisplacement = new();
 
     /// <summary>
-    /// Client only - the last markings applied by this component
+    /// Client only - the last markings applied by this component, per sprite target.
     /// </summary>
     [ViewVariables]
-    public List<Marking> AppliedMarkings = new();
+    public Dictionary<EntityUid, List<Marking>> AppliedMarkingsByTarget = new();
 }
 
 /// <summary>
