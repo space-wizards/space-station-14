@@ -24,6 +24,8 @@
   - type: ContainerVehicleEntry
   - type: ContainerAir
     airVolume: 70
+    air:
+      volume: 70
     airtight: false
   - type: AirFilter
     # everything except oxygen and nitrogen

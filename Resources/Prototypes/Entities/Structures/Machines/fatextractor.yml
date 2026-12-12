@@ -101,6 +101,10 @@
   - type: ResistLocker
   - type: EntityStorage
     capacity: 1
+  - type: ContainerAir
+    airVolume: 200
+    air:
+      volume: 200
   - type: ContainerContainer
     containers:
       machine_board: !type:Container
