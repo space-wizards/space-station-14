@@ -1,7 +1,9 @@
+using Content.Client.Mech.Ui;
 using Content.Shared.Mech;
 using Content.Shared.Mech.Components;
 using Content.Shared.Mech.Systems;
 using Robust.Client.GameObjects;
+using Robust.Client.UserInterface;
 using DrawDepth = Content.Shared.DrawDepth.DrawDepth;
 
 namespace Content.Client.Mech;
@@ -10,6 +12,24 @@ namespace Content.Client.Mech;
 public sealed partial class ClientMechSystem : MechSystem
 {
     [Dependency] private SpriteSystem _sprite = default!;
+    [Dependency] private IUserInterfaceManager _uiManager = default!;
+
+    /// <summary>
+    /// Handles the action to open the equipment menu.
+    /// </summary>
+    [SubscribeLocalEvent]
+    private void OnToggleEquipmentAction(Entity<MechComponent> mech, ref MechToggleEquipmentEvent args)
+    {
+        if (args.Handled)
+            return;
+
+        if (Vehicle.GetOperatorOrNull(mech.Owner) != args.Performer)
+            return;
+
+        var controller = _uiManager.GetUIController<MechEquipmentRadialUIController>();
+        controller.OpenRadialMenu(mech);
+        args.Handled = true;
+    }
 
     [SubscribeLocalEvent]
     private void OnAppearanceChanged(Entity<MechComponent> ent, ref AppearanceChangeEvent args)

@@ -11,6 +11,15 @@ public enum MechUiKey : byte
 }
 
 /// <summary>
+/// Request to select equipment for a mech.
+/// </summary>
+[Serializable, NetSerializable]
+public sealed class RequestMechEquipmentSelectEvent : EntityEventArgs
+{
+    public NetEntity? Equipment;
+}
+
+/// <summary>
 /// Event raised to collect BUI states for each of the mech's equipment items
 /// </summary>
 public sealed class MechEquipmentUiStateReadyEvent : EntityEventArgs
