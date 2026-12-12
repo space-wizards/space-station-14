@@ -84,19 +84,19 @@ public sealed partial class StoreSystem
             return;
         }
 
-        var listing = component.FullListingsCatalog[index].Data;
-
+        var listing = component.FullListingsCatalog[index];
+        var listingInfo = listing.Data;
         var buyer = msg.Actor;
 
         //verify that we can actually buy this listing and it wasn't added
-        if (!ListingHasCategory(listing, component.Categories))
+        if (!ListingHasCategory(listingInfo, component.Categories))
             return;
 
         //condition checking because why not
-        if (listing.Conditions != null)
+        if (listingInfo.Conditions != null)
         {
             var args = new ListingConditionArgs(component.AccountOwner ?? GetBuyerMind(buyer), uid, listing, EntityManager);
-            var conditionsMet = listing.Conditions.All(condition => condition.Condition(args));
+            var conditionsMet = listingInfo.Conditions.All(condition => condition.Condition(args));
 
             if (!conditionsMet)
                 return;
@@ -130,16 +130,16 @@ public sealed partial class StoreSystem
         }
 
         //apply components
-        if (listing.ProductComponents != null)
+        if (listingInfo.ProductComponents != null)
         {
-            if (ProtoMan.Resolve(listing.ProductComponents, out var productComponentsEntity))
+            if (ProtoMan.Resolve(listingInfo.ProductComponents, out var productComponentsEntity))
                 EntityManager.AddComponents(buyer, productComponentsEntity.Components);
         }
 
         //spawn entity
-        if (listing.ProductEntity != null)
+        if (listingInfo.ProductEntity != null)
         {
-            var product = Spawn(listing.ProductEntity, Transform(buyer).Coordinates);
+            var product = Spawn(listingInfo.ProductEntity, Transform(buyer).Coordinates);
             _hands.PickupOrDrop(buyer, product);
 
             HandleRefundComp(uid, component, product);
@@ -157,15 +157,15 @@ public sealed partial class StoreSystem
         }
 
         //give action
-        if (!string.IsNullOrWhiteSpace(listing.ProductAction))
+        if (!string.IsNullOrWhiteSpace(listingInfo.ProductAction))
         {
             EntityUid? actionId;
             // I guess we just allow duplicate actions?
             // Allow duplicate actions and just have a single list buy for the buy-once ones.
-            if (listing.ApplyToMob || !Mind.TryGetMind(buyer, out var mind, out _))
-                actionId = _actions.AddAction(buyer, listing.ProductAction);
+            if (listingInfo.ApplyToMob || !Mind.TryGetMind(buyer, out var mind, out _))
+                actionId = _actions.AddAction(buyer, listingInfo.ProductAction);
             else
-                actionId = _actionContainer.AddAction(mind, listing.ProductAction);
+                actionId = _actionContainer.AddAction(mind, listingInfo.ProductAction);
 
             // Add the newly bought action entity to the list of bought entities
             // And then add that action entity to the relevant product upgrade listing, if applicable
@@ -173,26 +173,23 @@ public sealed partial class StoreSystem
             {
                 HandleRefundComp(uid, component, actionId.Value);
 
-                if (listing.ProductUpgradeId != null)
+                if (listingInfo.ProductUpgradeId != null)
                 {
                     for (var i = 0; i < component.FullListingsCatalog.Count; i++)
                     {
-                        var listingDataMods = component.FullListingsCatalog[i];
-                        if (listingDataMods.Data.ID != listing.ProductUpgradeId)
+                        var upgradeListing = component.FullListingsCatalog[i];
+                        if (upgradeListing.Data.ID != listingInfo.ProductUpgradeId)
                             continue;
 
-                        listingDataMods.Data = listingDataMods.Data with
-                        {
-                            ProductActionEntity = actionId.Value
-                        };
-                        component.FullListingsCatalog[i] = listingDataMods;
+                        upgradeListing.ProductActionEntity = actionId.Value;
+                        component.FullListingsCatalog[i] = upgradeListing;
                         break;
                     }
                 }
             }
         }
 
-        if (listing is { ProductUpgradeId: not null, ProductActionEntity: not null })
+        if (listingInfo is { ProductUpgradeId: not null })
         {
             if (listing.ProductActionEntity != null)
             {
@@ -213,15 +210,15 @@ public sealed partial class StoreSystem
                 HandleRefundComp(uid, component, upgradeActionId.Value);
         }
 
-        if (listing.ProductEvent != null)
+        if (listingInfo.ProductEvent != null)
         {
-            if (!listing.RaiseProductEventOnUser)
-                RaiseLocalEvent(listing.ProductEvent);
+            if (!listingInfo.RaiseProductEventOnUser)
+                RaiseLocalEvent(listingInfo.ProductEvent);
             else
-                RaiseLocalEvent(buyer, listing.ProductEvent);
+                RaiseLocalEvent(buyer, listingInfo.ProductEvent);
         }
 
-        if (listing.DisableRefund)
+        if (listingInfo.DisableRefund)
         {
             component.RefundAllowed = false;
         }
@@ -244,17 +241,13 @@ public sealed partial class StoreSystem
 
         _admin.Add(LogType.StorePurchase,
             logImpact,
-            $"{ToPrettyString(buyer):player} purchased listing \"{ListingLocalisationHelpers.GetLocalisedNameOrEntityName(listing, ProtoMan)}\" from {ToPrettyString(uid)}{logExtraInfo}.");
+            $"{ToPrettyString(buyer):player} purchased listing \"{ListingLocalisationHelpers.GetLocalisedNameOrEntityName(listingInfo, ProtoMan)}\" from {ToPrettyString(uid)}{logExtraInfo}.");
 
         listing.PurchaseAmount++; //track how many times something has been purchased
         if (msg.SoundSource != null && GetEntity(msg.SoundSource) != null)
             _audio.PlayEntity(component.BuySuccessSound, msg.Actor, GetEntity(msg.SoundSource.Value)); //cha-ching!
 
-        var buyFinished = new StoreBuyFinishedEvent
-        {
-            PurchasedItem = component.FullListingsCatalog[index] with { Data = listing },
-            StoreUid = uid
-        };
+        var buyFinished = new StoreBuyFinishedEvent(uid, listing);
         RaiseLocalEvent(ref buyFinished);
         component.FullListingsCatalog[index] = buyFinished.PurchasedItem;
         UpdateUserInterface(buyer, uid, component);
@@ -383,5 +376,5 @@ public sealed partial class StoreSystem
 [ByRefEvent]
 public record struct StoreBuyFinishedEvent(
     EntityUid StoreUid,
-    ListingDataWithCostModifiers PurchasedItem
+    StoreListing PurchasedItem
 );

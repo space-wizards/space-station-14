@@ -164,7 +164,7 @@ public sealed partial class UplinkSystem : EntitySystem
         if (!ProtoMan.Resolve(FallbackUplinkCatalog, out var catalog))
             return false;
 
-        if (!catalog.Cost.TryGetValue(TelecrystalCurrencyPrototype, out var cost))
+        if (!catalog.Data.Cost.TryGetValue(TelecrystalCurrencyPrototype, out var cost))
             return false;
 
         if (balance < cost) // Can't use Math functions on FixedPoint2

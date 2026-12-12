@@ -1,6 +1,5 @@
 using System.Linq;
 using Content.Shared.FixedPoint;
-using Content.Shared.Store.Components;
 using Content.Shared.StoreDiscount.Components;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
@@ -9,13 +8,12 @@ using Robust.Shared.Utility;
 namespace Content.Shared.Store;
 
 /// <summary>
-///     This is the data object for a store listing which is passed around in code.
-///     this allows for prices and features of listings to be dynamically changed in code
-///     without having to modify the prototypes.
+///     Data object for a store listing.
+///     Contains static data about how either a listing from a prototype,
+///     or a custom listing which was added explicitly to a store.
 /// </summary>
-[Serializable, NetSerializable]
-[DataDefinition]
-public partial struct ListingData : IEquatable<ListingData>, IRobustCloneable<ListingData>
+[DataDefinition, Serializable, NetSerializable]
+public sealed partial class ListingData : IEquatable<ListingData>, IRobustCloneable<ListingData>
 {
     public ListingData()
     {
@@ -32,13 +30,11 @@ public partial struct ListingData : IEquatable<ListingData>, IRobustCloneable<Li
         other.ProductComponents,
         other.ProductAction,
         other.ProductUpgradeId,
-        other.ProductActionEntity,
         other.ProductEvent,
         other.RaiseProductEventOnUser,
-        other.PurchaseAmount,
         other.ID,
         other.Categories,
-        other.OriginalCost,
+        other.Cost,
         other.RestockTime,
         other.DiscountDownTo,
         other.DisableRefund,
@@ -59,10 +55,8 @@ public partial struct ListingData : IEquatable<ListingData>, IRobustCloneable<Li
         EntProtoId? productComponents,
         EntProtoId? productAction,
         ProtoId<ListingPrototype>? productUpgradeId,
-        EntityUid? productActionEntity,
         object? productEvent,
         bool raiseProductEventOnUser,
-        int purchaseAmount,
         string id,
         HashSet<ProtoId<StoreCategoryPrototype>> categories,
         IReadOnlyDictionary<ProtoId<CurrencyPrototype>, FixedPoint2> originalCost,
@@ -82,13 +76,11 @@ public partial struct ListingData : IEquatable<ListingData>, IRobustCloneable<Li
         ProductComponents = productComponents;
         ProductAction = productAction;
         ProductUpgradeId = productUpgradeId;
-        ProductActionEntity = productActionEntity;
         ProductEvent = productEvent;
         RaiseProductEventOnUser = raiseProductEventOnUser;
-        PurchaseAmount = purchaseAmount;
         ID = id;
         Categories = [.. categories];
-        OriginalCost = originalCost;
+        Cost = originalCost;
         RestockTime = restockTime;
         DiscountDownTo = new Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2>(dataDiscountDownTo);
         DisableRefund = disableRefund;
@@ -102,25 +94,25 @@ public partial struct ListingData : IEquatable<ListingData>, IRobustCloneable<Li
     /// The name of the listing. If empty, uses the entity's name (if present)
     /// </summary>
     [DataField]
-    public string? Name;
+    public string? Name { get; private set; }
 
     /// <summary>
     /// Discount category for listing item. This marker describes chance of how often will item be discounted.
     /// </summary>
     [DataField]
-    public ProtoId<DiscountCategoryPrototype>? DiscountCategory;
+    public ProtoId<DiscountCategoryPrototype>? DiscountCategory { get; private set; }
 
     /// <summary>
     /// The description of the listing. If empty, uses the entity's description (if present)
     /// </summary>
     [DataField]
-    public string? Description;
+    public string? Description { get; private set; }
 
     /// <summary>
     /// The categories that this listing applies to. Used for filtering a listing for a store.
     /// </summary>
     [DataField]
-    public HashSet<ProtoId<StoreCategoryPrototype>> Categories = new();
+    public HashSet<ProtoId<StoreCategoryPrototype>> Categories { get; private set; } = new();
 
     /// <summary>
     /// The original cost of the listing. FixedPoint2 represents the amount of that currency.
@@ -128,7 +120,7 @@ public partial struct ListingData : IEquatable<ListingData>, IRobustCloneable<Li
     /// cost modifiers (due to discounts or surplus). Use Cost property on derived class instead.
     /// </summary>
     [DataField]
-    public IReadOnlyDictionary<ProtoId<CurrencyPrototype>, FixedPoint2> OriginalCost = new Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2>();
+    public IReadOnlyDictionary<ProtoId<CurrencyPrototype>, FixedPoint2> Cost { get; private set; } = new Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2>();
 
     /// <summary>
     /// Specific customizable conditions that determine whether or not the listing can be purchased.
@@ -141,13 +133,13 @@ public partial struct ListingData : IEquatable<ListingData>, IRobustCloneable<Li
     /// The icon for the listing. If null, uses the icon for the entity or action.
     /// </summary>
     [DataField]
-    public SpriteSpecifier? Icon;
+    public SpriteSpecifier? Icon { get; private set; }
 
     /// <summary>
     /// The priority for what order the listings will show up in on the menu.
     /// </summary>
     [DataField]
-    public int Priority;
+    public int Priority { get; private set; }
 
     /// <summary>
     /// A dummy entity containing the components to be added to the buyer if the listing is bought.
@@ -156,72 +148,59 @@ public partial struct ListingData : IEquatable<ListingData>, IRobustCloneable<Li
     /// We use an EntProtoId rather than a ComponentRegistry to keep ListingData equatable.
     /// </remarks>
     [DataField]
-    public EntProtoId? ProductComponents;
+    public EntProtoId? ProductComponents { get; private set; }
 
     /// <summary>
     /// The entity that is given when the listing is purchased.
     /// </summary>
     [DataField]
-    public EntProtoId? ProductEntity;
+    public EntProtoId? ProductEntity { get; private set; }
 
     /// <summary>
     /// The action that is given when the listing is purchased.
     /// </summary>
     [DataField]
-    public EntProtoId? ProductAction;
+    public EntProtoId? ProductAction { get; private set; }
 
     /// <summary>
     /// The listing ID of the related upgrade listing. Can be used to link a <see cref="ProductAction"/> to an
     /// upgrade or to use standalone as an upgrade
     /// </summary>
     [DataField]
-    public ProtoId<ListingPrototype>? ProductUpgradeId;
-
-    /// <summary>
-    /// Keeps track of the current action entity this is tied to, for action upgrades
-    /// </summary>
-    [DataField]
-    [NonSerialized]
-    public EntityUid? ProductActionEntity;
+    public ProtoId<ListingPrototype>? ProductUpgradeId { get; private set; }
 
     /// <summary>
     /// The event that is broadcast when the listing is purchased.
     /// </summary>
     [DataField]
-    public object? ProductEvent;
+    public object? ProductEvent { get; private set; }
 
     [DataField]
-    public bool RaiseProductEventOnUser;
-
-    /// <summary>
-    /// used internally for tracking how many times an item was purchased.
-    /// </summary>
-    [DataField]
-    public int PurchaseAmount;
+    public bool RaiseProductEventOnUser { get; private set; }
 
     /// <summary>
     /// Used to delay purchase of some items.
     /// </summary>
     [DataField]
-    public TimeSpan RestockTime = TimeSpan.Zero;
+    public TimeSpan RestockTime { get; private set; } = TimeSpan.Zero;
 
     /// <summary>
     /// Options for discount - from max amount down to how much item costs can be cut by discount, absolute value.
     /// </summary>
     [DataField]
-    public Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2> DiscountDownTo = new();
+    public Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2> DiscountDownTo { get; private set; } = new();
 
     /// <summary>
-    /// Whether or not to disable refunding for the store when the listing is purchased from it.
+    /// Whether to disable refunding for the store when the listing is purchased from it.
     /// </summary>
     [DataField]
-    public bool DisableRefund = false;
+    public bool DisableRefund { get; private set; }
 
     /// <summary>
-    /// Whether or not to apply the store listing to the player mob rather than the player mind.
+    /// Whether to apply the store listing to the player mob rather than the player mind.
     /// </summary>
     [DataField]
-    public bool ApplyToMob = false;
+    public bool ApplyToMob { get; private set; }
 
     public bool Equals(ListingData? listing)
     {
@@ -229,39 +208,34 @@ public partial struct ListingData : IEquatable<ListingData>, IRobustCloneable<Li
             return false;
 
         //simple conditions
-        if (Priority != listing.Value.Priority ||
-            Name != listing.Value.Name ||
-            Description != listing.Value.Description ||
-            ProductEntity != listing.Value.ProductEntity ||
-            ProductComponents != listing.Value.ProductComponents ||
-            ProductAction != listing.Value.ProductAction ||
-            ProductEvent?.GetType() != listing.Value.ProductEvent?.GetType() ||
-            RestockTime != listing.Value.RestockTime ||
-            DisableRefund != listing.Value.DisableRefund ||
-            ApplyToMob != listing.Value.ApplyToMob)
+        if (Priority != listing.Priority ||
+            Name != listing.Name ||
+            Description != listing.Description ||
+            ProductEntity != listing.ProductEntity ||
+            ProductComponents != listing.ProductComponents ||
+            ProductAction != listing.ProductAction ||
+            ProductEvent?.GetType() != listing.ProductEvent?.GetType() ||
+            RestockTime != listing.RestockTime ||
+            DisableRefund != listing.DisableRefund ||
+            ApplyToMob != listing.ApplyToMob)
             return false;
 
-        if (Icon != null && !Icon.Equals(listing.Value.Icon))
+        if (Icon != null && !Icon.Equals(listing.Icon))
             return false;
 
         // more complicated conditions that eat perf. these don't really matter
         // as much because you will very rarely have to check these.
-        if (!Categories.OrderBy(x => x).SequenceEqual(listing.Value.Categories.OrderBy(x => x)))
+        if (!Categories.OrderBy(x => x).SequenceEqual(listing.Categories.OrderBy(x => x)))
             return false;
 
-        if (!OriginalCost.OrderBy(x => x).SequenceEqual(listing.Value.OriginalCost.OrderBy(x => x)))
+        if (!Cost.OrderBy(x => x).SequenceEqual(listing.Cost.OrderBy(x => x)))
             return false;
 
-        if ((Conditions != null && listing.Value.Conditions != null) &&
-            !Conditions.OrderBy(x => x).SequenceEqual(listing.Value.Conditions.OrderBy(x => x)))
+        if ((Conditions != null && listing.Conditions != null) &&
+            !Conditions.OrderBy(x => x).SequenceEqual(listing.Conditions.OrderBy(x => x)))
             return false;
 
         return true;
-    }
-
-    public bool Equals(ListingData other)
-    {
-        return Equals((ListingData?) other);
     }
 
     // TODO ideally cloning the whole listing during serialization should not happen as it's too slow,
@@ -275,16 +249,14 @@ public partial struct ListingData : IEquatable<ListingData>, IRobustCloneable<Li
             Icon,
             Priority,
             ProductEntity,
-            ProductEntity,
+            ProductComponents,
             ProductAction,
             ProductUpgradeId,
-            ProductActionEntity,
             ProductEvent,
             RaiseProductEventOnUser,
-            PurchaseAmount,
             ID,
             Categories,
-            OriginalCost,
+            Cost,
             RestockTime,
             DiscountDownTo,
             DisableRefund,
@@ -293,10 +265,9 @@ public partial struct ListingData : IEquatable<ListingData>, IRobustCloneable<Li
 }
 
 /// <summary>
-///     Defines a set item listing that is available in a store
+///     Defines a set item listing that is available in a store.
 /// </summary>
 [Prototype]
-[DataDefinition]
 public sealed partial class ListingPrototype : IPrototype
 {
     [IdDataField]
@@ -304,29 +275,33 @@ public sealed partial class ListingPrototype : IPrototype
 
     [IncludeDataField]
     public ListingData Data;
-
-    /// <summary> Setter/getter for item cost from prototype. </summary>
-    [DataField]
-    public IReadOnlyDictionary<ProtoId<CurrencyPrototype>, FixedPoint2> Cost
-    {
-        get => Data.OriginalCost;
-        set => Data.OriginalCost = value;
-    }
 }
 
-/// <summary> Wrapper around <see cref="ListingData"/> that enables controller and centralized cost modification. </summary>
-/// <remarks>
-/// Server lifecycle of those objects is bound to <see cref="StoreComponent.FullListingsCatalog"/>, which is their local cache. To fix
-/// cost changes after server side change (for example, when all items with set discount are bought up) <see cref="ApplyAllModifiers"/> is called
-/// on changes.
-/// Client side lifecycle is possible due to modifiers and original cost being transferred fields and cost being calculated when needed. Modifiers changes
-/// should not (are not expected) be happening on client.
-/// </remarks>
-[Serializable, NetSerializable, DataDefinition]
-public partial struct ListingDataWithCostModifiers : IEquatable<ListingDataWithCostModifiers>
+/// <summary>
+/// Wrapper around <see cref="ListingData"/> that enables controller and centralized cost modification.
+/// Contains dynamic data that can be modified at any time.
+/// </summary>
+[DataDefinition, Serializable, NetSerializable]
+public partial struct StoreListing : IEquatable<StoreListing>, IRobustCloneable<StoreListing>
 {
+    /// <summary>
+    /// The static data for this listing.
+    /// </summary>
     [IncludeDataField]
     public ListingData Data;
+
+    /// <summary>
+    /// Tracks how many times this listing was purchased.
+    /// </summary>
+    [DataField]
+    public int PurchaseAmount;
+
+    /// <summary>
+    /// Keeps track of the current action entity this is tied to, for action upgrades
+    /// </summary>
+    [DataField]
+    [NonSerialized]
+    public EntityUid? ProductActionEntity;
 
     private IReadOnlyDictionary<ProtoId<CurrencyPrototype>, FixedPoint2>? _costModified;
 
@@ -339,36 +314,26 @@ public partial struct ListingDataWithCostModifiers : IEquatable<ListingDataWithC
     public Dictionary<string, Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2>> CostModifiersBySourceId = new();
 
     /// <summary>
-    /// If true, then this entry was locked.
+    /// If true, this entry is visible in a store, but isn't available for purchasing.
     /// </summary>
     [DataField]
     public bool Locked = false;
 
-    public ListingDataWithCostModifiers(ListingData listingData)
+    public StoreListing(ListingData listingData)
     {
-        Data = new ListingData(
-            listingData.Name,
-            listingData.DiscountCategory,
-            listingData.Description,
-            listingData.Conditions,
-            listingData.Icon,
-            listingData.Priority,
-            listingData.ProductEntity,
-            listingData.ProductComponents,
-            listingData.ProductAction,
-            listingData.ProductUpgradeId,
-            listingData.ProductActionEntity,
-            listingData.ProductEvent,
-            listingData.RaiseProductEventOnUser,
-            listingData.PurchaseAmount,
-            listingData.ID,
-            listingData.Categories,
-            listingData.OriginalCost,
-            listingData.RestockTime,
-            listingData.DiscountDownTo,
-            listingData.DisableRefund,
-            listingData.ApplyToMob
-        );
+        Data = listingData.Clone();
+    }
+
+    public StoreListing(ListingData listingData, EntityUid? productActionEntity, int purchaseAmount)
+    {
+        Data = listingData.Clone();
+        ProductActionEntity = productActionEntity;
+        PurchaseAmount = purchaseAmount;
+    }
+
+    public StoreListing Clone()
+    {
+        return new StoreListing(Data, ProductActionEntity, PurchaseAmount);
     }
 
     /// <summary> Marker, if cost of listing item have any modifiers. </summary>
@@ -380,7 +345,7 @@ public partial struct ListingDataWithCostModifiers : IEquatable<ListingDataWithC
         get
         {
             return _costModified ??= CostModifiersBySourceId.Count == 0
-                ? new Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2>(Data.OriginalCost)
+                ? new Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2>(Data.Cost)
                 : ApplyAllModifiers();
         }
     }
@@ -422,7 +387,7 @@ public partial struct ListingDataWithCostModifiers : IEquatable<ListingDataWithC
     }
 
     /// <summary>
-    /// Gets percent of reduced/increased cost that modifiers give respective to <see cref="ListingData.OriginalCost"/>.
+    /// Gets percent of reduced/increased cost that modifiers give respective to <see cref="ListingData.Cost"/>.
     /// Percent values are numbers between 0 and 1.
     /// </summary>
     public IReadOnlyDictionary<ProtoId<CurrencyPrototype>, float> GetModifiersSummaryRelative()
@@ -443,7 +408,7 @@ public partial struct ListingDataWithCostModifiers : IEquatable<ListingDataWithC
         var relativeModifiedPercent = new Dictionary<ProtoId<CurrencyPrototype>, float>();
         foreach (var (currency, discountAmount) in modifiersSummaryAbsoluteValues)
         {
-            if (Data.OriginalCost.TryGetValue(currency, out var originalAmount))
+            if (Data.Cost.TryGetValue(currency, out var originalAmount))
             {
                 var discountPercent = (float)discountAmount.Value / originalAmount.Value;
                 relativeModifiedPercent.Add(currency, discountPercent);
@@ -456,7 +421,7 @@ public partial struct ListingDataWithCostModifiers : IEquatable<ListingDataWithC
 
     private Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2> ApplyAllModifiers()
     {
-        var dictionary = new Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2>(Data.OriginalCost);
+        var dictionary = new Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2>(Data.Cost);
         foreach (var (_, modifier) in CostModifiersBySourceId)
         {
             ApplyModifier(dictionary, modifier);
@@ -485,9 +450,24 @@ public partial struct ListingDataWithCostModifiers : IEquatable<ListingDataWithC
         }
     }
 
-    public bool Equals(ListingDataWithCostModifiers other)
+    public bool Equals(StoreListing other)
     {
         return Data.Equals(other.Data);
+    }
+
+    public override bool Equals(object? obj)
+    {
+        return obj is StoreListing listing && Equals(listing);
+    }
+
+    public override int GetHashCode()
+    {
+        return HashCode.Combine(Data, PurchaseAmount, ProductActionEntity, _costModified, CostModifiersBySourceId, Locked);
+    }
+
+    public override string ToString()
+    {
+        return $"{Data.ID} ({Data.Name})";
     }
 }
 
@@ -496,10 +476,8 @@ public partial struct ListingDataWithCostModifiers : IEquatable<ListingDataWithC
 ///     how <see cref="StoreDiscountComponent"/> will be filled by respective system.
 /// </summary>
 [Prototype]
-[DataDefinition]
 public sealed partial class DiscountCategoryPrototype : IPrototype
 {
-    [ViewVariables]
     [IdDataField]
     public string ID { get; private set; } = default!;
 

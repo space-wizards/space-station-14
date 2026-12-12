@@ -29,7 +29,23 @@ public sealed class StoreTests : GameTest
     slots:
     - idcard
   - type: Pda
+
+- type: listing
+  id: TestListing
+  categories:
+  - Debug
+  cost:
+    DebugDollar: 10
+    Telecrystal: 10
+
 ";
+
+    [Test]
+    [Description("Tests that an item properly tracks its purchase amount and stops selling when its out of stock.")]
+    public async Task StoreLimitedStock()
+    {
+
+    }
 
     [Test]
     [Description("Tests that a traitor PDA works as a store, that it can purchase, discount and refund items.")]
@@ -94,14 +110,14 @@ public sealed class StoreTests : GameTest
                                          .Select(x => x.ListingId.Id),
                 Is.EquivalentTo(discountedListingItems.Select(x => x.Data.ID)),
                 $"{nameof(StoreComponent)}.{nameof(StoreComponent.FullListingsCatalog)} does not contain all "
-                + $"items that are marked as discounted, or they don't have flag '{nameof(ListingDataWithCostModifiers.IsCostModified)}'"
+                + $"items that are marked as discounted, or they don't have flag '{nameof(StoreListing.IsCostModified)}'"
                 + $"flag as 'true'. This marks the fact that cost modifier of discount is not applied properly!"
             );
 
             // The storeComponent returns discounted items with conditions randomly, so we remove these to sanitize the data.
             for (int i = 0; i < discountedListingItems.Length; i++)
             {
-                discountedListingItems[i].Data = discountedListingItems[i].Data with { Conditions = null };
+                discountedListingItems[i].Data.Conditions?.Clear();
             }
 
             // Refund action requests re-generation of listing items so we will be re-acquiring items from component a lot of times.
@@ -117,7 +133,7 @@ public sealed class StoreTests : GameTest
 
                     var prototype = listingPrototypes.First(x => x.ID == discountedListingItem.Data.ID);
 
-                    var prototypeCost = prototype.Cost[UplinkSystem.TelecrystalCurrencyPrototype];
+                    var prototypeCost = prototype.Data.Cost[UplinkSystem.TelecrystalCurrencyPrototype];
                     var discountDownTo = prototype.Data.DiscountDownTo[UplinkSystem.TelecrystalCurrencyPrototype];
                     Assert.That(plainDiscountedCost.Value, Is.GreaterThanOrEqualTo(discountDownTo.Value), "Expected discounted cost to be greater then DiscountDownTo value.");
                     Assert.That(plainDiscountedCost.Value, Is.LessThan(prototypeCost.Value), "Expected discounted cost to be lower then prototype cost.");

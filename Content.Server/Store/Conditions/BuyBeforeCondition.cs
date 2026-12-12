@@ -33,7 +33,7 @@ public sealed partial class BuyBeforeCondition : ListingCondition
             {
                 foreach (var listing in allListings)
                 {
-                    if (listing.Data.ID == blacklistListing.Id && listing.Data.PurchaseAmount > 0)
+                    if (listing.Data.ID == blacklistListing.Id && listing.PurchaseAmount > 0)
                         return false;
                 }
             }
@@ -47,7 +47,7 @@ public sealed partial class BuyBeforeCondition : ListingCondition
                 {
                     if (listing.Data.ID == requiredListing.Id)
                     {
-                        purchasesFound = listing.Data.PurchaseAmount > 0;
+                        purchasesFound = listing.PurchaseAmount > 0;
                         break;
                     }
                 }

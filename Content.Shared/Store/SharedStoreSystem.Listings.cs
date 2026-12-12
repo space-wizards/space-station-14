@@ -43,12 +43,12 @@ public abstract partial class SharedStoreSystem
     /// Gets all listings from a prototype.
     /// </summary>
     /// <returns>All the listings</returns>
-    public List<ListingDataWithCostModifiers> GetAllListings()
+    public List<StoreListing> GetAllListings()
     {
-        var clones = new List<ListingDataWithCostModifiers>(ProtoMan.Count<ListingPrototype>());
+        var clones = new List<StoreListing>(ProtoMan.Count<ListingPrototype>());
         foreach (var prototype in ProtoMan.EnumeratePrototypes<ListingPrototype>())
         {
-            clones.Add(new ListingDataWithCostModifiers(prototype.Data));
+            clones.Add(new StoreListing(prototype.Data));
         }
 
         return clones;
@@ -73,7 +73,7 @@ public abstract partial class SharedStoreSystem
     /// <returns>Whether or not the listing was add successfully</returns>
     public void AddListing(StoreComponent component, ListingPrototype listing)
     {
-        component.FullListingsCatalog.Add(new ListingDataWithCostModifiers(listing.Data));
+        component.FullListingsCatalog.Add(new StoreListing(listing.Data));
     }
 
     /// <summary>
@@ -83,7 +83,7 @@ public abstract partial class SharedStoreSystem
     /// <param name="store"></param>
     /// <param name="component">The store the listings are coming from.</param>
     /// <returns>The available listings.</returns>
-    public IEnumerable<ListingDataWithCostModifiers> GetAvailableListings(EntityUid buyer, EntityUid store, StoreComponent component)
+    public IEnumerable<StoreListing> GetAvailableListings(EntityUid buyer, EntityUid store, StoreComponent component)
     {
         return GetAvailableListings(buyer, component.FullListingsCatalog, component.Categories, store);
     }
@@ -96,9 +96,9 @@ public abstract partial class SharedStoreSystem
     /// <param name="categories">What categories to filter by.</param>
     /// <param name="storeEntity">The physical entity of the store. Can be null.</param>
     /// <returns>The available listings.</returns>
-    public IEnumerable<ListingDataWithCostModifiers> GetAvailableListings(
+    public IEnumerable<StoreListing> GetAvailableListings(
         EntityUid buyer,
-        IReadOnlyCollection<ListingDataWithCostModifiers>? listings,
+        IReadOnlyCollection<StoreListing>? listings,
         HashSet<ProtoId<StoreCategoryPrototype>> categories,
         EntityUid? storeEntity = null
     )
@@ -114,7 +114,7 @@ public abstract partial class SharedStoreSystem
 
             if (listing.Conditions != null)
             {
-                var args = new ListingConditionArgs(GetBuyerMind(buyer), storeEntity, listing, EntityManager);
+                var args = new ListingConditionArgs(GetBuyerMind(buyer), storeEntity, listingMods, EntityManager);
                 var locked = false;
                 var failed = false;
 
@@ -170,7 +170,7 @@ public abstract partial class SharedStoreSystem
         return false;
     }
 
-    private bool TryGetListing(IReadOnlyCollection<ListingDataWithCostModifiers> collection, string listingId, [NotNullWhen(true)] out ListingDataWithCostModifiers? found)
+    private bool TryGetListing(IReadOnlyCollection<StoreListing> collection, string listingId, [NotNullWhen(true)] out StoreListing? found)
     {
         foreach(var current in collection)
         {
