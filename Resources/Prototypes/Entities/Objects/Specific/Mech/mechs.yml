@@ -60,6 +60,8 @@
     interfaces:
       enum.MechUiKey.Key:
         type: MechBoundUserInterface
+      enum.MechUiKey.EquipmentRadial:
+        type: MechEquipmentRadialBoundUserInterface
   - type: MeleeWeapon
     hidden: true
     attackRate: 0.75

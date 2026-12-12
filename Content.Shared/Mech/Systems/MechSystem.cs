@@ -326,8 +326,11 @@ public abstract partial class MechSystem : EntitySystem
         UpdateAppearance(ent);
         UpdateUserInterface(ent, ent);
 
-        if (args.NewOperator is null && args.OldOperator is not null)
-            _userInterface.CloseUi(ent.Owner, MechUiKey.Key);
+        if (args.NewOperator is not null || args.OldOperator is null)
+            return;
+
+        _userInterface.CloseUi(ent.Owner, MechUiKey.Key);
+        _userInterface.CloseUi(ent.Owner, MechUiKey.EquipmentRadial);
     }
 
     /// <summary>

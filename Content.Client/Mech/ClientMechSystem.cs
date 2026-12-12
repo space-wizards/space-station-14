@@ -1,9 +1,7 @@
-using Content.Client.Mech.Ui;
 using Content.Shared.Mech;
 using Content.Shared.Mech.Components;
 using Content.Shared.Mech.Systems;
 using Robust.Client.GameObjects;
-using Robust.Client.UserInterface;
 using DrawDepth = Content.Shared.DrawDepth.DrawDepth;
 
 namespace Content.Client.Mech;
@@ -12,7 +10,7 @@ namespace Content.Client.Mech;
 public sealed partial class ClientMechSystem : MechSystem
 {
     [Dependency] private SpriteSystem _sprite = default!;
-    [Dependency] private IUserInterfaceManager _uiManager = default!;
+    [Dependency] private UserInterfaceSystem _ui = default!;
 
     /// <summary>
     /// Handles the action to open the equipment menu.
@@ -26,8 +24,7 @@ public sealed partial class ClientMechSystem : MechSystem
         if (Vehicle.GetOperatorOrNull(mech.Owner) != args.Performer)
             return;
 
-        var controller = _uiManager.GetUIController<MechEquipmentRadialUIController>();
-        controller.OpenRadialMenu(mech);
+        _ui.OpenUi(mech.Owner, MechUiKey.EquipmentRadial, args.Performer, predicted: true);
         args.Handled = true;
     }
 
