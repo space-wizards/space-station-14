@@ -4,45 +4,14 @@ meta:
   engineVersion: 298.0.0
   forkId: ""
   forkVersion: ""
-  time: 12/04/2026 22:44:49
-  entityCount: 27226
+  time: 12/11/2026 15:29:26
+  entityCount: 27257
 maps:
 - 1
 grids:
 - 2
 orphans: []
 nullspace:
-- 27161
-- 27162
-- 27163
-- 27164
-- 27165
-- 27166
-- 27167
-- 27168
-- 27169
-- 27170
-- 27171
-- 27172
-- 27173
-- 27174
-- 27175
-- 27176
-- 27177
-- 27178
-- 27179
-- 27180
-- 27181
-- 27182
-- 27183
-- 27184
-- 27185
-- 27186
-- 27187
-- 27188
-- 27189
-- 27190
-- 27191
 - 27192
 - 27193
 - 27194
@@ -78,6 +47,37 @@ nullspace:
 - 27224
 - 27225
 - 27226
+- 27227
+- 27228
+- 27229
+- 27230
+- 27231
+- 27232
+- 27233
+- 27234
+- 27235
+- 27236
+- 27237
+- 27238
+- 27239
+- 27240
+- 27241
+- 27242
+- 27243
+- 27244
+- 27245
+- 27246
+- 27247
+- 27248
+- 27249
+- 27250
+- 27251
+- 27252
+- 27253
+- 27254
+- 27255
+- 27256
+- 27257
 tilemap:
   0: Space
   28: FloorArcadeRed
@@ -136,17 +136,17 @@ entities:
     - type: MetaData
       name: Map Entity
     - type: Transform
-    - type: GridTree
-    - type: Broadphase
     - type: OccluderTree
-    - type: Parallax
-      parallax: PlasmaStation
     - type: Map
       mapPaused: True
-    - type: ChunkContainer
-      chunkEntities: []
     - type: MapLight
       ambientLightColor: '#543034FF'
+    - type: ChunkContainer
+      chunkEntities: []
+    - type: Parallax
+      parallax: PlasmaStation
+    - type: GridTree
+    - type: Broadphase
   - uid: 2
     components:
     - type: MetaData
@@ -160,22 +160,81 @@ entities:
       bodyType: Dynamic
       bodyStatus: InAir
       angularDamping: 0.05
-    - type: NavMap
-    - type: GridPathfinding
-    - type: Gravity
-      gravityShakeSound: !type:SoundPathSpecifier
-        path: /Audio/Effects/alert.ogg
-    - type: TileHistory
-      chunkHistory: {}
-    - type: SpreaderGrid
-    - type: Broadphase
-    - type: GasTileOverlay
-    - type: OccluderTree
-    - type: Fixtures
-      fixtures: {}
-    - type: RadiationGridResistance
     - type: Shuttle
       dampingModifier: 0.25
+    - type: SpreaderGrid
+    - type: OccluderTree
+    - type: GridPathfinding
+    - type: Fixtures
+      fixtures: {}
+    - type: ChunkContainer
+      chunkEntities:
+      - 27192
+      - 27193
+      - 27194
+      - 27195
+      - 27196
+      - 27197
+      - 27198
+      - 27199
+      - 27200
+      - 27201
+      - 27202
+      - 27203
+      - 27204
+      - 27205
+      - 27206
+      - 27207
+      - 27208
+      - 27209
+      - 27210
+      - 27211
+      - 27212
+      - 27213
+      - 27214
+      - 27215
+      - 27216
+      - 27217
+      - 27218
+      - 27219
+      - 27220
+      - 27221
+      - 27222
+      - 27223
+      - 27224
+      - 27225
+      - 27226
+      - 27227
+      - 27228
+      - 27229
+      - 27230
+      - 27231
+      - 27232
+      - 27233
+      - 27234
+      - 27235
+      - 27236
+      - 27237
+      - 27238
+      - 27239
+      - 27240
+      - 27241
+      - 27242
+      - 27243
+      - 27244
+      - 27245
+      - 27246
+      - 27247
+      - 27248
+      - 27249
+      - 27250
+      - 27251
+      - 27252
+      - 27253
+      - 27254
+      - 27255
+      - 27256
+      - 27257
     - type: MapGrid
       chunks:
         -10,-4:
@@ -364,7 +423,7 @@ entities:
           version: 7
         -7,2:
           ind: -7,2
-          tiles: gwAAAAAAAIMAAAAAAACDAAAAAAAAgwAAAAAAAIMAAAAAAACDAAAAAAAAgwAAAAAAAIMAAAAAAACDAAAAAAAABwAAAAAGAAcAAAAAAwAHAAAAAAIAgwAAAAAAAIMAAAAAAAADAAAAAAAAAwAAAAAAAAcAAAAAAQAHAAAAAAAABwAAAAAAAAcAAAAABAAHAAAAAAEABwAAAAAAAIMAAAAAAACDAAAAAAAAgwAAAAAAAAcAAAAAAwAHAAAAAAMABwAAAAABAIMAAAAAAACDAAAAAAAAAwAAAAAAAAMAAAAAAAAHAAAAAAAABwAAAAAAAAcAAAAAAwAHAAAAAAIABwAAAAACAAcAAAAAAgCDAAAAAAAAgwAAAAAAAIMAAAAAAAAHAAAAAAIABwAAAAADAAcAAAAABgCDAAAAAAAAgwAAAAAAAAMAAAAAAAADAAAAAAAABwAAAAAGAAcAAAAABgAHAAAAAAYABwAAAAAEAAcAAAAAAgAHAAAAAAQAgwAAAAAAAAQAAAAAAACDAAAAAAAAgwAAAAAAAAcAAAAAAQAHAAAAAAAAgwAAAAAAAIMAAAAAAAADAAAAAAAAAwAAAAAAAAcAAAAAAAAHAAAAAAIABwAAAAABAAcAAAAABgAHAAAAAAIABwAAAAAGAIMAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAHAAAAAAMABwAAAAACAIMAAAAAAACDAAAAAAAAgwAAAAAAAIMAAAAAAAAHAAAAAAMABwAAAAAFAAcAAAAABgAHAAAAAAAABwAAAAAEAAcAAAAABACDAAAAAAAAgwAAAAAAAIMAAAAAAACDAAAAAAAABwAAAAACAAcAAAAAAQABAAAAAAAAgwAAAAAAAAAAAAAAAAAAAAAAAAAABwAAAAAFAAcAAAAABgAHAAAAAAUABwAAAAACAAcAAAAAAwAHAAAAAAIABwAAAAAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAQCDAAAAAAAAAQAAAAAAAIMAAAAAAAABAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgwAAAAAAAAEAAAAAAQCDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIMAAAAAAAABAAAAAAIAgwAAAAAAAAEAAAAAAQABAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACDAAAAAAAAAAAAAAAAAIMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==
+          tiles: gwAAAAAAAIMAAAAAAACDAAAAAAAAgwAAAAAAAIMAAAAAAACDAAAAAAAAgwAAAAAAAIMAAAAAAACDAAAAAAAABwAAAAAGAAcAAAAAAwAHAAAAAAIAgwAAAAAAAIMAAAAAAAADAAAAAAAAAwAAAAAAAAcAAAAAAQAHAAAAAAAABwAAAAAAAAcAAAAABAAHAAAAAAEABwAAAAAAAIMAAAAAAACDAAAAAAAAgwAAAAAAAAcAAAAAAwAHAAAAAAMABwAAAAABAIMAAAAAAACDAAAAAAAAAwAAAAAAAAMAAAAAAAAHAAAAAAAABwAAAAAAAAcAAAAAAwAHAAAAAAIABwAAAAACAAcAAAAAAgCDAAAAAAAAgwAAAAAAAIMAAAAAAAAHAAAAAAIABwAAAAADAAcAAAAABgCDAAAAAAAAgwAAAAAAAAMAAAAAAAADAAAAAAAABwAAAAAGAAcAAAAABgAHAAAAAAYABwAAAAAEAAcAAAAAAgAHAAAAAAQAgwAAAAAAAAQAAAAAAACDAAAAAAAAgwAAAAAAAAcAAAAAAQAHAAAAAAAAgwAAAAAAAIMAAAAAAAADAAAAAAAAAwAAAAAAAAcAAAAAAAAHAAAAAAIABwAAAAABAAcAAAAABgAHAAAAAAIABwAAAAAGAIMAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAHAAAAAAMABwAAAAACAIMAAAAAAACDAAAAAAAAgwAAAAAAAIMAAAAAAAAHAAAAAAMABwAAAAAFAAcAAAAABgAHAAAAAAAABwAAAAAEAAcAAAAABACDAAAAAAAAgwAAAAAAAIMAAAAAAACDAAAAAAAABwAAAAACAAcAAAAAAQABAAAAAAAAgwAAAAAAAAEAAAAAAAAAAAAAAAAABwAAAAAFAAcAAAAABgAHAAAAAAUABwAAAAACAAcAAAAAAwAHAAAAAAIABwAAAAAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAQCDAAAAAAAAAQAAAAAAAIMAAAAAAAABAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAgwAAAAAAAAEAAAAAAQCDAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAIMAAAAAAAABAAAAAAIAgwAAAAAAAAEAAAAAAQABAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAACDAAAAAAAAAQAAAAAAAIMAAAAAAACDAAAAAAAAgwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAgwAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAIMAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAACDAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==
           version: 7
         -7,-5:
           ind: -7,-5
@@ -506,78 +565,6 @@ entities:
           ind: -1,-6
           tiles: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAACAAEAAAAAAgABAAAAAAAAAQAAAAACAAEAAAAAAQABAAAAAAEAAQAAAAAAAAEAAAAAAQABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACDAAAAAAAAAAAAAAAAAIMAAAAAAACDAAAAAAAAgwAAAAAAAIMAAAAAAACDAAAAAAAAAAAAAAAAAAEAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAEAAAAAAQABAAAAAAAAAQAAAAAAAAEAAAAAAQABAAAAAAEAAQAAAAABAAEAAAAAAQABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAgAAAAAAAAAAgwAAAAAAAIMAAAAAAACDAAAAAAAAgwAAAAAAAIMAAAAAAAAAAAAAAAAAAQAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAABAAAAAAAAAACDAAAAAAAAgwAAAAAAAIMAAAAAAACDAAAAAAAAgwAAAAAAAAAAAAAAAAABAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAQABAAAAAAIAAQAAAAAAAAEAAAAAAgABAAAAAAEAAQAAAAABAAEAAAAAAQABAAAAAAEAAQAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAIMAAAAAAACDAAAAAAAAgwAAAAAAAIMAAAAAAACDAAAAAAAAAAAAAAAAAAEAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAgwAAAAAAAIMAAAAAAACDAAAAAAAAgwAAAAAAAIMAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAIAAQAAAAACAAEAAAAAAgABAAAAAAEAAQAAAAACAAEAAAAAAQABAAAAAAIAAQAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAACAAAAAAAAAACDAAAAAAAAgwAAAAAAAIMAAAAAAACDAAAAAAAAgwAAAAAAAAAAAAAAAAABAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==
           version: 7
-    - type: BecomesStation
-      id: Plasma
-    - type: ExplosionAirtightGrid
-    - type: ChunkContainer
-      chunkEntities:
-      - 27161
-      - 27162
-      - 27163
-      - 27164
-      - 27165
-      - 27166
-      - 27167
-      - 27168
-      - 27169
-      - 27170
-      - 27171
-      - 27172
-      - 27173
-      - 27174
-      - 27175
-      - 27176
-      - 27177
-      - 27178
-      - 27179
-      - 27180
-      - 27181
-      - 27182
-      - 27183
-      - 27184
-      - 27185
-      - 27186
-      - 27187
-      - 27188
-      - 27189
-      - 27190
-      - 27191
-      - 27192
-      - 27193
-      - 27194
-      - 27195
-      - 27196
-      - 27197
-      - 27198
-      - 27199
-      - 27200
-      - 27201
-      - 27202
-      - 27203
-      - 27204
-      - 27205
-      - 27206
-      - 27207
-      - 27208
-      - 27209
-      - 27210
-      - 27211
-      - 27212
-      - 27213
-      - 27214
-      - 27215
-      - 27216
-      - 27217
-      - 27218
-      - 27219
-      - 27220
-      - 27221
-      - 27222
-      - 27223
-      - 27224
-      - 27225
-      - 27226
-    - type: ImplicitRoof
     - type: GridAtmosphere
       version: 2
       data:
@@ -2909,6 +2896,19 @@ entities:
           -2,-22:
             0: 4369
         chunkSize: 4
+    - type: BecomesStation
+      id: Plasma
+    - type: RadiationGridResistance
+    - type: TileHistory
+      chunkHistory: {}
+    - type: NavMap
+    - type: GasTileOverlay
+    - type: ImplicitRoof
+    - type: ExplosionAirtightGrid
+    - type: Broadphase
+    - type: Gravity
+      gravityShakeSound: !type:SoundPathSpecifier
+        path: /Audio/Effects/alert.ogg
 - proto: AccordionInstrument
   entities:
   - uid: 25884
@@ -5705,6 +5705,9 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -114.5,-68.5
+    - type: AccessReader
+      access:
+      - - ResearchDirector
     - type: DeviceLinkSource
       linkedPorts:
         24883:
@@ -5712,15 +5715,15 @@ entities:
           sink: DoorBolt
     - type: DeviceLinkSink
       invokeCounter: 1
-    - type: AccessReader
-      access:
-      - - ResearchDirector
   - uid: 24883
     components:
     - type: Transform
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -116.5,-68.5
+    - type: AccessReader
+      access:
+      - - ResearchDirector
     - type: DeviceLinkSource
       linkedPorts:
         24574:
@@ -5728,9 +5731,6 @@ entities:
           sink: DoorBolt
     - type: DeviceLinkSink
       invokeCounter: 1
-    - type: AccessReader
-      access:
-      - - ResearchDirector
 - proto: AirlockExternalGlassEngineeringLocked
   entities:
   - uid: 6122
@@ -7465,7 +7465,7 @@ entities:
         DoorStatus: True
     - type: Door
       state: Opening
-      secondsUntilStateChange: -102578.36
+      secondsUntilStateChange: -103641.625
   - uid: 7615
     components:
     - type: Transform
@@ -16052,6 +16052,11 @@ entities:
       pos: -127.5,13.5
 - proto: AtmosFixBlockerMarker
   entities:
+  - uid: 1357
+    components:
+    - type: Transform
+      parent: 2
+      pos: -100.5,41.5
   - uid: 3618
     components:
     - type: Transform
@@ -16202,6 +16207,11 @@ entities:
     - type: Transform
       parent: 2
       pos: -128.5,15.5
+  - uid: 19736
+    components:
+    - type: Transform
+      parent: 2
+      pos: -96.5,41.5
   - uid: 20287
     components:
     - type: Transform
@@ -16332,11 +16342,6 @@ entities:
     - type: Transform
       parent: 2
       pos: -131.5,15.5
-  - uid: 25544
-    components:
-    - type: Transform
-      parent: 2
-      pos: -100.5,41.5
   - uid: 26505
     components:
     - type: Transform
@@ -18662,6 +18667,31 @@ entities:
     - type: Transform
       parent: 2
       pos: -155.5,13.5
+  - uid: 27161
+    components:
+    - type: Transform
+      parent: 2
+      pos: -97.5,41.5
+  - uid: 27164
+    components:
+    - type: Transform
+      parent: 2
+      pos: -100.5,42.5
+  - uid: 27165
+    components:
+    - type: Transform
+      parent: 2
+      pos: -100.5,43.5
+  - uid: 27174
+    components:
+    - type: Transform
+      parent: 2
+      pos: -100.5,44.5
+  - uid: 27175
+    components:
+    - type: Transform
+      parent: 2
+      pos: -100.5,45.5
 - proto: AtmosFixFreezerMarker
   entities:
   - uid: 1450
@@ -19264,6 +19294,10 @@ entities:
       parent: 2411
     - type: Physics
       canCollide: False
+    - type: RadioMicrophone
+    - type: RadioSpeaker
+      channels:
+      - Common
     - type: Speech
       suffixSpeechVerbs:
         chat-speech-verb-suffix-exclamation-strong: DefaultExclamationStrong
@@ -19273,10 +19307,6 @@ entities:
         chat-speech-verb-suffix-mumble: DefaultMumble
       allowedEmotes: []
     - type: TelecomExempt
-    - type: RadioSpeaker
-      channels:
-      - Common
-    - type: RadioMicrophone
     - type: InsideEntityStorage
       storage: 2411
     missingComponents:
@@ -34924,6 +34954,26 @@ entities:
     - type: Transform
       parent: 2
       pos: -104.5,-33.5
+  - uid: 27183
+    components:
+    - type: Transform
+      parent: 2
+      pos: -100.5,39.5
+  - uid: 27184
+    components:
+    - type: Transform
+      parent: 2
+      pos: -100.5,40.5
+  - uid: 27185
+    components:
+    - type: Transform
+      parent: 2
+      pos: -100.5,41.5
+  - uid: 27186
+    components:
+    - type: Transform
+      parent: 2
+      pos: -100.5,42.5
 - proto: CableApcStack
   entities:
   - uid: 4360
@@ -57845,6 +57895,36 @@ entities:
     - type: Transform
       parent: 2
       pos: -109.5,5.5
+  - uid: 27172
+    components:
+    - type: Transform
+      parent: 2
+      pos: -95.5,41.5
+  - uid: 27178
+    components:
+    - type: Transform
+      parent: 2
+      pos: -95.5,43.5
+  - uid: 27179
+    components:
+    - type: Transform
+      parent: 2
+      pos: -96.5,43.5
+  - uid: 27180
+    components:
+    - type: Transform
+      parent: 2
+      pos: -97.5,43.5
+  - uid: 27181
+    components:
+    - type: Transform
+      parent: 2
+      pos: -98.5,43.5
+  - uid: 27182
+    components:
+    - type: Transform
+      parent: 2
+      pos: -99.5,43.5
 - proto: Chair
   entities:
   - uid: 128
@@ -59603,8 +59683,11 @@ entities:
       pos: -85.48848,-41.319702
 - proto: ChunkEntity
   entities:
-  - uid: 27161
+  - uid: 27192
     components:
+    - type: ChunkEntity
+      root: 2
+      chunk: -8,-3
     - type: DecalChunk
       maxDecalId: 7770
       decals:
@@ -59943,11 +60026,11 @@ entities:
             7763: -116,-43
             7764: -115,-43
             7765: -114,-43
+  - uid: 27193
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -8,-3
-  - uid: 27162
-    components:
+      chunk: -8,1
     - type: DecalChunk
       maxDecalId: 7213
       decals:
@@ -60117,11 +60200,11 @@ entities:
           decals:
             2408: -113,17
             2409: -114,17
+  - uid: 27194
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -8,1
-  - uid: 27163
-    components:
+      chunk: -4,-2
     - type: DecalChunk
       maxDecalId: 7746
       decals:
@@ -60507,11 +60590,11 @@ entities:
           decals:
             1451: -58,-21
             1452: -59,-21
+  - uid: 27195
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -4,-2
-  - uid: 27164
-    components:
+      chunk: -2,-4
     - type: DecalChunk
       maxDecalId: 7410
       decals:
@@ -60755,11 +60838,11 @@ entities:
             724: -27,-51
             725: -27,-50
             726: -27,-49
+  - uid: 27196
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -2,-4
-  - uid: 27165
-    components:
+      chunk: -7,0
     - type: DecalChunk
       maxDecalId: 7833
       decals:
@@ -61006,11 +61089,11 @@ entities:
             6803: -104,15
             6804: -103,15
             6805: -99,15
+  - uid: 27197
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -7,0
-  - uid: 27166
-    components:
+      chunk: -3,0
     - type: DecalChunk
       maxDecalId: 7279
       decals:
@@ -61129,11 +61212,11 @@ entities:
             color: '#FFFFFFFF'
           decals:
             292: -47,1
+  - uid: 27198
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -3,0
-  - uid: 27167
-    components:
+      chunk: -8,0
     - type: DecalChunk
       maxDecalId: 7809
       decals:
@@ -61301,11 +61384,11 @@ entities:
             7807: -121,10
             7808: -120,10
             7809: -119,10
+  - uid: 27199
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -8,0
-  - uid: 27168
-    components:
+      chunk: -2,-2
     - type: DecalChunk
       maxDecalId: 7879
       decals:
@@ -61646,11 +61729,11 @@ entities:
           decals:
             7873: -22,-21
             7874: -22,-20
+  - uid: 27200
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -2,-2
-  - uid: 27169
-    components:
+      chunk: -7,-1
     - type: DecalChunk
       maxDecalId: 7834
       decals:
@@ -61847,11 +61930,11 @@ entities:
             color: '#FFFFFFFF'
           decals:
             7605: -98,-9
+  - uid: 27201
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -7,-1
-  - uid: 27170
-    components:
+      chunk: -3,-1
     - type: DecalChunk
       maxDecalId: 7836
       decals:
@@ -62137,11 +62220,11 @@ entities:
             color: '#FFFFFFFF'
           decals:
             308: -47,-6
+  - uid: 27202
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -3,-1
-  - uid: 27171
-    components:
+      chunk: -5,-2
     - type: DecalChunk
       maxDecalId: 8075
       decals:
@@ -62343,11 +62426,11 @@ entities:
             color: '#DE3A3A96'
           decals:
             8075: -78,-29
+  - uid: 27203
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -5,-2
-  - uid: 27172
-    components:
+      chunk: -2,-1
     - type: DecalChunk
       maxDecalId: 7280
       decals:
@@ -62579,11 +62662,11 @@ entities:
             1308: -31,-11
             1309: -30,-11
             1310: -29,-11
+  - uid: 27204
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -2,-1
-  - uid: 27173
-    components:
+      chunk: -6,-2
     - type: DecalChunk
       maxDecalId: 8534
       decals:
@@ -62984,11 +63067,11 @@ entities:
             1784: -82,-32
             1785: -81,-32
             8262: -84,-32
+  - uid: 27205
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -6,-2
-  - uid: 27174
-    components:
+      chunk: -8,-5
     - type: DecalChunk
       maxDecalId: 8410
       decals:
@@ -63189,11 +63272,11 @@ entities:
           decals:
             6683: -119,-66
             6684: -119,-67
+  - uid: 27206
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -8,-5
-  - uid: 27175
-    components:
+      chunk: -8,-6
     - type: DecalChunk
       maxDecalId: 8409
       decals:
@@ -63264,11 +63347,11 @@ entities:
             color: '#D381C996'
           decals:
             7011: -122,-83
+  - uid: 27207
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -8,-6
-  - uid: 27176
-    components:
+      chunk: -5,-1
     - type: DecalChunk
       maxDecalId: 8530
       decals:
@@ -63448,11 +63531,11 @@ entities:
             86: -65,-6
             115: -65,-12
             116: -65,-11
+  - uid: 27208
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -5,-1
-  - uid: 27177
-    components:
+      chunk: -9,-2
     - type: DecalChunk
       maxDecalId: 6828
       decals:
@@ -63618,11 +63701,11 @@ entities:
           decals:
             2181: -132,-17
             2182: -132,-18
+  - uid: 27209
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -9,-2
-  - uid: 27178
-    components:
+      chunk: -4,-1
     - type: DecalChunk
       maxDecalId: 5951
       decals:
@@ -63895,11 +63978,11 @@ entities:
             271: -54,-6
             272: -54,-7
             290: -54,-1
+  - uid: 27210
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -4,-1
-  - uid: 27179
-    components:
+      chunk: -2,0
     - type: DecalChunk
       maxDecalId: 7754
       decals:
@@ -64092,11 +64175,11 @@ entities:
             475: -29,0
             630: -30,4
             631: -30,8
+  - uid: 27211
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -2,0
-  - uid: 27180
-    components:
+      chunk: -3,-2
     - type: DecalChunk
       maxDecalId: 4813
       decals:
@@ -64416,11 +64499,11 @@ entities:
             542: -40,-25
             543: -39,-25
             1204: -48,-23
+  - uid: 27212
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -3,-2
-  - uid: 27181
-    components:
+      chunk: -1,-1
     - type: DecalChunk
       maxDecalId: 5776
       decals:
@@ -64650,11 +64733,11 @@ entities:
             458: -14,-13
             459: -14,-14
             460: -14,-15
+  - uid: 27213
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -1,-1
-  - uid: 27182
-    components:
+      chunk: -1,-2
     - type: DecalChunk
       maxDecalId: 5806
       decals:
@@ -64798,11 +64881,11 @@ entities:
             966: -12,-20
             996: -12,-21
             1004: -12,-19
+  - uid: 27214
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -1,-2
-  - uid: 27183
-    components:
+      chunk: -6,-3
     - type: DecalChunk
       maxDecalId: 8535
       decals:
@@ -65183,11 +65266,11 @@ entities:
             1941: -85,-35
             1942: -85,-34
             1943: -85,-33
+  - uid: 27215
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -6,-3
-  - uid: 27184
-    components:
+      chunk: -8,-1
     - type: DecalChunk
       maxDecalId: 7804
       decals:
@@ -65384,11 +65467,11 @@ entities:
             color: '#FFFFFFFF'
           decals:
             2175: -128,-16
+  - uid: 27216
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -8,-1
-  - uid: 27185
-    components:
+      chunk: -10,-1
     - type: DecalChunk
       maxDecalId: 2125
       decals:
@@ -65487,11 +65570,11 @@ entities:
             2055: -151,-4
             2056: -149,-4
             2058: -151,-12
+  - uid: 27217
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -10,-1
-  - uid: 27186
-    components:
+      chunk: -6,0
     - type: DecalChunk
       maxDecalId: 7756
       decals:
@@ -65684,11 +65767,11 @@ entities:
           decals:
             2382: -89,12
             2383: -90,12
+  - uid: 27218
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -6,0
-  - uid: 27187
-    components:
+      chunk: -9,-3
     - type: DecalChunk
       maxDecalId: 6907
       decals:
@@ -65909,11 +65992,11 @@ entities:
             2633: -135,-46
             2634: -134,-46
             2635: -133,-46
+  - uid: 27219
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -9,-3
-  - uid: 27188
-    components:
+      chunk: -7,-3
     - type: DecalChunk
       maxDecalId: 8526
       decals:
@@ -66126,11 +66209,11 @@ entities:
             2798: -104,-37
             7366: -105,-37
             8167: -97,-43
+  - uid: 27220
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -7,-3
-  - uid: 27189
-    components:
+      chunk: -3,-3
     - type: DecalChunk
       maxDecalId: 5965
       decals:
@@ -66432,11 +66515,11 @@ entities:
             cleanable: True
           decals:
             5965: -40,-47
+  - uid: 27221
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -3,-3
-  - uid: 27190
-    components:
+      chunk: -9,-4
     - type: DecalChunk
       maxDecalId: 6906
       decals:
@@ -66473,11 +66556,11 @@ entities:
             2759: -131,-49
             2760: -130,-49
             2761: -129,-49
+  - uid: 27222
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -9,-4
-  - uid: 27191
-    components:
+      chunk: -6,2
     - type: DecalChunk
       maxDecalId: 7865
       decals:
@@ -66556,11 +66639,11 @@ entities:
             6522: -95,35
             6523: -94,35
             7863: -96,35
+  - uid: 27223
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -6,2
-  - uid: 27192
-    components:
+      chunk: -6,1
     - type: DecalChunk
       maxDecalId: 7139
       decals:
@@ -66737,11 +66820,11 @@ entities:
             6510: -94,30
             6511: -93,30
             6512: -92,30
+  - uid: 27224
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -6,1
-  - uid: 27193
-    components:
+      chunk: -2,-3
     - type: DecalChunk
       maxDecalId: 7838
       decals:
@@ -67023,11 +67106,11 @@ entities:
             703: -31,-40
             704: -30,-40
             705: -29,-40
+  - uid: 27225
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -2,-3
-  - uid: 27194
-    components:
+      chunk: -8,-2
     - type: DecalChunk
       maxDecalId: 7595
       decals:
@@ -67185,11 +67268,11 @@ entities:
             color: '#FFFFFFFF'
           decals:
             2176: -128,-17
+  - uid: 27226
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -8,-2
-  - uid: 27195
-    components:
+      chunk: -7,-2
     - type: DecalChunk
       maxDecalId: 8427
       decals:
@@ -67436,11 +67519,11 @@ entities:
             7998: -101,-31
             7999: -101,-30
             8001: -101,-29
+  - uid: 27227
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -7,-2
-  - uid: 27196
-    components:
+      chunk: -6,-1
     - type: DecalChunk
       maxDecalId: 7835
       decals:
@@ -67735,11 +67818,11 @@ entities:
           decals:
             7606: -96,-8
             7608: -93,-10
+  - uid: 27228
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -6,-1
-  - uid: 27197
-    components:
+      chunk: -9,-1
     - type: DecalChunk
       maxDecalId: 7075
       decals:
@@ -67892,11 +67975,11 @@ entities:
             5456: -134,-1
             5457: -135,-1
             5461: -134,-5
+  - uid: 27229
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -9,-1
-  - uid: 27198
-    components:
+      chunk: -4,0
     - type: DecalChunk
       maxDecalId: 2862
       decals:
@@ -68077,11 +68160,11 @@ entities:
             color: '#FFFFFFFF'
           decals:
             291: -54,0
+  - uid: 27230
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -4,0
-  - uid: 27199
-    components:
+      chunk: -5,0
     - type: DecalChunk
       maxDecalId: 7101
       decals:
@@ -68173,11 +68256,11 @@ entities:
           decals:
             176: -68,0
             177: -67,0
+  - uid: 27231
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -5,0
-  - uid: 27200
-    components:
+      chunk: -4,-3
     - type: DecalChunk
       maxDecalId: 7734
       decals:
@@ -68365,11 +68448,11 @@ entities:
             color: '#FFFFFFFF'
           decals:
             1038: -64,-37
+  - uid: 27232
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -4,-3
-  - uid: 27201
-    components:
+      chunk: -10,-3
     - type: DecalChunk
       maxDecalId: 6922
       decals:
@@ -68468,11 +68551,11 @@ entities:
             6342: -148,-43
             6343: -147,-43
             6344: -149,-43
+  - uid: 27233
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -10,-3
-  - uid: 27202
-    components:
+      chunk: -10,-4
     - type: DecalChunk
       maxDecalId: 6910
       decals:
@@ -68511,11 +68594,11 @@ entities:
             6345: -149,-49
             6346: -148,-49
             6347: -147,-49
+  - uid: 27234
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -10,-4
-  - uid: 27203
-    components:
+      chunk: -5,-3
     - type: DecalChunk
       maxDecalId: 8504
       decals:
@@ -68711,11 +68794,11 @@ entities:
             color: '#FFFFFFFF'
           decals:
             6103: -67,-38
+  - uid: 27235
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -5,-3
-  - uid: 27204
-    components:
+      chunk: -4,-4
     - type: DecalChunk
       maxDecalId: 7308
       decals:
@@ -68908,11 +68991,11 @@ entities:
             7284: -56,-52
             7303: -53,-56
             7304: -53,-55
+  - uid: 27236
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -4,-4
-  - uid: 27205
-    components:
+      chunk: -9,0
     - type: DecalChunk
       maxDecalId: 7224
       decals:
@@ -68987,11 +69070,11 @@ entities:
             5458: -135,0
             5459: -134,0
             5460: -134,1
+  - uid: 27237
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -9,0
-  - uid: 27206
-    components:
+      chunk: -7,-4
     - type: DecalChunk
       maxDecalId: 8086
       decals:
@@ -69097,11 +69180,11 @@ entities:
             8084: -98,-51
             8085: -98,-50
             8086: -98,-49
+  - uid: 27238
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -7,-4
-  - uid: 27207
-    components:
+      chunk: -6,-4
     - type: DecalChunk
       maxDecalId: 8254
       decals:
@@ -69274,11 +69357,11 @@ entities:
             color: '#FFFFFFFF'
           decals:
             7599: -91,-63
+  - uid: 27239
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -6,-4
-  - uid: 27208
-    components:
+      chunk: -3,-5
     - type: DecalChunk
       maxDecalId: 6539
       decals:
@@ -69417,11 +69500,11 @@ entities:
             2953: -36,-70
             2954: -34,-70
             2955: -35,-70
+  - uid: 27240
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -3,-5
-  - uid: 27209
-    components:
+      chunk: -4,-5
     - type: DecalChunk
       maxDecalId: 7821
       decals:
@@ -69448,11 +69531,11 @@ entities:
             color: '#FFFFFFFF'
           decals:
             7818: -52,-66
+  - uid: 27241
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -4,-5
-  - uid: 27210
-    components:
+      chunk: -5,-4
     - type: DecalChunk
       maxDecalId: 7857
       decals:
@@ -69582,11 +69665,11 @@ entities:
             7841: -76,-56
             7847: -73,-58
             7849: -73,-56
+  - uid: 27242
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -5,-4
-  - uid: 27211
-    components:
+      chunk: -3,-4
     - type: DecalChunk
       maxDecalId: 7771
       decals:
@@ -69792,11 +69875,11 @@ entities:
             color: '#B02E26FF'
           decals:
             7771: -35.00467,-54.105
+  - uid: 27243
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -3,-4
-  - uid: 27212
-    components:
+      chunk: -3,1
     - type: DecalChunk
       maxDecalId: 4480
       decals:
@@ -69858,11 +69941,11 @@ entities:
             393: -36,18
             394: -36,20
             395: -36,19
+  - uid: 27244
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -3,1
-  - uid: 27213
-    components:
+      chunk: -1,-4
     - type: DecalChunk
       maxDecalId: 6978
       decals:
@@ -69910,11 +69993,11 @@ entities:
             cleanable: True
           decals:
             5397: -16,-55
+  - uid: 27245
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -1,-4
-  - uid: 27214
-    components:
+      chunk: -2,-5
     - type: DecalChunk
       maxDecalId: 7861
       decals:
@@ -70017,11 +70100,11 @@ entities:
             color: '#FFFFFFFF'
           decals:
             2938: -25,-68
+  - uid: 27246
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -2,-5
-  - uid: 27215
-    components:
+      chunk: -6,-5
     - type: DecalChunk
       maxDecalId: 7899
       decals:
@@ -70084,11 +70167,11 @@ entities:
           decals:
             7896: -91.05765,-72.96845
             7897: -93.05765,-71.09345
+  - uid: 27247
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -6,-5
-  - uid: 27216
-    components:
+      chunk: -1,-3
     - type: DecalChunk
       maxDecalId: 5469
       decals:
@@ -70158,11 +70241,11 @@ entities:
             5445: -6,-38
             5446: -4,-35
             5447: -4,-35
+  - uid: 27248
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -1,-3
-  - uid: 27217
-    components:
+      chunk: -9,1
     - type: DecalChunk
       maxDecalId: 7239
       decals:
@@ -70228,11 +70311,11 @@ entities:
             7237: -137,26
             7238: -137,27
             7239: -137,28
+  - uid: 27249
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -9,1
-  - uid: 27218
-    components:
+      chunk: -5,-5
     - type: DecalChunk
       maxDecalId: 7901
       decals:
@@ -70263,11 +70346,11 @@ entities:
             color: '#FFFFFFFF'
           decals:
             7825: -77,-73
+  - uid: 27250
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -5,-5
-  - uid: 27219
-    components:
+      chunk: -7,1
     - type: DecalChunk
       maxDecalId: 7207
       decals:
@@ -70491,11 +70574,11 @@ entities:
           decals:
             2916: -111,22
             2922: -110,21
+  - uid: 27251
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -7,1
-  - uid: 27220
-    components:
+      chunk: -8,-4
     - type: DecalChunk
       maxDecalId: 7769
       decals:
@@ -70688,11 +70771,11 @@ entities:
             7766: -114,-49
             7767: -115,-49
             7768: -116,-49
+  - uid: 27252
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -8,-4
-  - uid: 27221
-    components:
+      chunk: -2,1
     - type: DecalChunk
       maxDecalId: 7249
       decals:
@@ -70773,11 +70856,11 @@ entities:
             399: -30,21
             405: -32,21
             406: -28,21
+  - uid: 27253
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -2,1
-  - uid: 27222
-    components:
+      chunk: -1,0
     - type: DecalChunk
       maxDecalId: 5671
       decals:
@@ -70820,11 +70903,11 @@ entities:
             5669: -10,6
             5670: -9,6
             5671: -8,6
+  - uid: 27254
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -1,0
-  - uid: 27223
-    components:
+      chunk: -7,2
     - type: DecalChunk
       maxDecalId: 7212
       decals:
@@ -70853,11 +70936,11 @@ entities:
             6529: -98,33
             6530: -98,34
             6534: -98,35
+  - uid: 27255
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -7,2
-  - uid: 27224
-    components:
+      chunk: -8,2
     - type: DecalChunk
       maxDecalId: 7223
       decals:
@@ -70886,11 +70969,11 @@ entities:
             6540: -113.43667,36.99878
             6541: -112.06167,35.358154
             6542: -113.98354,35.201904
+  - uid: 27256
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -8,2
-  - uid: 27225
-    components:
+      chunk: -7,-5
     - type: DecalChunk
       maxDecalId: 7057
       decals:
@@ -70902,11 +70985,11 @@ entities:
             cleanable: True
           decals:
             7057: -102.71358,-66.1344
+  - uid: 27257
+    components:
     - type: ChunkEntity
       root: 2
-      chunk: -7,-5
-  - uid: 27226
-    components:
+      chunk: -1,1
     - type: DecalChunk
       maxDecalId: 7370
       decals:
@@ -70918,9 +71001,6 @@ entities:
             cleanable: True
           decals:
             7370: -15,17
-    - type: ChunkEntity
-      root: 2
-      chunk: -1,1
 - proto: ChurchBell
   entities:
   - uid: 15126
@@ -73123,11 +73203,6 @@ entities:
       pos: -98.5,-25.5
 - proto: ConveyorBelt
   entities:
-  - uid: 1357
-    components:
-    - type: Transform
-      parent: 2
-      pos: -98.5,41.5
   - uid: 1576
     components:
     - type: Transform
@@ -73502,12 +73577,6 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -97.5,24.5
-  - uid: 19736
-    components:
-    - type: Transform
-      parent: 2
-      rot: 1.5707963267948966 rad
-      pos: -98.5,24.5
   - uid: 22196
     components:
     - type: Transform
@@ -73624,6 +73693,51 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -96.5,16.5
+  - uid: 27162
+    components:
+    - type: Transform
+      parent: 2
+      pos: -100.5,42.5
+  - uid: 27163
+    components:
+    - type: Transform
+      parent: 2
+      pos: -100.5,43.5
+  - uid: 27168
+    components:
+    - type: Transform
+      parent: 2
+      rot: -1.5707963267948966 rad
+      pos: -97.5,41.5
+  - uid: 27169
+    components:
+    - type: Transform
+      parent: 2
+      rot: -1.5707963267948966 rad
+      pos: -96.5,41.5
+  - uid: 27176
+    components:
+    - type: Transform
+      parent: 2
+      pos: -100.5,44.5
+  - uid: 27177
+    components:
+    - type: Transform
+      parent: 2
+      pos: -100.5,45.5
+- proto: ConveyorBeltLeft
+  entities:
+  - uid: 25544
+    components:
+    - type: Transform
+      parent: 2
+      rot: 1.5707963267948966 rad
+      pos: -98.5,24.5
+  - uid: 27167
+    components:
+    - type: Transform
+      parent: 2
+      pos: -98.5,41.5
 - proto: CorporateCircuitBoard
   entities:
   - uid: 24940
@@ -84710,10 +84824,10 @@ entities:
       pos: -115.5,-6.5
     - type: FaxMachine
       name: Atmospherics
-    - type: NameModifier
-      baseName: long range fax machine
     - type: Label
       currentLabel: Atmospherics
+    - type: NameModifier
+      baseName: long range fax machine
   - uid: 6829
     components:
     - type: MetaData
@@ -84723,10 +84837,10 @@ entities:
       pos: -68.5,7.5
     - type: FaxMachine
       name: Bridge
-    - type: NameModifier
-      baseName: long range fax machine
     - type: Label
       currentLabel: Bridge
+    - type: NameModifier
+      baseName: long range fax machine
   - uid: 10749
     components:
     - type: Transform
@@ -84896,10 +85010,10 @@ entities:
       pos: -48.5,2.5
     - type: FaxMachine
       name: Captain
-    - type: NameModifier
-      baseName: captain long range fax machine
     - type: Label
       currentLabel: Captain
+    - type: NameModifier
+      baseName: captain long range fax machine
   - uid: 22305
     components:
     - type: MetaData
@@ -89732,10 +89846,10 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -110.5,-4.5
-    - type: NameModifier
-      baseName: gas filter
     - type: Label
       currentLabel: Plasma Filter
+    - type: NameModifier
+      baseName: gas filter
   - uid: 2094
     components:
     - type: MetaData
@@ -89744,10 +89858,10 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -111.5,-5.5
-    - type: NameModifier
-      baseName: gas filter
     - type: Label
       currentLabel: Plasma Filter
+    - type: NameModifier
+      baseName: gas filter
   - uid: 2666
     components:
     - type: MetaData
@@ -89756,10 +89870,10 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -109.5,-3.5
-    - type: NameModifier
-      baseName: gas filter
     - type: Label
       currentLabel: Plasma Filter
+    - type: NameModifier
+      baseName: gas filter
   - uid: 5344
     components:
     - type: Transform
@@ -89946,15 +90060,15 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -138.5,-6.5
-    - type: NameModifier
-      baseName: gas mixer
     - type: GasMixer
       inletTwoConcentration: 1
       inletOneConcentration: 0
-    - type: AtmosPipeColor
-      color: '#947507FF'
     - type: Label
       currentLabel: Mixer to TEG
+    - type: AtmosPipeColor
+      color: '#947507FF'
+    - type: NameModifier
+      baseName: gas mixer
   - uid: 9082
     components:
     - type: Transform
@@ -92529,12 +92643,12 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -140.5,-6.5
-    - type: NameModifier
-      baseName: gas pipe sensor
-    - type: AtmosPipeColor
-      color: '#947507FF'
     - type: Label
       currentLabel: TEG Fuel Mix
+    - type: AtmosPipeColor
+      color: '#947507FF'
+    - type: NameModifier
+      baseName: gas pipe sensor
   - uid: 16095
     components:
     - type: MetaData
@@ -92543,12 +92657,12 @@ entities:
       parent: 2
       rot: 3.141592653589793 rad
       pos: -150.5,0.5
-    - type: NameModifier
-      baseName: gas pipe sensor
-    - type: AtmosPipeColor
-      color: '#FF0000FF'
     - type: Label
       currentLabel: TEG Burn Chamber
+    - type: AtmosPipeColor
+      color: '#FF0000FF'
+    - type: NameModifier
+      baseName: gas pipe sensor
 - proto: GasPipeSensorDistribution
   entities:
   - uid: 5095
@@ -121594,10 +121708,10 @@ entities:
     - type: Transform
       parent: 2
       pos: -151.5,0.5
-    - type: GasPressureRegulator
-      threshold: 95000
     - type: AtmosPipeColor
       color: '#FF0000FF'
+    - type: GasPressureRegulator
+      threshold: 95000
 - proto: GasThermoMachineFreezer
   entities:
   - uid: 1385
@@ -124739,14 +124853,14 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -139.5,-3.5
-    - type: NameModifier
-      baseName: volumetric gas pump
     - type: GasVolumePump
       enabled: True
-    - type: AtmosPipeColor
-      color: '#990000FF'
     - type: Label
       currentLabel: Atmos to Space
+    - type: AtmosPipeColor
+      color: '#990000FF'
+    - type: NameModifier
+      baseName: volumetric gas pump
   - uid: 644
     components:
     - type: MetaData
@@ -124755,12 +124869,12 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -141.5,-3.5
-    - type: NameModifier
-      baseName: volumetric gas pump
-    - type: AtmosPipeColor
-      color: '#990000FF'
     - type: Label
       currentLabel: TEG to Space
+    - type: AtmosPipeColor
+      color: '#990000FF'
+    - type: NameModifier
+      baseName: volumetric gas pump
   - uid: 1673
     components:
     - type: Transform
@@ -124790,12 +124904,12 @@ entities:
     - type: Transform
       parent: 2
       pos: -150.5,-2.5
-    - type: NameModifier
-      baseName: volumetric gas pump
-    - type: AtmosPipeColor
-      color: '#FF0000FF'
     - type: Label
       currentLabel: Burn Chamber Out
+    - type: AtmosPipeColor
+      color: '#FF0000FF'
+    - type: NameModifier
+      baseName: volumetric gas pump
   - uid: 6066
     components:
     - type: MetaData
@@ -124803,10 +124917,10 @@ entities:
     - type: Transform
       parent: 2
       pos: -148.5,-2.5
-    - type: NameModifier
-      baseName: volumetric gas pump
     - type: Label
       currentLabel: Burn Chamber Radiator
+    - type: NameModifier
+      baseName: volumetric gas pump
   - uid: 6067
     components:
     - type: MetaData
@@ -124815,10 +124929,10 @@ entities:
       parent: 2
       rot: 3.141592653589793 rad
       pos: -146.5,-2.5
-    - type: NameModifier
-      baseName: volumetric gas pump
     - type: Label
       currentLabel: Burn Chamber Radiator
+    - type: NameModifier
+      baseName: volumetric gas pump
   - uid: 6073
     components:
     - type: MetaData
@@ -124827,10 +124941,10 @@ entities:
       parent: 2
       rot: 3.141592653589793 rad
       pos: -144.5,-12.5
-    - type: NameModifier
-      baseName: volumetric gas pump
     - type: Label
       currentLabel: Space Radiator Out
+    - type: NameModifier
+      baseName: volumetric gas pump
   - uid: 6074
     components:
     - type: MetaData
@@ -124838,10 +124952,10 @@ entities:
     - type: Transform
       parent: 2
       pos: -150.5,-12.5
-    - type: NameModifier
-      baseName: volumetric gas pump
     - type: Label
       currentLabel: Space Radiator In
+    - type: NameModifier
+      baseName: volumetric gas pump
   - uid: 18905
     components:
     - type: Transform
@@ -130142,6 +130256,37 @@ entities:
     - type: Transform
       parent: 2
       pos: -71.5,-6.5
+  - uid: 27166
+    components:
+    - type: Transform
+      parent: 2
+      pos: -101.5,39.5
+  - uid: 27170
+    components:
+    - type: Transform
+      parent: 2
+      rot: -1.5707963267948966 rad
+      pos: -97.5,40.5
+  - uid: 27173
+    components:
+    - type: Transform
+      parent: 2
+      pos: -101.5,43.5
+  - uid: 27187
+    components:
+    - type: Transform
+      parent: 2
+      pos: -101.5,44.5
+  - uid: 27188
+    components:
+    - type: Transform
+      parent: 2
+      pos: -101.5,41.5
+  - uid: 27189
+    components:
+    - type: Transform
+      parent: 2
+      pos: -101.5,42.5
 - proto: GrilleDiagonal
   entities:
   - uid: 6099
@@ -130786,6 +130931,11 @@ entities:
     - type: Transform
       parent: 2
       pos: -41.5,-64.5
+  - uid: 27190
+    components:
+    - type: Transform
+      parent: 2
+      pos: -101.5,40.5
 - proto: GunSafeDisabler
   entities:
   - uid: 19261
@@ -130795,10 +130945,10 @@ entities:
     - type: Transform
       parent: 2
       pos: -86.5,-25.5
-    - type: NameModifier
-      baseName: disabler safe
     - type: Label
       currentLabel: 5
+    - type: NameModifier
+      baseName: disabler safe
 - proto: GunSafeLaserCarbine
   entities:
   - uid: 1890
@@ -130816,6 +130966,10 @@ entities:
           Oxygen: 1.7459903
           Nitrogen: 6.568249
         immutable: False
+    - type: Label
+      currentLabel: 4
+    - type: NameModifier
+      baseName: laser safe
     - type: ContainerContainer
       containers:
         entity_storage: !type:Container
@@ -130827,10 +130981,6 @@ entities:
           ent: null
           showEnts: False
           occludes: True
-    - type: NameModifier
-      baseName: laser safe
-    - type: Label
-      currentLabel: 4
 - proto: GunSafePistolMk58
   entities:
   - uid: 9513
@@ -130840,10 +130990,10 @@ entities:
     - type: Transform
       parent: 2
       pos: -86.5,-20.5
-    - type: NameModifier
-      baseName: mk58 safe
     - type: Label
       currentLabel: 4
+    - type: NameModifier
+      baseName: mk58 safe
 - proto: GunSafeRifleLecter
   entities:
   - uid: 1852
@@ -130861,6 +131011,10 @@ entities:
           Oxygen: 1.7459903
           Nitrogen: 6.568249
         immutable: False
+    - type: Label
+      currentLabel: 4
+    - type: NameModifier
+      baseName: lecter safe
     - type: ContainerContainer
       containers:
         entity_storage: !type:Container
@@ -130877,10 +131031,6 @@ entities:
           ent: null
           showEnts: False
           occludes: True
-    - type: NameModifier
-      baseName: lecter safe
-    - type: Label
-      currentLabel: 4
 - proto: GunSafeShotgunKammerer
   entities:
   - uid: 17779
@@ -130898,6 +131048,10 @@ entities:
           Oxygen: 1.7459903
           Nitrogen: 6.568249
         immutable: False
+    - type: Label
+      currentLabel: 3
+    - type: NameModifier
+      baseName: kammerer safe
     - type: ContainerContainer
       containers:
         entity_storage: !type:Container
@@ -130911,10 +131065,6 @@ entities:
           ent: null
           showEnts: False
           occludes: True
-    - type: NameModifier
-      baseName: kammerer safe
-    - type: Label
-      currentLabel: 3
 - proto: GunSafeSubMachineGunDrozd
   entities:
   - uid: 14730
@@ -130932,6 +131082,10 @@ entities:
           Oxygen: 1.7459903
           Nitrogen: 6.568249
         immutable: False
+    - type: Label
+      currentLabel: 3
+    - type: NameModifier
+      baseName: drozd safe
     - type: ContainerContainer
       containers:
         entity_storage: !type:Container
@@ -130945,10 +131099,6 @@ entities:
           ent: null
           showEnts: False
           occludes: True
-    - type: NameModifier
-      baseName: drozd safe
-    - type: Label
-      currentLabel: 3
 - proto: GyroscopeMachineCircuitboard
   entities:
   - uid: 1180
@@ -132501,6 +132651,7 @@ entities:
       pos: -100.47148,-27.318197
     - type: Physics
       canCollide: True
+    - type: ActionsContainer
     - type: ContainerContainer
       containers:
         cell_slot: !type:ContainerSlot
@@ -132514,7 +132665,6 @@ entities:
           occludes: True
     - type: HandheldLight
       toggleActionEntity: 3278
-    - type: ActionsContainer
 - proto: LampGold
   entities:
   - uid: 2919
@@ -132524,6 +132674,7 @@ entities:
       pos: -46.724617,-3.9822426
     - type: Physics
       canCollide: True
+    - type: ActionsContainer
     - type: ContainerContainer
       containers:
         cell_slot: !type:ContainerSlot
@@ -132537,7 +132688,6 @@ entities:
           occludes: True
     - type: HandheldLight
       toggleActionEntity: 6842
-    - type: ActionsContainer
   - uid: 13267
     components:
     - type: Transform
@@ -132616,6 +132766,8 @@ entities:
       parent: 2
       rot: 3.141592653589793 rad
       pos: -111.5,4.5
+    - type: Label
+      currentLabel: Plasma Storage Vent
     - type: DeviceLinkSource
       linkedPorts:
         668:
@@ -132623,8 +132775,6 @@ entities:
           sink: Toggle
     - type: NameModifier
       baseName: lockable button
-    - type: Label
-      currentLabel: Plasma Storage Vent
   - uid: 5326
     components:
     - type: MetaData
@@ -132632,6 +132782,8 @@ entities:
     - type: Transform
       parent: 2
       pos: -111.5,6.5
+    - type: Label
+      currentLabel: Burn Chamber Vent
     - type: DeviceLinkSource
       linkedPorts:
         669:
@@ -132639,8 +132791,6 @@ entities:
           sink: Toggle
     - type: NameModifier
       baseName: lockable button
-    - type: Label
-      currentLabel: Burn Chamber Vent
   - uid: 26544
     components:
     - type: MetaData
@@ -132690,6 +132840,8 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -152.5,-6.5
+    - type: Label
+      currentLabel: EMERGENCY VENT
     - type: DeviceLinkSource
       linkedPorts:
         4923:
@@ -132703,8 +132855,6 @@ entities:
           sink: Toggle
     - type: NameModifier
       baseName: lockable button
-    - type: Label
-      currentLabel: EMERGENCY VENT
   - uid: 6167
     components:
     - type: MetaData
@@ -132712,6 +132862,8 @@ entities:
     - type: Transform
       parent: 2
       pos: -137.5,-1.5
+    - type: Label
+      currentLabel: EMERGENCY VENT
     - type: DeviceLinkSource
       linkedPorts:
         4923:
@@ -132725,8 +132877,6 @@ entities:
           sink: Toggle
     - type: NameModifier
       baseName: lockable button
-    - type: Label
-      currentLabel: EMERGENCY VENT
 - proto: LockableButtonMaintenance
   entities:
   - uid: 7242
@@ -132774,6 +132924,8 @@ entities:
     - type: Transform
       parent: 2
       pos: -32.5,-20.5
+    - type: Label
+      currentLabel: Front Door
     - type: DeviceLinkSource
       linkedPorts:
         3972:
@@ -132784,8 +132936,6 @@ entities:
           sink: Toggle
     - type: NameModifier
       baseName: lockable button
-    - type: Label
-      currentLabel: Front Door
   - uid: 3989
     components:
     - type: Transform
@@ -132854,6 +133004,8 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -93.5,-21.5
+    - type: Label
+      currentLabel: Entrance Lockdown
     - type: DeviceLinkSource
       linkedPorts:
         17820:
@@ -132879,8 +133031,6 @@ entities:
           sink: Toggle
     - type: NameModifier
       baseName: lockable button
-    - type: Label
-      currentLabel: Entrance Lockdown
 - proto: LockerAtmosphericsFilled
   entities:
   - uid: 5383
@@ -133387,11 +133537,6 @@ entities:
     - type: Transform
       parent: 2
       pos: -15.5,16.5
-    - type: Contraband
-      severity: Syndicate
-      allowedJobs: []
-      allowedDepartments:
-      - Security
     - type: EntityStorage
       air:
         temperature: 293.14673
@@ -133415,6 +133560,11 @@ entities:
           ent: null
           showEnts: False
           occludes: True
+    - type: Contraband
+      severity: Syndicate
+      allowedJobs: []
+      allowedDepartments:
+      - Security
 - proto: LockerWallMedicalFilled
   entities:
   - uid: 18473
@@ -134893,15 +135043,15 @@ entities:
       parent: 3274
     - type: Physics
       canCollide: False
+    - type: ActionsContainer
+    - type: GasTank
+      toggleActionEntity: 23594
     - type: ContainerContainer
       containers:
         actions: !type:Container
           ents:
           - 23594
-    - type: GasTank
-      toggleActionEntity: 23594
     - type: InsideEntityStorage
-    - type: ActionsContainer
   - uid: 25883
     components:
     - type: Transform
@@ -135233,8 +135383,6 @@ entities:
     - type: Transform
       parent: 2
       pos: -92.551506,-19.605207
-    - type: NameModifier
-      baseName: paper
     - type: Label
       currentLabel: Aussec Security Suite
     - type: Paper
@@ -135267,6 +135415,8 @@ entities:
 
 
         [bold]Brig Lockdown[/bold] toggles the brig blast doors, for containing the most extreme prison riots.
+    - type: NameModifier
+      baseName: paper
   - uid: 18361
     components:
     - type: MetaData
@@ -135274,8 +135424,6 @@ entities:
     - type: Transform
       parent: 2
       pos: -147.5,-7.5
-    - type: NameModifier
-      baseName: paper
     - type: Label
       currentLabel: TEG Pamphlet
     - type: Paper
@@ -135340,6 +135488,8 @@ entities:
 
 
         [bold]My team is incompetent:[/bold] Please return your team to your manufacturer as soon as possible and order a new one. Refunds may apply as per manufacturer warranty. TB Engineering takes no responsibility for injury, financial losses, station losses, braincell losses, loss of life or migraines caused by attempting to operate the TEG with a faulty team.
+    - type: NameModifier
+      baseName: paper
   - uid: 18362
     components:
     - type: MetaData
@@ -135347,8 +135497,6 @@ entities:
     - type: Transform
       parent: 2
       pos: -141.5,-5.5
-    - type: NameModifier
-      baseName: paper
     - type: Label
       currentLabel: TEG Pamphlet
     - type: Paper
@@ -135413,6 +135561,8 @@ entities:
 
 
         [bold]My team is incompetent:[/bold] Please return your team to your manufacturer as soon as possible and order a new one. Refunds may apply as per manufacturer warranty. TB Engineering takes no responsibility for injury, financial losses, station losses, braincell losses, loss of life or migraines caused by attempting to operate the TEG with a faulty team.
+    - type: NameModifier
+      baseName: paper
   - uid: 18363
     components:
     - type: MetaData
@@ -135420,8 +135570,6 @@ entities:
     - type: Transform
       parent: 2
       pos: -133.5,-46.5
-    - type: NameModifier
-      baseName: paper
     - type: Label
       currentLabel: Research Module Pamphlet
     - type: Paper
@@ -135453,6 +135601,8 @@ entities:
 
 
         [italic]TB Engineering Firm and it's subsidiaries takes no responsibility for any minor or major injury, loss of life, loss of profit, loss of time or loss of spacetime caused by use of the "Intrepid" Class Self-Contained Research Module. Read the full terms and conditions for details.[/italic]
+    - type: NameModifier
+      baseName: paper
   - uid: 21070
     components:
     - type: MetaData
@@ -135460,12 +135610,12 @@ entities:
     - type: Transform
       parent: 2
       pos: -43.49996,-66.458694
-    - type: NameModifier
-      baseName: paper
     - type: Label
       currentLabel: Logbook
     - type: Paper
       content: '[italic]A seemingly never ending record of STC logs. Seems like things were very busy years ago...[/italic]'
+    - type: NameModifier
+      baseName: paper
   - uid: 22368
     components:
     - type: Transform
@@ -136193,14 +136343,14 @@ entities:
     - type: Transform
       parent: 2
       pos: -73.858475,-4.3700285
+    - type: ActionsContainer
+    - type: GasTank
+      toggleActionEntity: 6670
     - type: ContainerContainer
       containers:
         actions: !type:Container
           ents:
           - 6670
-    - type: GasTank
-      toggleActionEntity: 6670
-    - type: ActionsContainer
 - proto: PlasmaTankFilled
   entities:
   - uid: 24490
@@ -136438,15 +136588,15 @@ entities:
     - type: Transform
       parent: 2
       pos: -14.584713,16.470493
+    - type: MeleeWeapon
+      autoAttack: True
+      attackRate: 2
+    - type: Item
+      size: Huge
     - type: Contraband
       severity: Syndicate
       allowedJobs: []
       allowedDepartments: []
-    - type: Item
-      size: Huge
-    - type: MeleeWeapon
-      autoAttack: True
-      attackRate: 2
 - proto: PlushieSlime
   entities:
   - uid: 3336
@@ -140070,6 +140220,8 @@ entities:
       pos: -151.5,-6.5
     - type: DamageOnInteract
       isDamageActive: False
+    - type: ApcPowerReceiver
+      powerLoad: 0
     - type: ContainerContainer
       containers:
         light_bulb: !type:ContainerSlot
@@ -140078,8 +140230,6 @@ entities:
           occludes: True
     - type: DeviceLinkSink
       invokeCounter: 2
-    - type: ApcPowerReceiver
-      powerLoad: 0
     - type: AmbientSound
       sound: !type:SoundPathSpecifier
         path: /Audio/Misc/adminlarm.ogg
@@ -144321,6 +144471,8 @@ entities:
     - type: Transform
       parent: 2
       pos: -24.505428,-26.354685
+    - type: Label
+      currentLabel: Paramedic Shutters
     - type: DeviceLinkSource
       linkedPorts:
         138:
@@ -144334,8 +144486,6 @@ entities:
           sink: Toggle
     - type: NameModifier
       baseName: remote signaller
-    - type: Label
-      currentLabel: Paramedic Shutters
   - uid: 6783
     components:
     - type: Transform
@@ -144859,20 +145009,6 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -45.5,-1.5
-    - type: ContainerContainer
-      containers:
-        storagebase: !type:Container
-          ents:
-          - 25661
-          - 27124
-          - 27125
-          - 27126
-          - 27127
-          - 27128
-          - 27129
-          - 27130
-          showEnts: False
-          occludes: True
     - type: Storage
       storedItems:
         25661:
@@ -144899,6 +145035,20 @@ entities:
         27130:
           position: 3,3
           _rotation: South
+    - type: ContainerContainer
+      containers:
+        storagebase: !type:Container
+          ents:
+          - 25661
+          - 27124
+          - 27125
+          - 27126
+          - 27127
+          - 27128
+          - 27129
+          - 27130
+          showEnts: False
+          occludes: True
 - proto: ShelfWood
   entities:
   - uid: 2907
@@ -144906,20 +145056,6 @@ entities:
     - type: Transform
       parent: 2
       pos: -46.5,-7.5
-    - type: ContainerContainer
-      containers:
-        storagebase: !type:Container
-          ents:
-          - 21860
-          - 22100
-          - 22116
-          - 22119
-          - 22825
-          - 22877
-          - 22970
-          - 22992
-          showEnts: False
-          occludes: True
     - type: Storage
       storedItems:
         21860:
@@ -144946,6 +145082,20 @@ entities:
         22992:
           position: 3,3
           _rotation: South
+    - type: ContainerContainer
+      containers:
+        storagebase: !type:Container
+          ents:
+          - 21860
+          - 22100
+          - 22116
+          - 22119
+          - 22825
+          - 22877
+          - 22970
+          - 22992
+          showEnts: False
+          occludes: True
 - proto: ShellTranquilizer
   entities:
   - uid: 11626
@@ -145716,6 +145866,8 @@ entities:
       parent: 2
       rot: 3.141592653589793 rad
       pos: -92.5,-19.5
+    - type: Label
+      currentLabel: Open Doors
     - type: DeviceLinkSource
       linkedPorts:
         1936:
@@ -145726,8 +145878,6 @@ entities:
           sink: Toggle
     - type: NameModifier
       baseName: signal button
-    - type: Label
-      currentLabel: Open Doors
 - proto: SignalButtonDirectional
   entities:
   - uid: 1481
@@ -145759,6 +145909,8 @@ entities:
     - type: Transform
       parent: 2
       pos: -97.5,36.5
+    - type: Label
+      currentLabel: Space Blast Doors
     - type: DeviceLinkSource
       linkedPorts:
         3300:
@@ -145766,8 +145918,6 @@ entities:
           sink: Toggle
     - type: NameModifier
       baseName: signal button
-    - type: Label
-      currentLabel: Space Blast Doors
   - uid: 3619
     components:
     - type: Transform
@@ -145817,6 +145967,8 @@ entities:
     - type: Transform
       parent: 2
       pos: -145.5,-1.5
+    - type: Label
+      currentLabel: Ignite Chamber
     - type: DeviceLinkSource
       linkedPorts:
         27024:
@@ -145836,8 +145988,6 @@ entities:
           sink: Trigger
     - type: NameModifier
       baseName: signal button
-    - type: Label
-      currentLabel: Ignite Chamber
   - uid: 6069
     components:
     - type: MetaData
@@ -145845,6 +145995,8 @@ entities:
     - type: Transform
       parent: 2
       pos: -144.5,-1.5
+    - type: Label
+      currentLabel: Vent Chamber
     - type: DeviceLinkSource
       linkedPorts:
         5948:
@@ -145852,8 +146004,6 @@ entities:
           sink: Toggle
     - type: NameModifier
       baseName: signal button
-    - type: Label
-      currentLabel: Vent Chamber
   - uid: 6163
     components:
     - type: Transform
@@ -145883,6 +146033,8 @@ entities:
     - type: Transform
       parent: 2
       pos: -138.5,-1.5
+    - type: Label
+      currentLabel: Vent Chamber
     - type: DeviceLinkSource
       linkedPorts:
         5948:
@@ -145890,8 +146042,6 @@ entities:
           sink: Toggle
     - type: NameModifier
       baseName: signal button
-    - type: Label
-      currentLabel: Vent Chamber
   - uid: 6169
     components:
     - type: MetaData
@@ -145899,10 +146049,10 @@ entities:
     - type: Transform
       parent: 2
       pos: -139.5,-1.5
-    - type: NameModifier
-      baseName: signal button
     - type: Label
       currentLabel: Ignite Chamber
+    - type: NameModifier
+      baseName: signal button
   - uid: 10638
     components:
     - type: Transform
@@ -145922,6 +146072,8 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -83.5,16.5
+    - type: Label
+      currentLabel: Dock Blast Doors
     - type: DeviceLinkSource
       linkedPorts:
         19524:
@@ -145929,8 +146081,6 @@ entities:
           sink: Toggle
     - type: NameModifier
       baseName: signal button
-    - type: Label
-      currentLabel: Dock Blast Doors
   - uid: 19560
     components:
     - type: MetaData
@@ -145939,6 +146089,8 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -83.5,22.5
+    - type: Label
+      currentLabel: Dock Blast Doors
     - type: DeviceLinkSource
       linkedPorts:
         19525:
@@ -145946,8 +146098,6 @@ entities:
           sink: Toggle
     - type: NameModifier
       baseName: signal button
-    - type: Label
-      currentLabel: Dock Blast Doors
   - uid: 19735
     components:
     - type: MetaData
@@ -145956,6 +146106,8 @@ entities:
       parent: 2
       rot: 3.141592653589793 rad
       pos: -97.5,26.5
+    - type: Label
+      currentLabel: Salvage Blast Doors
     - type: DeviceLinkSource
       linkedPorts:
         23508:
@@ -145963,8 +146115,6 @@ entities:
           sink: Toggle
     - type: NameModifier
       baseName: signal button
-    - type: Label
-      currentLabel: Salvage Blast Doors
   - uid: 19741
     components:
     - type: MetaData
@@ -145973,6 +146123,8 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -103.5,21.5
+    - type: Label
+      currentLabel: Disposals Blast Doors
     - type: DeviceLinkSource
       linkedPorts:
         7764:
@@ -145980,8 +146132,6 @@ entities:
           sink: Toggle
     - type: NameModifier
       baseName: signal button
-    - type: Label
-      currentLabel: Disposals Blast Doors
   - uid: 21465
     components:
     - type: MetaData
@@ -145990,6 +146140,8 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -97.5,21.5
+    - type: Label
+      currentLabel: Disposals Blast Doors
     - type: DeviceLinkSource
       linkedPorts:
         7766:
@@ -145997,8 +146149,6 @@ entities:
           sink: Toggle
     - type: NameModifier
       baseName: signal button
-    - type: Label
-      currentLabel: Disposals Blast Doors
   - uid: 22347
     components:
     - type: MetaData
@@ -146006,6 +146156,8 @@ entities:
     - type: Transform
       parent: 2
       pos: -102.5,31.5
+    - type: Label
+      currentLabel: Space Blast Doors
     - type: DeviceLinkSource
       linkedPorts:
         16763:
@@ -146013,8 +146165,6 @@ entities:
           sink: Trigger
     - type: NameModifier
       baseName: signal button
-    - type: Label
-      currentLabel: Space Blast Doors
   - uid: 24029
     components:
     - type: Transform
@@ -146139,6 +146289,8 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -26.55,7.89
+    - type: Label
+      currentLabel: North Hallway Shutters
     - type: DeviceLinkSource
       linkedPorts:
         11620:
@@ -146158,8 +146310,6 @@ entities:
           sink: Close
     - type: NameModifier
       baseName: signal switch
-    - type: Label
-      currentLabel: North Hallway Shutters
   - uid: 2791
     components:
     - type: MetaData
@@ -146167,6 +146317,10 @@ entities:
     - type: Transform
       parent: 2
       pos: -60.5,4.5
+    - type: SignalSwitch
+      state: True
+    - type: Label
+      currentLabel: Bridge Entrance Blastdoors
     - type: DeviceLinkSource
       linkedPorts:
         2795:
@@ -146196,12 +146350,8 @@ entities:
           sink: Close
       lastSignals:
         Status: True
-    - type: SignalSwitch
-      state: True
     - type: NameModifier
       baseName: signal switch
-    - type: Label
-      currentLabel: Bridge Entrance Blastdoors
   - uid: 2792
     components:
     - type: MetaData
@@ -146210,6 +146360,10 @@ entities:
       parent: 2
       rot: 3.141592653589793 rad
       pos: -60.5,4.5
+    - type: SignalSwitch
+      state: True
+    - type: Label
+      currentLabel: Bridge Window Blastdoors
     - type: DeviceLinkSource
       linkedPorts:
         2773:
@@ -146299,12 +146453,8 @@ entities:
           sink: Close
       lastSignals:
         Status: True
-    - type: SignalSwitch
-      state: True
     - type: NameModifier
       baseName: signal switch
-    - type: Label
-      currentLabel: Bridge Window Blastdoors
   - uid: 4814
     components:
     - type: MetaData
@@ -146313,6 +146463,8 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -54.5,-6.8
+    - type: SignalSwitch
+      state: True
     - type: DeviceLinkSource
       linkedPorts:
         14289:
@@ -146327,8 +146479,6 @@ entities:
           sink: Close
       lastSignals:
         Status: True
-    - type: SignalSwitch
-      state: True
   - uid: 7335
     components:
     - type: MetaData
@@ -146337,6 +146487,8 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -87.5,13.5
+    - type: Label
+      currentLabel: Warehouse Shutters
     - type: DeviceLinkSource
       linkedPorts:
         19537:
@@ -146351,8 +146503,6 @@ entities:
           sink: Close
     - type: NameModifier
       baseName: signal switch
-    - type: Label
-      currentLabel: Warehouse Shutters
   - uid: 8480
     components:
     - type: MetaData
@@ -146387,6 +146537,8 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -26.55,7.42
+    - type: Label
+      currentLabel: South Hallway Shutters
     - type: DeviceLinkSource
       linkedPorts:
         11619:
@@ -146406,8 +146558,6 @@ entities:
           sink: Close
     - type: NameModifier
       baseName: signal switch
-    - type: Label
-      currentLabel: South Hallway Shutters
   - uid: 13748
     components:
     - type: MetaData
@@ -146416,6 +146566,8 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -26.55,7.65
+    - type: Label
+      currentLabel: Desk Shutters
     - type: DeviceLinkSource
       linkedPorts:
         11622:
@@ -146435,8 +146587,6 @@ entities:
           sink: Close
     - type: NameModifier
       baseName: signal switch
-    - type: Label
-      currentLabel: Desk Shutters
   - uid: 17822
     components:
     - type: MetaData
@@ -146445,6 +146595,10 @@ entities:
       parent: 2
       rot: 3.141592653589793 rad
       pos: -92.8,-19.5
+    - type: SignalSwitch
+      state: True
+    - type: Label
+      currentLabel: Desk Shutters
     - type: DeviceLinkSource
       linkedPorts:
         17820:
@@ -146464,12 +146618,8 @@ entities:
           sink: Close
       lastSignals:
         Status: True
-    - type: SignalSwitch
-      state: True
     - type: NameModifier
       baseName: signal switch
-    - type: Label
-      currentLabel: Desk Shutters
   - uid: 22083
     components:
     - type: MetaData
@@ -146477,6 +146627,8 @@ entities:
     - type: Transform
       parent: 2
       pos: -99.5,-26.5
+    - type: Label
+      currentLabel: Shutters
     - type: DeviceLinkSource
       linkedPorts:
         13038:
@@ -146491,8 +146643,6 @@ entities:
           sink: Close
     - type: NameModifier
       baseName: signal switch
-    - type: Label
-      currentLabel: Shutters
   - uid: 22376
     components:
     - type: Transform
@@ -146524,6 +146674,8 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -54.5,-6.5
+    - type: SignalSwitch
+      state: True
     - type: DeviceLinkSource
       linkedPorts:
         14292:
@@ -146553,8 +146705,6 @@ entities:
           sink: Close
       lastSignals:
         Status: True
-    - type: SignalSwitch
-      state: True
   - uid: 26393
     components:
     - type: MetaData
@@ -146563,6 +146713,8 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -101.5,-22.5
+    - type: Label
+      currentLabel: Shutters
     - type: DeviceLinkSource
       linkedPorts:
         8901:
@@ -146577,8 +146729,6 @@ entities:
           sink: Close
     - type: NameModifier
       baseName: signal switch
-    - type: Label
-      currentLabel: Shutters
 - proto: SignalSwitchDirectional
   entities:
   - uid: 280
@@ -146642,6 +146792,8 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -56.5,-28.5
+    - type: SignalSwitch
+      state: True
     - type: DeviceLinkSource
       linkedPorts:
         3830:
@@ -146666,8 +146818,6 @@ entities:
           sink: Close
       lastSignals:
         Status: True
-    - type: SignalSwitch
-      state: True
   - uid: 3974
     components:
     - type: MetaData
@@ -146676,6 +146826,8 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -27.5,-23.5
+    - type: Label
+      currentLabel: Paramedic Shutters
     - type: DeviceLinkSource
       linkedPorts:
         138:
@@ -146700,14 +146852,14 @@ entities:
           sink: Off
     - type: NameModifier
       baseName: signal switch
-    - type: Label
-      currentLabel: Paramedic Shutters
   - uid: 3996
     components:
     - type: Transform
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -56.5,-24.5
+    - type: SignalSwitch
+      state: True
     - type: DeviceLinkSource
       linkedPorts:
         3997:
@@ -146727,8 +146879,6 @@ entities:
           sink: Close
       lastSignals:
         Status: True
-    - type: SignalSwitch
-      state: True
   - uid: 8067
     components:
     - type: Transform
@@ -146781,6 +146931,8 @@ entities:
     - type: Transform
       parent: 2
       pos: -17.5,-16.5
+    - type: Label
+      currentLabel: Shutters
     - type: DeviceLinkSource
       linkedPorts:
         1716:
@@ -146800,8 +146952,6 @@ entities:
           sink: Close
     - type: NameModifier
       baseName: signal switch
-    - type: Label
-      currentLabel: Shutters
   - uid: 8823
     components:
     - type: Transform
@@ -146831,6 +146981,8 @@ entities:
     - type: Transform
       parent: 2
       pos: -17.8,-16.5
+    - type: Label
+      currentLabel: Door Bolt
     - type: DeviceLinkSource
       linkedPorts:
         937:
@@ -146838,8 +146990,6 @@ entities:
           sink: DoorBolt
     - type: NameModifier
       baseName: signal switch
-    - type: Label
-      currentLabel: Door Bolt
   - uid: 16924
     components:
     - type: Transform
@@ -146898,6 +147048,8 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -83.5,27.5
+    - type: Label
+      currentLabel: Privacy Shutters
     - type: DeviceLinkSource
       linkedPorts:
         19533:
@@ -146942,8 +147094,6 @@ entities:
           sink: Close
     - type: NameModifier
       baseName: signal switch
-    - type: Label
-      currentLabel: Privacy Shutters
   - uid: 20827
     components:
     - type: MetaData
@@ -146952,6 +147102,8 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -93.49833,-20.951355
+    - type: Label
+      currentLabel: Visitation Shutters
     - type: DeviceLinkSource
       linkedPorts:
         11330:
@@ -146976,8 +147128,6 @@ entities:
           sink: Close
     - type: NameModifier
       baseName: signal switch
-    - type: Label
-      currentLabel: Visitation Shutters
   - uid: 24320
     components:
     - type: MetaData
@@ -146986,6 +147136,10 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -131.5,-48.8
+    - type: SignalSwitch
+      state: True
+    - type: Label
+      currentLabel: Emergency Lockdown
     - type: DeviceLinkSource
       linkedPorts:
         22284:
@@ -147005,18 +147159,16 @@ entities:
           sink: Close
       lastSignals:
         Status: True
-    - type: SignalSwitch
-      state: True
     - type: NameModifier
       baseName: signal switch
-    - type: Label
-      currentLabel: Emergency Lockdown
   - uid: 24811
     components:
     - type: Transform
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -20.5,-3.5
+    - type: SignalSwitch
+      state: True
     - type: DeviceLinkSource
       linkedPorts:
         3344:
@@ -147031,14 +147183,14 @@ entities:
           sink: Close
       lastSignals:
         Status: True
-    - type: SignalSwitch
-      state: True
   - uid: 25393
     components:
     - type: Transform
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -124.5,-74.5
+    - type: SignalSwitch
+      state: True
     - type: DeviceLinkSource
       linkedPorts:
         4466:
@@ -147103,13 +147255,13 @@ entities:
           sink: Close
       lastSignals:
         Status: True
-    - type: SignalSwitch
-      state: True
   - uid: 25397
     components:
     - type: Transform
       parent: 2
       pos: -119.5,-81.5
+    - type: SignalSwitch
+      state: True
     - type: DeviceLinkSource
       linkedPorts:
         4457:
@@ -147129,14 +147281,14 @@ entities:
           sink: Close
       lastSignals:
         Status: True
-    - type: SignalSwitch
-      state: True
   - uid: 25694
     components:
     - type: Transform
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -131.5,-48.2
+    - type: SignalSwitch
+      state: True
     - type: DeviceLinkSource
       linkedPorts:
         14139:
@@ -147161,8 +147313,6 @@ entities:
           sink: Close
       lastSignals:
         Status: True
-    - type: SignalSwitch
-      state: True
 - proto: SignalTimer
   entities:
   - uid: 4662
@@ -147900,6 +148050,11 @@ entities:
     - type: Transform
       parent: 2
       pos: -101.5,25.5
+  - uid: 27191
+    components:
+    - type: Transform
+      parent: 2
+      pos: -101.5,43.5
 - proto: SignElectricalMed
   entities:
   - uid: 18084
@@ -148288,6 +148443,11 @@ entities:
       parent: 2
       rot: 3.141592653589793 rad
       pos: -92.5,26.5
+  - uid: 27171
+    components:
+    - type: Transform
+      parent: 2
+      pos: -97.5,40.5
 - proto: SignScience
   entities:
   - uid: 20550
@@ -148632,13 +148792,13 @@ entities:
     - type: Transform
       parent: 2
       pos: -15.441118,17.515356
+    - type: Item
+      size: Huge
     - type: Contraband
       severity: Syndicate
       allowedJobs: []
       allowedDepartments:
       - Security
-    - type: Item
-      size: Huge
 - proto: SmartFridge
   entities:
   - uid: 3405
@@ -152246,10 +152406,10 @@ entities:
     - type: Transform
       parent: 2
       pos: -86.5,-17.5
-    - type: NameModifier
-      baseName: Security Substation
     - type: Label
       currentLabel: Security Substation
+    - type: NameModifier
+      baseName: Security Substation
   - uid: 19799
     components:
     - type: MetaData
@@ -152478,6 +152638,10 @@ entities:
           Oxygen: 1.7459903
           Nitrogen: 6.568249
         immutable: False
+    - type: Label
+      currentLabel: Double, Jetpack
+    - type: NameModifier
+      baseName: suit storage unit
     - type: ContainerContainer
       containers:
         entity_storage: !type:Container
@@ -152487,10 +152651,6 @@ entities:
           - 23345
           showEnts: False
           occludes: True
-    - type: NameModifier
-      baseName: suit storage unit
-    - type: Label
-      currentLabel: Double, Jetpack
   - uid: 3275
     components:
     - type: MetaData
@@ -152506,6 +152666,10 @@ entities:
           Oxygen: 1.7459903
           Nitrogen: 6.568249
         immutable: False
+    - type: Label
+      currentLabel: Double, Jetpack
+    - type: NameModifier
+      baseName: suit storage unit
     - type: ContainerContainer
       containers:
         entity_storage: !type:Container
@@ -152515,10 +152679,6 @@ entities:
           - 26382
           showEnts: False
           occludes: True
-    - type: NameModifier
-      baseName: suit storage unit
-    - type: Label
-      currentLabel: Double, Jetpack
   - uid: 7406
     components:
     - type: MetaData
@@ -152534,6 +152694,10 @@ entities:
           Oxygen: 1.7459903
           Nitrogen: 6.568249
         immutable: False
+    - type: Label
+      currentLabel: Double, Jetpack
+    - type: NameModifier
+      baseName: suit storage unit
     - type: ContainerContainer
       containers:
         entity_storage: !type:Container
@@ -152543,10 +152707,6 @@ entities:
           - 26383
           showEnts: False
           occludes: True
-    - type: NameModifier
-      baseName: suit storage unit
-    - type: Label
-      currentLabel: Double, Jetpack
   - uid: 26353
     components:
     - type: MetaData
@@ -152562,6 +152722,10 @@ entities:
           Oxygen: 1.7459903
           Nitrogen: 6.568249
         immutable: False
+    - type: Label
+      currentLabel: Double, Jetpack
+    - type: NameModifier
+      baseName: suit storage unit
     - type: ContainerContainer
       containers:
         entity_storage: !type:Container
@@ -152571,10 +152735,6 @@ entities:
           - 26386
           showEnts: False
           occludes: True
-    - type: NameModifier
-      baseName: suit storage unit
-    - type: Label
-      currentLabel: Double, Jetpack
 - proto: SuitStorageWarden
   entities:
   - uid: 4004
@@ -157021,6 +157181,31 @@ entities:
       parent: 2
       rot: 3.141592653589793 rad
       pos: -147.5,-7.5
+    - type: ApcPowerReceiver
+      powerDisabled: False
+    - type: MultipartMachine
+      parts:
+        enum.TegParts.CirculatorA:
+          rotation: 1.5707963267948966 rad
+          optional: False
+          offset: 0,1
+          graph: null
+          ghostTransparency: 0.6
+          ghostProto: TegCirculator
+          expectedNode: null
+          entity: 5922
+          component: TegCirculator
+        enum.TegParts.CirculatorB:
+          rotation: -1.5707963267948966 rad
+          optional: False
+          offset: 0,-1
+          graph: null
+          ghostTransparency: 0.6
+          ghostProto: TegCirculator
+          expectedNode: null
+          entity: 5921
+          component: TegCirculator
+      isAssembled: True
 - proto: TegCirculator
   entities:
   - uid: 5921
@@ -157029,7 +157214,10 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -147.5,-6.5
+    - type: MultipartMachinePart
+      master: 674
     - type: PointLight
+      enabled: True
       color: '#FF3300FF'
   - uid: 5922
     components:
@@ -157037,7 +157225,10 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -147.5,-8.5
+    - type: MultipartMachinePart
+      master: 674
     - type: PointLight
+      enabled: True
       color: '#FF3300FF'
 - proto: TelecomServerCircuitboard
   entities:
@@ -157698,6 +157889,8 @@ entities:
     - type: Transform
       parent: 2
       pos: -96.5,17.5
+    - type: Label
+      currentLabel: Front Desk Conveyor
     - type: DeviceLinkSource
       linkedPorts:
         18870:
@@ -157741,8 +157934,6 @@ entities:
           sink: Close
     - type: NameModifier
       baseName: two way lever
-    - type: Label
-      currentLabel: Front Desk Conveyor
   - uid: 10147
     components:
     - type: MetaData
@@ -157750,6 +157941,8 @@ entities:
     - type: Transform
       parent: 2
       pos: -96.5,28.5
+    - type: Label
+      currentLabel: Salvage Conveyor
     - type: DeviceLinkSource
       linkedPorts:
         23417:
@@ -157822,7 +158015,7 @@ entities:
           sink: Forward
         - source: Middle
           sink: Off
-        19736:
+        25544:
         - source: Left
           sink: Reverse
         - source: Right
@@ -157885,7 +158078,7 @@ entities:
           sink: Forward
         - source: Middle
           sink: Off
-        1357:
+        27168:
         - source: Left
           sink: Reverse
         - source: Right
@@ -157899,10 +158092,22 @@ entities:
           sink: Forward
         - source: Middle
           sink: Off
+        27167:
+        - source: Left
+          sink: Reverse
+        - source: Right
+          sink: Forward
+        - source: Middle
+          sink: Off
+        27169:
+        - source: Left
+          sink: Reverse
+        - source: Right
+          sink: Forward
+        - source: Middle
+          sink: Off
     - type: NameModifier
       baseName: two way lever
-    - type: Label
-      currentLabel: Salvage Conveyor
   - uid: 16483
     components:
     - type: MetaData
@@ -157910,6 +158115,8 @@ entities:
     - type: Transform
       parent: 2
       pos: -100.5,21.5
+    - type: Label
+      currentLabel: Disposals Conveyor
     - type: DeviceLinkSource
       linkedPorts:
         24821:
@@ -157984,8 +158191,6 @@ entities:
           sink: Off
     - type: NameModifier
       baseName: two way lever
-    - type: Label
-      currentLabel: Disposals Conveyor
   - uid: 19522
     components:
     - type: MetaData
@@ -157993,6 +158198,8 @@ entities:
     - type: Transform
       parent: 2
       pos: -85.5,16.5
+    - type: Label
+      currentLabel: Dock Conveyor
     - type: DeviceLinkSource
       linkedPorts:
         7584:
@@ -158032,8 +158239,6 @@ entities:
           sink: Off
     - type: NameModifier
       baseName: two way lever
-    - type: Label
-      currentLabel: Dock Conveyor
   - uid: 19523
     components:
     - type: MetaData
@@ -158041,6 +158246,8 @@ entities:
     - type: Transform
       parent: 2
       pos: -85.5,22.5
+    - type: Label
+      currentLabel: Dock Conveyor
     - type: DeviceLinkSource
       linkedPorts:
         7548:
@@ -158080,8 +158287,6 @@ entities:
           sink: Off
     - type: NameModifier
       baseName: two way lever
-    - type: Label
-      currentLabel: Dock Conveyor
   - uid: 22204
     components:
     - type: Transform
@@ -158152,6 +158357,8 @@ entities:
     - type: Transform
       parent: 2
       pos: -107.5,17.5
+    - type: Label
+      currentLabel: Cargo Conveyor
     - type: DeviceLinkSource
       linkedPorts:
         6964:
@@ -158296,8 +158503,6 @@ entities:
           sink: Off
     - type: NameModifier
       baseName: two way lever
-    - type: Label
-      currentLabel: Cargo Conveyor
   - uid: 25553
     components:
     - type: MetaData
@@ -158305,6 +158510,8 @@ entities:
     - type: Transform
       parent: 2
       pos: -103.5,14.5
+    - type: Label
+      currentLabel: Desk Conveyor
     - type: DeviceLinkSource
       linkedPorts:
         25546:
@@ -158341,8 +158548,6 @@ entities:
           sink: AutoClose
     - type: NameModifier
       baseName: two way lever
-    - type: Label
-      currentLabel: Desk Conveyor
   - uid: 25559
     components:
     - type: MetaData
@@ -158350,9 +158555,11 @@ entities:
     - type: Transform
       parent: 2
       pos: -102.5,29.5
+    - type: Label
+      currentLabel: Space Conveyor
     - type: DeviceLinkSource
       linkedPorts:
-        27039:
+        27163:
         - source: Left
           sink: Reverse
         - source: Right
@@ -158478,10 +158685,43 @@ entities:
           sink: Forward
         - source: Middle
           sink: Off
+        27162:
+        - source: Left
+          sink: Reverse
+        - source: Right
+          sink: Forward
+        - source: Middle
+          sink: Off
+        27037:
+        - source: Left
+          sink: Reverse
+        - source: Right
+          sink: Forward
+        - source: Middle
+          sink: Off
+        27039:
+        - source: Left
+          sink: Reverse
+        - source: Right
+          sink: Forward
+        - source: Middle
+          sink: Off
+        27176:
+        - source: Left
+          sink: Reverse
+        - source: Right
+          sink: Forward
+        - source: Middle
+          sink: Off
+        27177:
+        - source: Left
+          sink: Reverse
+        - source: Right
+          sink: Forward
+        - source: Middle
+          sink: Off
     - type: NameModifier
       baseName: two way lever
-    - type: Label
-      currentLabel: Space Conveyor
 - proto: UniformPrinter
   entities:
   - uid: 12751
@@ -175671,11 +175911,11 @@ entities:
     - type: DeviceLinkSource
       lastSignals:
         DoorStatus: True
-    - type: Door
-      state: Opening
-      secondsUntilStateChange: -302685.16
     - type: Airlock
       autoClose: False
+    - type: Door
+      state: Opening
+      secondsUntilStateChange: -303748.4
   - uid: 23283
     components:
     - type: Transform
