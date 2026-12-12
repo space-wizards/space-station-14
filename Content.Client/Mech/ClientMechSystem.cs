@@ -23,6 +23,9 @@ public sealed partial class ClientMechSystem : MechSystem
         if (args.Handled)
             return;
 
+        if (Vehicle.GetOperatorOrNull(mech.Owner) != args.Performer)
+            return;
+
         var controller = _uiManager.GetUIController<MechEquipmentRadialUIController>();
         controller.OpenRadialMenu(mech);
         args.Handled = true;
