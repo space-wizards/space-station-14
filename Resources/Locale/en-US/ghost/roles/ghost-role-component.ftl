@@ -190,6 +190,9 @@ ghost-role-information-ert-medical-description = Assist with medical efforts to 
 ghost-role-information-cburn-agent-name = CBURN Agent
 ghost-role-information-cburn-agent-description = A highly trained CentComm agent, capable of dealing with various threats.
 
+ghost-role-information-centcom-lawyer-name = CentComm Lawyer
+ghost-role-information-centcom-lawyer-description = A member of CentComm's legal team, kept on retainer. Practice law on CentComm's behalf.
+
 ghost-role-information-centcom-official-name = CentComm Official
 ghost-role-information-centcom-official-description = A member of Central Command that reports directly to Nanotrasen corporate. Perform official administrative duties such as inspecting the station, holding performance reviews, or monitoring communications.
 
