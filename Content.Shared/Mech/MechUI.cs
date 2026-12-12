@@ -99,7 +99,11 @@ public sealed class MechSoundboardPlayMessage : MechEquipmentUiMessage
 public sealed class MechBoundUiState : BoundUserInterfaceState
 {
     public Dictionary<NetEntity, BoundUserInterfaceState> EquipmentStates = new();
+    public MechBatteryUiState Battery;
 }
+
+[Serializable, NetSerializable]
+public readonly record struct MechBatteryUiState(float Charge, float MaxCharge);
 
 [Serializable, NetSerializable]
 public sealed class MechGrabberUiState : BoundUserInterfaceState

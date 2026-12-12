@@ -260,6 +260,18 @@ public abstract partial class SharedChangelingIdentitySystem : EntitySystem
     }
 
     /// <summary>
+    /// Returns the amount of identity slots the changeling still has.
+    /// </summary>
+    /// <returns>The amount.</returns>
+    public int GetRemainingIdentityCount(Entity<ChangelingIdentityComponent?> ent)
+    {
+        if (!Resolve(ent, ref ent.Comp))
+            return 0;
+
+        return ent.Comp.MaxStoredDisguises - ent.Comp.ConsumedIdentities.Where(k => !HasComp<ChangelingUncountedIdentityComponent>(k.Identity)).Count(data => data.Identity != null);
+    }
+
+    /// <summary>
     /// Returns true if the identity is "safe" (see <see cref="GetSafeIdentityCount"/>)
     /// </summary>
     public bool IsSafe(EntityUid ent)
@@ -357,7 +369,7 @@ public abstract partial class SharedChangelingIdentitySystem : EntitySystem
         if (!Resolve(ent, ref ent.Comp, false))
             return false;
 
-        return ent.Comp.ConsumedIdentities.Where(k => !HasComp<ChangelingUncountedIdentityComponent>(k.Identity)).Count(data => data.Identity != null) < ent.Comp.MaxStoredDisguises;
+        return GetRemainingIdentityCount(ent) > 0;
     }
 
     /// <summary>

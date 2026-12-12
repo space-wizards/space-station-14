@@ -465,9 +465,10 @@ public partial struct StoreListing : IEquatable<StoreListing>, IRobustCloneable<
         return HashCode.Combine(Data, PurchaseAmount, ProductActionEntity, _costModified, CostModifiersBySourceId, Locked);
     }
 
+    // Makes the listings readable via VV
     public override string ToString()
     {
-        return $"{Data.ID} ({Data.Name})";
+        return $"{ID} - {Name}";
     }
 }
 
