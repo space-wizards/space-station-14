@@ -297,7 +297,7 @@ public sealed partial class ActionContainerSystem : EntitySystem
         component.Container = _container.EnsureContainer<Container>(uid, ActionsContainerComponent.ContainerId);
     }
 
-    private void OnShutdown(EntityUid uid, ActionsContainerComponent component, ComponentShutdown args)
+    private void OnShutdown(EntityUid uid, ActionsContainerComponent component, ref ComponentShutdown args)
     {
         if (_timing.ApplyingState && component.NetSyncEnabled)
             return; // The game state should handle the container removal & action deletion.
@@ -319,6 +319,9 @@ public sealed partial class ActionContainerSystem : EntitySystem
             DirtyField(action, action.Comp, nameof(ActionComponent.Container));
         }
 
+        var gotEv = new ActionGotAddedEvent(args.Container.Owner, action);
+        RaiseLocalEvent(action, ref gotEv);
+
         var ev = new ActionAddedEvent(args.Entity, action);
         RaiseLocalEvent(uid, ref ev);
     }
@@ -330,6 +333,9 @@ public sealed partial class ActionContainerSystem : EntitySystem
 
         if (_actions.GetAction(args.Entity, false) is not {} action)
             return;
+
+        var gotEv = new ActionGotRemovedEvent(args.Container.Owner, action);
+        RaiseLocalEvent(action, ref gotEv);
 
         var ev = new ActionRemovedEvent(args.Entity, action);
         RaiseLocalEvent(uid, ref ev);
@@ -385,3 +391,15 @@ public readonly struct ActionRemovedEvent
         Component = component;
     }
 }
+
+/// <summary>
+/// Raised directed at an action when it gets inserted into an action container.
+/// </summary>
+[ByRefEvent]
+public record struct ActionGotAddedEvent(EntityUid Container, ActionComponent Component);
+
+/// <summary>
+/// Raised directed at an action when it gets removed from an action container.
+/// </summary>
+[ByRefEvent]
+public record struct ActionGotRemovedEvent(EntityUid Container, ActionComponent Component);

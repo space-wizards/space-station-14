@@ -1,0 +1,631 @@
+- type: entity
+  parent: BaseAction
+  id: ActionRetractableItemArmblade
+  name: Armblade
+  description: Shed your flesh and reform it into a fleshy blade. Can be toggled.
+  components:
+  - type: Action
+    useDelay: 2
+    raiseOnAction: true
+    itemIconStyle: BigAction
+  - type: Sprite
+    sprite: Interface/Actions/changeling.rsi
+    layers:
+    - state: armblade
+  - type: InstantAction
+    event: !type:OnRetractableItemActionEvent
+  - type: RetractableItemAction
+    spawnedPrototype: Armblade
+    summonSounds:
+      collection: armblade
+    retractSounds:
+      collection: armblade
+  - type: ChangelingHorrorDisable
+    toggleOff: true
+
+- type: entity
+  parent: BaseAction
+  id: ActionChangelingBiodegrade
+  name: Biodegrade
+  description: "Vomit acid over your restraints, setting yourself free. \n\nRequires 20 Chemicals."
+  components:
+  - type: Action
+    useDelay: 10
+    raiseOnAction: true
+    checkCanInteract: false
+  - type: Sprite
+    sprite: Interface/Actions/changeling2.rsi
+    layers:
+    - state: biodegrade
+  - type: ActionRequirements
+    failPopup: changeling-not-enough-chemicals
+    failPopupType: SmallCaution
+    requirements:
+      Performer:
+      - condition: !type:SatiationCondition
+          satiationType: Chemicals
+          min: 20
+    effects:
+      Performer:
+      - !type:Satiate
+        satiationType: Chemicals
+        factor: -20
+  - type: InstantAction
+    event: !type:ChangelingBiodegradeActionEvent
+  - type: ChangelingBiodegradeAbility
+
+- type: entity
+  id: ActionChangelingDevour
+  name: "[color=red]Devour[/color]"
+  description: Consume the essence of your victims and subsume their identity and mind into your own.
+  components:
+  - type: Action
+    itemIconStyle: BigAction
+    priority: 1
+  - type: Sprite
+    sprite: Interface/Actions/changeling.rsi
+    layers:
+    - state: "devour"
+      map: ["enum.ActionVisuals.Icon"]
+    - state: "devour_on"
+      map: ["enum.ActionVisuals.IconToggled"]
+      visible: false
+  - type: ActionRequirements
+    requirements:
+      Performer:
+      - condition: !type:MouthUncoveredCondition
+  - type: TargetAction
+  - type: EntityTargetAction
+    event: !type:ChangelingDevourActionEvent
+
+- type: entity
+  id: ActionChangelingTransform
+  name: "[color=red]Transform[/color]"
+  description: Transform and assume the identities of those you have devoured.
+  components:
+  - type: Action
+  - type: Sprite
+    sprite: Interface/Actions/changeling.rsi
+    layers:
+    - state: "transform"
+  - type: InstantAction
+    event: !type:ChangelingTransformActionEvent
+
+- type: entity
+  parent: BaseMentalAction
+  id: ActionChangelingStasis
+  name: "[color=red]Enter Stasis[/color]"
+  description: Enter a regenerative stasis, faking death and allowing to regenerate all damage.
+  components:
+  - type: Sprite
+    sprite: Interface/Actions/changeling.rsi
+    layers:
+    - state: "stasis_enter"
+      map: [ "enum.ActionVisuals.Icon" ]
+    - state: "stasis_exit"
+      map: [ "enum.ActionVisuals.IconToggled" ]
+      visible: false
+  - type: Action
+    raiseOnAction: true
+    useDelay: 2
+    checkCanInteract: false # You can heal even if you are killed
+    checkConsciousness: false
+  - type: ActionRequirements
+    failPopup: changeling-action-fail-on-fire
+    failPopupType: MediumCaution # Youre on fire so we make it more noticable cause youre likely panicked
+    requirements:
+      Performer:
+      - condition: !type:OnFireCondition
+          inverted: true
+        toggled: true # Disables exiting stasis, but allows you to enter it.
+  - type: ConfirmableAction
+    popup: suicide-regen-action-popup
+    confirmWhenToggled: false
+  - type: RegenerativeStasisAction
+    bonusCooldownPerDamage: 0.675 # Bonus 135s (total 180s) at 200 damage
+    minStasisCooldown: 45
+    maxStasisCooldown: 180
+  - type: InstantAction
+    event: !type:ChangelingStasisActionEvent
+
+- type: entity
+  parent: ActionChangelingStasis
+  id: ActionChangelingStasisWeak
+  components:
+  - type: RegenerativeStasisAction
+    bonusCooldownPerDamage: 2.4 # 50 damage should bring you to 180
+    minStasisCooldown: 60
+    maxStasisCooldown: 180
+
+- type: entity
+  parent: ActionIntrinsicStore
+  id: ActionChangelingStore
+  name: DNA Store
+  description: Opens the ability store.
+  components:
+  - type: Action
+  - type: Sprite
+    sprite: Interface/Actions/changeling2.rsi
+    layers:
+    - state: "shop"
+
+# Voice Mimicry
+- type: entity
+  parent: BaseAction
+  id: ActionChangelingVoiceMimic
+  name: Voice Mimicry
+  description: Model your vocal cords to imitate the voice of someone else.
+  components:
+  - type: ActionUpgrade
+    effectedLevels:
+      2: ActionChangelingVoiceMimicII
+  - type: Action
+    itemIconStyle: BigAction
+    raiseOnAction: true
+  - type: Sprite
+    sprite: Interface/Actions/changeling2.rsi
+    layers:
+    - state: mimicry
+  - type: VoiceMask
+    isInnate: false
+    changeIDName: false
+    # this is set to false as to not mess with a changeling's ability to disguise.
+    accentHide: false
+    titleText: changeling-voice-mimic-window-title
+  - type: InstantAction
+    event: !type:VoiceMaskSetNameEvent
+
+- type: entity
+  parent: ActionChangelingVoiceMimic
+  id: ActionChangelingVoiceMimicII
+  name: Voice Mimicry+
+  description: Model your identity to imitate someone else.
+  components:
+  - type: Sprite
+    sprite: Interface/Actions/changeling2.rsi
+    layers:
+    - state: mimicry
+    - state: tier2
+  - type: VoiceMask
+    overrideIdentity: true
+
+- type: entity
+  parent: BaseAction
+  id: ActionChangelingLastResort
+  name: "[color=red]Last Resort[/color]"
+  description: We sacrifice our current body in a moment of need, violently expanding to break through obstacles and reforming as a headslug.
+  components:
+  - type: ConfirmableAction
+    popup: suicide-action-popup
+  - type: Action
+    raiseOnAction: true
+    checkCanInteract: false # You can transform if you are killed
+    checkConsciousness: false
+    itemIconStyle: BigAction
+  - type: Sprite
+    sprite: Interface/Actions/changeling2.rsi
+    layers:
+    - state: last_resort
+  - type: InstantAction
+    event: !type:ChangelingLastResortActionEvent
+  - type: ChangelingLastResortAbility
+
+- type: entity
+  parent: BaseAction
+  id: ActionChangelingTakeOverCorpse
+  name: Take Over Corpse
+  description: Infest a corpse to return to your true form.
+  components:
+  - type: Action
+    useDelay: 10
+    itemIconStyle: BigAction
+  - type: Sprite
+    sprite: Interface/Actions/changeling2.rsi
+    layers:
+    - state: take_over_corpse
+  - type: EntityTargetAction
+    event: !type:ChangelingTakeOverCorpseActionEvent
+  - type: TargetAction
+
+- type: entity
+  parent: ActionToggleNightVision
+  id: ActionChangelingNightVision
+  name: Toggle Night Vision
+  description: Turns our night vision on/off.
+  components:
+  - type: Action
+    itemIconStyle: BigAction
+  - type: Sprite
+    sprite: Interface/Actions/changeling2.rsi
+    layers:
+    - state: nv_on
+
+- type: entity
+  parent: BaseAction
+  id: ActionChangelingScreech
+  name: Screech
+  description: We produce a deafening screech that weakens those around us.
+  components:
+  - type: Sprite
+    sprite: Interface/Actions/changeling2.rsi
+    layers:
+    - state: screech
+  - type: ActionRequirements
+    failPopup: changeling-action-fail-on-fire
+    failPopupType: MediumCaution
+    requirements:
+      Performer:
+      - condition: !type:OnFireCondition
+          inverted: true
+  - type: Action
+    useDelay: 20 # rebalanced
+    raiseOnAction: true
+  - type: ScreechAction
+    screechSound: /Audio/Effects/Changeling/changeling_screech_strong.ogg
+    range: 8
+    effects:
+    - !type:MovementSpeedModifier
+      walkSpeedModifier: 0.5
+      sprintSpeedModifier: 0.5
+      time: 5
+    - !type:Disarm
+    - !type:ModifyKnockdown
+      probability: 0.5
+  - type: InstantAction
+    event: !type:ScreechActionEvent
+
+- type: entity
+  parent: FakeMindShieldToggleAction
+  id: ActionChangelingFakeMindshieldToggle
+  name: '[color=green]Toggle Fake Mindshield[/color]'
+  description: Turn our mindshield visibility on or off.
+  components:
+  - type: Sprite
+    sprite: Interface/Actions/changeling2.rsi
+    layers:
+    - state: mindshield_off
+      map: ["enum.ActionVisuals.Icon"]
+    - state: mindshield_on
+      map: ["enum.ActionVisuals.IconToggled"]
+      visible: false
+  - type: InstantAction
+    event: !type:FakeMindShieldToggleEvent
+      actionTag: FakeMindShieldChangeling
+  - type: Tag
+    tags:
+    - FakeMindShieldChangeling # used to distinguish the changeling's toggle mindshield action from the implant's
+
+- type: entity
+  parent: BaseDoAfterAction
+  id: ActionChangelingFleshtomb
+  name: Fleshtomb
+  description: "Preserve a body in a fragile cocoon made of flesh, which slowly harvests their life for DNA. \n\nRequires 35 Chemicals."
+  components:
+  - type: Action
+    useDelay: 50
+    raiseOnAction: true
+    itemIconStyle: BigAction
+  - type: Sprite
+    sprite: Interface/Actions/changeling2.rsi
+    layers:
+    - state: fleshtomb
+  - type: TargetAction
+    interactOnMiss: false
+  - type: ActionRequirements
+    failPopupType: SmallCaution
+    requirements:
+      Performer:
+      - condition: !type:SatiationCondition
+          satiationType: Chemicals
+          min: 35
+        failPopup: changeling-not-enough-chemicals
+      Target:
+      - condition: !type:MobStateCondition
+          mobstate: Dead
+        failPopup: changeling-fleshtomb-not-dead
+    effects:
+      Performer:
+      - !type:Satiate
+        satiationType: Chemicals
+        factor: -35
+  - type: PopupOnAction
+    popupType: MediumCaution
+    selfMessage: changeling-cocoon-success
+  - type: DoAfterArgs
+    examineText: changeling-cocoon-doafter
+    delay: 5
+    breakOnMove: true
+    breakOnDamage: true
+  - type: EntityTargetAction
+    whitelist:
+      components:
+      - HumanoidProfile
+      - MobState
+    blacklist:
+      components:
+      - RandomHumanoidAppearance # Hungry... For... Salvage corpses... grrrr...
+      - Rotting # The entire point of this ability is to give lings a reason to not rot corpses. We don't wanna make it usable on rotten corpses.
+    event: !type:EntityEffectActionEvent
+  - type: EntityEffectAction
+    effects:
+    # Anyone who has been fleshtombed before just goes in the normal one.
+    - !type:TrapInContainer
+      conditions:
+      - !type:MobStateCondition
+        mobstate: Dead
+      - !type:WhitelistCondition
+        whitelist:
+          components:
+          - RecentlyFleshtombed
+      entity: ChangelingFleshCocoon
+      container: storage
+      # First time an entity is fleshtombed, we spawn it in a "headstart" fleshtomb that starts with some DNA already.
+      # This is not per-ling and is meant primarly to encourage usage of fleshtomb via giving a small DNA bonus.
+    - !type:TrapInContainer
+      conditions:
+      - !type:MobStateCondition
+        mobstate: Dead
+      - !type:WhitelistCondition
+        blacklist:
+          components:
+          - RecentlyFleshtombed
+      entity: ChangelingFleshCocoonHeadstart
+      container: storage
+    - !type:AddComponents # We mark the target as fleshtombed before.
+      components:
+      - type: RecentlyFleshtombed
+    - !type:PlaySound
+      conditions:
+      - !type:MobStateCondition
+        mobstate: Dead
+      sound:
+        collection: gib
+
+# Rapid Recovery
+- type: entity
+  parent: BaseDoAfterAction
+  id: ActionChangelingRapidRecovery
+  name: Rapid Recovery
+  description: "Rapidly closes our wounds and purges chemicals out of our bloodstream. It is painful and weakens us. \n\nRequires 10 Chemicals."
+  components:
+  - type: ActionUpgrade
+    effectedLevels:
+      2: ActionChangelingRapidRecoveryII
+      3: ActionChangelingRapidRecoveryIII
+  - type: Action
+    useDelay: 1
+    itemIconStyle: BigAction
+    raiseOnAction: true
+    checkCanInteract: false
+    checkConsciousness: false
+  - type: Sprite
+    sprite: Interface/Actions/changeling2.rsi
+    layers:
+    - state: fleshmend
+  - type: ActionRequirements
+    requirements:
+      Performer:
+      - condition: !type:OnFireCondition
+          inverted: true
+        failPopup: changeling-action-fail-on-fire
+        failPopupType: MediumCaution
+      - condition: !type:WhitelistCondition
+          blacklist:
+            components:
+            - ChangelingHorror # A bit arbitrary, but horror form already heals this and more. Maybe won't be neccessary, just need to keep an eye on it.
+        failPopup: changeling-rapid-recovery-in-horror-form
+        failPopupType: SmallCaution
+      - condition: !type:SatiationCondition
+          satiationType: Chemicals
+          min: 10
+        failPopup: changeling-not-enough-chemicals
+        failPopupType: SmallCaution
+      - condition: !type:MobStateCondition
+          mobstate: Dead
+          inverted: true
+        failPopup: changeling-rapid-recovery-dead
+        failPopupType: SmallCaution
+    effects:
+      Performer:
+      - !type:Satiate
+        satiationType: Chemicals
+        factor: -10
+  - type: DoAfterArgs
+    examineText: changeling-rapid-recovery-doafter
+    delay: 2
+    breakOnMove: false
+    breakOnDamage: false
+    requireCanInteract: false
+    hidden: true # We already play a sound and jitter.
+    repeat: true
+  - type: InstantAction
+    event: !type:EntityEffectInstantActionEvent
+  - type: EntityEffectAction
+    targetUser: true
+    effects:
+    - !type:EvenHealthChange
+      damage:
+        Burn: -2
+        Toxin: -4
+        Airloss: -4
+        Brute: -6
+    - !type:ModifyBleed
+      amount: -2
+    - !type:ModifyBloodLevel
+      amount: 10
+    - !type:Jitter
+    - !type:ModifyStatusEffect
+      effectProto: StatusEffectFrail # Reduced combat viability
+      time: 15
+      type: Update
+    - !type:CleanBloodstream
+      cleanseRate: 5
+    - !type:PlaySound
+      sound:
+        collection: RapidRecovery # Good god please grant us more SFX // I'm here to rescue you. I love you.
+
+- type: entity
+  parent: ActionChangelingRapidRecovery
+  id: ActionChangelingRapidRecoveryII
+  name: Rapid Recovery+
+  components:
+  - type: Sprite
+    layers:
+    - state: fleshmend
+    - state: tier2
+  - type: EntityEffectAction
+    targetUser: true
+    effects:
+    - !type:EvenHealthChange
+      damage:
+        Burn: -3
+        Toxin: -6
+        Airloss: -6
+        Brute: -10
+    - !type:ModifyBleed
+      amount: -3
+    - !type:ModifyBloodLevel
+      amount: 15
+    - !type:Jitter
+    - !type:ModifyStatusEffect
+      effectProto: StatusEffectFrail # Reduced combat viability
+      time: 10
+      type: Update
+    - !type:CleanBloodstream
+      cleanseRate: 10
+    - !type:PlaySound
+      sound:
+        path: /Audio/Effects/lightburn.ogg # Good god please grant us more SFX
+
+- type: entity
+  parent: ActionChangelingRapidRecoveryII
+  id: ActionChangelingRapidRecoveryIII
+  name: Rapid Recovery++
+  components:
+  - type: Sprite
+    layers:
+    - state: fleshmend
+    - state: tier3
+  - type: DoAfterArgs
+    examineText: null # Silent!
+  - type: EntityEffectAction
+    targetUser: true
+    effects:
+    - !type:EvenHealthChange
+      damage:
+        Burn: -3
+        Toxin: -6
+        Airloss: -6
+        Brute: -10
+    - !type:ModifyBleed
+      amount: -3
+    - !type:ModifyBloodLevel
+      amount: 15
+    - !type:ModifyStatusEffect
+      effectProto: StatusEffectFrail # Reduced combat viability
+      time: 10
+      type: Update
+    - !type:CleanBloodstream
+      cleanseRate: 10
+
+# Adaptive Camouflage
+- type: entity
+  parent: BaseAction
+  id: ActionChangelingAdaptiveCamouflage
+  name: Adaptive Camouflage
+  description: "Augments the color of our skin to blend in with the environment, becoming invisible. \n\nDrains 1.5 Chemicals per second."
+  components:
+  - type: ActionUpgrade
+    effectedLevels:
+      2: ActionChangelingAdaptiveCamouflageII
+      3: ActionChangelingAdaptiveCamouflageIII
+  - type: Action
+    useDelay: 5
+    raiseOnAction: true
+    checkCanInteract: false
+    checkConsciousness: false
+  - type: Sprite
+    sprite: Interface/Actions/changeling2.rsi
+    layers:
+    - state: "invis_off"
+      map: [ "enum.ActionVisuals.Icon" ]
+    - state: "invis_on"
+      map: [ "enum.ActionVisuals.IconToggled" ]
+  - type: ActionRequirements
+    failPopup: changeling-not-enough-chemicals
+    failPopupType: SmallCaution
+    requirements:
+      Performer:
+      - condition: !type:OnFireCondition
+          inverted: true
+        failPopup: changeling-action-fail-on-fire
+        failPopupType: MediumCaution
+        toggled: false
+      - condition: !type:WhitelistCondition
+          blacklist:
+            components:
+            - ChangelingHorror # An invisible horror form would be hilarious, but it is LOUD time, not YOU CANT SEE ME AND I EAT YOU time.
+        failPopup: changeling-adaptive-camouflage-in-horror-form
+        failPopupType: SmallCaution
+      - condition: !type:SatiationCondition
+          satiationType: Chemicals
+          min: 10 # We don't remove it, we just need some baseline to work with. It gets drained anyway.
+        toggled: false
+  - type: ActionToggleOnIgnite
+  - type: ChangelingHorrorDisable # It would be hilarious. It really would, but no.
+    toggleOff: true
+  - type: ActionDrainsSatiation
+    satiationType: Chemicals
+    amount: 1.5 # The base regen of chemicals is 0.5, so this makes it 1 chemical per 1 second.
+  - type: TogglableStealth
+    itemToggle: false
+    actionToggle: true
+  - type: Stealth
+    enabled: false
+    innate: false
+    prioritized: true
+    data:
+      maxVisibility: 0.3
+      minVisibility: -0.25
+      shimmerFrequency: 0
+      changeOnMovement: true
+      passiveVisibilityRate: -0.4
+      movementVisibilityRate: 0.3
+  - type: InstantAction
+    event: !type:ToggleActionEvent
+
+- type: entity
+  parent: ActionChangelingAdaptiveCamouflage
+  id: ActionChangelingAdaptiveCamouflageII
+  name: Adaptive Camouflage+
+  description: "Augments the color of our skin to blend in with the environment, becoming invisible. \n\nDrains 1 Chemical per second."
+  components:
+  - type: Sprite
+    sprite: Interface/Actions/changeling2.rsi
+    layers:
+    - state: "invis_off"
+      map: [ "enum.ActionVisuals.Icon" ]
+    - state: "invis_on"
+      map: [ "enum.ActionVisuals.IconToggled" ]
+    - state: tier2
+  - type: ActionDrainsSatiation
+    satiationType: Chemicals
+    amount: 1 # The base regen of chemicals is 0.5, so this makes it 0.5 chemical per 1 second.
+
+- type: entity
+  parent: ActionChangelingAdaptiveCamouflageII
+  id: ActionChangelingAdaptiveCamouflageIII
+  name: Adaptive Camouflage++
+  components:
+  - type: Sprite
+    sprite: Interface/Actions/changeling2.rsi
+    layers:
+    - state: "invis_off"
+      map: [ "enum.ActionVisuals.Icon" ]
+    - state: "invis_on"
+      map: [ "enum.ActionVisuals.IconToggled" ]
+    - state: tier3
+  - type: Stealth
+    data:
+      minVisibility: -0.5
+      movementVisibilityRate: 0.2

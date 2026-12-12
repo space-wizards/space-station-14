@@ -1,7 +1,7 @@
 - type: entity
-  name: Urist Spawner
-  id: SpawnMobHuman
   parent: MarkerBase
+  id: SpawnMobHuman
+  name: Urist Spawner
   suffix: DEBUG
   components:
   - type: Sprite
@@ -9,6 +9,31 @@
     - state: green
     - sprite: Mobs/Species/Human/parts.rsi
       state: full
-  - type: ConditionalSpawner
-    prototypes:
-    - MobHuman
+  - type: EntityTableSpawner
+    table:
+      id: MobHuman
+
+# This spawner is placed in dev map near the player spawn to help rapid development
+# The table can be replaced in cases where you need to test an entity (or entities) during repeated rebuilds
+- type: entity
+  parent: MarkerBase
+  id: DevSpawner
+  name: dev spawner
+  suffix: DEBUG
+  description: Editable spawner for quick testing during rebuilds.
+  components:
+  - type: Sprite # I didn't want to make a new sprite :0)
+    layers:
+    - state: blue
+    - sprite: Effects/crayondecals.rsi
+      state: d
+      offset: -0.3, 0
+    - sprite: Effects/crayondecals.rsi
+      state: e
+    - sprite: Effects/crayondecals.rsi
+      state: v
+      offset: 0.25, 0
+  - type: EntityTableSpawner
+    deleteSpawnerAfterSpawn: false # This is to help communicate to devs that the spawner exists for them to use
+    table:
+      id: MachineFrame

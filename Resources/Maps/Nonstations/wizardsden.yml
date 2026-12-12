@@ -1,10 +1,10 @@
 meta:
   format: 7
   category: Map
-  engineVersion: 291.0.0
+  engineVersion: 297.0.0
   forkId: ""
   forkVersion: ""
-  time: 10/08/2026 02:50:25
+  time: 12/01/2026 02:33:38
   entityCount: 630
 maps:
 - 411
@@ -12,10 +12,10 @@ grids:
 - 1
 orphans: []
 nullspace:
-- 537
 - 538
 - 539
 - 540
+- 541
 tilemap:
   3: Space
   2: FloorBasalt
@@ -184,10 +184,10 @@ entities:
     - type: GridSplitNode
     - type: ChunkContainer
       chunkEntities:
-      - 537
       - 538
       - 539
       - 540
+      - 541
     - type: TileHistory
       chunkHistory: {}
     - type: ExplosionAirtightGrid
@@ -880,7 +880,7 @@ entities:
       pos: -7.5,6.5
 - proto: ChunkEntity
   entities:
-  - uid: 537
+  - uid: 538
     components:
     - type: ChunkEntity
       root: 1
@@ -938,7 +938,7 @@ entities:
             cleanable: True
           decals:
             185: 0,-13
-  - uid: 538
+  - uid: 539
     components:
     - type: ChunkEntity
       root: 1
@@ -1001,7 +1001,7 @@ entities:
           decals:
             21: -2.8668027,-4.2268343
             24: -5.185261,-1.8468163
-  - uid: 539
+  - uid: 540
     components:
     - type: ChunkEntity
       root: 1
@@ -1105,7 +1105,7 @@ entities:
             79: -7,8
             80: -6,8
             149: -3,11
-  - uid: 540
+  - uid: 541
     components:
     - type: ChunkEntity
       root: 1
@@ -1741,11 +1741,10 @@ entities:
       pos: -1.391187,-0.4181292
 - proto: Mirror
   entities:
-  - uid: 625
+  - uid: 537
     components:
     - type: Transform
       parent: 1
-      rot: 3.141592653589793 rad
       pos: 7.5,10.5
 - proto: MirrorShield
   entities:
@@ -2136,7 +2135,6 @@ entities:
       parent: 1
       pos: 6.5,9.5
     - type: Stealth
-      lastVisibility: 1.5
       enabled: False
     - type: EntityStorage
       open: True
