@@ -1,0 +1,6 @@
+<c:SegmentedDisplay xmlns="https://spacestation14.io" xmlns:c="clr-namespace:Content.Client.UserInterface.Controls" >
+    <Control Name="InternalContainer" HorizontalAlignment="Center">
+        <Label Name="Ghost" />
+        <Label Name="RealValue" />
+    </Control>
+</c:SegmentedDisplay>
