@@ -1182,3 +1182,13 @@ PlushieArachind: PlushieArachnid
 
 # 2026-11-19
 ShardCrystalRandom: CrystalShardSpawner
+
+# 2026-05-04
+# Rewriting of Cargo orders makes these redundent as box is put in box after being spawned
+CrateVendingMachineRestockEngineeringFilled: VendingMachineRestockEngineering
+CrateVendingMachineRestockMedicalFilled: VendingMachineRestockMedical
+CrateVendingMachineRestockChemVendFilled: VendingMachineRestockChemVend
+CrateVendingMachineRestockNutriMaxFilled: VendingMachineRestockNutriMax
+CrateVendingMachineRestockSecTechFilled: VendingMachineRestockSecTech
+CrateVendingMachineRestockSeedsFilled: VendingMachineRestockSeeds
+CrateVendingMachineRestockRoboticsFilled: VendingMachineRestockRobotics

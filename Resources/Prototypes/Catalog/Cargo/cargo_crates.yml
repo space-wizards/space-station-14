@@ -1,0 +1,233 @@
+- type: cargoCrate
+  id: CrateSteel
+  entity: CrateGenericSteel
+  containerId: entity_storage
+  maxItems: 30
+  cost: 50
+  icon:
+    sprite: Structures/Storage/Crates/generic.rsi
+    state: icon
+
+
+- type: cargoCrate
+  id: CratePlastic
+  entity: CratePlastic
+  containerId: entity_storage
+  maxItems: 30
+  cost: 50
+  icon:
+    sprite: Structures/Storage/Crates/plastic.rsi
+    state: icon
+
+
+- type: cargoCrate
+  id: WrappedParcel
+  entity: WrappedParcel
+  containerId: contents
+  maxItems: 1
+  cost: 20
+  icon:
+    sprite: Objects/Misc/ParcelWrap/wrapped_parcel.rsi
+    state: parcel-small
+
+- type: cargoCrate
+  id: CratePlasma
+  entity: CratePlasma
+  containerId: entity_storage
+  required: true
+  maxItems: 30
+  cost: 100
+  icon:
+    sprite: Structures/Storage/Crates/plasma.rsi
+    state: icon
+
+- type: cargoCrate
+  id: CrateSecgear
+  entity: CrateSecgear
+  containerId: entity_storage
+  required: true
+  maxItems: 30
+  cost: 100
+  icon:
+    sprite: Structures/Storage/Crates/sec_gear.rsi
+    state: icon
+
+- type: cargoCrate
+  id: CrateSecureScience
+  entity: CrateScienceSecure
+  containerId: entity_storage
+  required: true
+  maxItems: 30
+  cost: 100
+  icon:
+    sprite: Structures/Storage/Crates/scicrate_secure.rsi
+    state: icon
+
+- type: cargoCrate
+  id: CrateFreezer
+  entity: CrateFreezer
+  containerId: entity_storage
+  required: true
+  maxItems: 30
+  cost: 80
+  icon:
+    sprite: Structures/Storage/Crates/freezer.rsi
+    state: icon
+
+- type: cargoCrate
+  id: CrateHydroponics
+  entity: CrateHydroponics
+  containerId: entity_storage
+  maxItems: 30
+  cost: 50
+  icon:
+    sprite: Structures/Storage/Crates/hydroponics.rsi
+    state: icon
+
+- type: cargoCrate
+  id: CrateMedical
+  entity: CrateMedical
+  containerId: entity_storage
+  maxItems: 30
+  cost: 50
+  icon:
+    sprite: Structures/Storage/Crates/medical.rsi
+    state: icon
+
+- type: cargoCrate
+  id: CrateRadiation
+  entity: CrateRadiation
+  containerId: entity_storage
+  maxItems: 30
+  cost: 80
+  icon:
+    sprite: Structures/Storage/Crates/radiation.rsi
+    state: icon
+
+- type: cargoCrate
+  id: CrateInternals
+  entity: CrateInternals
+  containerId: entity_storage
+  maxItems: 30
+  cost: 50
+  icon:
+    sprite: Structures/Storage/Crates/o2.rsi
+    state: icon
+
+- type: cargoCrate
+  id: CrateElectrical
+  entity: CrateElectrical
+  containerId: entity_storage
+  maxItems: 30
+  cost: 50
+  icon:
+    sprite: Structures/Storage/Crates/electrical.rsi
+    state: icon
+
+- type: cargoCrate
+  id: CrateEngineering
+  entity: CrateEngineering
+  containerId: entity_storage
+  maxItems: 30
+  cost: 60
+  icon:
+    sprite: Structures/Storage/Crates/engineering.rsi
+    state: icon
+
+- type: cargoCrate
+  id: CrateScience
+  entity: CrateScience
+  containerId: entity_storage
+  maxItems: 30
+  cost: 60
+  icon:
+    sprite: Structures/Storage/Crates/science.rsi
+    state: icon
+
+- type: cargoCrate
+  id: CrateEngineeringSecure
+  entity: CrateEngineeringSecure
+  containerId: entity_storage
+  required: true
+  maxItems: 30
+  cost: 100
+  icon:
+    sprite: Structures/Storage/Crates/engicrate_secure.rsi
+    state: icon
+
+- type: cargoCrate
+  id: CrateMedicalSecure
+  entity: CrateMedicalSecure
+  containerId: entity_storage
+  required: true
+  maxItems: 30
+  cost: 100
+  icon:
+    sprite: Structures/Storage/Crates/medicalcrate_secure.rsi
+    state: icon
+
+- type: cargoCrate
+  id: CrateChemistrySecure
+  entity: CrateChemistrySecure
+  containerId: entity_storage
+  required: true
+  maxItems: 30
+  cost: 100
+  icon:
+    sprite: Structures/Storage/Crates/chemcrate_secure.rsi
+    state: icon
+
+- type: cargoCrate
+  id: CrateHydroSecure
+  entity: CrateHydroSecure
+  containerId: entity_storage
+  required: true
+  maxItems: 30
+  cost: 100
+  icon:
+    sprite: Structures/Storage/Crates/hydro_secure.rsi
+    state: icon
+
+- type: cargoCrate
+  id: CrateWeaponSecure
+  entity: CrateWeaponSecure
+  containerId: entity_storage
+  required: true
+  maxItems: 30
+  cost: 100
+  icon:
+    sprite: Structures/Storage/Crates/weapon.rsi
+    state: icon
+
+- type: cargoCrate
+  id: CrateCommandSecure
+  entity: CrateCommandSecure
+  containerId: entity_storage
+  required: true
+  maxItems: 30
+  cost: 100
+  icon:
+    sprite: Structures/Storage/Crates/command.rsi
+    state: icon
+
+- type: cargoCrate
+  id: CrateLivestock
+  entity: CrateLivestock
+  containerId: entity_storage
+  required: true
+  maxItems: 30
+  cost: 100
+  icon:
+    sprite: Structures/Storage/Crates/livestock.rsi
+    state: base
+
+- type: cargoCrate
+  id: CratePirate
+  entity: CratePirate
+  containerId: entity_storage
+  required: true
+  maxItems: 30
+  cost: 500
+  icon:
+    sprite: Structures/Storage/Crates/piratechest.rsi
+    state: crate_icon
