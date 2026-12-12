@@ -13,6 +13,9 @@ public sealed partial class MechEquipmentRadialUIController : UIController
 
     private SimpleRadialMenu? _menu;
 
+    /// <summary>
+    /// Opens the mech equipment selection menu.
+    /// </summary>
     public void OpenRadialMenu(Entity<MechComponent> mech)
     {
         _menu?.Close();
@@ -40,11 +43,14 @@ public sealed partial class MechEquipmentRadialUIController : UIController
                 continue;
 
             var tooltip = metaData.EntityName;
-            options.Add(new RadialMenuActionOption<NetEntity?>(SelectEquipment, _entManager.GetNetEntity(equipment))
+            var netEntity = _entManager.GetNetEntity(equipment);
+            var option = new RadialMenuActionOption<NetEntity?>(SelectEquipment, netEntity)
             {
                 ToolTip = tooltip,
-                IconSpecifier = RadialMenuIconSpecifier.With(equipment)
-            });
+                IconSpecifier = RadialMenuIconSpecifier.With(equipment),
+            };
+
+            options.Add(option);
         }
 
         return options;
@@ -52,6 +58,11 @@ public sealed partial class MechEquipmentRadialUIController : UIController
 
     private void SelectEquipment(NetEntity? equipment)
     {
-        _entManager.RaisePredictiveEvent(new RequestMechEquipmentSelectEvent { Equipment = equipment });
+        var message = new RequestMechEquipmentSelectEvent
+        {
+            Equipment = equipment,
+        };
+
+        _entManager.RaisePredictiveEvent(message);
     }
 }

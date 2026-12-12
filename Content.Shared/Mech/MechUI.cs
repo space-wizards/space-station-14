@@ -10,6 +10,9 @@ public enum MechUiKey : byte
     Key
 }
 
+/// <summary>
+/// Request to select equipment for a mech.
+/// </summary>
 [Serializable, NetSerializable]
 public sealed class RequestMechEquipmentSelectEvent : EntityEventArgs
 {

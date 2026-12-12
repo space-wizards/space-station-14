@@ -14,6 +14,9 @@ public sealed partial class ClientMechSystem : MechSystem
     [Dependency] private SpriteSystem _sprite = default!;
     [Dependency] private IUserInterfaceManager _uiManager = default!;
 
+    /// <summary>
+    /// Handles the action to open the equipment menu.
+    /// </summary>
     [SubscribeLocalEvent]
     private void OnToggleEquipmentAction(Entity<MechComponent> mech, ref MechToggleEquipmentEvent args)
     {

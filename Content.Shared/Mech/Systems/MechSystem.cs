@@ -330,6 +330,9 @@ public abstract partial class MechSystem : EntitySystem
             _userInterface.CloseUi(ent.Owner, MechUiKey.Key);
     }
 
+    /// <summary>
+    /// Handles an equipment selection request from the operator.
+    /// </summary>
     [EventSubscription]
     private void OnRequestMechEquipmentSelect(RequestMechEquipmentSelectEvent msg, EntitySessionEventArgs args)
     {
