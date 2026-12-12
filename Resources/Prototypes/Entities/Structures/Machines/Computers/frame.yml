@@ -41,6 +41,9 @@
       - !type:PlaySoundBehavior
         sound:
           collection: GlassBreak
+      - !type:EmptyContainersBehaviour
+        containers:
+        - floppy_slot
       - !type:ChangeConstructionNodeBehavior
         node: monitorBroken
 

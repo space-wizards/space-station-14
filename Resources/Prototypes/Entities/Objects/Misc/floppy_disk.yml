@@ -75,7 +75,7 @@
 # Antivirus protection
 - type: entity
   name: antivirus floppy disk # A visual or text message is required to confirm that the antivirus software is installed on the computer
-  parent: BaseDiskComputerVirus
+  parent: BaseDiskComputerConsumable
   id: DiskComputerAntivirusProtection
   description: A floppy disc containing NT Corporation’s patented universal anti-virus software. Antivirus software does not remove viruses that are already present.
   suffix: Antivirus, Protection
@@ -88,7 +88,6 @@
     targetUser: true
     tags:
     - UnprotectedFromViruses
-  - type: DeleteOnTrigger
   - type: Label
     localizedLabel: disk-label-antivirus-avi
 
