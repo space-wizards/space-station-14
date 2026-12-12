@@ -85,8 +85,6 @@ public sealed partial class ChangelingTransformBoundUserInterface(EntityUid owne
                     : Loc.GetString("changeling-transform-bui-drop-identity-entity", ("entity", identity.Identity)),
                 IsDisabled = !droppable
             };
-            if(!droppable)
-                dropOption.AddStyleClass(StyleClass.Negative);
 
             dropButtons.Add(dropOption);
         }
