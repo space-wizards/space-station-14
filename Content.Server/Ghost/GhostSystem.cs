@@ -546,13 +546,16 @@ namespace Content.Server.Ghost
             return ghost;
         }
 
+        /// <summary>
+        /// Checks whether the entity is allowed to ghost.
+        /// </summary>
         public bool CanEntityGhost(EntityUid uid, EntityUid mindId)
         {
             var entityCancelEv = new GhostAttemptEvent(mindId);
             RaiseLocalEvent(uid, ref entityCancelEv);
 
             if (entityCancelEv.Cancelled)
-                    return false;
+                return false;
 
             return true;
         }
@@ -573,9 +576,7 @@ namespace Content.Server.Ghost
             }
 
             if (playerEntity != null && !forced && !CanEntityGhost(playerEntity.Value, mindId))
-            {
                 return false;
-            }
 
             var handleEv = new GhostAttemptHandleEvent(mind, canReturnGlobal);
             RaiseLocalEvent(handleEv);
