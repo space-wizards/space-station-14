@@ -4,4 +4,11 @@ namespace Content.Shared.Madden;
 /// Component to keep track of which entities are a Maddened antag.
 /// </summary>
 [RegisterComponent]
-public sealed partial class MaddenedComponent : Component;
+public sealed partial class MaddenedComponent : Component
+{
+    [ViewVariables]
+    public bool IsMaddened;
+
+    [ViewVariables]
+    public TimeSpan? LastUnmaddened = null;
+}

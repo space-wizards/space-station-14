@@ -1,9 +1,11 @@
+using System.Linq;
 using Content.Server.Administration.Logs;
 using Content.Server.Administration.Managers;
 using Content.Server.Antag;
 using Content.Server.Chat.Systems;
 using Content.Server.Roles;
 using Content.Shared.Administration.Components;
+using Content.Shared.Antag;
 using Content.Shared.Database;
 using Content.Shared.Hands;
 using Content.Shared.Interaction.Events;
@@ -15,6 +17,7 @@ using Robust.Shared.Audio;
 using Robust.Shared.Containers;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Player;
+using Robust.Shared.Timing;
 
 namespace Content.Server.Madden;
 
@@ -30,6 +33,9 @@ public sealed partial class MaddenSystem : EntitySystem
     [Dependency] private IAdminManager _admin = default!;
     [Dependency] private ChatSystem _chatSystem = default!;
     [Dependency] private SharedContainerSystem _container = default!;
+    [Dependency] private IGameTiming _gameTiming = default!;
+
+    private TimeSpan AnnouncementCooldownPerItem = new TimeSpan(0, 3, 0);
 
     #region Subscriptions
 
@@ -61,9 +67,9 @@ public sealed partial class MaddenSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnBriefing(Entity<MaddenedRoleComponent> ent, ref GetBriefingEvent args)
     {
-        args.Briefing = (Loc.GetString("maddened-role-greeting"));
+        args.Append(Loc.GetString("maddened-role-greeting"));
     }
-
+    
     [SubscribeLocalEvent]
     private void OnMapInit(Entity<MaddeningComponent> ent, ref MapInitEvent args)
     {
@@ -123,22 +129,24 @@ public sealed partial class MaddenSystem : EntitySystem
         string? announcementSender = null,
         Entity<MaddeningComponent>? maddeningEnt = null)
     {
-        if (!_mind.TryGetMind(victim, out var mind, out _) || !TryComp<ActorComponent>(victim, out var actor))
+        if (!_mind.TryGetMind(victim, out var victimMind, out _) || !TryComp<ActorComponent>(victim, out var actor))
             return;
 
         if (_admin.IsAdmin(actor.PlayerSession))
             return;
-
-        if (HasComp<MaddenedComponent>(mind))
+        
+        EnsureComp<MaddenedComponent>(victim, out var maddenedComp);
+        if (maddenedComp.IsMaddened)
         {
             maddeningEnt?.Comp.MaddenedEntity = victim;
             return;
         }
-
+        
+        maddenedComp.IsMaddened = true;
+        
         EnsureComp<KillSignComponent>(victim);
-
-        EnsureComp<MaddenedComponent>(mind);
-        _role.MindAddRole(mind, "MindRoleMaddened");
+        
+        _role.MindAddRole(victimMind, "MindRoleMaddened");
         _antag.SendBriefing(victim, Loc.GetString("maddened-role-greeting"), Color.Silver, stinger);
         _adminLog.Add(LogType.AntagSelection,
             LogImpact.Extreme,
@@ -149,6 +157,10 @@ public sealed partial class MaddenSystem : EntitySystem
         if (announcementText is null || announcementSender is null)
             return;
 
+        if (maddenedComp.LastUnmaddened is not null &&
+            _gameTiming.CurTime < maddenedComp.LastUnmaddened + AnnouncementCooldownPerItem)
+            return;
+        
         _chatSystem.DispatchGlobalAnnouncement(Loc.GetString(announcementText),
             Loc.GetString(announcementSender),
             false,
@@ -161,7 +173,13 @@ public sealed partial class MaddenSystem : EntitySystem
             return;
 
         RemCompDeferred<KillSignComponent>(maddenedEnt.Value);
-        RemCompDeferred<MaddenedComponent>(mind);
+
+        if (TryComp<MaddenedComponent>(maddenedEnt.Value, out var maddened))
+        {
+            maddened.IsMaddened = false;
+            maddened.LastUnmaddened = _gameTiming.CurTime;
+        }
+
         _role.MindRemoveRole(mind, "MindRoleMaddened");
         _adminLog.Add(LogType.AntagSelection,
             LogImpact.High,
