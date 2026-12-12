@@ -1,4 +1,3 @@
-using Content.Client.Popups;
 using Content.Client.UserInterface.Controls;
 using Content.Shared.Mech;
 using Content.Shared.Mech.Components;
@@ -10,26 +9,14 @@ namespace Content.Client.Mech.Ui;
 [UsedImplicitly]
 public sealed partial class MechEquipmentRadialBoundUserInterface(EntityUid owner, Enum uiKey) : BoundUserInterface(owner, uiKey)
 {
-    [Dependency] private PopupSystem _popup = default!;
-
     private SimpleRadialMenu? _menu;
 
     protected override void Open()
     {
-        base.Open();
-
         if (!EntMan.TryGetComponent<MechComponent>(Owner, out var mech))
-        {
-            Close();
             return;
-        }
 
-        if (mech.EquipmentContainer.ContainedEntities.Count == 0)
-        {
-            _popup.PopupEntity(Loc.GetString("mech-radial-no-equipment"), Owner);
-            Close();
-            return;
-        }
+        base.Open();
 
         _menu = this.CreateWindow<SimpleRadialMenu>();
         _menu.SetButtons(ConvertToButtons(mech));

@@ -1,3 +1,4 @@
+using Content.Client.Popups;
 using Content.Shared.Mech;
 using Content.Shared.Mech.Components;
 using Content.Shared.Mech.Systems;
@@ -10,6 +11,7 @@ namespace Content.Client.Mech;
 public sealed partial class ClientMechSystem : MechSystem
 {
     [Dependency] private SpriteSystem _sprite = default!;
+    [Dependency] private PopupSystem _popup = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
 
     /// <summary>
@@ -23,6 +25,13 @@ public sealed partial class ClientMechSystem : MechSystem
 
         if (Vehicle.GetOperatorOrNull(mech.Owner) != args.Performer)
             return;
+
+        if (mech.Comp.EquipmentContainer.ContainedEntities.Count == 0)
+        {
+            _popup.PopupEntity(Loc.GetString("mech-radial-no-equipment"), mech.Owner);
+            args.Handled = true;
+            return;
+        }
 
         _ui.OpenUi(mech.Owner, MechUiKey.EquipmentRadial, args.Performer, predicted: true);
         args.Handled = true;
