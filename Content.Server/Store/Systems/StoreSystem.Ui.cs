@@ -215,12 +215,17 @@ public sealed partial class StoreSystem
             component.RefundAllowed = false;
         }
 
-        if (GetExtraLogInfo((uid, component), buyer, out var logExtraInfo, out var logImpact))
+        var logImpact = LogImpact.Low;
+        var logExtraInfo = "";
+        if (GetExtraLogInfo((uid, component), buyer, out var extraInfo, out var extraLogImpact))
         {
-            _admin.Add(LogType.StorePurchase,
-                logImpact.Value,
-                $"{ToPrettyString(buyer):player} purchased listing \"{ListingLocalisationHelpers.GetLocalisedNameOrEntityName(listing, ProtoMan)}\" from {ToPrettyString(uid)}{logExtraInfo}.");
+            logImpact = extraLogImpact.Value;
+            logExtraInfo = extraInfo;
         }
+
+        _admin.Add(LogType.StorePurchase,
+            logImpact,
+            $"{ToPrettyString(buyer):player} purchased listing \"{ListingLocalisationHelpers.GetLocalisedNameOrEntityName(listing, ProtoMan)}\" from {ToPrettyString(uid)}{logExtraInfo}.");
 
         listing.PurchaseAmount++; //track how many times something has been purchased
         if (msg.SoundSource != null && GetEntity(msg.SoundSource) != null)
