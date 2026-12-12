@@ -1,3 +1,4 @@
+using Content.Client.Popups;
 using Content.Client.UserInterface.Controls;
 using Content.Shared.Mech;
 using Content.Shared.Mech.Components;
@@ -10,6 +11,7 @@ namespace Content.Client.Mech.Ui;
 public sealed partial class MechEquipmentRadialUIController : UIController
 {
     [Dependency] private IEntityManager _entManager = default!;
+    [Dependency] private PopupSystem _popup = default!;
 
     private SimpleRadialMenu? _menu;
 
@@ -19,6 +21,13 @@ public sealed partial class MechEquipmentRadialUIController : UIController
     public void OpenRadialMenu(Entity<MechComponent> mech)
     {
         _menu?.Close();
+        _menu = null;
+
+        if (mech.Comp.EquipmentContainer.ContainedEntities.Count == 0)
+        {
+            _popup.PopupEntity(Loc.GetString("mech-radial-no-equipment"), mech.Owner);
+            return;
+        }
 
         _menu = UIManager.CreateWindow<SimpleRadialMenu>();
         var options = ConvertToButtons(mech.Comp);
