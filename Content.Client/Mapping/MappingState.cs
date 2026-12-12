@@ -429,13 +429,13 @@ public sealed partial class MappingState : GameplayStateBase
             {
                 matches.Add(prototype);
             }
-            else if (prototype.Prototype.ID.Contains(args.Text, OrdinalIgnoreCase)
-                    && !matches.Contains(prototype))
+            else if (prototype.Prototype.ID.Contains(args.Text, OrdinalIgnoreCase))
             {
                 matches.Add(prototype);
             }
         }
 
+        matches = matches.Distinct().ToList();
         matches.Sort(static (a, b) => string.Compare(a.Name, b.Name, OrdinalIgnoreCase));
 
         Screen.Prototypes.PrototypeList.Visible = false;
