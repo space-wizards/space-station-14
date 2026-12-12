@@ -28,6 +28,8 @@ namespace Content.Server.Database
         public event Action<DatabaseNotification>? OnNotificationReceived;
         private readonly ISerializationManager _serialization;
 
+        private static readonly int AllLogTypesCount = Enum.GetValues<LogType>().Length;
+
         /// <param name="opsLog">Sawmill to trace log database operations to.</param>
         public ServerDbBase(ISawmill opsLog, ISerializationManager serialization)
         {
@@ -749,21 +751,44 @@ namespace Content.Server.Database
 
         public async Task AddRoundPlayers(int id, Guid[] playerIds)
         {
+            if (playerIds.Length == 0)
+                return;
+
             await using var db = await GetDb();
+
+            var distinctPlayerIds = playerIds.Distinct()
+                                             .ToArray();
 
             // ReSharper disable once SuggestVarOrType_Elsewhere
             Dictionary<Guid, int> players = await db.DbContext.Player
-                .Where(player => playerIds.Contains(player.UserId))
+                .Where(player => distinctPlayerIds.Contains(player.UserId))
                 .ToDictionaryAsync(player => player.UserId, player => player.Id);
 
-            foreach (var player in playerIds)
+            var playerDbIds = distinctPlayerIds
+                .Select(player => players[player])
+                .Distinct()
+                .ToArray();
+
+            var values = new string[playerDbIds.Length];
+            var args = new object[playerDbIds.Length * 2];
+
+            for (var i = 0; i < playerDbIds.Length; i++)
             {
-                await db.DbContext.Database.ExecuteSqlAsync($"""
-INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}) ON CONFLICT DO NOTHING
-""");
+                // values are placeholders for sql params, example = ["({0}, {1})", "({2}, {3})"]
+                values[i] = $"({{{i * 2}}}, {{{i * 2 + 1}}})";
+                args[i * 2] = playerDbIds[i];
+                args[i * 2 + 1] = id;
             }
 
-            await db.DbContext.SaveChangesAsync();
+            var parametrizedSql = FormattableStringFactory.Create(
+                $"""
+                INSERT INTO player_round (players_id, rounds_id)
+                VALUES {string.Join(", ", values)}
+                ON CONFLICT DO NOTHING
+                """,
+                args
+            );
+            await db.DbContext.Database.ExecuteSqlAsync(parametrizedSql);
         }
 
         [return: NotNullIfNotNull(nameof(round))]
@@ -882,7 +907,8 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
                 query = query.Where(log => log.RoundId == filter.Round);
             }
 
-            if (filter.Types != null)
+            // The log window selects every type by default so just ignore the filter if it requests all.
+            if (filter.Types?.Count > 0 && filter.Types.Count != AllLogTypesCount)
             {
                 query = query.Where(log => filter.Types.Contains(log.Type));
             }
@@ -908,19 +934,19 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
                 {
                     query = query.Where(log =>
                         log.Players.Any(p => filter.AnyPlayers.Contains(p.PlayerUserId)) ||
-                        log.Players.Count == 0 && filter.IncludeNonPlayers);
+                        !log.Players.Any() && filter.IncludeNonPlayers);
                 }
 
                 if (filter.AllPlayers != null)
                 {
                     query = query.Where(log =>
                         log.Players.All(p => filter.AllPlayers.Contains(p.PlayerUserId)) ||
-                        log.Players.Count == 0 && filter.IncludeNonPlayers);
+                        !log.Players.Any() && filter.IncludeNonPlayers);
                 }
             }
             else
             {
-                query = query.Where(log => log.Players.Count == 0);
+                query = query.Where(log => !log.Players.Any());
             }
 
             if (filter.LastLogId != null)
@@ -934,13 +960,28 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
                 };
             }
 
-            query = filter.DateOrder switch
+            // During one round log_id and date should be following same order.
+            // This means we can return the logs already sorted by ID which is actually indexed.
+            if (filter.Round != null)
             {
-                DateOrder.Ascending => query.OrderBy(log => log.Date),
-                DateOrder.Descending => query.OrderByDescending(log => log.Date),
-                _ => throw new ArgumentOutOfRangeException(nameof(filter),
-                    $"Unknown {nameof(DateOrder)} value {filter.DateOrder}")
-            };
+                query = filter.DateOrder switch
+                {
+                    DateOrder.Ascending => query.OrderBy(log => log.Id),
+                    DateOrder.Descending => query.OrderByDescending(log => log.Id),
+                    _ => throw new ArgumentOutOfRangeException(nameof(filter),
+                        $"Unknown {nameof(DateOrder)} value {filter.DateOrder}")
+                };
+            }
+            else
+            {
+                query = filter.DateOrder switch
+                {
+                    DateOrder.Ascending => query.OrderBy(log => log.Date),
+                    DateOrder.Descending => query.OrderByDescending(log => log.Date),
+                    _ => throw new ArgumentOutOfRangeException(nameof(filter),
+                        $"Unknown {nameof(DateOrder)} value {filter.DateOrder}")
+                };
+            }
 
             const int hardLogLimit = 500_000;
             if (filter.Limit != null)
@@ -957,10 +998,11 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
 
         public async IAsyncEnumerable<string> GetAdminLogMessages(LogFilter? filter = null)
         {
-            await using var db = await GetDb();
+            var cancel = filter?.CancellationToken ?? default;
+            await using var db = await GetDb(cancel);
             var query = GetAdminLogsQuery(db.DbContext, filter);
 
-            await foreach (var log in query.Select(log => log.Message).AsAsyncEnumerable())
+            await foreach (var log in query.Select(log => log.Message).AsAsyncEnumerable().WithCancellation(cancel))
             {
                 yield return log;
             }
@@ -968,28 +1010,35 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
 
         public async IAsyncEnumerable<SharedAdminLog> GetAdminLogs(LogFilter? filter = null)
         {
-            await using var db = await GetDb();
-            var query = GetAdminLogsQuery(db.DbContext, filter);
-            query = query.Include(log => log.Players);
+            var cancel = filter?.CancellationToken ?? default;
+            await using var db = await GetDb(cancel);
+            // Drop json as the window doesn't care.
+            var query = GetAdminLogsQuery(db.DbContext, filter)
+                        .AsNoTracking()
+                        .Select(log =>
+                            new SharedAdminLog(
+                                log.Id,
+                                log.Type,
+                                log.Impact,
+                                log.Date,
+                                log.Message,
+                                log.Players.Select(p => p.PlayerUserId).ToArray()
+                            )
+                        );
 
-            await foreach (var log in query.AsAsyncEnumerable())
+            await foreach (var log in query.AsAsyncEnumerable().WithCancellation(cancel))
             {
-                var players = new Guid[log.Players.Count];
-                for (var i = 0; i < log.Players.Count; i++)
-                {
-                    players[i] = log.Players[i].PlayerUserId;
-                }
-
-                yield return new SharedAdminLog(log.Id, log.Type, log.Impact, log.Date, log.Message, players);
+                yield return log;
             }
         }
 
         public async IAsyncEnumerable<JsonDocument> GetAdminLogsJson(LogFilter? filter = null)
         {
-            await using var db = await GetDb();
+            var cancel = filter?.CancellationToken ?? default;
+            await using var db = await GetDb(cancel);
             var query = GetAdminLogsQuery(db.DbContext, filter);
 
-            await foreach (var json in query.Select(log => log.Json).AsAsyncEnumerable())
+            await foreach (var json in query.Select(log => log.Json).AsAsyncEnumerable().WithCancellation(cancel))
             {
                 yield return json;
             }
@@ -1093,14 +1142,9 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
 
             var date = DateTime.UtcNow.Subtract(TimeSpan.FromDays(days));
 
-            await foreach (var log in db.DbContext.UploadedResourceLog
-                               .Where(l => date > l.Date)
-                               .AsAsyncEnumerable())
-            {
-                db.DbContext.UploadedResourceLog.Remove(log);
-            }
-
-            await db.DbContext.SaveChangesAsync();
+            await db.DbContext.UploadedResourceLog
+                .Where(x => date > x.Date)
+                .ExecuteDeleteAsync();
         }
 
         #endregion
@@ -1223,13 +1267,14 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
         {
             await using var db = await GetDb();
 
-            var ban = await BanRecordQuery(db.DbContext)
+            var ban = await BanRecordQueryUntracked(db.DbContext)
                 .SingleOrDefaultAsync(b => b.Id == id);
 
             if (ban is null)
                 return null;
 
-            return await MakeBanNoteRecord(db.DbContext, ban);
+            var players = await GetBanNotePlayersUntracked(db.DbContext, [ban]);
+            return MakeBanNoteRecord(ban, players);
         }
 
         public async Task<List<IAdminRemarksRecord>> GetAllAdminRemarks(Guid player)
@@ -1439,9 +1484,10 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
             await db.DbContext.SaveChangesAsync();
         }
 
-        private static IQueryable<Ban> BanRecordQuery(ServerDbContext dbContext)
+        private static IQueryable<Ban> BanRecordQueryUntracked(ServerDbContext dbContext)
         {
             return dbContext.Ban
+                .AsNoTracking()
                 .Include(ban => ban.Unban)
                 .Include(ban => ban.Rounds!)
                 .ThenInclude(r => r.Round)
@@ -1451,15 +1497,16 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
                 .Include(ban => ban.Roles)
                 .Include(ban => ban.Hwids)
                 .Include(ban => ban.CreatedBy)
-                .Include(ban => ban.LastEditedBy)
-                .Include(ban => ban.Unban);
+                .Include(ban => ban.LastEditedBy);
         }
 
-        private async Task<BanNoteRecord> MakeBanNoteRecord(ServerDbContext dbContext, Ban ban)
+        private BanNoteRecord MakeBanNoteRecord(Ban ban, IReadOnlyDictionary<Guid, Player> players)
         {
-            var playerRecords = await AsyncSelect(ban.Players,
-                async bp => MakePlayerRecord(bp.UserId,
-                    await dbContext.Player.SingleOrDefaultAsync(p => p.UserId == bp.UserId)));
+            var playerRecords = ban.Players?
+                .Select(bp => MakePlayerRecord(
+                    bp.UserId,
+                    players.GetValueOrDefault(bp.UserId)))
+                .ToArray() ?? [];
 
             return new BanNoteRecord(
                 ban.Id,
@@ -1479,9 +1526,28 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
                     ? null
                     : MakePlayerRecord(
                         ban.Unban.UnbanningAdmin.Value,
-                        await dbContext.Player.SingleOrDefaultAsync(p => p.UserId == ban.Unban.UnbanningAdmin.Value)),
+                        players.GetValueOrDefault(ban.Unban.UnbanningAdmin.Value)),
                 NormalizeDatabaseTime(ban.Unban?.UnbanTime),
                 [..ban.Roles!.Select(br => new BanRoleDef(br.RoleType, br.RoleId))]);
+        }
+
+        private async Task<IReadOnlyDictionary<Guid, Player>> GetBanNotePlayersUntracked(ServerDbContext dbContext, IEnumerable<Ban> bans)
+        {
+            var userIds = bans
+                .SelectMany(b => b.Players?.Select(p => p.UserId) ?? [])
+                .Concat(bans
+                    .Select(b => b.Unban?.UnbanningAdmin)
+                    .OfType<Guid>())
+                .Distinct()
+                .ToArray();
+
+            if (userIds.Length == 0)
+                return new Dictionary<Guid, Player>();
+
+            return await dbContext.Player
+                .AsNoTracking()
+                .Where(p => userIds.Contains(p.UserId))
+                .ToDictionaryAsync(p => p.UserId);
         }
 
         // These two are here because they get converted into notes later
@@ -1489,15 +1555,16 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
         {
             // You can't group queries, as player will not always exist. When it doesn't, the
             // whole query returns nothing
-            var bans = await BanRecordQuery(db.DbContext)
+            var bans = await BanRecordQueryUntracked(db.DbContext)
                 .AsSplitQuery()
                 .Where(ban => ban.Players!.Any(bp => bp.UserId == user) && !ban.Hidden)
                 .ToArrayAsync();
 
-            var banNotes = new List<BanNoteRecord>();
+            var players = await GetBanNotePlayersUntracked(db.DbContext, bans);
+            var banNotes = new List<BanNoteRecord>(bans.Length);
             foreach (var ban in bans)
             {
-                var banNote = await MakeBanNoteRecord(db.DbContext, ban);
+                var banNote = MakeBanNoteRecord(ban, players);
 
                 banNotes.Add(banNote);
             }
@@ -1570,43 +1637,22 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
 
         public async Task<bool> UpsertIPIntelCache(DateTime time, IPAddress ip, float score)
         {
-            while (true)
-            {
-                try
-                {
-                    await using var db = await GetDb();
+            await using var db = await GetDb();
 
-                    var existing = await db.DbContext.IPIntelCache
-                        .Where(w => ip.Equals(w.Address))
-                        .SingleOrDefaultAsync();
+            await UpsertIPIntelCacheCore(
+                db.DbContext,
+                time,
+                ip,
+                score);
 
-                    if (existing == null)
-                    {
-                        var newCache = new IPIntelCache
-                        {
-                            Time = time,
-                            Address = ip,
-                            Score = score,
-                        };
-                        db.DbContext.IPIntelCache.Add(newCache);
-                    }
-                    else
-                    {
-                        existing.Time = time;
-                        existing.Score = score;
-                    }
-
-                    await Task.Delay(5000);
-
-                    await db.DbContext.SaveChangesAsync();
-                    return true;
-                }
-                catch (DbUpdateException)
-                {
-                    _opsLog.Warning("IPIntel UPSERT failed with a db exception... retrying.");
-                }
-            }
+            return true;
         }
+
+        protected abstract Task UpsertIPIntelCacheCore(
+            ServerDbContext db,
+            DateTime time,
+            IPAddress ip,
+            float score);
 
         public async Task<IPIntelCache?> GetIPIntelCache(IPAddress ip)
         {
@@ -1737,20 +1783,6 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
         public virtual void Shutdown()
         {
 
-        }
-
-        private static async Task<IEnumerable<TResult>> AsyncSelect<T, TResult>(
-            IEnumerable<T>? enumerable,
-            Func<T, Task<TResult>> selector)
-        {
-            var results = new List<TResult>();
-
-            foreach (var item in enumerable ?? [])
-            {
-                results.Add(await selector(item));
-            }
-
-            return [..results];
         }
 
         private static async Task<List<T>> ParallelCollect<T>(params IEnumerable<Func<Task<IEnumerable<T>>>> tasks)

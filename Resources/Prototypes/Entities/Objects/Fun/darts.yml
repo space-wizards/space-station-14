@@ -195,8 +195,8 @@
   - type: Sprite
     sprite: Objects/Fun/Darts/dartbox.rsi
     state: icon
-  - type: SpawnItemsOnUse
-    items:
-    - id: HypoDart
+  - type: SpawnTableOnUse
+    table:
+      id: HypoDart
     sound:
       path: /Audio/Effects/unwrap.ogg
