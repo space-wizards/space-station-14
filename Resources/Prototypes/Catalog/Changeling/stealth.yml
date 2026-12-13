@@ -13,7 +13,11 @@
       !type:StockCondition
       stock: 1
     target: Store
-  productComponents: ChangelingFleshClothingAbilityStoreDummy
+  effects:
+  - effect:
+      !type:AddComponentsFrom
+      entity: ChangelingFleshClothingAbilityStoreDummy
+    target: Buyer
 
 # Voice Mimicry
 - type: listing
@@ -70,7 +74,11 @@
       !type:StockCondition
       stock: 1
     target: Store
-  productComponents: ChangelingFakeMindshieldDummy
+  effects:
+  - effect:
+      !type:AddComponentsFrom
+      entity: ChangelingFakeMindshieldDummy
+    target: Buyer
 
 # Adaptive Camouflage
 - type: listing

@@ -337,6 +337,19 @@ public abstract partial class SharedStoreSystem : EntitySystem
         ent.Comp.ModifiedListings.Add(listingId, listing.Value);
         return true;
     }
+
+    /// <summary>
+    /// Ensures that a listing is allocated in <see cref="StoreComponent"/>.
+    /// Call this if you want to modify a listing,
+    /// and then set it back to the store dictionary after you're done.
+    /// </summary>
+    public bool TryEnsureListing(
+        Entity<StoreComponent> ent,
+        ProtoId<ListingPrototype> listingId,
+        [NotNullWhen(true)] out StoreListing? listing)
+    {
+        return TryEnsureListing(ent, ProtoMan.Index(listingId).ListingId, out listing);
+    }
 }
 
 [ByRefEvent]

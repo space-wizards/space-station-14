@@ -37,5 +37,8 @@
       count: 3
     lock: true
     target: Buyer
-  productEvent: !type:ChangelingUnlockHorrorEvent
-  raiseProductEventOnUser: true
+  effects:
+  - effect:
+      !type:RaiseEvent
+      event: !type:ChangelingUnlockHorrorEvent
+    target: Buyer

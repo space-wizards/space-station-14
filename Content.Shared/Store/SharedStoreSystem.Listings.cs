@@ -145,6 +145,11 @@ public abstract partial class SharedStoreSystem
         return !failed;
     }
 
+    protected bool TryGetTarget(ListingConditionTarget target, EntityUid buyer, EntityUid store)
+    {
+
+    }
+
     /// <summary>
     /// Returns the entity's mind entity, if it has one, to be used for listing conditions.
     /// If it doesn't have one, or is a mind entity already, it returns itself.

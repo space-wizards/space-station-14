@@ -6,6 +6,7 @@ using Content.Server.Stack;
 using Content.Server.Store.Components;
 using Content.Shared.Actions;
 using Content.Shared.Database;
+using Content.Shared.EntityEffects;
 using Content.Shared.FixedPoint;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Mind;
@@ -28,6 +29,7 @@ public sealed partial class StoreSystem
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private StackSystem _stack = default!;
     [Dependency] private MindShieldSystem _mindShield = default!;
+    [Dependency] private SharedEntityEffectsSystem _effects = default!;
 
     private void InitializeUi()
     {
@@ -126,13 +128,6 @@ public sealed partial class StoreSystem
             RaiseLocalEvent(uid, ev);
         }
 
-        //apply components
-        if (listingInfo.ProductComponents != null)
-        {
-            if (ProtoMan.Resolve(listingInfo.ProductComponents, out var productComponentsEntity))
-                EntityManager.AddComponents(buyer, productComponentsEntity.Components);
-        }
-
         //spawn entity
         if (listingInfo.ProductEntity != null)
         {
@@ -171,11 +166,10 @@ public sealed partial class StoreSystem
                 HandleRefundComp(uid, component, actionId.Value);
 
                 if (listingInfo.ProductUpgradeId != null
-                    && TryGetListing(listingInfo.ProductUpgradeId.Value, out var listingId)
-                    && component.ModifiedListings.TryGetValue(listingId.Value, out var upgradeListing))
+                    && TryEnsureListing((uid, component), listingInfo.ProductUpgradeId.Value, out var upgradeListing))
                 {
-                    upgradeListing.ProductActionEntity = actionId.Value;
-                    component.ModifiedListings[listingId.Value] = upgradeListing;
+                    upgradeListing = upgradeListing.Value with { ProductActionEntity = actionId.Value };
+                    component.ModifiedListings[upgradeListing.Value.ListingId] = upgradeListing.Value;
                 }
             }
         }
@@ -211,17 +205,26 @@ public sealed partial class StoreSystem
                 HandleRefundComp(uid, component, upgradeActionId.Value);
         }
 
-        if (listingInfo.ProductEvent != null)
-        {
-            if (!listingInfo.RaiseProductEventOnUser)
-                RaiseLocalEvent(listingInfo.ProductEvent);
-            else
-                RaiseLocalEvent(buyer, listingInfo.ProductEvent);
-        }
-
         if (listingInfo.DisableRefund)
         {
             component.RefundAllowed = false;
+        }
+
+        if (listingInfo.Effects != null)
+        {
+            foreach (var entry in listingInfo.Effects)
+            {
+                var target = entry.Target switch
+                {
+                    ListingConditionTarget.Buyer => buyer,
+                    ListingConditionTarget.Mind => GetBuyerMind(buyer),
+                    ListingConditionTarget.Store => uid,
+                    _ => throw new ArgumentOutOfRangeException(),
+                };
+
+                if (target != null)
+                    _effects.TryApplyEffect(target.Value, entry.Effect)
+            }
         }
 
         //log dat shit.

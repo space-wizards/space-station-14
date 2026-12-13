@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Shared.EntityConditions;
+using Content.Shared.EntityEffects;
 using Content.Shared.FixedPoint;
 using Content.Shared.Store.Components;
 using Content.Shared.StoreDiscount.Components;
@@ -16,7 +17,7 @@ namespace Content.Shared.Store;
 ///     or a custom listing which was added explicitly to a store.
 /// </summary>
 [DataDefinition, Serializable, NetSerializable]
-public sealed partial class ListingData : IEquatable<ListingData>, IRobustCloneable<ListingData>
+public sealed partial class ListingData : IRobustCloneable<ListingData>
 {
     public ListingData()
     {
@@ -30,17 +31,15 @@ public sealed partial class ListingData : IEquatable<ListingData>, IRobustClonea
         other.Icon,
         other.Priority,
         other.ProductEntity,
-        other.ProductComponents,
         other.ProductAction,
         other.ProductUpgradeId,
-        other.ProductEvent,
-        other.RaiseProductEventOnUser,
         other.DefaultCategories,
         other.Cost,
         other.RestockTime,
         other.DiscountDownTo,
         other.DisableRefund,
-        other.ApplyToMob
+        other.ApplyToMob,
+        other.Effects
     )
     {
 
@@ -54,17 +53,15 @@ public sealed partial class ListingData : IEquatable<ListingData>, IRobustClonea
         SpriteSpecifier? icon,
         int priority,
         EntProtoId? productEntity,
-        EntProtoId? productComponents,
         EntProtoId? productAction,
         ProtoId<ListingPrototype>? productUpgradeId,
-        object? productEvent,
-        bool raiseProductEventOnUser,
         IReadOnlySet<ProtoId<StoreCategoryPrototype>> categories,
         IReadOnlyDictionary<ProtoId<CurrencyPrototype>, FixedPoint2> originalCost,
         TimeSpan restockTime,
         Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2> dataDiscountDownTo,
         bool disableRefund,
-        bool applyToMob
+        bool applyToMob,
+        ListingEffectEntry[]? effects
     )
     {
         Name = name;
@@ -74,17 +71,15 @@ public sealed partial class ListingData : IEquatable<ListingData>, IRobustClonea
         Icon = icon;
         Priority = priority;
         ProductEntity = productEntity;
-        ProductComponents = productComponents;
         ProductAction = productAction;
         ProductUpgradeId = productUpgradeId;
-        ProductEvent = productEvent;
-        RaiseProductEventOnUser = raiseProductEventOnUser;
         Categories = new HashSet<ProtoId<StoreCategoryPrototype>>(categories);
         Cost = originalCost;
         RestockTime = restockTime;
         DiscountDownTo = new Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2>(dataDiscountDownTo);
         DisableRefund = disableRefund;
         ApplyToMob = applyToMob;
+        Effects = effects;
     }
 
     /// <summary>
@@ -143,14 +138,9 @@ public sealed partial class ListingData : IEquatable<ListingData>, IRobustClonea
     [DataField]
     public int Priority { get; private set; }
 
-    /// <summary>
-    /// A dummy entity containing the components to be added to the buyer if the listing is bought.
-    /// </summary>
-    /// <remarks>
-    /// We use an EntProtoId rather than a ComponentRegistry to keep ListingData equatable.
-    /// </remarks>
-    [DataField]
-    public EntProtoId? ProductComponents { get; private set; }
+    // TODO when EntityEffects will have their own context for variables available,
+    // refunds, actions and product entity here should be refactored to be Entity effects instead.
+    // Currently there's too much boilerplate logic which is annoying.
 
     /// <summary>
     /// The entity that is given when the listing is purchased.
@@ -172,15 +162,6 @@ public sealed partial class ListingData : IEquatable<ListingData>, IRobustClonea
     public ProtoId<ListingPrototype>? ProductUpgradeId { get; private set; }
 
     /// <summary>
-    /// The event that is broadcast when the listing is purchased.
-    /// </summary>
-    [DataField]
-    public object? ProductEvent { get; private set; }
-
-    [DataField]
-    public bool RaiseProductEventOnUser { get; private set; }
-
-    /// <summary>
     /// Used to delay purchase of some items.
     /// </summary>
     [DataField]
@@ -199,46 +180,17 @@ public sealed partial class ListingData : IEquatable<ListingData>, IRobustClonea
     public bool DisableRefund { get; private set; }
 
     /// <summary>
-    /// Whether to apply the store listing to the player mob rather than the player mind.
+    /// Whether to apply the store listing's added actions to the player mob rather than the player mind.
     /// </summary>
     [DataField]
     public bool ApplyToMob { get; private set; }
 
-    public bool Equals(ListingData? listing)
-    {
-        if (listing == null)
-            return false;
-
-        //simple conditions
-        if (Priority != listing.Priority ||
-            Name != listing.Name ||
-            Description != listing.Description ||
-            ProductEntity != listing.ProductEntity ||
-            ProductComponents != listing.ProductComponents ||
-            ProductAction != listing.ProductAction ||
-            ProductEvent?.GetType() != listing.ProductEvent?.GetType() ||
-            RestockTime != listing.RestockTime ||
-            DisableRefund != listing.DisableRefund ||
-            ApplyToMob != listing.ApplyToMob)
-            return false;
-
-        if (Icon != null && !Icon.Equals(listing.Icon))
-            return false;
-
-        // more complicated conditions that eat perf. these don't really matter
-        // as much because you will very rarely have to check these.
-        if (!DefaultCategories.OrderBy(x => x).SequenceEqual(listing.DefaultCategories.OrderBy(x => x)))
-            return false;
-
-        if (!Cost.OrderBy(x => x).SequenceEqual(listing.Cost.OrderBy(x => x)))
-            return false;
-
-        if (Conditions != null && listing.Conditions != null &&
-            Conditions.SequenceEqual(listing.Conditions))
-            return false;
-
-        return true;
-    }
+    /// <summary>
+    /// Effects to apply when the listing is bought.
+    /// </summary>
+    [NonSerialized]
+    [DataField(serverOnly: true)]
+    public ListingEffectEntry[]? Effects;
 
     // TODO ideally cloning the whole listing during serialization should not happen as it's too slow,
     // but it requires nested delta states which aren't in RT yet. Yeah.
@@ -251,46 +203,15 @@ public sealed partial class ListingData : IEquatable<ListingData>, IRobustClonea
             Icon,
             Priority,
             ProductEntity,
-            ProductComponents,
             ProductAction,
             ProductUpgradeId,
-            ProductEvent,
-            RaiseProductEventOnUser,
             DefaultCategories,
             Cost,
             RestockTime,
             DiscountDownTo,
             DisableRefund,
-            ApplyToMob);
-    }
-
-    public override bool Equals(object? obj)
-    {
-        return Equals(obj as ListingData);
-    }
-
-    public override int GetHashCode()
-    {
-        var hashCode = new HashCode();
-        hashCode.Add(Categories);
-        hashCode.Add(Conditions);
-        hashCode.Add(Name);
-        hashCode.Add(DiscountCategory);
-        hashCode.Add(Description);
-        hashCode.Add(Cost);
-        hashCode.Add(Icon);
-        hashCode.Add(Priority);
-        hashCode.Add(ProductComponents);
-        hashCode.Add(ProductEntity);
-        hashCode.Add(ProductAction);
-        hashCode.Add(ProductUpgradeId);
-        hashCode.Add(ProductEvent);
-        hashCode.Add(RaiseProductEventOnUser);
-        hashCode.Add(RestockTime);
-        hashCode.Add(DiscountDownTo);
-        hashCode.Add(DisableRefund);
-        hashCode.Add(ApplyToMob);
-        return hashCode.ToHashCode();
+            ApplyToMob,
+            Effects);
     }
 }
 
@@ -695,6 +616,31 @@ public enum ListingConditionTarget : byte
     Buyer,
     Mind,
     Store,
+}
+
+/// <summary>
+/// An entry of the listing effects.
+/// </summary>
+[DataDefinition]
+public readonly partial record struct ListingEffectEntry
+{
+    /// <summary>
+    /// The effect to apply to the target entity.
+    /// </summary>
+    [DataField(required: true)]
+    public readonly EntityEffect Effect;
+
+    /// <summary>
+    /// A target to apply the effect to.
+    /// </summary>
+    [DataField(required: true)] // Marked as required for prototype clarity
+    public readonly ListingConditionTarget Target;
+
+    /// <summary>
+    /// An optional User to be passed into the entity effect.
+    /// </summary>
+    [DataField]
+    public readonly ListingConditionTarget? User;
 }
 
 /// <summary>
