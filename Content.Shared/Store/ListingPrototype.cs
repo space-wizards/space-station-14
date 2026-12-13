@@ -323,7 +323,10 @@ public partial struct StoreListing : IEquatable<StoreListing>, IRobustCloneable<
     [DataField]
     public HashSet<ProtoId<StoreCategoryPrototype>>? CustomCategories;
 
-    private IReadOnlyDictionary<ProtoId<CurrencyPrototype>, FixedPoint2>? _costModified;
+    /// <summary>
+    /// Cached cost of the listing.
+    /// </summary>
+    private Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2>? _costModified;
 
     /// <summary>
     /// Map of values, by which calculated cost should be modified, with modification sourceId.
@@ -345,17 +348,25 @@ public partial struct StoreListing : IEquatable<StoreListing>, IRobustCloneable<
         Data = listingData.Clone();
     }
 
-    public StoreListing(ListingId id, ListingData listingData, EntityUid? productActionEntity, int purchaseAmount)
+    public StoreListing(
+        ListingId id,
+        ListingData listingData,
+        EntityUid? productActionEntity,
+        int purchaseAmount,
+        Dictionary<string, Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2>> costModifiersBySourceId)
     {
         ID = id;
         Data = listingData.Clone();
         ProductActionEntity = productActionEntity;
         PurchaseAmount = purchaseAmount;
+        CostModifiersBySourceId = costModifiersBySourceId;
     }
 
     public StoreListing Clone()
     {
-        return new StoreListing(ID, Data, ProductActionEntity, PurchaseAmount);
+        var listing = new StoreListing(ID, Data, ProductActionEntity, PurchaseAmount, CostModifiersBySourceId);
+        listing.EnsureModifiers();
+        return listing;
     }
 
     /// <summary> Marker, if cost of listing item have any modifiers. </summary>
@@ -366,9 +377,15 @@ public partial struct StoreListing : IEquatable<StoreListing>, IRobustCloneable<
     {
         get
         {
-            return _costModified ??= CostModifiersBySourceId.Count == 0
-                ? new Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2>(Data.Cost)
-                : ApplyAllModifiers();
+            if (!IsCostModified)
+                return Data.Cost;
+
+            if (_costModified != null)
+                return _costModified;
+
+            _costModified = new Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2>();
+            ApplyAllModifiers(_costModified);
+            return _costModified;
         }
     }
 
@@ -378,9 +395,8 @@ public partial struct StoreListing : IEquatable<StoreListing>, IRobustCloneable<
     public void AddCostModifier(string modifierSourceId, Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2> modifiers)
     {
         CostModifiersBySourceId.TryAdd(modifierSourceId, modifiers);
-
-        if (_costModified != null)
-            _costModified = ApplyAllModifiers();
+        _costModified ??= new Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2>();
+        ApplyAllModifiers(_costModified);
     }
 
     /// <summary> Remove cost modifier with passed sourceId. </summary>
@@ -389,7 +405,7 @@ public partial struct StoreListing : IEquatable<StoreListing>, IRobustCloneable<
         CostModifiersBySourceId.Remove(modifierSourceId);
         if (_costModified != null)
         {
-            _costModified = ApplyAllModifiers();
+            ApplyAllModifiers(_costModified);
         }
     }
 
@@ -441,15 +457,28 @@ public partial struct StoreListing : IEquatable<StoreListing>, IRobustCloneable<
 
     }
 
-    private Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2> ApplyAllModifiers()
+    private void ApplyAllModifiers(Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2> dict)
     {
-        var dictionary = new Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2>(Data.Cost);
-        foreach (var (_, modifier) in CostModifiersBySourceId)
+        dict.Clear();
+
+        foreach (var (id, cost) in Data.Cost)
         {
-            ApplyModifier(dictionary, modifier);
+            dict.Add(id, cost);
         }
 
-        return dictionary;
+        foreach (var (_, modifier) in CostModifiersBySourceId)
+        {
+            ApplyModifier(dict, modifier);
+        }
+    }
+
+    private void EnsureModifiers()
+    {
+        if (!IsCostModified)
+            return;
+
+        _costModified ??= new Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2>();
+        ApplyAllModifiers(_costModified);
     }
 
     private void ApplyModifier(
@@ -459,16 +488,16 @@ public partial struct StoreListing : IEquatable<StoreListing>, IRobustCloneable<
     {
         foreach (var (currency, modifyBy) in modifier)
         {
-            if (applyTo.TryGetValue(currency, out var currentAmount))
+            if (!applyTo.TryGetValue(currency, out var currentAmount))
+                continue;
+
+            var modifiedAmount = currentAmount + modifyBy;
+            if (modifiedAmount < 0)
             {
-                var modifiedAmount = currentAmount + modifyBy;
-                if (modifiedAmount < 0)
-                {
-                    modifiedAmount = 0;
-                    // no negative cost allowed
-                }
-                applyTo[currency] = modifiedAmount;
+                modifiedAmount = 0;
+                // no negative cost allowed
             }
+            applyTo[currency] = modifiedAmount;
         }
     }
 
