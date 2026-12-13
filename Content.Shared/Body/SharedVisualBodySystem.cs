@@ -15,8 +15,9 @@ namespace Content.Shared.Body;
 public abstract partial class SharedVisualBodySystem : EntitySystem
 {
     [Dependency] private MarkingManager _marking = default!;
-    [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private SharedContainerSystem _container = default!;
+
     [Dependency] private EntityQuery<AppearanceComponent> _appearanceQuery = default!;
 
     public override void Initialize()

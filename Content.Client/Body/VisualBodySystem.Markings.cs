@@ -57,8 +57,6 @@ public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<Vis
     /// <summary>
     ///     Adds the markings associated with a specific organ to the sprite layers of a body.
     /// </summary>
-    /// <param name="ent">An organ with markings applied to it.</param>
-    /// <param name="target">The visual body entity containing this organ.</param>
     private void ApplyMarkings(Entity<SpriteComponent?> target,
         Dictionary<EntityUid, List<Marking>> appliedMarkingsByTarget,
         Enum layer,
@@ -264,8 +262,8 @@ public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<Vis
     /// <summary>
     ///     Removes the sprite layers for every marking applied to an organ.
     /// </summary>
-    /// <param name="ent">An organ with markings applied to it.</param>
     /// <param name="target">The visual body of the entity.</param>
+    [Access(typeof(VisualBodySystem), Other = AccessPermissions.None)]
     public void RemoveMarkings(EntityUid uid, Entity<SpriteComponent?> target, Dictionary<EntityUid, List<Marking>>? appliedMarkingsByTarget = null)
     {
         if (!Resolve(target, ref target.Comp))

@@ -1,7 +1,6 @@
 using Content.Shared.DragDrop;
 using JetBrains.Annotations;
 using Robust.Shared.Containers;
-using Robust.Shared.Network;
 
 namespace Content.Shared.Body;
 
@@ -22,7 +21,6 @@ public sealed partial class BodySystem : EntitySystem
 
     [Dependency] private EntityQuery<BodyComponent> _bodyQuery = default!;
     [Dependency] private EntityQuery<OrganComponent> _organQuery = default!;
-    [Dependency] private INetManager _net = default!;
 
     public override void Initialize()
     {
@@ -79,8 +77,6 @@ public sealed partial class BodySystem : EntitySystem
 
         if (!_organQuery.TryComp(args.Entity, out var organ))
             return;
-
-
 
         var body = new OrganRemovedFromEvent(args.Entity);
         RaiseLocalEvent(ent, ref body);

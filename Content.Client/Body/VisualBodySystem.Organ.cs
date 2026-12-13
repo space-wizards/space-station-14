@@ -111,6 +111,7 @@ public sealed partial class VisualOrganVisualizer : VisualizerSystem<VisualOrgan
         }
     }
 
+    [Access(typeof(VisualBodySystem), Other = AccessPermissions.None)]
     public void RemoveVisual(Entity<SpriteComponent?> target, Enum layer)
     {
         if (!Resolve(target.Owner, ref target.Comp, false))

@@ -12,5 +12,9 @@ namespace Content.Client.Body;
 [RegisterComponent]
 public sealed partial class VisualBodyClientComponent : Component
 {
+    /// <summary>
+    /// This is used to track which entity markings are applied to and to track which markings have layers.
+    /// This is needed for layer cleanup after organs are removed.
+    /// </summary>
     public Dictionary<EntityUid, List<Marking>> AppliedMarkingsByTarget = new();
 }

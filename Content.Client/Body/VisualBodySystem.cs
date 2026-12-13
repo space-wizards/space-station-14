@@ -31,6 +31,7 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
     {
         base.OnOrganGotInserted(ent, ref args);
 
+        // This is required as when leaving PVS range the organ removal is triggered
         if (_appearanceQuery.TryComp(ent, out var appearance))
             _appearance.QueueUpdate(ent, appearance);
     }
@@ -48,6 +49,7 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
     {
         base.OnMarkingsGotInserted(ent, ref args);
 
+        // This is required as when leaving PVS range the organ removal is triggered
         if (_appearanceQuery.TryComp(ent, out var appearance))
             _appearance.QueueUpdate(ent, appearance);
     }
