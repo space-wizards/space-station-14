@@ -16,8 +16,7 @@
       - !type:HealthChange
         damage:
           types:
-            Poison: 0.55
-            Blunt: 1.1 # meant to be slightly more than tricordrazine heals
+            Poison: 1 # changing this because tric makes this nonviable now
       # OD
       - !type:HealthChange
         conditions:
