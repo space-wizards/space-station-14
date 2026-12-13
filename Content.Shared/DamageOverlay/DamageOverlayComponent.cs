@@ -29,12 +29,6 @@ public sealed partial class DamageOverlayComponent : Component
     public float CritLevel;
 
     /// <summary>
-    /// Used for lerping the white overlay from <see cref="CritLevel"/> when the entity dies.
-    /// </summary>
-    [DataField, AutoNetworkedField]
-    public float DeadLevel;
-
-    /// <summary>
     /// Darkens your screen around the edges based on how much asphyxiation damage you have.
     /// </summary>
     [DataField, AutoNetworkedField]

@@ -3,6 +3,7 @@ using System.Linq;
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Fixtures.Attributes;
 using Content.IntegrationTests.NUnit.Constraints;
+using Content.Server.Atmos.Components;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Prototypes;
@@ -116,6 +117,8 @@ public sealed class SuicideCommandTests : GameTest
 
         await Server.WaitPost(() =>
         {
+            // Don't want barotrauma ticking and causing damage.
+            SEntMan.RemoveComponent<BarotraumaComponent>(player);
             Assume.That(_sDamageableSystem.TryChangeDamage(player, new DamageSpecifier(slashProto, FixedPoint2.New(46.5))));
         });
 

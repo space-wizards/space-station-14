@@ -53,7 +53,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: Blood
-        Quantity: 50
+        Quantity: 100
   - type: ReplacementAccent
     accent: mouse
   - type: MeleeWeapon
@@ -142,7 +142,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: CopperBlood
-        Quantity: 50
+        Quantity: 100
   - type: Tag
     tags:
     - VimPilot
@@ -197,7 +197,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: Blood
-        Quantity: 100
+        Quantity: 200
   - type: NpcFactionMember
     factions:
     - Passive
@@ -242,7 +242,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: Blood
-        Quantity: 300
+        Quantity: 600
     # if you fuck with the gorilla he will harambe you
   - type: MeleeWeapon
     soundHit:
@@ -430,7 +430,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: Blood
-        Quantity: 150
+        Quantity: 300
   - type: Damageable
     damageModifierSet: Scale
   - type: Tag
@@ -485,7 +485,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: Blood
-        Quantity: 50
+        Quantity: 100
 
 - type: entity
   name: frog
@@ -544,7 +544,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: Blood
-        Quantity: 50
+        Quantity: 100
   - type: Tag
     tags:
     - VimPilot
@@ -637,7 +637,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: Blood
-        Quantity: 50
+        Quantity: 100
 
 - type: entity
   parent: MobParrotBase
@@ -826,7 +826,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: Blood
-        Quantity: 50
+        Quantity: 100
   - type: Damageable
     damageModifierSet: Scale
 
@@ -1016,7 +1016,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: Blood
-        Quantity: 100
+        Quantity: 200
   - type: MeleeWeapon
     angle: 0
     animation: WeaponArcBite
@@ -1178,7 +1178,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: DemonsBlood
-        Quantity: 150
+        Quantity: 300
   - type: Damageable
     damageModifierSet: Infernal
   - type: Injurable
@@ -1601,7 +1601,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: Sap
-        Quantity: 60
+        Quantity: 120
   - type: DamageStateVisuals
     states:
       Alive:
@@ -1705,7 +1705,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: Blood
-        Quantity: 300
+        Quantity: 600
     # Horns though
   - type: MeleeWeapon
     damage:

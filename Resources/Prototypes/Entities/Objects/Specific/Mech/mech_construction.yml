@@ -36,7 +36,7 @@
   - type: Sprite
     drawdepth: Items
     noRot: false
-    sprite: Objects/Specific/Mech/ripley_construction.rsi
+    sprite: Objects/Specific/Mech/Construction/ripley_construction.rsi
 
 - type: entity
   id: BaseRipleyPartItem
@@ -71,7 +71,7 @@
         whitelist:
           tags:
           - RipleyRLeg
-    sprite: Objects/Specific/Mech/ripley_construction.rsi
+    sprite: Objects/Specific/Mech/Construction/ripley_construction.rsi
   - type: ContainerContainer
     containers:
       mech-assembly-container: !type:Container
@@ -97,7 +97,7 @@
   parent: BaseRipleyPartItem
   id: RipleyLArm
   name: ripley left arm
-  description: The left arm of the Ripley APLU. It belongs on the chassis of the mech.
+  description: The left arm of the Ripley APLU. It belongs on the harness of the mech.
   components:
   - type: Sprite
     state: ripley_l_arm
@@ -109,7 +109,7 @@
   parent: BaseRipleyPartItem
   id: RipleyLLeg
   name: ripley left leg
-  description: The left leg of the Ripley APLU. It belongs on the chassis of the mech.
+  description: The left leg of the Ripley APLU. It belongs on the harness of the mech.
   components:
   - type: Sprite
     state: ripley_l_leg
@@ -121,7 +121,7 @@
   parent: BaseRipleyPartItem
   id: RipleyRLeg
   name: ripley right leg
-  description: The right leg of the Ripley APLU. It belongs on the chassis of the mech.
+  description: The right leg of the Ripley APLU. It belongs on the harness of the mech.
   components:
   - type: Sprite
     state: ripley_r_leg
@@ -133,7 +133,7 @@
   parent: BaseRipleyPartItem
   id: RipleyRArm
   name: ripley right arm
-  description: The right arm of the Ripley APLU. It belongs on the chassis of the mech.
+  description: The right arm of the Ripley APLU. It belongs on the harness of the mech.
   components:
   - type: Sprite
     state: ripley_r_arm
@@ -151,7 +151,7 @@
   - type: Sprite
     drawdepth: Items
     noRot: false
-    sprite: Objects/Specific/Mech/honker_construction.rsi
+    sprite: Objects/Specific/Mech/Construction/honker_construction.rsi
 
 - type: entity
   id: BaseHonkerPartItem
@@ -186,7 +186,7 @@
         whitelist:
           tags:
           - HonkerRLeg
-    sprite: Objects/Specific/Mech/honker_construction.rsi
+    sprite: Objects/Specific/Mech/Construction/honker_construction.rsi
   - type: ContainerContainer
     containers:
       mech-assembly-container: !type:Container
@@ -266,7 +266,7 @@
   - type: Sprite
     drawdepth: Items
     noRot: false
-    sprite: Objects/Specific/Mech/hamtr_construction.rsi
+    sprite: Objects/Specific/Mech/Construction/hamtr_construction.rsi
 
 - type: entity
   id: BaseHamtrPartItem
@@ -301,7 +301,7 @@
         whitelist:
           tags:
           - HamtrRLeg
-    sprite: Objects/Specific/Mech/hamtr_construction.rsi
+    sprite: Objects/Specific/Mech/Construction/hamtr_construction.rsi
   - type: ContainerContainer
     containers:
       mech-assembly-container: !type:Container
@@ -327,7 +327,7 @@
   parent: BaseHamtrPartItem
   id: HamtrLArm
   name: HAMTR left arm
-  description: The left arm of the HAMTR. It belongs on the chassis of the mech.
+  description: The left arm of the HAMTR. It belongs on the harness of the mech.
   components:
   - type: Sprite
     state: hamtr_l_arm
@@ -339,7 +339,7 @@
   parent: BaseHamtrPartItem
   id: HamtrLLeg
   name: HAMTR left leg
-  description: The left leg of the HAMTR. It belongs on the chassis of the mech.
+  description: The left leg of the HAMTR. It belongs on the harness of the mech.
   components:
   - type: Sprite
     state: hamtr_l_leg
@@ -351,7 +351,7 @@
   parent: BaseHamtrPartItem
   id: HamtrRLeg
   name: HAMTR right leg
-  description: The right leg of the HAMTR. It belongs on the chassis of the mech.
+  description: The right leg of the HAMTR. It belongs on the harness of the mech.
   components:
   - type: Sprite
     state: hamtr_r_leg
@@ -363,7 +363,7 @@
   parent: BaseHamtrPartItem
   id: HamtrRArm
   name: HAMTR right arm
-  description: The right arm of the HAMTR. It belongs on the chassis of the mech.
+  description: The right arm of the HAMTR. It belongs on the harness of the mech.
   components:
   - type: Sprite
     state: hamtr_r_arm
@@ -381,7 +381,7 @@
   - type: Sprite
     drawdepth: Items
     noRot: false
-    sprite: Objects/Specific/Mech/vim_construction.rsi
+    sprite: Objects/Specific/Mech/Construction/vim_construction.rsi
 
 - type: entity
   parent: BaseVimPart
@@ -412,7 +412,7 @@
         whitelist:
           tags:
           - BorgLeg
-    sprite: Objects/Specific/Mech/vim_construction.rsi
+    sprite: Objects/Specific/Mech/Construction/vim_construction.rsi
   - type: ContainerContainer
     containers:
       mech-assembly-container: !type:Container
