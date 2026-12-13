@@ -10,7 +10,7 @@
   startingGear: ChemistGear
   icon: "JobIconChemist"
   supervisors: job-supervisors-cmo
-  guides: [ Chemist ]
+  guides: [ OffbrandChemist ]
   access:
   - Medical
   - Chemistry

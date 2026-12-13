@@ -53,6 +53,7 @@ wound-count-modifier-exterior =
 
 wound-incision-examine = [color=yellow]open incision{-wound-plural-modifier-s(count: $count)}[/color]
 wound-ribcage-open-examine = [color=yellow]open ribcage{-wound-plural-modifier-s(count: $count)}[/color]
+wound-internal-cut-tendon = [color=red]cut tendon{-wound-plural-modifier-s(count: $count)}[/color]
 
 wound-bruise-80 = [color=crimson]monumental bruise{-wound-plural-modifier-s(count: $count)}[/color]
 wound-bruise-50 = [color=crimson]huge bruise{-wound-plural-modifier-s(count: $count)}[/color]
