@@ -1,6 +1,7 @@
 using Content.Shared.Actions;
 using Content.Shared.Actions.Components;
 using Content.Shared.Buckle.Components;
+using Content.Shared.Cuffs;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Events;
 using Content.Shared.Damage.ForceSay;
@@ -56,7 +57,7 @@ public sealed partial class SleepingSystem : EntitySystem
         SubscribeLocalEvent<MobStateComponent, WakeActionEvent>(OnWakeAction);
         SubscribeLocalEvent<MobStateComponent, SleepActionEvent>(OnSleepAction);
 
-        SubscribeLocalEvent<SleepingComponent, DamageChangedEvent>(OnDamageChanged);
+        SubscribeLocalEvent<SleepingComponent, DamageDealtEvent>(OnDamageDealt);
         SubscribeLocalEvent<SleepingComponent, EntityZombifiedEvent>(OnZombified);
         SubscribeLocalEvent<SleepingComponent, MobStateChangedEvent>(OnMobStateChanged);
         SubscribeLocalEvent<SleepingComponent, ComponentInit>(OnCompInit);
@@ -205,6 +206,12 @@ public sealed partial class SleepingSystem : EntitySystem
         args.Cancelled = true;
     }
 
+    [SubscribeLocalEvent]
+    private void OnIncapCuffCheck(Entity<SleepingComponent> ent, ref CheckIncapacitatedCuffEvent args)
+    {
+        args.Incapacitated = true;
+    }
+
     private void OnExamined(Entity<SleepingComponent> ent, ref ExaminedEvent args)
     {
         if (args.IsInDetailsRange)
@@ -245,12 +252,12 @@ public sealed partial class SleepingSystem : EntitySystem
     /// <summary>
     /// Wake up on taking an instance of damage at least the value of WakeThreshold.
     /// </summary>
-    private void OnDamageChanged(Entity<SleepingComponent> ent, ref DamageChangedEvent args)
+    private void OnDamageDealt(Entity<SleepingComponent> ent, ref DamageDealtEvent args)
     {
-        if (!args.DamageIncreased || args.DamageDelta == null)
+        if (!args.AnyPositive)
             return;
 
-        if (args.DamageDelta.GetTotal() >= ent.Comp.WakeThreshold)
+        if (args.Total >= ent.Comp.WakeThreshold)
             TryWaking((ent, ent.Comp));
     }
 

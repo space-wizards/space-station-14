@@ -91,6 +91,7 @@
   - CableDetStack1
   - EmptyDetonator
   - ExplosivePayload
+  - GrenadeFrag
   - GrenadeBlast
   - GrenadeEMP
   - GrenadeFlash
@@ -120,8 +121,6 @@
   - MagazinePistolSubMachineGunUranium
   - MagazineRifleIncendiary
   - MagazineRifleUranium
-  - MagazineShotgunBeanbag
-  - MagazineShotgunIncendiary
   - SpeedLoaderMagnumIncendiary
   - SpeedLoaderMagnumUranium
 

@@ -57,7 +57,7 @@
   - type: Explosive # Powerful explosion in a very small radius. Doesn't break underplating.
     explosionType: DemolitionCharge
     totalIntensity: 60
-    intensitySlope: 5
+    intensitySlope: 3
     maxIntensity: 30
     canCreateVacuum: false
   - type: StickyVisualizer
@@ -100,7 +100,7 @@
     price: 625 # 5000 for a bundle of 8
 
 - type: entity
-  parent: [ BasePlasticExplosive, BaseSecurityCargoContraband ]
+  parent: [ BasePlasticExplosive, BaseCargoContraband ]
   id: SeismicCharge
   name: seismic charge
   description: Concussion based explosive designed to destroy large amounts of rock.
@@ -121,6 +121,5 @@
   - type: Explosive
     explosionType: Cryo
     totalIntensity: 120
-    intensitySlope: 2
     maxIntensity: 30
     canCreateVacuum: false

@@ -1,0 +1,92 @@
+using System.Linq;
+using Content.Server.Atmos.EntitySystems;
+using Content.Shared.Mech;
+using Content.Shared.Mech.Components;
+using Content.Shared.Mech.Systems;
+using Content.Shared.Power.EntitySystems;
+using Robust.Server.GameObjects;
+
+namespace Content.Server.Mech.Systems;
+
+/// <inheritdoc/>
+public sealed partial class ServerMechSystem : MechSystem
+{
+    [Dependency] private ContainerAirSystem _containerAir = default!;
+    [Dependency] private UserInterfaceSystem _ui = default!;
+    [Dependency] private SharedBatterySystem _battery = default!;
+
+    [SubscribeLocalEvent]
+    private void OnMapInit(EntityUid uid, MechComponent component, MapInitEvent args)
+    {
+        component.Integrity = component.MaxIntegrity;
+
+        Vehicle.RefreshCanRun(uid);
+        Dirty(uid, component);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnRemoveEquipmentMessage(EntityUid uid, MechComponent component, MechEquipmentRemoveMessage args)
+    {
+        var equip = GetEntity(args.Equipment);
+
+        if (!Exists(equip) || Deleted(equip))
+            return;
+
+        if (!component.EquipmentContainer.ContainedEntities.Contains(equip))
+            return;
+
+        RemoveEquipment(uid, equip, component);
+    }
+
+    [SubscribeLocalEvent]
+    private void RelayGrabberUiMessage(Entity<MechComponent> ent, ref MechGrabberEjectMessage args)
+    {
+        ReceiveEquipmentUiMessages(ent.Comp, args);
+    }
+
+    [SubscribeLocalEvent]
+    private void RelaySoundboardUiMessage(Entity<MechComponent> ent, ref MechSoundboardPlayMessage args)
+    {
+        ReceiveEquipmentUiMessages(ent.Comp, args);
+    }
+
+    public override void UpdateUserInterface(EntityUid uid, MechComponent? component = null)
+    {
+        if (!Resolve(uid, ref component))
+            return;
+
+        base.UpdateUserInterface(uid, component);
+
+        var ev = new MechEquipmentUiStateReadyEvent();
+        foreach (var ent in component.EquipmentContainer.ContainedEntities)
+        {
+            RaiseLocalEvent(ent, ev);
+        }
+
+        var (batteryCharge, batteryMaxCharge) = _battery.GetCharge(uid);
+        var state = new MechBoundUiState
+        {
+            EquipmentStates = ev.States,
+            Battery = new MechBatteryUiState(batteryCharge, batteryMaxCharge)
+        };
+
+        _ui.SetUiState(uid, MechUiKey.Key, state);
+    }
+
+    public override void BreakMech(EntityUid uid, MechComponent? component = null)
+    {
+        base.BreakMech(uid, component);
+
+        _ui.CloseUi(uid, MechUiKey.Key);
+        Vehicle.RefreshCanRun(uid);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnGetFilterAir(Entity<MechComponent> ent, ref GetFilterAirEvent args)
+    {
+        if (args.Air != null || !_containerAir.TryGetAirtightAir(ent.Owner, out var air))
+            return;
+
+        args.Air = air;
+    }
+}

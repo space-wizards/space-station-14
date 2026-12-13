@@ -299,6 +299,12 @@ public sealed partial class ListingDataWithCostModifiers : ListingData
     [DataField]
     public Dictionary<string, Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2>> CostModifiersBySourceId = new();
 
+    /// <summary>
+    /// If true, then this entry was locked.
+    /// </summary>
+    [DataField]
+    public bool Locked = false;
+
     /// <inheritdoc />
     public ListingDataWithCostModifiers(ListingData listingData)
         : base(
@@ -439,6 +445,12 @@ public sealed partial class ListingDataWithCostModifiers : ListingData
                 applyTo[currency] = modifiedAmount;
             }
         }
+    }
+
+    // Makes the listings readable via VV
+    public override string ToString()
+    {
+        return $"{ID} - {Name}";
     }
 }
 
