@@ -93,9 +93,6 @@ public sealed partial class ServerMechSystem : MechSystem
 
     public override void BreakMech(EntityUid uid, MechComponent? component = null)
     {
-        if (!Resolve(uid, ref component))
-            return;
-
         base.BreakMech(uid, component);
         _ui.CloseUi(uid, MechUiKey.Key);
     }
