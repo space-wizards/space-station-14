@@ -225,9 +225,9 @@
       exponent: 1
       yOffset: 0.1 # so add back score to keep considering them
       xOffset: 0
-  - !type:TargetDistanceCon # prefer closer targets
+  - !type:TargetHealthCon # prefer lower health
     curve: !type:PresetCurve
-      preset: TargetDistance
+      preset: TargetDistance # Yup :0)
 
 - type: utilityQuery
   id: NearbyGunTargets
