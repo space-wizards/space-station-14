@@ -1927,7 +1927,7 @@
     components:
     - type: SimpleSpriteOverlay
       overlaySprite:
-        sprite: Mobs/Silicon/chassis.rsi
+        sprite: Mobs/Silicon/Chassis/xenoborg_heavy.rsi
         state: xenoborg_heavy_missile_launcher
   - type: ItemBorgModule
     hands:
@@ -2018,7 +2018,7 @@
     components:
     - type: SimpleSpriteOverlay
       overlaySprite:
-        sprite: Mobs/Silicon/chassis.rsi
+        sprite: Mobs/Silicon/Chassis/xenoborg_heavy.rsi
         state: xenoborg_heavy_rad
       shader: unshaded
     - type: RadiationSource

@@ -20,7 +20,8 @@
         - id: AnomalyFlesh
         - id: AnomalyBluespace
         - id: AnomalyIce
-        - id: RandomRockAnomalySpawner
+        - !type:NestedSelector
+          tableId: RandomRockAnomalyTable
         - id: AnomalyLiquid
         - id: AnomalyFlora
         - id: AnomalyShadow
@@ -29,7 +30,8 @@
           conditions:
           - !type:HolidayCondition
             holiday: FestiveSeason
-      - id: RandomAnomalyInjectorSpawner
+      - !type:NestedSelector
+        tableId: RandomAnomalyInjectorTable
         weight: 3
     offset: 0.15 # not to put it higher. The anomaly sychnronizer looks for anomalies within this radius, and if the radius is higher, the anomaly can be attracted from a neighboring tile.
 
@@ -43,16 +45,21 @@
     - state: red
     - sprite: Structures/Specific/anomaly.rsi
       state: anom6
-  - type: RandomSpawner
-    prototypes:
-    - AnomalyRockIron
-    - AnomalyRockCoal
-    - AnomalyRockSilver
-    - AnomalyRockGold
-    - AnomalyRockQuartz
-    - AnomalyRockUranium
-    chance: 1
+  - type: EntityTableSpawner
+    table: !type:NestedSelector
+      tableId: RandomRockAnomalyTable
     offset: 0.15
+
+- type: entityTable
+  id: RandomRockAnomalyTable
+  table: !type:GroupSelector
+    children:
+    - id: AnomalyRockIron
+    - id: AnomalyRockCoal
+    - id: AnomalyRockSilver
+    - id: AnomalyRockGold
+    - id: AnomalyRockQuartz
+    - id: AnomalyRockUranium
 
 - type: entity
   id: RandomAnomalyInjectorSpawner
@@ -65,19 +72,24 @@
     - sprite: Structures/Specific/Anomalies/tech_anom.rsi
       state: pulse
   - type: EntityTableSpawner
-    table: !type:GroupSelector
-      children:
-      - id: AnomalyTrapPyroclastic
-      - id: AnomalyTrapElectricity
-      - id: AnomalyTrapShadow
-      - id: AnomalyTrapIce
-      - id: AnomalyTrapFlora
-      - id: AnomalyTrapBluespace
-      - id: AnomalyTrapFlesh
-      - id: AnomalyTrapGravity
-      - id: AnomalyTrapTech
-      - id: AnomalyTrapRock
-      - id: AnomalyTrapSanta
-        conditions:
-        - !type:HolidayCondition
-          holiday: FestiveSeason
+    table: !type:NestedSelector
+      tableId: RandomAnomalyInjectorTable
+
+- type: entityTable
+  id: RandomAnomalyInjectorTable
+  table: !type:GroupSelector
+    children:
+    - id: AnomalyTrapPyroclastic
+    - id: AnomalyTrapElectricity
+    - id: AnomalyTrapShadow
+    - id: AnomalyTrapIce
+    - id: AnomalyTrapFlora
+    - id: AnomalyTrapBluespace
+    - id: AnomalyTrapFlesh
+    - id: AnomalyTrapGravity
+    - id: AnomalyTrapTech
+    - id: AnomalyTrapRock
+    - id: AnomalyTrapSanta
+      conditions:
+      - !type:HolidayCondition
+        holiday: FestiveSeason
