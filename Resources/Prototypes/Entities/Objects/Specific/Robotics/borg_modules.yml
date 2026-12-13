@@ -471,6 +471,26 @@
         path: /Audio/Items/jaws_pry.ogg
 
 - type: entity
+  id: BorgModuleJolly
+  parent: [ BaseBorgModule, BaseProviderBorgModule ]
+  name: christmas cyborg module
+  components:
+  - type: Sprite
+    layers:
+    - state: jolly
+    - state: icon-jolly # I feel ashamed
+  - type: ItemBorgModule
+    hands:
+    - hand:
+        emptyRepresentative: Present
+        emptyLabel: borg-slot-jolly-empty
+        whitelist:
+          tags:
+          - JollyModuleCompatible
+  - type: BorgModuleIcon
+    icon: { sprite: Interface/Actions/actions_borg.rsi, state: christmas-module }
+
+- type: entity
   id: BorgModuleCable
   parent: [ BaseBorgModule, BaseProviderBorgModule ]
   name: cable cyborg module

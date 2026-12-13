@@ -1,4 +1,5 @@
 borg-slot-cables-empty = Cables
+borg-slot-jolly-empty = Presents
 borg-slot-construction-empty = Construction materials
 borg-slot-circuitboards-empty = Circuitboards
 borg-slot-flatpacks-empty = Flatpacks

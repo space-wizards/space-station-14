@@ -5,6 +5,7 @@ using Content.Shared.Examine;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Item;
 using Content.Shared.Whitelist;
+using Content.Shared.Tag;
 using Robust.Server.Audio;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics.Components;
@@ -24,9 +25,11 @@ public sealed partial class RandomGiftSystem : EntitySystem
     [Dependency] private IAdminLogManager _adminLogger = default!;
     [Dependency] private EntityWhitelistSystem _whitelistSystem = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private TagSystem _sTagSystem = default!;
 
     private readonly List<string> _possibleGiftsSafe = new();
     private readonly List<string> _possibleGiftsUnsafe = new();
+    private static readonly ProtoId<TagPrototype> JollyModuleCompatibleTag = "JollyModuleCompatible";
 
     /// <inheritdoc/>
     public override void Initialize()
@@ -57,6 +60,7 @@ public sealed partial class RandomGiftSystem : EntitySystem
 
         var coords = Transform(args.User).Coordinates;
         var handsEnt = Spawn(component.SelectedEntity, coords);
+        _sTagSystem.AddTag(handsEnt, JollyModuleCompatibleTag);
         _adminLogger.Add(LogType.EntitySpawn, LogImpact.Low, $"{ToPrettyString(args.User)} used {ToPrettyString(uid)} which spawned {ToPrettyString(handsEnt)}");
         Spawn(component.Wrapper, coords);
 

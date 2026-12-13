@@ -848,6 +848,9 @@
 - type: Tag
   id: JanicartKeys # Uses for GenericKeyedVehicle of Janicart
 
+- type: Tag
+  id: JollyModuleCompatible # Storage whitelist: BorgModuleJolly
+
 ## K ##
 
 - type: Tag
