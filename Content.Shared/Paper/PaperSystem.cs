@@ -12,7 +12,6 @@ using Robust.Shared.Audio.Systems;
 using static Content.Shared.Paper.PaperComponent;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
-using Robust.Shared.Utility;
 
 namespace Content.Shared.Paper;
 
@@ -187,7 +186,7 @@ public sealed partial class PaperSystem : EntitySystem
         if (ev.Cancelled)
             return;
 
-        var text = FormattedMessage.EscapeText(args.Text);
+        var text = args.Text.Replace(@"\", @"\\");
 
         if (text.Length <= entity.Comp.ContentSize)
         {
