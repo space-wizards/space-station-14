@@ -339,7 +339,7 @@ public abstract partial class SharedStoreSystem : EntitySystem
         if (!TryGetListing(listingId, out var proto))
             return false; // Custom listings can't be created, only added manually
 
-        listing = new StoreListing(listingId, proto.Data);
+        listing = new StoreListing(proto);
         ent.Comp.ModifiedListings.Add(listingId, listing.Value);
         return true;
     }

@@ -172,7 +172,7 @@ public sealed partial class StoreDiscountSystem : EntitySystem
 
                 var discountData = new StoreDiscountData
                 {
-                    ListingId = listingData.ID,
+                    ListingId = listingData.ListingId,
                     Count = 1,
                     DiscountCategory = listingData.Data.DiscountCategory!.Value,
                     DiscountAmountByCurrency = discountAmountByCurrencyId
@@ -270,7 +270,7 @@ public sealed partial class StoreDiscountSystem : EntitySystem
         for (var i = 0; i < discounts.Count; i++)
         {
             var current = discounts[i];
-            if (current.ListingId == purchasedItem.ID)
+            if (current.ListingId == purchasedItem.ListingId)
             {
                 discountData = current;
                 return true;

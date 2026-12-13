@@ -16,7 +16,7 @@ public abstract partial class SharedStoreSystem
         var clones = new List<StoreListing>(ProtoMan.Count<ListingPrototype>());
         foreach (var prototype in ProtoMan.EnumeratePrototypes<ListingPrototype>())
         {
-            clones.Add(new StoreListing(prototype.ListingId, prototype.Data));
+            clones.Add(new StoreListing(prototype));
         }
 
         return clones;
@@ -85,11 +85,11 @@ public abstract partial class SharedStoreSystem
             var locked = false;
 
             if (listing.Data.Conditions != null
-                && !CheckListing(buyer, storeEntity, listing.ID, listing.Data.Conditions, out locked))
+                && !CheckListing(buyer, storeEntity, listing.ListingId, listing.Data.Conditions, out locked))
                 continue;
 
             listing.Locked = locked;
-            dict.Add(listingMods.ID, listing);
+            dict.Add(listingMods.ListingId, listing);
         }
 
         return dict;

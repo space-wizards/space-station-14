@@ -107,11 +107,11 @@ public sealed class StoreTests : GameTest
             );
             var discountedListingItems = storeComponent.ModifiedListings.Values
                                                        .Where(x => x.IsCostModified)
-                                                       .OrderBy(x => x.ID.Id)
+                                                       .OrderBy(x => x.ListingId.Id)
                                                        .ToArray();
             Assert.That(discountComponent.Discounts
                                          .Select(x => x.ListingId),
-                Is.EquivalentTo(discountedListingItems.Select(x => x.ID)),
+                Is.EquivalentTo(discountedListingItems.Select(x => x.ListingId)),
                 $"{nameof(StoreComponent)}.{nameof(StoreComponent.ModifiedListings)} does not contain all "
                 + $"items that are marked as discounted, or they don't have flag '{nameof(StoreListing.IsCostModified)}'"
                 + $"flag as 'true'. This marks the fact that cost modifier of discount is not applied properly!"
@@ -124,7 +124,7 @@ public sealed class StoreTests : GameTest
             }
 
             // Refund action requests re-generation of listing items so we will be re-acquiring items from component a lot of times.
-            var itemIds = discountedListingItems.Select(x => x.ID);
+            var itemIds = discountedListingItems.Select(x => x.ListingId);
             foreach (var itemId in itemIds)
             {
                 Assert.Multiple(() =>
@@ -134,14 +134,14 @@ public sealed class StoreTests : GameTest
                     var discountedListingItem = storeComponent.ModifiedListings[itemId];
                     var plainDiscountedCost = discountedListingItem.Cost[UplinkSystem.TelecrystalCurrencyPrototype];
 
-                    var prototype = listingPrototypes.First(x => x.ListingId == discountedListingItem.ID);
+                    var prototype = listingPrototypes.First(x => x.ListingId == discountedListingItem.ListingId);
 
                     var prototypeCost = prototype.Data.Cost[UplinkSystem.TelecrystalCurrencyPrototype];
                     var discountDownTo = prototype.Data.DiscountDownTo[UplinkSystem.TelecrystalCurrencyPrototype];
                     Assert.That(plainDiscountedCost.Value, Is.GreaterThanOrEqualTo(discountDownTo.Value), "Expected discounted cost to be greater then DiscountDownTo value.");
                     Assert.That(plainDiscountedCost.Value, Is.LessThan(prototypeCost.Value), "Expected discounted cost to be lower then prototype cost.");
 
-                    var buyMsg = new StoreBuyListingMessage(discountedListingItem.ID, null) { Actor = human };
+                    var buyMsg = new StoreBuyListingMessage(discountedListingItem.ListingId, null) { Actor = human };
                     SEntMan.EventBus.RaiseLocalEvent(storeEnt.Value, buyMsg);
 
                     // Reassign because the value type was changed
@@ -169,7 +169,7 @@ public sealed class StoreTests : GameTest
                     var afterRefundBalance = storeComponent.Balance[UplinkSystem.TelecrystalCurrencyPrototype];
                     Assert.That(afterRefundBalance.Value, Is.EqualTo(originalBalance.Value), "Expected refund to return all discounted cost value.");
                     Assert.That(
-                        discountComponent.Discounts.First(x => x.ListingId == discountedListingItem.ID).Count,
+                        discountComponent.Discounts.First(x => x.ListingId == discountedListingItem.ListingId).Count,
                         Is.EqualTo(0),
                         "Discounted count should still be zero even after refund."
                     );

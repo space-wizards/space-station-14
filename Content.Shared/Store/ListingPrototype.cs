@@ -6,6 +6,7 @@ using Content.Shared.StoreDiscount.Components;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 using Robust.Shared.Utility;
+// ReSharper disable NonReadonlyMemberInGetHashCode
 
 namespace Content.Shared.Store;
 
@@ -262,6 +263,35 @@ public sealed partial class ListingData : IEquatable<ListingData>, IRobustClonea
             DisableRefund,
             ApplyToMob);
     }
+
+    public override bool Equals(object? obj)
+    {
+        return Equals(obj as ListingData);
+    }
+
+    public override int GetHashCode()
+    {
+        var hashCode = new HashCode();
+        hashCode.Add(Categories);
+        hashCode.Add(Conditions);
+        hashCode.Add(Name);
+        hashCode.Add(DiscountCategory);
+        hashCode.Add(Description);
+        hashCode.Add(Cost);
+        hashCode.Add(Icon);
+        hashCode.Add(Priority);
+        hashCode.Add(ProductComponents);
+        hashCode.Add(ProductEntity);
+        hashCode.Add(ProductAction);
+        hashCode.Add(ProductUpgradeId);
+        hashCode.Add(ProductEvent);
+        hashCode.Add(RaiseProductEventOnUser);
+        hashCode.Add(RestockTime);
+        hashCode.Add(DiscountDownTo);
+        hashCode.Add(DisableRefund);
+        hashCode.Add(ApplyToMob);
+        return hashCode.ToHashCode();
+    }
 }
 
 /// <summary>
@@ -296,13 +326,27 @@ public partial struct StoreListing : IEquatable<StoreListing>, IRobustCloneable<
     /// ID linked to the listing.
     /// </summary>
     [DataField]
-    public ListingId ID { get; private set; }
+    public ListingId ListingId { get; private set; }
 
     /// <summary>
-    /// The static data for this listing.
+    /// Custom data assigned to the listing.
+    /// Null if the listing was created from a prototype.
     /// </summary>
-    [IncludeDataField]
-    public ListingData Data;
+    [DataField]
+    public ListingData? CustomData;
+
+    /// <summary>
+    /// Prototype ID of the listing if it was based of a prototype.
+    /// Null if this is a custom listing.
+    /// </summary>
+    [DataField]
+    public ProtoId<ListingPrototype>? ListingProtoId;
+
+    /// <summary>
+    /// Cached listing data obtained either from a prototype or from custom data.
+    /// </summary>
+    [ViewVariables]
+    public ListingData Data = default!;
 
     /// <summary>
     /// Tracks how many times this listing was purchased.
@@ -342,21 +386,34 @@ public partial struct StoreListing : IEquatable<StoreListing>, IRobustCloneable<
     [DataField]
     public bool Locked = false;
 
-    public StoreListing(ListingId id, ListingData listingData)
+    public StoreListing(ListingPrototype proto)
     {
-        ID = id;
-        Data = listingData.Clone();
+        ListingId = proto.ListingId;
+        ListingProtoId = proto.ID;
+        Data = proto.Data;
+    }
+
+    public StoreListing(ListingId listingId, ListingData customData)
+    {
+        DebugTools.Assert(listingId.IsCustom, "Tried to create a custom store listing with an ID that is reserved for prototypes (a positive integer).");
+        ListingId = listingId;
+        CustomData = customData.Clone();
+        Data = customData;
     }
 
     public StoreListing(
-        ListingId id,
-        ListingData listingData,
+        ListingId listingId,
+        ProtoId<ListingPrototype>? id,
+        ListingData? customData,
+        ListingData data,
         EntityUid? productActionEntity,
         int purchaseAmount,
         Dictionary<string, Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2>> costModifiersBySourceId)
     {
-        ID = id;
-        Data = listingData.Clone();
+        ListingId = listingId;
+        ListingProtoId = id;
+        CustomData = customData;
+        Data = data;
         ProductActionEntity = productActionEntity;
         PurchaseAmount = purchaseAmount;
         CostModifiersBySourceId = costModifiersBySourceId;
@@ -364,7 +421,7 @@ public partial struct StoreListing : IEquatable<StoreListing>, IRobustCloneable<
 
     public StoreListing Clone()
     {
-        var listing = new StoreListing(ID, Data, ProductActionEntity, PurchaseAmount, CostModifiersBySourceId);
+        var listing = new StoreListing(ListingId, ListingProtoId, CustomData, Data, ProductActionEntity, PurchaseAmount, CostModifiersBySourceId);
         listing.EnsureModifiers();
         return listing;
     }
@@ -570,7 +627,17 @@ public partial struct StoreListing : IEquatable<StoreListing>, IRobustCloneable<
     // Makes the listings readable via VV
     public override string ToString()
     {
-        return $"{ID} - {Data.Name}";
+        return $"{ListingId} - {Data.Name}";
+    }
+
+    public static bool operator ==(StoreListing left, StoreListing right)
+    {
+        return left.Equals(right);
+    }
+
+    public static bool operator !=(StoreListing left, StoreListing right)
+    {
+        return !(left == right);
     }
 }
 
