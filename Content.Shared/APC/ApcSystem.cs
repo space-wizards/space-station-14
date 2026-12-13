@@ -2,7 +2,6 @@ using Content.Shared.Access.Systems;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Database;
 using Content.Shared.Popups;
-using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 
 namespace Content.Shared.APC;
@@ -39,7 +38,7 @@ public abstract partial class ApcSystem : EntitySystem
 
         if (!_accessReader.IsAllowed(user, ent))
         {
-            _popup.PopupClient(Loc.GetString("apc-component-insufficient-access"), ent, user, PopupType.Medium);
+            _popup.PopupEntity(Loc.GetString("apc-component-insufficient-access"), ent, user, PopupType.Medium);
             return;
         }
 

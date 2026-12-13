@@ -121,7 +121,7 @@ public enum ApcChargeState : byte
 /// <summary>
 /// The state of an APC BUI.
 /// Contains the details of the charge and power delivery for a given APC.
-/// The breaker state is predicted, so it lives on <see cref="ApcBreakerComponent"/> instead.
+/// The breaker state is predicted through the <see cref="ApcComponent.MainBreakerEnabled"/> field instead.
 /// </summary>
 [Serializable, NetSerializable]
 public sealed class ApcBoundInterfaceState(int power,

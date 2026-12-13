@@ -11,7 +11,7 @@ namespace Content.Shared.APC;
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState(raiseAfterAutoHandleState: true), AutoGenerateComponentPause]
 public sealed partial class ApcComponent : Component
 {
-    [DataField("onReceiveMessageSound")]
+    [DataField]
     public SoundSpecifier OnReceiveMessageSound = new SoundPathSpecifier("/Audio/Machines/machine_switch.ogg");
 
     public ApcChargeState LastChargeState;
