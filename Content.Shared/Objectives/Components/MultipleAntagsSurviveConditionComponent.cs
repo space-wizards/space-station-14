@@ -1,5 +1,6 @@
 using Content.Shared.Antag;
 using Content.Shared.Objectives.Systems;
+using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared.Objectives.Components;
@@ -8,7 +9,8 @@ namespace Content.Shared.Objectives.Components;
 /// Requires that a group of antags survives.
 /// Can define minimum, maximum and specify which antags.
 /// </summary>
-[RegisterComponent, Access(typeof(MultipleAntagsSurviveConditionSystem))]
+[RegisterComponent, NetworkedComponent]
+[Access(typeof(MultipleAntagsSurviveConditionSystem))]
 public sealed partial class MultipleAntagsSurviveConditionComponent : Component
 {
     /// <summary>
