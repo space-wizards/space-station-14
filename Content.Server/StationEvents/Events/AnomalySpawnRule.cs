@@ -11,7 +11,7 @@ namespace Content.Server.StationEvents.Events;
 /// <seealso cref="AnomalySpawnRuleComponent"/>
 public sealed partial class AnomalySpawnRule : StationEventSystem<AnomalySpawnRuleComponent>
 {
-    [Dependency] private AnomalySystem _anomaly = default!;
+    [Dependency] private ServerAnomalySystem _anomaly = default!;
 
     protected override void Added(Entity<AnomalySpawnRuleComponent, GameRuleComponent> ent, ref GameRuleAddedEvent args)
     {
