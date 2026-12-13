@@ -474,6 +474,7 @@
   id: BorgModuleJolly
   parent: [ BaseBorgModule, BaseProviderBorgModule ]
   name: christmas cyborg module
+  description: A universal module that allows to share the christmas spirit with your fellow silicons
   components:
   - type: Sprite
     layers:
