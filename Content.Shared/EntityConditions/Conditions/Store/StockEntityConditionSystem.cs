@@ -20,7 +20,7 @@ public sealed partial class StockEntityConditionSystem : EntityConditionSystem<S
             return;
         }
 
-        if (!ent.Comp.FullListingsCatalog.TryGetValue(args.Condition.Id, out var listingId))
+        if (!ent.Comp.FullListingsCatalog.TryGetValue(args.Condition.Id.Value, out var listingId))
             return;
 
         args.Result = listingId.PurchaseAmount < args.Condition.Stock;

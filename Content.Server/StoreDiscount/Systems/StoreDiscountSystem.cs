@@ -3,6 +3,7 @@ using System.Linq;
 using Content.Server.Store.Systems;
 using Content.Shared.FixedPoint;
 using Content.Shared.Store;
+using Content.Shared.Store.Components;
 using Content.Shared.StoreDiscount.Components;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
@@ -17,6 +18,7 @@ public sealed partial class StoreDiscountSystem : EntitySystem
     private static readonly ProtoId<StoreCategoryPrototype> DiscountedStoreCategoryPrototypeKey = "DiscountedItems";
 
     [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private SharedStoreSystem _store = default!;
 
     /// <inheritdoc />
     public override void Initialize()
@@ -61,8 +63,8 @@ public sealed partial class StoreDiscountSystem : EntitySystem
         }
 
         var discountComponent = EnsureComp<StoreDiscountComponent>(ev.Store);
-        var discounts = InitializeDiscounts(ev.Listings);
-        ApplyDiscounts(ev.Listings, discounts);
+        var discounts = InitializeDiscounts(_store.GetAvailableListings(ev.TargetUser, ev.Store.Owner, ev.Store.Comp).Values);
+        ApplyDiscounts(ev.Store, ev.TargetUser, ev.Listings, discounts);
         discountComponent.Discounts = discounts;
     }
 
@@ -170,7 +172,7 @@ public sealed partial class StoreDiscountSystem : EntitySystem
 
                 var discountData = new StoreDiscountData
                 {
-                    ListingId = listingData.Data.ID,
+                    ListingId = listingData.ID,
                     Count = 1,
                     DiscountCategory = listingData.Data.DiscountCategory!.Value,
                     DiscountAmountByCurrency = discountAmountByCurrencyId
@@ -209,7 +211,11 @@ public sealed partial class StoreDiscountSystem : EntitySystem
         return discountAmountByCurrencyId;
     }
 
-    private void ApplyDiscounts(List<StoreListing> listings, IReadOnlyCollection<StoreDiscountData> discounts)
+    private void ApplyDiscounts(
+        Entity<StoreComponent> store,
+        EntityUid user,
+        Dictionary<ListingId, StoreListing> listings,
+        IReadOnlyCollection<StoreDiscountData> discounts)
     {
         foreach (var discountData in discounts)
         {
@@ -218,25 +224,15 @@ public sealed partial class StoreDiscountSystem : EntitySystem
                 continue;
             }
 
-            var foundIndex = -1;
-            for (var i = 0; i < listings.Count; i++)
-            {
-                var current = listings[i];
-                if (current.Data.ID == discountData.ListingId)
-                {
-                    foundIndex = i;
-                    break;
-                }
-            }
-
-            if (foundIndex == -1)
+            if (!_store.TryEnsureListing(store, user, discountData.ListingId, out var listing))
             {
                 Log.Warning($"Attempted to apply discount to listing item with {discountData.ListingId}, but found no such listing item.");
                 return;
             }
 
-            listings[foundIndex].AddCostModifier(discountData.DiscountCategory, discountData.DiscountAmountByCurrency);
-            listings[foundIndex].Data.Categories.Add(DiscountedStoreCategoryPrototypeKey);
+            listing.Value.AddCostModifier(discountData.DiscountCategory, discountData.DiscountAmountByCurrency);
+            listing.Value.Data.Categories.Add(DiscountedStoreCategoryPrototypeKey);
+            listings[discountData.ListingId] = listing.Value; // Just to feel safe.
         }
     }
 
@@ -274,7 +270,7 @@ public sealed partial class StoreDiscountSystem : EntitySystem
         for (var i = 0; i < discounts.Count; i++)
         {
             var current = discounts[i];
-            if (current.ListingId == purchasedItem.Data.ID)
+            if (current.ListingId == purchasedItem.ID)
             {
                 discountData = current;
                 return true;
@@ -388,7 +384,7 @@ public sealed partial class StoreDiscountSystem : EntitySystem
 [ByRefEvent]
 public record struct StoreInitializedEvent(
     EntityUid TargetUser,
-    EntityUid Store,
+    Entity<StoreComponent> Store,
     bool UseDiscounts,
-    List<StoreListing> Listings
+    Dictionary<ListingId, StoreListing> Listings
 );

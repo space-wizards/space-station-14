@@ -99,16 +99,16 @@ public sealed class StoreTests : GameTest
                 discountComponent.Discounts,
                 Has.Exactly(6).Items,
                 $"After applying discount total discounted items count was expected to be '6' "
-                + $"but was actually {discountComponent.Discounts.Count}- this can be due to discount "
+                + $"but was actually {discountComponent.Discounts.Count} - this can be due to discount "
                 + $"categories settings (maxItems, weight) not being realistically set, or default "
                 + $"discounted count being changed from '6' in StoreDiscountSystem.InitializeDiscounts."
             );
             var discountedListingItems = storeComponent.FullListingsCatalog.Values
                                                        .Where(x => x.IsCostModified)
-                                                       .OrderBy(x => x.ID)
+                                                       .OrderBy(x => x.ID.Id)
                                                        .ToArray();
             Assert.That(discountComponent.Discounts
-                                         .Select(x => x.ListingId.Id),
+                                         .Select(x => x.ListingId),
                 Is.EquivalentTo(discountedListingItems.Select(x => x.ID)),
                 $"{nameof(StoreComponent)}.{nameof(StoreComponent.FullListingsCatalog)} does not contain all "
                 + $"items that are marked as discounted, or they don't have flag '{nameof(StoreListing.IsCostModified)}'"
@@ -132,7 +132,7 @@ public sealed class StoreTests : GameTest
                     var discountedListingItem = storeComponent.FullListingsCatalog[itemId];
                     var plainDiscountedCost = discountedListingItem.Cost[UplinkSystem.TelecrystalCurrencyPrototype];
 
-                    var prototype = listingPrototypes.First(x => x.ID == discountedListingItem.ID);
+                    var prototype = listingPrototypes.First(x => x.ListingId == discountedListingItem.ID);
 
                     var prototypeCost = prototype.Data.Cost[UplinkSystem.TelecrystalCurrencyPrototype];
                     var discountDownTo = prototype.Data.DiscountDownTo[UplinkSystem.TelecrystalCurrencyPrototype];

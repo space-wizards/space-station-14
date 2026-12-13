@@ -81,4 +81,9 @@ public sealed partial class StoreSystem : SharedStoreSystem
 
         ToggleUi(args.Performer, store, store.Comp, entity, entity.Comp);
     }
+
+    private void RefreshAllListings(StoreComponent component)
+    {
+        // TODO figure out whether something has to be done here
+    }
 }

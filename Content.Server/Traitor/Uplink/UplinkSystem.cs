@@ -1,4 +1,3 @@
-using System.Linq;
 using Content.Server.PDA.Ringer;
 using Content.Server.Store.Systems;
 using Content.Server.StoreDiscount.Systems;
@@ -149,10 +148,9 @@ public sealed partial class UplinkSystem : EntitySystem
 
         var uplinkInitializedEvent = new StoreInitializedEvent(
             TargetUser: mind,
-            Store: store,
+            Store: (store, storeComp),
             UseDiscounts: giveDiscounts,
-            Listings: _store.GetAvailableListings(mind, store, storeComp)
-                .ToList());
+            Listings: _store.GetAvailableListings(mind, store, storeComp));
         RaiseLocalEvent(ref uplinkInitializedEvent);
     }
 

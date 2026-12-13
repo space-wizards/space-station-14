@@ -37,9 +37,9 @@ public sealed class StoreRequestUpdateInterfaceMessage : BoundUserInterfaceMessa
 }
 
 [Serializable, NetSerializable]
-public sealed class StoreBuyListingMessage(string listing, NetEntity? soundSource) : BoundUserInterfaceMessage
+public sealed class StoreBuyListingMessage(ListingId listing, NetEntity? soundSource) : BoundUserInterfaceMessage
 {
-    public string Listing = listing;
+    public ListingId Listing = listing;
     public NetEntity? SoundSource = soundSource;
 }
 

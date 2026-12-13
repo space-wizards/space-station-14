@@ -54,16 +54,10 @@ public abstract partial class SharedStoreSystem
     /// <param name="user">The person who if opening the store ui. Listings are filtered based on this.</param>
     /// <param name="store">The store entity itself</param>
     /// <param name="component">The store component being refreshed.</param>
-    /*public void UpdateUserInterface(EntityUid? user, EntityUid store, StoreComponent? component = null)
+    public void UpdateUserInterface(EntityUid? user, EntityUid store, StoreComponent? component = null)
     {
         if (!Resolve(store, ref component))
             return;
-
-        //this is the person who will be passed into logic for all listing filtering.
-        if (user != null) //if we have no "buyer" for this update, then don't update the listings
-        {
-            component.LastAvailableListings = GetAvailableListings(component.AccountOwner ?? user.Value, store, component).ToHashSet();
-        }
 
         //dictionary for all currencies, including 0 values for currencies on the whitelist
         Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2> allCurrency = new();
@@ -81,10 +75,14 @@ public abstract partial class SharedStoreSystem
         // only tell operatives to lock their uplink if it can be locked
         var showFooter = HasComp<RingerUplinkComponent>(store);
 
-        var state = new StoreUpdateState(component.LastAvailableListings, allCurrency, showFooter, component.RefundAllowed);
+        var state = new StoreUpdateState(
+            GetAvailableListings(component.AccountOwner ?? user, store, component).Values.ToHashSet(),
+            allCurrency,
+            showFooter,
+            component.RefundAllowed);
         UpdateRemoteStores(store, state);
         UI.SetUiState(store, StoreUiKey.Key, state);
-    }*/
+    }
 
     /// <summary>
     /// Updates any remote store connections to a specific store.

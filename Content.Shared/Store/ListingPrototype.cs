@@ -560,7 +560,7 @@ public interface IListingCondition
 /// Allows for faster dictionary indexing and prevents custom listings
 /// from overlapping with prototypes.
 /// </summary>
-[DataRecord]
+[DataRecord, Serializable, NetSerializable]
 public readonly partial record struct ListingId(int Id)
 {
     public bool IsCustom => Id < 0;

@@ -76,13 +76,14 @@ public sealed partial class StoreSystem
     /// </summary>
     private void OnBuyRequest(EntityUid uid, StoreComponent component, StoreBuyListingMessage msg)
     {
-        if (!component.FullListingsCatalog.TryGetValue(msg.Listing.Id, out var listing))
+        if (!TryEnsureListing((uid, component), msg.Actor, msg.Listing, out var ensuredListing))
         {
-            Log.Debug($"Received a request for a listing with ID {msg.Listing.Id} that does not exist.");
+            Log.Debug($"Received a request for a listing with ID {msg.Listing.Id} that wasn't available in {ToPrettyString(uid)}.");
             return;
         }
 
-        var listingInfo = listing.Data;
+        var listingInfo = ensuredListing.Value.Data;
+        var listing = ensuredListing.Value;
         var buyer = msg.Actor;
 
         //verify that we can actually buy this listing and it wasn't added
@@ -170,10 +171,11 @@ public sealed partial class StoreSystem
                 HandleRefundComp(uid, component, actionId.Value);
 
                 if (listingInfo.ProductUpgradeId != null
-                    && component.FullListingsCatalog.TryGetValue(listingInfo.ProductUpgradeId, out var upgradeListing))
+                    && TryGetListing(listingInfo.ProductUpgradeId.Value, out var listingId)
+                    && component.FullListingsCatalog.TryGetValue(listingId.Value, out var upgradeListing))
                 {
                     upgradeListing.ProductActionEntity = actionId.Value;
-                    component.FullListingsCatalog[listingInfo.ProductUpgradeId] = upgradeListing;
+                    component.FullListingsCatalog[listingId.Value] = upgradeListing;
                 }
             }
         }
@@ -195,10 +197,12 @@ public sealed partial class StoreSystem
 
             // Make sure any upgrades further in the chain have the correct action entity to upgrade.
             if (listing.Data.ProductUpgradeId != null
-                && component.FullListingsCatalog.TryGetValue(listing.Data.ProductUpgradeId, out var upgradeListing)
+                && TryGetListing(listingInfo.ProductUpgradeId.Value, out var listingId)
+                && component.FullListingsCatalog.TryGetValue(listingId.Value, out var upgradeListing)
                 && upgradeListing.ProductActionEntity == null)
             {
                 upgradeListing.ProductActionEntity = upgradeActionId;
+                component.FullListingsCatalog[listingId.Value] = upgradeListing;
             }
 
             listing.ProductActionEntity = upgradeActionId;

@@ -1,4 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
 using Content.Shared.Mind;
 using Content.Shared.Store.Components;
 using Robust.Shared.Prototypes;
@@ -26,23 +25,25 @@ public abstract partial class SharedStoreSystem
     /// <summary>
     /// Adds a listing from an Id to a store
     /// </summary>
-    /// <param name="component">The store to add the listing to</param>
+    /// <param name="ent">The store to add the listing to</param>
     /// <param name="listingId">The id of the listing</param>
     /// <returns>Whether or not the listing was added successfully</returns>
-    public void AddListing(StoreComponent component, ProtoId<ListingPrototype> listingId)
+    public void AddListing(Entity<StoreComponent> ent, ProtoId<ListingPrototype> listingId)
     {
-        AddListing(component, ProtoMan.Index(listingId));
+        var proto = ProtoMan.Index(listingId);
+        AddListing(ent, proto.ListingId, proto.Data);
     }
 
     /// <summary>
     /// Adds a listing to a store
     /// </summary>
-    /// <param name="component">The store to add the listing to</param>
-    /// <param name="listing">The listing</param>
+    /// <param name="ent">The store to add the listing to</param>
+    /// <param name="id"></param>
+    /// <param name="data"></param>
     /// <returns>Whether or not the listing was add successfully</returns>
-    public void AddListing(StoreComponent component, ListingPrototype listing)
+    public void AddListing(Entity<StoreComponent> ent, ListingId id, ListingData data)
     {
-        component.FullListingsCatalog.Add(new StoreListing(listing.Data));
+        ent.Comp.FullListingsCatalog.Add(id, new StoreListing(id, data));
     }
 
     /// <summary>
@@ -52,9 +53,9 @@ public abstract partial class SharedStoreSystem
     /// <param name="store"></param>
     /// <param name="component">The store the listings are coming from.</param>
     /// <returns>The available listings.</returns>
-    public IEnumerable<StoreListing> GetAvailableListings(EntityUid buyer, EntityUid store, StoreComponent component)
+    public Dictionary<ListingId, StoreListing> GetAvailableListings(EntityUid? buyer, EntityUid store, StoreComponent component)
     {
-        return GetAvailableListings(buyer, component.FullListingsCatalog, component.Categories, store);
+        return GetAvailableListings(buyer, GetAllListings(), component.Categories, store);
     }
 
     /// <summary>
@@ -65,8 +66,8 @@ public abstract partial class SharedStoreSystem
     /// <param name="categories">What categories to filter by.</param>
     /// <param name="storeEntity">The physial entity of the store.</param>
     /// <returns>The available listings.</returns>
-    public IEnumerable<StoreListing> GetAvailableListings(
-        EntityUid buyer,
+    public Dictionary<ListingId, StoreListing> GetAvailableListings(
+        EntityUid? buyer,
         IReadOnlyCollection<StoreListing>? listings,
         HashSet<ProtoId<StoreCategoryPrototype>> categories,
         EntityUid storeEntity
@@ -74,6 +75,7 @@ public abstract partial class SharedStoreSystem
     {
         listings ??= GetAllListings();
 
+        var dict = new Dictionary<ListingId, StoreListing>();
         foreach (var listingMods in listings)
         {
             var listing = listingMods;
@@ -83,12 +85,14 @@ public abstract partial class SharedStoreSystem
             var locked = false;
 
             if (listing.Data.Conditions != null
-                && !CheckListing(buyer, storeEntity, listing.Data.ID, listing.Data.Conditions, out locked))
+                && !CheckListing(buyer, storeEntity, listing.ID, listing.Data.Conditions, out locked))
                 continue;
 
             listing.Locked = locked;
-            yield return listing;
+            dict.Add(listingMods.ID, listing);
         }
+
+        return dict;
     }
 
     /// <summary>
@@ -104,9 +108,9 @@ public abstract partial class SharedStoreSystem
     /// </param>
     /// <returns>True if the listing can be seen in the store.</returns>
     public bool CheckListing(
-        EntityUid buyer,
+        EntityUid? buyer,
         EntityUid store,
-        ProtoId<ListingPrototype> listingId,
+        ListingId listingId,
         ListingConditionEntry[] conditions,
         out bool locked)
     {
@@ -126,7 +130,8 @@ public abstract partial class SharedStoreSystem
                 _ => throw new ArgumentOutOfRangeException(),
             };
 
-            if (_conditions.TryCondition(target, condition.Check))
+            if (target != null
+                && _conditions.TryCondition(target.Value, condition.Check))
                 continue;
 
             if (condition.Lock)
@@ -145,9 +150,12 @@ public abstract partial class SharedStoreSystem
     /// If it doesn't have one, or is a mind entity already, it returns itself.
     /// </summary>
     /// <param name="buyer">The buying entity.</param>
-    public EntityUid GetBuyerMind(EntityUid buyer)
+    public EntityUid? GetBuyerMind(EntityUid? buyer)
     {
-        if (!HasComp<MindComponent>(buyer) && Mind.TryGetMind(buyer, out var buyerMind, out _))
+        if (buyer == null)
+            return null;
+
+        if (!HasComp<MindComponent>(buyer) && Mind.TryGetMind(buyer.Value, out var buyerMind, out _))
             return buyerMind;
 
         return buyer;

@@ -46,6 +46,7 @@ public sealed partial class SurplusBundleSystem : EntitySystem
         var ret = new List<ListingData>();
 
         var listings = _store.GetAvailableListings(ent, null, ent.Comp2.Categories, ent.Owner)
+            .Values
             .OrderBy(p => p.Cost.Values.Sum())
             .ToList();
 
