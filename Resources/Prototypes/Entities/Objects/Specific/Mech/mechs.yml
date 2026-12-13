@@ -138,7 +138,7 @@
       - !type:DoActsBehavior
         acts: [ Destruction ]
     - trigger: !type:DamageTrigger
-        damage: 250
+        damage: 275
       behaviors:
       - !type:PlaySoundBehavior
         sound:
