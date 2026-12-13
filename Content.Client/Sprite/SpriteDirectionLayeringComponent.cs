@@ -1,4 +1,4 @@
-﻿using Robust.Client.GameObjects;
+using Robust.Client.GameObjects;
 using Robust.Shared.Graphics.RSI;
 
 namespace Content.Client.Sprite;

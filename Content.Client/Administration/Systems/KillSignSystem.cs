@@ -1,4 +1,4 @@
-﻿using System.Numerics;
+using System.Numerics;
 using Content.Client.Sprite;
 using Content.Shared.Administration.Components;
 using Robust.Client.GameObjects;
