@@ -34,7 +34,7 @@ public sealed partial class ListingData : IEquatable<ListingData>, IRobustClonea
         other.ProductUpgradeId,
         other.ProductEvent,
         other.RaiseProductEventOnUser,
-        other.Categories,
+        other.DefaultCategories,
         other.Cost,
         other.RestockTime,
         other.DiscountDownTo,
@@ -58,7 +58,7 @@ public sealed partial class ListingData : IEquatable<ListingData>, IRobustClonea
         ProtoId<ListingPrototype>? productUpgradeId,
         object? productEvent,
         bool raiseProductEventOnUser,
-        HashSet<ProtoId<StoreCategoryPrototype>> categories,
+        IReadOnlySet<ProtoId<StoreCategoryPrototype>> categories,
         IReadOnlyDictionary<ProtoId<CurrencyPrototype>, FixedPoint2> originalCost,
         TimeSpan restockTime,
         Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2> dataDiscountDownTo,
@@ -78,7 +78,7 @@ public sealed partial class ListingData : IEquatable<ListingData>, IRobustClonea
         ProductUpgradeId = productUpgradeId;
         ProductEvent = productEvent;
         RaiseProductEventOnUser = raiseProductEventOnUser;
-        Categories = [.. categories];
+        Categories = new HashSet<ProtoId<StoreCategoryPrototype>>(categories);
         Cost = originalCost;
         RestockTime = restockTime;
         DiscountDownTo = new Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2>(dataDiscountDownTo);
@@ -105,10 +105,15 @@ public sealed partial class ListingData : IEquatable<ListingData>, IRobustClonea
     public string? Description { get; private set; }
 
     /// <summary>
-    /// The categories that this listing applies to. Used for filtering a listing for a store.
+    /// The default categories that this listing applies to. Used for filtering a listing for a store.
     /// </summary>
+    [ViewVariables]
+    [Access(typeof(StoreListing), Other = AccessPermissions.None)]
+    public IReadOnlySet<ProtoId<StoreCategoryPrototype>> DefaultCategories => Categories;
+
     [DataField]
-    public HashSet<ProtoId<StoreCategoryPrototype>> Categories { get; private set; } = new();
+    // ReSharper disable once InconsistentNaming
+    private HashSet<ProtoId<StoreCategoryPrototype>> Categories = new();
 
     /// <summary>
     /// The original cost of the listing. FixedPoint2 represents the amount of that currency.
@@ -221,7 +226,7 @@ public sealed partial class ListingData : IEquatable<ListingData>, IRobustClonea
 
         // more complicated conditions that eat perf. these don't really matter
         // as much because you will very rarely have to check these.
-        if (!Categories.OrderBy(x => x).SequenceEqual(listing.Categories.OrderBy(x => x)))
+        if (!DefaultCategories.OrderBy(x => x).SequenceEqual(listing.DefaultCategories.OrderBy(x => x)))
             return false;
 
         if (!Cost.OrderBy(x => x).SequenceEqual(listing.Cost.OrderBy(x => x)))
@@ -250,7 +255,7 @@ public sealed partial class ListingData : IEquatable<ListingData>, IRobustClonea
             ProductUpgradeId,
             ProductEvent,
             RaiseProductEventOnUser,
-            Categories,
+            DefaultCategories,
             Cost,
             RestockTime,
             DiscountDownTo,
@@ -311,6 +316,12 @@ public partial struct StoreListing : IEquatable<StoreListing>, IRobustCloneable<
     [DataField]
     [NonSerialized]
     public EntityUid? ProductActionEntity;
+
+    /// <summary>
+    /// A set of custom categories applied to this listing.
+    /// </summary>
+    [DataField]
+    public HashSet<ProtoId<StoreCategoryPrototype>>? CustomCategories;
 
     private IReadOnlyDictionary<ProtoId<CurrencyPrototype>, FixedPoint2>? _costModified;
 
@@ -458,6 +469,57 @@ public partial struct StoreListing : IEquatable<StoreListing>, IRobustCloneable<
                 }
                 applyTo[currency] = modifiedAmount;
             }
+        }
+    }
+
+    /// <summary>
+    /// Adds the category to the custom categories set.
+    /// </summary>
+    /// <param name="category">The category to add.</param>
+    /// <returns>True if the category was added successfully, false if it was already applied.</returns>
+    public bool TryAddCategory(ProtoId<StoreCategoryPrototype> category)
+    {
+        CustomCategories ??= [];
+        return CustomCategories.Add(category);
+    }
+
+    /// <summary>
+    /// Removes the category from the custom categories set.
+    /// Doesn't affect the prototype-added categories.
+    /// </summary>
+    /// <param name="category">The category to remove.</param>
+    /// <returns>True if the category was removed successfully.</returns>
+    public bool TryRemoveCategory(ProtoId<StoreCategoryPrototype> category)
+    {
+        return CustomCategories != null && CustomCategories.Remove(category);
+    }
+
+    /// <summary>
+    /// Checks that the listing is in a certain category.
+    /// </summary>
+    /// <param name="category">The category to check.</param>
+    /// <returns>True if the category is contained either by the prototype or in the custom set, otherwise false.</returns>
+    public bool HasCategory(ProtoId<StoreCategoryPrototype> category)
+    {
+        return Data.DefaultCategories.Contains(category) || CustomCategories != null && CustomCategories.Contains(category);
+    }
+
+    /// <summary>
+    /// Returns all categories of this listing, both prototype and custom ones.
+    /// </summary>
+    public IEnumerable<ProtoId<StoreCategoryPrototype>> GetCategories()
+    {
+        foreach (var category in Data.DefaultCategories)
+        {
+            yield return category;
+        }
+
+        if (CustomCategories == null)
+            yield break;
+
+        foreach (var category in CustomCategories)
+        {
+            yield return category;
         }
     }
 

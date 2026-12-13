@@ -79,7 +79,7 @@ public abstract partial class SharedStoreSystem
         foreach (var listingMods in listings)
         {
             var listing = listingMods;
-            if (!ListingHasCategory(listing.Data, categories))
+            if (!ListingHasCategory(listing, categories))
                 continue;
 
             var locked = false;
@@ -167,11 +167,11 @@ public abstract partial class SharedStoreSystem
     /// <param name="listing">The listing itself.</param>
     /// <param name="categories">The categories to check through.</param>
     /// <returns>If the listing was present in one of the categories.</returns>
-    public bool ListingHasCategory(ListingData listing, HashSet<ProtoId<StoreCategoryPrototype>> categories)
+    public bool ListingHasCategory(StoreListing listing, HashSet<ProtoId<StoreCategoryPrototype>> categories)
     {
         foreach (var cat in categories)
         {
-            if (listing.Categories.Contains(cat))
+            if (listing.HasCategory(cat))
                 return true;
         }
         return false;

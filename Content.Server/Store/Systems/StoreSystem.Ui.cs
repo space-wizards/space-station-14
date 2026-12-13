@@ -87,7 +87,7 @@ public sealed partial class StoreSystem
         var buyer = msg.Actor;
 
         //verify that we can actually buy this listing and it wasn't added
-        if (!ListingHasCategory(listingInfo, component.Categories))
+        if (!ListingHasCategory(listing, component.Categories))
             return;
 
         //condition checking because why not

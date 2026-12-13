@@ -123,7 +123,7 @@ public sealed partial class StoreMenu : DefaultWindow
     private void AddListingGui(StoreListing storeListingMods)
     {
         var listing = storeListingMods.Data;
-        if (!listing.Categories.Contains(CurrentCategory))
+        if (!storeListingMods.HasCategory(CurrentCategory))
             return;
 
         var hasBalance = storeListingMods.CanBuyWith(Balance);
@@ -237,7 +237,7 @@ public sealed partial class StoreMenu : DefaultWindow
         var allCategories = new List<StoreCategoryPrototype>();
         foreach (var listing in listings)
         {
-            foreach (var cat in listing.Data.Categories)
+            foreach (var cat in listing.GetCategories())
             {
                 var proto = _prototypeManager.Index(cat);
                 if (!allCategories.Contains(proto))

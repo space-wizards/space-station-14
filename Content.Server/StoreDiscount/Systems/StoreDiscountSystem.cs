@@ -51,7 +51,7 @@ public sealed partial class StoreDiscountSystem : EntitySystem
 
         // if there were discounts, but they are all bought up now - restore state: remove modifier and remove store category
         ev.PurchasedItem.RemoveCostModifier(discountData.DiscountCategory);
-        ev.PurchasedItem.Data.Categories.Remove(DiscountedStoreCategoryPrototypeKey);
+        ev.PurchasedItem.TryRemoveCategory(DiscountedStoreCategoryPrototypeKey);
     }
 
     /// <summary> Initialized discounts if required. </summary>
@@ -231,7 +231,7 @@ public sealed partial class StoreDiscountSystem : EntitySystem
             }
 
             listing.Value.AddCostModifier(discountData.DiscountCategory, discountData.DiscountAmountByCurrency);
-            listing.Value.Data.Categories.Add(DiscountedStoreCategoryPrototypeKey);
+            listing.Value.TryAddCategory(DiscountedStoreCategoryPrototypeKey);
             listings[discountData.ListingId] = listing.Value; // Just to feel safe.
         }
     }
