@@ -600,6 +600,9 @@ public sealed partial class CargoSystem
         if (_paperLabelQuery.TryComp(item, out var label))
             _slots.TryInsert(item, label.LabelSlot, printed, null);
 
+        var ev = new FulfilledCargoOrderEvent(order, accountProto, printed);
+        RaiseLocalEvent(item, ref ev);
+
         return true;
     }
 
