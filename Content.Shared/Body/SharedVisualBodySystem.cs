@@ -5,6 +5,7 @@ using Content.Shared.Humanoid;
 using Robust.Shared.Containers;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
+using Robust.Shared.Network;
 
 namespace Content.Shared.Body;
 
@@ -16,6 +17,7 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
     [Dependency] private MarkingManager _marking = default!;
     [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private INetManager _net = default!;
 
     public override void Initialize()
     {
@@ -270,8 +272,12 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
     [SubscribeLocalEvent]
     protected virtual void OnOrganGotInserted(Entity<VisualOrganComponent> ent, ref OrganGotInsertedEvent args)
     {
+        // TODO: This is for when bodies re enter PVS range
+        // Instead a client side check on removal should happen for if it was don't as a pvs detach or removed organ
+        // This is currently not possible as the metadata flag updates after removal
         _appearance.SetData(ent, VisualOrganKeys.Body, GetNetEntity(args.Target));
-        _appearance.SetData(ent, VisualOrganKeys.ForceUpdate, true);
+        if (_net.IsClient)
+            _appearance.SetData(ent, VisualOrganKeys.ForceUpdate, true);
     }
 
     [SubscribeLocalEvent]
@@ -284,7 +290,11 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
     protected virtual void OnMarkingsGotInserted(Entity<VisualOrganMarkingsComponent> ent, ref OrganGotInsertedEvent args)
     {
         _appearance.SetData(ent, VisualOrganKeys.Body, GetNetEntity(args.Target));
-        _appearance.SetData(ent, VisualOrganKeys.ForceUpdate, true);
+        // TODO: This is for when bodies re enter PVS range
+        // Instead a client side check on removal should happen for if it was don't as a pvs detach or removed organ
+        // This is currently not possible as the metadata flag updates after removal
+        if (_net.IsClient)
+            _appearance.SetData(ent, VisualOrganKeys.ForceUpdate, true);
     }
 
     [SubscribeLocalEvent]
