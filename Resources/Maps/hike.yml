@@ -2916,9 +2916,6 @@ entities:
       lastSignals:
         DoorStatus: True
         DoorBoltStatus: False
-    - type: Door
-      state: Opening
-      secondsUntilStateChange: -3671.1929
   - uid: 6616
     components:
     - type: Transform
