@@ -1,11 +1,8 @@
-using JetBrains.Annotations;
-
 namespace Content.Shared.Station.Events;
 
 /// <summary>
 /// Directed event fired on a station when a grid becomes a member of the station.
 /// </summary>
-[PublicAPI]
 public sealed class StationGridAddedEvent(EntityUid gridId, EntityUid station, bool isSetup) : EntityEventArgs
 {
     /// <summary>

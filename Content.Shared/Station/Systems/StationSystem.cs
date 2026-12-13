@@ -18,7 +18,6 @@ namespace Content.Shared.Station.Systems;
 /// A station is, by default, just a name, optional map prototype, and optional grids.
 /// For jobs, look at StationJobSystem. For spawning, look at StationSpawningSystem.
 /// </summary>
-[PublicAPI]
 public abstract partial class StationSystem : EntitySystem
 {
     [Dependency] protected IRobustRandom Random = default!;
@@ -60,7 +59,7 @@ public abstract partial class StationSystem : EntitySystem
         GameMapPrototype? gameMap = null)
     {
         // Use overrides for setup.
-        var station = EntityManager.SpawnEntity(stationConfig.StationPrototype, MapCoordinates.Nullspace, stationConfig.StationComponentOverrides);
+        var station = Spawn(stationConfig.StationPrototype, MapCoordinates.Nullspace, stationConfig.StationComponentOverrides);
 
         if (name is not null)
             RenameStation(station, name, false);
@@ -70,9 +69,9 @@ public abstract partial class StationSystem : EntitySystem
         var data = Comp<StationDataComponent>(station);
         data.JobWeights = gameMap?.JobWeights;
         Dirty(station, data);
-        name ??= MetaData(station).EntityName;
+        name ??= Name(station);
 
-        foreach (var grid in gridIds ?? Array.Empty<EntityUid>())
+        foreach (var grid in gridIds ?? [])
         {
             AddGridToStation(station, grid, null, data, name);
         }
@@ -96,6 +95,7 @@ public abstract partial class StationSystem : EntitySystem
     {
         if (!Resolve(mapGrid, ref gridComponent))
             throw new ArgumentException("Tried to initialize a station on a non-grid entity!", nameof(mapGrid));
+
         if (!Resolve(station, ref stationData))
             throw new ArgumentException("Tried to use a non-station entity as a station!", nameof(station));
 
@@ -125,6 +125,7 @@ public abstract partial class StationSystem : EntitySystem
     {
         if (!Resolve(mapGrid, ref gridComponent))
             throw new ArgumentException("Tried to initialize a station on a non-grid entity!", nameof(mapGrid));
+
         if (!Resolve(station, ref stationData))
             throw new ArgumentException("Tried to use a non-station entity as a station!", nameof(station));
 
@@ -154,9 +155,7 @@ public abstract partial class StationSystem : EntitySystem
         Meta.SetEntityName(station, name, metaData);
 
         if (loud)
-        {
             _chat.DispatchStationAnnouncement(station, $"The station {oldName} has been renamed to {name}.");
-        }
 
         RaiseLocalEvent(station, new StationRenamedEvent(oldName, name), true);
     }

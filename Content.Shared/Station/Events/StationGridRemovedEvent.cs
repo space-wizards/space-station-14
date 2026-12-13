@@ -1,11 +1,8 @@
-using JetBrains.Annotations;
-
 namespace Content.Shared.Station.Events;
 
 /// <summary>
 /// Directed event fired on a station when a grid is no longer a member of the station.
 /// </summary>
-[PublicAPI]
 public sealed class StationGridRemovedEvent(EntityUid gridId, EntityUid station) : EntityEventArgs
 {
     /// <summary>
