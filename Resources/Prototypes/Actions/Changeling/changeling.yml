@@ -445,7 +445,7 @@
     effects:
     - !type:EvenHealthChange
       damage:
-        Burn: -1
+        Burn: -2
         Toxin: -4
         Airloss: -4
         Brute: -6
