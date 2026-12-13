@@ -8,8 +8,6 @@ using Content.Shared.Verbs;
 using Robust.Shared.Serialization;
 using Robust.Shared.Utility;
 using System.Diagnostics.CodeAnalysis;
-using Content.Shared.Doors.Components;
-using Content.Shared.Remotes.EntitySystems;
 
 namespace Content.Shared.Silicons.StationAi;
 
@@ -51,33 +49,12 @@ public abstract partial class SharedStationAiSystem
     }
 
     [SubscribeLocalEvent]
-    private void OnInteractHand(InteractHandEvent args)
+    private void OnBeforeInteractHand(Entity<StationAiHeldComponent> ent, ref BeforeInteractHandEvent args)
     {
-        var target = args.Target;
+        if (!TryComp(ent, out DoorRemoteComponent? remote))
+            return;
 
-        if (HasComp<DoorComponent>(target))
-        {
-            args.Handled = TryHandleAiDoorRemoteInteract(args.User, args.Target);
-        }
-    }
-
-    private bool TryHandleAiDoorRemoteInteract(EntityUid user, EntityUid target)
-    {
-        if (!TryGetCore(user, out var aiCore) || !TryGetHeld(aiCore, out var aiHeld))
-        {
-            return false;
-        }
-
-        if (!HasComp<DoorRemoteComponent>(aiHeld.Value))
-        {
-            return false;
-        }
-
-        var beforeRangedInteractEvent =
-            new BeforeRangedInteractEvent(aiHeld.Value, aiHeld.Value, target, Transform(target).Coordinates, true);
-        RaiseLocalEvent(aiHeld.Value, beforeRangedInteractEvent, true);
-
-        return beforeRangedInteractEvent.Handled;
+        args.Handled = _doorRemote.TryUseRemote((ent.Owner, remote), ent.Owner, args.Target);
     }
 
     /// <summary>
