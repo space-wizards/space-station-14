@@ -229,10 +229,10 @@ namespace Content.Shared.Interaction
             if (_gameTiming.ApplyingState)
                 return; // The changes are already networked with the same gamestate as the container event.
 
-            if (!item.DeleteOnDrop)
-                RemCompDeferred<UnremoveableComponent>(uid);
-            else
+            if (item.DeleteOnDrop)
                 QueueDel(uid);
+            else if (item.BecomeRemoveableOnDrop)
+                RemCompDeferred<UnremoveableComponent>(uid);
         }
 
         private void OnUnequipHand(EntityUid uid, UnremoveableComponent item, GotUnequippedHandEvent args)
@@ -240,10 +240,10 @@ namespace Content.Shared.Interaction
             if (_gameTiming.ApplyingState)
                 return; // The changes are already networked with the same gamestate as the container event.
 
-            if (!item.DeleteOnDrop)
-                RemCompDeferred<UnremoveableComponent>(uid);
-            else
+            if (item.DeleteOnDrop)
                 QueueDel(uid);
+            else if (item.BecomeRemoveableOnDrop)
+                RemCompDeferred<UnremoveableComponent>(uid);
         }
 
         private void OnDropped(EntityUid uid, UnremoveableComponent item, DroppedEvent args)
