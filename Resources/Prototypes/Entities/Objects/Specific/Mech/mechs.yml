@@ -15,7 +15,7 @@
     drawdepth: Mobs
     noRot: true
     layers:
-    - map: ["enum.MechVisualLayers.Base"]
+    - map: [ "enum.MechVisualLayers.Base" ]
       state: base
   - type: Vehicle
     canAttack: true
@@ -136,7 +136,7 @@
         sound:
           collection: MetalBreak
       - !type:DoActsBehavior
-        acts: [Destruction]
+        acts: [ Destruction ]
     - trigger: !type:DamageTrigger
         damage: 250
       behaviors:
@@ -144,7 +144,7 @@
         sound:
           collection: MetalBreak
       - !type:DoActsBehavior
-        acts: [Breakage]
+        acts: [ Breakage ]
 
 - type: entity
   parent: BaseMech

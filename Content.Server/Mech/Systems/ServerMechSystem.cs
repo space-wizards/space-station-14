@@ -84,17 +84,16 @@ public sealed partial class ServerMechSystem : MechSystem
     {
         if (!TryComp<DamageableComponent>(uid, out var damageable) ||
             !_destructible.TryGetDestroyedAt(uid, out var destroyedAt) ||
-            destroyedAt is not { } threshold ||
-            threshold <= FixedPoint2.Zero)
+            destroyedAt.Value <= FixedPoint2.Zero)
             return 1f;
 
         var damage = _damageable.GetTotalDamage((uid, damageable));
-        return Math.Clamp(1f - (damage / threshold).Float(), 0f, 1f);
+        return Math.Clamp(1f - (damage / destroyedAt.Value).Float(), 0f, 1f);
     }
 
     public override void BreakMech(EntityUid uid, MechComponent? component = null)
     {
-        if (!Resolve(uid, ref component) || component.State == MechState.Broken)
+        if (!Resolve(uid, ref component))
             return;
 
         base.BreakMech(uid, component);
