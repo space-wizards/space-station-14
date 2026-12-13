@@ -80,8 +80,7 @@ public sealed partial class BodySystem : EntitySystem
         if (!_organQuery.TryComp(args.Entity, out var organ))
             return;
 
-        if ((MetaData(ent.Owner).Flags & MetaDataFlags.Detached) > 0)
-            return;
+
 
         var body = new OrganRemovedFromEvent(args.Entity);
         RaiseLocalEvent(ent, ref body);

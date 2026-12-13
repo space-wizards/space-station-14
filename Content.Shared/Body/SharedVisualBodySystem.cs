@@ -271,6 +271,7 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
     protected virtual void OnOrganGotInserted(Entity<VisualOrganComponent> ent, ref OrganGotInsertedEvent args)
     {
         _appearance.SetData(ent, VisualOrganKeys.Body, GetNetEntity(args.Target));
+        _appearance.SetData(ent, VisualOrganKeys.ForceUpdate, true);
     }
 
     [SubscribeLocalEvent]
@@ -283,6 +284,7 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
     protected virtual void OnMarkingsGotInserted(Entity<VisualOrganMarkingsComponent> ent, ref OrganGotInsertedEvent args)
     {
         _appearance.SetData(ent, VisualOrganKeys.Body, GetNetEntity(args.Target));
+        _appearance.SetData(ent, VisualOrganKeys.ForceUpdate, true);
     }
 
     [SubscribeLocalEvent]
