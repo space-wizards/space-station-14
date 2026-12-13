@@ -150,6 +150,7 @@ public sealed partial class NPCUtilitySystem : EntitySystem
                 return conScore.Equals(0f) ? 1f : 0f;
             case PresetCurve presetCurve:
                 return GetScore(ProtoMan.Index<UtilityCurvePresetPrototype>(presetCurve.Preset).Curve, conScore);
+            // Slope * (conScore - XOffset)^Exponent + YOffset
             case QuadraticCurve quadraticCurve:
                 return Math.Clamp(quadraticCurve.Slope * MathF.Pow(conScore - quadraticCurve.XOffset, quadraticCurve.Exponent) + quadraticCurve.YOffset, 0f, 1f);
             default:
@@ -262,6 +263,7 @@ public sealed partial class NPCUtilitySystem : EntitySystem
 
                 return 1f;
             }
+            // returns a larger score for targets at the edge of vision
             case TargetDistanceCon:
             {
                 var radius = blackboard.GetValueOrDefault<float>(blackboard.GetVisionRadiusKey(EntityManager), EntityManager);
@@ -306,6 +308,7 @@ public sealed partial class NPCUtilitySystem : EntitySystem
 
                 return (float) ev.Count / ev.Capacity;
             }
+            // Returns 1 at full hp and a lower score the closer you are to the next threshold (i.e. dead)
             case TargetHealthCon con:
             {
                 if (con.TargetState == MobState.Invalid)

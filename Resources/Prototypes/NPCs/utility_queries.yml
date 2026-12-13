@@ -209,25 +209,25 @@
 - type: utilityQuery
   id: MedibotInjectable
   query:
-    - !type:ComponentQuery
-      components:
-        - type: InjectableSolution
-        - type: Damageable
-        - type: MobState
-    - !type:ComponentFilter
-      components:
-        - type: NPCRecentlyInjected
-      retainWithComp: false
+  - !type:ComponentQuery
+    components:
+    - type: InjectableSolution
+    - type: Damageable
+    - type: MobState
+  - !type:ComponentFilter
+    components:
+    - type: NPCRecentlyInjected
+    retainWithComp: false
   considerations:
-    - !type:TargetIsCritCon
-      curve: !type:QuadraticCurve
-        slope: 1
-        exponent: 1
-        yOffset: 0.1
-        xOffset: 0
-    - !type:TargetDistanceCon
-      curve: !type:PresetCurve
-        preset: TargetDistance
+  - !type:TargetIsCritCon # returns 0s for non-crit
+    curve: !type:QuadraticCurve
+      slope: 1
+      exponent: 1
+      yOffset: 0.1 # so add back score to keep considering them
+      xOffset: 0
+  - !type:TargetDistanceCon # prefer closer targets
+    curve: !type:PresetCurve
+      preset: TargetDistance
 
 - type: utilityQuery
   id: NearbyGunTargets
@@ -270,17 +270,20 @@
 
 
 # Presets
+
+# Flip the score to make closer targets more preferable
 - type: utilityCurvePreset
   id: TargetDistance
-  curve: !type:QuadraticCurve
+  curve: !type:QuadraticCurve # Invert score and add 1
     slope: -1
     exponent: 1
     yOffset: 1
     xOffset: 0
 
+# Flattens the score so the difference between high health and low health is less dramatic
 - type: utilityCurvePreset
   id: TargetHealth
   curve: !type:QuadraticCurve
     slope: 1.0
     exponent: 0.4
-    xOffset: -0.02
+    xOffset: -0.02 # Targets an inch away from death are excluded??
