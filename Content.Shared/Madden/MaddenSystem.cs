@@ -12,6 +12,7 @@ using Content.Shared.Roles.Components;
 using Robust.Shared.Audio;
 using Robust.Shared.Containers;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Network;
 using Robust.Shared.Player;
 using Robust.Shared.Timing;
 
@@ -34,18 +35,6 @@ public sealed partial class MaddenSystem : EntitySystem
     private readonly TimeSpan _announcementCooldownPerItem = new(0, 3, 0);
 
     #region Subscriptions
-
-    [SubscribeLocalEvent]
-    private void OnEquip(Entity<MaddeningComponent> ent, ref GotEquippedHandEvent args)
-    {
-        HandleMaddeningItemMove(ent);
-    }
-
-    [SubscribeLocalEvent]
-    private void OnUnequip(Entity<MaddeningComponent> ent, ref DroppedEvent args)
-    {
-        HandleMaddeningItemMove(ent);
-    }
 
     [SubscribeLocalEvent]
     private void OnParentChange(Entity<MaddeningComponent> ent, ref EntParentChangedMessage args)
@@ -88,8 +77,9 @@ public sealed partial class MaddenSystem : EntitySystem
         var newVictim = EntityUid.Invalid;
 
         var getActing = GetActingParent(ent);
-        if (_mind.TryGetMind(getActing, out _, out _))
-            newVictim = getActing;
+
+        if (getActing is not null && _mind.TryGetMind(getActing.Value, out _, out _))
+            newVictim = getActing.Value;
 
         if (newVictim != ent.Comp.MaddenedEntity)
         {
@@ -100,9 +90,12 @@ public sealed partial class MaddenSystem : EntitySystem
         }
     }
 
-    public EntityUid GetActingParent(EntityUid ent)
+    public EntityUid? GetActingParent(EntityUid? ent)
     {
-        var xform = Transform(ent);
+        if (ent is null || !Exists(ent.Value))
+            return null;
+
+        var xform = Transform(ent.Value);
         var parent = xform.ParentUid;
 
         if (HasComp<MapGridComponent>(parent) || HasComp<MapComponent>(parent))
@@ -126,6 +119,9 @@ public sealed partial class MaddenSystem : EntitySystem
         string? announcementSender,
         Entity<MaddeningComponent>? maddeningEnt)
     {
+        if (_gameTiming.ApplyingState)
+            return;
+
         if (!_mind.TryGetMind(victim, out var victimMind, out _) || !TryComp<ActorComponent>(victim, out var actor))
             return;
 
@@ -146,13 +142,16 @@ public sealed partial class MaddenSystem : EntitySystem
         }
 
         maddenedComp.IsMaddened = true;
+
+        var previousMaddenedTime = maddenedComp.LastMaddened;
         maddenedComp.LastMaddened = _gameTiming.CurTime;
-        Dirty<MaddenedComponent>((victim, maddenedComp));
 
         EnsureComp<KillSignComponent>(victim);
 
+        Dirty<MaddenedComponent>((victim, maddenedComp));
+
         _role.MindAddRole(victimMind, "MindRoleMaddened");
-        _antag.SendBriefing(victim, Loc.GetString("maddened-role-greeting"), Color.Silver, stinger);
+        _antag.SendBriefing(victim, Loc.GetString("maddened-role-greeting"), Color.Silver, previousMaddenedTime is null ? stinger : null);
         _adminLog.Add(
             LogType.AntagSelection,
             LogImpact.Extreme,
@@ -167,18 +166,21 @@ public sealed partial class MaddenSystem : EntitySystem
         if (announcementText is null || announcementSender is null)
             return;
 
-        if (maddenedComp.LastMaddened is not null &&
-            _gameTiming.CurTime < maddenedComp.LastMaddened + _announcementCooldownPerItem)
+        if (previousMaddenedTime != null &&
+            _gameTiming.CurTime < previousMaddenedTime + _announcementCooldownPerItem)
             return;
 
         _chatSystem.DispatchGlobalAnnouncement(Loc.GetString(announcementText),
             Loc.GetString(announcementSender),
-            false,
+            announcementSound: stinger,
             colorOverride: Color.DarkGray);
     }
 
     public void Unmadden(EntityUid? maddenedEnt)
     {
+        if (_gameTiming.ApplyingState)
+            return;
+
         if (maddenedEnt is null || !_mind.TryGetMind(maddenedEnt.Value, out var mind, out _))
             return;
 
@@ -191,7 +193,8 @@ public sealed partial class MaddenSystem : EntitySystem
             Dirty<MaddenedComponent>((maddenedEnt.Value, maddened));
         }
 
-        _role.MindRemoveRole(mind, "MindRoleMaddened");
+        if(_role.MindHasRole<MaddenedRoleComponent>(mind))
+            _role.MindRemoveRole(mind, "MindRoleMaddened");
         _adminLog.Add(LogType.AntagSelection,
             LogImpact.High,
             $"{ToPrettyString(maddenedEnt.Value):player} lost their maddened status.");
