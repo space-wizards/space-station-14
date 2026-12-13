@@ -29,7 +29,43 @@ public sealed partial class NodeScannerDisplay : FancyWindow
         IoCManager.InjectDependencies(this);
 
         _artifact = _ent.System<SharedXenoArtifactSystem>();
+
+        DataContext = this;
     }
+
+    private ArtifactState ArtifactState
+    {
+        get;
+        set
+        {
+            if(value == field)
+                return;
+
+            field = value;
+            OnPropertyChanged(nameof(ArtifactStateText));
+        }
+    }
+
+    private bool IsScannerConnected
+    {
+        get;
+        set
+        {
+            if (value == field)
+                return;
+
+            field = value;
+            OnPropertyChanged(nameof(ScannerStateText));
+        }
+    }
+
+    public bool HasTriggeredNodes => _triggeredNodeNames.Count <= 0;
+
+    public string ArtifactStateText => GetStateText(ArtifactState);
+
+    public string ScannerStateText => IsScannerConnected
+        ? Loc.GetString("node-scanner-artifact-connected")
+        : Loc.GetString("node-scanner-artifact-non-connected");
 
     /// <summary>
     /// Sets entity that represents hand-held xeno artifact node scanner for which window is opened.
@@ -59,7 +95,8 @@ public sealed partial class NodeScannerDisplay : FancyWindow
 
         if (!_ent.TryGetComponent(_owner, out NodeScannerConnectedComponent? connectedScanner))
         {
-            Update(false, ArtifactState.None);
+            IsScannerConnected = false;
+            ArtifactState = ArtifactState.None;
             return;
         }
 
@@ -68,6 +105,8 @@ public sealed partial class NodeScannerDisplay : FancyWindow
             return;
 
         _ent.TryGetComponent(attachedArtifactEnt, out XenoArtifactUnlockingComponent? unlockingComponent);
+
+        var oldNodeCount = _triggeredNodeNames.Count;
 
         _triggeredNodeNames.Clear();
         ArtifactState artifactState;
@@ -92,30 +131,26 @@ public sealed partial class NodeScannerDisplay : FancyWindow
             artifactState = ArtifactState.Unlocking;
         }
 
-        Update(true, artifactState, _triggeredNodeNames);
+        if (oldNodeCount > 0 != _triggeredNodeNames.Count > 0)
+        {
+            OnPropertyChanged(nameof(HasTriggeredNodes));
+        }
+
+        IsScannerConnected = true;
+        ArtifactState = artifactState;
+        UpdateList(_triggeredNodeNames);
     }
 
     /// <summary>
     /// Updates labels with scanned artifact data and list of triggered nodes from component.
     /// </summary>
-    private void Update(bool isConnected, ArtifactState artifactState, HashSet<string>? triggeredNodeNames = null)
+    private void UpdateList(HashSet<string>? triggeredNodeNames = null)
     {
-        ArtifactStateLabel.Text = GetStateText(artifactState);
-        NodeScannerState.Text = isConnected
-            ? Loc.GetString("node-scanner-artifact-connected")
-            : Loc.GetString("node-scanner-artifact-non-connected");
-
         ActiveNodesList.Children.Clear();
 
-        if (triggeredNodeNames == null)
-            return;
-
-        if (triggeredNodeNames.Count > 0)
+        if (triggeredNodeNames?.Count > 0)
         {
             // show list of triggered nodes instead of 'no data' placeholder
-            NoActiveNodeDataLabel.Visible = false;
-            ActiveNodesList.Visible = true;
-
             foreach (var nodeId in triggeredNodeNames)
             {
                 var nodeLabel = new Button
@@ -127,12 +162,6 @@ public sealed partial class NodeScannerDisplay : FancyWindow
                 };
                 ActiveNodesList.Children.Add(nodeLabel);
             }
-        }
-        else
-        {
-            // clear list of activated nodes (done previously), show 'no data' placeholder
-            NoActiveNodeDataLabel.Visible = true;
-            ActiveNodesList.Visible = false;
         }
     }
 
