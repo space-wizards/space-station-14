@@ -17,6 +17,7 @@
   - BorgModuleInflatable
   - BorgModuleMusique
   - BorgModuleTool
+  - BorgModuleJolly
 
 - type: latheRecipePack
   id: BorgLimbsStatic

@@ -52,6 +52,11 @@
   id: BorgModuleTool
   result: BorgModuleTool
 
+- type: latheRecipe # Remove after december
+  parent: BaseBorgModuleRecipe
+  id: BorgModuleJolly
+  result: BorgModuleJolly
+
 # Cargo Modules
 
 - type: latheRecipe
