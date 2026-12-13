@@ -13,6 +13,7 @@ namespace Content.Client.Changeling.UI;
 public sealed partial class ChangelingTransformBoundUserInterface(EntityUid owner, Enum uiKey) : BoundUserInterface(owner, uiKey)
 {
     [Dependency] private SharedChangelingIdentitySystem _identity = default!;
+    [Dependency] private ChangelingTransformSystem _transform = default!;
     private SimpleRadialMenu? _menu;
     private static readonly Color SelectedOptionBackground = Palettes.Green.Element.WithAlpha(128);
     private static readonly Color DisabledOptionBackground = Palettes.Slate.Element.WithAlpha(128);
@@ -53,6 +54,18 @@ public sealed partial class ChangelingTransformBoundUserInterface(EntityUid owne
     {
         var identities = ling.Comp.ConsumedIdentities;
         var currentIdentity = ling.Comp.CurrentIdentity;
+
+        // Checks if another identity effect is overwriting changelinghood. If it is, we pretend we have no identity currently equipped.
+        var isCurrentIdentity = true;
+        var canTransform = true;
+        if (EntMan.TryGetComponent<ChangelingTransformedComponent>(ling.Owner, out var comp))
+        {
+            isCurrentIdentity = comp.CurrentKey == _transform.ChangelingTransformationKey;
+            // also check if the priority is too strong for us
+            if (EntMan.TryGetComponent<ChangelingTransformComponent>(ling.Owner, out var trans))
+                canTransform = comp.CurrentPriority <= trans.TransformationIdentityPriority;
+        }
+
         var buttons = new List<RadialMenuOptionBase>();
         var dropButtons = new List<RadialMenuOptionBase>();
         // To prevent dropping identities while having only one safe identity
@@ -68,8 +81,8 @@ public sealed partial class ChangelingTransformBoundUserInterface(EntityUid owne
             {
                 IconSpecifier = RadialMenuIconSpecifier.With(identity.Identity.Value),
                 ToolTip = Loc.GetString("changeling-transform-bui-select-entity", ("entity", identity.Identity)),
-                BackgroundColor = (currentIdentity == identity.Identity) ? SelectedOptionBackground : null, // mark as selected
-                HoverBackgroundColor = (currentIdentity == identity.Identity) ? SelectedOptionHoverBackground : null,
+                BackgroundColor = canTransform ? ((currentIdentity == identity.Identity && isCurrentIdentity) ? SelectedOptionBackground : null ) : DisabledOptionBackground, // mark as selected
+                HoverBackgroundColor = canTransform ? ((currentIdentity == identity.Identity && isCurrentIdentity) ? SelectedOptionHoverBackground : null ) : DisabledOptionBackground,
             };
             buttons.Add(option);
 

@@ -28,16 +28,16 @@ public sealed partial class ChangelingClonerComponent : Component
     public EntityUid? ClonedBackup;
 
     /// <summary>
+    /// The cloning settings to use to store the <see cref="ClonedBackup"/>.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public ProtoId<CloningSettingsPrototype> Settings = "ChangelingCloningSettings";
+
+    /// <summary>
     /// Current state of the item.
     /// </summary>
     [DataField, AutoNetworkedField]
     public ChangelingClonerState State = ChangelingClonerState.Empty;
-
-    /// <summary>
-    /// The cloning settings to use.
-    /// </summary>
-    [DataField, AutoNetworkedField]
-    public ProtoId<CloningSettingsPrototype> Settings = "ChangelingCloningSettings";
 
     /// <summary>
     /// Doafter time for drawing and injecting.
@@ -77,6 +77,18 @@ public sealed partial class ChangelingClonerComponent : Component
     /// </summary>
     [DataField, AutoNetworkedField]
     public SoundSpecifier? InjectSound;
+
+    /// <summary>
+    /// Controls how prioritized the cloner's transformation is regarding to other things such as a changeling transformation.
+    /// </summary>
+    [DataField]
+    public int TransformationIdentityPriority = 10; // same priority as the ling transformation by default
+
+    /// <summary>
+    /// Identifies this specific transformation
+    /// </summary>
+    [DataField]
+    public string TransformationIdentityKey = "changelingCloner";
 }
 
 /// <summary>
