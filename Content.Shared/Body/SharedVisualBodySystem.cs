@@ -17,7 +17,7 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
     [Dependency] private MarkingManager _marking = default!;
     [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
-    [Dependency] private INetManager _net = default!;
+    [Dependency] private EntityQuery<AppearanceComponent> _appearanceQuery = default!;
 
     public override void Initialize()
     {
@@ -35,27 +35,33 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnStartup(Entity<VisualOrganComponent> ent, ref ComponentStartup args)
     {
+        if (!_appearanceQuery.TryComp(ent, out var appearance))
+            return;
+
         if (ent.Comp.Layer is HumanoidVisualLayers layer)
-            _appearance.SetData(ent, VisualOrganKeys.Layer, layer);
+            _appearance.SetData(ent, VisualOrganKeys.Layer, layer, appearance);
         if (ent.Comp.Layer.Equals(HumanoidVisualLayers.Eyes))
             ent.Comp.Data.Color = ent.Comp.Profile.EyeColor;
         else
             ent.Comp.Data.Color = ent.Comp.Profile.SkinColor;
         if (ent.Comp.Displacement != null)
-            _appearance.SetData(ent, VisualOrganKeys.Displacement, ent.Comp.Displacement.Value.Id);
+            _appearance.SetData(ent, VisualOrganKeys.Displacement, ent.Comp.Displacement.Value.Id, appearance);
         else
-            _appearance.RemoveData(ent, VisualOrganKeys.Displacement);
-        _appearance.SetData(ent, VisualOrganKeys.Sprite, ent.Comp.Data);
+            _appearance.RemoveData(ent, VisualOrganKeys.Displacement, appearance);
+        _appearance.SetData(ent, VisualOrganKeys.Sprite, ent.Comp.Data, appearance);
     }
 
     [SubscribeLocalEvent]
     private void OnStartup(Entity<VisualOrganMarkingsComponent> ent, ref ComponentStartup args)
     {
-        _appearance.SetData(ent, VisualOrganKeys.Markings, ent.Comp.Markings.Values.SelectMany(list => list).ToList());
+        if (!_appearanceQuery.TryComp(ent, out var appearance))
+            return;
+
+        _appearance.SetData(ent, VisualOrganKeys.Markings, ent.Comp.Markings.Values.SelectMany(list => list).ToList(), appearance);
         if (ent.Comp.MarkingsDisplacement != null)
-            _appearance.SetData(ent, VisualOrganKeys.MarkingsDisplacement, ent.Comp.MarkingsDisplacement);
+            _appearance.SetData(ent, VisualOrganKeys.MarkingsDisplacement, ent.Comp.MarkingsDisplacement, appearance);
         else
-            _appearance.RemoveData(ent, VisualOrganKeys.MarkingsDisplacement);
+            _appearance.RemoveData(ent, VisualOrganKeys.MarkingsDisplacement, appearance);
     }
 
     private List<Marking> ResolveMarkings(List<Marking> markings, Color? skinColor, Color? eyeColor, Dictionary<Enum, MarkingsAppearance> appearances)
@@ -136,12 +142,16 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
     {
         ent.Comp.Data = data;
         ent.Comp.Displacement = displacement;
-        _appearance.SetData(ent, VisualOrganKeys.Sprite, data);
-        if (displacement != null)
-            _appearance.SetData(ent, VisualOrganKeys.Displacement, displacement.Value.Id);
-        else
-            _appearance.RemoveData(ent, VisualOrganKeys.Displacement);
         Dirty(ent);
+
+        if (!_appearanceQuery.TryComp(ent, out var appearance))
+            return;
+
+        _appearance.SetData(ent, VisualOrganKeys.Sprite, data, appearance);
+        if (displacement != null)
+            _appearance.SetData(ent, VisualOrganKeys.Displacement, displacement.Value.Id, appearance);
+        else
+            _appearance.RemoveData(ent, VisualOrganKeys.Displacement, appearance);
     }
 
     protected virtual void SetOrganMarkings(Entity<VisualOrganMarkingsComponent> ent, Dictionary<HumanoidVisualLayers, List<Marking>> markings, Dictionary<HumanoidVisualLayers, ProtoId<DisplacementDataPrototype>> displacement)
@@ -154,12 +164,15 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
         ent.Comp.Markings = markings;
         ent.Comp.MarkingsDisplacement = displacement.ShallowClone();
         ent.Comp.HideableLayers = hideability;
-        _appearance.SetData(ent, VisualOrganKeys.Markings, markings.Values.SelectMany(list => list).ToList());
-        if (displacement != null)
-            _appearance.SetData(ent, VisualOrganKeys.MarkingsDisplacement, displacement);
-        else
-            _appearance.RemoveData(ent, VisualOrganKeys.MarkingsDisplacement);
         Dirty(ent);
+        if (!_appearanceQuery.TryComp(ent, out var appearance))
+            return;
+
+        _appearance.SetData(ent, VisualOrganKeys.Markings, markings.Values.SelectMany(list => list).ToList(), appearance);
+        if (displacement != null)
+            _appearance.SetData(ent, VisualOrganKeys.MarkingsDisplacement, displacement, appearance);
+        else
+            _appearance.RemoveData(ent, VisualOrganKeys.MarkingsDisplacement, appearance);
     }
 
     private void OnVisualOrganCopyAppearance(Entity<VisualOrganComponent> ent, ref BodyRelayedEvent<OrganCopyAppearanceEvent> args)
@@ -272,12 +285,7 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
     [SubscribeLocalEvent]
     protected virtual void OnOrganGotInserted(Entity<VisualOrganComponent> ent, ref OrganGotInsertedEvent args)
     {
-        // TODO: This is for when bodies re enter PVS range
-        // Instead a client side check on removal should happen for if it was don't as a pvs detach or removed organ
-        // This is currently not possible as the metadata flag updates after removal
         _appearance.SetData(ent, VisualOrganKeys.Body, GetNetEntity(args.Target));
-        if (_net.IsClient)
-            _appearance.SetData(ent, VisualOrganKeys.ForceUpdate, true);
     }
 
     [SubscribeLocalEvent]
@@ -290,11 +298,6 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
     protected virtual void OnMarkingsGotInserted(Entity<VisualOrganMarkingsComponent> ent, ref OrganGotInsertedEvent args)
     {
         _appearance.SetData(ent, VisualOrganKeys.Body, GetNetEntity(args.Target));
-        // TODO: This is for when bodies re enter PVS range
-        // Instead a client side check on removal should happen for if it was don't as a pvs detach or removed organ
-        // This is currently not possible as the metadata flag updates after removal
-        if (_net.IsClient)
-            _appearance.SetData(ent, VisualOrganKeys.ForceUpdate, true);
     }
 
     [SubscribeLocalEvent]

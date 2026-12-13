@@ -10,6 +10,7 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
     [Dependency] private VisualOrganVisualizer _organVisualizer = default!;
     [Dependency] private VisualOrganMarkingsVisualizer _organMarkingsVisualizer = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private EntityQuery<AppearanceComponent> _appearanceQuery = default!;
     public override void Initialize()
     {
         base.Initialize();
@@ -26,11 +27,29 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
         }
     }
 
+    protected override void OnOrganGotInserted(Entity<VisualOrganComponent> ent, ref OrganGotInsertedEvent args)
+    {
+        base.OnOrganGotInserted(ent, ref args);
+
+        if (_appearanceQuery.TryComp(ent, out var appearance))
+            _appearance.QueueUpdate(ent, appearance);
+    }
+
     protected override void OnOrganGotRemoved(Entity<VisualOrganComponent> ent, ref OrganGotRemovedEvent args)
     {
         base.OnOrganGotRemoved(ent, ref args);
 
         _organVisualizer.RemoveVisual(args.Target, ent.Comp.Layer);
+        if (_appearanceQuery.TryComp(ent, out var appearance))
+            _appearance.QueueUpdate(ent, appearance);
+    }
+
+    protected override void OnMarkingsGotInserted(Entity<VisualOrganMarkingsComponent> ent, ref OrganGotInsertedEvent args)
+    {
+        base.OnMarkingsGotInserted(ent, ref args);
+
+        if (_appearanceQuery.TryComp(ent, out var appearance))
+            _appearance.QueueUpdate(ent, appearance);
     }
 
     protected override void OnMarkingsGotRemoved(Entity<VisualOrganMarkingsComponent> ent, ref OrganGotRemovedEvent args)
@@ -38,5 +57,7 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
         base.OnMarkingsGotRemoved(ent, ref args);
 
         _organMarkingsVisualizer.RemoveMarkings(ent, args.Target);
+        if (_appearanceQuery.TryComp(ent, out var appearance))
+            _appearance.QueueUpdate(ent, appearance);
     }
 }
