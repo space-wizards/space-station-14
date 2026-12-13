@@ -41,10 +41,6 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
 
         if (ent.Comp.Layer is HumanoidVisualLayers layer)
             _appearance.SetData(ent, VisualOrganKeys.Layer, layer, appearance);
-        if (ent.Comp.Layer.Equals(HumanoidVisualLayers.Eyes))
-            ent.Comp.Data.Color = ent.Comp.Profile.EyeColor;
-        else
-            ent.Comp.Data.Color = ent.Comp.Profile.SkinColor;
         if (ent.Comp.Displacement != null)
             _appearance.SetData(ent, VisualOrganKeys.Displacement, ent.Comp.Displacement.Value.Id, appearance);
         else
