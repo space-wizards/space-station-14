@@ -172,10 +172,10 @@ public sealed partial class StoreSystem
 
                 if (listingInfo.ProductUpgradeId != null
                     && TryGetListing(listingInfo.ProductUpgradeId.Value, out var listingId)
-                    && component.FullListingsCatalog.TryGetValue(listingId.Value, out var upgradeListing))
+                    && component.ModifiedListings.TryGetValue(listingId.Value, out var upgradeListing))
                 {
                     upgradeListing.ProductActionEntity = actionId.Value;
-                    component.FullListingsCatalog[listingId.Value] = upgradeListing;
+                    component.ModifiedListings[listingId.Value] = upgradeListing;
                 }
             }
         }
@@ -198,11 +198,11 @@ public sealed partial class StoreSystem
             // Make sure any upgrades further in the chain have the correct action entity to upgrade.
             if (listing.Data.ProductUpgradeId != null
                 && TryGetListing(listingInfo.ProductUpgradeId.Value, out var listingId)
-                && component.FullListingsCatalog.TryGetValue(listingId.Value, out var upgradeListing)
+                && component.ModifiedListings.TryGetValue(listingId.Value, out var upgradeListing)
                 && upgradeListing.ProductActionEntity == null)
             {
                 upgradeListing.ProductActionEntity = upgradeActionId;
-                component.FullListingsCatalog[listingId.Value] = upgradeListing;
+                component.ModifiedListings[listingId.Value] = upgradeListing;
             }
 
             listing.ProductActionEntity = upgradeActionId;
@@ -250,7 +250,7 @@ public sealed partial class StoreSystem
 
         var buyFinished = new StoreBuyFinishedEvent(uid, listing);
         RaiseLocalEvent(ref buyFinished);
-        component.FullListingsCatalog[msg.Listing] = buyFinished.PurchasedItem;
+        component.ModifiedListings[msg.Listing] = buyFinished.PurchasedItem;
         UpdateUserInterface(buyer, uid, component);
     }
 

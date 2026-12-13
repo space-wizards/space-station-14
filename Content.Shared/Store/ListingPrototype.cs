@@ -598,7 +598,7 @@ public sealed partial class DiscountCategoryPrototype : IPrototype
 }
 
 /// <summary>
-/// An entry of the <see cref="ListingConditions"/> checks.
+/// An entry of the listing condition checks.
 /// </summary>
 [DataDefinition]
 public readonly partial record struct ListingConditionEntry

@@ -330,7 +330,7 @@ public abstract partial class SharedStoreSystem : EntitySystem
         [NotNullWhen(true)] out StoreListing? listing)
     {
         listing = null;
-        if (ent.Comp.FullListingsCatalog.TryGetValue(listingId, out var foundListing))
+        if (ent.Comp.ModifiedListings.TryGetValue(listingId, out var foundListing))
         {
             listing = foundListing;
             return true;
@@ -340,7 +340,7 @@ public abstract partial class SharedStoreSystem : EntitySystem
             return false; // Custom listings can't be created, only added manually
 
         listing = new StoreListing(listingId, proto.Data);
-        ent.Comp.FullListingsCatalog.Add(listingId, listing.Value);
+        ent.Comp.ModifiedListings.Add(listingId, listing.Value);
         return true;
     }
 }

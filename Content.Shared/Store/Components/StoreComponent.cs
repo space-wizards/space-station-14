@@ -53,10 +53,10 @@ public sealed partial class StoreComponent : Component
     public EntityUid? AccountOwner;
 
     /// <summary>
-    /// Cached list of listings items with modifiers.
+    /// Cached list of modified listings.
     /// </summary>
     [DataField]
-    public Dictionary<ListingId, StoreListing> FullListingsCatalog = new();
+    public Dictionary<ListingId, StoreListing> ModifiedListings = new();
 
     /// <summary>
     ///     All current entities bought from this shop. Useful for keeping track of refunds and upgrades.
@@ -108,6 +108,7 @@ public sealed partial class StoreComponent : Component
 /// </summary>
 [ByRefEvent]
 public readonly record struct StoreAddedEvent;
+
 /// <summary>
 /// Event that is broadcast when a store is removed from an entity
 /// </summary>

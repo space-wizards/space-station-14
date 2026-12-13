@@ -43,7 +43,7 @@ public abstract partial class SharedStoreSystem
     /// <returns>Whether or not the listing was add successfully</returns>
     public void AddListing(Entity<StoreComponent> ent, ListingId id, ListingData data)
     {
-        ent.Comp.FullListingsCatalog.Add(id, new StoreListing(id, data));
+        ent.Comp.ModifiedListings.Add(id, new StoreListing(id, data));
     }
 
     /// <summary>

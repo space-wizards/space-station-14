@@ -105,14 +105,14 @@ public sealed class StoreTests : GameTest
                 + $"categories settings (maxItems, weight) not being realistically set, or default "
                 + $"discounted count being changed from '6' in StoreDiscountSystem.InitializeDiscounts."
             );
-            var discountedListingItems = storeComponent.FullListingsCatalog.Values
+            var discountedListingItems = storeComponent.ModifiedListings.Values
                                                        .Where(x => x.IsCostModified)
                                                        .OrderBy(x => x.ID.Id)
                                                        .ToArray();
             Assert.That(discountComponent.Discounts
                                          .Select(x => x.ListingId),
                 Is.EquivalentTo(discountedListingItems.Select(x => x.ID)),
-                $"{nameof(StoreComponent)}.{nameof(StoreComponent.FullListingsCatalog)} does not contain all "
+                $"{nameof(StoreComponent)}.{nameof(StoreComponent.ModifiedListings)} does not contain all "
                 + $"items that are marked as discounted, or they don't have flag '{nameof(StoreListing.IsCostModified)}'"
                 + $"flag as 'true'. This marks the fact that cost modifier of discount is not applied properly!"
             );
@@ -131,7 +131,7 @@ public sealed class StoreTests : GameTest
                 {
                     storeComponent.RefundAllowed = true;
 
-                    var discountedListingItem = storeComponent.FullListingsCatalog[itemId];
+                    var discountedListingItem = storeComponent.ModifiedListings[itemId];
                     var plainDiscountedCost = discountedListingItem.Cost[UplinkSystem.TelecrystalCurrencyPrototype];
 
                     var prototype = listingPrototypes.First(x => x.ListingId == discountedListingItem.ID);
@@ -145,7 +145,7 @@ public sealed class StoreTests : GameTest
                     SEntMan.EventBus.RaiseLocalEvent(storeEnt.Value, buyMsg);
 
                     // Reassign because the value type was changed
-                    discountedListingItem = storeComponent.FullListingsCatalog[itemId];
+                    discountedListingItem = storeComponent.ModifiedListings[itemId];
 
                     var newBalance = storeComponent.Balance[UplinkSystem.TelecrystalCurrencyPrototype];
                     Assert.That(newBalance.Value, Is.EqualTo((originalBalance - plainDiscountedCost).Value), "Expected to have balance reduced by discounted cost");
@@ -161,7 +161,7 @@ public sealed class StoreTests : GameTest
                     SEntMan.EventBus.RaiseLocalEvent(storeEnt.Value, refundMsg);
 
                     // get refreshed item after refund re-generated items
-                    discountedListingItem = storeComponent.FullListingsCatalog[itemId];
+                    discountedListingItem = storeComponent.ModifiedListings[itemId];
 
                     // The storeComponent can give a discounted item a condition at random, so we remove it to sanitize the data.
                     discountedListingItem.Data.Conditions = null;

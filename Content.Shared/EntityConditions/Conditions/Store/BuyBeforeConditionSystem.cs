@@ -16,7 +16,7 @@ public sealed partial class BuyBeforeConditionSystem : EntityConditionSystem<Sto
             foreach (var blacklistListing in args.Condition.Blacklist)
             {
                 var id = ProtoMan.Index(blacklistListing).ListingId;
-                if (ent.Comp.FullListingsCatalog.TryGetValue(id, out var listing)
+                if (ent.Comp.ModifiedListings.TryGetValue(id, out var listing)
                     && listing.PurchaseAmount > 0)
                     return;
             }
@@ -27,7 +27,7 @@ public sealed partial class BuyBeforeConditionSystem : EntityConditionSystem<Sto
             foreach (var requiredListing in args.Condition.Whitelist)
             {
                 var id = ProtoMan.Index(requiredListing).ListingId;
-                if (ent.Comp.FullListingsCatalog.TryGetValue(id, out var listing)
+                if (ent.Comp.ModifiedListings.TryGetValue(id, out var listing)
                     && listing.PurchaseAmount > 0)
                 {
                     args.Result = true;
