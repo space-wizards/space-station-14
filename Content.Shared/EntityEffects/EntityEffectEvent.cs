@@ -6,8 +6,8 @@ namespace Content.Shared.EntityEffects;
 /// <param name="Effect">The Effect</param>
 /// <param name="Scale">A strength scalar for the effect, defaults to 1 and typically only goes under for incomplete reactions.</param>
 /// <param name="User">The entity causing the effect.</param>
-[ByRefEvent, Access(typeof(SharedEntityEffectsSystem))]
-public readonly record struct EntityEffectEvent<T>(T Effect, float Scale, EntityUid? User) where T : EntityEffectBase<T>
+[ByRefEvent, Access(typeof(SharedEntityEffectsSystem), Other = AccessPermissions.ReadExecute)]
+public readonly record struct EntityEffectEvent<T>(T Effect, float Scale, EntityUid? User, EntityEffectContext Context) where T : EntityEffectBase<T>
 {
     /// <summary>
     /// The Condition being raised in this event
@@ -24,4 +24,9 @@ public readonly record struct EntityEffectEvent<T>(T Effect, float Scale, Entity
     /// Used for admin logs and prediction purposes.
     /// </summary>
     public readonly EntityUid? User = User;
+
+    /// <summary>
+    /// Context to pass the information between entity effects in a sequence.
+    /// </summary>
+    public readonly EntityEffectContext Context = Context;
 }

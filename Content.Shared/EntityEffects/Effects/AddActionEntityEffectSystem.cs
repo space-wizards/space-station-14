@@ -20,7 +20,10 @@ public sealed partial class AddActionEntityEffectSystem : EntityEffectSystem<Met
                 return;
         }
 
-        _actions.AddAction(entity, actionPrototype);
+        var added = _actions.AddAction(entity, actionPrototype);
+
+        if (added != null)
+            args.Context.SetData(args.Effect.ActionOutKey, added.Value);
     }
 }
 
@@ -32,4 +35,10 @@ public sealed partial class AddAction : EntityEffectBase<AddAction>
     /// </summary>
     [DataField(required: true)]
     public EntProtoId Action;
+
+    /// <summary>
+    /// Action key that outputs the added action.
+    /// </summary>
+    [DataField]
+    public EntityEffectContextKey<EntityUid>? ActionOutKey;
 }

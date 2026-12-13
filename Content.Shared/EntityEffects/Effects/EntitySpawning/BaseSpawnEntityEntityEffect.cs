@@ -28,6 +28,12 @@ public abstract partial class BaseSpawnEntityEntityEffect<T> : EntityEffectBase<
     [DataField]
     public bool Predicted = true;
 
+    /// <summary>
+    /// An out key for a collection of spawned entities.
+    /// </summary>
+    [DataField]
+    public EntityEffectCollectionKey<EntityUid>? SpawnedKeyOut;
+
     public override string EntityEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
         => Loc.GetString("entity-effect-guidebook-spawn-entity",
             ("chance", Probability),

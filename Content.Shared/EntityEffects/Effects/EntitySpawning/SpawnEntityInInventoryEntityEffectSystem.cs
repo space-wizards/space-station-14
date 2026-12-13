@@ -14,7 +14,9 @@ public sealed partial class SpawnEntityInInventoryEntityEffectSystem : EntityEff
 
     protected override void Effect(Entity<InventoryComponent> entity, ref EntityEffectEvent<SpawnEntityInInventory> args)
     {
-        _inventory.SpawnItemInSlot(entity, args.Effect.Slot, args.Effect.Entity);
+        _inventory.SpawnItemInSlot(entity, args.Effect.Slot, args.Effect.Entity, out var spawned);
+        if (spawned != null)
+            args.Context.SetData(args.Effect.SpawnedKeyOut, spawned.Value);
     }
 }
 
@@ -32,4 +34,10 @@ public sealed partial class SpawnEntityInInventory : EntityEffectBase<SpawnEntit
     /// </summary>
     [DataField(required: true)]
     public EntProtoId Entity;
+
+    /// <summary>
+    /// Key of the spawned item.
+    /// </summary>
+    [DataField]
+    public EntityEffectContextKey<EntityUid>? SpawnedKeyOut;
 }

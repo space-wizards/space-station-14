@@ -87,7 +87,7 @@ public sealed partial class SharedEntityEffectsSystem : EntitySystem, IEntityEff
         }
 
         return success;
-    }  
+    }
 
     /// <summary>
     /// Applies a list of entity effects to a target entity. Works using <see cref="TryApplyEffects"/>
@@ -161,7 +161,8 @@ public sealed partial class SharedEntityEffectsSystem : EntitySystem, IEntityEff
     /// </summary>
     public void RaiseEffectEvent<T>(EntityUid target, T effect, float scale, EntityUid? user) where T : EntityEffectBase<T>
     {
-        var effectEv = new EntityEffectEvent<T>(effect, scale, user);
+        EntityEffectContext.Instance.Clear();
+        var effectEv = new EntityEffectEvent<T>(effect, scale, user, EntityEffectContext.Instance);
         RaiseLocalEvent(target, ref effectEv);
     }
 }
