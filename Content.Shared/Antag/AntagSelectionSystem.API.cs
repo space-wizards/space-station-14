@@ -239,6 +239,27 @@ public abstract partial class AntagSelectionSystem
     }
 
     /// <summary>
+    /// Returns all the minds of antagonists of a specific ProtoId.
+    /// </summary>
+    [PublicAPI]
+    public IEnumerable<Entity<MindComponent>> GetAntagMinds(Entity<AntagSelectionComponent?> ent, ProtoId<AntagSpecifierPrototype> antag)
+    {
+        if (!RuleQuery.Resolve(ent, ref ent.Comp, false))
+            yield break;
+
+        if (!ent.Comp.AssignedMinds.TryGetValue(antag, out var assignedAntagMinds))
+            yield break;
+
+        foreach (var (mind, _) in assignedAntagMinds)
+        {
+            if (!TryComp<MindComponent>(mind, out var mindComp) || mindComp.OriginalOwnerUserId == null)
+                continue;
+
+            yield return (mind, mindComp);
+        }
+    }
+
+    /// <summary>
     /// Returns all the antagonists for this rule who are currently alive
     /// </summary>
     [PublicAPI]
