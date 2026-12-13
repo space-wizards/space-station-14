@@ -76,7 +76,7 @@ public sealed partial class StoreSystem
     /// </summary>
     private void OnBuyRequest(EntityUid uid, StoreComponent component, StoreBuyListingMessage msg)
     {
-        if (!TryEnsureListing((uid, component), msg.Actor, msg.Listing, out var ensuredListing))
+        if (!TryEnsureListing((uid, component), msg.Listing, out var ensuredListing))
         {
             Log.Debug($"Received a request for a listing with ID {msg.Listing.Id} that wasn't available in {ToPrettyString(uid)}.");
             return;

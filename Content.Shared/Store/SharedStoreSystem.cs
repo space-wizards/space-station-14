@@ -44,7 +44,7 @@ public abstract partial class SharedStoreSystem : EntitySystem
         SubscribeLocalEvent<RemoteStoreComponent, ImplantRelayEvent<CurrencyInsertAttemptEvent>>(OnImplantInsertAttempt);
         SubscribeLocalEvent<StoreComponent, IntrinsicStoreActionEvent>(OnIntrinsicStoreAction);
 
-        RegisterTileDefinitions();
+        RegisterListings();
     }
 
     [SubscribeLocalEvent]
@@ -261,7 +261,7 @@ public abstract partial class SharedStoreSystem : EntitySystem
 
     private readonly Dictionary<string, ListingId> _reverseListings = new();
 
-    private void RegisterTileDefinitions()
+    private void RegisterListings()
     {
         if (_listings.Count > 0)
             return;
@@ -275,7 +275,7 @@ public abstract partial class SharedStoreSystem : EntitySystem
         // Sort ordinal to ensure tile IDs are deterministic and match between client and server.
         prototypeList.Sort((a, b) => string.Compare(a.ID, b.ID, StringComparison.Ordinal));
 
-        for (var i = 0; i < prototypeList.Count; i++)
+        for (var i = 1; i < prototypeList.Count; i++)
         {
             var tileDef = prototypeList[i];
             _listings.Add(new ListingId(i), tileDef.ID);
@@ -318,14 +318,8 @@ public abstract partial class SharedStoreSystem : EntitySystem
     /// Ensures that a listing is allocated in <see cref="StoreComponent"/>.
     /// Used for proper buying pipeline setup.
     /// </summary>
-    /// <param name="ent"></param>
-    /// <param name="user"></param>
-    /// <param name="listingId"></param>
-    /// <param name="listing"></param>
-    /// <returns></returns>
     public bool TryEnsureListing(
         Entity<StoreComponent> ent,
-        EntityUid? user,
         ListingId listingId,
         [NotNullWhen(true)] out StoreListing? listing)
     {

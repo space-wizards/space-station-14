@@ -64,7 +64,7 @@ public sealed partial class StoreDiscountSystem : EntitySystem
 
         var discountComponent = EnsureComp<StoreDiscountComponent>(ev.Store);
         var discounts = InitializeDiscounts(_store.GetAvailableListings(ev.TargetUser, ev.Store.Owner, ev.Store.Comp).Values);
-        ApplyDiscounts(ev.Store, ev.TargetUser, ev.Listings, discounts);
+        ApplyDiscounts(ev.Store, ev.Listings, discounts);
         discountComponent.Discounts = discounts;
     }
 
@@ -213,7 +213,6 @@ public sealed partial class StoreDiscountSystem : EntitySystem
 
     private void ApplyDiscounts(
         Entity<StoreComponent> store,
-        EntityUid user,
         Dictionary<ListingId, StoreListing> listings,
         IReadOnlyCollection<StoreDiscountData> discounts)
     {
@@ -224,7 +223,7 @@ public sealed partial class StoreDiscountSystem : EntitySystem
                 continue;
             }
 
-            if (!_store.TryEnsureListing(store, user, discountData.ListingId, out var listing))
+            if (!_store.TryEnsureListing(store, discountData.ListingId, out var listing))
             {
                 Log.Warning($"Attempted to apply discount to listing item with {discountData.ListingId}, but found no such listing item.");
                 return;
