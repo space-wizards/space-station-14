@@ -11,7 +11,7 @@ namespace Content.Server.StationEvents.Events;
 /// <seealso cref="AnomalySpawnRuleComponent"/>
 public sealed partial class AnomalySpawnRule : StationEventSystem<AnomalySpawnRuleComponent>
 {
-    [Dependency] private AnomalySystem _anomaly = default!;
+    [Dependency] private ServerAnomalySystem _anomaly = default!;
 
     protected override void Added(Entity<AnomalySpawnRuleComponent, GameRuleComponent> ent, ref GameRuleAddedEvent args)
     {
@@ -40,7 +40,7 @@ public sealed partial class AnomalySpawnRule : StationEventSystem<AnomalySpawnRu
         if (grid is null)
             return;
 
-        var amountToSpawn = 1;
+        var amountToSpawn = ent.Comp1.AmountToSpawn.Next(RobustRandom);
         for (var i = 0; i < amountToSpawn; i++)
         {
             _anomaly.SpawnOnRandomGridLocation(grid.Value, ent.Comp1.AnomalySpawnerPrototype);

@@ -124,7 +124,7 @@ public abstract partial class SharedDoorRemoteSystem : EntitySystem
                 {
                     if (!boltsComp.BoltWireCut)
                     {
-                        _doorSystem.SetBoltsDown((target, boltsComp),
+                        _doorSystem.TrySetBoltDown((target, boltsComp),
                             !boltsComp.BoltsDown,
                             user: user,
                             predicted: true);
