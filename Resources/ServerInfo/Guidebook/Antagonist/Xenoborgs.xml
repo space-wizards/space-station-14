@@ -16,9 +16,9 @@
   ## Objectives
 
   Your main objective is to kill and harvest all sentient brains in the station and bring them to the mothership core. These can be both real brains, and positronic brains.
-  
+
   Steal power from the station using xenoborg extractors to produce xenoborg crystals to create more xenoborg bodies.
-  
+
   Protect the Mothership at all costs.
 
   ## The Mothership Core
@@ -63,6 +63,7 @@
   [bold]Starting exclusive modules:[/bold]
   <Box>
     <GuideEntityEmbed Entity="XenoborgModuleAccessBreaker" Caption="access breaker xenoborg module"/>
+    <GuideEntityEmbed Entity="XenoborgModuleRCD" Caption="xenoborg RCD module"/>
   </Box>
 
   [bold]The Engineer Xenoborg also starts with some engineering modules, such as:[/bold]

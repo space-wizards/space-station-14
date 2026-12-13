@@ -1,6 +1,6 @@
 - type: entity
   id: XenoborgWindow
-  parent: PlastitaniumWindow
+  parent: ReinforcedWindow
   name: mechadermis window
   components:
   - type: Sprite
@@ -8,6 +8,28 @@
     sprite: Structures/Windows/exo-resin-borg.rsi
   - type: Icon
     sprite: Structures/Windows/exo-resin-borg.rsi
+    state: full
+  - type: IconSmooth
+    key: windows-exo-borg
+    states:
+    - !type:CardinalCornerSpriteSmoothing
+      mask: [ windows-exo-borg ]
+      altMask:
+      - walls-exo-borg
+      - grilles
+      - doors
+      base: window
+
+- type: entity
+  id: ShuttleXenoborgWindow
+  parent: PlastitaniumWindow
+  name: mechadermis shuttle window
+  components:
+  - type: Sprite
+    drawdepth: WallTops
+    sprite: Structures/Windows/shuttle-exo-resin-borg.rsi
+  - type: Icon
+    sprite: Structures/Windows/shuttle-exo-resin-borg.rsi
     state: full
   - type: IconSmooth
     key: windows-exo-borg

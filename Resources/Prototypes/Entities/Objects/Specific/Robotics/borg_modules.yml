@@ -1636,7 +1636,7 @@
     - item: WelderExperimental
     - item: Multitool
     - item: TRayScanner
-    - item: RCDRecharging
+    - item: RCDXenoborg
     - item: SelfRechargingFireExtinguisher
   - type: BorgModuleIcon
     icon: { sprite: Interface/Actions/actions_borg.rsi, state: xenoborg-adv-tools-module }
