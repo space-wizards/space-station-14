@@ -37,8 +37,10 @@ public sealed class StoreTests : GameTest
   cost:
     DebugDollar: 10
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store
 ";
 
     [Test]
