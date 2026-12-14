@@ -63,36 +63,10 @@ public sealed partial class BloodstreamComponent : Component
     public float BleedAmount;
 
     /// <summary>
-    /// How much should bleeding be reduced every update interval?
-    /// </summary>
-    [DataField, AutoNetworkedField]
-    public float BleedReductionAmount = 0.33f;
-
-    /// <summary>
     /// How high can <see cref="BleedAmount"/> go?
     /// </summary>
     [DataField, AutoNetworkedField]
     public float MaxBleedAmount = 10.0f;
-
-    /// <summary>
-    /// What percentage of current blood is necessary to avoid dealing blood loss damage?
-    /// </summary>
-    [DataField, AutoNetworkedField]
-    public float BloodlossThreshold = 0.9f;
-
-    /// <summary>
-    /// The base bloodloss damage to be incurred if below <see cref="BloodlossThreshold"/>
-    /// The default values are defined per mob/species in YML.
-    /// </summary>
-    [DataField(required: true), AutoNetworkedField]
-    public DamageSpecifier BloodlossDamage = new();
-
-    /// <summary>
-    /// The base bloodloss damage to be healed if above <see cref="BloodlossThreshold"/>
-    /// The default values are defined per mob/species in YML.
-    /// </summary>
-    [DataField(required: true), AutoNetworkedField]
-    public DamageSpecifier BloodlossHealDamage = new();
 
     // TODO shouldn't be hardcoded, should just use some organ simulation like bone marrow or smth.
     /// <summary>
@@ -112,37 +86,6 @@ public sealed partial class BloodstreamComponent : Component
     /// </summary>
     [DataField, AutoNetworkedField]
     public bool BloodIncreaseEnabled = true;
-
-    /// <summary>
-    /// A modifier set prototype ID corresponding to how damage should be modified
-    /// before taking it into account for bloodloss.
-    /// </summary>
-    /// <remarks>
-    /// For example, piercing damage is increased while poison damage is nullified entirely.
-    /// </remarks>
-    [DataField, AutoNetworkedField]
-    public ProtoId<DamageModifierSetPrototype> DamageBleedModifiers = "BloodlossHuman";
-
-    /// <summary>
-    /// The sound to be played when a weapon instantly deals blood loss damage.
-    /// </summary>
-    [DataField, AutoNetworkedField]
-    public SoundSpecifier InstantBloodSound = new SoundCollectionSpecifier("blood");
-
-    /// <summary>
-    /// The sound to be played when some damage actually heals bleeding rather than starting it.
-    /// </summary>
-    [DataField, AutoNetworkedField]
-    public SoundSpecifier BloodHealedSound = new SoundPathSpecifier("/Audio/Effects/lightburn.ogg");
-
-    /// <summary>
-    /// The minimum amount damage reduction needed to play the healing sound/popup.
-    /// This prevents tiny amounts of heat damage from spamming the sound, e.g. spacing.
-    /// </summary>
-    [DataField, AutoNetworkedField]
-    public float BloodHealedSoundThreshold = -0.1f;
-
-    // TODO probably damage bleed thresholds.
 
     /// <summary>
     /// Modifier applied to <see cref="BloodstreamComponent.BloodReferenceSolution.Volume"/> to determine maximum volume for bloodstream.
@@ -209,4 +152,10 @@ public sealed partial class BloodstreamComponent : Component
     /// </summary>
     [DataField]
     public ProtoId<AlertPrototype> BleedingAlert = "Bleed";
+
+    /// <summary>
+    /// What percentage of current blood is necessary to look pale?
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public float BloodlossThreshold = 0.9f;
 }

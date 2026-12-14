@@ -96,8 +96,9 @@
   # it speaks like a SPOOKY MONSTER!!!!
   - type: Speech
     speechVerb: Horror
-  - type: Bloodstream
+  - type: BleedOnDamage
     bleedReductionAmount: 1
+  - type: Bloodstream
     bloodRefreshAmount: 2
   - type: PassiveDamage
     allowedStates: # it is hard to kill

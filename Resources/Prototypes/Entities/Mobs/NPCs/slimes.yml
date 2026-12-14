@@ -55,6 +55,7 @@
       reagents:
       - ReagentId: Slime
         Quantity: 150
+  - type: BleedOnDamage
     bloodlossDamage:
       types:
         Bloodloss:

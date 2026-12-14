@@ -173,6 +173,7 @@ public sealed partial class CloningSystem
             return;
 
         _bloodstream.CopyComponent(ent.AsNullable(), args.CloneUid);
+        _bloodstream.CopyBleedableComponent(ent.Owner, args.CloneUid);
     }
 
     private void OnCloneCreamPied(Entity<CreamPiedComponent> ent, ref CloningEvent args)

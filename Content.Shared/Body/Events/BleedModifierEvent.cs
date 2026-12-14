@@ -1,3 +1,5 @@
+using Content.Shared.Body.Components;
+
 namespace Content.Shared.Body.Events;
 
 /// <summary>
@@ -7,3 +9,9 @@ namespace Content.Shared.Body.Events;
 /// <param name="BleedReductionAmount">The amount of bleed reduction that will happen.</param>
 [ByRefEvent]
 public record struct BleedModifierEvent(float BleedAmount, float BleedReductionAmount);
+
+[ByRefEvent]
+public record struct ModifyBleedEvent(float BleedReductionAmount);
+
+[ByRefEvent]
+public record struct TickBleedDamage(BloodstreamComponent Bloodstream);
