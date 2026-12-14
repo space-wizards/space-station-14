@@ -45,14 +45,14 @@ public sealed class EntityEffectContext : IEntityEffectContext
     }
 
     [PublicAPI]
-    public Span<T?> GetCollection<T>(EntityEffectCollectionKey<T> key)
+    public Memory<T?> GetCollection<T>(EntityEffectCollectionKey<T> key)
     {
         var storage = EnsureStorage<T>();
 
         if (key.Index >= storage.Data.Length)
             Extensions.EnsureLength(ref storage.Data, key.Index);
 
-        return storage.Data.AsSpan().Slice(key.Index, key.Length);
+        return storage.Data.AsMemory().Slice(key.Index, key.Length);
     }
 
     /// <summary>

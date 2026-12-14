@@ -15,7 +15,7 @@ public interface IEntityEffectContext
 
     T GetData<T>(EntityEffectContextKey<T> key);
 
-    Span<T?> GetCollection<T>(EntityEffectCollectionKey<T> key);
+    Memory<T?> GetCollection<T>(EntityEffectCollectionKey<T> key);
 
     /// <summary>
     /// Sets data into context using provided key.
@@ -54,7 +54,7 @@ public sealed class DummyEffectContext : IEntityEffectContext
         throw new NotSupportedException();
     }
 
-    public Span<T?> GetCollection<T>(EntityEffectCollectionKey<T> key)
+    public Memory<T?> GetCollection<T>(EntityEffectCollectionKey<T> key)
     {
         return Array.Empty<T?>();
     }
