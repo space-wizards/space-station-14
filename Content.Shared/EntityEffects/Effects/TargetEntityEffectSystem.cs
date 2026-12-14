@@ -1,3 +1,5 @@
+using Content.Shared.EntityEffects.Context;
+
 namespace Content.Shared.EntityEffects.Effects;
 
 /// <summary>
@@ -17,11 +19,13 @@ public sealed partial class TargetEntityEffectSystem : EntityEffectSystem<MetaDa
 }
 
 /// <inheritdoc cref="EntityEffect"/>
-public sealed partial class TargetEffect : EntityEffectBase<TargetEffect>
+public sealed partial class TargetEffect : EntityEffectBase<TargetEffect>, IInSequenceEntityEffect
 {
     [DataField(required: true)]
     public EntityEffectContextKey<EntityUid> TargetIn;
 
     [DataField(required: true)]
     public EntityEffect Effect;
+
+    public IEntityEffectContextKey?[] InKeys => [TargetIn];
 }

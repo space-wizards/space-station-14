@@ -1,3 +1,4 @@
+using Content.Shared.EntityEffects.Context;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared.EntityEffects.Effects.EntitySpawning;
@@ -7,7 +8,7 @@ namespace Content.Shared.EntityEffects.Effects.EntitySpawning;
 /// </summary>
 /// <typeparam name="T">The entity effect inheriting this BaseEffect</typeparam>
 /// <inheritdoc cref="EntityEffect"/>
-public abstract partial class BaseSpawnEntityEntityEffect<T> : EntityEffectBase<T> where T : BaseSpawnEntityEntityEffect<T>
+public abstract partial class BaseSpawnEntityEntityEffect<T> : EntityEffectBase<T>, IOutSequenceEntityEffect where T : BaseSpawnEntityEntityEffect<T>
 {
     /// <summary>
     /// Amount of entities we're spawning
@@ -39,4 +40,6 @@ public abstract partial class BaseSpawnEntityEntityEffect<T> : EntityEffectBase<
             ("chance", Probability),
             ("entname", prototype.Index(Entity).Name),
             ("amount", Number));
+
+    public IEntityEffectContextKey?[] OutKeys => [SpawnedKeyOut];
 }

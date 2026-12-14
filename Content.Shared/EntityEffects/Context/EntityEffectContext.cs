@@ -2,9 +2,9 @@ using System.Diagnostics.CodeAnalysis;
 using JetBrains.Annotations;
 using Robust.Shared.Utility;
 
-namespace Content.Shared.EntityEffects;
+namespace Content.Shared.EntityEffects.Context;
 
-public sealed class EntityEffectContext
+public sealed class EntityEffectContext : IEntityEffectContext
 {
     public static EntityEffectContext Instance = new();
 
@@ -66,10 +66,10 @@ public sealed class EntityEffectContext
 
         var storage = EnsureStorage<T>();
 
-        if (key.Value.Index >= storage.Data.Length)
-            Extensions.EnsureLength(ref storage.Data, key.Value.Index);
+        if (key.Index >= storage.Data.Length)
+            Extensions.EnsureLength(ref storage.Data, key.Index);
 
-        storage.Data[key.Value.Index] = data;
+        storage.Data[key.Index] = data;
     }
 
     [PublicAPI]
@@ -94,10 +94,10 @@ public sealed class EntityEffectContext
 
         var storage = EnsureStorage<T>();
 
-        if (key.Value.Index >= storage.Data.Length)
-            Extensions.EnsureLength(ref storage.Data, key.Value.Index);
+        if (key.Index >= storage.Data.Length)
+            Extensions.EnsureLength(ref storage.Data, key.Index);
 
-        storage.Data[key.Value.Index] = default;
+        storage.Data[key.Index] = default;
     }
 
     /// <summary>
@@ -141,20 +141,40 @@ public sealed class EntityEffectContext
     }
 }
 
-/// <summary>
-/// Key for <see cref="EntityEffectContext"/>, used to strongly type calls for setting and getting data.
-/// </summary>
-/// <typeparam name="T">Type of value to store/extract to/from context.</typeparam>
-/// <param name="Index">
-/// Integer value which will be used internally. They should not have collisions, otherwise data will be rewritten.
-/// </param>
-[DataRecord]
-public readonly partial record struct EntityEffectContextKey<T>(int Index);
+public interface IEntityEffectContextKey
+{
+    string VariableName { get; init; }
+
+    int Index { get; set; }
+
+    Type StoredType { get; }
+}
 
 /// <summary>
 /// Key for <see cref="EntityEffectContext"/>, used to strongly type calls for setting and getting data.
 /// </summary>
 /// <typeparam name="T">Type of value to store/extract to/from context.</typeparam>
+/// <param name="VariableName">
+/// The original name of the variable. Used only for the parser.
+/// </param>
+/// <param name="Index">
+/// Integer value which will be used internally. They should not have collisions, otherwise data will be rewritten.
+/// </param>
+[DataRecord]
+public partial record EntityEffectContextKey<T>(string VariableName, int Index) : IEntityEffectContextKey
+{
+    public int Index { get; set; } = Index;
+
+    public Type StoredType => typeof(T);
+}
+
+/// <summary>
+/// Key for <see cref="EntityEffectContext"/>, used to strongly type calls for setting and getting data.
+/// </summary>
+/// <typeparam name="T">Type of value to store/extract to/from context.</typeparam>
+/// <param name="VariableName">
+/// The original name of the variable. Used only for the parser.
+/// </param>
 /// <param name="Index">
 /// Integer value which will be used internally. They should not have collisions, otherwise data will be rewritten.
 /// </param>
@@ -163,4 +183,12 @@ public readonly partial record struct EntityEffectContextKey<T>(int Index);
 /// The effect should never output more data than this length.
 /// </param>
 [DataRecord]
-public readonly partial record struct EntityEffectCollectionKey<T>(int Index, int Length);
+public partial record EntityEffectCollectionKey<T>(string VariableName, int Index, int Length) : IEntityEffectContextKey
+{
+    public int Index { get; set; } = Index;
+
+    public Type StoredType => typeof(T);
+
+    public const string NameField = "Name";
+    public const string LengthField = "Length";
+}

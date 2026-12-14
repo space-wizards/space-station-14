@@ -1,4 +1,5 @@
 using Content.Shared.Actions;
+using Content.Shared.EntityEffects.Context;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared.EntityEffects.Effects;
@@ -28,7 +29,7 @@ public sealed partial class AddActionEntityEffectSystem : EntityEffectSystem<Met
 }
 
 /// <inheritdoc cref="EntityEffect"/>
-public sealed partial class AddAction : EntityEffectBase<AddAction>
+public sealed partial class AddAction : EntityEffectBase<AddAction>, IOutSequenceEntityEffect
 {
     /// <summary>
     /// Action entity prototype to grant to this entity.
@@ -41,4 +42,6 @@ public sealed partial class AddAction : EntityEffectBase<AddAction>
     /// </summary>
     [DataField]
     public EntityEffectContextKey<EntityUid>? ActionOutKey;
+
+    public IEntityEffectContextKey?[] OutKeys => [ActionOutKey];
 }
