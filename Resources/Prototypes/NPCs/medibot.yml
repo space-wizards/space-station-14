@@ -57,7 +57,6 @@
     - !type:HTNPrimitiveTask
       operator: !type:MoveToOperator
         pathfindInPlanning: false
-        removeKeyOnFinish: false
         rangeKey: InteractRange
 
   - tasks:

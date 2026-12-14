@@ -263,14 +263,32 @@ public sealed partial class NPCUtilitySystem : EntitySystem
 
                 return 1f;
             }
-            // returns a larger score for targets at the edge of vision
-            case TargetDistanceCon distanceCon:
+            // Returns 1 for in range and 0 for out of range
+            case TargetInRangeCon rangeCon:
             {
                 var radius = 0f;
-                if (distanceCon.DistanceKey is { } key)
+                if (rangeCon.DistanceKey is {} key)
                     radius = blackboard.GetValueOrDefault<float>(key, EntityManager);
                 else
                     radius = blackboard.GetValueOrDefault<float>(blackboard.GetVisionRadiusKey(EntityManager), EntityManager);
+
+                if (!TryComp(targetUid, out TransformComponent? targetXform) ||
+                    !TryComp(owner, out TransformComponent? xform))
+                {
+                    return 0f;
+                }
+
+                if (!targetXform.Coordinates.TryDistance(EntityManager, _transform, xform.Coordinates, out var distance))
+                {
+                    return 0f;
+                }
+
+                return distance > radius ? 0f : 1f;
+            }
+            // returns a larger score for targets at the edge of vision
+            case TargetDistanceCon:
+            {
+                var radius = blackboard.GetValueOrDefault<float>(blackboard.GetVisionRadiusKey(EntityManager), EntityManager);
 
                 if (!TryComp(targetUid, out TransformComponent? targetXform) ||
                     !TryComp(owner, out TransformComponent? xform))

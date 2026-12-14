@@ -219,10 +219,11 @@
     - type: NPCRecentlyInjected
     retainWithComp: false
   considerations:
-  - !type:TargetDistanceCon
+  - !type:TargetIsDeadCon
+    curve: !type:InverseBoolCurve # Ignore dead targets
+  - !type:TargetInRangeCon # Ignore targets too far
     distanceKey: InjectRange
-    curve: !type:PresetCurve
-      preset: TargetDistance
+    curve: !type:BoolCurve
   - !type:TargetHealthCon # prefer lower health
     curve: !type:PresetCurve
       preset: TargetDistance # Yup :0)
@@ -266,13 +267,13 @@
 #    - !type:TargetAccessibleCon
 #      curve: !type:BoolCurve
 
-
 # Presets
 
-# Flip the score to make closer targets more preferable
+# Simple inversion of any score
+# Make closer targets more preferable when used with TargetDistanceCon
 - type: utilityCurvePreset
   id: TargetDistance
-  curve: !type:QuadraticCurve # Invert score and add 1
+  curve: !type:QuadraticCurve
     slope: -1
     exponent: 1
     yOffset: 1
