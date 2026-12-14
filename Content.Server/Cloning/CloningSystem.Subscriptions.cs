@@ -47,7 +47,6 @@ public sealed partial class CloningSystem
     [Dependency] private SharedChameleonClothingSystem _chameleonClothing = default!;
     [Dependency] private PullingSystem _pulling = default!;
     [Dependency] private BloodstreamSystem _bloodstream = default!;
-    [Dependency] private BleedOnDamageSystem _bleed = default!;
     [Dependency] private SharedCreamPieSystem _creampie = default!;
     [Dependency] private ForensicsSystem _forensics = default!;
     [Dependency] private FlammableSystem _flammable = default!;
@@ -174,7 +173,6 @@ public sealed partial class CloningSystem
             return;
 
         _bloodstream.CopyComponent(ent.AsNullable(), args.CloneUid);
-        _bleed.CopyBleedableComponent(ent.Owner, args.CloneUid);
     }
 
     private void OnCloneCreamPied(Entity<CreamPiedComponent> ent, ref CloningEvent args)

@@ -125,17 +125,10 @@ public sealed partial class BleedOnDamageSystem : IBloodLossSystem
         }
     }
 
-    public void CopyBleedableComponent(Entity<BleedOnDamageComponent?> source, EntityUid target)
+    [SubscribeLocalEvent]
+    public void CopyBleedableComponent(Entity<BleedOnDamageComponent> source, ref BloodStreamCloningEvent args)
     {
-        if (!Resolve(source, ref source.Comp))
-            return;
-
-        // We don't create the component before adding it here.
-        // This is because it causes the initialization to get a bit fucky together with ChangeBloodReagent.
-        // The reagents won't actually change unless we do it this way.
-        // The DNA and stuff is updated by themselves anyway.
-        // BleedAmount is excluded on purpose. There is no point in cloning how much someone is bleeding at the moment.
-        var cloneComp = EnsureComp<BleedOnDamageComponent>(target);
+        var cloneComp = EnsureComp<BleedOnDamageComponent>(args.CloneUid);
         cloneComp.BleedReductionAmount = source.Comp.BleedReductionAmount;
         cloneComp.BloodlossDamage = source.Comp.BloodlossDamage;
         cloneComp.BloodlossHealDamage = source.Comp.BloodlossHealDamage;
@@ -144,6 +137,6 @@ public sealed partial class BleedOnDamageSystem : IBloodLossSystem
         cloneComp.BloodHealedSound = source.Comp.BloodHealedSound;
         cloneComp.BloodHealedSoundThreshold = source.Comp.BloodHealedSoundThreshold;
 
-        Dirty(target, cloneComp);
+        Dirty(args.CloneUid, cloneComp);
     }
 }

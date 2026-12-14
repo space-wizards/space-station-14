@@ -18,3 +18,6 @@ public record struct ModifyBleedEvent(float Amount);
 
 [ByRefEvent]
 public record struct TickBleedDamage(BloodstreamComponent Bloodstream);
+
+[ByRefEvent]
+public record struct BloodStreamCloningEvent(EntityUid CloneUid);

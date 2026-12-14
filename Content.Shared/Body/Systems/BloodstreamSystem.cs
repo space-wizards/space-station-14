@@ -609,5 +609,8 @@ public sealed partial class BloodstreamSystem : EntitySystem
         // ChangeBloodReagents dirties the values it changes by itself.
         ChangeBloodReagents((target, cloneComp), source.Comp.BloodReferenceSolution);
         _metabolizer.UpdateMetabolicMultiplier(target);
+
+        var ev = new BloodStreamCloningEvent(target);
+        RaiseLocalEvent(source, ref ev);
     }
 }
