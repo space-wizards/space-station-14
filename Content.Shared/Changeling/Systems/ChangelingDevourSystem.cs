@@ -20,6 +20,7 @@ using Content.Shared.Whitelist;
 using Content.Shared.Zombies;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Network;
+using Content.Shared.EntityEffects;
 
 namespace Content.Shared.Changeling.Systems;
 
@@ -38,6 +39,7 @@ public sealed partial class ChangelingDevourSystem : EntitySystem
     [Dependency] private SharedPopupSystem _popupSystem = default!;
     [Dependency] private SharedStoreSystem _store = default!;
     [Dependency] private SharedPuddleSystem _puddle = default!;
+    [Dependency] private SharedEntityEffectsSystem _effects = default!;
 
     public override void Initialize()
     {
@@ -225,6 +227,9 @@ public sealed partial class ChangelingDevourSystem : EntitySystem
         // Grants the DNA reward associated with a successful unique devour.
         if (willGrantDna && TryComp<StoreComponent>(ent, out var store))
             _store.TryAddCurrency(ent.Comp.DevourDnaReward, ent.Owner, store);
+
+        if (ent.Comp.DevourEffects != null)
+            _effects.TryApplyEffects(ent.Owner, ent.Comp.DevourEffects);
     }
 
     /// <summary>

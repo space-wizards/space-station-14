@@ -23,6 +23,16 @@
     sound: /Audio/Ambience/Antag/changeling_start.ogg
   components: # When updating components, remember to copy the changes over to MobLing !!!!!
   - type: ChangelingDevour
+    devourEffects: # lorem ipsum dolor sit amet
+    - !type:Satiate
+        satiationType: Chemicals
+        factor: 20 # saturates 20 once
+    - !type:Satiate
+        satiationType: Hunger
+        factor: 30 # i made these numbers on the spot
+    - !type:Satiate
+        satiationType: Thirst
+        factor: 10
   - type: ChangelingIdentity
   - type: ChangelingTransform
   - type: AddMetabolism
