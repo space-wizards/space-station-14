@@ -270,12 +270,15 @@ namespace Content.Server.Construction
 
                     user = interactUsing.User;
 
-                    var insertList = new List<EntityUid> { interactUsing.Used };
+                    var insertList = new List<EntityUid>(insertStep.Amount) { interactUsing.Used };
 
                     // Since many things inherit this step, we delegate the "is this entity valid?" logic to them.
                     // While this is very OOP and I find it icky, I must admit that it simplifies the code here a lot.
                     if(!insertStep.EntityValid(insertList[0], EntityManager, Factory))
+                    {
+                        _popup.PopupEntity(Loc.GetString("construction-system-construct-no-materials"), uid, user);
                         return HandleResult.False;
+                    }
 
                     // Unremovable items can't be inserted
                     if(HasComp<UnremoveableComponent>(insertList[0]))
@@ -287,7 +290,8 @@ namespace Content.Server.Construction
                     {
                         foreach (var nearby in EnumerateNearby(user.Value))
                         {
-                            if (!insertStep.EntityValid(nearby, EntityManager, Factory)
+                            if (nearby == uid // Don't use the entity we're constructing
+                                || !insertStep.EntityValid(nearby, EntityManager, Factory)
                                 || insertList.Contains(nearby))
                                 continue;
 
@@ -298,7 +302,10 @@ namespace Content.Server.Construction
 
                         // We didn't find enough additional targets
                         if (insertList.Count != insertStep.Amount)
+                        {
+                            _popup.PopupEntity(Loc.GetString("construction-system-construct-no-materials"), uid, user);
                             return HandleResult.False;
+                        }
                     }
 
                     // If we're only testing whether this step would be handled by the given event, then we're done.
