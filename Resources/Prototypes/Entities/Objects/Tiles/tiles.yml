@@ -857,7 +857,7 @@
     stackType: FloorTileWoodPattern
 
 - type: entity
-  parent: [ SolutionCompositeNormalStackable, FloorTileItemBase, FoodBase ]
+  parent: [ SolutionCompositeNormalStackable, FloorTileItemBase ]
   id: FloorTileItemFlesh
   name: flesh floor
   components:
