@@ -60,11 +60,11 @@ public sealed class EntityEffectContextKeyTypeSerializer<T> :
         IDependencyCollection dependencies,
         ISerializationContext? context = null)
     {
-        if (node.TryGetValue(EntityEffectCollectionKey<T>.NameField, out var nameNode)
+        if (!node.TryGetValue(EntityEffectCollectionKey<T>.NameField, out var nameNode)
             || nameNode is not ValueDataNode name)
             return new ErrorNode(node, "Name of a collection variable wasn't specified.");
 
-        if (node.TryGetValue(EntityEffectCollectionKey<T>.LengthField, out var lengthNode)
+        if (!node.TryGetValue(EntityEffectCollectionKey<T>.LengthField, out var lengthNode)
             || lengthNode is not ValueDataNode length
             || !int.TryParse(length.Value, out _))
             return new ErrorNode(node, "Length of a collection variable wasn't specified.");

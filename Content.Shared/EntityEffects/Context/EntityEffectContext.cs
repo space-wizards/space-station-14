@@ -188,12 +188,12 @@ public partial record EntityEffectContextKey<T>(string VariableName, int Index) 
 /// The effect should never output more data than this length.
 /// </param>
 [DataRecord]
-public partial record EntityEffectCollectionKey<T>(string VariableName, int Index, int Length) : IEntityEffectContextKey
+public partial record EntityEffectCollectionKey<T>(string VariableName, int Index, int Length) : IEntityEffectCollectionKey
 {
     public int Index { get; set; } = Index;
 
     public Type StoredType => typeof(T);
 
-    public const string NameField = "Name";
-    public const string LengthField = "Length";
+    public const string NameField = "name";
+    public const string LengthField = "length";
 }

@@ -5,8 +5,10 @@
     effects:
     - !type:SpawnEntity
       entity: MobHuman
-      spawnedKeyOut: human
-    - !type:TargetEntity
+      spawnedKeyOut:
+        name: human
+        length: 1
+    - !type:TargetEffect
       targetIn: human
       effect:
         !type:Emote

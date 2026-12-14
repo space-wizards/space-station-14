@@ -31,8 +31,8 @@ public sealed class SequenceEffectTypeSerializer : ITypeReader<SequenceEffect, M
         {
             var listNode = nodeSequence[i];
             var effectNode = serializationManager.ValidateNode<EntityEffect>(listNode, context);
-            validatedEffects[i] = effectNode;
-            if (effectNode is ErrorNode)
+            validatedEffects.Add(effectNode);
+            if (!effectNode.Valid)
                 continue; // Can't verify an invalid EntityEffect
 
             var effect = serializationManager.Read<EntityEffect>(listNode, context, notNullableOverride: false);
