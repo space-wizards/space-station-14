@@ -112,6 +112,8 @@
   - type: ToggleableVisuals # TODO: Add ligth overlay sprites
     spriteLayer: light
   - type: PointLight
+    lightMask: ConeSingle
+    autoRot: true
     enabled: false
     radius: 6
     netsync: false
