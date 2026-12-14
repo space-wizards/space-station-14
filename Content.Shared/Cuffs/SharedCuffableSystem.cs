@@ -332,7 +332,7 @@ public abstract partial class SharedCuffableSystem : EntitySystem
         if (_timing.ApplyingState)
             return;
 
-        var dmgSpecifier = args.Damage;
+        var dmgSpecifier = args.Damage.Clone();
         dmgSpecifier.ClampMin(0f);
         var damageValue = dmgSpecifier.GetTotal();
 
