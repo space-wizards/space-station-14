@@ -125,13 +125,13 @@
 
       - material: MetalRod
         amount: 10
-
-      - tool: Welding
-        doAfter: 1
         completed:
         - !type:VisualizerDataInt
           key: "enum.MechAssemblyVisuals.State"
           data: 19
+
+      - tool: Welding
+        doAfter: 1
 
   - node: ripley
     actions:

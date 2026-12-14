@@ -38,6 +38,10 @@
           sprite: Objects/Power/light_bulb.rsi
           state: normal
         doAfter: 1
+        completed:
+        - !type:VisualizerDataInt
+          key: "enum.MechAssemblyVisuals.State"
+          data: 3
 
   - node: vim
     actions:

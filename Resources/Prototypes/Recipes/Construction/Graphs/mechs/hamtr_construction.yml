@@ -98,35 +98,39 @@
           key: "enum.MechAssemblyVisuals.State"
           data: 15
 
-      - tool: Anchoring
+      - tag: LightBulb
+        name: construction-graph-tag-light-bulb
+        icon:
+          sprite: Objects/Power/light_bulb.rsi
+          state: normal
         doAfter: 1
         completed:
         - !type:VisualizerDataInt
           key: "enum.MechAssemblyVisuals.State"
           data: 16
 
-      - tool: Welding
+      - tool: Anchoring
         doAfter: 1
         completed:
         - !type:VisualizerDataInt
           key: "enum.MechAssemblyVisuals.State"
           data: 17
 
-      - material: MetalRod
-        amount: 10
+      - tool: Welding
+        doAfter: 1
         completed:
         - !type:VisualizerDataInt
           key: "enum.MechAssemblyVisuals.State"
           data: 18
 
-      - tool: Welding
-        doAfter: 1
+      - material: MetalRod
+        amount: 10
+        completed:
+        - !type:VisualizerDataInt
+          key: "enum.MechAssemblyVisuals.State"
+          data: 19
 
-      - tag: LightBulb
-        name: construction-graph-tag-light-bulb
-        icon:
-          sprite: Objects/Power/light_bulb.rsi
-          state: normal
+      - tool: Welding
         doAfter: 1
 
   - node: hamtr
