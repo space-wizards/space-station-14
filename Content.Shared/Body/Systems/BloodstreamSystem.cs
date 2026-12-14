@@ -385,7 +385,7 @@ public sealed partial class BloodstreamSystem : EntitySystem
         // Blood is removed from the bloodstream at a 1-1 rate with the bleed amount
         TryBleedOut(entity.AsNullable(), ev.BleedAmount * entity.Comp.BleedAmount);
 
-        var evt = new ModifyBleedEvent(ev.BleedReductionAmount);
+        var evt = new TickModifyBleedEvent(ev.BleedReductionAmount);
         RaiseLocalEvent(entity, ref ev);
     }
 
