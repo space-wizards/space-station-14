@@ -18,7 +18,7 @@ public sealed partial class SpawnEntityEntityEffectSystem : EntityEffectSystem<T
 
         if (args.Effect.Predicted)
         {
-            var span = args.Effect.SpawnedKeyOut != null ? args.Context.AllocateCollection(args.Effect.SpawnedKeyOut) : null;
+            var span = args.Effect.SpawnedKeyOut != null ? args.Context.AllocateCollection(args.Effect.SpawnedKeyOut).Span : null;
 
             for (var i = 0; i < quantity; i++)
             {
@@ -29,7 +29,7 @@ public sealed partial class SpawnEntityEntityEffectSystem : EntityEffectSystem<T
         }
         else if (_net.IsServer)
         {
-            var span = args.Effect.SpawnedKeyOut != null ? args.Context.AllocateCollection(args.Effect.SpawnedKeyOut) : null;
+            var span = args.Effect.SpawnedKeyOut != null ? args.Context.AllocateCollection(args.Effect.SpawnedKeyOut).Span : null;
 
             for (var i = 0; i < quantity; i++)
             {

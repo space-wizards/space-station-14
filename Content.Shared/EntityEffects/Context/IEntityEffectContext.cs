@@ -22,7 +22,7 @@ public interface IEntityEffectContext
     /// </summary>
     void SetData<T>(EntityEffectContextKey<T>? key, T? data) where T : notnull;
 
-    Span<T?> AllocateCollection<T>(EntityEffectCollectionKey<T> key);
+    Memory<T?> AllocateCollection<T>(EntityEffectCollectionKey<T> key);
 
     /// <summary>
     /// Removes data from the context, if the key exists.
@@ -63,7 +63,7 @@ public sealed class DummyEffectContext : IEntityEffectContext
     {
     }
 
-    public Span<T?> AllocateCollection<T>(EntityEffectCollectionKey<T> key)
+    public Memory<T?> AllocateCollection<T>(EntityEffectCollectionKey<T> key)
     {
         return Array.Empty<T?>();
     }
