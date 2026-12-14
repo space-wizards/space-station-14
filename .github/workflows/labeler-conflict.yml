@@ -1,12 +1,17 @@
 name: Check Merge Conflicts
 
 on:
-  pull_request_target:
+  pull_request:
     types:
       - opened
       - synchronize
       - reopened
       - ready_for_review
+
+permissions:
+  contents: read
+  pull-requests: write # changes label
+  issues: write # writes comment
 
 jobs:
   Label:
