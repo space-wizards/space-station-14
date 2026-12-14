@@ -219,12 +219,10 @@
     - type: NPCRecentlyInjected
     retainWithComp: false
   considerations:
-  - !type:TargetIsCritCon # returns 0s for non-crit
-    curve: !type:QuadraticCurve
-      slope: 1
-      exponent: 1
-      yOffset: 0.1 # so add back score to keep considering them
-      xOffset: 0
+  - !type:TargetDistanceCon
+    distanceKey: InjectRange
+    curve: !type:PresetCurve
+      preset: TargetDistance
   - !type:TargetHealthCon # prefer lower health
     curve: !type:PresetCurve
       preset: TargetDistance # Yup :0)

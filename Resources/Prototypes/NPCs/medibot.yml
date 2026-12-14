@@ -8,13 +8,6 @@
     - !type:HTNPrimitiveTask
       operator: !type:UtilityOperator
         proto: MedibotInjectable
-        returnType: EnumerableDescending
-    - !type:HTNPrimitiveTask
-      operator: !type:PickNearbyInjectableOperator
-        rangeKey: InjectRange
-        targetKey: Target
-        targetMoveKey: TargetCoordinates
-      returnType: EnumerableDescending
     - !type:HTNCompoundTask
       task: MedibotGetInRange
     - !type:HTNCompoundTask
@@ -25,6 +18,7 @@
     - !type:HTNCompoundTask
       task: IdleCompound
 
+# Swap inject range depending on being anchored
 - type: htnCompound
   id: MedibotSetInjectRange
   branches:
@@ -50,10 +44,8 @@
   branches:
   # Move to target if out of range
   - preconditions:
-    - !type:TargetInRangePrecondition
-      invert: true
-      targetKey: Target
-      rangeKey: InteractRange
+    - !type:KeyExistsPrecondition
+      key: Target
     tasks:
     - !type:HTNPrimitiveTask
       operator: !type:SpeakOperator
@@ -65,6 +57,8 @@
     - !type:HTNPrimitiveTask
       operator: !type:MoveToOperator
         pathfindInPlanning: false
+        removeKeyOnFinish: false
+        rangeKey: InteractRange
 
   - tasks:
     - !type:HTNPrimitiveTask

@@ -5,5 +5,10 @@ namespace Content.Server.NPC.Queries.Considerations;
 /// </summary>
 public sealed partial class TargetDistanceCon : UtilityConsideration
 {
-
+    /// <summary>
+    /// Blackboard key to use for the maximum distance.
+    /// If null, vision is used.
+    /// </summary>
+    [DataField]
+    public string? DistanceKey;
 }
