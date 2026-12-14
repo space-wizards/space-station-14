@@ -109,7 +109,7 @@
     toggleOnInteract: false
     toggleAction: ActionMechToggleLight
   - type: ItemTogglePointLight
-  - type: ToggleableVisuals
+  - type: ToggleableVisuals # TODO: Add ligth overlay sprites
     spriteLayer: light
   - type: PointLight
     enabled: false
