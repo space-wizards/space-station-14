@@ -5,6 +5,16 @@
   suffix: Non-Antag
   components:
   - type: ChangelingDevour
+    devourEffects:
+    - !type:Satiate
+        satiationType: Chemicals
+        factor: 25
+    - !type:Satiate
+        satiationType: Hunger
+        factor: 20
+    - !type:Satiate
+        satiationType: Thirst
+        factor: 20
   - type: ChangelingIdentity
   - type: ChangelingTransform
   - type: AddMetabolism

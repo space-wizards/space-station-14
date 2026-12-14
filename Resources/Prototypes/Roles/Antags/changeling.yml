@@ -22,17 +22,17 @@
     color: Red
     sound: /Audio/Ambience/Antag/changeling_start.ogg
   components: # When updating components, remember to copy the changes over to MobLing !!!!!
-  - type: ChangelingDevour
-    devourEffects: # lorem ipsum dolor sit amet
+  - type: ChangelingDevour # scar pulled these numbers out of his ass
+    devourEffects:
     - !type:Satiate
         satiationType: Chemicals
-        factor: 20 # saturates 20 once
+        factor: 25
     - !type:Satiate
         satiationType: Hunger
-        factor: 30 # i made these numbers on the spot
+        factor: 20
     - !type:Satiate
         satiationType: Thirst
-        factor: 10
+        factor: 20
   - type: ChangelingIdentity
   - type: ChangelingTransform
   - type: AddMetabolism
