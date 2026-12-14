@@ -122,6 +122,13 @@
       - tool: Welding
         doAfter: 1
 
+      - tag: LightBulb
+        name: construction-graph-tag-light-bulb
+        icon:
+          sprite: Objects/Power/light_bulb.rsi
+          state: normal
+        doAfter: 1
+
   - node: hamtr
     actions:
     - !type:BuildMech

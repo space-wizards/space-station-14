@@ -417,6 +417,8 @@
     containers:
       mech-assembly-container: !type:Container
       battery-container: !type:Container
+  - type: MechAssemblyVisuals
+    statePrefix: vim
   - type: PartAssembly
     parts:
       Vim:
