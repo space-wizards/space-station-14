@@ -280,10 +280,6 @@ namespace Content.Server.Construction
                         return HandleResult.False;
                     }
 
-                    // Unremovable items can't be inserted
-                    if(HasComp<UnremoveableComponent>(insertList[0]))
-                        return HandleResult.False;
-
                     // If we need more than one entity we'll need to find them nearby
                     if (insertStep.Amount > 1
                         && insertStep is not MaterialConstructionGraphStep) // Material step has its own terrible way of doing it
