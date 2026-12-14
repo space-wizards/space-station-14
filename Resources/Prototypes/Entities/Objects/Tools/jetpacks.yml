@@ -23,7 +23,7 @@
   abstract: true
   id: BaseJetpack
   name: jetpack
-  description: It's a jetpack. It can hold 2.5 L of gas.
+  description: It's a jetpack. It can hold 5 L of gas.
   components:
   - type: Sprite
     sprite: Objects/Tanks/Jetpacks/blue.rsi
@@ -150,12 +150,12 @@
   - type: GasTank
     releasePressure: 42.6
     air:
-      # 4 minutes of thrust
-      volume: 1.5
+      # 14 minutes of thrust
+      volume: 5
       temperature: 293.15
       moles:
-        Oxygen: 0.307706858 # oxygen
-        Nitrogen: 0.307706858 # nitrogen
+        Oxygen: 1.025689525 # oxygen
+        Nitrogen: 1.025689525 # nitrogen
 
 #Empty captain
 - type: entity
@@ -188,7 +188,7 @@
   id: JetpackCaptainFilled
   parent: JetpackCaptain
   name: captain's jetpack
-  description: A super compact, luxury jetpack. It can hold 2.5 L of gas.
+  description: A super compact, luxury jetpack. It can hold 5 L of gas.
   suffix: Filled
   components:
   - type: GasTank
@@ -295,6 +295,7 @@
     sprite: Objects/Tanks/Jetpacks/void.rsi
     slots:
       - Back
+      - SuitStorage
       - Belt
 
 # Filled void
@@ -311,8 +312,8 @@
       volume: 5
       temperature: 293.15
       moles:
-        Oxygen:  1.025689525 # oxygen
-        Nitrogen:  1.025689525 # nitrogen
+        Oxygen: 1.025689525 # oxygen
+        Nitrogen: 1.025689525 # nitrogen
 
 # Infinite jetpack
 - type: entity
