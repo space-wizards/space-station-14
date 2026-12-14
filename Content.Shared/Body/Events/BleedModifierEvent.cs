@@ -11,7 +11,10 @@ namespace Content.Shared.Body.Events;
 public record struct BleedModifierEvent(float BleedAmount, float BleedReductionAmount);
 
 [ByRefEvent]
-public record struct ModifyBleedEvent(float BleedReductionAmount);
+public record struct TickModifyBleedEvent(float BleedReductionAmount);
+
+[ByRefEvent]
+public record struct ModifyBleedEvent(float Amount);
 
 [ByRefEvent]
 public record struct TickBleedDamage(BloodstreamComponent Bloodstream);

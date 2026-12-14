@@ -18,7 +18,7 @@ namespace Content.Shared.Body.Components;
 /// </summary>
 [RegisterComponent, NetworkedComponent]
 [AutoGenerateComponentState(fieldDeltas: true)]
-[Access(typeof(BloodstreamSystem))]
+[Access(typeof(IBloodLossSystem))]
 public sealed partial class BleedOnDamageComponent : Component
 {
     /// <summary>
