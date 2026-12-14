@@ -18,8 +18,8 @@ namespace Content.Shared.Body.Components;
 /// </summary>
 [RegisterComponent, NetworkedComponent]
 [AutoGenerateComponentState(fieldDeltas: true)]
-[Access(typeof(IBloodLossSystem))]
-public sealed partial class BleedOnDamageComponent : Component
+[Access(typeof(BleedOnDamageSystem))]
+public sealed partial class BleedOnDamageComponent : IBloodLossComponent
 {
     /// <summary>
     /// How much should bleeding be reduced every update interval?
