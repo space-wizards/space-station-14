@@ -30,7 +30,9 @@ public sealed partial class MechEquipmentRadialBoundUserInterface(EntityUid owne
             new RadialMenuActionOption<NetEntity?>(SelectEquipment, null)
             {
                 ToolTip = Loc.GetString("mech-radial-no-equipment"),
-                IconSpecifier = RadialMenuIconSpecifier.With(new SpriteSpecifier.Rsi(new ResPath("/Textures/Interface/Actions/actions_mecha_equipment.rsi"), "nothing"))
+                IconSpecifier = RadialMenuIconSpecifier.With(new SpriteSpecifier.Rsi(new ResPath("/Textures/Interface/Actions/actions_mecha_equipment.rsi"), "nothing")),
+                IsSelected = mech.CurrentSelectedEquipment == null,
+                IsDisabled = mech.CurrentSelectedEquipment == null
             }
         };
 
@@ -43,6 +45,8 @@ public sealed partial class MechEquipmentRadialBoundUserInterface(EntityUid owne
             {
                 ToolTip = metaData.EntityName,
                 IconSpecifier = RadialMenuIconSpecifier.With(equipment),
+                IsSelected = mech.CurrentSelectedEquipment == equipment,
+                IsDisabled = mech.CurrentSelectedEquipment == equipment
             };
 
             options.Add(option);
