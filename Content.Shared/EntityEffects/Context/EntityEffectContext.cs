@@ -150,6 +150,11 @@ public interface IEntityEffectContextKey
     Type StoredType { get; }
 }
 
+public interface IEntityEffectCollectionKey : IEntityEffectContextKey
+{
+    int Length { get; }
+}
+
 /// <summary>
 /// Key for <see cref="EntityEffectContext"/>, used to strongly type calls for setting and getting data.
 /// </summary>

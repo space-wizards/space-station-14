@@ -1,0 +1,13 @@
+- type: entityEffect
+  id: TestSequenceEffects
+  effects:
+  - !type:SequenceEffect
+    effects:
+    - !type:SpawnEntity
+      entity: MobHuman
+      spawnedKeyOut: human
+    - !type:TargetEntity
+      targetIn: human
+      effect:
+        !type:Emote
+        emote: Scream
