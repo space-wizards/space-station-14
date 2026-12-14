@@ -87,7 +87,7 @@ public sealed partial class BleedOnDamageSystem : IBloodLossSystem
     [SubscribeLocalEvent]
     private void OnTickModifyBleedEvent(Entity<BleedOnDamageComponent> ent, ref TickModifyBleedEvent args)
     {
-        _bloodstream.TryModifyBleedAmount(ent.Owner, args.BleedReductionAmount * ent.Comp.BleedReductionAmount);
+        _bloodstream.TryModifyBleedAmount(ent.Owner, - args.BleedReductionAmount * ent.Comp.BleedReductionAmount);
     }
 
     [SubscribeLocalEvent]

@@ -386,7 +386,7 @@ public sealed partial class BloodstreamSystem : EntitySystem
         TryBleedOut(entity.AsNullable(), ev.BleedAmount * entity.Comp.BleedAmount);
 
         var evt = new TickModifyBleedEvent(ev.BleedReductionAmount);
-        RaiseLocalEvent(entity, ref ev);
+        RaiseLocalEvent(entity, ref evt);
     }
 
     /// <summary>
