@@ -1,0 +1,40 @@
+name: Remind hotfix PRs to assign a milestone manually
+
+on:
+  pull_request_target:
+    types: [ closed ]
+    branches: [ staging, stable ]
+
+permissions:
+  issues: write
+
+jobs:
+  remind:
+    name: Comment with milestone reminder
+    runs-on: ubuntu-latest
+    if: ${{ github.event.pull_request.merged == true }}
+    steps:
+      - name: Remind PR author to assign a release milestone
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          BASE_BRANCH: ${{ github.event.pull_request.base.ref }}
+        run: |
+          set -euo pipefail
+
+          gh pr comment "${PR_NUMBER}" --repo "${REPO}" --body "$(cat <<EOF
+          This PR was merged into \`${BASE_BRANCH}\` and was not automatically assigned to a release milestone.
+
+          Please add it to the appropriate milestone manually:
+
+          **For the staging branch:**
+          Use the latest closed milestone (by date in its name).
+
+          **For the stable branch:**
+          - If hotfixing a release that has not yet been published, use the same milestone as other PRs in the release.
+          - If hotfixing an already published release (creating a new release), create a new milestone, assign only this PR to it, and close the milestone. (look at release procedure for milestone naming)
+
+          **Important:** Do not reopen closed milestones. You can assign PRs to closed milestones directly.
+          EOF
+          )"
