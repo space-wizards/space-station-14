@@ -10,6 +10,4 @@
         length: 1
     - !type:TargetEffect
       targetIn: human
-      effect:
-        !type:Emote
-        emote: Scream
+      effect: !type:Vomit
