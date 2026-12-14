@@ -3,6 +3,7 @@ using Content.Shared.Mech;
 using Content.Shared.Mech.Components;
 using JetBrains.Annotations;
 using Robust.Client.UserInterface;
+using Robust.Shared.Utility;
 
 namespace Content.Client.Mech.Ui;
 
@@ -29,7 +30,7 @@ public sealed partial class MechEquipmentRadialBoundUserInterface(EntityUid owne
             new RadialMenuActionOption<NetEntity?>(SelectEquipment, null)
             {
                 ToolTip = Loc.GetString("mech-radial-no-equipment"),
-                IconSpecifier = null
+                IconSpecifier = RadialMenuIconSpecifier.With(new SpriteSpecifier.Rsi(new ResPath("/Textures/Interface/Actions/actions_mecha_equipment.rsi"), "nothing"))
             }
         };
 
