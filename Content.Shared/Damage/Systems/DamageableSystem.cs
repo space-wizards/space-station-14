@@ -118,5 +118,8 @@ public sealed partial class DamageableSystem : EntitySystem
         cloneComp.DamageModifierSetId = entity.Comp.DamageModifierSetId;
         cloneComp.RadiationDamageTypeIDs = new (entity.Comp.RadiationDamageTypeIDs);
         Dirty(clone, cloneComp);
+
+        var ev = new DamageModelCloningEvent(clone);
+        RaiseLocalEvent(entity, ref ev);
     }
 }

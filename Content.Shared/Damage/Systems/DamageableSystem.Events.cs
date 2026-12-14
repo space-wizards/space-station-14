@@ -166,3 +166,6 @@ public sealed class GetDamageModelEvent() : EntityEventArgs
 {
     public DamageModel Model = DamageModel.None;
 }
+
+[ByRefEvent]
+public record struct DamageModelCloningEvent(EntityUid CloneUid);

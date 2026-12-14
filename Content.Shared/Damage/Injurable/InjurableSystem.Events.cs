@@ -57,4 +57,16 @@ public sealed partial class InjurableSystem
 
         args.Model = DamageModel.Injurable;
     }
+
+    [SubscribeLocalEvent]
+    public void CopyBleedableComponent(Entity<InjurableComponent> source, ref DamageModelCloningEvent args)
+    {
+        var cloneComp = EnsureComp<InjurableComponent>(args.CloneUid);
+        cloneComp.DamageContainer = source.Comp.DamageContainer;
+        cloneComp.PainDamageGroups = source.Comp.PainDamageGroups;
+        cloneComp.HealthIcons = source.Comp.HealthIcons;
+        cloneComp.RottingIcon = source.Comp.RottingIcon;
+
+        Dirty(args.CloneUid, cloneComp);
+    }
 }
