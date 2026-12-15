@@ -19,8 +19,8 @@ public abstract partial class MechSystem
         if (!Resolve(uid, ref component) || component.State == MechState.Broken)
             return;
 
-        EjectMechContents(uid, component);
-        SetMechState(uid, component, MechState.Broken);
+        EjectMechContents((uid, component));
+        SetMechState((uid, component), MechState.Broken);
     }
 
     /// <summary>

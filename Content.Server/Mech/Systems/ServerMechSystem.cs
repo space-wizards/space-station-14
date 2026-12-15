@@ -103,7 +103,7 @@ public sealed partial class ServerMechSystem : MechSystem
         if (TryComp<DestructibleComponent>(ent.Owner, out var destructible) && destructible.IsBroken)
             return;
 
-        SetMechState(ent.Owner, ent.Comp, MechState.Normal);
+        SetMechState(ent, MechState.Normal);
     }
 
     [SubscribeLocalEvent]

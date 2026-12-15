@@ -226,32 +226,32 @@ public abstract partial class MechSystem : EntitySystem
         if (ent.Comp.State != MechState.Broken)
             BreakMech(ent.Owner, ent.Comp);
         else
-            EjectMechContents(ent.Owner, ent.Comp);
+            EjectMechContents(ent);
     }
 
-    private void EjectMechContents(EntityUid uid, MechComponent component)
+    private void EjectMechContents(Entity<MechComponent> ent)
     {
-        Vehicle.TryExit(uid);
-        RemoveBattery(uid);
-        var equipment = new List<EntityUid>(component.EquipmentContainer.ContainedEntities);
-        foreach (var ent in equipment)
+        Vehicle.TryExit(ent.Owner);
+        RemoveBattery(ent.Owner);
+        var equipment = new List<EntityUid>(ent.Comp.EquipmentContainer.ContainedEntities);
+        foreach (var equipmentEntity in equipment)
         {
-            RemoveEquipment(uid, ent, component, forced: true);
+            RemoveEquipment(ent.Owner, equipmentEntity, ent.Comp, forced: true);
         }
     }
 
-    protected void SetMechState(EntityUid uid, MechComponent component, MechState state)
+    protected void SetMechState(Entity<MechComponent> ent, MechState state)
     {
-        if (component.State == state)
+        if (ent.Comp.State == state)
             return;
 
-        component.State = state;
-        if (state == MechState.Broken && component.BrokenSound is { } sound)
-            _audio.PlayPredicted(sound, uid, uid);
+        ent.Comp.State = state;
+        if (state == MechState.Broken && ent.Comp.BrokenSound is { } sound)
+            _audio.PlayPredicted(sound, ent.Owner, ent.Owner);
 
-        Dirty(uid, component);
-        UpdateAppearance(uid, component);
-        Vehicle.RefreshCanRun(uid);
+        Dirty(ent.Owner, ent.Comp);
+        UpdateAppearance(ent.Owner, ent.Comp);
+        Vehicle.RefreshCanRun(ent.Owner);
     }
 
     [SubscribeLocalEvent]
