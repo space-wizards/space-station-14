@@ -1,3 +1,4 @@
+using System.Linq;
 using Content.Shared.Actions;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Damage.Systems;
@@ -146,15 +147,6 @@ public abstract partial class MechSystem : EntitySystem
     private void OnDamageChanged(Entity<MechComponent> ent, ref DamageChangedEvent args)
     {
         UpdateUserInterface(ent.Owner, ent.Comp);
-    }
-
-    [SubscribeLocalEvent]
-    private void OnToggleEquipmentAction(EntityUid uid, MechComponent component, MechToggleEquipmentEvent args)
-    {
-        if (args.Handled)
-            return;
-        args.Handled = true;
-        CycleEquipment(uid);
     }
 
     [SubscribeLocalEvent]
@@ -366,7 +358,44 @@ public abstract partial class MechSystem : EntitySystem
         UpdateAppearance(ent);
         UpdateUserInterface(ent, ent);
 
-        if (args.NewOperator is null && args.OldOperator is not null)
-            _userInterface.CloseUi(ent.Owner, MechUiKey.Key);
+        if (args.NewOperator is not null || args.OldOperator is null)
+            return;
+
+        _userInterface.CloseUi(ent.Owner, MechUiKey.Key);
+        _userInterface.CloseUi(ent.Owner, MechUiKey.EquipmentRadial);
+    }
+
+    /// <summary>
+    /// Handles an equipment selection request from the operator.
+    /// </summary>
+    [SubscribeLocalEvent]
+    private void OnRequestMechEquipmentSelect(Entity<MechComponent> ent, ref RequestMechEquipmentSelectMessage args)
+    {
+        if (!TryComp<VehicleOperatorComponent>(args.Actor, out var operatorComponent) ||
+            operatorComponent.Vehicle is not { } mech ||
+            !TryComp<MechComponent>(mech, out var mechComponent) ||
+            Vehicle.GetOperatorOrNull(mech) != args.Actor)
+        {
+            return;
+        }
+
+        EntityUid? equipment = null;
+        if (args.Equipment is { } netEquipment)
+        {
+            var selectedEquipment = GetEntity(netEquipment);
+            if (!Exists(selectedEquipment) || !mechComponent.EquipmentContainer.ContainedEntities.Contains(selectedEquipment))
+                return;
+
+            equipment = selectedEquipment;
+        }
+
+        mechComponent.CurrentSelectedEquipment = equipment;
+        Dirty(mech, mechComponent);
+
+        var popupString = equipment != null
+            ? Loc.GetString("mech-equipment-select-popup", ("item", equipment))
+            : Loc.GetString("mech-equipment-select-none-popup");
+
+        _popup.PopupEntity(popupString, mech, args.Actor);
     }
 }

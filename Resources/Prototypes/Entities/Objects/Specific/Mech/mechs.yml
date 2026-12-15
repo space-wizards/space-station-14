@@ -64,6 +64,8 @@
     interfaces:
       enum.MechUiKey.Key:
         type: MechBoundUserInterface
+      enum.MechUiKey.EquipmentRadial:
+        type: MechEquipmentRadialBoundUserInterface
   - type: MeleeWeapon
     hidden: true
     attackRate: 0.75
@@ -106,6 +108,19 @@
         layer:
         - MobLayer
   - type: Appearance
+  - type: HandheldLight
+    wattage: 0.2
+    toggleOnInteract: false
+    toggleAction: ActionMechToggleLight
+  - type: ItemTogglePointLight
+  - type: ToggleableVisuals # TODO: Add ligth overlay sprites
+    spriteLayer: light
+  - type: PointLight
+    lightMask: ConeSingle
+    autoRot: true
+    enabled: false
+    radius: 6
+    netsync: false
   - type: ContainerContainer
     containers:
       mech-pilot-slot: !type:ContainerSlot
@@ -338,8 +353,9 @@
     - Maintenance
   - type: ContainerAir
     airtight: true
+  - type: PointLight
+    radius: 2
   # TOOD: buzz / chime actions
-  # TODO: builtin flashlight
 
 - type: entity
   parent: MechVim
