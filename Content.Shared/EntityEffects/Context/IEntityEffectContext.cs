@@ -7,14 +7,26 @@ public interface IEntityEffectContext
     /// <summary>
     /// Retrieves an arbitrary piece of data from the context based on a provided key.
     /// </summary>
-    /// <param name="key">A string key that corresponds to the value we are searching for. </param>
-    /// <param name="value">The value we are trying to extract from the context object</param>
-    /// <typeparam name="T">The type of <see cref="value"/> that we are trying to retrieve</typeparam>
-    /// <returns>If <see cref="key"/> has a corresponding value of type <see cref="T"/></returns>
+    /// <param name="key">Key to seach for the variable.</param>
+    /// <param name="value">The value we are trying to extract from the context.</param>
+    /// <typeparam name="T">The type of <see cref="value"/> that we are trying to retrieve.</typeparam>
+    /// <returns>True if <see cref="key"/> has a corresponding value of type <see cref="T"/>.</returns>
     bool TryGetData<T>(EntityEffectContextKey<T> key, [MaybeNullWhen(false)] out T value);
 
+    /// <summary>
+    /// Retrieves an arbitrary variable from the context based of a provided key. Throws an exception if not found.
+    /// </summary>
+    /// <param name="key">Key to seach for the variable.</param>
+    /// <typeparam name="T">The type of value that we are trying to retrieve.</typeparam>
+    /// <returns>The value of the target variable from the context.</returns>
     T GetData<T>(EntityEffectContextKey<T> key);
 
+    /// <summary>
+    /// Retrieves an arbitrary collection from the context based of a provided key.
+    /// </summary>
+    /// <param name="key">Key to seach for the memory region with the elements.</param>
+    /// <typeparam name="T">The type of values that we are trying to retrieve.</typeparam>
+    /// <returns>A slice of the internal array allocated by the collection variable.</returns>
     Memory<T?> GetCollection<T>(EntityEffectCollectionKey<T> key);
 
     /// <summary>
@@ -22,17 +34,18 @@ public interface IEntityEffectContext
     /// </summary>
     void SetData<T>(EntityEffectContextKey<T>? key, T? data) where T : notnull;
 
+    /// <summary>
+    /// Allocates a collection for a specific collection key
+    /// </summary>
+    /// <param name="key"></param>
+    /// <typeparam name="T"></typeparam>
+    /// <returns></returns>
     Memory<T?> AllocateCollection<T>(EntityEffectCollectionKey<T> key);
 
     /// <summary>
     /// Removes data from the context, if the key exists.
     /// </summary>
     void RemoveData<T>(EntityEffectContextKey<T>? key);
-
-    /// <summary>
-    /// Clears all data from this context.
-    /// </summary>
-    void Clear();
 }
 
 /// <summary>
@@ -51,12 +64,12 @@ public sealed class DummyEffectContext : IEntityEffectContext
 
     public T GetData<T>(EntityEffectContextKey<T> key)
     {
-        throw new NotSupportedException();
+        throw new InvalidOperationException($"{nameof(EntityEffectContext)} was not initialized, but the current effect requires one to work.");
     }
 
     public Memory<T?> GetCollection<T>(EntityEffectCollectionKey<T> key)
     {
-        return Array.Empty<T?>();
+        throw new InvalidOperationException($"{nameof(EntityEffectContext)} was not initialized, but the current effect requires one to work.");
     }
 
     public void SetData<T>(EntityEffectContextKey<T>? key, T? data) where T : notnull
@@ -68,11 +81,5 @@ public sealed class DummyEffectContext : IEntityEffectContext
         return Array.Empty<T?>();
     }
 
-    public void RemoveData<T>(EntityEffectContextKey<T>? key)
-    {
-    }
-
-    public void Clear()
-    {
-    }
+    public void RemoveData<T>(EntityEffectContextKey<T>? key) { }
 }

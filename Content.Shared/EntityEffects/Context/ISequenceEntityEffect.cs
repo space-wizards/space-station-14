@@ -1,6 +1,8 @@
 namespace Content.Shared.EntityEffects.Context;
 
 // TODO CODEGEN these interfaces should be auto-generated
+// Currently because they're not, the keys are force to be reference types,
+// and boilerplate code is required to get them.
 
 /// <summary>
 /// An interface for entity effects that interact with

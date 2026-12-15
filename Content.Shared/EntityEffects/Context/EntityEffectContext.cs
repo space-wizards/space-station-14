@@ -6,18 +6,14 @@ namespace Content.Shared.EntityEffects.Context;
 
 public sealed class EntityEffectContext : IEntityEffectContext
 {
+    /// <summary>
+    /// Gets a shared instance of a context.
+    /// </summary>
     public static EntityEffectContext Instance = new();
 
-    // TODO profile and consider using static template + index instead of type dictionary
-    private readonly Dictionary<Type, IStorage> _storages = new();
+    private IStorage?[] _storages = new IStorage[4];
 
-    /// <summary>
-    /// Retrieves an arbitrary piece of data from the context based on a provided key.
-    /// </summary>
-    /// <param name="key">A string key that corresponds to the value we are searching for. </param>
-    /// <param name="value">The value we are trying to extract from the context object</param>
-    /// <typeparam name="T">The type of <see cref="value"/> that we are trying to retrieve</typeparam>
-    /// <returns>If <see cref="key"/> has a corresponding value of type <see cref="T"/></returns>
+    /// <inheritdoc/>
     [PublicAPI]
     public bool TryGetData<T>(EntityEffectContextKey<T> key, [MaybeNullWhen(false)] out T value)
     {
@@ -32,6 +28,7 @@ public sealed class EntityEffectContext : IEntityEffectContext
         return value != null;
     }
 
+    /// <inheritdoc/>
     [PublicAPI]
     public T GetData<T>(EntityEffectContextKey<T> key)
     {
@@ -40,10 +37,10 @@ public sealed class EntityEffectContext : IEntityEffectContext
         if (key.Index >= storage.Data.Length)
             Extensions.EnsureLength(ref storage.Data, key.Index);
 
-        DebugTools.Assert(storage.Data[key.Index] != null);
-        return storage.Data[key.Index] ?? throw new InvalidOperationException();
+        return storage.Data[key.Index] ?? throw new InvalidOperationException($"Tried to get {nameof(EntityEffectContext)} data that was not assigned.");
     }
 
+    /// <inheritdoc/>
     [PublicAPI]
     public Memory<T?> GetCollection<T>(EntityEffectCollectionKey<T> key)
     {
@@ -55,9 +52,7 @@ public sealed class EntityEffectContext : IEntityEffectContext
         return storage.Data.AsMemory().Slice(key.Index, key.Length);
     }
 
-    /// <summary>
-    /// Sets data into context using provided key.
-    /// </summary>
+    /// <inheritdoc/>
     [PublicAPI]
     public void SetData<T>(EntityEffectContextKey<T>? key, T? data) where T : notnull
     {
@@ -72,6 +67,7 @@ public sealed class EntityEffectContext : IEntityEffectContext
         storage.Data[key.Index] = data;
     }
 
+    /// <inheritdoc/>
     [PublicAPI]
     public Memory<T?> AllocateCollection<T>(EntityEffectCollectionKey<T> key)
     {
@@ -83,9 +79,7 @@ public sealed class EntityEffectContext : IEntityEffectContext
         return storage.Data.AsMemory().Slice(key.Index, key.Length);
     }
 
-    /// <summary>
-    /// Removes data from the context, if the key exists.
-    /// </summary>
+    /// <inheritdoc/>
     [PublicAPI]
     public void RemoveData<T>(EntityEffectContextKey<T>? key)
     {
@@ -103,22 +97,33 @@ public sealed class EntityEffectContext : IEntityEffectContext
     /// <summary>
     /// Clears all data from this context.
     /// </summary>
+    /// <remarks>
+    /// Do not call this when the context is used in an entity effect, or this will break things!
+    /// </remarks>
     [PublicAPI]
     public void Clear()
     {
-        foreach (var (_, storage) in _storages)
+        foreach (var storage in _storages)
         {
-            storage.Clear();
+            storage?.Clear();
         }
     }
 
+    // The micro optimizations below exist just because I'm the biggest Dictionary hater.
+
     private Storage<T> EnsureStorage<T>()
     {
-        if (_storages.TryGetValue(typeof(T), out var storage))
+        var storageIndex = StorageIdx<T>.EnsureIndex();
+
+        if (storageIndex >= _storages.Length)
+            Extensions.EnsureLength(ref _storages, storageIndex);
+
+        var storage = _storages[storageIndex];
+        if (storage != null)
             return (Storage<T>) storage;
 
         var newStorage = new Storage<T>();
-        _storages.Add(typeof(T), newStorage);
+        _storages[storageIndex] = newStorage;
         return newStorage;
     }
 
@@ -139,59 +144,84 @@ public sealed class EntityEffectContext : IEntityEffectContext
             }
         }
     }
+
+    // ReSharper disable once UnusedTypeParameter
+    private static class StorageIdx<T>
+    {
+        // ReSharper disable once StaticMemberInGenericType
+        private static int _index = -1;
+
+        public static int EnsureIndex()
+        {
+            if (_index == -1)
+                _index = StorageIdx.LastIndex++;
+
+            return _index;
+        }
+    }
+
+    private static class StorageIdx
+    {
+        public static int LastIndex;
+    }
 }
 
+/// <summary>
+/// Key for <see cref="EntityEffectContext"/>, used to strongly type calls for setting and getting data.
+/// </summary>
 public interface IEntityEffectContextKey
 {
+    /// <summary>
+    /// The original name of the variable. Used only for parsing.
+    /// </summary>
     string VariableName { get; init; }
 
+    /// <summary>
+    /// Integer index of a slot which will be used internally.
+    /// Should not have collisions with other keys in the same context.
+    /// </summary>
     int Index { get; set; }
 
+    /// <summary>
+    /// Type of value to store/extract to/from context.
+    /// </summary>
     Type StoredType { get; }
 }
 
+/// <summary>
+/// Key for <see cref="EntityEffectContext"/>, used to strongly type calls
+/// for setting and getting data as contiguous <see cref="Memory{T}"/>.
+/// </summary>
 public interface IEntityEffectCollectionKey : IEntityEffectContextKey
 {
+    /// <summary>
+    /// How many slots to pre-allocate.
+    /// The effect should never output more data than this length.
+    /// </summary>
     int Length { get; }
 }
 
-/// <summary>
-/// Key for <see cref="EntityEffectContext"/>, used to strongly type calls for setting and getting data.
-/// </summary>
+/// <inheritdoc cref="IEntityEffectContextKey" />
 /// <typeparam name="T">Type of value to store/extract to/from context.</typeparam>
-/// <param name="VariableName">
-/// The original name of the variable. Used only for the parser.
-/// </param>
-/// <param name="Index">
-/// Integer value which will be used internally. They should not have collisions, otherwise data will be rewritten.
-/// </param>
 [DataRecord]
 public partial record EntityEffectContextKey<T>(string VariableName, int Index) : IEntityEffectContextKey
 {
+    /// <inheritdoc/>
     public int Index { get; set; } = Index;
 
+    /// <inheritdoc/>
     public Type StoredType => typeof(T);
 }
 
-/// <summary>
-/// Key for <see cref="EntityEffectContext"/>, used to strongly type calls for setting and getting data.
-/// </summary>
+/// <inheritdoc cref="IEntityEffectContextKey" />
 /// <typeparam name="T">Type of value to store/extract to/from context.</typeparam>
-/// <param name="VariableName">
-/// The original name of the variable. Used only for the parser.
-/// </param>
-/// <param name="Index">
-/// Integer value which will be used internally. They should not have collisions, otherwise data will be rewritten.
-/// </param>
-/// <param name="Length">
-/// How much slots to pre-allocate.
-/// The effect should never output more data than this length.
-/// </param>
 [DataRecord]
 public partial record EntityEffectCollectionKey<T>(string VariableName, int Index, int Length) : IEntityEffectCollectionKey
 {
+    /// <inheritdoc/>
     public int Index { get; set; } = Index;
 
+    /// <inheritdoc/>
     public Type StoredType => typeof(T);
 
     public const string NameField = "name";
