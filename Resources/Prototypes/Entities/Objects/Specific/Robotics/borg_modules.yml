@@ -487,7 +487,7 @@
         emptyLabel: borg-slot-jolly-empty
         whitelist:
           tags:
-          - JollyModuleCompatible
+          - JollyGiftItem
   - type: BorgModuleIcon
     icon: { sprite: Interface/Actions/actions_borg.rsi, state: christmas-module }
 

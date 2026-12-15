@@ -10,7 +10,7 @@
       - state: present
   - type: Tag
     tags:
-      - JollyModuleCompatible
+      - JollyGiftItem
 
 - type: entity
   id: Present

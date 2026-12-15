@@ -29,7 +29,7 @@ public sealed partial class RandomGiftSystem : EntitySystem
 
     private readonly List<string> _possibleGiftsSafe = new();
     private readonly List<string> _possibleGiftsUnsafe = new();
-    private static readonly ProtoId<TagPrototype> JollyModuleCompatibleTag = "JollyModuleCompatible";
+    private static readonly ProtoId<TagPrototype> JollyGiftItemTag = "JollyGiftItem";
 
     /// <inheritdoc/>
     public override void Initialize()
@@ -60,7 +60,7 @@ public sealed partial class RandomGiftSystem : EntitySystem
 
         var coords = Transform(args.User).Coordinates;
         var handsEnt = Spawn(component.SelectedEntity, coords);
-        _sTagSystem.AddTag(handsEnt, JollyModuleCompatibleTag);
+        _sTagSystem.AddTag(handsEnt, JollyGiftItemTag);
         _adminLogger.Add(LogType.EntitySpawn, LogImpact.Low, $"{ToPrettyString(args.User)} used {ToPrettyString(uid)} which spawned {ToPrettyString(handsEnt)}");
         Spawn(component.Wrapper, coords);
 
