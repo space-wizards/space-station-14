@@ -149,4 +149,58 @@ public sealed class NPCRetaliationTest : GameTest
             });
         }
     }
+
+    [Test]
+    [Description(
+        "Checks that an aggravated NPC holding a melee item with no melee damage drops it instead of attacking with it.")]
+    public async Task AggroNpcHoldingZeroDamageMeleeItemDropsIt()
+    {
+        EntityUid monkey = default;
+        EntityUid can = default;
+        EntityUid attacker = default;
+
+        await CreateTestMap();
+
+        await Server.WaitAssertion(() =>
+        {
+            var coordinates = TestMap!.GridCoords;
+
+            monkey = SSpawnAtPosition(MonkeyProtoId, coordinates);
+            attacker = SSpawnAtPosition(AttackerProtoId, new EntityCoordinates(TestMap!.Grid, 1f, 0f));
+            can = SSpawnAtPosition("DrinkColaCan", coordinates);
+
+            Assert.That(_sHands.TryPickup(monkey, can), "Could not place the cola can in the monkey's hand.");
+        });
+
+        await RunTicksSync(5);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(_sHands.IsHolding(monkey, can),
+                Is.True,
+                "The monkey stopped holding the can before being attacked.");
+
+            var damage = new DamageSpecifier
+            {
+                DamageDict =
+                {
+                    ["Blunt"] = 5,
+                },
+            };
+            Assert.That(_sDamageable.TryChangeDamage(monkey, damage, origin: attacker), "Could not damage the monkey.");
+        });
+
+        await RunTicksSync(60);
+
+        await Server.WaitAssertion(() =>
+        {
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(SEntMan.EntityExists(can), "The can was deleted instead of dropped.");
+                Assert.That(_sHands.IsHolding(monkey, can),
+                    Is.False,
+                    "The monkey is still holding the zero-damage item and attacking with it for no damage.");
+            }
+        });
+    }
 }
