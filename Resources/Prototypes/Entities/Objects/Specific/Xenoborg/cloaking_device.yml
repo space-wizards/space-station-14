@@ -8,12 +8,15 @@
     sprite: Objects/Specific/Research/anomalyscanner.rsi
     state: icon
   - type: ItemToggle
-  - type: ComponentToggler
-    parent: true
-    components:
-    - type: Stealth
+  - type: TogglableStealth
+  - type: Stealth
+    enabled: false
+    innate: false
+    prioritized: true
+    data:
       minVisibility: 0.1
-      lastVisibility: 0.1
+      visibility: 0.1
+      changeOnMovement: false
   - type: PowerCellDraw
     drawRate: 3.6 # 100 seconds
   - type: ToggleCellDraw
@@ -36,11 +39,9 @@
   name: super cloaking device
   description: A device that allows Xenoborgs to go truly invisible.
   components:
-  - type: ComponentToggler
-    parent: true
-    components:
-    - type: Stealth
+  - type: Stealth
+    data:
       minVisibility: -1
-      lastVisibility: -1
+      visibility: -1
   - type: PowerCellDraw
     drawRate: 12 # 30 seconds

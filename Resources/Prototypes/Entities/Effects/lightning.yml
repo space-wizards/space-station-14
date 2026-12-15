@@ -30,7 +30,10 @@
   # At least one fixture is needed for the CanCollide field of the PhysicsComponent to not always be false.
   - type: Fixtures
     fixtures:
-      fix1: {}
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
 
 - type: entity
   name: lightning

@@ -103,6 +103,16 @@ public sealed partial class ShuttleSystem
         var worldPoints = args.WorldPoints;
         var worldNormal = args.WorldNormal;
 
+        var selfImmune = component.Invulnerable;
+        var otherImmune = component.Harmless;
+        var otherShove = 1f;
+        if (TryComp<ShuttleComponent>(args.OtherEntity, out var comp))
+        {
+            selfImmune |= comp.Harmless;
+            otherImmune |= comp.Invulnerable;
+            otherShove = comp.CollisionShoveFactor;
+        }
+
         for (var i = 0; i < worldPoints.Length; i++)
         {
             var worldPoint = worldPoints[i];
@@ -182,8 +192,8 @@ public sealed partial class ShuttleSystem
             var totalInertia = ourVelocity * ourMass + otherVelocity * otherMass;
             var inelasticVel = totalInertia / (ourMass + otherMass);
 
-            DoGridImpact((args.OurEntity, ourGrid, ourXform, ourBody), args.OurFixture, inelasticVel, ourVelocity, ourTile, ourTiles, toUsEnergy);
-            DoGridImpact((args.OtherEntity, otherGrid, otherXform, otherBody), args.OtherFixture, inelasticVel, otherVelocity, otherTile, otherTiles, toOtherEnergy);
+            DoGridImpact((args.OurEntity, ourGrid, ourXform, ourBody), args.OurFixture, inelasticVel, ourVelocity, ourTile, ourTiles, toUsEnergy, !selfImmune, component.CollisionShoveFactor);
+            DoGridImpact((args.OtherEntity, otherGrid, otherXform, otherBody), args.OtherFixture, inelasticVel, otherVelocity, otherTile, otherTiles, toOtherEnergy, !otherImmune, otherShove);
         }
     }
 
@@ -193,7 +203,9 @@ public sealed partial class ShuttleSystem
                               Vector2 velocity,
                               Vector2i tile,
                               int tiles,
-                              float energy)
+                              float energy,
+                              bool destructive,
+                              float shoveFactor)
     {
         // for readability to not have .Comp1 .Comp2 for everything
         var (_, grid, xform, body) = ent;
@@ -208,8 +220,10 @@ public sealed partial class ShuttleSystem
         _physics.ApplyLinearImpulse(ent, deltaV * body.FixturesMass, body: body);
 
         // process tile and entity damage
-        ProcessImpactZone(ent, grid, tile, energy, deltaV.Normalized(), radius);
+        if (destructive)
+            ProcessImpactZone(ent, grid, tile, energy, deltaV.Normalized(), radius);
 
+        deltaV *= shoveFactor;
         // throw every entity on grid if the impulse is not negligible
         if (deltaV.Length() > _minImpulseVelocity)
             ThrowEntitiesOnGrid(ent, xform, -deltaV);

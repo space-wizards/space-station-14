@@ -1180,7 +1180,7 @@
 
 - type: Tag
   id: PowerCellSmall # Storage whitelist: BaseWeaponPowerCell, PowerCellRecharger, ShuttleGunSvalinnMachineGun.
-                     # ConstructionGraph: WallmountSubstation, makeshiftstunprod
+                     # ConstructionGraph: WallmountSubstation, MakeshiftStunProd, MakeshiftLaser
 
 - type: Tag
   id: GlassLens # ConstructionGraph: MakeshiftLaserGraph

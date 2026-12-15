@@ -46,7 +46,6 @@
         Structural: 6
 
 # stronger version of the armblade
-# TODO: BALANCE THIS THING!!!!
 - type: entity
   parent: Armblade
   id: ArmbladeHorror
