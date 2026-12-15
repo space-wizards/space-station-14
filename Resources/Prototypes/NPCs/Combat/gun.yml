@@ -96,17 +96,6 @@
 - type: htnCompound
   id: RangedCombatCompound
   branches:
-    # Drop any non-gun items in our active hand so we can use a weapon or fight with our hands.
-    - preconditions:
-        - !type:ActiveHandEntityPrecondition
-        - !type:ActiveHandComponentPrecondition
-          components:
-            - type: Gun
-          invert: true
-      tasks:
-        - !type:HTNPrimitiveTask
-          operator: !type:DropOperator
-
     # Close or rack the gun chamber if necessary
     - preconditions:
         - !type:ActiveHandComponentPrecondition
