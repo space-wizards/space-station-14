@@ -32,8 +32,12 @@
     - type: EntityStorage
       isCollidableWhenOpen: false
       openOnMove: false
-      airtight: false
       capacity: 5 #5 entity capacity to fit all of your friends (or teammates on your nuclear operation without reinforcements).
+    - type: ContainerAir
+      airVolume: 200
+      air:
+        volume: 200
+      airtight: false
     - type: ContainerContainer
       containers:
         entity_storage: !type:Container
@@ -118,4 +122,3 @@
     - type: EntityStorage
       isCollidableWhenOpen: false
       openOnMove: false
-      airtight: false

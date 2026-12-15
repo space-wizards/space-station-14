@@ -1293,6 +1293,7 @@
         whitelist:
           tags:
           - BotanyTool
+    - item: PlantAnalyzer
     - item: BorgDropper
     - item: BorgBucket
     - item: PlantBag
