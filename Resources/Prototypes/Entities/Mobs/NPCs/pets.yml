@@ -165,6 +165,17 @@
   name: Puppy Ian
   description: Favourite puppy corgi. Awww.
   components:
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.3
+        density: 40
+        mask:
+        - MobMask
+        layer:
+        - MobLayer
   - type: Grammar
     attributes:
       proper: true
