@@ -54,7 +54,7 @@ public interface IEntityEffectContext
 /// </summary>
 public sealed class DummyEffectContext : IEntityEffectContext
 {
-    public static DummyEffectContext Instance = new();
+    public static readonly DummyEffectContext Instance = new();
 
     public bool TryGetData<T>(EntityEffectContextKey<T> key, [MaybeNullWhen(false)] out T value)
     {
@@ -72,13 +72,11 @@ public sealed class DummyEffectContext : IEntityEffectContext
         throw new InvalidOperationException($"{nameof(EntityEffectContext)} was not initialized, but the current effect requires one to work.");
     }
 
-    public void SetData<T>(EntityEffectContextKey<T>? key, T? data) where T : notnull
-    {
-    }
+    public void SetData<T>(EntityEffectContextKey<T>? key, T? data) where T : notnull { }
 
     public Memory<T?> AllocateCollection<T>(EntityEffectCollectionKey<T> key)
     {
-        return Array.Empty<T?>();
+        throw new InvalidOperationException($"{nameof(EntityEffectContext)} was not initialized, but the current effect requires one to work.");
     }
 
     public void RemoveData<T>(EntityEffectContextKey<T>? key) { }
