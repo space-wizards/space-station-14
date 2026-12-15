@@ -207,8 +207,8 @@
       curve: !type:BoolCurve
 
 - type: utilityQuery
-  id: MedibotInjectable
-  query:
+  id: MedibotInjectableFar
+  query: &MedibotInjectableQuery
   - !type:ComponentQuery
     components:
     - type: InjectableSolution
@@ -222,11 +222,24 @@
   - !type:TargetIsDeadCon
     curve: !type:InverseBoolCurve # Ignore dead targets
   - !type:TargetInRangeCon # Ignore targets too far
-    distanceKey: InjectRange
+    distanceKey: InjectSearchRange
     curve: !type:BoolCurve
   - !type:TargetHealthCon # prefer lower health
     curve: !type:PresetCurve
       preset: TargetDistance # Yup :0)
+
+- type: utilityQuery
+  id: MedibotInjectableNear
+  query: *MedibotInjectableQuery
+  considerations:
+  - !type:TargetIsDeadCon
+    curve: !type:InverseBoolCurve
+  - !type:TargetInRangeCon
+    distanceKey: InteractRange # The difference
+    curve: !type:BoolCurve
+  - !type:TargetHealthCon
+    curve: !type:PresetCurve
+      preset: TargetDistance
 
 - type: utilityQuery
   id: NearbyGunTargets
