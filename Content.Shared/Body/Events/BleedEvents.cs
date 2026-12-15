@@ -21,3 +21,6 @@ public record struct TickBleedDamage(BloodstreamComponent Bloodstream);
 
 [ByRefEvent]
 public record struct BloodStreamCloningEvent(EntityUid CloneUid);
+
+[ByRefEvent]
+public record struct ClearBleedingEvent(BloodstreamComponent Bloodstream);

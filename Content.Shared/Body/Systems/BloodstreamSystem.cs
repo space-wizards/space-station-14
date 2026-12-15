@@ -211,14 +211,9 @@ public sealed partial class BloodstreamSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnRejuvenate(Entity<BloodstreamComponent> ent, ref RejuvenateEvent args)
     {
-        TryModifyBleedAmount(ent.AsNullable(), -ent.Comp.BleedAmount);
+        ClearBleeding(ent.AsNullable());
 
-        if (_solutionContainer.ResolveSolution(ent.Owner, ent.Comp.BloodSolutionName, ref ent.Comp.BloodSolution))
-        {
-            _solutionContainer.RemoveAllSolution(ent.Comp.BloodSolution.Value);
-            // TODO: Use Solutions API for this when it exists
-            TryRegulateBloodLevel(ent.AsNullable(), ent.Comp.BloodReferenceSolution.Volume);
-        }
+        RejuvenateBloodstreamLevels(ent.AsNullable());
     }
 
     [SubscribeLocalEvent]
@@ -445,6 +440,28 @@ public sealed partial class BloodstreamSystem : EntitySystem
             _alertsSystem.ShowAlert(ent.Owner, ent.Comp.BleedingAlert, severity);
 
         return true;
+    }
+
+    public void ClearBleeding(Entity<BloodstreamComponent?> ent)
+    {
+        if (!Resolve(ent, ref ent.Comp, logMissing: false))
+            return;
+
+        var ev = new ClearBleedingEvent(ent.Comp);
+        RaiseLocalEvent(ent, ref ev);
+    }
+
+    public void RejuvenateBloodstreamLevels(Entity<BloodstreamComponent?> ent)
+    {
+        if (!Resolve(ent, ref ent.Comp, logMissing: false))
+            return;
+
+        if (_solutionContainer.ResolveSolution(ent.Owner, ent.Comp.BloodSolutionName, ref ent.Comp.BloodSolution))
+        {
+            _solutionContainer.RemoveAllSolution(ent.Comp.BloodSolution.Value);
+            // TODO: Use Solutions API for this when it exists
+            TryRegulateBloodLevel(ent.AsNullable(), ent.Comp.BloodReferenceSolution.Volume);
+        }
     }
 
     /// <summary>
