@@ -22,13 +22,15 @@ public sealed partial class BountyEntry : BoxContainer
 
     public TimeSpan EndTime;
     public TimeSpan UntilNextSkip;
+    public TimeSpan UntilNextPrint;
 
-    public BountyEntry(CargoBountyData bounty, List<string> statuses, TimeSpan untilNextSkip, bool canPrint)
+    public BountyEntry(CargoBountyData bounty, List<string> statuses, TimeSpan untilNextSkip, TimeSpan untilNextPrint)
     {
         RobustXamlLoader.Load(this);
         IoCManager.InjectDependencies(this);
 
         UntilNextSkip = untilNextSkip;
+        UntilNextPrint = untilNextPrint;
 
         if (!_prototype.Resolve<CargoBountyPrototype>(bounty.Bounty, out var bountyPrototype))
             return;
@@ -45,7 +47,6 @@ public sealed partial class BountyEntry : BoxContainer
         DescriptionLabel.SetMarkup(Loc.GetString("bounty-console-description-label", ("description", Loc.GetString(bountyPrototype.Description))));
         IdLabel.SetMarkup(Loc.GetString("bounty-console-id-label", ("id", bounty.Id)));
 
-        PrintButton.Disabled = !canPrint;
         PrintButton.OnPressed += _ => OnLabelButtonPressed?.Invoke();
         SkipButton.OnPressed += _ => OnSkipButtonPressed?.Invoke();
         ClaimButton.OnPressed += _ => OnClaimButtonPressed?.Invoke();
@@ -91,9 +92,22 @@ public sealed partial class BountyEntry : BoxContainer
         SkipButton.Disabled = false;
     }
 
+    private void UpdatePrintButton(float deltaSeconds)
+    {
+        UntilNextPrint -= TimeSpan.FromSeconds(deltaSeconds);
+        if (UntilNextPrint > TimeSpan.Zero)
+        {
+            PrintButton.Disabled = true;
+            return;
+        }
+
+        PrintButton.Disabled = false;
+    }
+
     protected override void FrameUpdate(FrameEventArgs args)
     {
         base.FrameUpdate(args);
         UpdateSkipButton(args.DeltaSeconds);
+        UpdatePrintButton(args.DeltaSeconds);
     }
 }
