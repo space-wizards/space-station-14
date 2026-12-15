@@ -23,7 +23,7 @@ public sealed partial class BountyEntry : BoxContainer
     public TimeSpan EndTime;
     public TimeSpan UntilNextSkip;
 
-    public BountyEntry(CargoBountyData bounty, List<string> statuses, TimeSpan untilNextSkip)
+    public BountyEntry(CargoBountyData bounty, List<string> statuses, TimeSpan untilNextSkip, bool canPrint)
     {
         RobustXamlLoader.Load(this);
         IoCManager.InjectDependencies(this);
@@ -45,6 +45,7 @@ public sealed partial class BountyEntry : BoxContainer
         DescriptionLabel.SetMarkup(Loc.GetString("bounty-console-description-label", ("description", Loc.GetString(bountyPrototype.Description))));
         IdLabel.SetMarkup(Loc.GetString("bounty-console-id-label", ("id", bounty.Id)));
 
+        PrintButton.Disabled = !canPrint;
         PrintButton.OnPressed += _ => OnLabelButtonPressed?.Invoke();
         SkipButton.OnPressed += _ => OnSkipButtonPressed?.Invoke();
         ClaimButton.OnPressed += _ => OnClaimButtonPressed?.Invoke();

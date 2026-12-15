@@ -599,7 +599,8 @@ public sealed partial class CargoSystem
             return;
 
         var untilNextSkip = bountyDbComp.NextSkipTime - Timing.CurTime;
-        _uiSystem.SetUiState(ent, CargoConsoleUiKey.Bounty, new CargoBountyConsoleState(bountyDbComp.Bounties, bountyDbComp.Statuses, bountyDbComp.History, untilNextSkip));
+        var canPrint = !(TryComp<CargoBountyConsoleComponent>(ent, out var printing) && printing.NextPrintTime >= _timing.CurTime);
+        _uiSystem.SetUiState(ent, CargoConsoleUiKey.Bounty, new CargoBountyConsoleState(bountyDbComp.Bounties, bountyDbComp.Statuses, bountyDbComp.History, untilNextSkip, canPrint));
     }
 
     private void UpdateBounty()
