@@ -3,7 +3,7 @@
     Margin="4 0"
     xmlns="https://spacestation14.io"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:ms="clr-namespace:Content.Client.Administration.UI.ManageSolutions"
+    xmlns:ms="using:Content.Client.Administration.UI.ManageSolutions"
     x:Class="Content.Client.Administration.UI.ManageSolutions.AddReagentWindow">
     <BoxContainer Orientation="Vertical">
         <BoxContainer Name="QuantityBox" Orientation="Horizontal" Margin ="0 4">

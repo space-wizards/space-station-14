@@ -5,6 +5,7 @@ using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.CustomControls;
 using Robust.Client.UserInterface.XAML;
 using Robust.Shared.Prototypes;
+using System.ComponentModel;
 
 namespace Content.Client.Administration.UI.ManageSolutions
 {
@@ -27,6 +28,7 @@ namespace Content.Client.Administration.UI.ManageSolutions
 
         /// <summary> Design-time only c-tor,  </summary>
         [Obsolete("This method is for design-time tools only and should not be called directly.", error: true)]
+        [EditorBrowsable(EditorBrowsableState.Never)]
         public AddReagentWindow()
         {
         }
