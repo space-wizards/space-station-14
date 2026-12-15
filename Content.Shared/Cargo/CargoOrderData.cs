@@ -1,37 +1,27 @@
+using System.Text;
 using Content.Shared.Cargo.Prototypes;
 using Content.Shared.Radio;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
-using System.Text;
+
 namespace Content.Shared.Cargo
 {
     [DataDefinition, NetSerializable, Serializable]
     public sealed partial class CargoOrderData
     {
         /// <summary>
-        /// A unique (arbitrary) ID which identifies this order.
+        /// A unique ID which identifies this order.
+        /// Counts up from 1 with each order placed
         /// </summary>
         [DataField]
         public int OrderId { get; private set; }
 
         /// <summary>
-        /// The ID of the cargo product ordered.
+        /// List of items included in this order.
         /// </summary>
         [DataField]
-        public ProtoId<CargoProductPrototype> Product;
+        public List<CargoOrderItemData> Basket;
 
-        /// <summary>
-        /// The number of items in the order. Not readonly, as it might change
-        /// due to caps on the amount of orders that can be placed.
-        /// </summary>
-        [DataField]
-        public int OrderQuantity;
-
-        /// <summary>
-        /// How many instances of this order that we've already dispatched.
-        /// </summary>
-        [DataField]
-        public int NumDispatched = 0;
 
         /// <summary>
         /// A string representation of the requestor's name.
@@ -62,7 +52,7 @@ namespace Content.Shared.Cargo
         /// A string representation of the approver's name, unless the ordering console was emagged.
         /// </summary>
         [DataField]
-        public string? Approver;
+        public string? Approver { get; set; }
 
         /// <summary>
         /// The entity assigned to deliver this order instead of the ATS (e.g. a cargo telepad).
@@ -83,13 +73,21 @@ namespace Content.Shared.Cargo
         public ProtoId<RadioChannelPrototype>? RadioChannel;
 
         /// <summary>
-        /// Constructor.
+        /// If the order should be visible in any UI which displays orders
         /// </summary>
-        public CargoOrderData(int orderId, ProtoId<CargoProductPrototype> product, int amount, string requester, string reason, ProtoId<CargoAccountPrototype> account, ProtoId<RadioChannelPrototype>? radioChannel)
+        [DataField]
+        public bool Visible { get; set; } = true;
+
+        public CargoOrderData(
+            int orderId,
+            List<CargoOrderItemData> basket,
+            string requester,
+            string reason,
+            ProtoId<CargoAccountPrototype> account, ProtoId<RadioChannelPrototype>? radioChannel
+        )
         {
             OrderId = orderId;
-            Product = product;
-            OrderQuantity = amount;
+            Basket = basket;
             Requester = requester;
             Reason = reason;
             Account = account;

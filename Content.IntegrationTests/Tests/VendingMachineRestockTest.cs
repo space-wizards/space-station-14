@@ -178,20 +178,24 @@ public sealed class VendingMachineRestockTest : GameTest
         // which are spawned by EntityTableContainerFill on a CargoProduct.
         foreach (var proto in SProtoMan.EnumeratePrototypes<CargoProductPrototype>())
         {
-            // If the cargo product's product is the restock itself, just remove it.
-            restockEntities.Remove(proto.Product.Id);
+            foreach (var product in proto.Product)
+            {
+                // If the cargo product's product is the restock itself, just remove it.
+                restockEntities.Remove(product);
 
-            // Check if the product is an entity which spawns a restock.
-            if (!entitiesWhichSpawnRestocks.TryGetValue(proto.Product.Id, out var restocksSpawnedByProduct))
-                continue;
+                // Check if the product is an entity which spawns a restock.
+                if (entitiesWhichSpawnRestocks.TryGetValue(product, out var restocksSpawnedByProduct))
+                {
+                    foreach (var entry in restocksSpawnedByProduct)
+                    {
+                        restockEntities.Remove(entry);
+                    }
 
-            foreach (var entry in restocksSpawnedByProduct)
-                restockEntities.Remove(entry);
-
-            entitiesWhichSpawnRestocks.Remove(proto.Product.Id);
+                    entitiesWhichSpawnRestocks.Remove(product);
+                }
+            }
+            // Any entities left in restockEntities are restocks which can't be bought from Cargo.
         }
-        // Any entities left in restockEntities are restocks which can't be bought from Cargo.
-
         using (Assert.EnterMultipleScope())
         {
             const string restockCompName = nameof(VendingMachineRestockComponent);

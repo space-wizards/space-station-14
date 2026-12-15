@@ -4,6 +4,7 @@ using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Fixtures.Attributes;
 using Content.Server.Cargo.Components;
 using Content.Server.Cargo.Systems;
+using Content.Shared.Cargo;
 using Content.Shared.Cargo.Prototypes;
 using Content.Shared.Containers;
 using Content.Shared.EntityTable;
@@ -22,6 +23,7 @@ public sealed class CargoTest : GameTest
     /// </summary>
     private static readonly HashSet<ProtoId<CargoProductPrototype>> Ignored =
     [
+
     ];
 
     [SidedDependency(Side.Server)]
@@ -61,36 +63,70 @@ public sealed class CargoTest : GameTest
                 {
                     if (Ignored.Contains(proto.ID))
                         continue;
-                    var productProto = SProtoMan.Index<EntityPrototype>(proto.Product);
-                    var price = 0.0;
-                    var contentsChecked = false;
-                    if (productProto.TryComp<EntityTableContainerFillComponent>(out var fill, SEntMan.ComponentFactory)
-                        && fill.Containers.Count > 0)
+
+                    if (proto.Product.Count() == 0)
                     {
-                        foreach (var container in fill.Containers)
+                        Assert.Fail($"CargoProductPrototype {proto.ID} has no products defined.");
+                        continue;
+                    }
+                    var price = 0.0;
+                    var singleContainer = proto.Container == null;
+                    if (singleContainer)
+                    {
+                        var productProto = SProtoMan.Index<EntityPrototype>(proto.Product.First());
+
+                        var contentsChecked = false;
+                        if (productProto.TryComp<EntityTableContainerFillComponent>(out var fill, SEntMan.ComponentFactory)
+                            && fill.Containers.Count > 0)
                         {
-                            foreach (var item in _sTable.AverageSpawns(container.Value))
+                            foreach (var container in fill.Containers)
                             {
-                                price += GetPrice(item.spawn) * item.Item2;
+                                foreach (var item in _sTable.AverageSpawns(container.Value))
+                                {
+                                    price += GetPrice(item.spawn) * item.Item2;
+                                }
                             }
+                            contentsChecked = true;
                         }
-                        contentsChecked = true;
+
+                        var ent = SSpawnAtPosition(proto.Product.First(), coordinates);
+                        price += _sPricing.GetPrice(ent, includeContents: !contentsChecked);
+
+                        Assert.That(
+                            price,
+                            Is.AtMost(proto.Cost),
+                            $"Found arbitrage on {proto.ID} cargo product! Cost is {proto.Cost} but sell is {price}!"
+                        );
+
+                        // TODO: Make this export to a csv
+                        if (LogPriceInfo)
+                            PrintLogLine(proto.ID, proto.Cost, price);
+
+                        SDeleteNow(ent);
+                        continue;
                     }
 
-                    var ent = SSpawnAtPosition(proto.Product, coordinates);
-                    price += _sPricing.GetPrice(ent, includeContents: !contentsChecked);
+                    List<CargoOrderItemData> basket = [new CargoOrderItemData(proto.ID, 1)];
+                    var containers = _sCargo.PackBasketIntoContainers(ref basket);
+                    if (containers.Count() != 1)
+                    {
+                        Assert.Fail($"CargoProductPrototype {proto.ID} spawns packs into multiple containers.");
+                        continue;
+                    }
 
-                    Assert.That(
-                        price,
-                        Is.AtMost(proto.Cost),
-                        $"Found arbitrage on {proto.ID} cargo product! Cost is {proto.Cost} but sell is {price}!"
-                    );
+                    if (!_sCargo.SpawnContainer(containers.First(), coordinates, out var containerEntity))
+                        Assert.Fail($"CargoProductPrototype {proto.ID} could not spawn.");
 
-                    // TODO: Make this export to a csv
+                    price += _sPricing.GetPrice(containerEntity);
+
+                    var cost = _sCargo.GetBasketTotalCost(basket);
+
+                    Assert.That(price, Is.AtMost(cost),
+                        $"Found arbitrage on {proto.ID} cargo product! Cost is {cost} but sell price is {price}!");
+
                     if (LogPriceInfo)
-                        PrintLogLine(proto.ID, proto.Cost, price);
-
-                    SDeleteNow(ent);
+                        PrintLogLine(proto.ID, cost, price);
+                    SDeleteNow(containerEntity);
                 }
             }
         });
@@ -119,19 +155,37 @@ public sealed class CargoTest : GameTest
             {
                 foreach (var proto in SProtoMan.EnumeratePrototypes<CargoProductPrototype>())
                 {
-                    var ent = SSpawnAtPosition(proto.Product, coordinates);
+                    if (proto.Product.Count() == 0)
+                    {
+                        Assert.Fail($"CargoProductPrototype {proto.ID} has no products defined.");
+                        continue;
+                    }
+
+                    List<CargoOrderItemData> basket = [new CargoOrderItemData(proto.ID, 10)];
+                    var containers = _sCargo.PackBasketIntoContainers(ref basket);
+                    if (!_sCargo.SpawnContainer(containers.First(), coordinates, out var containerEntity))
+                        Assert.Fail($"CargoProductPrototype {proto.ID} could not spawn.");
 
                     foreach (var bounty in SProtoMan.EnumeratePrototypes<CargoBountyPrototype>())
                     {
-                        if (_sCargo.IsBountyComplete(ent, bounty))
-                            Assert.That(
-                                proto.Cost,
-                                Is.GreaterThanOrEqualTo(bounty.Reward),
-                                $"Found arbitrage on {bounty.ID} cargo bounty! Product {proto.ID} costs {proto.Cost} but fulfills bounty {bounty.ID} with reward {bounty.Reward}!"
-                            );
+                        if (_sCargo.IsBountyComplete(containerEntity, bounty))
+                        {
+                            basket.First().Quantity = bounty.Entries.First().Amount;
+                            basket.First().NumOrdered = 0;
+                            containers = _sCargo.PackBasketIntoContainers(ref basket);
+                            if (!_sCargo.SpawnContainer(containers.First(), coordinates, out var containerEntity1))
+                                Assert.Fail($"CargoProductPrototype {proto.ID} could not spawn.");
+                            var cost = _sCargo.GetBasketCost(basket) + _sCargo.GetContainersCost(containers);
+                            if (_sCargo.IsBountyComplete(containerEntity1, bounty))
+                            {
+                                Assert.That(cost, Is.GreaterThanOrEqualTo(bounty.Reward),
+                                    $"Found arbitrage on {bounty.ID} cargo bounty! Product {proto.ID} costs {cost} when buying {basket.First().Quantity} " +
+                                    $"but fulfills bounty {bounty.ID} with reward {bounty.Reward}!");
+                            }
+                            SDeleteNow(containerEntity1);
+                        }
                     }
-
-                    SDeleteNow(ent);
+                    SDeleteNow(containerEntity);
                 }
             }
         });
@@ -234,7 +288,7 @@ public sealed class CargoTest : GameTest
                     }
                 }
 
-                SDeleteNow(ent);
+                SEntMan.DeleteEntity(ent);
             }
         });
     }
