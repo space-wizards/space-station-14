@@ -492,4 +492,3 @@ public abstract partial class SharedChameleonItemSystem : EntitySystem
     }
 }
 # endregion
-
