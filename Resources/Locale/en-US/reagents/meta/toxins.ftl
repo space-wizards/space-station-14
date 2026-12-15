@@ -96,3 +96,6 @@ reagent-desc-phosphoric-acid = An acidic chemical often used in agriculture. Kee
 
 reagent-name-hardlight-toxin = hardlight toxin
 reagent-desc-hardlight-toxin = A highly advanced toxin which inundates a victim's nervous system with ionizing radiation when metabolized.
+
+reagent-name-uncooked-snake-proteins = uncooked snake proteins
+reagent-desc-uncooked-snake-proteins = This is very risky for the stomachs of softer lifeforms to digest.

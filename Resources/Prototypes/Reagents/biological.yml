@@ -394,3 +394,19 @@
         minScale: 1
         target: true
         guidebookText: entity-effect-guidebook-dna-hunt
+
+- type: reagent
+  id: Lumisol
+  name: reagent-name-lumisol
+  desc: reagent-desc-lumisol
+  group: Biological
+  physicalDesc: reagent-physical-desc-translucent
+  flavor: fizzy
+  color: "#4287f5"
+  metabolisms:
+    Bloodstream:
+      effects:
+      - !type:ModifyStatusEffect
+        effectProto: StatusEffectGlowing
+        time: 2
+        type: Update
