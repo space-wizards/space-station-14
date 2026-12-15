@@ -84,12 +84,12 @@
   source: "https://github.com/discordia-space/CEV-Eris/blob/01f7518e0f8177734a6579aba2bbf76024aa96c4"
 
 - files: ["rocket_launcher.ogg"]
-  license: "CC-0"
+  license: "CC0-1.0"
   copyright: "Taken from Freesound.org"
   source: "https://freesound.org/people/qubodup/sounds/182794/"
 
 - files: ["rpgfire.ogg"]
-  license: "CC-0"
+  license: "CC-BY-SA-3.0"
   copyright: "Made by Carrionamita using sounds from freesound.org"
   source: "https://freesound.org/people/C3Sabertooth/sounds/480870/"
 
