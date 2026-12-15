@@ -46,6 +46,9 @@ public sealed partial class DiskConsoleSystem : EntitySystem
 
     private void GetAlternativeVerb(EntityUid uid, DiskConsoleComponent component, GetVerbsEvent<AlternativeVerb> args)
     {
+        if (!args.CanInteract)
+            return;
+            
         DoPrintDisk(uid, component);
     }
 
