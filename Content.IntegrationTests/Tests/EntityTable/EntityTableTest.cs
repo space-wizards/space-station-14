@@ -46,6 +46,8 @@ public sealed class EntityTableTest : GameTest
     private const string RandomEntitySelectorTestMob = "RandomEntitySelectorTestMob";
     private const string RandomEntitySelectorTestAngryMob = "RandomEntitySelectorTestAngryMob";
     private const string RandomEntitySelectorTestPet = "RandomEntitySelectorTestPet";
+    private const string RandomEntitySelectorTestIdleMob = "RandomEntitySelectorTestIdleMob";
+    private const string RandomEntitySelectorTestCompound = "RandomEntitySelectorTestCompound";
 
     [TestPrototypes]
     private const string Prototypes =
@@ -56,17 +58,27 @@ public sealed class EntityTableTest : GameTest
            - type: Physics
            - type: Item
 
+         - type: htnCompound
+           id: {RandomEntitySelectorTestCompound}
+           branches: []
+
          - type: entity
            id: {RandomEntitySelectorTestMob}
            components:
            - type: Physics
            - type: MobState
+           - type: HTN
+             rootTask:
+               task: {RandomEntitySelectorTestCompound}
 
          - type: entity
            id: {RandomEntitySelectorTestAngryMob}
            components:
            - type: Physics
            - type: MobState
+           - type: HTN
+             rootTask:
+               task: {RandomEntitySelectorTestCompound}
            - type: NpcFactionMember
              factions:
              - SimpleHostile
@@ -76,9 +88,18 @@ public sealed class EntityTableTest : GameTest
            components:
            - type: Physics
            - type: MobState
+           - type: HTN
+             rootTask:
+               task: {RandomEntitySelectorTestCompound}
            - type: Tag
              tags:
              - VimPilot
+
+         - type: entity
+           id: {RandomEntitySelectorTestIdleMob}
+           components:
+           - type: Physics
+           - type: MobState
 
          - type: entity
            id: {EntProto1}
@@ -295,6 +316,8 @@ public sealed class EntityTableTest : GameTest
             Assert.That(items, Does.Contain(RandomEntitySelectorTestItem));
             Assert.That(mobs, Does.Not.Contain(RandomEntitySelectorTestItem));
             Assert.That(mobs, Does.Contain(RandomEntitySelectorTestMob));
+            Assert.That(mobs, Does.Not.Contain(RandomEntitySelectorTestIdleMob));
+            Assert.That(any, Does.Contain(RandomEntitySelectorTestIdleMob));
             Assert.That(angryMobs, Does.Contain(RandomEntitySelectorTestAngryMob));
             Assert.That(angryMobs, Does.Not.Contain(RandomEntitySelectorTestMob));
             Assert.That(pets, Does.Contain(RandomEntitySelectorTestPet));

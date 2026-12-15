@@ -25,6 +25,8 @@ public sealed partial class RandomEntitySelectorSystem : EntitySystem
     private readonly ProtoId<TagPrototype> _petTag = "VimPilot";
     private readonly ProtoId<NpcFactionPrototype> _enemyOfHostiles = "NanoTrasen";
 
+    private const string HtnComponentName = "HTN";
+
     public override void Initialize()
     {
         base.Initialize();
@@ -70,7 +72,8 @@ public sealed partial class RandomEntitySelectorSystem : EntitySystem
             if (prototype.TryComp<ItemComponent>(out _, Factory))
                 _candidates[RandomEntitySelectorType.Item].Add(prototype.ID);
 
-            if (prototype.TryComp<MobStateComponent>(out _, Factory))
+            if (prototype.TryComp<MobStateComponent>(out _, Factory)
+                && prototype.Components.ContainsKey(HtnComponentName)) // Skip catatonic mobs.
             {
                 _candidates[RandomEntitySelectorType.Mob].Add(prototype.ID);
 
