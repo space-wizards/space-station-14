@@ -5,7 +5,15 @@
     # Observe for targets
     - !type:HTNCompoundTask
       task: MedibotQueryTarget
-    # Stab 'em
+    # Target confirmed
+    - !type:HTNPrimitiveTask
+      operator: !type:SpeakOperator
+        speech: !type:SingleSpeakOperatorSpeech
+          line: medibot-start-inject
+        hidden: true
+        cooldownID: medibot-start-inject
+        cooldown: 5
+    # Going in for the kill
     - !type:HTNCompoundTask
       task: MedibotGetInRange
     - !type:HTNCompoundTask
@@ -27,10 +35,9 @@
     - !type:HTNPrimitiveTask
       operator: !type:UtilityOperator
         proto: MedibotInjectableNear
-  - preconditions:
-    - !type:AnchoredPrecondition
-      isAnchored: false
-    tasks:
+
+  # Assumed unanchored so no need for a precondition
+  - tasks:
     - !type:HTNPrimitiveTask
       operator: !type:UtilityOperator
         proto: MedibotInjectableFar
@@ -40,27 +47,22 @@
   branches:
   # Move to target if out of range
   - preconditions:
-    - !type:KeyExistsPrecondition
-      key: Target
+    - !type:TargetInRangePrecondition
+      invert: true
+      targetKey: Target
+      rangeKey: InteractRange
     tasks:
-    - !type:HTNPrimitiveTask
-      operator: !type:SpeakOperator
-        speech: !type:SingleSpeakOperatorSpeech
-          line: medibot-start-inject
-        hidden: true
-        cooldownID: medibot-start-inject
-        cooldown: 5
     - !type:HTNPrimitiveTask
       operator: !type:MoveToOperator
         pathfindInPlanning: false
         removeKeyOnFinish: false
-        rangeKey: InteractRange
 
+  # Succeed by doing nothing if we are in range so that we move on to the next task
   - tasks:
     - !type:HTNPrimitiveTask
       operator: !type:NoOperator
 
-# Should be called only when in range
+# We're in range, stab 'em
 - type: htnCompound
   id: MedibotInject
   branches:
