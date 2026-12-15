@@ -246,8 +246,6 @@ public abstract partial class MechSystem : EntitySystem
             return;
 
         ent.Comp.State = state;
-        if (state == MechState.Broken && ent.Comp.BrokenSound is { } sound)
-            _audio.PlayPredicted(sound, ent.Owner, ent.Owner);
 
         Dirty(ent.Owner, ent.Comp);
         UpdateAppearance(ent.Owner, ent.Comp);

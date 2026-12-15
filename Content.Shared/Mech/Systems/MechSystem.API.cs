@@ -21,6 +21,7 @@ public abstract partial class MechSystem
 
         EjectMechContents((uid, component));
         SetMechState((uid, component), MechState.Broken);
+        _audio.PlayPredicted(component.BrokenSound, uid, uid);
     }
 
     /// <summary>
