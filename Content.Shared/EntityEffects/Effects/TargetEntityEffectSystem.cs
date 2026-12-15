@@ -11,10 +11,11 @@ public sealed partial class TargetEntityEffectSystem : EntityEffectSystem<MetaDa
 
     protected override void Effect(Entity<MetaDataComponent> entity, ref EntityEffectEvent<TargetEffect> args)
     {
-        if (!args.Context.TryGetData(args.Effect.TargetIn, out var target))
-            return;
-
-        _effects.TryApplyEffect(target, args.Effect.Effect, args.Scale, args.User);
+        var span = args.Context.GetCollection(args.Effect.TargetIn).Span;
+        foreach (var target in span)
+        {
+            _effects.TryApplyEffect(target, args.Effect.Effect, args.Scale, args.User);
+        }
     }
 }
 
@@ -22,7 +23,7 @@ public sealed partial class TargetEntityEffectSystem : EntityEffectSystem<MetaDa
 public sealed partial class TargetEffect : EntityEffectBase<TargetEffect>, IInSequenceEntityEffect
 {
     [DataField(required: true)]
-    public EntityEffectContextKey<EntityUid> TargetIn;
+    public EntityEffectCollectionKey<EntityUid> TargetIn;
 
     [DataField(required: true)]
     public EntityEffect Effect;

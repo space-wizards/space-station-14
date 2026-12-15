@@ -15,9 +15,11 @@ public sealed class EntityEffectContext : IEntityEffectContext
 
     /// <inheritdoc/>
     [PublicAPI]
-    public bool TryGetData<T>(EntityEffectContextKey<T> key, [MaybeNullWhen(false)] out T value)
+    public bool TryGetData<T>(EntityEffectContextKey<T>? key, [MaybeNullWhen(false)] out T value)
     {
         value = default;
+        if (key == null)
+            return false;
 
         var storage = EnsureStorage<T>();
 

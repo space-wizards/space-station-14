@@ -46,14 +46,34 @@ public sealed class SequenceEffectTypeSerializer : ITypeReader<SequenceEffect, M
                     if (!outs.TryGetValue(key.VariableName, out var outKey))
                     {
                         errorBuilder ??= new StringBuilder();
-                        errorBuilder.AppendLine($"{key.VariableName} output variable was not defined.");
+                        errorBuilder.AppendLine($"'{key.VariableName}' output variable was not defined.");
                         continue;
                     }
 
                     if (key.StoredType != outKey.StoredType)
                     {
                         errorBuilder ??= new StringBuilder();
-                        errorBuilder.AppendLine($"Can't assign output {outKey.VariableName}, type {outKey.StoredType} variable to input {key.VariableName}, type {key.StoredType.Name}.");
+                        errorBuilder.AppendLine($"Can't assign output '{outKey.VariableName}', type {outKey.StoredType} variable to input '{key.VariableName}', type {key.StoredType.Name}.");
+                        continue;
+                    }
+
+                    if (key is IEntityEffectCollectionKey collectionKey
+                        && collectionKey.Length != 1)
+                    {
+                        errorBuilder ??= new StringBuilder();
+                        errorBuilder.AppendLine($"Input collection variable '{key.VariableName}' should never specify length.");
+                        continue;
+                    }
+
+                    // When we provide a whole collection into a singleton input,
+                    // and if the collection isn't a single slot, some data will be thrown away without being handled.
+                    // This is bad, but not game-breaking.
+                    if (outKey is IEntityEffectCollectionKey outCollectionKey
+                        && key is not IEntityEffectCollectionKey
+                        && outCollectionKey.Length != 1)
+                    {
+                        errorBuilder ??= new StringBuilder();
+                        errorBuilder.AppendLine($"Can't link collection output '{outCollectionKey.VariableName}' with slot input '{key.VariableName}'. Ensure that the length of the input collection is equal to 1.");
                         continue;
                     }
 
@@ -71,7 +91,7 @@ public sealed class SequenceEffectTypeSerializer : ITypeReader<SequenceEffect, M
                     {
                         // There can only ever be one output of a variable
                         errorBuilder ??= new StringBuilder();
-                        errorBuilder.AppendLine($"{key.VariableName} output variable was defined twice.");
+                        errorBuilder.AppendLine($"'{key.VariableName}' output variable was defined twice.");
                     }
 
                     if (key is IEntityEffectCollectionKey collectionKey)
@@ -128,14 +148,14 @@ public sealed class SequenceEffectTypeSerializer : ITypeReader<SequenceEffect, M
                     if (!outs.TryGetValue(key.VariableName, out var outKey))
                     {
                         errorBuilder ??= new StringBuilder();
-                        errorBuilder.AppendLine($"{key.VariableName} output variable was not defined.");
+                        errorBuilder.AppendLine($"'{key.VariableName}' output variable was not defined.");
                         continue;
                     }
 
                     if (key.StoredType != outKey.StoredType)
                     {
                         errorBuilder ??= new StringBuilder();
-                        errorBuilder.AppendLine($"Can't assign output {outKey.VariableName}, type {outKey.StoredType} variable to input {key.VariableName}, type {key.StoredType.Name}.");
+                        errorBuilder.AppendLine($"Can't assign output '{outKey.VariableName}', type {outKey.StoredType} variable to input '{key.VariableName}', type {key.StoredType.Name}.");
                         continue;
                     }
 
@@ -153,7 +173,7 @@ public sealed class SequenceEffectTypeSerializer : ITypeReader<SequenceEffect, M
                     {
                         // There can only ever be one output of a variable
                         errorBuilder ??= new StringBuilder();
-                        errorBuilder.AppendLine($"{key.VariableName} output variable was defined twice.");
+                        errorBuilder.AppendLine($"'{key.VariableName}' output variable was defined twice.");
                     }
 
                     if (key is IEntityEffectCollectionKey collectionKey)

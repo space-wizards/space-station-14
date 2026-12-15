@@ -11,7 +11,7 @@ public interface IEntityEffectContext
     /// <param name="value">The value we are trying to extract from the context.</param>
     /// <typeparam name="T">The type of <see cref="value"/> that we are trying to retrieve.</typeparam>
     /// <returns>True if <see cref="key"/> has a corresponding value of type <see cref="T"/>.</returns>
-    bool TryGetData<T>(EntityEffectContextKey<T> key, [MaybeNullWhen(false)] out T value);
+    bool TryGetData<T>(EntityEffectContextKey<T>? key, [MaybeNullWhen(false)] out T value);
 
     /// <summary>
     /// Retrieves an arbitrary variable from the context based of a provided key. Throws an exception if not found.
@@ -56,7 +56,7 @@ public sealed class DummyEffectContext : IEntityEffectContext
 {
     public static readonly DummyEffectContext Instance = new();
 
-    public bool TryGetData<T>(EntityEffectContextKey<T> key, [MaybeNullWhen(false)] out T value)
+    public bool TryGetData<T>(EntityEffectContextKey<T>? key, [MaybeNullWhen(false)] out T value)
     {
         value = default;
         return false;
