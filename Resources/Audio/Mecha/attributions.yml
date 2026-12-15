@@ -3,6 +3,11 @@
   copyright: "Taken from TG station."
   source: "https://github.com/tgstation/tgstation/blob/26937abeb259b74f9525ccd4469b52fb9c26c65d/sound/vehicles/mecha/nominal.ogg"
 
+- files: ["critdestr.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Taken from TG station."
+  source: "https://github.com/tgstation/tgstation/blob/26937abeb259b74f9525ccd4469b52fb9c26c65d/sound/vehicles/mecha/critdestr.ogg"
+
 - files: ["mechmove03.ogg"]
   license: "CC-BY-NC-SA-3.0"
   copyright: "Taken from TG station."

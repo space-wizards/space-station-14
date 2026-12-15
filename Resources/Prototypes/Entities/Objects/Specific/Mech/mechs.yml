@@ -1,11 +1,13 @@
 - type: entity
   abstract: true
-  parent: StructureHealthMachineMassive
+  parent: BaseStructureHealth
   id: BaseMech
   save: false
   components:
   - type: MobMover
   - type: Mech
+    brokenSound: !type:SoundPathSpecifier
+      path: /Audio/Mecha/critdestr.ogg
     baseState: base
     openState: open
     brokenState: broken
@@ -148,12 +150,16 @@
       - !type:PlaySoundBehavior
         sound:
           collection: MetalBreak
+      - !type:DoActsBehavior
+        acts: [ Destruction ]
     - trigger: !type:DamageTrigger
         damage: 275
       behaviors:
       - !type:PlaySoundBehavior
         sound:
           collection: MetalBreak
+      - !type:DoActsBehavior
+        acts: [ Breakage ]
 
 - type: entity
   parent: BaseMech
@@ -214,6 +220,9 @@
       collection: FootstepClown
       params:
         variation: 0.17
+  - type: Mech
+    brokenSound: !type:SoundPathSpecifier
+      path: /Audio/Effects/sadtrombone.ogg
   - type: Vehicle
     transferDamageModifier:
       coefficients:
