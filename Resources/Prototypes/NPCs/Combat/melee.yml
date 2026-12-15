@@ -36,6 +36,20 @@
         - !type:HTNCompoundTask
           task: EscapeCompound
 
+    # Drop any non-weapon items in our active hand so we can fight with our hands or pick up a weapon.
+    - preconditions:
+        - !type:ActiveHandEntityPrecondition
+        - !type:ActiveHandComponentPrecondition
+          components:
+            - type: MeleeWeapon
+              damage:
+                types:
+                  Blunt: 0
+          invert: true
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:DropOperator
+
     # Pickup weapon if we don't have one.
     - preconditions:
         - !type:ActiveHandComponentPrecondition
@@ -86,6 +100,20 @@
 - type: htnCompound
   id: RatServantCombatCompound
   branches:
+    # Drop any non-weapon items in our active hand so we can fight with our hands or pick up a weapon.
+    - preconditions:
+        - !type:ActiveHandEntityPrecondition
+        - !type:ActiveHandComponentPrecondition
+          components:
+            - type: MeleeWeapon
+              damage:
+                types:
+                  Blunt: 0
+          invert: true
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:DropOperator
+
     - preconditions:
         - !type:ActiveHandComponentPrecondition
           components:
