@@ -67,13 +67,13 @@ public sealed partial class ExplosionOverlaySystem : EntitySystem
     }
 
     /// <summary>
-    /// Called when the explosion visuals are initialized.
+    /// Called when the explosion visuals are started up.
     /// Sets up the light source and textures for the explosion effect.
     /// </summary>
     /// <param name="ent">Ent with a <see cref="ExplosionVisualsComponent"/></param>
-    /// <param name="args"><see cref="ComponentInit"/> event arguments.</param>
+    /// <param name="args"><see cref="ComponentStartup"/> event arguments.</param>
     [SubscribeLocalEvent]
-    private void OnExplosionInit(Entity<ExplosionVisualsComponent> ent, ref ComponentInit args)
+    private void OnExplosionInit(Entity<ExplosionVisualsComponent> ent, ref ComponentStartup args)
     {
         EnsureComp<ExplosionVisualsTexturesComponent>(ent);
 
