@@ -239,7 +239,7 @@ public abstract partial class MechSystem : EntitySystem
 
         ent.Comp.State = state;
 
-        Dirty(ent.Owner, ent.Comp);
+        Dirty(ent);
         UpdateAppearance(ent.Owner, ent.Comp);
         Vehicle.RefreshCanRun(ent.Owner);
     }
