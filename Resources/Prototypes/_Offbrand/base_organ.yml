@@ -68,7 +68,7 @@
     maxPassivelyHealableDamage: 30
     damageHealing: 1
     damageStageSize: 10
-    damageStageMaximumHealing: 8    
+    damageStageMaximumHealing: 8
   - type: OrganDamageOnDamage
     thresholds:
     - damageTypes: [Slash, Blunt, Piercing]

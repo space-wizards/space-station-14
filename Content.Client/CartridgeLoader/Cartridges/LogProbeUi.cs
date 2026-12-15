@@ -1,10 +1,13 @@
-﻿using Content.Client.UserInterface.Fragments;
+using Content.Client.UserInterface.Fragments;
 using Content.Shared.CartridgeLoader;
 using Content.Shared.CartridgeLoader.Cartridges;
 using Robust.Client.UserInterface;
 
 namespace Content.Client.CartridgeLoader.Cartridges;
 
+/// <summary>
+/// A UI fragment for the LogProbe PDA app.
+/// </summary>
 public sealed partial class LogProbeUi : UIFragment
 {
     private LogProbeUiFragment? _fragment;
@@ -16,13 +19,13 @@ public sealed partial class LogProbeUi : UIFragment
 
     public override void Setup(BoundUserInterface ui, EntityUid? fragmentOwner)
     {
-        _fragment = new LogProbeUiFragment();
+        _fragment = ui.CreateDisposableControl<LogProbeUiFragment>();
 
         _fragment.OnPrintPressed += () =>
         {
             var ev = new LogProbePrintMessage();
             var message = new CartridgeUiMessage(ev);
-            ui.SendMessage(message);
+            ui.SendPredictedMessage(message);
         };
     }
 

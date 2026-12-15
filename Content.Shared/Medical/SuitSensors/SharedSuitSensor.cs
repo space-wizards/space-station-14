@@ -1,14 +1,25 @@
+using System.Linq;
+using Content.Shared.DeviceNetwork;
 using Content.Shared.DoAfter;
 using Robust.Shared.Map;
 using Robust.Shared.Serialization;
 using Content.Shared._Offbrand.Analyzers; // Offbrand
 
-namespace Content.Shared.Medical.SuitSensor;
+namespace Content.Shared.Medical.SuitSensors;
 
-[Serializable, NetSerializable]
-public sealed class SuitSensorStatus
+/// <summary>
+/// A network payload that contains <see cref="SuitSensorStatus"/>.
+/// </summary>
+public partial record struct SuitSensorStatusPayload : INetworkPayload
 {
-    public SuitSensorStatus(NetEntity ownerUid, NetEntity suitSensorUid, string name, string job, string jobIcon, List<string> jobDepartments)
+    [DataField]
+    public SuitSensorStatus Data;
+}
+
+[DataDefinition, Serializable, NetSerializable]
+public partial struct SuitSensorStatus : IEquatable<SuitSensorStatus>
+{
+    public SuitSensorStatus(NetEntity ownerUid, NetEntity suitSensorUid, string name, string job, string jobIcon, List<string> jobDepartments, string? jobProto)
     {
         OwnerUid = ownerUid;
         SuitSensorUid = suitSensorUid;
@@ -16,6 +27,7 @@ public sealed class SuitSensorStatus
         Job = job;
         JobIcon = jobIcon;
         JobDepartments = jobDepartments;
+        JobProto = jobProto;
     }
 
     public TimeSpan Timestamp;
@@ -25,14 +37,58 @@ public sealed class SuitSensorStatus
     public string Job;
     public string JobIcon;
     public List<string> JobDepartments;
+    public string? JobProto;
     public bool IsAlive;
-    // Begin Offbrand Changes
-    // public int? TotalDamage;
-    // public int? TotalDamageThreshold;
-    // public float? DamagePercentage => TotalDamageThreshold == null || TotalDamage == null ? null : TotalDamage / (float) TotalDamageThreshold;
-    public VitalsData? VitalsData;
-    // End Offbrand Changes
+    public int? IconIndex;
     public NetCoordinates? Coordinates;
+
+    public bool Equals(SuitSensorStatus other)
+    {
+        return Timestamp.Equals(other.Timestamp)
+               && SuitSensorUid.Equals(other.SuitSensorUid)
+               && OwnerUid.Equals(other.OwnerUid)
+               && Name == other.Name
+               && Job == other.Job
+               && JobIcon == other.JobIcon
+               && JobProto == other.JobProto
+               && JobDepartments.SequenceEqual(other.JobDepartments)
+               && IsAlive == other.IsAlive
+               && IconIndex == other.IconIndex
+               && Nullable.Equals(Coordinates, other.Coordinates);
+    }
+
+    public override bool Equals(object? obj)
+    {
+        return obj is SuitSensorStatus other && Equals(other);
+    }
+
+    public override int GetHashCode()
+    {
+        var hashCode = new HashCode();
+        hashCode.Add(Timestamp);
+        hashCode.Add(SuitSensorUid);
+        hashCode.Add(OwnerUid);
+        hashCode.Add(Name);
+        hashCode.Add(Job);
+        hashCode.Add(JobIcon);
+        hashCode.Add(JobProto);
+        foreach (var department in JobDepartments)
+            hashCode.Add(department);
+        hashCode.Add(IsAlive);
+        hashCode.Add(IconIndex);
+        hashCode.Add(Coordinates);
+        return hashCode.ToHashCode();
+    }
+
+    public static bool operator ==(SuitSensorStatus left, SuitSensorStatus right)
+    {
+        return left.Equals(right);
+    }
+
+    public static bool operator !=(SuitSensorStatus left, SuitSensorStatus right)
+    {
+        return !left.Equals(right);
+    }
 }
 
 [Serializable, NetSerializable]
@@ -57,26 +113,6 @@ public enum SuitSensorMode : byte
     /// Sensor sends vitals status and GPS position
     /// </summary>
     SensorCords = 3
-}
-
-public static class SuitSensorConstants
-{
-    public const string NET_OWNER_UID = "ownerUid";
-    public const string NET_NAME = "name";
-    public const string NET_JOB = "job";
-    public const string NET_JOB_ICON = "jobIcon";
-    public const string NET_JOB_DEPARTMENTS = "jobDepartments";
-    public const string NET_IS_ALIVE = "alive";
-    // Begin Offbrand Changes
-    // public const string NET_TOTAL_DAMAGE = "vitals";
-    // public const string NET_TOTAL_DAMAGE_THRESHOLD = "vitalsThreshold";
-    public const string NET_COORDINATES = "coords";
-    public const string NET_WOUNDABLE_DATA = "woundableData";
-    public const string NET_SUIT_SENSOR_UID = "uid";
-    // End Offbrand Changes
-
-    ///Used by the CrewMonitoringServerSystem to send the status of all connected suit sensors to each crew monitor
-    public const string NET_STATUS_COLLECTION = "suit-status-collection";
 }
 
 [Serializable, NetSerializable]

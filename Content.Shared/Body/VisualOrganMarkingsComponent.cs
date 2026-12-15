@@ -29,7 +29,7 @@ public sealed partial class VisualOrganMarkingsComponent : Component
     /// <summary>
     /// Layers that are eligible for hiding based on e.g. clothing
     /// </summary>
-    [DataField, AutoNetworkedField]
+    [DataField, AutoNetworkedField, AlwaysPushInheritance]
     public HashSet<Enum> HideableLayers = new();
 
     /// <summary>
@@ -46,12 +46,6 @@ public sealed partial class VisualOrganMarkingsComponent : Component
     public Dictionary<HumanoidVisualLayers, DisplacementData> MarkingsDisplacement = new();
 
     /// <summary>
-    /// Client only - the last markings applied by this component
-    /// </summary>
-    [ViewVariables]
-    public List<Marking> AppliedMarkings = new();
-
-    /// <summary>
     /// Offbrand - Client only - the last markings applied by this component, per sprite target.
     /// </summary>
     [ViewVariables]
@@ -65,7 +59,7 @@ public sealed partial class VisualOrganMarkingsComponent : Component
 [Serializable, NetSerializable]
 public partial record struct OrganMarkingData
 {
-    [DataField(required: true)]
+    [DataField(required: true), AlwaysPushInheritance]
     public HashSet<HumanoidVisualLayers> Layers = default!;
 
     /// <summary>

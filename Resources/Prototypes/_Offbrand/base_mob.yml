@@ -105,7 +105,7 @@
     stoppedAlert: HeartStopped
     alertCategory: Health
     maxStrain: 4
-  - type: SolutionContainerManager
+  - type: SolutionManager
   - type: InjectableSolution
     solution: bloodstream
   - type: Bloodstream

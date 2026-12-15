@@ -46,13 +46,9 @@
   id: AddOnAnyZombified
   save: false
   components:
-  - type: SolutionContainerManager
+  - type: SolutionManager
     solutions:
-      melee:
-        maxVol: 30
-        reagents:
-        - ReagentId: Romerol
-          Quantity: 30
+    - SolutionZombieBite
   - type: Bloodstream
     bloodlossDamage:
       types:
@@ -69,3 +65,14 @@
   #     reagents:
   #     - ReagentId: Romerol
   #       Quantity: 5
+
+- type: entity
+  parent: [SolutionWeapon, SolutionTiny]
+  id: SolutionZombieBite
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Solution
+    solution:
+      reagents:
+      - ReagentId: Romerol
+        Quantity: 30

@@ -17,7 +17,7 @@ public sealed partial class InitialBodyComponent : Component
     public Dictionary<ProtoId<OrganCategoryPrototype>, EntProtoId<OrganComponent>> Organs;
 
     /// <summary>
-    /// Offbrand - Organ relationships, based on their categories.
+    /// Organ relationships, based on their categories. Keys are parents to their values.
     /// </summary>
     [DataField]
     public Dictionary<ProtoId<OrganCategoryPrototype>, HashSet<ProtoId<OrganCategoryPrototype>>>? Relationships;

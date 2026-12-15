@@ -47,4 +47,10 @@ public sealed partial class OffbrandBrainOrganSystem : EntitySystem
         _thresholds.OnAfterBrainDamageChanged(args.Target, (ent, damageable, oxygenatable));
         _thresholds.OnAfterBrainOxygenChanged(args.Target, (ent, damageable, oxygenatable));
     }
+
+    private void OnGetBrainDamage(Entity<OffbrandBrainOrganComponent> ent, ref BodyRelayedEvent<GetBrainDamageEvent> args)
+    {
+        var damage = Comp<DamageableOrganComponent>(ent);
+        args.Args = args.Args with { BrainDamage = damage.Damage };
+    }
 }

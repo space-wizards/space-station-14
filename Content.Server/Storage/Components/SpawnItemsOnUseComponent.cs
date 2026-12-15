@@ -6,6 +6,7 @@ namespace Content.Server.Storage.Components
     /// <summary>
     ///     Spawns items when used in hand.
     /// </summary>
+    [Obsolete($"Use {nameof(SpawnTableOnUseComponent)} instead.")]
     [RegisterComponent]
     public sealed partial class SpawnItemsOnUseComponent : Component
     {

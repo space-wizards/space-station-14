@@ -1,4 +1,4 @@
-﻿#nullable enable
+#nullable enable
 using System.Collections.Generic;
 using System.Linq;
 using Content.Server.Preferences.Managers;
@@ -53,6 +53,8 @@ public sealed partial class TestPair
         mapData.CGridUid = ToClientUid(mapData.Grid);
         mapData.CGridCoords = new EntityCoordinates(mapData.CGridUid, 0, 0);
 
+        TestMap = mapData;
+
         return mapData;
     }
 
@@ -68,12 +70,11 @@ public sealed partial class TestPair
         var prefMan = Server.ResolveDependency<IServerPreferencesManager>();
         var prefs = prefMan.GetPreferences(userId);
 
-        // Automatic preference resetting only resets slot 0.
+        // This helper modifies the profile in slot 0.
         Assert.That(prefs.SelectedCharacterIndex, Is.EqualTo(0));
 
         var profile = (HumanoidCharacterProfile)prefs.Characters[0];
         var newProfile = profile.WithAntagPreference(id, value);
-        _modifiedProfiles.Add(userId);
         await Server.WaitPost(() => prefMan.SetProfile(userId, 0, newProfile).Wait());
     }
 
@@ -102,7 +103,7 @@ public sealed partial class TestPair
         var profile = (HumanoidCharacterProfile)prefs.Characters[0];
         var dictionary = new Dictionary<ProtoId<JobPrototype>, JobPriority>(profile.JobPriorities);
 
-        // Automatic preference resetting only resets slot 0.
+        // This helper modifies the profile in slot 0.
         Assert.That(prefs.SelectedCharacterIndex, Is.EqualTo(0));
 
         if (highCount != 0)
@@ -123,7 +124,6 @@ public sealed partial class TestPair
         }
 
         var newProfile = profile.WithJobPriorities(dictionary);
-        _modifiedProfiles.Add(user);
         await Server.WaitPost(() => prefMan.SetProfile(user, 0, newProfile).Wait());
     }
 }

@@ -3,10 +3,11 @@
   name: guide-entry-jobs
   text: "/ServerInfo/Guidebook/Jobs.xml"
   children:
-  - Service
+  - Command
   - Cargo
+  - Engineering
   - OffbrandMedical # Offbrand
   - Science
-  - Engineering
   - Security
-  - Command
+  - Service
+  - Civilian

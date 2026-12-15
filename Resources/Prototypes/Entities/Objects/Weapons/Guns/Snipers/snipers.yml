@@ -25,6 +25,9 @@
     - SemiAuto
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/sniper.ogg
+      params:
+        variation: 0.075
+        volume: 3
   - type: BallisticAmmoProvider
     capacity: 10
     proto: CartridgeLightRifle
@@ -59,6 +62,11 @@
     inHandsMaxFillLevels: 1
     equippedFillBaseName: -fill-
     equippedMaxFillLevels: 1
+  - type: Gun
+    soundGunshot:
+      path: /Audio/Weapons/Guns/Gunshots/mosin.ogg
+      params:
+        variation: 0.075
   - type: MeleeWeapon
     wideAnimationRotation: -135
     damage:
@@ -80,7 +88,7 @@
   - type: SolutionTransfer
     maxTransferAmount: 2
   - type: Tool
-    qualities: Slicing
+    qualities: [ Slicing ]
     speedModifier: 0.5 #It's a bayonet
   - type: GunRequiresWield
   - type: StaticPrice
@@ -102,12 +110,17 @@
     sprite: Objects/Weapons/Guns/Snipers/heavy_sniper.rsi
   - type: GunRequiresWield
   - type: Gun
-    fireRate: 0.4
+    fireRate: 0.5
     selectedMode: SemiAuto
     availableModes:
     - SemiAuto
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/sniper.ogg
+      params:
+        variation: 0.075
+  - type: CustomSpriteAmmoCounter
+    loadedAmmoSprite: Interface/ItemStatus/Sniper_Cartriges/not_spent.png
+    spentAmmoSprite: Interface/ItemStatus/Sniper_Cartriges/spent.png
   - type: BallisticAmmoProvider
     whitelist:
       tags:

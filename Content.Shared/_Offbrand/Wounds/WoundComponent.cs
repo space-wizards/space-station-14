@@ -183,3 +183,9 @@ public record struct ModifyBleedLevelEvent(float BleedLevel);
 /// </summary>
 [ByRefEvent]
 public record struct ClampWoundsEvent(float Probability);
+
+/// <summary>
+/// Raised on an entity's wounds to clamp them with the given probability
+/// </summary>
+[ByRefEvent]
+public record struct GetBrainDamageEvent(FixedPoint2 BrainDamage);

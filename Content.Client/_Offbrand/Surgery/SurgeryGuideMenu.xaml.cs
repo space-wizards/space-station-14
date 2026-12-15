@@ -58,6 +58,7 @@ public sealed partial class SurgeryGuideMenu : FancyWindow
 
     protected override void ExitedTree()
     {
+        base.ExitedTree();
         _construction.ConstructionGuideAvailable -= GuideAvailable;
     }
 

@@ -1,11 +1,17 @@
+using Content.Shared.Bed.Sleep;
 using Content.Shared._Offbrand.Organs;
 using Content.Shared._Offbrand.Wounds;
 using Content.Shared.Body.Events;
+using Content.Shared.Chat;
+using Content.Shared.Cloning.Events;
+using Content.Shared.Eye.Blinding.Systems;
+using Content.Shared.Eye.Blinking;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Gibbing;
 using Content.Shared.Humanoid;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Medical;
+using Content.Shared.Mobs;
 using Content.Shared.Rejuvenate;
 using JetBrains.Annotations;
 
@@ -42,7 +48,17 @@ public sealed partial class BodySystem
         SubscribeLocalEvent<BodyComponent, HealWoundsEvent>(RefRelayBodyEvent);
         SubscribeLocalEvent<BodyComponent, GetBleedLevelEvent>(RefRelayBodyEvent);
         SubscribeLocalEvent<BodyComponent, ClampWoundsEvent>(RefRelayBodyEvent);
+        SubscribeLocalEvent<BodyComponent, GetBrainDamageEvent>(RefRelayBodyEvent);
         // End Offbrand
+
+        SubscribeLocalEvent<BodyComponent, EmoteEvent>(RefRelayBodyEvent);
+        SubscribeLocalEvent<BodyComponent, SleepStateChangedEvent>(RefRelayBodyEvent);
+        SubscribeLocalEvent<BodyComponent, MobStateChangedEvent>(RefRelayBodyEvent);
+        SubscribeLocalEvent<BodyComponent, BlindnessChangedEvent>(RefRelayBodyEvent);
+        SubscribeLocalEvent<BodyComponent, CloningEvent>(RefRelayBodyEvent);
+
+        SubscribeLocalEvent<BodyComponent, ToggleEyesActionEvent>(RelayBodyEvent);
+        SubscribeLocalEvent<BodyComponent, CanSeeAttemptEvent>(RelayBodyEvent);
     }
 
     private void RefRelayBodyEvent<T>(EntityUid uid, BodyComponent component, ref T args) where T : struct

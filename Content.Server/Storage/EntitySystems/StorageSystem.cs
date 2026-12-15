@@ -1,24 +1,14 @@
 using Content.Shared.Explosion;
 using Content.Shared.Hands;
 using Content.Shared.Storage;
-using Content.Shared.Storage.Components;
 using Content.Shared.Storage.EntitySystems;
 using Robust.Shared.Map;
 using Robust.Shared.Player;
-using Robust.Shared.Prototypes;
 namespace Content.Server.Storage.EntitySystems;
 
 public sealed partial class StorageSystem : SharedStorageSystem
 {
-    [Dependency] private IPrototypeManager _prototype = default!;
-
-    public override void Initialize()
-    {
-        base.Initialize();
-        SubscribeLocalEvent<StorageComponent, BeforeExplodeEvent>(OnExploded);
-        SubscribeLocalEvent<StorageFillComponent, MapInitEvent>(OnStorageFillMapInit);
-    }
-
+    [SubscribeLocalEvent]
     private void OnExploded(Entity<StorageComponent> ent, ref BeforeExplodeEvent args)
     {
         args.Contents.AddRange(ent.Comp.Container.ContainedEntities);
