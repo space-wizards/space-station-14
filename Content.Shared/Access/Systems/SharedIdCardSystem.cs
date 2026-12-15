@@ -129,7 +129,7 @@ public abstract partial class SharedIdCardSystem : EntitySystem
     }
 
     /// <summary>
-    ///     Attempt to find an ID card in the inventory slot dedicated to it.
+    /// Attempt to find an ID card in the inventory slot dedicated to it.
     /// </summary>
     public bool TryGetIdCardFromInventorySlot(EntityUid uid, [NotNullWhen(true)] out Entity<IdCardComponent>? idCard)
     {
