@@ -48,7 +48,7 @@ public sealed partial class DiskConsoleSystem : EntitySystem
     {
         if (!args.CanInteract)
             return;
-            
+
         DoPrintDisk(uid, component);
     }
 
