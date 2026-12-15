@@ -7,7 +7,7 @@ using Robust.Shared.Toolshed.TypeParsers;
 
 namespace Content.Shared.Toolshed.TypeParsers;
 
-public sealed partial class EntityEffectCompletionParser : CustomCompletionParser<EntProtoId>
+public sealed partial class EntityEffectCompletionParser : CustomCompletionParser<ProtoId<EntityEffectPrototype>>
 {
     [Dependency] private IPrototypeManager _prototype = default!;
 

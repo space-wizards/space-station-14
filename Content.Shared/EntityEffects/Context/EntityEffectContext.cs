@@ -9,7 +9,7 @@ public sealed class EntityEffectContext : IEntityEffectContext
     /// <summary>
     /// Gets a shared instance of a context.
     /// </summary>
-    public static EntityEffectContext Instance = new();
+    public static readonly EntityEffectContext Instance = new();
 
     private IStorage?[] _storages = new IStorage[4];
 

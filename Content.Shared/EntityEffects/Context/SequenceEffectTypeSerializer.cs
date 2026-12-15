@@ -36,67 +36,58 @@ public sealed class SequenceEffectTypeSerializer : ITypeReader<SequenceEffect, M
                 continue; // Can't verify an invalid EntityEffect
 
             var effect = serializationManager.Read<EntityEffect>(listNode, context, notNullableOverride: false);
-            switch (effect)
+            if (effect is IInSequenceEntityEffect inEffect)
             {
-                // Output is handled first, since an effect that implements both
-                // shouldn't be able to pass data to itself.
-                case IOutSequenceEntityEffect outEffect:
+                foreach (var key in inEffect.InKeys)
                 {
-                    foreach (var key in outEffect.OutKeys)
+                    if (key == null)
+                        continue;
+
+                    if (!outs.TryGetValue(key.VariableName, out var outKey))
                     {
-                        if (key == null)
-                            continue;
-
-                        if (!outs.TryAdd(key.VariableName, key))
-                        {
-                            // There can only ever be one output of a variable
-                            errorBuilder ??= new StringBuilder();
-                            errorBuilder.AppendLine($"{key.VariableName} output variable was defined twice.");
-                        }
-
-                        if (key is IEntityEffectCollectionKey collectionKey)
-                        {
-                            // Collections pre-emptively allocate more space.
-                            definedOutIndexes.TryAdd(key.StoredType, 0);
-                            var index = definedOutIndexes[key.StoredType];
-                            key.Index = index;
-                            definedOutIndexes[key.StoredType] += collectionKey.Length;
-                        }
-                        else
-                        {
-                            definedOutIndexes.TryAdd(key.StoredType, 0);
-                            var index = definedOutIndexes[key.StoredType]++;
-                            key.Index = index;
-                        }
+                        errorBuilder ??= new StringBuilder();
+                        errorBuilder.AppendLine($"{key.VariableName} output variable was not defined.");
+                        continue;
                     }
 
-                    break;
+                    if (key.StoredType != outKey.StoredType)
+                    {
+                        errorBuilder ??= new StringBuilder();
+                        errorBuilder.AppendLine($"Can't assign output {outKey.VariableName}, type {outKey.StoredType} variable to input {key.VariableName}, type {key.StoredType.Name}.");
+                        continue;
+                    }
+
+                    key.Index = outKey.Index;
                 }
-                case IInSequenceEntityEffect inEffect:
+            }
+            if (effect is IOutSequenceEntityEffect outEffect)
+            {
+                foreach (var key in outEffect.OutKeys)
                 {
-                    foreach (var key in inEffect.InKeys)
+                    if (key == null)
+                        continue;
+
+                    if (!outs.TryAdd(key.VariableName, key))
                     {
-                        if (key == null)
-                            continue;
-
-                        if (!outs.TryGetValue(key.VariableName, out var outKey))
-                        {
-                            errorBuilder ??= new StringBuilder();
-                            errorBuilder.AppendLine($"{key.VariableName} output variable was not defined.");
-                            continue;
-                        }
-
-                        if (key.StoredType != outKey.StoredType)
-                        {
-                            errorBuilder ??= new StringBuilder();
-                            errorBuilder.AppendLine($"Can't assign output {outKey.VariableName}, type {outKey.StoredType} variable to input {key.VariableName}, type {key.StoredType.Name}.");
-                            continue;
-                        }
-
-                        key.Index = outKey.Index;
+                        // There can only ever be one output of a variable
+                        errorBuilder ??= new StringBuilder();
+                        errorBuilder.AppendLine($"{key.VariableName} output variable was defined twice.");
                     }
 
-                    break;
+                    if (key is IEntityEffectCollectionKey collectionKey)
+                    {
+                        // Collections pre-emptively allocate more space.
+                        definedOutIndexes.TryAdd(key.StoredType, 0);
+                        var index = definedOutIndexes[key.StoredType];
+                        key.Index = index;
+                        definedOutIndexes[key.StoredType] += collectionKey.Length;
+                    }
+                    else
+                    {
+                        definedOutIndexes.TryAdd(key.StoredType, 0);
+                        var index = definedOutIndexes[key.StoredType]++;
+                        key.Index = index;
+                    }
                 }
             }
         }
@@ -127,67 +118,58 @@ public sealed class SequenceEffectTypeSerializer : ITypeReader<SequenceEffect, M
             var effect = serializationManager.Read<EntityEffect>(listNode, context, notNullableOverride: false);
             effects[i] = effect;
 
-            switch (effect)
+            if (effect is IInSequenceEntityEffect inEffect)
             {
-                // Output is handled first, since an effect that implements both
-                // shouldn't be able to pass data to itself.
-                case IOutSequenceEntityEffect outEffect:
+                foreach (var key in inEffect.InKeys)
                 {
-                    foreach (var key in outEffect.OutKeys)
+                    if (key == null)
+                        continue;
+
+                    if (!outs.TryGetValue(key.VariableName, out var outKey))
                     {
-                        if (key == null)
-                            continue;
-
-                        if (!outs.TryAdd(key.VariableName, key))
-                        {
-                            // There can only ever be one output of a variable
-                            errorBuilder ??= new StringBuilder();
-                            errorBuilder.AppendLine($"{key.VariableName} output variable was defined twice.");
-                        }
-
-                        if (key is IEntityEffectCollectionKey collectionKey)
-                        {
-                            // Collections pre-emptively allocate more space.
-                            definedOutIndexes.TryAdd(key.StoredType, 0);
-                            var index = definedOutIndexes[key.StoredType];
-                            key.Index = index;
-                            definedOutIndexes[key.StoredType] += collectionKey.Length;
-                        }
-                        else
-                        {
-                            definedOutIndexes.TryAdd(key.StoredType, 0);
-                            var index = definedOutIndexes[key.StoredType]++;
-                            key.Index = index;
-                        }
+                        errorBuilder ??= new StringBuilder();
+                        errorBuilder.AppendLine($"{key.VariableName} output variable was not defined.");
+                        continue;
                     }
 
-                    break;
+                    if (key.StoredType != outKey.StoredType)
+                    {
+                        errorBuilder ??= new StringBuilder();
+                        errorBuilder.AppendLine($"Can't assign output {outKey.VariableName}, type {outKey.StoredType} variable to input {key.VariableName}, type {key.StoredType.Name}.");
+                        continue;
+                    }
+
+                    key.Index = outKey.Index;
                 }
-                case IInSequenceEntityEffect inEffect:
+            }
+            if (effect is IOutSequenceEntityEffect outEffect)
+            {
+                foreach (var key in outEffect.OutKeys)
                 {
-                    foreach (var key in inEffect.InKeys)
+                    if (key == null)
+                        continue;
+
+                    if (!outs.TryAdd(key.VariableName, key))
                     {
-                        if (key == null)
-                            continue;
-
-                        if (!outs.TryGetValue(key.VariableName, out var outKey))
-                        {
-                            errorBuilder ??= new StringBuilder();
-                            errorBuilder.AppendLine($"{key.VariableName} output variable was not defined.");
-                            continue;
-                        }
-
-                        if (key.StoredType != outKey.StoredType)
-                        {
-                            errorBuilder ??= new StringBuilder();
-                            errorBuilder.AppendLine($"Can't assign output {outKey.VariableName}, type {outKey.StoredType} variable to input {key.VariableName}, type {key.StoredType.Name}.");
-                            continue;
-                        }
-
-                        key.Index = outKey.Index;
+                        // There can only ever be one output of a variable
+                        errorBuilder ??= new StringBuilder();
+                        errorBuilder.AppendLine($"{key.VariableName} output variable was defined twice.");
                     }
 
-                    break;
+                    if (key is IEntityEffectCollectionKey collectionKey)
+                    {
+                        // Collections pre-emptively allocate more space.
+                        definedOutIndexes.TryAdd(key.StoredType, 0);
+                        var index = definedOutIndexes[key.StoredType];
+                        key.Index = index;
+                        definedOutIndexes[key.StoredType] += collectionKey.Length;
+                    }
+                    else
+                    {
+                        definedOutIndexes.TryAdd(key.StoredType, 0);
+                        var index = definedOutIndexes[key.StoredType]++;
+                        key.Index = index;
+                    }
                 }
             }
         }

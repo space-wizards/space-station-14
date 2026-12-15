@@ -1,5 +1,5 @@
 - type: entityEffect
-  id: TestSequenceEffects
+  id: DebugEffectSequence
   effects:
   - !type:SequenceEffect
     effects:
@@ -10,4 +10,9 @@
         length: 1
     - !type:TargetEffect
       targetIn: human
-      effect: !type:Vomit
+      effect: !type:SetCreamPied
+    - !type:TargetEffect
+      targetIn: human
+      effect: !type:Slip
+    - !type:Flammable
+    - !type:Ignite
