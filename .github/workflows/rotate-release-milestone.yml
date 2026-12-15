@@ -11,12 +11,13 @@ on:
         type: string
       rotate_milestones:
         description: "If 'false' - will not close existing release milestone, and will not create new one."
-        required: true
         type: boolean
+        default: true
       merge_master_to_staging:
         description: "If 'false' - will not merge master into staging."
         required: true
         type: boolean
+        default: true
 
 permissions:
   contents: write
