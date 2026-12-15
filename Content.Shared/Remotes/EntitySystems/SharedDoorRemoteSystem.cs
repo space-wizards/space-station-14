@@ -50,7 +50,7 @@ public abstract partial class SharedDoorRemoteSystem : EntitySystem
         if (args.Target is not { } target)
             return;
 
-        args.Handled = TryUseRemote(entity, args.User, target);
+        args.Handled = TryUseRemote(entity.AsNullable(), args.User, target);
     }
 
     /// <summary>
@@ -60,8 +60,11 @@ public abstract partial class SharedDoorRemoteSystem : EntitySystem
     /// <param name="user">The user of the remote.</param>
     /// <param name="target">The target door.</param>
     /// <returns>Whether the interaction was handled by the remote.</returns>
-    public bool TryUseRemote(Entity<DoorRemoteComponent> remote, EntityUid user, EntityUid target)
+    public bool TryUseRemote(Entity<DoorRemoteComponent?> remote, EntityUid user, EntityUid target)
     {
+        if (!Resolve(remote, ref remote.Comp, false))
+            return false;
+
         var isAirlock = TryComp<AirlockComponent>(target, out var airlockComp);
 
         if (!TryComp<DoorComponent>(target, out var doorComp)
@@ -72,9 +75,6 @@ public abstract partial class SharedDoorRemoteSystem : EntitySystem
         {
             return false;
         }
-
-        if (!Timing.IsFirstTimePredicted)
-            return true;
 
         if (!_powerReceiver.IsPowered(target))
         {

@@ -42,12 +42,8 @@
     priority: -8
     itemIconStyle: NoItem
   - type: Sprite
-    sprite: Objects/Devices/door_remote.rsi
+    sprite: Interface/Actions/actions_ai.rsi
     layers:
-    - state: door_remotebase
-    - state: door_remotelightscolour
-      color: "#5ed7aa"
-    - state: door_remotescreencolour
-      color: "#5ed7aa"
+    - state: door_remote
   - type: InstantAction
     event: !type:OpenDoorRadialMenuEvent

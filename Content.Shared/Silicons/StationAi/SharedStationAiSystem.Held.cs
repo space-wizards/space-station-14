@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Content.Shared.Actions.Events;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Interaction;
@@ -7,7 +8,6 @@ using Content.Shared.Remotes.Components;
 using Content.Shared.Verbs;
 using Robust.Shared.Serialization;
 using Robust.Shared.Utility;
-using System.Diagnostics.CodeAnalysis;
 
 namespace Content.Shared.Silicons.StationAi;
 
@@ -51,10 +51,10 @@ public abstract partial class SharedStationAiSystem
     [SubscribeLocalEvent]
     private void OnBeforeInteractHand(Entity<StationAiHeldComponent> ent, ref BeforeInteractHandEvent args)
     {
-        if (!TryComp(ent, out DoorRemoteComponent? remote))
+        if (args.Handled)
             return;
 
-        args.Handled = _doorRemote.TryUseRemote((ent.Owner, remote), ent.Owner, args.Target);
+        args.Handled = _doorRemote.TryUseRemote(ent.Owner, ent.Owner, args.Target);
     }
 
     /// <summary>
