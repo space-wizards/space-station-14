@@ -26,15 +26,14 @@ public sealed partial class ClientMechSystem : MechSystem
         if (Vehicle.GetOperatorOrNull(mech.Owner) != args.Performer)
             return;
 
+        args.Handled = true;
         if (mech.Comp.EquipmentContainer.ContainedEntities.Count == 0)
         {
             _popup.PopupEntity(Loc.GetString("mech-radial-no-equipment"), mech.Owner);
-            args.Handled = true;
             return;
         }
 
         _ui.OpenUi(mech.Owner, MechUiKey.EquipmentRadial, args.Performer, predicted: true);
-        args.Handled = true;
     }
 
     [SubscribeLocalEvent]

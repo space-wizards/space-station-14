@@ -336,20 +336,19 @@ public abstract partial class MechSystem : EntitySystem
     /// <summary>
     /// Handles an equipment selection request from the operator.
     /// </summary>
-    [EventSubscription]
-    private void OnRequestMechEquipmentSelect(RequestMechEquipmentSelectEvent msg, EntitySessionEventArgs args)
+    [SubscribeLocalEvent]
+    private void OnRequestMechEquipmentSelect(Entity<MechComponent> ent, ref RequestMechEquipmentSelectMessage args)
     {
-        if (args.SenderSession.AttachedEntity is not { } pilot ||
-            !TryComp<VehicleOperatorComponent>(pilot, out var operatorComponent) ||
+        if (!TryComp<VehicleOperatorComponent>(args.Actor, out var operatorComponent) ||
             operatorComponent.Vehicle is not { } mech ||
             !TryComp<MechComponent>(mech, out var mechComponent) ||
-            Vehicle.GetOperatorOrNull(mech) != pilot)
+            Vehicle.GetOperatorOrNull(mech) != args.Actor)
         {
             return;
         }
 
         EntityUid? equipment = null;
-        if (msg.Equipment is { } netEquipment)
+        if (args.Equipment is { } netEquipment)
         {
             var selectedEquipment = GetEntity(netEquipment);
             if (!Exists(selectedEquipment) || !mechComponent.EquipmentContainer.ContainedEntities.Contains(selectedEquipment))
@@ -365,6 +364,6 @@ public abstract partial class MechSystem : EntitySystem
             ? Loc.GetString("mech-equipment-select-popup", ("item", equipment))
             : Loc.GetString("mech-equipment-select-none-popup");
 
-        _popup.PopupEntity(popupString, mech, pilot);
+        _popup.PopupEntity(popupString, mech, args.Actor);
     }
 }

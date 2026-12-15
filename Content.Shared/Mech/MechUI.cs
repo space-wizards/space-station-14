@@ -15,9 +15,9 @@ public enum MechUiKey : byte
 /// Request to select equipment for a mech.
 /// </summary>
 [Serializable, NetSerializable]
-public sealed class RequestMechEquipmentSelectEvent : EntityEventArgs
+public sealed class RequestMechEquipmentSelectMessage(NetEntity? equipment) : BoundUserInterfaceMessage
 {
-    public NetEntity? Equipment;
+    public NetEntity? Equipment = equipment;
 }
 
 /// <summary>

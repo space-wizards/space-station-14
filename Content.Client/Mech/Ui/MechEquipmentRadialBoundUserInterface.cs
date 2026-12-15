@@ -7,11 +7,13 @@ using Robust.Shared.Utility;
 
 namespace Content.Client.Mech.Ui;
 
+/// <summary> BUI for handling mech equipment selection via a radial menu. </summary>
 [UsedImplicitly]
 public sealed partial class MechEquipmentRadialBoundUserInterface(EntityUid owner, Enum uiKey) : BoundUserInterface(owner, uiKey)
 {
     private SimpleRadialMenu? _menu;
 
+    /// <inheritdoc/>
     protected override void Open()
     {
         if (!EntMan.TryGetComponent<MechComponent>(Owner, out var mech))
@@ -25,15 +27,15 @@ public sealed partial class MechEquipmentRadialBoundUserInterface(EntityUid owne
 
     private IEnumerable<RadialMenuOptionBase> ConvertToButtons(MechComponent mech)
     {
-        var options = new List<RadialMenuOptionBase>
+        var isNoEquipmentCurrentlySelected = mech.CurrentSelectedEquipment == null;
+        yield return new RadialMenuActionOption<NetEntity?>(SelectEquipment, null)
         {
-            new RadialMenuActionOption<NetEntity?>(SelectEquipment, null)
-            {
-                ToolTip = Loc.GetString("mech-radial-no-equipment"),
-                IconSpecifier = RadialMenuIconSpecifier.With(new SpriteSpecifier.Rsi(new ResPath("/Textures/Interface/Actions/actions_mecha_equipment.rsi"), "nothing")),
-                IsSelected = mech.CurrentSelectedEquipment == null,
-                IsDisabled = mech.CurrentSelectedEquipment == null
-            }
+            ToolTip = Loc.GetString("mech-radial-no-equipment"),
+            IconSpecifier = RadialMenuIconSpecifier.With(
+                new SpriteSpecifier.Rsi(new ResPath("/Textures/Interface/Actions/actions_mecha_equipment.rsi"),
+                    "nothing")),
+            IsSelected = isNoEquipmentCurrentlySelected,
+            IsDisabled = isNoEquipmentCurrentlySelected
         };
 
         foreach (var equipment in mech.EquipmentContainer.ContainedEntities)
@@ -41,27 +43,20 @@ public sealed partial class MechEquipmentRadialBoundUserInterface(EntityUid owne
             if (!EntMan.TryGetComponent<MetaDataComponent>(equipment, out var metaData))
                 continue;
 
-            var option = new RadialMenuActionOption<NetEntity?>(SelectEquipment, EntMan.GetNetEntity(equipment))
+            var isSelected = mech.CurrentSelectedEquipment == equipment;
+            yield return new RadialMenuActionOption<NetEntity?>(SelectEquipment, EntMan.GetNetEntity(equipment))
             {
                 ToolTip = metaData.EntityName,
                 IconSpecifier = RadialMenuIconSpecifier.With(equipment),
-                IsSelected = mech.CurrentSelectedEquipment == equipment,
-                IsDisabled = mech.CurrentSelectedEquipment == equipment
+                IsSelected = isSelected,
+                IsDisabled = isSelected
             };
-
-            options.Add(option);
         }
-
-        return options;
     }
 
     private void SelectEquipment(NetEntity? equipment)
     {
-        var message = new RequestMechEquipmentSelectEvent
-        {
-            Equipment = equipment,
-        };
-
-        EntMan.RaisePredictiveEvent(message);
+        var message = new RequestMechEquipmentSelectMessage(equipment);
+        SendPredictedMessage(message);
     }
 }
