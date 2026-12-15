@@ -21,13 +21,22 @@ public sealed partial class RandomEntitySelector : EntityTableSelector
     [DataField(required: true)]
     public RandomEntitySelectorType EntityType;
 
+    /// <summary>
+    /// Candidates that contain any of these components are excluded from the selection.
+    /// </summary>
+    /// <remarks>
+    /// Matched by name because the component types may live in the inaccessible server/client assemblies rather than shared.
+    /// </remarks>
+    [DataField]
+    public List<string> ExcludeComponents = [];
+
     protected override IEnumerable<EntProtoId> GetSpawnsImplementation(
         IRobustRandom rand,
         IEntityManager entMan,
         IPrototypeManager proto,
         EntityTableContext ctx)
     {
-        var candidates = entMan.System<RandomEntitySelectorSystem>().GetCandidates(EntityType);
+        var candidates = entMan.System<RandomEntitySelectorSystem>().GetCandidates(EntityType, ExcludeComponents);
         if (candidates.Count == 0)
             yield break;
 
@@ -39,7 +48,7 @@ public sealed partial class RandomEntitySelector : EntityTableSelector
         IPrototypeManager proto,
         EntityTableContext ctx)
     {
-        var candidates = entMan.System<RandomEntitySelectorSystem>().GetCandidates(EntityType);
+        var candidates = entMan.System<RandomEntitySelectorSystem>().GetCandidates(EntityType, ExcludeComponents);
         if (candidates.Count == 0)
             yield break;
 

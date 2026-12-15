@@ -1,6 +1,7 @@
 #nullable enable
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Fixtures.Attributes;
+using Content.Server.Spawners.Components;
 using Content.Shared.EntityTable;
 using Content.Shared.EntityTable.Conditions;
 using Content.Shared.EntityTable.EntitySelectors;
@@ -39,258 +40,268 @@ public sealed class EntityTableTest : GameTest
     private const string EntityTableTestChainNotRepeating = "EntityTableTestChainNotRepeating";
     private const string EntityTableTestChainTableWithCost = "EntityTableTestChainTableWithCost";
     private const string EntityTableTestGroupWithCostlyNested = "EntityTableTestGroupWithCostlyNested";
-    private const string EntityTableTestSkipSelectorWithFailedChildren = "EntityTableTestSkipSelectorWithFailedChildren";
+
+    private const string EntityTableTestSkipSelectorWithFailedChildren =
+        "EntityTableTestSkipSelectorWithFailedChildren";
+
     private const string EntityTableTestLocalizedChildConditions = "EntityTableTestLocalizedChildConditions";
     private const string EntityTableTestContainerCondition = "EntityTableTestContainerCondition";
-     private const string RandomEntitySelectorTestItem = "RandomEntitySelectorTestItem";
+    private const string RandomEntitySelectorTestItem = "RandomEntitySelectorTestItem";
     private const string RandomEntitySelectorTestMob = "RandomEntitySelectorTestMob";
     private const string RandomEntitySelectorTestAngryMob = "RandomEntitySelectorTestAngryMob";
     private const string RandomEntitySelectorTestPet = "RandomEntitySelectorTestPet";
     private const string RandomEntitySelectorTestIdleMob = "RandomEntitySelectorTestIdleMob";
     private const string RandomEntitySelectorTestCompound = "RandomEntitySelectorTestCompound";
+    private const string RandomEntitySelectorTestDangerous = "RandomEntitySelectorTestDangerous";
 
     [TestPrototypes]
     private const string Prototypes =
         $"""
-         - type: entity
-           id: {RandomEntitySelectorTestItem}
-           components:
-           - type: Physics
-           - type: Item
+        - type: entity
+          id: {RandomEntitySelectorTestItem}
+          components:
+          - type: Physics
+          - type: Item
 
-         - type: htnCompound
-           id: {RandomEntitySelectorTestCompound}
-           branches: []
+        - type: htnCompound
+          id: {RandomEntitySelectorTestCompound}
+          branches: []
 
-         - type: entity
-           id: {RandomEntitySelectorTestMob}
-           components:
-           - type: Physics
-           - type: MobState
-           - type: HTN
-             rootTask:
-               task: {RandomEntitySelectorTestCompound}
+        - type: entity
+          id: {RandomEntitySelectorTestMob}
+          components:
+          - type: Physics
+          - type: MobState
+          - type: HTN
+            rootTask:
+              task: {RandomEntitySelectorTestCompound}
 
-         - type: entity
-           id: {RandomEntitySelectorTestAngryMob}
-           components:
-           - type: Physics
-           - type: MobState
-           - type: HTN
-             rootTask:
-               task: {RandomEntitySelectorTestCompound}
-           - type: NpcFactionMember
-             factions:
-             - SimpleHostile
+        - type: entity
+          id: {RandomEntitySelectorTestAngryMob}
+          components:
+          - type: Physics
+          - type: MobState
+          - type: HTN
+            rootTask:
+              task: {RandomEntitySelectorTestCompound}
+          - type: NpcFactionMember
+            factions:
+            - SimpleHostile
 
-         - type: entity
-           id: {RandomEntitySelectorTestPet}
-           components:
-           - type: Physics
-           - type: MobState
-           - type: HTN
-             rootTask:
-               task: {RandomEntitySelectorTestCompound}
-           - type: Tag
-             tags:
-             - VimPilot
+        - type: entity
+          id: {RandomEntitySelectorTestPet}
+          components:
+          - type: Physics
+          - type: MobState
+          - type: HTN
+            rootTask:
+              task: {RandomEntitySelectorTestCompound}
+          - type: Tag
+            tags:
+            - VimPilot
 
-         - type: entity
-           id: {RandomEntitySelectorTestIdleMob}
-           components:
-           - type: Physics
-           - type: MobState
+        - type: entity
+          id: {RandomEntitySelectorTestIdleMob}
+          components:
+          - type: Physics
+          - type: MobState
 
-         - type: entity
-           id: {EntProto1}
+        - type: entity
+          id: {RandomEntitySelectorTestDangerous}
+          components:
+          - type: Physics
+          - type: EventHorizon
 
-         - type: entity
-           id: {EntProto2}
+        - type: entity
+          id: {EntProto1}
 
-         - type: entity
-           id: {EntProtoWithCost}
-           components:
-           - type: DynamicRuleCost
-             cost: 10
+        - type: entity
+          id: {EntProto2}
 
-         - type: entityTable
-           id: {EntityTableTestEntSelector}
-           table: !type:EntSelector
-             id: {EntProto1}
+        - type: entity
+          id: {EntProtoWithCost}
+          components:
+          - type: DynamicRuleCost
+            cost: 10
 
-         - type: entityTable
-           id: {EntityTableTestEntSelectorAmountRolls}
-           table: !type:EntSelector
-             id: {EntProto1}
-             amount: 3
-             rolls: 2
+        - type: entityTable
+          id: {EntityTableTestEntSelector}
+          table: !type:EntSelector
+            id: {EntProto1}
 
-         - type: entityTable
-           id: {EntityTableTestAllSelector}
-           table: !type:AllSelector
-             children:
-             - id: {EntProto1}
-             - !type:NoneSelector
-             - id: {EntProto2}
+        - type: entityTable
+          id: {EntityTableTestEntSelectorAmountRolls}
+          table: !type:EntSelector
+            id: {EntProto1}
+            amount: 3
+            rolls: 2
 
-         - type: entityTable
-           id: {EntityTableTestNoneSelector}
-           table: !type:NoneSelector
+        - type: entityTable
+          id: {EntityTableTestAllSelector}
+          table: !type:AllSelector
+            children:
+            - id: {EntProto1}
+            - !type:NoneSelector
+            - id: {EntProto2}
 
-         - type: entityTable
-           id: {EntityTableTestNestedTable}
-           table: !type:GroupSelector
-             children:
-             - id: {EntProto1}
-               weight: 1
-             - id: {EntProto2}
-               weight: 2
+        - type: entityTable
+          id: {EntityTableTestNoneSelector}
+          table: !type:NoneSelector
 
-         - type: entityTable
-           id: {EntityTableTestGroupAllFail}
-           table: !type:GroupSelector
-             children:
-             - id: {EntProto1}
-               conditions:
-               - !type:HasBudgetCondition
-                 costOverride: 100
+        - type: entityTable
+          id: {EntityTableTestNestedTable}
+          table: !type:GroupSelector
+            children:
+            - id: {EntProto1}
+              weight: 1
+            - id: {EntProto2}
+              weight: 2
 
-         - type: entityTable
-           id: {EntityTableTestEntSelectorWithCost}
-           table: !type:EntSelector
-             id: {EntProtoWithCost}
-             conditions:
-             - !type:HasBudgetCondition
+        - type: entityTable
+          id: {EntityTableTestGroupAllFail}
+          table: !type:GroupSelector
+            children:
+            - id: {EntProto1}
+              conditions:
+              - !type:HasBudgetCondition
+                costOverride: 100
 
-         - type: entityTable
-           id: {EntityTableTestEntRequireAll}
-           table: !type:EntSelector
-             id: {EntProto1}
-             requireAll: true
-             conditions:
-             - !type:HasBudgetCondition
-               costOverride: 100
-             - !type:HasBudgetCondition
-               costOverride: 0
+        - type: entityTable
+          id: {EntityTableTestEntSelectorWithCost}
+          table: !type:EntSelector
+            id: {EntProtoWithCost}
+            conditions:
+            - !type:HasBudgetCondition
 
-         - type: entityTable
-           id: {EntityTableTestEntRequireAny}
-           table: !type:EntSelector
-             id: {EntProto1}
-             requireAll: false
-             conditions:
-             - !type:HasBudgetCondition
-               costOverride: 100
-             - !type:HasBudgetCondition
-               costOverride: 0
+        - type: entityTable
+          id: {EntityTableTestEntRequireAll}
+          table: !type:EntSelector
+            id: {EntProto1}
+            requireAll: true
+            conditions:
+            - !type:HasBudgetCondition
+              costOverride: 100
+            - !type:HasBudgetCondition
+              costOverride: 0
 
-         - type: entityTable
-           id: {EntityTableTestEntRequireAnyAllFail}
-           table: !type:EntSelector
-             id: {EntProto1}
-             requireAll: false
-             conditions:
-             - !type:HasBudgetCondition
-               costOverride: 100
-             - !type:HasBudgetCondition
-               costOverride: 200
+        - type: entityTable
+          id: {EntityTableTestEntRequireAny}
+          table: !type:EntSelector
+            id: {EntProto1}
+            requireAll: false
+            conditions:
+            - !type:HasBudgetCondition
+              costOverride: 100
+            - !type:HasBudgetCondition
+              costOverride: 0
 
-         - type: entityTable
-           id: {EntityTableTestDeepComposition}
-           table: !type:AllSelector
-             children:
-             - !type:GroupSelector
-               children:
+        - type: entityTable
+          id: {EntityTableTestEntRequireAnyAllFail}
+          table: !type:EntSelector
+            id: {EntProto1}
+            requireAll: false
+            conditions:
+            - !type:HasBudgetCondition
+              costOverride: 100
+            - !type:HasBudgetCondition
+              costOverride: 200
+
+        - type: entityTable
+          id: {EntityTableTestDeepComposition}
+          table: !type:AllSelector
+            children:
+            - !type:GroupSelector
+              children:
+              - id: {EntProto1}
+                weight: 1
+                conditions:
+                - !type:HasBudgetCondition
+                  costOverride: 100
+              - id: {EntProto2}
+                weight: 2
+            - id: {EntProto1}
+
+        - type: entityTable
+          id: {EntityTableTestChainTable}
+          table: !type:NestedSelector
+            tableId: {EntityTableTestNestedTable}
+
+        - type: entityTable
+          id: {EntityTableTestNotRepeating}
+          table: !type:EntSelector
+            id: {EntProto1}
+            conditions:
+            - !type:ExcludeEntitiesFromContextCondition
+
+        - type: entityTable
+          id: {EntityTableTestAllNotRepeating}
+          table: !type:AllSelector
+            conditionsForChildren:
+            - !type:ExcludeEntitiesFromContextCondition
+            children:
+            - id: {EntProto1}
+            - id: {EntProto2}
+
+        - type: entityTable
+          id: {EntityTableTestChainNotRepeating}
+          table: !type:NestedSelector
+            tableId: {EntityTableTestNestedTable}
+            conditionsForChildren:
+            - !type:ExcludeEntitiesFromContextCondition
+
+        - type: entityTable
+          id: EntityTableTestNestedTableWithCost
+          table: !type:EntSelector
+            id: {EntProtoWithCost}
+            conditions:
+            - !type:HasBudgetCondition
+
+        - type: entityTable
+          id: {EntityTableTestChainTableWithCost}
+          table: !type:NestedSelector
+            tableId: EntityTableTestNestedTableWithCost
+
+        - type: entityTable
+          id: {EntityTableTestGroupWithCostlyNested}
+          table: !type:GroupSelector
+            children:
+            - !type:NestedSelector
+              tableId: EntityTableTestNestedTableWithCost
+              weight: 1
+            - id: {EntProto2}
+              weight: 1
+
+        - type: entityTable
+          id: {EntityTableTestLocalizedChildConditions}
+          table: !type:AllSelector
+            children:
+            - !type:AllSelector
+              conditionsForChildren:
+              - !type:ExcludeEntitiesFromContextCondition
+              children:
                - id: {EntProto1}
-                 weight: 1
-                 conditions:
-                 - !type:HasBudgetCondition
-                   costOverride: 100
                - id: {EntProto2}
-                 weight: 2
-             - id: {EntProto1}
+            - id: {EntProto2}
 
-         - type: entityTable
-           id: {EntityTableTestChainTable}
-           table: !type:NestedSelector
-             tableId: {EntityTableTestNestedTable}
+        - type: entityTable
+          id: {EntityTableTestSkipSelectorWithFailedChildren}
+          table: !type:GroupSelector
+            children:
+            - !type:AllSelector
+              children:
+               - id: {EntProto1}
+                 conditions:
+                 - !type:AlwaysFailCondition
+            - id: {EntProto2}
 
-         - type: entityTable
-           id: {EntityTableTestNotRepeating}
-           table: !type:EntSelector
-             id: {EntProto1}
-             conditions:
-             - !type:ExcludeEntitiesFromContextCondition
-
-         - type: entityTable
-           id: {EntityTableTestAllNotRepeating}
-           table: !type:AllSelector
-             conditionsForChildren:
-             - !type:ExcludeEntitiesFromContextCondition
-             children:
-             - id: {EntProto1}
-             - id: {EntProto2}
-
-         - type: entityTable
-           id: {EntityTableTestChainNotRepeating}
-           table: !type:NestedSelector
-             tableId: {EntityTableTestNestedTable}
-             conditionsForChildren:
-             - !type:ExcludeEntitiesFromContextCondition
-
-         - type: entityTable
-           id: EntityTableTestNestedTableWithCost
-           table: !type:EntSelector
-             id: {EntProtoWithCost}
-             conditions:
-             - !type:HasBudgetCondition
-
-         - type: entityTable
-           id: {EntityTableTestChainTableWithCost}
-           table: !type:NestedSelector
-             tableId: EntityTableTestNestedTableWithCost
-
-         - type: entityTable
-           id: {EntityTableTestGroupWithCostlyNested}
-           table: !type:GroupSelector
-             children:
-             - !type:NestedSelector
-               tableId: EntityTableTestNestedTableWithCost
-               weight: 1
-             - id: {EntProto2}
-               weight: 1
-
-         - type: entityTable
-           id: {EntityTableTestLocalizedChildConditions}
-           table: !type:AllSelector
-             children:
-             - !type:AllSelector
-               conditionsForChildren:
-               - !type:ExcludeEntitiesFromContextCondition
-               children:
-                - id: {EntProto1}
-                - id: {EntProto2}
-             - id: {EntProto2}
-
-         - type: entityTable
-           id: {EntityTableTestSkipSelectorWithFailedChildren}
-           table: !type:GroupSelector
-             children:
-             - !type:AllSelector
-               children:
-                - id: {EntProto1}
-                  conditions:
-                  - !type:AlwaysFailCondition
-             - id: {EntProto2}
-
-         - type: entityTable
-           id: {EntityTableTestContainerCondition}
-           table: !type:AllSelector
-             children:
-             - id: {EntProto1}
-               conditions:
-               - !type:EmptyContainerCondition
-         """;
+        - type: entityTable
+          id: {EntityTableTestContainerCondition}
+          table: !type:AllSelector
+            children:
+            - id: {EntProto1}
+              conditions:
+              - !type:EmptyContainerCondition
+        """;
 
     [Test]
     [RunOnSide(Side.Server)]
@@ -322,6 +333,21 @@ public sealed class EntityTableTest : GameTest
             Assert.That(angryMobs, Does.Not.Contain(RandomEntitySelectorTestMob));
             Assert.That(pets, Does.Contain(RandomEntitySelectorTestPet));
             Assert.That(pets, Does.Not.Contain(RandomEntitySelectorTestAngryMob));
+        }
+    }
+
+    [Test]
+    [RunOnSide(Side.Server)]
+    public void RandomEntitySelector_ExcludesComponents()
+    {
+        var withoutExclusion = List(RandomEntitySelectorType.Any);
+        var withExclusion = List(RandomEntitySelectorType.Any, "EventHorizon", "ImmovableRod");
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(withoutExclusion, Does.Contain(RandomEntitySelectorTestDangerous));
+            Assert.That(withExclusion, Does.Not.Contain(RandomEntitySelectorTestDangerous));
+            Assert.That(withExclusion, Does.Contain(RandomEntitySelectorTestItem));
         }
     }
 
@@ -398,11 +424,13 @@ public sealed class EntityTableTest : GameTest
         // EntityTableTestEntSelectorWithCost reads cost 10 from the DynamicRuleCostComponent.
 
         // Budget 9 => not enough.
-        var poor = Run(Table(EntityTableTestEntSelectorWithCost), ctx: new EntityTableContext { { HasBudgetCondition.BudgetContextKey, 9f } });
+        var poor = Run(Table(EntityTableTestEntSelectorWithCost),
+            ctx: new EntityTableContext { { HasBudgetCondition.BudgetContextKey, 9f } });
         Assert.That(poor, Is.Empty);
 
         // Budget 10 => enough.
-        var rich = Run(Table(EntityTableTestEntSelectorWithCost), ctx: new EntityTableContext { { HasBudgetCondition.BudgetContextKey, 10f } });
+        var rich = Run(Table(EntityTableTestEntSelectorWithCost),
+            ctx: new EntityTableContext { { HasBudgetCondition.BudgetContextKey, 10f } });
         Assert.That(rich, Is.EquivalentTo([new EntProtoId(EntProtoWithCost)]));
     }
 
@@ -411,11 +439,13 @@ public sealed class EntityTableTest : GameTest
     public void RequireAllConditionSemantics()
     {
         // RequireAll = true, one fails => no spawns.
-        var requireAllResult = Run(Table(EntityTableTestEntRequireAll), ctx: new EntityTableContext { { HasBudgetCondition.BudgetContextKey, 50f } });
+        var requireAllResult = Run(Table(EntityTableTestEntRequireAll),
+            ctx: new EntityTableContext { { HasBudgetCondition.BudgetContextKey, 50f } });
         Assert.That(requireAllResult, Is.Empty);
 
         // RequireAll = false, one passes => spawns.
-        var requireAnyResult = Run(Table(EntityTableTestEntRequireAny), ctx: new EntityTableContext { { HasBudgetCondition.BudgetContextKey, 50f } });
+        var requireAnyResult = Run(Table(EntityTableTestEntRequireAny),
+            ctx: new EntityTableContext { { HasBudgetCondition.BudgetContextKey, 50f } });
         Assert.That(requireAnyResult, Is.EquivalentTo([new EntProtoId(EntProto1)]));
     }
 
@@ -426,7 +456,8 @@ public sealed class EntityTableTest : GameTest
         // RequireAll = false but every condition fails => no spawns.
         // Regression test: previously the OR-ing was seeded with `true`, so
         // RequireAll = false always passed regardless of the actual results.
-        var result = Run(Table(EntityTableTestEntRequireAnyAllFail), ctx: new EntityTableContext { { HasBudgetCondition.BudgetContextKey, 50f } });
+        var result = Run(Table(EntityTableTestEntRequireAnyAllFail),
+            ctx: new EntityTableContext { { HasBudgetCondition.BudgetContextKey, 50f } });
         Assert.That(result, Is.Empty);
     }
 
@@ -435,7 +466,9 @@ public sealed class EntityTableTest : GameTest
     public void DeepComposition_ComplexTree()
     {
         // Ent1's condition fails (Budget 50 < CostOverride 100), so Group only has Ent2.
-        var result = Run(Table(EntityTableTestDeepComposition), SeededRand(1), new EntityTableContext { { HasBudgetCondition.BudgetContextKey, 50f } });
+        var result = Run(Table(EntityTableTestDeepComposition),
+            SeededRand(1),
+            new EntityTableContext { { HasBudgetCondition.BudgetContextKey, 50f } });
         Assert.That(result, Is.EqualTo([new EntProtoId(EntProto2), new EntProtoId(EntProto1)]));
     }
 
@@ -455,7 +488,8 @@ public sealed class EntityTableTest : GameTest
 
         // Tracking enabled, but EntProto1 has not been spawned yet => allowed.
         var allowed = Run(Table(EntityTableTestNotRepeating),
-            ctx: new EntityTableContext { { ExcludeEntitiesFromContextCondition.EntitiesToExclude, new HashSet<EntProtoId>() } });
+            ctx: new EntityTableContext
+                { { ExcludeEntitiesFromContextCondition.EntitiesToExclude, new HashSet<EntProtoId>() } });
         Assert.That(allowed, Is.EquivalentTo([new EntProtoId(EntProto1)]));
     }
 
@@ -478,7 +512,8 @@ public sealed class EntityTableTest : GameTest
     public void NestedSelector_ConditionsForChildren_ApplyToNestedChildren()
     {
         var used = new HashSet<EntProtoId> { new(EntProto1) };
-        var result = Run(Table(EntityTableTestChainNotRepeating), SeededRand(1),
+        var result = Run(Table(EntityTableTestChainNotRepeating),
+            SeededRand(1),
             new EntityTableContext { { ExcludeEntitiesFromContextCondition.EntitiesToExclude, used } });
         Assert.That(result, Is.EqualTo([new EntProtoId(EntProto2)]));
     }
@@ -492,10 +527,12 @@ public sealed class EntityTableTest : GameTest
     [RunOnSide(Side.Server)]
     public void NestedSelector_CheckConditions_IncludesNestedTable()
     {
-        var poor = Run(Table(EntityTableTestChainTableWithCost), ctx: new EntityTableContext { { HasBudgetCondition.BudgetContextKey, 9f } });
+        var poor = Run(Table(EntityTableTestChainTableWithCost),
+            ctx: new EntityTableContext { { HasBudgetCondition.BudgetContextKey, 9f } });
         Assert.That(poor, Is.Empty);
 
-        var rich = Run(Table(EntityTableTestChainTableWithCost), ctx: new EntityTableContext { { HasBudgetCondition.BudgetContextKey, 10f } });
+        var rich = Run(Table(EntityTableTestChainTableWithCost),
+            ctx: new EntityTableContext { { HasBudgetCondition.BudgetContextKey, 10f } });
         Assert.That(rich, Is.EquivalentTo([new EntProtoId(EntProtoWithCost)]));
     }
 
@@ -507,7 +544,9 @@ public sealed class EntityTableTest : GameTest
     [RunOnSide(Side.Server)]
     public void GroupSelector_ExcludesNestedSelectorWithFailingConditions()
     {
-        var result = Run(Table(EntityTableTestGroupWithCostlyNested), SeededRand(1), new EntityTableContext { { HasBudgetCondition.BudgetContextKey, 9f } });
+        var result = Run(Table(EntityTableTestGroupWithCostlyNested),
+            SeededRand(1),
+            new EntityTableContext { { HasBudgetCondition.BudgetContextKey, 9f } });
         Assert.That(result, Is.EqualTo([new EntProtoId(EntProto2)]));
     }
 
@@ -546,7 +585,8 @@ public sealed class EntityTableTest : GameTest
         Assert.That(blocked, Is.Empty);
 
         // With the condition injected but EntProto1 not yet used, the spawn is allowed.
-        var fresh = new EntityTableContext { { ExcludeEntitiesFromContextCondition.EntitiesToExclude, new HashSet<EntProtoId>() } };
+        var fresh = new EntityTableContext
+            { { ExcludeEntitiesFromContextCondition.EntitiesToExclude, new HashSet<EntProtoId>() } };
         fresh.SetData(EntityTableSelector.AdditionalConditionsKey,
             new List<EntityTableCondition> { new ExcludeEntitiesFromContextCondition() });
         var allowed = Run(Table(EntityTableTestEntSelector), ctx: fresh);
@@ -601,15 +641,15 @@ public sealed class EntityTableTest : GameTest
 
     private EntityTablePrototype Table(ProtoId<EntityTablePrototype> id) => SProtoMan.Index(id);
 
-    private EntProtoId[] List(RandomEntitySelectorType type)
-        => new RandomEntitySelector { EntityType = type }
+    private EntProtoId[] List(RandomEntitySelectorType type, params string[] excludeComponents)
+        => new RandomEntitySelector { EntityType = type, ExcludeComponents = excludeComponents.ToList() }
             .ListSpawns(SEntMan, SProtoMan, new EntityTableContext())
             .Select(x => x.spawn)
             .ToArray();
 
     private EntProtoId[] Run(EntityTablePrototype proto, IRobustRandom rand = null!, EntityTableContext ctx = null!)
         => _sEntityTable.GetSpawns(proto, rand, ctx)
-                        .ToArray();
+            .ToArray();
 }
 
 /// <summary>

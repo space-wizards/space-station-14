@@ -34,9 +34,41 @@ public sealed partial class RandomEntitySelectorSystem : EntitySystem
         BuildIndex();
     }
 
-    public IReadOnlyList<EntProtoId> GetCandidates(RandomEntitySelectorType type)
+    /// <summary>
+    /// Gets the candidate prototypes for the given type, optionally excluding any prototype
+    /// that has one of the components named in <paramref name="excludeComponents"/>.
+    /// </summary>
+    /// <param name="type">The category to select candidates from.</param>
+    /// <param name="excludeComponents">
+    /// Component prototype names contained in candidates to exclude. Null or empty disables exclusion.
+    /// </param>
+    public IReadOnlyList<EntProtoId> GetCandidates(RandomEntitySelectorType type,
+        List<string>? excludeComponents = null)
     {
-        return _candidates[type];
+        var candidates = _candidates[type];
+
+        if (excludeComponents is null || excludeComponents.Count == 0)
+            return candidates;
+
+        var filtered = new List<EntProtoId>(candidates.Count);
+        foreach (var candidate in candidates)
+        {
+            var prototype = ProtoMan.Index(candidate);
+            var excluded = false;
+            foreach (var exclude in excludeComponents)
+            {
+                if (prototype.Components.ContainsKey(exclude))
+                {
+                    excluded = true;
+                    break;
+                }
+            }
+
+            if (!excluded)
+                filtered.Add(candidate);
+        }
+
+        return filtered;
     }
 
     [SubscribeLocalEvent]

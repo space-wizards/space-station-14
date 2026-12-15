@@ -13,6 +13,24 @@
 
 - type: entity
   parent: MarkerBase
+  id: SpawnRandomEntitySafe
+  name: random entity spawner
+  description: Spawns a random entity, excluding extremely destructive entities like the singularity.
+  suffix: safe
+  components:
+  - type: Sprite
+    layers:
+    - state: green
+    - state: ai
+  - type: EntityTableSpawner
+    table: !type:RandomEntitySelector
+      entityType: Any
+      excludeComponents:
+      - EventHorizon
+      - ImmovableRod
+
+- type: entity
+  parent: MarkerBase
   id: SpawnRandomItem
   name: random item spawner
   components:
