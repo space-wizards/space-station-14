@@ -342,8 +342,9 @@
     - Maintenance
   - type: ContainerAir
     airtight: true
+  - type: PointLight
+    radius: 2
   # TOOD: buzz / chime actions
-  # TODO: builtin flashlight
 
 - type: entity
   parent: MechVim

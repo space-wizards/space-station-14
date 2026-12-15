@@ -10,7 +10,7 @@
   parent: BaseMechAction
   id: ActionMechToggleLight
   name: Toggle mech lights
-  description: Toggle the mech lights on and off.
+  description: Toggle the mech lights on and off
   components:
   - type: Sprite
     sprite: Interface/Actions/actions_mecha.rsi
