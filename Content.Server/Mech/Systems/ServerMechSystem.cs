@@ -78,6 +78,7 @@ public sealed partial class ServerMechSystem : MechSystem
         base.BreakMech(uid, component);
 
         _ui.CloseUi(uid, MechUiKey.Key);
+        _ui.CloseUi(uid, MechUiKey.EquipmentRadial);
         Vehicle.RefreshCanRun(uid);
     }
 
