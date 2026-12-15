@@ -58,6 +58,7 @@ public abstract partial class SharedXenoArtifactSystem : EntitySystem
         ent.Comp.NodeContainer = _container.EnsureContainer<Container>(ent, XenoArtifactComponent.NodeContainerId);
     }
 
+    /// <summary> Add self-activation action for possessed artifact 'just in case'. </summary>
     protected virtual void OnMapInit(Entity<XenoArtifactComponent> ent, ref MapInitEvent args)
     {
         _actions.AddAction(ent, ent.Comp.SelfActivateAction);
