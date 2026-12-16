@@ -59,6 +59,7 @@
     powerLoad: 5000
   - type: ArtifactAnalyzer
   - type: ItemPlacer
+    maxEntities: 3
     whitelist:
       components:
       - XenoArtifact
