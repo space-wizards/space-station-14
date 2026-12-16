@@ -109,7 +109,7 @@ public sealed partial class DoorComponent : Component
     /// Sound to play when the door crushes entities.
     /// </summary>
     [DataField]
-    public SoundSpecifier? CrushSound = new SoundPathSpecifier("/Audio/Weapons/block_metal1.ogg");
+    public SoundSpecifier? CrushSound = new SoundCollectionSpecifier("crush");
     #endregion
 
     #region Crushing

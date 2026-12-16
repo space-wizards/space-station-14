@@ -1,0 +1,5 @@
+- type: soundCollection
+  id: crush
+  files:
+    - /Audio/Effects/door_crush.ogg
+    - /Audio/Effects/door_crush2.ogg

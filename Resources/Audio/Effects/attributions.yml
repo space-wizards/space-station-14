@@ -142,6 +142,11 @@
   license: "CC-BY-SA-3.0"
   source: "https://github.com/cmss13-devs/cmss13"
 
+- files: ["gib1.ogg", "gib2.ogg", "gib3.ogg"]
+  copyright: "Taken from /vg/station"
+  license: "CC-BY-SA-3.0"
+  source: "https://github.com/vgstation-coders/vgstation13/commit/23303188abe6fe31b114a218a1950d7325a23730"
+
 - files: ["glass_crack1.ogg", "glass_crack2.ogg", "glass_crack3.ogg", "glass_crack4.ogg", "metal_scrape1.ogg", "metal_scrape2.ogg", "metal_scrape3.ogg"]
   copyright: "Baystation 12 at 23c0d851246ebbaeb0df647318ce9874da895d3d"
   license: "CC-BY-SA-3.0"
@@ -286,3 +291,8 @@
   copyright: "Original sound taken from Paradise Station, volume amplified"
   license: "CC-BY-SA-3.0"
   source: https://github.com/S34NW/Paradise/blob/5931fb5642f2266f47516f5eaae627febd498afa/sound/effects/deltaalarm.ogg
+
+- files: ["door_crush.ogg", "door_crush2.ogg"]
+  copyright: 'Created by Carrionamita using sounds from a sound pack by PNMCarrieRailfan on Freesound.org, wound sound effects from /tg/station at https://github.com/tgstation/tgstation/commit/46dd89b07af7b0554e287073c82bad1028f7afba, and gib sound effects from /vg/station at https://github.com/vgstation-coders/vgstation13/commit/23303188abe6fe31b114a218a1950d7325a23730'
+  license: "CC-BY-NC-4.0"
+  source: "https://freesound.org/people/PNMCarrieRailfan/packs/38016/"
