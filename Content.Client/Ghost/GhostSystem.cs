@@ -1,5 +1,6 @@
 using Content.Client.Movement.Systems;
 using Content.Shared.Actions;
+using Content.Shared.Chat;
 using Content.Shared.Ghost.Components;
 using Content.Shared.Ghost.Systems;
 using Content.Shared.NightVision;
@@ -140,6 +141,19 @@ namespace Content.Client.Ghost
         {
             ApplyGhostVisibility(GhostVisibilityMode.HideOtherGhosts);
             PlayerDetached?.Invoke();
+        }
+
+        [SubscribeLocalEvent]
+        private void OnGhostClickMessageSenderAttempt(Entity<GhostComponent> ent, ref ClickEntityLinkEvent args)
+        {
+            if (args.Handled)
+                return;
+
+            if (CheckCanChatWarp(ent, args.Target)) //tag is used on any ghost that shouldn't be teleported to
+                args.Handled = true;
+
+            if (!args.Pure)
+                RaiseNetworkEvent(new GhostChatWarpRequest(GetNetEntity(args.Target)));
         }
 
         [SubscribeNetworkEvent]

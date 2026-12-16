@@ -10,14 +10,12 @@
   components:
     - type: StationBankAccount
     - type: StationCargoOrderDatabase
-      orders:
-        Cargo: [ ]
-        Engineering: [ ]
-        Medical: [ ]
-        Science: [ ]
-        Security: [ ]
-        Service: [ ]
     - type: StationCargoBountyDatabase
+      maxClaimants: 3
+      statuses:
+      - Undelivered
+      - Waiting
+      - OnShuttle
 
 - type: entity
   id: BaseStationJobsSpawning

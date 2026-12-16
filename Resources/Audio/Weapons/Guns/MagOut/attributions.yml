@@ -1,0 +1,4 @@
+- files: ["batrifle_magout.ogg", "hpistol_magout.ogg", "lmg_magout.ogg", "ltrifle_magout.ogg", "pistol_magout.ogg", "revolver_magout.ogg", "sfrifle_magout.ogg", "smg_magout.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Taken from CEV-Eris"
+  source: "https://github.com/discordia-space/CEV-Eris/blob/01f7518e0f8177734a6579aba2bbf76024aa96c4"

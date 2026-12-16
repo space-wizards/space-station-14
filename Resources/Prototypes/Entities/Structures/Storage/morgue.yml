@@ -36,6 +36,10 @@
         - MachineMask
         layer:
         - MachineLayer
+  - type: ContainerAir
+    airVolume: 200
+    air:
+      volume: 200
   - type: EntityStorage
     isCollidableWhenOpen: true
     showContents: false
@@ -142,6 +146,10 @@
       path: /Audio/Items/deconstruct.ogg
     openSound:
       path: /Audio/Items/deconstruct.ogg
+  - type: ContainerAir
+    airVolume: 200
+    air:
+      volume: 200
   - type: EntityStorageLayingDownOverride
   - type: Crematorium
   - type: ContainerContainer
