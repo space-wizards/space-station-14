@@ -27,7 +27,8 @@ public abstract partial class BaseMechInstallSystem : EntitySystem
     {
         return _mechQuery.TryComp(target, out mechComp) &&
                mechComp.State == MechState.Normal &&
-               user != _vehicle.GetOperatorOrNull(target);
+               user != _vehicle.GetOperatorOrNull(target) &&
+               _mech.CanServiceMech(target, user);
     }
 
     /// <summary>

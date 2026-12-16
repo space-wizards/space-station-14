@@ -60,14 +60,28 @@ public abstract partial class MechSystem
     }
 
     /// <summary>
+    /// Checks whether a mech can be externally serviced.
+    /// </summary>
+    public bool CanServiceMech(EntityUid uid, EntityUid user)
+    {
+        if (!Vehicle.HasOperator(uid))
+            return true;
+
+        _popup.PopupEntity(Loc.GetString("mech-cannot-modify-closed-popup"), uid, user);
+        return false;
+    }
+
+    /// <summary>
     /// Inserts an equipment item into the mech.
     /// </summary>
     /// <param name="uid">The mech itself.</param>
     /// <param name="toInsert">The equipment entity to insert.</param>
+    /// <param name="user">The user performing the installation.</param>
     /// <param name="component"></param>
     /// <param name="equipmentComponent"></param>
     [PublicAPI]
-    public void InsertEquipment(EntityUid uid, EntityUid toInsert, MechComponent? component = null,
+    public void InsertEquipment(EntityUid uid, EntityUid toInsert, EntityUid user,
+        MechComponent? component = null,
         MechEquipmentComponent? equipmentComponent = null)
     {
         if (!Resolve(uid, ref component))
@@ -80,6 +94,9 @@ public abstract partial class MechSystem
             return;
 
         if (_whitelistSystem.IsWhitelistFail(component.EquipmentWhitelist, toInsert))
+            return;
+
+        if (!CanServiceMech(uid, user))
             return;
 
         equipmentComponent.EquipmentOwner = uid;
