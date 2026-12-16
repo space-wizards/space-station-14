@@ -31,7 +31,7 @@ public sealed partial class AlignRCDConstruction : PlacementMode
     /// <summary>
     /// This placement mode is not on the engine because it is content specific (i.e., for the RCD)
     /// </summary>
-    public AlignRCDConstruction(PlacementManager pMan) : base(pMan)
+    public AlignRCDConstruction(PlacementSystem pMan) : base(pMan)
     {
         IoCManager.InjectDependencies(this);
         _mapSystem = _entityManager.System<SharedMapSystem>();
