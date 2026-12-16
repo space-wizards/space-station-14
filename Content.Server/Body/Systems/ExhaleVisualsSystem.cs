@@ -25,11 +25,7 @@ public sealed partial class ExhaleVisualsSystem : EntitySystem
         // Don't create visual when entity uses internals, because... This is kinda logical?
         // Of course entity always exhales into the environment, but there is anyway should exist something that will prevent entity from creating exhale visuals when entity uses hardsuit/gasmask.
         if (args.Gas.Temperature > ent.Comp.MaxTemperature
-            || _internalsQuery.TryComp(ent, out var internalsComponent)
-                && internalsComponent.GasTankEntity is not null
-            || ent.Comp.BlockedSlot is not null
-                && _invSys.TryGetSlotContainer(ent, ent.Comp.BlockedSlot, out var blockedSlot, out _)
-                && blockedSlot.ContainedEntity is not null)
+            || _internalsQuery.TryComp(ent, out var internalsComponent) && internalsComponent.GasTankEntity is not null)
             return;
 
         var xform = Transform(ent);
