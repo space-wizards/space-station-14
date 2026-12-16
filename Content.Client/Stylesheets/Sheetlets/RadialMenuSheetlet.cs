@@ -47,19 +47,19 @@ public sealed class RadialMenuSheetlet<T> : Sheetlet<T> where T: PalettedStylesh
                 .Prop(RadialMenuButtonWithSector.StylePropertyBorderColor, new Color(87, 91, 127, 128)),
 
             E<RadialMenuButtonWithSector>()
-                .Pseudo(RadialMenuButton.PseudoClassActive)
-                .Prop(RadialMenuButtonWithSector.StylePropertyBackgroundColor, positivePalette.Element.WithAlpha(128)),
-            E<RadialMenuButtonWithSector>()
-                .Pseudo(RadialMenuButton.PseudoClassActive, ContainerButton.StylePseudoClassHover)
-                .Prop(RadialMenuButtonWithSector.StylePropertyBackgroundColor, positivePalette.HoveredElement.WithAlpha(128)),
-
-            E<RadialMenuButtonWithSector>()
                 .PseudoDisabled()
                 .Prop(RadialMenuButtonWithSector.StylePropertyBackgroundColor, secondaryPalette.Element.WithAlpha(128)),
             E<RadialMenuButtonWithSector>()
                 .PseudoDisabled()
                 .PseudoHovered()
                 .Prop(RadialMenuButtonWithSector.StylePropertyBackgroundColor, secondaryPalette.HoveredElement.WithAlpha(128)),
+
+            E<RadialMenuButtonWithSector>()
+                .Pseudo(RadialMenuButton.PseudoClassActive)
+                .Prop(RadialMenuButtonWithSector.StylePropertyBackgroundColor, positivePalette.Element.WithAlpha(128)),
+            E<RadialMenuButtonWithSector>()
+                .Pseudo(RadialMenuButton.PseudoClassActive, ContainerButton.StylePseudoClassHover)
+                .Prop(RadialMenuButtonWithSector.StylePropertyBackgroundColor, positivePalette.HoveredElement.WithAlpha(128)),
 
             E<TextureButton>()
                 .Class("RadialMenuCloseButton")
