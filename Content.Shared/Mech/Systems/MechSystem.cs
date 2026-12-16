@@ -93,6 +93,12 @@ public abstract partial class MechSystem : EntitySystem
         return false;
     }
 
+    private bool CanAccessMechBattery(Entity<MechComponent> mech, EntityUid user)
+    {
+        return (!TryComp<WiresPanelComponent>(mech, out var panel) || panel.Open) &&
+               CanServiceMech(mech.Owner, user);
+    }
+
     [SubscribeLocalEvent]
     private void OnItemSlotInsertAttempt(Entity<MechComponent> mech, ref ItemSlotInsertAttemptEvent args)
     {
@@ -117,8 +123,7 @@ public abstract partial class MechSystem : EntitySystem
         if (!_toolSystem.HasQuality(args.Used, PryingQuality) ||
             !TryComp<PowerCellSlotComponent>(mech, out var cellSlotComp) ||
             !_powerCell.HasBattery((mech.Owner, cellSlotComp)) ||
-            TryComp<WiresPanelComponent>(mech, out var panel) && !panel.Open ||
-            !CanServiceMech(mech.Owner, args.User))
+            !CanAccessMechBattery(mech, args.User))
             return;
 
         var doAfterEventArgs = new DoAfterArgs(EntityManager, args.User, mech.Comp.BatteryRemovalDelay,
@@ -136,8 +141,7 @@ public abstract partial class MechSystem : EntitySystem
         if (args.Cancelled || args.Handled)
             return;
 
-        args.Handled = (!TryComp<WiresPanelComponent>(mech, out var panel) || panel.Open) &&
-                       CanServiceMech(mech.Owner, args.User) &&
+        args.Handled = CanAccessMechBattery(mech, args.User) &&
                        RemoveBattery(mech.Owner);
     }
 
