@@ -358,9 +358,9 @@ namespace Content.Server.Ghost
             SendGhostnadoResponse(player, args.SenderSession, msg.Warp);
         }
 
-        private void SendGhostnadoResponse(EntityUid player, ICommonSession session, bool warp)
+        private void SendGhostnadoResponse(EntityUid player, ICommonSession session, bool warp, EntityUid? target = null)
         {
-            var target = _followerSystem.GetMostGhostFollowed();
+            target ??= _followerSystem.GetMostGhostFollowed();
 
             var response = new GhostnadoResponseEvent(target is not null);
 
@@ -383,10 +383,10 @@ namespace Content.Server.Ghost
             }
 
             var following = _followerQuery.CompOrNull(player)?.Following;
-            if (_followerSystem.GetRandomGhostFollowed(except:following) is null)
+            if (_followerSystem.GetRandomGhostFollowed(except: following) is not {} target)
                 return;
 
-            SendGhostnadoResponse(player, args.SenderSession, msg.Warp);
+            SendGhostnadoResponse(player, args.SenderSession, msg.Warp, target);
         }
 
         /// <summary>
