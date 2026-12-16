@@ -1037,7 +1037,7 @@ public sealed partial class ChatUIController : UIController
 
         if (!FormattedMessage.TryFromMarkup(nameMarkup, out var nameMessage))
         {
-            msg.WrappedMessage = SharedChatSystem.InjectTagInsideTag(msg, "Name", "color", GetNameColor(nameMarkup));
+            InjectChatNameColor(msg, GetNameColor(nameMarkup));
             return;
         }
 
@@ -1062,12 +1062,18 @@ public sealed partial class ChatUIController : UIController
 
         if (!hasTextLink)
         {
-            msg.WrappedMessage = SharedChatSystem.InjectTagInsideTag(msg, "Name", "color", nameColor);
+            InjectChatNameColor(msg, nameColor);
             return;
         }
 
         if (changedTextLink)
             msg.WrappedMessage = SharedChatSystem.ReplaceStringInsideTag(msg, "Name", nameMessage.ToMarkup());
+    }
+
+    private static void InjectChatNameColor(ChatMessage msg, string nameColor)
+    {
+        var color = new MarkupParameter(Color.FromHex(nameColor));
+        msg.WrappedMessage = SharedChatSystem.InjectTagInsideTag(msg, "Name", "color", color);
     }
 
     private static string GetNameFromMarkup(FormattedMessage nameMarkup)

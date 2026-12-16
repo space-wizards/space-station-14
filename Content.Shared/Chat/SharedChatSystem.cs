@@ -317,15 +317,15 @@ public abstract partial class SharedChatSystem : EntitySystem
     /// <summary>
     /// Injects a tag inside the first found instance of a specific <paramref name="outerTag"/> string in a <see cref="ChatMessage"/>.
     /// </summary>
-    public static string InjectTagInsideTag(ChatMessage message, string outerTag, string innerTag, string? tagValue = null, params (string Key, string Value)[]? tagParameters)
+    public static string InjectTagInsideTag(ChatMessage message, string outerTag, string innerTag, MarkupParameter? tagValue = null, params (string Key, string Value)[]? tagParameters)
     {
         var rawmsg = message.WrappedMessage;
         if (!TryGetTagContentsRange(rawmsg, outerTag, out var tagStart, out var tagEnd))
             return rawmsg;
 
         rawmsg = rawmsg.Insert(tagEnd, $"[/{innerTag}]");
-        if (tagValue != null)
-            innerTag = $"{innerTag}=\"{FormattedMessage.EscapeText(tagValue)}\"";
+        if (tagValue is { } value)
+            innerTag = $"{innerTag}{value}";
 
         var innerTagProcessed = tagParameters is not { Length: > 0 }
             ? $"[{innerTag}]"
