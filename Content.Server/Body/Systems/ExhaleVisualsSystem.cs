@@ -5,13 +5,14 @@ using Content.Shared.Clothing.EntitySystems;
 using Content.Shared.Inventory;
 using Robust.Server.GameObjects;
 using Robust.Shared.Map;
+using Robust.Shared.Player;
 
 namespace Content.Server.Body.Systems;
 
 /// <summary>
 /// This handles...
 /// </summary>
-public sealed partial class ExhaleVisualsSystem : EntitySystem
+public sealed partial class ServerExhaleVisualsSystem : EntitySystem
 {
     [Dependency] private InventorySystem _invSys = default!;
     [Dependency] private TransformSystem _xform = default!;
@@ -31,18 +32,28 @@ public sealed partial class ExhaleVisualsSystem : EntitySystem
         var xform = Transform(ent);
         var entDir = xform.LocalRotation.GetCardinalDir();
         var entOffset = Vector2.Zero;
+        var entDrawDepth = 0;
 
-        foreach (var (dir, offset) in ent.Comp.Offsets)
+        foreach (var (dir, data) in ent.Comp.Offsets)
         {
             if (dir != entDir)
                 continue;
 
-            entOffset = offset;
+            entOffset = data.Offset;
+            entDrawDepth = data.DrawDepth;
             break;
         }
 
-        var coords = _xform.GetMapCoordinates(ent, xform).Offset(entOffset);
+        var coords = _xform.GetMapCoordinates(ent, xform);
 
-        Spawn(ent.Comp.SpawnId, coords);
+        var spawned = Spawn(ent.Comp.SpawnId, coords);
+        var particleComp = EnsureComp<BreathParticleComponent>(spawned);
+        particleComp.Offset = entOffset;
+        particleComp.DrawDepth = entDrawDepth;
+        Dirty(spawned, particleComp);
+
+        var filter = Filter.Pvs(ent);
+        var ev = new SendEv();
+        RaiseNetworkEvent(ev, filter);
     }
 }
