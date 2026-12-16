@@ -373,8 +373,8 @@ ui-options-accessibility-header-reduced-motion = Reduced Motion
 ui-options-accessibility-header-visuals = Visuals
 ui-options-accessibility-header-content = Content
 
-ui-options-enable-color-name = Add colors to character names
-ui-options-enable-color-name-more-channels = Add colors to character names in more chat channels
+ui-options-enable-color-name = Add varying colors to character names in local speech
+ui-options-enable-color-name-more-channels = Add varying colors to character names in all chat messages
 ui-options-colorblind-friendly = Colorblind friendly mode
 
 ui-options-reduced-motion = Reduce general visual effects
