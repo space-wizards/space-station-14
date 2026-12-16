@@ -1,21 +1,41 @@
 - type: entity
   abstract: true
-  parent: ClothingNeckBase
-  id: ClothingNeckMedalBase
+  parent: [SolutionFood, SolutionToolSmall, Clothing]
+  id: ClothingMedalBase
   name: medal
-  description: A medal to show your mettle. May or may not be made of metal.
+  description: A medal to show your mettle. May or may not be made out of metal.
   components:
+  - type: Item
+    size: Small
+  - type: Clothing
+    quickEquip: true
+    slots:
+    - neck
+  - type: Sprite
+    state: icon
+  - type: PhysicalComposition # 50% of the amount of cloth you'd obtain upon butchering
+    materialComposition:
+      Cloth: 100
+  - type: Edible
+    requiresSpecialDigestion: true
+  - type: Solution
+    solution:
+      reagents:
+      - ReagentId: Fiber
+        Quantity: 15
   - type: Tag
     tags:
-      - Medal
-      - MonkeyWearable
-      - WhitelistChameleon
+    - Medal
+    - MonkeyWearable
+    - ClothMade
+    - Recyclable
+    - WhitelistChameleon
 
 - type: entity
-  parent: ClothingNeckMedalBase
+  parent: ClothingMedalBase
   id: ClothingNeckBronzeheart
   name: bronzeheart medal
-  description: Given to crewmates for exemplary bravery in the face of danger.
+  description: Given to crewmates who show exemplary bravery in the face of danger.
   components:
   - type: Sprite
     sprite: Clothing/Neck/Medals/bronzeheart.rsi
@@ -23,23 +43,24 @@
     sprite: Clothing/Neck/Medals/bronzeheart.rsi
 
 - type: entity
-  parent: ClothingNeckMedalBase
+  parent: ClothingMedalBase
   id: ClothingNeckGoldmedal
   name: gold medal of crewmanship
-  description: Given to crewmates who display excellent crewmanship.
+  description: Given to crewmates who display exceptional crewmanship.
   components:
   - type: Sprite
     sprite: Clothing/Neck/Medals/gold.rsi
   - type: Clothing
     sprite: Clothing/Neck/Medals/gold.rsi
   - type: StealTarget
-    stealGroup: ClothingNeckGoldmedal
+    stealGroup:
+    - ClothingNeckGoldmedal
 
 - type: entity
-  parent: ClothingNeckMedalBase
+  parent: ClothingMedalBase
   id: ClothingNeckCargomedal
   name: cargo medal
-  description: Given for the best work in the cargo department.
+  description: Given to crewmates who perform exceptional work in the Cargo department.
   components:
   - type: Sprite
     sprite: Clothing/Neck/Medals/cargomedal.rsi
@@ -47,10 +68,10 @@
     sprite: Clothing/Neck/Medals/cargomedal.rsi
 
 - type: entity
-  parent: ClothingNeckMedalBase
+  parent: ClothingMedalBase
   id: ClothingNeckEngineermedal
-  name: engineer medal
-  description: Given for the best work in the engineering department.
+  name: engineering medal
+  description: Given to crewmates who perform exceptional work in the Engineering department.
   components:
   - type: Sprite
     sprite: Clothing/Neck/Medals/engineermedal.rsi
@@ -58,10 +79,10 @@
     sprite: Clothing/Neck/Medals/engineermedal.rsi
 
 - type: entity
-  parent: ClothingNeckMedalBase
+  parent: ClothingMedalBase
   id: ClothingNeckMedicalmedal
   name: medical medal
-  description: Given for the best work in the medical department.
+  description: Given to crewmates who perform exceptional work in the Medical department.
   components:
   - type: Sprite
     sprite: Clothing/Neck/Medals/medicalmedal.rsi
@@ -69,10 +90,10 @@
     sprite: Clothing/Neck/Medals/medicalmedal.rsi
 
 - type: entity
-  parent: ClothingNeckMedalBase
+  parent: ClothingMedalBase
   id: ClothingNeckSciencemedal
   name: science medal
-  description: Given for the best work in the science department.
+  description: Given to crewmates who perform exceptional work in the Science department.
   components:
   - type: Sprite
     sprite: Clothing/Neck/Medals/sciencemedal.rsi
@@ -80,10 +101,10 @@
     sprite: Clothing/Neck/Medals/sciencemedal.rsi
 
 - type: entity
-  parent: ClothingNeckMedalBase
+  parent: ClothingMedalBase
   id: ClothingNeckSecuritymedal
   name: security medal
-  description: Given for the best work in the security department.
+  description: Given to crewmates who perform exceptional work in the Security department.
   components:
   - type: Sprite
     sprite: Clothing/Neck/Medals/securitymedal.rsi
@@ -91,14 +112,26 @@
     sprite: Clothing/Neck/Medals/securitymedal.rsi
 
 - type: entity
-  parent: ClothingNeckMedalBase
+  parent: ClothingMedalBase
+  id: ClothingNeckServicemedal
+  name: service medal
+  description: Given to crewmates who perform exceptional work in the Service department.
+  components:
+  - type: Sprite
+    sprite: Clothing/Neck/Medals/servicemedal.rsi
+  - type: Clothing
+    sprite: Clothing/Neck/Medals/servicemedal.rsi
+
+- type: entity
+  parent: ClothingMedalBase
   id: ClothingNeckClownmedal
   name: clown medal
-  description: Given for the best joke in the universe. HONK!
+  description: Given to crewmates who perform the best joke in the universe. HONK!
   components:
   - type: Sprite
     sprite: Clothing/Neck/Medals/clownmedal.rsi
   - type: Clothing
     sprite: Clothing/Neck/Medals/clownmedal.rsi
   - type: StealTarget
-    stealGroup: ClothingNeckClownmedal
+    stealGroup:
+    - ClothingNeckClownmedal

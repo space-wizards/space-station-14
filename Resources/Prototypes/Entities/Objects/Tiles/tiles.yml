@@ -204,20 +204,6 @@
     node: steeltile
 
 - type: entity
-  name: steel mono tile
-  parent: FloorTileItemSteel
-  id: FloorTileItemSteelMono
-  components:
-  - type: Sprite
-    state: steel-mono
-  - type: FloorTile
-    outputs:
-    - Plating
-    - FloorSteelMono
-  - type: Stack
-    stackType: FloorTileSteelMono
-
-- type: entity
   parent: FloorTileItemSteel
   id: FloorTileItemSteelVerticalSlatsBordered
   name: steel vertical bordered slat tile
@@ -272,6 +258,20 @@
       - FloorSteelMini
   - type: Stack
     stackType: FloorTileSteelMini
+
+- type: entity
+  name: steel mono tile
+  parent: FloorTileItemSteel
+  id: FloorTileItemSteelMono
+  components:
+  - type: Sprite
+    state: steel-mono
+  - type: FloorTile
+    outputs:
+    - Plating
+    - FloorSteelMono
+  - type: Stack
+    stackType: FloorTileSteelMono
 
 - type: entity
   name: steel pavement
@@ -857,8 +857,8 @@
     stackType: FloorTileWoodPattern
 
 - type: entity
+  parent: [ SolutionCompositeNormalStackable, FloorTileItemBase ]
   id: FloorTileItemFlesh
-  parent: FloorTileItemBase
   name: flesh floor
   components:
   - type: Sprite
@@ -874,6 +874,20 @@
   - type: Construction
     graph: TileFlesh
     node: fleshTile
+  - type: Edible
+    solution: composite
+  - type: Solution
+    solution:
+      reagents:
+      - ReagentId: Blood
+        Quantity: 1.25
+      - ReagentId: UncookedAnimalProteins
+        Quantity: 0.75
+      - ReagentId: Fat
+        Quantity: 0.5
+  - type: Tag
+    tags:
+    - Meat
 
 - type: entity
   name: steel maint floor

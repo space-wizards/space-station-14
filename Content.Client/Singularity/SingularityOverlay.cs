@@ -103,7 +103,6 @@ namespace Content.Client.Singularity
             var worldHandle = args.WorldHandle;
             worldHandle.UseShader(_shader);
             worldHandle.DrawRect(args.WorldAABB, Color.White);
-            worldHandle.UseShader(null);
         }
 
         /// <summary>
@@ -115,6 +114,14 @@ namespace Content.Client.Singularity
                 return;
             if (args.Viewport.Eye == null)
                 return;
+            if (_count == 0)
+                return;
+
+            var size = args.Viewport.Size;
+            var original = args.VisiblePosition;
+            if (original.X < 0 || original.Y < 0 || original.X >= size.X || original.Y >= size.Y)
+                return;
+
             var maxDistance = MaxDistance * EyeManager.PixelsPerMeter;
             var finalCoords = args.VisiblePosition;
 

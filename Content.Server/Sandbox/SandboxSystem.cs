@@ -15,12 +15,11 @@ using Content.Shared.PDA;
 using Content.Shared.Popups;
 using Content.Shared.Sandbox;
 using Robust.Server.Console;
-using Robust.Server.Placement;
 using Robust.Server.Player;
 using Robust.Shared.Configuration;
 using Robust.Shared.Enums;
 using Robust.Shared.Network;
-using Robust.Shared.Network.Messages;
+using Robust.Shared.Placement;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
@@ -31,7 +30,6 @@ namespace Content.Server.Sandbox
     {
         [Dependency] private IConfigurationManager _cfgManager = default!;
         [Dependency] private IPlayerManager _playerManager = default!;
-        [Dependency] private IPlacementManager _placementManager = default!;
         [Dependency] private IConGroupController _conGroupController = default!;
         [Dependency] private IServerConsoleHost _host = default!;
         [Dependency] private SharedAccessSystem _access = default!;
@@ -75,8 +73,6 @@ namespace Content.Server.Sandbox
 
             _playerManager.PlayerStatusChanged += OnPlayerStatusChanged;
 
-            _placementManager.AllowPlacementFunc = CanPlace;
-
             Subs.CVar(_cfgManager,
                 CCVars.SandboxMaxEntitySpawnsPerTimeFrame,
                 value => _maxEntitySpawnsPerTimeFrame = value,
@@ -90,28 +86,27 @@ namespace Content.Server.Sandbox
         public override void Shutdown()
         {
             base.Shutdown();
-            _placementManager.AllowPlacementFunc = null;
             _playerManager.PlayerStatusChanged -= OnPlayerStatusChanged;
         }
 
-        private bool CanPlace(MsgPlacement placement)
+        [SubscribeLocalEvent]
+        private void OnPlacementAttempt(ref PlacementRequestAttemptEvent args)
         {
-            var channel = placement.MsgChannel;
-            var player = _playerManager.GetSessionByChannel(channel);
+            var player = args.Session;
 
             if (_conGroupController.CanAdminPlace(player))
-                return true;
+                return;
 
             if (!IsSandboxEnabled)
-                return false;
+            {
+                args.Cancelled = true;
+                return;
+            }
 
-            if (placement.PlaceType != PlacementManagerMessage.RequestPlacement)
-                return true;
+            if (args.Type != PlacementRequestType.PlaceEntities)
+                return;
 
-            if (placement.IsTile)
-                return true;
-
-            return TryConsumeEntitySpawn(player.UserId, player);
+            args.Cancelled = !TryConsumeEntitySpawn(player.UserId, player);
         }
 
         private bool TryConsumeEntitySpawn(NetUserId userId, ICommonSession player)
@@ -145,7 +140,10 @@ namespace Content.Server.Sandbox
                 _lastRateLimitHits[userId] = now;
                 if (uid is not null)
                 {
-                    _popupSystem.PopupEntity(Loc.GetString("sandbox-spawn-rate-reached-popup"), uid.Value, uid.Value, PopupType.Medium);
+                    _popupSystem.PopupEntity(Loc.GetString("sandbox-spawn-rate-reached-popup"),
+                        uid.Value,
+                        uid.Value,
+                        PopupType.Medium);
                 }
 
                 return false;
