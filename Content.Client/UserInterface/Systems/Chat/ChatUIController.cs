@@ -10,6 +10,7 @@ using Content.Client.Examine;
 using Content.Client.Gameplay;
 using Content.Client.Ghost;
 using Content.Client.Mind;
+using Content.Client.UserInterface.RichText;
 using Content.Client.UserInterface.Screens;
 using Content.Client.UserInterface.Systems.Chat.Widgets;
 using Content.Client.UserInterface.Systems.Gameplay;
@@ -69,7 +70,7 @@ public sealed partial class ChatUIController : UIController
     private string[] _chatNameColors = default!;
     private bool _chatNameColorsEnabled;
     private bool _chatNameColorsMoreChannelsEnabled;
-    public bool ChatNameColorsEnabled { get; private set; }
+    public bool ChatNameColorsEnabled => _chatNameColorsEnabled;
 
     private ISawmill _sawmill = default!;
 
@@ -193,7 +194,6 @@ public sealed partial class ChatUIController : UIController
         _config.OnValueChanged(CCVars.ChatEnableColorNameMoreChannels, (value) => { _chatNameColorsMoreChannelsEnabled = value; });
         _chatNameColorsEnabled = _config.GetCVar(CCVars.ChatEnableColorName);
         _chatNameColorsMoreChannelsEnabled = _config.GetCVar(CCVars.ChatEnableColorNameMoreChannels);
-        ChatNameColorsEnabled = _chatNameColorsEnabled;
         _speechBubbleRoot = new LayoutContainer();
 
         UpdateChannelPermissions();
@@ -838,10 +838,7 @@ public sealed partial class ChatUIController : UIController
                 || (msg.Channel & ChatChannel.CorporealSpeech) == 0
                 || msg.Channel is ChatChannel.Radio)
             {
-                msg.WrappedMessage = SharedChatSystem.InjectTagInsideTag(msg,
-                    "Name",
-                    "color",
-                    GetNameColor(SharedChatSystem.GetStringInsideTag(msg, "Name")));
+                ColorChatName(msg);
             }
         }
 
@@ -1026,6 +1023,70 @@ public sealed partial class ChatUIController : UIController
         {
             chat.UpdateTextLinkLabelProperties(_sharedChatSys);
         }
+    }
+
+    /// <summary>
+    /// Colors the sender name inside the message's <c>[Name]</c> tag, handling both plain text
+    /// and interactive <c>[textlink]</c> names.
+    /// </summary>
+    private void ColorChatName(ChatMessage msg)
+    {
+        var nameMarkup = SharedChatSystem.GetStringInsideTag(msg, "Name");
+        if (string.IsNullOrEmpty(nameMarkup))
+            return;
+
+        if (!FormattedMessage.TryFromMarkup(nameMarkup, out var nameMessage))
+        {
+            msg.WrappedMessage = SharedChatSystem.InjectTagInsideTag(msg, "Name", "color", GetNameColor(nameMarkup));
+            return;
+        }
+
+        var nameColor = GetNameColor(GetNameFromMarkup(nameMessage));
+
+        var hasTextLink = false;
+        var changedTextLink = false;
+        foreach (var node in nameMessage.Nodes)
+        {
+            if (node.Name != TextLinkTag.TagName)
+                continue;
+
+            hasTextLink = true;
+
+            // Entity links using entitynamecolor are already colored by TextLinkTag's resolver.
+            if (UsesEntityNameColor(node))
+                continue;
+
+            node.Attributes[TextLinkTag.ColorOverrideAttributeName] = new MarkupParameter(nameColor);
+            changedTextLink = true;
+        }
+
+        if (!hasTextLink)
+        {
+            msg.WrappedMessage = SharedChatSystem.InjectTagInsideTag(msg, "Name", "color", nameColor);
+            return;
+        }
+
+        if (changedTextLink)
+            msg.WrappedMessage = SharedChatSystem.ReplaceStringInsideTag(msg, "Name", nameMessage.ToMarkup());
+    }
+
+    private static string GetNameFromMarkup(FormattedMessage nameMarkup)
+    {
+        foreach (var node in nameMarkup.Nodes)
+        {
+            if (node.Name == TextLinkTag.TagName && node.Value.TryGetString(out var linkName))
+                return linkName;
+        }
+
+        return nameMarkup.ToString();
+    }
+
+    private static bool UsesEntityNameColor(MarkupNode node)
+    {
+        return node.Attributes.TryGetValue(TextLinkTag.UseEntityNameColorAttributeName, out var param)
+               && param.TryGetString(out var value)
+               && bool.TryParse(value, out var useNameColor)
+               && useNameColor;
     }
 
     /// <summary>

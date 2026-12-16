@@ -297,28 +297,55 @@ public abstract partial class SharedChatSystem : EntitySystem
     }
 
     /// <summary>
+    /// Finds the content bounds of the first matching <c>[tag]...[/tag]</c> pair in a markup string.
+    /// </summary>
+    private static bool TryGetTagContentsRange(string markup, string tag, out int start, out int end)
+    {
+        var openTag = $"[{tag}]";
+        start = markup.IndexOf(openTag, StringComparison.Ordinal);
+        if (start < 0)
+        {
+            end = -1;
+            return false;
+        }
+
+        start += openTag.Length;
+        end = markup.IndexOf($"[/{tag}]", start, StringComparison.Ordinal);
+        return end >= 0;
+    }
+
+    /// <summary>
     /// Injects a tag inside the first found instance of a specific <paramref name="outerTag"/> string in a <see cref="ChatMessage"/>.
     /// </summary>
     public static string InjectTagInsideTag(ChatMessage message, string outerTag, string innerTag, string? tagValue = null, params (string Key, string Value)[]? tagParameters)
     {
         var rawmsg = message.WrappedMessage;
-        var tagStart = rawmsg.IndexOf($"[{outerTag}]");
-        var tagEnd = rawmsg.IndexOf($"[/{outerTag}]");
-        if (tagStart < 0 || tagEnd < 0) //If the outer tag is not found, the injection is not performed
+        if (!TryGetTagContentsRange(rawmsg, outerTag, out var tagStart, out var tagEnd))
             return rawmsg;
-        tagStart += outerTag.Length + 2;
 
         rawmsg = rawmsg.Insert(tagEnd, $"[/{innerTag}]");
         if (tagValue != null)
             innerTag = $"{innerTag}=\"{FormattedMessage.EscapeText(tagValue)}\"";
 
-        var innerTagProcessed = tagParameters == null
+        var innerTagProcessed = tagParameters is not { Length: > 0 }
             ? $"[{innerTag}]"
             : $"[{innerTag} {string.Join(" ", tagParameters.Select(t => $"{FormattedMessage.EscapeText(t.Key)}=\"{FormattedMessage.RemoveMarkupPermissive(t.Value)}\""))}]";
 
         rawmsg = rawmsg.Insert(tagStart, innerTagProcessed);
 
         return rawmsg;
+    }
+
+    /// <summary>
+    /// Replaces the contents of the first matching <c>[tag]...[/tag]</c> pair.
+    /// </summary>
+    public static string ReplaceStringInsideTag(ChatMessage message, string tag, string value)
+    {
+        var rawmsg = message.WrappedMessage;
+        if (!TryGetTagContentsRange(rawmsg, tag, out var tagStart, out var tagEnd))
+            return rawmsg;
+
+        return string.Concat(rawmsg.AsSpan(0, tagStart), value, rawmsg.AsSpan(tagEnd));
     }
 
     /// <summary>
@@ -394,11 +421,9 @@ public abstract partial class SharedChatSystem : EntitySystem
     public static string GetStringInsideTag(ChatMessage message, string tag)
     {
         var rawmsg = message.WrappedMessage;
-        var tagStart = rawmsg.IndexOf($"[{tag}]");
-        var tagEnd = rawmsg.IndexOf($"[/{tag}]");
-        if (tagStart < 0 || tagEnd < 0)
+        if (!TryGetTagContentsRange(rawmsg, tag, out var tagStart, out var tagEnd))
             return "";
-        tagStart += tag.Length + 2;
+
         return rawmsg.Substring(tagStart, tagEnd - tagStart);
     }
 
