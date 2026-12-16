@@ -1,0 +1,4 @@
+- files: ["rifle_bolt_closed.ogg", "rifle_bolt_open.ogg", "lmg_bolt_closed.ogg", "lmg_bolt_open.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Taken from CEV-Eris"
+  source: "https://github.com/discordia-space/CEV-Eris/blob/01f7518e0f8177734a6579aba2bbf76024aa96c4"
