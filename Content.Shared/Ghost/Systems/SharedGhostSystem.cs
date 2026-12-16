@@ -242,6 +242,7 @@ public sealed class WarpToRandomFollowedRequestEvent(bool warp = false) : Entity
 {
     public bool Warp { get; } = warp;
 }
+
 /// <summary>
 /// A client to server request for their ghost to be warped to a random player.
 /// </summary>
