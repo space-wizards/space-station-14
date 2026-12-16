@@ -35,6 +35,8 @@
   - type: ChamberMagazineAmmoProvider
     soundRack:
       path: /Audio/Weapons/Guns/Cock/lmg_cock.ogg
+      params:
+        variation: 0.075
     soundBoltClosed:
       path: /Audio//Weapons/Guns/Bolt/lmg_bolt_closed.ogg
     soundBoltOpened:
