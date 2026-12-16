@@ -68,6 +68,9 @@
   name: emergency shuttle console
   description: Handles authorization to early launch the shuttle.
   components:
+  - type: ComputerVisuals
+    stateScreen: emergencyshuttle
+    stateKeys: emergencyshuttle_key
   - type: AccessReader
     access:
     - [ Command ]
