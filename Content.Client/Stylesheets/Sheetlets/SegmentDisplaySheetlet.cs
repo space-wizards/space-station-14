@@ -9,6 +9,12 @@ namespace Content.Client.Stylesheets.Sheetlets;
 [CommonSheetlet]
 public sealed class SegmentDisplaySheetlet : Sheetlet<PalettedStylesheet>
 {
+    public const string StylePropertyFontSize = "font-size";
+    public const string StylePropertyInactiveSegmentsColor = "inactive-segments-color";
+    public const string StyleClassFourteenSegment = "SegmentDisplayFourteenSegment";
+
+    public const int DefaultFontSize = 34;
+
     public override StyleRule[] GetRules(PalettedStylesheet sheet, object config)
     {
         var sevenSegmentFont = ResCache.GetResource<FontResource>("/Fonts/DSEG/DSEG7Classic-Bold.ttf");
@@ -19,9 +25,10 @@ public sealed class SegmentDisplaySheetlet : Sheetlet<PalettedStylesheet>
             E<SegmentDisplay>()
                 .Prop(Label.StylePropertyFont, sevenSegmentFont)
                 .Prop(Label.StylePropertyFontColor, Color.FromHex("#4ADE80"))
-                .Prop(SegmentDisplay.StylePropertyInactiveSegmentsColor, Color.FromHex("#22312C")),
+                .Prop(StylePropertyInactiveSegmentsColor, Color.FromHex("#22312C"))
+                .Prop(StylePropertyFontSize, DefaultFontSize),
             E<SegmentDisplay>()
-                .Class(SegmentDisplay.StyleClassFourteenSegment)
+                .Class(StyleClassFourteenSegment)
                 .Prop(Label.StylePropertyFont, fourteenSegmentFont)
         ];
     }
