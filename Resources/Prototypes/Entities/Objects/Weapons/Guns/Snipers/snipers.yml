@@ -175,7 +175,7 @@
     delay: 8 #it's a musket
   - type: BallisticAmmoProvider
     soundRack:
-      path: /Audio/Weapons/Guns/Cock/shotgun_rack.ogg
+      path: /Audio/Weapons/Guns/MagOut/revolver_magout.ogg
       params:
         variation: 0.075
     whitelist:
@@ -219,7 +219,7 @@
     delay: 8 #it's a flintlock
   - type: BallisticAmmoProvider
     soundRack:
-      path: /Audio/Weapons/Guns/Cock/shotgun_rack.ogg
+      path: /Audio/Weapons/Guns/MagOut/revolver_magout.ogg
       params:
         variation: 0.075
     whitelist:
