@@ -395,6 +395,9 @@ public sealed partial class RespiratorSystem : EntitySystem
         {
             Handled = true
         };
+
+        var ev = new SuccessfullyExhaledGasEvent(args.Args.Gas);
+        RaiseLocalEvent(args.Body, ref ev);
     }
 }
 
@@ -429,6 +432,13 @@ public record struct InhaledGasEvent(GasMixture Gas, bool Handled = false, bool 
 /// <param name="Handled">Whether we have successfully exhaled or not.</param>
 [ByRefEvent]
 public record struct ExhaledGasEvent(GasMixture Gas, bool Handled = false);
+
+/// <summary>
+/// Event raised when an entity is exhaling
+/// </summary>
+/// <param name="Gas">The gas mixture we're exhaling into.</param>
+[ByRefEvent]
+public record struct SuccessfullyExhaledGasEvent(GasMixture Gas);
 
 /// <summary>
 /// Raised when an entity starts suffocating and when suffocation progresses.

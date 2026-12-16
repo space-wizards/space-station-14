@@ -10,14 +10,14 @@ namespace Content.Server.Body.Components;
 public sealed partial class ExhaleVisualsComponent : Component
 {
     [DataField]
-    public Dictionary<Direction, Vector2> Offsets;
+    public Dictionary<Direction, Vector2> Offsets = new();
 
     [DataField]
-    public EntProtoId SpawnId;
+    public EntProtoId SpawnId = "EffectColdBreath";
 
     [DataField]
-    public float? MaxTemperature;
+    public float MaxTemperature = 260;
 
     [DataField]
-    public string? BlockedSlot;
+    public string? BlockedSlot = "mask";
 }
