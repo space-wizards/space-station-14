@@ -1,4 +1,3 @@
-using System.Linq;
 using Content.Shared.Destructible;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Audio;
