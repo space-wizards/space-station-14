@@ -46,7 +46,15 @@ public sealed partial class SegmentDisplay : Control
     /// <summary>
     /// Actual color for lit segments.
     /// </summary>
-    public Color? ActualActiveSegmentsColor { get; private set => RealValue.FontColorOverride = value; }
+    public Color? ActualActiveSegmentsColor
+    {
+        get;
+        private set
+        {
+            field = value;
+            RealValue.FontColorOverride = value;
+        }
+    }
 
     /// <summary>
     /// Color for the background text, overriding the stylesheet value.
