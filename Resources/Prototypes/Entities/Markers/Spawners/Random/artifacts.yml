@@ -9,7 +9,7 @@
 - type: entity
   parent: MarkerBase
   id: RandomArtifactSpawner
-  name: random artifact spawner
+  name: random artifact
   components:
   - type: Sprite
     layers:
