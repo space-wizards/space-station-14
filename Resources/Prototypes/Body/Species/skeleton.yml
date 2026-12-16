@@ -79,13 +79,6 @@
     damageModifierSet: Skeleton
   - type: Injurable
     damageContainer: BiologicalMetaphysical
-  - type: DamageVisuals
-    damageOverlayGroups:
-      Brute:
-        sprite: Mobs/Effects/brute_damage.rsi
-        color: "#555555AA"
-      Burn:
-        sprite: Mobs/Effects/burn_damage.rsi
   - type: MobThresholds
     thresholds:
       0: Alive
@@ -221,8 +214,13 @@
   parent: [ OrganBaseHead, OrganSkeletonPersonExternal ]
   id: OrganSkeletonPersonHead
   components:
-  - type: Sprite
-    state: skull_icon
+  - type: OrganDamageVisuals
+    removeOverlayOnDropped: true
+  - type: VisualOrgan
+    removeOverlayOnDropped: true
+    itemState: skull_icon
+  - type: VisualOrganMarkings
+    removeOverlayOnDropped: true
 
 - type: entity
   parent: [ OrganBaseArmLeft, OrganSkeletonPersonExternal ]

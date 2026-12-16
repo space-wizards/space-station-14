@@ -22,3 +22,11 @@
   path: "/Textures/Shaders/displacement_unshaded.swsl"
   params:
     displacementSize: 127
+
+- type: shader
+  id: DisplacedMasked
+  kind: source
+  path: "/Textures/Shaders/displaced_mask.swsl"
+  params:
+    uBinaryMask: 1.0
+    displacementSize: 127

@@ -169,6 +169,15 @@
     displacement: Dwarfism
 
 - type: entity
+  parent: OrganDwarfAppearance
+  id: OrganDwarfDamageAppearance
+  abstract: true
+  suffix: Dwarf
+  components:
+  - type: OrganDamageVisuals
+    displacement: Dwarfism
+
+- type: entity
   parent: OrganDwarf
   id: OrganDwarfMetabolizer
   abstract: true
@@ -177,7 +186,7 @@
     metabolizerTypes: [ Dwarf ]
 
 - type: entity
-  parent: [ OrganHumanTorso, OrganDwarfAppearance ]
+  parent: [ OrganHumanTorso, OrganDwarfDamageAppearance ]
   id: OrganDwarfTorso
   components:
   - type: VisualOrganMarkings
@@ -219,7 +228,7 @@
             state: dwarfism
 
 - type: entity
-  parent: [ OrganHumanHead, OrganDwarfAppearance ]
+  parent: [ OrganHumanHead, OrganDwarfDamageAppearance ]
   id: OrganDwarfHead
   components:
   - type: VisualOrganMarkings
@@ -261,7 +270,7 @@
             state: dwarfism
 
 - type: entity
-  parent: [ OrganHumanArmLeft, OrganDwarfAppearance ]
+  parent: [ OrganHumanArmLeft, OrganDwarfDamageAppearance ]
   id: OrganDwarfArmLeft
   components:
   - type: VisualOrganMarkings
@@ -273,7 +282,7 @@
             state: dwarfism
 
 - type: entity
-  parent: [ OrganHumanArmRight, OrganDwarfAppearance ]
+  parent: [ OrganHumanArmRight, OrganDwarfDamageAppearance ]
   id: OrganDwarfArmRight
   components:
   - type: VisualOrganMarkings
@@ -285,7 +294,7 @@
             state: dwarfism
 
 - type: entity
-  parent: [ OrganHumanHandRight, OrganDwarfAppearance ]
+  parent: [ OrganHumanHandRight, OrganDwarfDamageAppearance ]
   id: OrganDwarfHandRight
   components:
   - type: VisualOrganMarkings
@@ -297,7 +306,7 @@
             state: dwarfism
 
 - type: entity
-  parent: [ OrganHumanHandLeft, OrganDwarfAppearance ]
+  parent: [ OrganHumanHandLeft, OrganDwarfDamageAppearance ]
   id: OrganDwarfHandLeft
   components:
   - type: VisualOrganMarkings
@@ -309,7 +318,7 @@
             state: dwarfism
 
 - type: entity
-  parent: [ OrganHumanLegLeft, OrganDwarfAppearance ]
+  parent: [ OrganHumanLegLeft, OrganDwarfDamageAppearance ]
   id: OrganDwarfLegLeft
   components:
   - type: VisualOrganMarkings
@@ -321,7 +330,7 @@
             state: dwarfism
 
 - type: entity
-  parent: [ OrganHumanLegRight, OrganDwarfAppearance ]
+  parent: [ OrganHumanLegRight, OrganDwarfDamageAppearance ]
   id: OrganDwarfLegRight
   components:
   - type: VisualOrganMarkings
@@ -333,7 +342,7 @@
             state: dwarfism
 
 - type: entity
-  parent: [ OrganHumanFootLeft, OrganDwarfAppearance ]
+  parent: [ OrganHumanFootLeft, OrganDwarfDamageAppearance ]
   id: OrganDwarfFootLeft
   components:
   - type: VisualOrganMarkings
@@ -345,7 +354,7 @@
             state: dwarfism
 
 - type: entity
-  parent: [ OrganHumanFootRight, OrganDwarfAppearance ]
+  parent: [ OrganHumanFootRight, OrganDwarfDamageAppearance ]
   id: OrganDwarfFootRight
   components:
   - type: VisualOrganMarkings

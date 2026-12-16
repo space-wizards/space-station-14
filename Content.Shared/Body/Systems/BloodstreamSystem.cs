@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Content.Shared.Alert;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Events;
@@ -704,5 +705,21 @@ public sealed partial class BloodstreamSystem : EntitySystem
         // ChangeBloodReagents dirties the values it changes by itself.
         ChangeBloodReagents((target, cloneComp), source.Comp.BloodReferenceSolution);
         _metabolizer.UpdateMetabolicMultiplier(target);
+    }
+
+    /// <summary>
+    /// Gets the color of the reference blood solution.
+    /// </summary>
+    /// <param name="ent"> Entity with blood </param>
+    /// <param name="color"> Color of the reference blood solution </param>
+    /// <returns> false if missing bloodstreamComp </returns>
+    public bool TryGetInitialBloodColor(Entity<BloodstreamComponent?> ent, [NotNullWhen(true)] out Color? color)
+    {
+        color = null;
+        if (!Resolve(ent, ref ent.Comp, logMissing: false))
+            return false;
+
+        color = ent.Comp.BloodReferenceSolution.GetColor(ProtoMan);
+        return true;
     }
 }
