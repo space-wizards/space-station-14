@@ -52,16 +52,8 @@ namespace Content.Client.Lobby.UI
                         RightSide.Visible = false;
                     }
 
-                    UserInterfaceManager.GetUIController<LobbyUIController>().ReloadCharacterSetup();
-
-                    if (CharacterSetupState.ChildCount > 0 && CharacterSetupState.GetChild(0) is CharacterSetupGui characterSetupGui)
-                    {
-                        characterSetupGui.JoinRoundStripeBack.AddChild(JoinRoundPanel);
-                    }
-                    else
-                    {
-                        JoinRoundStripeBack.AddChild(JoinRoundPanel);
-                    }
+                    var characterSetup = UserInterfaceManager.GetUIController<LobbyUIController>().ReloadCharacterSetup();
+                    characterSetup.AttachJoinRoundPanel(JoinRoundPanel);
 
                     break;
             }

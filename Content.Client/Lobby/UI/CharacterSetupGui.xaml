@@ -14,9 +14,7 @@
                        StyleClasses="LabelHeadingBigger" />
 
                 <BoxContainer HorizontalAlignment="Right" HorizontalExpand="True">
-                    <controls:StripeBack Margin="16 0 16 0" Name="JoinRoundStripeBack" Access="Public">
-                        <BoxContainer Name="JoinRoundPanel" Access="Public" Orientation="Horizontal" />
-                    </controls:StripeBack>
+                    <controls:StripeBack Margin="16 0 16 0" Name="JoinRoundStripeBack" />
                     <Button Name="StatsButton"
                             Text="{Loc 'character-setup-gui-character-setup-stats-button'}"
                             StyleClasses="ButtonBig" />

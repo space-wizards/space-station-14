@@ -138,17 +138,17 @@ public sealed partial class LobbyUIController : UIController, IOnStateEntered<Lo
     public void OnStateExited(LobbyState state)
     {
         PreviewPanel?.SetLoaded(false);
-        _profileEditor?.Orphan();
-        _characterSetup?.Orphan();
+        _profileEditor?.Dispose();
+        _characterSetup?.Dispose();
 
         _characterSetup = null;
         _profileEditor = null;
     }
 
     /// <summary>
-    /// Reloads every single character setup control.
+    /// Reloads the character setup controls and returns their view.
     /// </summary>
-    public void ReloadCharacterSetup()
+    public CharacterSetupGui ReloadCharacterSetup()
     {
         RefreshLobbyPreview();
         var (characterGui, profileEditor) = EnsureGui();
@@ -156,6 +156,7 @@ public sealed partial class LobbyUIController : UIController, IOnStateEntered<Lo
         profileEditor.SetProfile(
             _preferencesManager.Preferences?.SelectedCharacter,
             _preferencesManager.Preferences?.SelectedCharacterIndex);
+        return characterGui;
     }
 
     /// <summary>
