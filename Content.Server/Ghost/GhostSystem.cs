@@ -358,19 +358,6 @@ namespace Content.Server.Ghost
             SendGhostnadoResponse(player, args.SenderSession, msg.Warp);
         }
 
-        private void SendGhostnadoResponse(EntityUid player, ICommonSession session, bool warp, EntityUid? target = null)
-        {
-            target ??= _followerSystem.GetMostGhostFollowed();
-
-            var response = new GhostnadoResponseEvent(target is not null);
-
-            if (warp && target is not null)
-            {
-                _followerSystem.StartFollowingEntity(player, target.Value);
-            }
-
-            RaiseNetworkEvent(response, session);
-        }
         /// <summary>
         /// Request to warp to a random player with at least one ghost follower.
         /// </summary>
@@ -383,10 +370,21 @@ namespace Content.Server.Ghost
             }
 
             var following = _followerQuery.CompOrNull(player)?.Following;
-            if (_followerSystem.GetRandomGhostFollowed(except: following) is not {} target)
+            if (_followerSystem.GetRandomGhostFollowed(except: following) is not { } target)
                 return;
 
             SendGhostnadoResponse(player, args.SenderSession, msg.Warp, target);
+        }
+
+        private void SendGhostnadoResponse(EntityUid player, ICommonSession session, bool warp, EntityUid? target = null)
+        {
+            target ??= _followerSystem.GetMostGhostFollowed();
+
+            if (warp && target is not null)
+                _followerSystem.StartFollowingEntity(player, target.Value);
+
+            var response = new GhostnadoResponseEvent(target is not null);
+            RaiseNetworkEvent(response, session);
         }
 
         /// <summary>

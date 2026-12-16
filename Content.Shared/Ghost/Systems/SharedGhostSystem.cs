@@ -227,7 +227,7 @@ public sealed class GhostnadoRequestEvent(bool warp = false) : EntityEventArgs
 /// <summary>
 /// A server to client response for <see cref="GhostnadoRequestEvent"/>.
 /// </summary>
-/// <param name="entityFound">Whether Any entity to warp to was found.</param>
+/// <param name="entityFound">Whether any entity to warp to was found.</param>
 [Serializable, NetSerializable]
 public sealed class GhostnadoResponseEvent(bool entityFound) : EntityEventArgs
 {
