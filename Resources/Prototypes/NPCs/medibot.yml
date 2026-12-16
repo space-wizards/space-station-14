@@ -2,9 +2,9 @@
   id: MedibotCompound
   branches:
   - tasks:
-    # Observe for targets
+    # Find a target
     - !type:HTNCompoundTask
-      task: MedibotQueryTarget
+      task: MedibotTargetQuery
     # Target confirmed
     - !type:HTNPrimitiveTask
       operator: !type:SpeakOperator
@@ -19,14 +19,15 @@
     - !type:HTNCompoundTask
       task: MedibotInject
 
-  # Idle when targets not found
+  # Idle when no target is found
   - tasks:
     - !type:HTNCompoundTask
       task: IdleCompound
 
-# Uses separate tasks from a compound branch so that only one is used
+# Uses separate tasks from a compound branch so that only one utility operation is done
+# This should be the only place the branch fails and falls to the idling branch
 - type: htnCompound
-  id: MedibotQueryTarget
+  id: MedibotTargetQuery
   branches:
   - preconditions:
     - !type:AnchoredPrecondition
@@ -57,7 +58,8 @@
         pathfindInPlanning: false
         removeKeyOnFinish: false
 
-  # Succeed by doing nothing if we are in range so that we move on to the next task
+  # Succeed by doing nothing if already in range
+  # Without this we fail the precondition and fail the compound, failing the branch
   - tasks:
     - !type:HTNPrimitiveTask
       operator: !type:NoOperator
@@ -71,6 +73,7 @@
       operator: !type:InteractWithOperator
         expectDoAfter: true
         targetKey: Target
+    # Graciously pause for the DoAfter to finish
     - !type:HTNPrimitiveTask
       operator: !type:EnsureComponentOperator
         targetKey: Target
