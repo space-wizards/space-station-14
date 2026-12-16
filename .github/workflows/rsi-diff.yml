@@ -1,14 +1,10 @@
 name: Diff RSIs
 
 on:
-  pull_request:
+  pull_request_target:
     types: [ opened, reopened, synchronize, ready_for_review ]
     paths:
       - '**.rsi/**.png'
-
-permissions:
-  contents: read
-  issues: write # writes comment
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
@@ -18,6 +14,9 @@ jobs:
   diff:
     name: Diff
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write # writes comment
     steps:
       - name: Checkout
         uses: actions/checkout@v7
