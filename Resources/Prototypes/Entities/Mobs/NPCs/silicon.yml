@@ -82,8 +82,6 @@
   - type: MovementSpeedModifier
     baseWalkSpeed : 3
     baseSprintSpeed : 4
-  - type: Stamina
-    baseCritThreshold: 120
   - type: Destructible
     thresholds:
     - trigger:
@@ -192,6 +190,8 @@
         density: 20
         mask:
         - MobMask
+        layer:
+        - MobLayer
   - type: Construction
     graph: HonkBot
     node: bot
@@ -229,6 +229,8 @@
   - type: Construction
     graph: JonkBot
     node: bot
+  - type: Stamina
+    baseCritThreshold: 120
   - type: GhostRole
     makeSentient: true
     name: ghost-role-information-jonkbot-name
