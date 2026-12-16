@@ -12,7 +12,6 @@ using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.CustomControls;
 using Robust.Client.UserInterface.XAML;
 using Robust.Shared.Prototypes;
-using Robust.Shared.Reflection;
 using static Robust.Client.UserInterface.Controls.BaseButton;
 
 namespace Content.Client.Mapping;
@@ -20,7 +19,7 @@ namespace Content.Client.Mapping;
 [GenerateTypedNameReferences]
 public sealed partial class MappingScreen : InGameScreen
 {
-    [Dependency] private IReflectionManager _reflection = default!;
+    [Dependency] private IPlacementManager _placement = default!;
     [Dependency] private IPrototypeManager _prototype = default!;
 
     public DecalPlacementSystem DecalSystem = default!;
@@ -92,7 +91,7 @@ public sealed partial class MappingScreen : InGameScreen
             UpdateDecal();
         };
 
-        var modes = PlacementSystem.GetAllModeNames(_reflection);
+        var modes = _placement.AllModeNames;
         for (var i = 0; i < modes.Length; i++)
         {
             EntityPlacementMode.AddItem(modes[i], i);
