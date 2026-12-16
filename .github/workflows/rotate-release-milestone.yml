@@ -18,10 +18,6 @@ on:
         type: boolean
         default: true
 
-permissions:
-  contents: write
-  issues: write
-
 concurrency:
   group: rotate-release-milestone
   cancel-in-progress: false
@@ -30,6 +26,9 @@ jobs:
   rotate:
     name: Do staging cutoff, rotate release milestones
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
     env:
       RELEASE_BRANCH: staging
       REPO: ${{ github.repository }}
