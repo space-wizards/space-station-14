@@ -13,6 +13,98 @@ using Robust.Shared.Utility;
 
 namespace Content.Client.Body;
 
+//
+// Nubody Layers
+// =============
+//
+// OVERVIEW
+//
+// Layers are ordered like a tree. The root ordering is defined in the
+// BaseSpeciesLayers prototype and describes every base layer that can appear on a body.
+// These base layers are ordered, and must stay in that order even when not all of
+// them are present.
+//
+// Every visible organ has a main base layer, such as the chest layer for the torso organ.
+// Not every base layer has an organ. For example, the tail is
+// not an organ but still has a dedicated layer. These layers exist to order clothing
+// and markings.
+//
+// More layers can be added if a species requires them, they should be kept inside their category.
+// They will need to be added to BaseSpeciesLayers, HumanoidVisualLayers, and HumanoidVisualLayersExtension.Sublayers().
+//
+// Sprites exist on both the body entity and each organ entity:
+//   - The body always inherits all of BaseSpeciesLayers, since it may need to
+//     display any layer.
+//   - An organ only needs the layers it will actually use.
+//
+//
+// ORGAN LAYERS
+//
+// Each organ should define either one main organ layer or none in YAML. For example,
+// a torso starts with only the chest layer. This layer must match
+// VisualOrganComponent.Layer.
+//
+// Layers that depend on the main layer are then added with
+// HumanoidVisualLayersExtension.Sublayers() inside TryInitLayers().
+// Dependent layers must always sit below the main layer in the BaseSpeciesLayers
+// ordering.
+//
+// Markings may only use layers that their organ has declared as dependent layers.
+//
+//
+// ANCHOR LAYERS
+//
+// Many of the layers added to an organ are never textured themselves. On a torso,
+// the chest layer displays the chest sprite, but layers such as tail are unused.
+// They exist purely as anchors, so markings and damage overlays can attach their
+// own layers to them.
+//
+// To add a layer:
+//   1. Find the index of the parent layer. This might be 0 if it hangs off the
+//      main layer, or 2-3 if it hangs off something like the tail layer.
+//   2. Increment that index by one.
+//   3. Insert the new layer at the new index, which bumps every layer above it up by one.
+//   4. If needed repeat step 2 and 3 for as many layers as the system needs.
+//
+// This guarantees that marking and damage layers are drawn directly on top of
+// the organ they belong to.
+//
+// Core layers from BaseSpeciesLayers must never be removed. Layers added on top
+// of them can be removed and each system should be able to fully cleanup the layers added by them.
+//
+// The result of this anchoring is that the layers on a torso may look like this:
+//
+//     Chest Layer
+//     |   |-- Chest marking 1
+//     |   |-- Chest marking 2
+//     |   |-- Chest Brute damage overlay
+//     |   |-- Chest Burn damage overlay
+//     |-- UndergarmentBottom Layer
+//     |   |-- UndergarmentBottom marking 1
+//     |-- UndergarmentTop Layer
+//     |-- Overlay Layer
+//     |-- Tail Layer
+//         |-- Tail marking 1
+//
+//
+// APPLYING VISUALS
+//
+// Layers and textures are applied to both the body and the organ using the pattern:
+//
+//     ApplyVisual(Entity<Comp> ent, Entity<SpriteComp?> target)
+//
+// The target is either the body or the organ. The function finds the layers it
+// needs to change by key. Do not use indices, as they can change whenever another
+// system adds more layers.
+//
+// Each system should also provide an ApplyOrganVisual(Entity<Comp> ent) wrapper
+// which does a TryComp for the organ's sprite, then calls
+// ApplyVisual(ent, (ent.Owner, sprite)).
+//
+// TODO: VisualBodyComp stuff should always happen first. The ordering of the other comps should also be deterministic and definable.
+// TODO: Split this file out, each comp should be one file.
+//
+
 public sealed partial class VisualBodySystem : SharedVisualBodySystem
 {
     [Dependency] private IConfigurationManager _cfg = default!;
@@ -43,6 +135,9 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
         var query = AllEntityQuery<OrganComponent, VisualOrganMarkingsComponent>();
         while (query.MoveNext(out var ent, out var organComp, out var markingsComp))
         {
+            RemoveOrganMarkings((ent, markingsComp));
+            ApplyOrganMarkings((ent, markingsComp));
+
             if (organComp.Body is not { } body)
                 continue;
 
@@ -51,18 +146,83 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
         }
     }
 
+    [SubscribeLocalEvent]
+    private void OnCompStartup(Entity<VisualOrganComponent> ent, ref ComponentStartup args)
+    {
+        TryInitLayers(ent);
+        ApplyOrganVisual(ent);
+
+        if (Comp<OrganComponent>(ent).Body is not { } body)
+            return;
+
+        ApplyVisual(ent, body);
+
+        ent.Comp.OrganInitialized = true;
+    }
+
+    /// <summary>
+    /// This sets up the initial layers on an organ using <see cref="VisualOrganComponent.Layer"> and
+    /// <see cref="HumanoidVisualLayersExtension.Sublayers">.
+    /// </summary>
+    /// <param name="ent"> The organ without setup layers </param>
+    /// <returns> false if sprite comp not present or <see cref="VisualOrganComponent.Layer"> is not a <see cref="HumanoidVisualLayers">. </returns>
+    private bool TryInitLayers(Entity<VisualOrganComponent> ent)
+    {
+        if (ent.Comp.Layer is not HumanoidVisualLayers layer)
+            return false;
+
+        if (!TryComp<SpriteComponent>(ent.Owner, out var sprite))
+            return false;
+
+        if (!_sprite.LayerMapTryGet((ent.Owner, sprite), ent.Comp.Layer, out var baseIndex, false))
+        {
+            if (!_sprite.TryGetLayer((ent.Owner, sprite), 0, out _, false))
+                _sprite.AddBlankLayer((ent.Owner, sprite), index: 0);
+            _sprite.LayerMapSet((ent.Owner, sprite), ent.Comp.Layer, 0);
+        }
+
+        var layerIndex = baseIndex;
+
+        foreach (var subLayer in HumanoidVisualLayersExtension.Sublayers(layer))
+        {
+            if (_sprite.LayerMapTryGet((ent.Owner, sprite), subLayer, out var index, false))
+            {
+                layerIndex = index;
+                continue;
+            }
+            layerIndex++;
+            _sprite.AddBlankLayer((ent.Owner, sprite), index: layerIndex);
+            _sprite.LayerMapSet((ent.Owner, sprite), subLayer, layerIndex);
+        }
+        return true;
+    }
+
     private void OnOrganGotInserted(Entity<VisualOrganComponent> ent, ref OrganGotInsertedEvent args)
     {
+        if (!ent.Comp.OrganInitialized)
+            return;
+
         ApplyVisual(ent, args.Target);
     }
 
     private void OnOrganGotRemoved(Entity<VisualOrganComponent> ent, ref OrganGotRemovedEvent args)
     {
+        if (!ent.Comp.OrganInitialized)
+            return;
+
         RemoveVisual(ent, args.Target);
+
+        if (ent.Comp.RemoveOverlayOnDropped)
+            RemoveVisual(ent, ent, true);
     }
 
     private void OnOrganState(Entity<VisualOrganComponent> ent, ref AfterAutoHandleStateEvent args)
     {
+        if (!ent.Comp.OrganInitialized)
+            return;
+
+        ApplyOrganVisual(ent);
+
         if (Comp<OrganComponent>(ent).Body is not { } body)
             return;
 
@@ -70,18 +230,23 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
         ApplyVisual(ent, body);
     }
 
-    private void ApplyVisual(Entity<VisualOrganComponent> ent, EntityUid target)
+    private void ApplyVisual(Entity<VisualOrganComponent> ent, Entity<SpriteComponent?> target)
     {
+        if (!Resolve(target.Owner, ref target.Comp, false))
+            return;
+
         if (!_sprite.LayerMapTryGet(target, ent.Comp.Layer, out var index, true))
             return;
 
         _sprite.LayerSetData(target, index, ent.Comp.Data);
 
+        var targetSprite = new Entity<SpriteComponent>(target, target.Comp);
+
         var displacement = ent.Comp.Displacement;
         if (displacement != null && ProtoMan.Resolve(displacement, out var displacementProto))
         {
             _displacement.TryAddDisplacement(displacementProto.Displacement,
-                (target, Comp<SpriteComponent>(target)),
+                targetSprite,
                 index,
                 ent.Comp.Layer,
                 out _);
@@ -93,28 +258,74 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
         }
     }
 
-    private void RemoveVisual(Entity<VisualOrganComponent> ent, EntityUid target)
+    private void ApplyOrganVisual(Entity<VisualOrganComponent> ent)
+    {
+        if (!TryComp<SpriteComponent>(ent, out var sprite))
+            return;
+
+        if (!_sprite.LayerMapTryGet((ent.Owner, sprite), ent.Comp.Layer, out _, true))
+            return;
+
+        ApplyVisual(ent, (ent.Owner, sprite));
+    }
+
+    private void RemoveVisual(Entity<VisualOrganComponent> ent, EntityUid target, bool resetSprite = false)
     {
         if (!_sprite.LayerMapTryGet(target, ent.Comp.Layer, out var index, true))
             return;
 
-        _sprite.LayerSetRsiState(target, index, RSI.StateId.Invalid);
+        if (resetSprite && ent.Comp.ItemState != null)
+            _sprite.LayerSetRsiState(target, index, new RSI.StateId(ent.Comp.ItemState));
+        else
+            _sprite.LayerSetRsiState(target, index, RSI.StateId.Invalid);
 
         _displacement.EnsureDisplacementIsNotOnSprite((target, Comp<SpriteComponent>(target)), ent.Comp.Layer);
     }
 
+    [SubscribeLocalEvent]
+    private void OnCompStartup(Entity<VisualOrganMarkingsComponent> ent, ref ComponentStartup args)
+    {
+        if (TryComp<VisualOrganComponent>(ent, out var visual))
+            TryInitLayers((ent.Owner, visual));
+
+        ApplyOrganMarkings(ent);
+
+        if (Comp<OrganComponent>(ent).Body is not { } body)
+            return;
+
+        ApplyMarkings(ent, body);
+
+        ent.Comp.OrganInitialized = true;
+    }
+
     private void OnMarkingsGotInserted(Entity<VisualOrganMarkingsComponent> ent, ref OrganGotInsertedEvent args)
     {
+        if (!ent.Comp.OrganInitialized)
+            return;
+
+        ApplyOrganMarkings(ent);
         ApplyMarkings(ent, args.Target);
     }
 
     private void OnMarkingsGotRemoved(Entity<VisualOrganMarkingsComponent> ent, ref OrganGotRemovedEvent args)
     {
+        if (!ent.Comp.OrganInitialized)
+            return;
+
         RemoveMarkings(ent, args.Target);
+
+        if (ent.Comp.RemoveOverlayOnDropped)
+            RemoveOrganMarkings(ent);
     }
 
     private void OnMarkingsState(Entity<VisualOrganMarkingsComponent> ent, ref AfterAutoHandleStateEvent args)
     {
+        if (!ent.Comp.OrganInitialized)
+            return;
+
+        RemoveOrganMarkings(ent);
+        ApplyOrganMarkings(ent);
+
         if (Comp<OrganComponent>(ent).Body is not { } body)
             return;
 
@@ -126,6 +337,8 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
     {
         base.SetOrganColor(ent, color);
 
+        ApplyOrganVisual(ent);
+
         if (Comp<OrganComponent>(ent).Body is not { } body)
             return;
 
@@ -135,6 +348,12 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
     protected override void SetOrganMarkings(Entity<VisualOrganMarkingsComponent> ent, Dictionary<HumanoidVisualLayers, List<Marking>> markings, Dictionary<HumanoidVisualLayers, DisplacementData> displacement)
     {
         base.SetOrganMarkings(ent, markings, displacement);
+
+        if (!ent.Comp.OrganInitialized)
+            return;
+
+        RemoveOrganMarkings(ent);
+        ApplyOrganMarkings(ent);
 
         if (Comp<OrganComponent>(ent).Body is not { } body)
             return;
@@ -146,6 +365,8 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
     protected override void SetOrganAppearance(Entity<VisualOrganComponent> ent, PrototypeLayerData data, ProtoId<DisplacementDataPrototype>? displacement)
     {
         base.SetOrganAppearance(ent, data, displacement);
+
+        ApplyOrganVisual(ent);
 
         if (Comp<OrganComponent>(ent).Body is not { } body)
             return;
@@ -182,9 +403,31 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
 
             foreach (var marking in layerLimits.NudityDefault)
             {
-                yield return new(marking, 1);
+                if (!ProtoMan.Resolve(marking, out var proto))
+                    continue;
+
+                yield return proto.AsMarking();
             }
         }
+    }
+
+    private void ApplyOrganMarkings(Entity<VisualOrganMarkingsComponent> ent)
+    {
+        if (!TryComp<SpriteComponent>(ent, out var sprite) || !TryComp<VisualOrganComponent>(ent, out var visual))
+            return;
+
+        if (!_sprite.LayerMapTryGet((ent.Owner, sprite), visual.Layer, out _, true))
+            return;
+
+        ApplyMarkings(ent, (ent.Owner, sprite));
+    }
+
+    private void RemoveOrganMarkings(Entity<VisualOrganMarkingsComponent> ent)
+    {
+        if (!TryComp<SpriteComponent>(ent, out var sprite))
+            return;
+
+        RemoveMarkings(ent, (ent.Owner, sprite));
     }
 
     /// <summary>
@@ -214,7 +457,7 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
             applied.Add(marking);
         }
 
-        ent.Comp.AppliedMarkings = applied;
+        ent.Comp.AppliedMarkingsByTarget[target.Owner] = applied;
     }
 
     /// <summary>
@@ -370,7 +613,10 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
         if (!Resolve(target, ref target.Comp))
             return;
 
-        foreach (var marking in ent.Comp.AppliedMarkings)
+        if (!ent.Comp.AppliedMarkingsByTarget.Remove(target.Owner, out var appliedMarkings))
+            return;
+
+        foreach (var marking in appliedMarkings)
         {
             if (!_marking.TryGetMarking(marking, out var proto))
                 continue;
