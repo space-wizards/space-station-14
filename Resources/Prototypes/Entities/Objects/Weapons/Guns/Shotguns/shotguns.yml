@@ -155,7 +155,7 @@
   components:
   - type: BallisticAmmoProvider
     soundRack:
-      path: /Audio/Weapons/Guns/Cock/revolver_magout.ogg
+      path: /Audio/Weapons/Guns/MagOut/revolver_magout.ogg
       params:
         variation: 0.075
     proto: ShellShotgunBeanbag
@@ -229,7 +229,7 @@
     spread: 1.4
   - type: BallisticAmmoProvider
     soundRack:
-      path: /Audio/Weapons/Guns/Cock/revolver_magout.ogg
+      path: /Audio/Weapons/Guns/MagOut/revolver_magout.ogg
       params:
         variation: 0.075
     capacity: 2
@@ -247,7 +247,7 @@
   components:
   - type: BallisticAmmoProvider
     soundRack:
-      path: /Audio/Weapons/Guns/Cock/revolver_magout.ogg
+      path: /Audio/Weapons/Guns/MagOut/revolver_magout.ogg
       params:
         variation: 0.075
     proto: null
@@ -276,7 +276,7 @@
     fireRate: 4
   - type: BallisticAmmoProvider
     soundRack:
-      path: /Audio/Weapons/Guns/Cock/revolver_magout.ogg
+      path: /Audio/Weapons/Guns/MagOut/revolver_magout.ogg
       params:
         variation: 0.075
     capacity: 1
@@ -301,7 +301,7 @@
     fireRate: 2
   - type: BallisticAmmoProvider
     soundRack:
-      path: /Audio/Weapons/Guns/Cock/revolver_magout.ogg
+      path: /Audio/Weapons/Guns/MagOut/revolver_magout.ogg
       params:
         variation: 0.075
     capacity: 1
@@ -325,7 +325,7 @@
     fireRate: 4 #No reason to stifle the firerate since you have to manually reload every time anyways.
   - type: BallisticAmmoProvider
     soundRack:
-      path: /Audio/Weapons/Guns/Cock/revolver_magout.ogg
+      path: /Audio/Weapons/Guns/MagOut/revolver_magout.ogg
       params:
         variation: 0.075
     capacity: 1
