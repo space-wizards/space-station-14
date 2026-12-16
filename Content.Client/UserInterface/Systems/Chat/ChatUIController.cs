@@ -68,6 +68,7 @@ public sealed partial class ChatUIController : UIController
     private static readonly ProtoId<ColorPalettePrototype> ChatNamePalette = "ChatNames";
     private string[] _chatNameColors = default!;
     private bool _chatNameColorsEnabled;
+    private bool _chatNameColorsMoreChannelsEnabled;
     public bool ChatNameColorsEnabled { get; private set; }
 
     private ISawmill _sawmill = default!;
@@ -189,7 +190,9 @@ public sealed partial class ChatUIController : UIController
         _net.RegisterNetMessage<MsgDeleteChatMessagesBy>(OnDeleteChatMessagesBy);
         SubscribeNetworkEvent<DamageForceSayEvent>(OnDamageForceSay);
         _config.OnValueChanged(CCVars.ChatEnableColorName, (value) => { _chatNameColorsEnabled = value; });
+        _config.OnValueChanged(CCVars.ChatEnableColorNameMoreChannels, (value) => { _chatNameColorsMoreChannelsEnabled = value; });
         _chatNameColorsEnabled = _config.GetCVar(CCVars.ChatEnableColorName);
+        _chatNameColorsMoreChannelsEnabled = _config.GetCVar(CCVars.ChatEnableColorNameMoreChannels);
         ChatNameColorsEnabled = _chatNameColorsEnabled;
         _speechBubbleRoot = new LayoutContainer();
 
@@ -825,7 +828,10 @@ public sealed partial class ChatUIController : UIController
     public void ProcessChatMessage(ChatMessage msg, bool speechBubble = true)
     {
         // color the name unless it's something like "the old man"
-        if ((msg.Channel & ChatChannel.ChatNameColoringWhitelist) != 0 && _chatNameColorsEnabled)
+        var colorName = msg.Channel is ChatChannel.Local or ChatChannel.Whisper
+                        || (_chatNameColorsMoreChannelsEnabled
+                            && (msg.Channel & ChatChannel.ChatNameColoringWhitelist) != 0);
+        if (colorName && _chatNameColorsEnabled)
         {
             var grammar = _ent.GetComponentOrNull<GrammarComponent>(_ent.GetEntity(msg.SenderEntity));
             if (grammar is { ProperNoun: true }

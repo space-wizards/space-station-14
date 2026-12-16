@@ -18,6 +18,7 @@ public sealed partial class AccessibilityTab : Control
         RobustXamlLoader.Load(this);
 
         Control.AddOptionCheckBox(CCVars.ChatEnableColorName, EnableColorNameCheckBox);
+        Control.AddOptionCheckBox(CCVars.ChatEnableColorNameMoreChannels, EnableColorNameMoreChannelsCheckBox);
         Control.AddOptionCheckBox(CCVars.AccessibilityColorblindFriendly, ColorblindFriendlyCheckBox);
 
         Control.AddOptionCheckBox(CCVars.ReducedMotion, ReducedMotionCheckBox);
