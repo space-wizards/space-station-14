@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Content.Shared.Alert;
+using Content.Shared.Body.Systems;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
@@ -16,6 +17,7 @@ public sealed partial class MobThresholdSystem : EntitySystem
     [Dependency] private MobStateSystem _mobStateSystem = default!;
     [Dependency] private AlertsSystem _alerts = default!;
     [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private HealthSeveritySystem _severity = default!;
 
     public override void Initialize()
     {
@@ -24,7 +26,6 @@ public sealed partial class MobThresholdSystem : EntitySystem
 
         SubscribeLocalEvent<MobThresholdsComponent, ComponentShutdown>(MobThresholdShutdown);
         SubscribeLocalEvent<MobThresholdsComponent, ComponentStartup>(MobThresholdStartup);
-        SubscribeLocalEvent<MobThresholdsComponent, DamageChangedEvent>(OnDamaged);
         SubscribeLocalEvent<MobThresholdsComponent, MobStateChangedEvent>(OnThresholdsMobState);
     }
 
@@ -394,17 +395,9 @@ public sealed partial class MobThresholdSystem : EntitySystem
                 return;
             }
 
-            if (TryGetNextState(target, currentMobState, out var nextState, threshold) &&
-                TryGetPercentageForState(target, nextState.Value, _damageable.GetTotalDamage((target, damageable)), out var percentage))
-            {
-                percentage = FixedPoint2.Clamp(percentage.Value, 0, 1);
-
-                severity = (short) MathF.Round(
-                    MathHelper.Lerp(
-                        _alerts.GetMinSeverity(currentAlert),
-                        _alerts.GetMaxSeverity(currentAlert),
-                        percentage.Value.Float()));
-            }
+            severity = (short)(_severity.GetDamageSeverity(target,
+                currentMobState,
+                _alerts.GetSeverityRange(currentAlert)) + _alerts.GetMinSeverity(currentAlert));
             _alerts.ShowAlert(target, currentAlert, severity);
         }
         else
@@ -413,14 +406,15 @@ public sealed partial class MobThresholdSystem : EntitySystem
         }
     }
 
-    private void OnDamaged(EntityUid target, MobThresholdsComponent thresholds, DamageChangedEvent args)
+    [SubscribeLocalEvent]
+    private void OnDamaged(Entity<MobThresholdsComponent> ent, ref DamageChangedEvent args)
     {
-        if (!TryComp<MobStateComponent>(target, out var mobState))
+        if (!TryComp<MobStateComponent>(ent, out var mobState))
             return;
-        CheckThresholds(target, mobState, thresholds, args.Damageable, args.Origin);
-        var ev = new MobThresholdChecked(target, mobState, thresholds, args.Damageable);
-        RaiseLocalEvent(target, ref ev, true);
-        UpdateAlerts(target, mobState.CurrentState, thresholds, args.Damageable);
+        CheckThresholds(ent, mobState, ent.Comp, args.Damageable, args.Origin);
+        var ev = new MobThresholdChecked(ent, mobState, ent.Comp, args.Damageable);
+        RaiseLocalEvent(ent, ref ev, true);
+        UpdateAlerts(ent, mobState.CurrentState, ent.Comp, args.Damageable);
     }
 
     private void MobThresholdStartup(EntityUid target, MobThresholdsComponent thresholds, ComponentStartup args)
@@ -431,7 +425,7 @@ public sealed partial class MobThresholdSystem : EntitySystem
         UpdateAllEffects((target, thresholds, mobState, damageable), mobState.CurrentState);
     }
 
-    private void MobThresholdShutdown(EntityUid target, MobThresholdsComponent component, ComponentShutdown args)
+    private void MobThresholdShutdown(EntityUid target, MobThresholdsComponent component, ref ComponentShutdown args)
     {
         if (component.TriggersAlerts)
             _alerts.ClearAlertCategory(target, component.HealthAlertCategory);

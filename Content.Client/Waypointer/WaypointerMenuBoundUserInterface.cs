@@ -1,4 +1,4 @@
-﻿using Content.Client.UserInterface.Controls;
+using Content.Client.UserInterface.Controls;
 using Content.Shared.Actions.Components;
 using Content.Shared.Waypointer;
 using Content.Shared.Waypointer.Components;
@@ -65,7 +65,7 @@ public sealed partial class WaypointerMenuBoundUserinterface(EntityUid owner, En
             var toggleWaypointer = new RadialMenuActionOption<ProtoId<WaypointerPrototype>>(HandleRadialMenuClick, pair.Key)
             {
                 IconSpecifier = RadialMenuIconSpecifier.With(waypointerSprite),
-                ToolTip = Loc.GetString(pair.Value ? "waypointer-disable" : "waypointer-enable", ("waypointer", prototype.Name)),
+                ToolTip = Loc.GetString(pair.Value ? "waypointer-disable" : "waypointer-enable", ("waypointer", Loc.GetString(prototype.Name))),
             };
             options.Add(toggleWaypointer);
         }

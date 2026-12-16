@@ -1,0 +1,112 @@
+# Stings theoretically fall into other categories, but there are so many, might as well keep them in their own file.
+
+# Extract DNA
+- type: listing
+  id: ChangelingStingDna
+  name: changeling-catalog-sting-dna-name
+  description: changeling-catalog-sting-dna-desc
+  applyToMob: true
+  cost:
+    ChangelingDNA: 10
+  categories:
+  - ChangelingStoreStealth
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+  productAction: ActionChangelingStingDna
+
+# Blind Sting
+- type: listing
+  id: ChangelingStingBlind
+  name: changeling-catalog-blind-sting-name
+  description: changeling-catalog-blind-sting-desc
+  icon: { sprite: /Textures/Interface/Actions/changeling2.rsi, state: blind_sting }
+  applyToMob: true
+  cost:
+    ChangelingDNA: 10
+  categories:
+  - ChangelingStoreCombat
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+  productAction: ActionChangelingStingBlind
+
+# Cryo sting
+- type: listing
+  id: ChangelingStingCryogenic
+  name: changeling-catalog-cryogenic-sting-name
+  description: changeling-catalog-cryogenic-sting-desc
+  icon: { sprite: /Textures/Interface/Actions/changeling2.rsi, state: cryogenic_sting }
+  applyToMob: true
+  cost:
+    ChangelingDNA: 15
+  categories:
+  - ChangelingStoreCombat
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+  productAction: ActionChangelingStingCryogenic
+
+# Lethal sting
+- type: listing
+  id: ChangelingStingLead
+  name: changeling-catalog-lethal-sting-name
+  description: changeling-catalog-lethal-sting-desc
+  icon: { sprite: /Textures/Interface/Actions/changeling2.rsi, state: lethal_sting }
+  applyToMob: true
+  cost:
+    ChangelingDNA: 10
+  categories:
+  - ChangelingStoreUtility
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+  productAction: ActionChangelingStingLead
+
+# Mute sting
+- type: listing
+  id: ChangelingStingMute
+  name: changeling-catalog-mute-sting-name
+  description: changeling-catalog-mute-sting-desc
+  icon: { sprite: /Textures/Interface/Actions/changeling2.rsi, state: mute_sting }
+  applyToMob: true
+  cost:
+    ChangelingDNA: 15
+  categories:
+  - ChangelingStoreStealth
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+  productAction: ActionChangelingStingMute
+
+# Armblade sting
+- type: listing
+  id: ChangelingStingArmblade
+  name: changeling-catalog-armblade-sting-name
+  description: changeling-catalog-armblade-sting-desc
+  icon: { sprite: /Textures/Interface/Actions/changeling2.rsi, state: armblade_sting }
+  applyToMob: true
+  cost:
+    ChangelingDNA: 10
+  categories:
+  - ChangelingStoreUtility
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+  productAction: ActionChangelingStingArmblade
+
+# Hemotox sting
+- type: listing
+  id: ChangelingStingHemotoxin
+  name: changeling-catalog-hemotoxin-sting-name
+  description: changeling-catalog-hemotoxin-sting-desc
+  icon: { sprite: /Textures/Interface/Actions/changeling2.rsi, state: hemotoxin_sting }
+  applyToMob: true
+  cost:
+    ChangelingDNA: 15
+  categories:
+  - ChangelingStoreCombat
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+  productAction: ActionChangelingStingHemotoxin

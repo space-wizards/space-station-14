@@ -7,6 +7,7 @@ using Content.Server.Mind;
 using Content.Server.Roles.Jobs;
 using Content.Shared.Actions;
 using Content.Shared.CCVar;
+using Content.Shared.Chat;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Prototypes;
@@ -106,6 +107,7 @@ namespace Content.Server.Ghost
             SubscribeNetworkEvent<GhostnadoRequestEvent>(OnGhostnadoRequest);
             SubscribeNetworkEvent<WarpToRandomFollowedRequestEvent>(OnWarpToRandomFollowedRequest);
             SubscribeNetworkEvent<WarpToRandomRequestEvent>(OnWarpToRandomRequest);
+            SubscribeNetworkEvent<GhostChatWarpRequest>(OnGhostChatWarpRequest);
 
             SubscribeLocalEvent<GhostComponent, ToggleGhostHearingActionEvent>(OnGhostHearingAction);
             SubscribeLocalEvent<GhostComponent, InsertIntoEntityStorageAttemptEvent>(OnEntityStorageInsertAttempt);
@@ -223,7 +225,7 @@ namespace Content.Server.Ghost
             Dirty(uid, component);
         }
 
-        private void OnGhostShutdown(EntityUid uid, GhostComponent component, ComponentShutdown args)
+        private void OnGhostShutdown(EntityUid uid, GhostComponent component, ref ComponentShutdown args)
         {
             // Perf: If the entity is deleting itself, no reason to change these back.
             if (Terminating(uid))
@@ -305,6 +307,20 @@ namespace Content.Server.Ghost
 
             entity = sessionEntity;
             return true;
+        }
+
+        private void OnGhostChatWarpRequest(GhostChatWarpRequest msg, EntitySessionEventArgs args)
+        {
+            var warpEntity = msg.WarpEntity;
+            var warpTarget = GetEntity(warpEntity);
+
+            if (!CanGhostWarp(args.SenderSession, out var player))
+                return;
+
+            if (!CheckCanChatWarp(player, warpTarget))
+                return;
+
+            _follower.StartFollowingEntity(player, warpTarget);
         }
 
         private void OnGhostWarpsRequest(GhostWarpsRequestEvent msg, EntitySessionEventArgs args)
@@ -579,6 +595,37 @@ namespace Content.Server.Ghost
             return ghost;
         }
 
+        /// <summary>
+        /// Checks whether the given entity is capable of ghosting.
+        /// </summary>
+        /// <param name="uid">The entity.</param>
+        /// <param name="mindId">Their mind.</param>
+        /// <returns>True if the entity is capable of ghosting, otherwise False.</returns>
+        public bool CanEntityGhost(EntityUid uid, EntityUid? mindId = null)
+        {
+            // If no mind was provided we just use the last mind of the entity.
+            // Technically that is still what decides ghosting at that point.
+            if (mindId == null && _mind.TryGetLastMind(uid, out var mind))
+            {
+                if (mind.Value.Comp.PreventGhosting)
+                    return false;
+
+                mindId = mind.Value.Owner;
+            }
+
+            // Mindless entities, funnily enough, cannot ghost.
+            if (mindId == null)
+                return false;
+
+            var entityCancelEv = new GhostAttemptEvent(mindId.Value);
+            RaiseLocalEvent(uid, ref entityCancelEv);
+
+            if (entityCancelEv.Cancelled)
+                return false;
+
+            return true;
+        }
+
         public bool OnGhostAttempt(EntityUid mindId, bool canReturnGlobal, bool viaCommand = false, bool forced = false, MindComponent? mind = null)
         {
             if (!Resolve(mindId, ref mind))
@@ -594,14 +641,8 @@ namespace Content.Server.Ghost
                     _adminLog.Add(LogType.Mind, $"{ToPrettyString(playerEntity.Value):player} is attempting to ghost via command");
             }
 
-            if (playerEntity != null && !forced)
-            {
-                var entityCancelEv = new GhostAttemptEvent(mindId);
-                RaiseLocalEvent(playerEntity.Value, ref entityCancelEv);
-
-                if (entityCancelEv.Cancelled)
-                    return false;
-            }
+            if (playerEntity != null && !forced && !CanEntityGhost(playerEntity.Value, mindId))
+                return false;
 
             var handleEv = new GhostAttemptHandleEvent(mind, canReturnGlobal);
             RaiseLocalEvent(handleEv);

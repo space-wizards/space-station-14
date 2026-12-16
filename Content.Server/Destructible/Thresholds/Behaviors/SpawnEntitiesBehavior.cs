@@ -46,7 +46,7 @@ namespace Content.Server.Destructible.Thresholds.Behaviors
                 {
                     var count = minMax.Min >= minMax.Max
                         ? minMax.Min
-                        : system.Random.NextFloat(minMax.Min, minMax.Max + 1);
+                        : system.Random.NextFloat(minMax.Min, minMax.Max);
 
                     if (count == 0)
                         continue;

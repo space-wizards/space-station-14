@@ -231,6 +231,8 @@
 - type: entity
   parent: CrateRodentCage
   id: CrateNPCHamster
+  name: hamster cage
+  description: A cage containing a single hamster.
   suffix: Filled
   components:
   - type: EntityTableContainerFill
