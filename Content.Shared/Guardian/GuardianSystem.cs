@@ -9,7 +9,7 @@ using Content.Shared.Hands.EntitySystems;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
-using Content.Shared.Mech.EntitySystems;
+using Content.Shared.Mech;
 using Content.Shared.Mobs;
 using Content.Shared.Popups;
 using Robust.Shared.Audio.Systems;
@@ -79,7 +79,7 @@ public sealed partial class GuardianSystem : EntitySystem
         if (!_guardianHostQuery.TryComp(ent.Comp.Host, out GuardianHostComponent? hostComponent) ||
             TerminatingOrDeleted(ent.Owner))
         {
-            PredictedQueueDel(ent.Owner);
+            QueueDel(ent.Owner);
             ent.Comp.Host = null;
             Dirty(ent);
             return;
@@ -94,7 +94,7 @@ public sealed partial class GuardianSystem : EntitySystem
         var host = ent.Comp.Host;
         if (!_guardianHostQuery.HasComp(host))
         {
-            PredictedQueueDel(ent.Owner);
+            QueueDel(ent.Owner);
             ent.Comp.Host = null;
             Dirty(ent);
             return;
@@ -107,6 +107,11 @@ public sealed partial class GuardianSystem : EntitySystem
     private void OnHostInit(Entity<GuardianHostComponent> ent, ref ComponentInit args)
     {
         ent.Comp.GuardianContainer = _container.EnsureContainer<ContainerSlot>(ent.Owner, "GuardianContainer");
+    }
+
+    [SubscribeLocalEvent]
+    private void OnHostMapInit(Entity<GuardianHostComponent> ent, ref MapInitEvent args)
+    {
         _action.AddAction(ent.Owner, ref ent.Comp.ActionEntity, ent.Comp.Action);
     }
 
@@ -120,7 +125,7 @@ public sealed partial class GuardianSystem : EntitySystem
         if (HasComp<HandsComponent>(guardian))
             _gibbing.Gib(ent.Comp.HostedGuardian.Value);
 
-        PredictedQueueDel(guardian);
+        QueueDel(guardian);
         ent.Comp.HostedGuardian = null;
         PredictedDel(ent.Comp.ActionEntity);
         ent.Comp.ActionEntity = null;

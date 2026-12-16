@@ -78,7 +78,7 @@ public sealed partial class FoodSequenceSystem : SharedFoodSequenceSystem
             return true;
 
         Metamorf(start, _random.Pick(availableRecipes)); //In general, if there's more than one recipe, the yml-guys screwed up. Maybe some kind of unit test is needed.
-        PredictedQueueDel(start.Owner);
+        QueueDel(start.Owner);
         return true;
     }
 
@@ -136,13 +136,17 @@ public sealed partial class FoodSequenceSystem : SharedFoodSequenceSystem
         }
 
         //Generate new visual layer
-        var flip = start.Comp.AllowHorizontalFlip && _random.Prob(0.5f);
+        var canFlip = start.Comp.AllowHorizontalFlip && elementIndexed.CanFlip;
+        var flip = canFlip && _random.Prob(0.5f);
+
+        var offset = elementIndexed.Offset;
+        if (elementIndexed.UseRandomOffset)
+            offset += _random.NextVector2Box(start.Comp.MinLayerOffset.X, start.Comp.MinLayerOffset.Y, start.Comp.MaxLayerOffset.X, start.Comp.MaxLayerOffset.Y);
+
         var layer = new FoodSequenceVisualLayer(elementIndexed,
             _random.Pick(elementIndexed.Sprites),
             new Vector2(flip ? -elementIndexed.Scale.X : elementIndexed.Scale.X, elementIndexed.Scale.Y),
-            new Vector2(
-                _random.NextFloat(start.Comp.MinLayerOffset.X, start.Comp.MaxLayerOffset.X),
-                _random.NextFloat(start.Comp.MinLayerOffset.Y, start.Comp.MaxLayerOffset.Y))
+            offset
         );
 
         start.Comp.FoodLayers.Add(layer);
@@ -160,7 +164,7 @@ public sealed partial class FoodSequenceSystem : SharedFoodSequenceSystem
         var ev = new FoodSequenceIngredientAddedEvent(start, element, elementProto, user);
         RaiseLocalEvent(start, ev);
 
-        PredictedQueueDel(element.Owner);
+        QueueDel(element.Owner);
         return true;
     }
 

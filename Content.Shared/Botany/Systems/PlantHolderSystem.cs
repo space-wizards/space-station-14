@@ -16,6 +16,12 @@ public sealed partial class PlantHolderSystem : EntitySystem
 
     [Dependency] private EntityQuery<PlantComponent> _plantQuery;
 
+    public override void Initialize()
+    {
+        base.Initialize();
+        InitializeRelay();
+    }
+
     [SubscribeLocalEvent]
     private void OnCloning(Entity<PlantHolderComponent> ent, ref CloningEvent args)
     {
@@ -30,7 +36,7 @@ public sealed partial class PlantHolderSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnDamageDealt(Entity<PlantHolderComponent> ent, ref DamageDealtEvent args)
     {
-        AdjustsHealth(ent.AsNullable(), -args.Damage.GetTotal().Float());
+        AdjustsHealth(ent.AsNullable(), -args.Total.Float());
     }
 
     /// <summary>

@@ -8,6 +8,23 @@
 
 - type: entity
   parent: BaseMechAction
+  id: ActionMechToggleLight
+  name: Toggle mech lights
+  description: Toggle the mech lights on and off
+  components:
+  - type: Sprite
+    sprite: Interface/Actions/actions_mecha.rsi
+    layers:
+    - state: mech_lights_off
+      map: [ "enum.ActionVisuals.Icon" ]
+    - state: mech_lights_on
+      map: [ "enum.ActionVisuals.IconToggled" ]
+      visible: false
+  - type: InstantAction
+    event: !type:ToggleActionEvent
+
+- type: entity
+  parent: BaseMechAction
   id: ActionMechCycleEquipment
   name: Cycle
   description: Cycles currently selected equipment
