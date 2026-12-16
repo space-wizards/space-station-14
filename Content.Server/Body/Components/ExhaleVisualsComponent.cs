@@ -1,6 +1,8 @@
 using System.Numerics;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
+using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
+using DrawDepthTag = Robust.Shared.GameObjects.DrawDepth;
 
 namespace Content.Server.Body.Components;
 
@@ -29,6 +31,6 @@ public sealed partial class ExhaleVisualsData
     [DataField]
     public Vector2 Offset;
 
-    [DataField]
-    public int DrawDepth;
+    [DataField(customTypeSerializer: typeof(ConstantSerializer<DrawDepthTag>))]
+    internal int DrawDepth = DrawDepthTag.Default;
 }

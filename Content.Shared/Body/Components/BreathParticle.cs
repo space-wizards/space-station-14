@@ -1,5 +1,6 @@
 using System.Numerics;
 using Robust.Shared.GameStates;
+using Robust.Shared.Map;
 using Robust.Shared.Serialization;
 
 namespace Content.Shared.Body.Components;
@@ -20,4 +21,11 @@ public sealed partial class BreathParticleComponent : Component
 }
 
 [Serializable, NetSerializable]
-public sealed class SendEv : EntityEventArgs;
+public sealed class SendEv(NetCoordinates position, Vector2 offset, int drawDepth) : EntityEventArgs
+{
+    public NetCoordinates Position = position;
+
+    public Vector2 Offset = offset;
+
+    public int DrawDepth = drawDepth;
+}

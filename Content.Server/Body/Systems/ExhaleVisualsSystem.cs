@@ -14,10 +14,6 @@ namespace Content.Server.Body.Systems;
 /// </summary>
 public sealed partial class ServerExhaleVisualsSystem : EntitySystem
 {
-    [Dependency] private InventorySystem _invSys = default!;
-    [Dependency] private TransformSystem _xform = default!;
-    [Dependency] private InternalsSystem _internals = default!;
-
     [Dependency] private EntityQuery<InternalsComponent> _internalsQuery;
 
     [SubscribeLocalEvent]
@@ -44,16 +40,8 @@ public sealed partial class ServerExhaleVisualsSystem : EntitySystem
             break;
         }
 
-        var coords = _xform.GetMapCoordinates(ent, xform);
-
-        var spawned = Spawn(ent.Comp.SpawnId, coords);
-        var particleComp = EnsureComp<BreathParticleComponent>(spawned);
-        particleComp.Offset = entOffset;
-        particleComp.DrawDepth = entDrawDepth;
-        Dirty(spawned, particleComp);
-
         var filter = Filter.Pvs(ent);
-        var ev = new SendEv();
+        var ev = new SendEv(GetNetCoordinates(xform.Coordinates), entOffset, entDrawDepth);
         RaiseNetworkEvent(ev, filter);
     }
 }

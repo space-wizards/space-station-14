@@ -17,17 +17,17 @@ public sealed partial class ClientExhaleVisualsSystem : EntitySystem
     [Dependency] private EntityQuery<SpriteComponent> _spriteQuery;
     [Dependency] private EntityQuery<AnimationPlayerComponent> _animationQuery;
 
-    [SubscribeLocalEvent]
+    [SubscribeNetworkEvent]
     private void OnMapInit(SendEv args)
     {
-        if (TerminatingOrDeleted(ent))
-            return;
+        var coords = GetCoordinates(args.Position);
+        var spawned = SpawnAtPosition("EffectColdBreath", coords);
 
-        var xform = Transform(ent);
-        var sprite = _spriteQuery.Comp(ent);
+        var xform = Transform(spawned);
+        var sprite = _spriteQuery.Comp(spawned);
 
-        _sprite.SetDrawDepth((ent, sprite), ent.Comp.DrawDepth);
-        _sprite.SetOffset((ent, sprite), ent.Comp.Offset);
+        _sprite.SetDrawDepth((spawned, sprite), args.DrawDepth);
+        _sprite.SetOffset((spawned, sprite), args.Offset);
 
         var animation = new Animation
         {
@@ -59,6 +59,6 @@ public sealed partial class ClientExhaleVisualsSystem : EntitySystem
             },
         };
 
-        _animation.Play((ent.Owner, _animationQuery.Comp(ent)), animation, "BreathParticleAnimation");
+        _animation.Play((spawned, _animationQuery.Comp(spawned)), animation, "BreathParticleAnimation");
     }
 }
