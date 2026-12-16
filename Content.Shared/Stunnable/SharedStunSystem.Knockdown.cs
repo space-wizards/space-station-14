@@ -63,7 +63,7 @@ public abstract partial class SharedStunSystem
 
         // Crawling
         SubscribeLocalEvent<CrawlerComponent, KnockedDownRefreshEvent>(OnKnockdownRefresh);
-        SubscribeLocalEvent<CrawlerComponent, DamageChangedEvent>(OnDamaged);
+        SubscribeLocalEvent<CrawlerComponent, DamageDealtEvent>(OnDamaged);
         SubscribeLocalEvent<KnockedDownComponent, WeightlessnessChangedEvent>(OnWeightlessnessChanged);
         SubscribeLocalEvent<KnockedDownComponent, DidEquipHandEvent>(OnHandEquipped);
         SubscribeLocalEvent<KnockedDownComponent, DidUnequipHandEvent>(OnHandUnequipped);
@@ -105,6 +105,16 @@ public abstract partial class SharedStunSystem
     }
 
     #region Startup and Shutdown
+    [SubscribeLocalEvent]
+    private void OnCrawlerShutdown(Entity<CrawlerComponent> entity, ref ComponentShutdown args)
+    {
+        if (args.LifeStage >= EntityLifeStage.Terminating)
+            return;
+
+        // hate. let me tell you how much i hate...
+        // this may have unforseen consequences. blame scar
+        ForceStandUp((entity.Owner, null), true);
+    }
 
     private void OnKnockInit(Entity<KnockedDownComponent> entity, ref ComponentInit args)
     {
@@ -344,7 +354,7 @@ public abstract partial class SharedStunSystem
 
         if (ev.Message != null)
         {
-            _popup.PopupClient(ev.Message.Value.Item1, entity, entity, ev.Message.Value.Item2);
+            _popup.PopupEntity(ev.Message.Value.Item1, entity, entity, ev.Message.Value.Item2);
         }
 
         return !ev.Cancelled;
@@ -374,7 +384,7 @@ public abstract partial class SharedStunSystem
         if (!IntersectingStandingColliders(entity.Owner))
             return false;
 
-        _popup.PopupClient(Loc.GetString("knockdown-component-stand-no-room"), entity, entity, PopupType.SmallCaution);
+        _popup.PopupEntity(Loc.GetString("knockdown-component-stand-no-room"), entity, entity, PopupType.SmallCaution);
         SetAutoStand(entity.Owner);
         return true;
 
@@ -388,7 +398,7 @@ public abstract partial class SharedStunSystem
         ForceStandUp(user);
     }
 
-    public void ForceStandUp(Entity<KnockedDownComponent?> entity)
+    public void ForceStandUp(Entity<KnockedDownComponent?> entity, bool popUp = true)
     {
         if (!Resolve(entity, ref entity.Comp, false))
             return;
@@ -402,7 +412,7 @@ public abstract partial class SharedStunSystem
         if (!_hands.TryGetEmptyHand(entity.Owner, out _))
             return;
 
-        if (!TryForceStand(entity.Owner))
+        if (!TryForceStand(entity.Owner, popUp))
             return;
 
         // If we have a DoAfter, cancel it
@@ -425,7 +435,7 @@ public abstract partial class SharedStunSystem
         args.Handled = true;
     }
 
-    private bool TryForceStand(Entity<StaminaComponent?> entity)
+    private bool TryForceStand(Entity<StaminaComponent?> entity, bool popUp)
     {
         // Can't force stand if no Stamina.
         if (!Resolve(entity, ref entity.Comp, false))
@@ -436,11 +446,13 @@ public abstract partial class SharedStunSystem
 
         if (!Stamina.TryTakeStamina(entity, ev.Stamina, entity.Comp, visual: true))
         {
-            _popup.PopupClient(Loc.GetString("knockdown-component-pushup-failure"), entity, entity, PopupType.MediumCaution);
+            if (popUp)
+                _popup.PopupEntity(Loc.GetString("knockdown-component-pushup-failure"), entity, entity, PopupType.MediumCaution);
+
             return false;
         }
 
-        _popup.PopupClient(Loc.GetString("knockdown-component-pushup-success"), entity, entity);
+        _popup.PopupEntity(Loc.GetString("knockdown-component-pushup-success"), entity, entity);
         _audio.PlayPredicted(entity.Comp.ForceStandSuccessSound, entity.Owner, entity.Owner, AudioParams.Default.WithVariation(0.025f).WithVolume(5f));
 
         return true;
@@ -493,13 +505,13 @@ public abstract partial class SharedStunSystem
 
     #region Crawling
 
-    private void OnDamaged(Entity<CrawlerComponent> entity, ref DamageChangedEvent args)
+    private void OnDamaged(Entity<CrawlerComponent> entity, ref DamageDealtEvent args)
     {
         // We only want to extend our knockdown timer if it would've prevented us from standing up
-        if (!args.InterruptsDoAfters || !args.DamageIncreased || args.DamageDelta == null || GameTiming.ApplyingState)
+        if (!args.InterruptsDoAfters || !args.AnyPositive || GameTiming.ApplyingState)
             return;
 
-        if (args.DamageDelta.GetTotal() >= entity.Comp.KnockdownDamageThreshold)
+        if (args.Total >= entity.Comp.KnockdownDamageThreshold)
             RefreshKnockdownTime(entity.Owner, entity.Comp.DefaultKnockedDuration);
     }
 
@@ -607,8 +619,8 @@ public abstract partial class SharedStunSystem
         ent.Comp.FrictionModifier = ev.FrictionModifier;
         Dirty(ent);
 
-        _movementSpeedModifier.RefreshMovementSpeedModifiers(ent);
-        _movementSpeedModifier.RefreshFrictionModifiers(ent);
+        _movementSpeedModifier.RefreshMovementSpeedModifiers(ent.Owner);
+        _movementSpeedModifier.RefreshFrictionModifiers(ent.Owner);
     }
 
     private void OnRefreshKnockedSpeed(Entity<KnockedDownComponent> entity, ref RefreshMovementSpeedModifiersEvent args)
