@@ -21,11 +21,13 @@ public sealed partial class BreathParticleComponent : Component
 }
 
 [Serializable, NetSerializable]
-public sealed class SendEv(NetCoordinates position, Vector2 offset, int drawDepth) : EntityEventArgs
+public sealed class SendEv(NetCoordinates position, Vector2 offset, int drawDepth, Direction direction) : EntityEventArgs
 {
     public NetCoordinates Position = position;
 
     public Vector2 Offset = offset;
 
     public int DrawDepth = drawDepth;
+
+    public Direction Direction = direction;
 }

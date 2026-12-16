@@ -198,13 +198,13 @@
         offset: 0.15, 0.2
         drawDepth: Effects
       South:
-        offset: 0, 0.30
+        offset: 0, 0.2
         drawDepth: Effects
       West:
-        offset: -0.1, 0.30
+        offset: -0.15, 0.2
         drawDepth: Effects
       North:
-        offset: 0, 0.30
+        offset: 0, 0.2
         drawDepth: Mobs
 
 - type: entity

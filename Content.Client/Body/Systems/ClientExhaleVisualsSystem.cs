@@ -29,9 +29,21 @@ public sealed partial class ClientExhaleVisualsSystem : EntitySystem
         _sprite.SetDrawDepth((spawned, sprite), args.DrawDepth);
         _sprite.SetOffset((spawned, sprite), args.Offset);
 
+        var animationOffset = new Vector2(0, .1f);
+
+        switch (args.Direction)
+        {
+            case Direction.East:
+                animationOffset.X += .05f;
+                break;
+            case Direction.West:
+                animationOffset.X -= .05f;
+                break;
+        }
+
         var animation = new Animation
         {
-            Length = TimeSpan.FromSeconds(1),
+            Length = TimeSpan.FromSeconds(1.5f),
             AnimationTracks =
             {
                 new AnimationTrackComponentProperty
@@ -41,18 +53,30 @@ public sealed partial class ClientExhaleVisualsSystem : EntitySystem
                     KeyFrames =
                     {
                         new AnimationTrackProperty.KeyFrame(sprite.Scale, 0f),
-                        new AnimationTrackProperty.KeyFrame(new Vector2(0f), 1f),
+                        new AnimationTrackProperty.KeyFrame(sprite.Scale * 1.5f, .5f),
+                        new AnimationTrackProperty.KeyFrame(new Vector2(0), 1.5f),
+                    },
+                    InterpolationMode = AnimationInterpolationMode.Cubic,
+                },
+                new AnimationTrackComponentProperty
+                {
+                    ComponentType = typeof(SpriteComponent),
+                    Property = nameof(SpriteComponent.Rotation),
+                    KeyFrames =
+                    {
+                        new AnimationTrackProperty.KeyFrame(sprite.Rotation, 0f),
+                        new AnimationTrackProperty.KeyFrame(sprite.Rotation + 180f, 1.5f),
                     },
                     InterpolationMode = AnimationInterpolationMode.Cubic,
                 },
                 new AnimationTrackComponentProperty
                 {
                     ComponentType = typeof(TransformComponent),
-                    Property = nameof(TransformComponent.LocalRotation),
+                    Property = nameof(TransformComponent.LocalPosition),
                     KeyFrames =
                     {
-                        new AnimationTrackProperty.KeyFrame(xform.LocalRotation, 0f),
-                        new AnimationTrackProperty.KeyFrame(xform.LocalRotation + 90f, 1f),
+                        new AnimationTrackProperty.KeyFrame(xform.LocalPosition, 0f),
+                        new AnimationTrackProperty.KeyFrame(xform.LocalPosition + animationOffset, 1.5f),
                     },
                     InterpolationMode = AnimationInterpolationMode.Cubic,
                 },

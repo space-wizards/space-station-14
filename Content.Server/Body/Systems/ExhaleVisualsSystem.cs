@@ -41,7 +41,7 @@ public sealed partial class ServerExhaleVisualsSystem : EntitySystem
         }
 
         var filter = Filter.Pvs(ent);
-        var ev = new SendEv(GetNetCoordinates(xform.Coordinates), entOffset, entDrawDepth);
+        var ev = new SendEv(GetNetCoordinates(xform.Coordinates), entOffset, entDrawDepth, entDir);
         RaiseNetworkEvent(ev, filter);
     }
 }
