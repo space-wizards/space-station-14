@@ -68,14 +68,16 @@ public sealed partial class ReplaySpectatorSystem
         _mover.LerpRotation(player, mover, frameTime);
 
         var effectiveDir = Direction;
-        if ((Direction & DirectionFlag.North) != 0)
-            effectiveDir &= ~DirectionFlag.South;
+        if ((Direction & DirectionFlag.North) != 0 && (Direction & DirectionFlag.South) != 0)
+            effectiveDir &= ~(DirectionFlag.North | DirectionFlag.South);
 
-        if ((Direction & DirectionFlag.East) != 0)
-            effectiveDir &= ~DirectionFlag.West;
+        if ((Direction & DirectionFlag.East) != 0 && (Direction & DirectionFlag.West) != 0)
+            effectiveDir &= ~(DirectionFlag.East | DirectionFlag.West);
 
-        var query = GetEntityQuery<TransformComponent>();
-        var xform = query.GetComponent(player);
+        if (effectiveDir == DirectionFlag.None)
+            return;
+
+        var xform = Transform(player);
         var pos = _transform.GetWorldPosition(xform);
 
         if (!xform.ParentUid.IsValid())

@@ -1,0 +1,94 @@
+- type: entity
+  id: MysteryFigureBoxTrash
+  parent: BaseItem
+  name: unfolded cardboard box
+  description: A small, unfolded cardboard toy box.
+  components:
+  - type: PhysicalComposition
+    materialComposition:
+      Cardboard: 50
+  - type: Sprite
+    sprite: Objects/Fun/figurines.rsi
+    state: fig_box_unfolded
+  - type: Tag
+    tags:
+    - Trash
+  - type: SpaceGarbage
+
+- type: entity
+  parent: BaseItem
+  id: MysteryFigureBox
+  name: mystery spacemen minifigure box
+  description: A box containing a mystery minifigure. The side of the box depicts a few blacked-out 'rare' figures, including one with a large, non-humanoid shilouette.
+  components:
+  - type: Sprite
+    sprite: Objects/Fun/figurines.rsi
+    layers:
+      - state: fig_box
+  - type: TriggerOnActivate
+  - type: DeleteOnTrigger
+  - type: EmitSoundOnTrigger
+    positional: true
+    predicted: true
+    sound:
+      path: /Audio/Effects/unwrap.ogg
+  - type: SpawnEntityTableOnTrigger
+    useMapCoords: true
+    table: !type:AllSelector
+      children:
+      - id: MysteryFigureBoxTrash
+      - !type:NestedSelector
+        tableId: AllFigurinesTable
+
+- type: entity
+  parent: BaseItem
+  id: MysteryLighterBox
+  name: Novelty lighter mystery box
+  suffix: Filled
+  description: A box of discontinued promotional lighters, many of which have since been declared "contraband".
+  components:
+  - type: Sprite
+    sprite: Objects/Fun/figurines.rsi
+    layers:
+    - state: fig_box
+  - type: SpawnTableOnUse
+    table: !type:AllSelector
+      children:
+      - !type:GroupSelector
+        children:
+        - id: HonkCoFlippo
+        - id: WaffleCoFlippo
+          weight: 0.35
+        - id: NanotrasenFlippo
+          weight: 0.25
+        - id: DonkcoLighter
+          weight: 0.25
+        - id: CybersunFlippo
+          weight: 0.15
+        - id: InterdyneFlippo
+          weight: 0.15
+        - id: GorlexMatchbox
+          weight: 0.15
+        - id: SyndicateFlippo
+          weight: 0.15
+        - id: SpiderclanFlippo
+          weight: 0.15
+      - id: MysteryFigureBoxTrash
+
+- type: entity
+  parent: MysteryLighterBox
+  id: UplinkLighterBox
+  suffix: Uplink
+  components:
+  - type: SpawnTableOnUse
+    table: !type:AllSelector
+      children:
+      - !type:GroupSelector
+        children:
+        - id: CybersunFlippo
+        - id: InterdyneFlippo
+        - id: WaffleCoFlippo
+        - id: GorlexMatchbox
+        - id: DonkcoLighter
+        - id: SyndicateFlippo
+      - id: MysteryFigureBoxTrash

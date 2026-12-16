@@ -1,21 +1,13 @@
 - type: entity
-  parent: BaseItem
-  id: DoorRemoteDefault
-  name: door remote
-  description: A gadget which can open and bolt doors remotely.
   abstract: true
+  id: DoorRemoteOptionsBase
   components:
-  - type: Sprite
-    sprite: Objects/Devices/door_remote.rsi
-  - type: Item
-    storedRotation: -90
-  - type: Access
   - type: DoorRemote
     options:
     - mode: OpenClose
       tooltip: door-remote-open-close-text
       icon:
-        sprite: /Textures/Structures/Doors/Airlocks/Standard/basic.rsi
+        sprite: /Textures/Structures/Doors/Airlocks/Standard/airlock-base.rsi
         state: assembly
     - mode: ToggleBolts
       tooltip: door-remote-toggle-bolt-text
@@ -27,8 +19,34 @@
       icon:
         sprite: /Textures/Interface/Actions/actions_ai.rsi
         state: emergency_on
+
+- type: entity
+  abstract: true
+  id: DoorRemoteOptionsCanElectrifyDoors
+  components:
+  - type: DoorRemote
+    options:
+    - mode: ToggleOvercharge
+      tooltip: door-remote-toggle-eletrify-text
+      icon:
+        sprite: /Textures/Interface/Actions/actions_ai.rsi
+        state: door_overcharge_on
+
+- type: entity
+  parent: [ BaseItem, DoorRemoteOptionsBase ]
+  id: DoorRemoteDefault
+  name: door remote
+  description: A gadget which can open and bolt doors remotely.
+  abstract: true
+  components:
+  - type: Sprite
+    sprite: Objects/Devices/door_remote.rsi
+  - type: Item
+    storedRotation: -90
+  - type: Access
   - type: StealTarget
-    stealGroup: DoorRemote
+    stealGroup:
+    - DoorRemote
   - type: ActivatableUI
     inHandsOnly: true
     key: enum.DoorRemoteUiKey.Key
@@ -36,6 +54,11 @@
     interfaces:
       enum.DoorRemoteUiKey.Key:
         type: DoorRemoteBoundUserInterface
+
+- type: entity
+  parent: [ DoorRemoteDefault, DoorRemoteOptionsCanElectrifyDoors ]
+  id: DoorRemoteCanEletrifyDoors
+  abstract: true
 
 - type: entity
   parent: [DoorRemoteDefault, BaseCommandContraband]
@@ -184,9 +207,10 @@
     - Engineering
 
 - type: entity
-  parent: [DoorRemoteDefault, BaseCommandContraband]
+  parent: [DoorRemoteCanEletrifyDoors, BaseCommandContraband]
   id: DoorRemoteAll
   name: super door remote
+  description: A gadget which can open and bolt doors remotely. This one works even on wooden doors!
   suffix: Admeme
   components:
   - type: Sprite
@@ -198,6 +222,8 @@
       color: "#22871a"
   - type: DoorRemote
     includeUserAccess: true
+    requireInRangeUnoccluded: false
+    requireTagWhitelist: false
   - type: Access
     groups:
     - AllAccess
@@ -209,7 +235,7 @@
     - Xenoborg
 
 - type: entity
-  parent: [ DoorRemoteDefault, BaseXenoborgContraband ]
+  parent: [DoorRemoteCanEletrifyDoors, BaseXenoborgContraband]
   id: DoorRemoteXenoborg
   name: xenoborg door remote
   components:

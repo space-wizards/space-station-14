@@ -4,6 +4,7 @@
     - disconnect
     - help
     - list
+    - loglevel
     - quit
     - hardquit
     - svbind
@@ -73,7 +74,9 @@
     - localdelete
     - fullstatereset
     - dumpentities
+    - showwallmounts
     - showaccessreaders
+    - quickinspect
 
 - Flags: MAPPING
   Commands:
@@ -83,6 +86,7 @@
     - showsubfloorforever
     - toggleautosave
     - toggledecals
+    - showwallmounts
     - showaccessreaders
 
 - Flags: QUERY
@@ -94,3 +98,7 @@
 - Flags: ADMINCHAT
   Commands:
     - achatwindow
+
+- Flags: ADMIN
+  Commands:
+    - admin_overlay

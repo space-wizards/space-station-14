@@ -1,18 +1,18 @@
-using Content.Server.Atmos.EntitySystems;
 using Content.Shared.Anomaly.Components;
 using Content.Shared.Anomaly.Effects.Components;
 using Content.Shared.Atmos.Components;
+using Content.Shared.Atmos.EntitySystems;
 using Robust.Shared.Map;
 
 namespace Content.Server.Anomaly.Effects;
 
 /// <summary>
-/// This handles <see cref="PyroclasticAnomalyComponent"/> and the events from <seealso cref="AnomalySystem"/>
+/// This handles <see cref="PyroclasticAnomalyComponent"/> and the events from <seealso cref="ServerAnomalySystem"/>
 /// </summary>
-public sealed class PyroclasticAnomalySystem : EntitySystem
+public sealed partial class PyroclasticAnomalySystem : EntitySystem
 {
-    [Dependency] private readonly EntityLookupSystem _lookup = default!;
-    [Dependency] private readonly FlammableSystem _flammable = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private FlammableSystem _flammable = default!;
 
     /// <inheritdoc/>
     public override void Initialize()
@@ -43,7 +43,7 @@ public sealed class PyroclasticAnomalySystem : EntitySystem
         {
             var ent = flammable.Owner;
             var stackAmount = 1 + (int) (severity / 0.15f);
-            _flammable.AdjustFireStacks(ent, stackAmount, flammable);
+            _flammable.AdjustFireStacks((ent, flammable), stackAmount);
             _flammable.Ignite(ent, uid, flammable);
         }
     }

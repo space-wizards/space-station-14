@@ -6,11 +6,11 @@ using Content.Shared.PDA;
 
 namespace Content.Server.Access.Systems;
 
-public sealed class IdBindSystem : EntitySystem
+public sealed partial class IdBindSystem : EntitySystem
 {
-    [Dependency] private readonly IdCardSystem _cardSystem = default!;
-    [Dependency] private readonly PdaSystem _pdaSystem = default!;
-    [Dependency] private readonly InventorySystem _inventory = default!;
+    [Dependency] private IdCardSystem _cardSystem = default!;
+    [Dependency] private PdaSystem _pdaSystem = default!;
+    [Dependency] private InventorySystem _inventory = default!;
 
     public override void Initialize()
     {
@@ -26,7 +26,7 @@ public sealed class IdBindSystem : EntitySystem
 
         var data = MetaData(ent);
 
-        _cardSystem.TryChangeFullName(cardId, data.EntityName, cardId);
+        _cardSystem.TryChangeFullName(cardId.Value, data.EntityName, cardId);
 
         if (!ent.Comp.BindPDAOwner)
         {

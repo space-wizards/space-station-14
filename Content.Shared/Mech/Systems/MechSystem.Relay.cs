@@ -1,0 +1,25 @@
+using Content.Shared.Interaction.Events;
+using Content.Shared.Mech.Components;
+
+namespace Content.Shared.Mech.Systems;
+
+public abstract partial class MechSystem
+{
+    [SubscribeLocalEvent]
+    private void OnGettingAttackedAttempt(Entity<MechComponent> ent, ref GettingAttackedAttemptEvent args)
+    {
+        RelayRefToPilot(ent, ref args);
+    }
+
+    private void RelayRefToPilot<T>(Entity<MechComponent> uid, ref T args) where T :struct
+    {
+        if (!Vehicle.TryGetOperator(uid.Owner, out var operatorEnt))
+            return;
+
+        var ev = new MechPilotRelayedEvent<T>(args);
+
+        RaiseLocalEvent(operatorEnt.Value, ref ev);
+
+        args = ev.Args;
+    }
+}

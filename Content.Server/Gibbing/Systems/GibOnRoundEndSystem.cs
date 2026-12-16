@@ -1,25 +1,21 @@
-﻿using Content.Shared.GameTicking;
+using Content.Server.Objectives;
+using Content.Shared.GameTicking;
 using Content.Shared.Gibbing.Components;
 using Content.Shared.Mind;
 using Content.Shared.Objectives.Systems;
-using Content.Server.Body.Systems;
+using Content.Shared.Gibbing;
+using Content.Shared.Inventory;
 
 namespace Content.Server.Gibbing.Systems;
-public sealed class GibOnRoundEndSystem : EntitySystem
+public sealed partial class GibOnRoundEndSystem : EntitySystem
 {
-    [Dependency] private readonly BodySystem _body = default!;
-    [Dependency] private readonly SharedMindSystem _mind = default!;
-    [Dependency] private readonly SharedObjectivesSystem _objectives = default!;
+    [Dependency] private GibbingSystem _gibbing = default!;
+    [Dependency] private SharedMindSystem _mind = default!;
+    [Dependency] private SharedObjectivesSystem _objectives = default!;
+    [Dependency] private InventorySystem _inventory = default!;
 
-    public override void Initialize()
-    {
-        base.Initialize();
-
-        // this is raised after RoundEndTextAppendEvent, so they can successfully greentext before we gib them
-        SubscribeLocalEvent<RoundEndMessageEvent>(OnRoundEnd);
-    }
-
-    private void OnRoundEnd(RoundEndMessageEvent args)
+    [SubscribeLocalEvent(before: [typeof(ObjectivesSystem)])]
+    private void OnRoundEnd(ref RoundEndTextAppendEvent args)
     {
         var gibQuery = EntityQueryEnumerator<GibOnRoundEndComponent>();
 
@@ -46,10 +42,19 @@ public sealed class GibOnRoundEndSystem : EntitySystem
             if (!gib)
                 continue;
 
+            if (gibComp.DeleteItems)
+            {
+                var items = _inventory.GetHandOrInventoryEntities(uid);
+                foreach (var item in items)
+                {
+                    QueueDel(item);
+                }
+            }
+
             if (gibComp.SpawnProto != null)
                 SpawnAtPosition(gibComp.SpawnProto, Transform(uid).Coordinates);
 
-            _body.GibBody(uid, splatModifier: 5f);
+            _gibbing.Gib(uid);
         }
     }
 }

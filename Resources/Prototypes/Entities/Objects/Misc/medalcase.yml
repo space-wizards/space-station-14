@@ -17,17 +17,14 @@
     size: Normal
   - type: Storage
     grid:
-    - 0,0,7,1
+    - 0,0,2,1
     whitelist:
       tags:
         - Medal
-  - type: StorageFill
-    contents:
-    - id: ClothingNeckGoldmedal
-    - id: ClothingNeckBronzeheart
-    - id: ClothingNeckCargomedal
-    - id: ClothingNeckEngineermedal
-    - id: ClothingNeckMedicalmedal
-    - id: ClothingNeckSciencemedal
-    - id: ClothingNeckSecuritymedal
-    - id: ClothingNeckClownmedal
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: ClothingNeckGoldmedal
+        - id: ClothingNeckBronzeheart
+        - id: ClothingNeckClownmedal

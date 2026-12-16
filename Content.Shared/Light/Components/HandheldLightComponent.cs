@@ -2,7 +2,6 @@ using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
-using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype;
 
 namespace Content.Shared.Light.Components;
 
@@ -10,19 +9,31 @@ namespace Content.Shared.Light.Components;
 public sealed partial class HandheldLightComponent : Component
 {
     public byte? Level;
+
+    [DataField]
     public bool Activated;
 
-    [ViewVariables(VVAccess.ReadWrite)]
-    [DataField("wattage")]
-    public float Wattage { get; set; } = .8f;
+    /// <summary>
+    /// How much joules will be drained from the powercell slot entity every update
+    /// </summary>
+    [DataField]
+    public float Wattage = .8f;
 
-    [DataField("turnOnSound")]
+    /// <summary>
+    /// Joules amount for the charge fraction calculation (fraction = currentCharge / maxCharge)
+    /// By default equal to the small powercell max charge
+    /// Not using max charge of the battery itself because it ties batteries to their percentage and makes batteries with bigger max charge worse to use.
+    /// </summary>
+    [DataField]
+    public float ChargeAmount = 360f;
+
+    [DataField]
     public SoundSpecifier TurnOnSound = new SoundPathSpecifier("/Audio/Items/flashlight_on.ogg");
 
-    [DataField("turnOnFailSound")]
+    [DataField]
     public SoundSpecifier TurnOnFailSound = new SoundPathSpecifier("/Audio/Machines/button.ogg");
 
-    [DataField("turnOffSound")]
+    [DataField]
     public SoundSpecifier TurnOffSound = new SoundPathSpecifier("/Audio/Items/flashlight_off.ogg");
 
     /// <summary>
@@ -32,37 +43,34 @@ public sealed partial class HandheldLightComponent : Component
     ///     Flashlights should probably be using explicit unshaded sprite, in-hand and clothing layers, this is
     ///     mostly here for backwards compatibility.
     /// </remarks>
-    [DataField("addPrefix")]
+    [DataField]
     public bool AddPrefix = false;
 
-    [DataField("toggleAction", customTypeSerializer: typeof(PrototypeIdSerializer<EntityPrototype>))]
-    public string ToggleAction = "ActionToggleLight";
+    [DataField]
+    public EntProtoId ToggleAction = "ActionToggleLight";
 
     /// <summary>
     /// Whether or not the light can be toggled via standard interactions
     /// (alt verbs, using in hand, etc)
     /// </summary>
-    [DataField("toggleOnInteract")]
+    [DataField]
     public bool ToggleOnInteract = true;
 
-    [DataField("toggleActionEntity")]
-    public EntityUid? ToggleActionEntity;
-
     [DataField]
-    public EntityUid? SelfToggleActionEntity;
+    public EntityUid? ToggleActionEntity;
 
     public const int StatusLevels = 6;
 
     /// <summary>
     /// Specify the ID of the light behaviour to use when the state of the light is Dying
     /// </summary>
-    [DataField("blinkingBehaviourId")]
+    [DataField]
     public string BlinkingBehaviourId { get; set; } = string.Empty;
 
     /// <summary>
     /// Specify the ID of the light behaviour to use when the state of the light is LowPower
     /// </summary>
-    [DataField("radiatingBehaviourId")]
+    [DataField]
     public string RadiatingBehaviourId { get; set; } = string.Empty;
 
     [Serializable, NetSerializable]
