@@ -55,6 +55,11 @@ public abstract partial class SharedDoorSystem : EntitySystem
     public static readonly ProtoId<TagPrototype> DoorBumpTag = "DoorBumpOpener";
 
     /// <summary>
+    /// Impulse applied to entities crushed by a door to shove them out of it.
+    /// </summary>
+    private const float CrushImpulse = 300f;
+
+    /// <summary>
     ///     A set of doors that are currently opening, closing, or just queued to open/close after some delay.
     /// </summary>
     private readonly HashSet<Entity<DoorComponent>> _activeDoors = new();
@@ -562,13 +567,13 @@ public abstract partial class SharedDoorSystem : EntitySystem
             var entityPosition = _transformSystem.GetWorldPosition(entity);
             var entityDirection = entityPosition - doorPosition;
             // Shove entity away, more if closer to door center, to always land just outside the door.
-            PhysicsSystem.ApplyLinearImpulse(entity, (2f * entityDirection.Normalized() - entityDirection) * 300f);
+            PhysicsSystem.ApplyLinearImpulse(entity, (2f * entityDirection.Normalized() - entityDirection) * CrushImpulse);
         }
 
         if (door.CurrentlyCrushing.Count == 0)
             return;
 
-        Audio.PlayPredicted(door.CrushSound, uid, door.CurrentlyCrushing.First());
+        Audio.PlayPredicted(door.CrushSound, uid, null);
 
         // queue the door to open so that the player is no longer stunned once it has FINISHED opening.
         door.NextStateChange = GameTiming.CurTime + door.DoorStunTime;
