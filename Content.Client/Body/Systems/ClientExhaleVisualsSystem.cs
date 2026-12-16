@@ -3,6 +3,7 @@ using Content.Shared.Body.Components;
 using Robust.Client.Animations;
 using Robust.Client.GameObjects;
 using Robust.Shared.Animations;
+using static Robust.Client.Animations.AnimationTrackProperty;
 
 namespace Content.Client.Body.Systems;
 
@@ -30,20 +31,21 @@ public sealed partial class ClientExhaleVisualsSystem : EntitySystem
         _sprite.SetOffset((spawned, sprite), args.Offset);
 
         var animationOffset = new Vector2(0, .1f);
+        var curRotation = sprite.Rotation;
 
         switch (args.Direction)
         {
             case Direction.East:
-                animationOffset.X += .05f;
+                animationOffset.X += .1f;
                 break;
             case Direction.West:
-                animationOffset.X -= .05f;
+                animationOffset.X -= .1f;
                 break;
         }
 
         var animation = new Animation
         {
-            Length = TimeSpan.FromSeconds(1.5f),
+            Length = TimeSpan.FromSeconds(2f),
             AnimationTracks =
             {
                 new AnimationTrackComponentProperty
@@ -52,20 +54,9 @@ public sealed partial class ClientExhaleVisualsSystem : EntitySystem
                     Property = nameof(SpriteComponent.Scale),
                     KeyFrames =
                     {
-                        new AnimationTrackProperty.KeyFrame(sprite.Scale, 0f),
-                        new AnimationTrackProperty.KeyFrame(sprite.Scale * 1.5f, .5f),
-                        new AnimationTrackProperty.KeyFrame(new Vector2(0), 1.5f),
-                    },
-                    InterpolationMode = AnimationInterpolationMode.Cubic,
-                },
-                new AnimationTrackComponentProperty
-                {
-                    ComponentType = typeof(SpriteComponent),
-                    Property = nameof(SpriteComponent.Rotation),
-                    KeyFrames =
-                    {
-                        new AnimationTrackProperty.KeyFrame(sprite.Rotation, 0f),
-                        new AnimationTrackProperty.KeyFrame(sprite.Rotation + 180f, 1.5f),
+                        new KeyFrame(sprite.Scale, 0f),
+                        new KeyFrame(sprite.Scale * 1.5f, .5f),
+                        new KeyFrame(new Vector2(0), 2f),
                     },
                     InterpolationMode = AnimationInterpolationMode.Cubic,
                 },
@@ -75,10 +66,21 @@ public sealed partial class ClientExhaleVisualsSystem : EntitySystem
                     Property = nameof(TransformComponent.LocalPosition),
                     KeyFrames =
                     {
-                        new AnimationTrackProperty.KeyFrame(xform.LocalPosition, 0f),
-                        new AnimationTrackProperty.KeyFrame(xform.LocalPosition + animationOffset, 1.5f),
+                        new KeyFrame(xform.LocalPosition, 0f),
+                        new KeyFrame(xform.LocalPosition + animationOffset, 2f),
                     },
                     InterpolationMode = AnimationInterpolationMode.Cubic,
+                },
+                new AnimationTrackComponentProperty
+                {
+                    ComponentType = typeof(SpriteComponent),
+                    Property = nameof(SpriteComponent.Rotation),
+                    KeyFrames =
+                    {
+                        new KeyFrame(curRotation, 0f),
+                        new KeyFrame(curRotation + new Angle(45), 2f),
+                    },
+                    InterpolationMode = AnimationInterpolationMode.Linear,
                 },
             },
         };
