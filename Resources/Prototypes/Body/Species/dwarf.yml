@@ -74,12 +74,12 @@
             state: dwarfism
   - type: InitialBody
     organs:
-      Torso: OrganHumanTorso
-      Head: OrganHumanHead
-      ArmLeft: OrganHumanArmLeft
-      ArmRight: OrganHumanArmRight
-      LegLeft: OrganHumanLegLeft
-      LegRight: OrganHumanLegRight
+      Torso: OrganDwarfTorso
+      Head: OrganDwarfHead
+      ArmLeft: OrganDwarfArmLeft
+      ArmRight: OrganDwarfArmRight
+      LegLeft: OrganDwarfLegLeft
+      LegRight: OrganDwarfLegRight
       Brain: OrganHumanBrain
       Eyes: OrganDwarfEyes
       Tongue: OrganHumanTongue
@@ -281,7 +281,6 @@
             state: dwarfism
 
 
-
 - type: entity
   parent: [ OrganHumanLegLeft, OrganDwarfAppearance ]
   id: OrganDwarfLegLeft
@@ -305,7 +304,6 @@
           32:
             sprite: Mobs/Species/Human/displacement.rsi
             state: dwarfism
-
 
 
 - type: entity

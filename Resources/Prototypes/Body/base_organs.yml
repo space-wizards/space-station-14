@@ -201,7 +201,6 @@
 - type: entity
   parent:
   - OrganBase
-  - OrganBaseParent
   - OrganBaseChildExternal
   id: OrganBaseBrain
   name: brain
