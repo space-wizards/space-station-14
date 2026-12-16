@@ -43,12 +43,8 @@ public sealed partial class SegmentDisplay : Control
     /// </summary>
     public Color? ActualActiveSegmentsColor
     {
-        get;
-        private set
-        {
-            field = value;
-            RealValue.FontColorOverride = value;
-        }
+        get => RealValue.FontColorOverride;
+        private set => RealValue.FontColorOverride = value;
     }
 
     /// <summary>
@@ -71,20 +67,8 @@ public sealed partial class SegmentDisplay : Control
     /// </summary>
     public Color? ActualInactiveSegmentsColor
     {
-        get;
-        private set
-        {
-            if (value == null)
-            {
-                Ghost.Visible = false;
-                return;
-            }
-
-            if(!Ghost.Visible)
-                Ghost.Visible = true;
-
-            Ghost.FontColorOverride = value;
-        }
+        get => Ghost.FontColorOverride;
+        private set => Ghost.FontColorOverride = value;
     }
 
     /// <summary>
