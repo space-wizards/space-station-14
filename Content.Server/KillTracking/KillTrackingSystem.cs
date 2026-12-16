@@ -1,4 +1,5 @@
 using Content.Server.NPC.HTN;
+using Content.Server.Objectives.Systems;
 using Content.Shared.Damage.Systems;
 using Content.Shared.FixedPoint;
 using Content.Shared.Mobs;
@@ -12,14 +13,9 @@ namespace Content.Server.KillTracking;
 /// </summary>
 public sealed partial class KillTrackingSystem : EntitySystem
 {
-    /// <inheritdoc/>
-    public override void Initialize()
-    {
-        // Add damage to LifetimeDamage before MobStateChangedEvent gets raised
-        SubscribeLocalEvent<KillTrackerComponent, DamageDealtEvent>(OnDamageDealt, before: [typeof(MobThresholdSystem)]);
-        SubscribeLocalEvent<KillTrackerComponent, MobStateChangedEvent>(OnMobStateChanged);
-    }
+    [Dependency] private KillLimitConditionSystem _killLimit = default!;
 
+    [SubscribeLocalEvent(before: [typeof(MobThresholdSystem)])]
     private void OnDamageDealt(Entity<KillTrackerComponent> ent, ref DamageDealtEvent args)
     {
         if (!args.AnyPositive)
@@ -37,8 +33,11 @@ public sealed partial class KillTrackingSystem : EntitySystem
         ent.Comp.LifetimeDamage[source] = damage + args.Total;
     }
 
-    private void OnMobStateChanged(EntityUid uid, KillTrackerComponent component, MobStateChangedEvent args)
+    [SubscribeLocalEvent]
+    private void OnMobStateChanged(Entity<KillTrackerComponent> ent, ref MobStateChangedEvent args)
     {
+        var component = ent.Comp;
+        var uid = ent.Owner;
         if (args.NewMobState != component.KillState || args.OldMobState >= args.NewMobState)
             return;
 
@@ -92,6 +91,16 @@ public sealed partial class KillTrackingSystem : EntitySystem
         RaiseLocalEvent(uid, ref ev, true);
     }
 
+    /// <summary>
+    /// Removes killed entity from all kill-lists. Is used to
+    /// </summary>
+    // TODO: This can be replaced with entity references when they are implemented; it's just used to clear out tracking.
+    [SubscribeLocalEvent]
+    private void OnShutdown(Entity<KillTrackerComponent> entity, ref ComponentShutdown args)
+    {
+        _killLimit.RemoveKillFromConditions(entity);
+    }
+
     private KillSource GetKillSource(EntityUid? sourceEntity)
     {
         if (TryComp<ActorComponent>(sourceEntity, out var actor))
@@ -114,6 +123,19 @@ public sealed partial class KillTrackingSystem : EntitySystem
         }
 
         return maxSource;
+    }
+
+    /// <summary> Sets status that should be considered as killed for kill-tracker for specified entity. </summary>
+    /// <param name="entity"> Entity, for which we want to check kill state. </param>
+    /// <param name="state"> State to consider as 'kill' for mob. </param>
+    /// <returns> True if kill state was set, false otherwise. </returns>
+    public bool TrySetKillState(Entity<KillTrackerComponent?> entity, MobState state)
+    {
+        if (!Resolve(entity, ref entity.Comp))
+            return false;
+
+        entity.Comp.KillState = state;
+        return true;
     }
 }
 

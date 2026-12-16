@@ -1,7 +1,7 @@
 using System.Linq;
-using Content.Shared.FixedPoint;
 using Content.Shared.Mech.Components;
 using Content.Shared.Mech.Equipment.Components;
+using Content.Shared.PowerCell.Components;
 using JetBrains.Annotations;
 
 namespace Content.Shared.Mech.Systems;
@@ -9,25 +9,19 @@ namespace Content.Shared.Mech.Systems;
 public abstract partial class MechSystem
 {
     /// <summary>
-    /// Destroys the mech, removing the user and ejecting anything contained.
+    /// Breaks the mech, removing the user and ejecting its equipment and battery.
     /// </summary>
     /// <param name="uid">The mech itself.</param>
     /// <param name="component"></param>
     [PublicAPI]
     public virtual void BreakMech(EntityUid uid, MechComponent? component = null)
     {
-        if (!Resolve(uid, ref component))
+        if (!Resolve(uid, ref component) || component.State == MechState.Broken)
             return;
 
-        Vehicle.TryExit(uid);
-        var equipment = new List<EntityUid>(component.EquipmentContainer.ContainedEntities);
-        foreach (var ent in equipment)
-        {
-            RemoveEquipment(uid, ent, component, forced: true);
-        }
-
-        component.Broken = true;
-        UpdateAppearance(uid, component);
+        EjectMechContents((uid, component));
+        SetMechState((uid, component), MechState.Broken);
+        _audio.PlayPredicted(component.BrokenSound, uid, uid);
     }
 
     /// <summary>
@@ -140,53 +134,55 @@ public abstract partial class MechSystem
     }
 
     /// <summary>
-    /// Attempts to change the amount of energy in the mech.
+    /// Inserts a power cell into the mech's battery slot.
     /// </summary>
     /// <param name="uid">The mech itself.</param>
-    /// <param name="delta">The change in energy.</param>
-    /// <param name="component"></param>
-    /// <returns>If the energy was successfully changed.</returns>
+    /// <param name="toInsert">The power cell to insert.</param>
     [PublicAPI]
-    public virtual bool TryChangeEnergy(EntityUid uid, FixedPoint2 delta, MechComponent? component = null)
+    public bool InsertBattery(EntityUid uid, EntityUid toInsert)
     {
-        if (!Resolve(uid, ref component))
+        if (!HasComp<MechComponent>(uid) ||
+            !TryComp<PowerCellSlotComponent>(uid, out var powerCellSlot) ||
+            !_powerCell.TryGetBatteryFromEntityOrSlot(toInsert, out _))
+        {
             return false;
+        }
 
-        if (component.Energy + delta < 0)
-            return false;
-
-        component.Energy = FixedPoint2.Clamp(component.Energy + delta, 0, component.MaxEnergy);
-        Dirty(uid, component);
-        UpdateUserInterface(uid, component);
-        return true;
+        return _itemSlots.TryInsert(uid, powerCellSlot.CellSlotId, toInsert, null);
     }
 
     /// <summary>
-    /// Sets the integrity of the mech.
+    /// Ejects the power cell from the mech's battery slot.
     /// </summary>
     /// <param name="uid">The mech itself.</param>
-    /// <param name="value">The value the integrity will be set at.</param>
-    /// <param name="component"></param>
     [PublicAPI]
-    public void SetIntegrity(EntityUid uid, FixedPoint2 value, MechComponent? component = null)
+    public bool RemoveBattery(EntityUid uid)
     {
-        if (!Resolve(uid, ref component))
-            return;
+        return HasComp<MechComponent>(uid) && _powerCell.TryEjectBatteryFromSlot(uid, out _);
+    }
 
-        component.Integrity = FixedPoint2.Clamp(value, 0, component.MaxIntegrity);
+    /// <summary>
+    /// Attempts to spend energy from the mech's battery.
+    /// </summary>
+    /// <param name="uid">The mech itself.</param>
+    /// <param name="amount">The amount of energy to spend.</param>
+    /// <returns>Whether the energy was successfully spent.</returns>
+    [PublicAPI]
+    public bool TryUseEnergy(EntityUid uid, float amount)
+    {
+        return HasComp<MechComponent>(uid) && _powerCell.TryUseCharge(uid, amount);
+    }
 
-        if (component.Integrity <= 0)
-        {
-            BreakMech(uid, component);
-        }
-        else if (component.Broken)
-        {
-            component.Broken = false;
-            UpdateAppearance(uid, component);
-        }
-
-        Dirty(uid, component);
-        UpdateUserInterface(uid, component);
+    /// <summary>
+    /// Checks if the mech's battery has enough charge for the given energy cost.
+    /// </summary>
+    /// <param name="uid">The mech itself.</param>
+    /// <param name="amount">The amount of energy to spend.</param>
+    /// <returns>Whether the mech has enough charge to spend the energy.</returns>
+    [PublicAPI]
+    public bool CanUseEnergy(EntityUid uid, float amount)
+    {
+        return HasComp<MechComponent>(uid) && _powerCell.HasCharge(uid, amount);
     }
 
     /// <summary>

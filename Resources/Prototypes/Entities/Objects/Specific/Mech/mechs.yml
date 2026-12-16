@@ -1,11 +1,13 @@
 - type: entity
   abstract: true
-  parent: StructureHealthMachineMassive
+  parent: BaseStructureHealth
   id: BaseMech
   save: false
   components:
   - type: MobMover
   - type: Mech
+    brokenSound: !type:SoundPathSpecifier
+      path: /Audio/Mecha/critdestr.ogg
     baseState: base
     openState: open
     brokenState: broken
@@ -15,7 +17,6 @@
     layers:
     - map: [ "enum.MechVisualLayers.Base" ]
       state: base
-  - type: MechAir
   - type: Vehicle
     canAttack: true
     entrySuccessSound: !type:SoundPathSpecifier
@@ -23,6 +24,11 @@
   - type: ContainerVehicle
     containerId: "mech-pilot-slot"
   - type: ContainerVehicleEntry
+  - type: ContainerAir
+    airVolume: 70
+    air:
+      volume: 70
+    airtight: false
   - type: AirFilter
     # everything except oxygen and nitrogen
     gases:
@@ -58,6 +64,8 @@
     interfaces:
       enum.MechUiKey.Key:
         type: MechBoundUserInterface
+      enum.MechUiKey.EquipmentRadial:
+        type: MechEquipmentRadialBoundUserInterface
   - type: MeleeWeapon
     hidden: true
     attackRate: 0.75
@@ -100,11 +108,34 @@
         layer:
         - MobLayer
   - type: Appearance
+  - type: HandheldLight
+    wattage: 0.2
+    toggleOnInteract: false
+    toggleAction: ActionMechToggleLight
+    turnOnSound: /Audio/Mecha/brass_skewer.ogg
+    turnOffSound: /Audio/Mecha/brass_skewer.ogg
+  - type: ItemTogglePointLight
+  - type: ToggleableVisuals # TODO: Add ligth overlay sprites
+    spriteLayer: light
+  - type: PointLight
+    lightMask: ConeSingle
+    autoRot: true
+    enabled: false
+    radius: 6
+    netsync: false
   - type: ContainerContainer
     containers:
       mech-pilot-slot: !type:ContainerSlot
       mech-equipment-container: !type:Container
-      mech-battery-slot: !type:ContainerSlot
+  - type: PowerCellSlot
+    cellSlotId: mech-battery-slot
+    fitsInCharger: true
+  - type: ItemSlots
+    slots:
+      mech-battery-slot:
+        name: power-cell-slot-component-slot-name-default
+        disableEject: true
+        swap: false
   - type: Damageable
     damageModifierSet: SteelMod
   - type: FootstepModifier
@@ -121,12 +152,16 @@
       - !type:PlaySoundBehavior
         sound:
           collection: MetalBreak
+      - !type:DoActsBehavior
+        acts: [ Destruction ]
     - trigger: !type:DamageTrigger
         damage: 275
       behaviors:
       - !type:PlaySoundBehavior
         sound:
           collection: MetalBreak
+      - !type:DoActsBehavior
+        acts: [ Breakage ]
 
 - type: entity
   parent: BaseMech
@@ -187,6 +222,9 @@
       collection: FootstepClown
       params:
         variation: 0.17
+  - type: Mech
+    brokenSound: !type:SoundPathSpecifier
+      path: /Audio/Effects/sadtrombone.ogg
   - type: Vehicle
     transferDamageModifier:
       coefficients:
@@ -225,7 +263,6 @@
       path: /Audio/Mecha/sound_mecha_powerloader_step.ogg
   - type: Mech
     maxEquipmentAmount: 2
-    airtight: true
     equipmentWhitelist:
       tags:
       - SmallMech
@@ -251,6 +288,8 @@
   - type: MovementSpeedModifier
     baseWalkSpeed: 2.4
     baseSprintSpeed: 3.7
+  - type: ContainerAir
+    airtight: true
 
 - type: entity
   parent: MechHamtr
@@ -289,7 +328,6 @@
         volume: -10
   - type: Mech
     maxEquipmentAmount: 0
-    airtight: true
   - type: Vehicle
     requiresHands: false
     transferDamageModifier:
@@ -315,8 +353,11 @@
   - type: Access
     tags:
     - Maintenance
+  - type: ContainerAir
+    airtight: true
+  - type: PointLight
+    radius: 2
   # TOOD: buzz / chime actions
-  # TODO: builtin flashlight
 
 - type: entity
   parent: MechVim

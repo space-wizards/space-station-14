@@ -256,6 +256,12 @@ public abstract partial class SharedPuddleSystem : EntitySystem
         EnsureComp<TileFrictionModifierComponent>(entity);
         EnsureComp<SlipperyComponent>(entity, out var slipComp);
 
+        // Normally the update gets run by evaporating solution but 99% of the time the slipperiness is the same
+        // so we check if anything changes.
+        var slipData = slipComp.SlipData;
+        var old = (slipComp.AffectsSliding, slipData.RequiredSlipSpeed, slipData.LaunchForwardsMultiplier,
+            slipData.StunTime, slipData.KnockdownTime, slipData.SuperSlippery, slipData.SlipFriction);
+
         // This is the base amount of reagent needed before a puddle can be considered slippery. Is defined based on
         // the sprite threshold for a puddle larger than 5 pixels.
         var smallPuddleThreshold = FixedPoint2.New(entity.Comp.OverflowVolume.Float() * LowThreshold);
@@ -284,7 +290,7 @@ public abstract partial class SharedPuddleSystem : EntitySystem
             _tile.SetModifier(entity, 1f);
             slipComp.SlipData.SlipFriction = 1f;
             slipComp.AffectsSliding = false;
-            Dirty(entity, slipComp);
+            DirtySlipIfChanged((entity, slipComp), old);
             return;
         }
 
@@ -339,7 +345,19 @@ public abstract partial class SharedPuddleSystem : EntitySystem
         slipComp.SlipData.SlipFriction = (float)(puddleFriction/solution.Volume);
         _tile.SetModifier(entity, slipComp.SlipData.SlipFriction);
 
-        Dirty(entity, slipComp);
+        DirtySlipIfChanged((entity, slipComp), old);
+    }
+
+    private void DirtySlipIfChanged(
+        Entity<SlipperyComponent> ent,
+        (bool, float, float, TimeSpan, TimeSpan, bool, float) old)
+    {
+        var data = ent.Comp.SlipData;
+        var current = (ent.Comp.AffectsSliding, data.RequiredSlipSpeed, data.LaunchForwardsMultiplier, data.StunTime,
+            data.KnockdownTime, data.SuperSlippery, data.SlipFriction);
+
+        if (current != old)
+            Dirty(ent);
     }
 
     private void UpdateSlow(EntityUid uid, Solution solution)
