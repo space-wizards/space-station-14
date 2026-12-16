@@ -66,13 +66,13 @@ public abstract partial class MechSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnPowerCellChanged(Entity<MechComponent> ent, ref PowerCellChangedEvent args)
     {
-        UpdateMechBatteryState(ent.Owner, ent.Comp);
+        UpdateMechBatteryState(ent);
     }
 
     [SubscribeLocalEvent]
     private void OnBatteryStateChanged(Entity<MechComponent> ent, ref BatteryStateChangedEvent args)
     {
-        UpdateMechBatteryState(ent.Owner, ent.Comp);
+        UpdateMechBatteryState(ent);
     }
 
     [SubscribeLocalEvent]
@@ -81,7 +81,7 @@ public abstract partial class MechSystem : EntitySystem
         if (!TryComp<MechComponent>(ent.Owner, out var mech))
             return;
 
-        UpdateMechBatteryState(ent.Owner, mech);
+        UpdateMechBatteryState((ent.Owner, mech));
     }
 
     protected internal bool CanServiceMech(EntityUid uid, EntityUid user)
@@ -145,10 +145,10 @@ public abstract partial class MechSystem : EntitySystem
                        RemoveBattery(mech.Owner);
     }
 
-    private void UpdateMechBatteryState(EntityUid uid, MechComponent mech)
+    private void UpdateMechBatteryState(Entity<MechComponent> mech)
     {
-        Vehicle.RefreshCanRun(uid);
-        UpdateUserInterface(uid, mech);
+        Vehicle.RefreshCanRun(mech.Owner);
+        UpdateUserInterface(mech.Owner, mech.Comp);
     }
 
     [SubscribeLocalEvent]
@@ -386,31 +386,26 @@ public abstract partial class MechSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnRequestMechEquipmentSelect(Entity<MechComponent> ent, ref RequestMechEquipmentSelectMessage args)
     {
-        if (!TryComp<VehicleOperatorComponent>(args.Actor, out var operatorComponent) ||
-            operatorComponent.Vehicle is not { } mech ||
-            !TryComp<MechComponent>(mech, out var mechComponent) ||
-            Vehicle.GetOperatorOrNull(mech) != args.Actor)
-        {
+        if (Vehicle.GetOperatorOrNull(ent.Owner) != args.Actor)
             return;
-        }
 
         EntityUid? equipment = null;
         if (args.Equipment is { } netEquipment)
         {
             var selectedEquipment = GetEntity(netEquipment);
-            if (!Exists(selectedEquipment) || !mechComponent.EquipmentContainer.ContainedEntities.Contains(selectedEquipment))
+            if (!Exists(selectedEquipment) || !ent.Comp.EquipmentContainer.ContainedEntities.Contains(selectedEquipment))
                 return;
 
             equipment = selectedEquipment;
         }
 
-        mechComponent.CurrentSelectedEquipment = equipment;
-        Dirty(mech, mechComponent);
+        ent.Comp.CurrentSelectedEquipment = equipment;
+        Dirty(ent);
 
         var popupString = equipment != null
             ? Loc.GetString("mech-equipment-select-popup", ("item", equipment))
             : Loc.GetString("mech-equipment-select-none-popup");
 
-        _popup.PopupEntity(popupString, mech, args.Actor);
+        _popup.PopupEntity(popupString, ent.Owner, args.Actor);
     }
 }
