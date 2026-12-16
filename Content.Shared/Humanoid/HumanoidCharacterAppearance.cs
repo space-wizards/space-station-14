@@ -83,6 +83,24 @@ public sealed partial class HumanoidCharacterAppearance : IEquatable<HumanoidCha
         Color.Black
     ];
 
+    /// <summary> Temporary mapping to mitigate simplification of body structure. </summary>
+    private static readonly Dictionary<ProtoId<OrganCategoryPrototype>, ProtoId<OrganCategoryPrototype>> OldCategoryMap = new()
+    {
+        ["HandLeft"] = "ArmLeft",
+        ["HandRight"] = "ArmRight",
+        ["FootLeft"] = "LegLeft",
+        ["FootRight"] = "LegRight",
+    };
+
+    /// <summary> Temporary mapping to mitigate simplification of body structure. </summary>
+    private static readonly Dictionary<HumanoidVisualLayers, HumanoidVisualLayers> LayerMap = new()
+    {
+        [HumanoidVisualLayers.LHand] = HumanoidVisualLayers.LArm,
+        [HumanoidVisualLayers.RHand] = HumanoidVisualLayers.RArm,
+        [HumanoidVisualLayers.LFoot] = HumanoidVisualLayers.LLeg,
+        [HumanoidVisualLayers.RFoot] = HumanoidVisualLayers.RLeg,
+    };
+
     /// <summary>
     /// Picks a random eye color.
     /// </summary>
@@ -180,49 +198,21 @@ public sealed partial class HumanoidCharacterAppearance : IEquatable<HumanoidCha
             skinColor = coloration.Strategy.EnsureVerified(skinColor);
 
             // Migrate old split hand/foot categories to unified arm/leg categories
-            var oldCategoryMap = new Dictionary<ProtoId<OrganCategoryPrototype>, ProtoId<OrganCategoryPrototype>>
+            foreach (var (oldCategory, newCategory) in OldCategoryMap)
             {
-                ["HandLeft"] = "ArmLeft",
-                ["HandRight"] = "ArmRight",
-                ["FootLeft"] = "LegLeft",
-                ["FootRight"] = "LegRight",
-            };
-
-            var layerMap = new Dictionary<HumanoidVisualLayers, HumanoidVisualLayers>
-            {
-                [HumanoidVisualLayers.LHand] = HumanoidVisualLayers.LArm,
-                [HumanoidVisualLayers.RHand] = HumanoidVisualLayers.RArm,
-                [HumanoidVisualLayers.LFoot] = HumanoidVisualLayers.LLeg,
-                [HumanoidVisualLayers.RFoot] = HumanoidVisualLayers.RLeg,
-            };
-
-            foreach (var (oldCategory, newCategory) in oldCategoryMap)
-            {
-                if (!validatedMarkings.TryGetValue(oldCategory, out var oldMarkings))
+                if (!validatedMarkings.Remove(oldCategory, out var oldMarkings))
                     continue;
 
-                validatedMarkings.Remove(oldCategory);
+                if (!validatedMarkings.TryGetValue(newCategory, out var newMarkings))
+                {
+                    newMarkings = new();
+                    validatedMarkings[newCategory] = newMarkings;
+                }
 
-                var remapped = new Dictionary<HumanoidVisualLayers, List<Marking>>();
                 foreach (var (layer, markings) in oldMarkings)
                 {
-                    var newLayer = layerMap.GetValueOrDefault(layer, layer);
-                    remapped[newLayer] = markings;
-                }
-
-                if (validatedMarkings.TryGetValue(newCategory, out var existing))
-                {
-                    foreach (var (layer, markings) in remapped)
-                    {
-                        if (existing.TryGetValue(layer, out var existingList))
-                            existingList.AddRange(markings);
-                        else
-                            existing[layer] = markings;
-                    }
-                }
-                else
-                {
-                    validatedMarkings[newCategory] = remapped;
+                    var targetLayer = LayerMap.GetValueOrDefault(layer, layer);
+                    newMarkings[targetLayer] = markings;
                 }
             }
 
