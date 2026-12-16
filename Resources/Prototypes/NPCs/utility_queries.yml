@@ -219,14 +219,14 @@
     - type: NPCRecentlyInjected
     retainWithComp: false
   considerations:
-  - !type:TargetIsDeadCon
-    curve: !type:InverseBoolCurve # Ignore dead targets
+  - !type:TargetIsDeadCon # Ignore dead targets
+    curve: !type:InverseBoolCurve
   - !type:TargetInRangeCon # Ignore targets too far
-    distanceKey: InjectSearchRange
+    rangeKey: InjectSearchRange
     curve: !type:BoolCurve
   - !type:TargetHealthCon # prefer lower health
     curve: !type:PresetCurve
-      preset: TargetDistance # Yup :0)
+      preset: InvertScore
 
 - type: utilityQuery
   id: MedibotInjectableNear
@@ -235,11 +235,11 @@
   - !type:TargetIsDeadCon
     curve: !type:InverseBoolCurve
   - !type:TargetInRangeCon
-    distanceKey: InteractRange # The difference
+    rangeKey: InteractRange # The part that's different
     curve: !type:BoolCurve
   - !type:TargetHealthCon
     curve: !type:PresetCurve
-      preset: TargetDistance
+      preset: InvertScore
 
 - type: utilityQuery
   id: NearbyGunTargets
@@ -282,7 +282,15 @@
 
 # Presets
 
-# Simple inversion of any score
+# Simple inversion of a consideration score
+- type: utilityCurvePreset
+  id: InvertScore
+  curve: !type:QuadraticCurve
+    slope: -1
+    exponent: 1
+    yOffset: 1
+
+# Yes, this is exactly the same as InvertScore
 # Make closer targets more preferable when used with TargetDistanceCon
 - type: utilityCurvePreset
   id: TargetDistance

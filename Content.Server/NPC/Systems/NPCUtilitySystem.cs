@@ -267,7 +267,7 @@ public sealed partial class NPCUtilitySystem : EntitySystem
             case TargetInRangeCon rangeCon:
             {
                 var radius = 0f;
-                if (rangeCon.DistanceKey is {} key)
+                if (rangeCon.RangeKey is {} key)
                     radius = blackboard.GetValueOrDefault<float>(key, EntityManager);
                 else
                     radius = blackboard.GetValueOrDefault<float>(blackboard.GetVisionRadiusKey(EntityManager), EntityManager);

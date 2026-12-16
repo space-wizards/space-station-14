@@ -10,5 +10,5 @@ public sealed partial class TargetInRangeCon : UtilityConsideration
     /// If null, vision is used.
     /// </summary>
     [DataField]
-    public string? DistanceKey;
+    public string? RangeKey;
 }
