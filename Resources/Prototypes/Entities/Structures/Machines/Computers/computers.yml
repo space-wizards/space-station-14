@@ -70,7 +70,9 @@
   components:
   - type: ComputerVisuals
     stateScreen: emergencyshuttle
-    stateKeys: emergencyshuttle_key
+    stateKeyboard: emergencyshuttle_key
+    stateKeys: null
+    statePanel: emergencyshuttle_panel
   - type: AccessReader
     access:
     - [ Command ]
