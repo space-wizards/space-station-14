@@ -539,13 +539,26 @@ public partial class AtmosphereSystem
     [PublicAPI]
     public TileMixtureEnumerator GetAdjacentTileMixtures(Entity<GridAtmosphereComponent?> grid, Vector2i tile, bool includeBlocked = false, bool excite = false)
     {
-        // TODO ATMOS includeBlocked and excite parameters are unhandled currently.
+        // TODO ATMOS includeBlocked parameter is unhandled currently.
         if (!_gridAtmosQuery.Resolve(grid, ref grid.Comp, false))
             return TileMixtureEnumerator.Empty;
 
-        return !grid.Comp.Tiles.TryGetValue(tile, out var atmosTile)
-            ? TileMixtureEnumerator.Empty
-            : new TileMixtureEnumerator(atmosTile.AdjacentTiles);
+        if (!grid.Comp.Tiles.TryGetValue(tile, out var atmosTile))
+            return TileMixtureEnumerator.Empty;
+
+        if (excite)
+        {
+            foreach (var adjacent in atmosTile.AdjacentTiles)
+            {
+                if (adjacent == null)
+                    continue;
+
+                AddActiveTile(grid.Comp, adjacent);
+                InvalidateVisuals(grid.Owner, adjacent.GridIndices);
+            }
+        }
+
+        return new TileMixtureEnumerator(atmosTile.AdjacentTiles);
     }
 
     /// <summary>

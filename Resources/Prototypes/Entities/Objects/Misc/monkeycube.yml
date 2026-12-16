@@ -21,7 +21,7 @@
   components:
   - type: Item
     size: Tiny
-  - type: SpawnItemsOnUse
+  - type: SpawnTableOnUse
     sound:
       path: /Audio/Effects/unwrap.ogg
   - type: Sprite
@@ -36,9 +36,9 @@
   id: MonkeyCubeWrapped
   description: Unwrap this to get a monkey cube.
   components:
-  - type: SpawnItemsOnUse
-    items:
-    - id: MonkeyCube
+  - type: SpawnTableOnUse
+    table:
+      id: MonkeyCube
   - type: Sprite
     state: wrapper
   - type: Tag
@@ -85,9 +85,9 @@
   id: KoboldCubeWrapped
   description: Unwrap this to get a kobold cube.
   components:
-  - type: SpawnItemsOnUse
-    items:
-      - id: KoboldCube
+  - type: SpawnTableOnUse
+    table:
+      id: KoboldCube
   - type: Sprite
     state: wrapper_kobold
 
@@ -113,9 +113,9 @@
   suffix: Wrapped, Syndicate
   id: SyndicateSpongeWrapped
   components:
-  - type: SpawnItemsOnUse
-    items:
-      - id: SyndicateSponge
+  - type: SpawnTableOnUse
+    table:
+      id: SyndicateSponge
 
 - type: entity
   parent: BaseWrappedCube
@@ -123,9 +123,9 @@
   name: slime cube
   description: Unwrap this to get a slime cube.
   components:
-  - type: SpawnItemsOnUse
-    items:
-    - id: SlimeCube
+  - type: SpawnTableOnUse
+    table:
+      id: SlimeCube
   - type: Sprite
     state: wrapper_slime
 

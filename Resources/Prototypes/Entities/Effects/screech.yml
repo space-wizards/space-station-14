@@ -18,6 +18,7 @@
   components:
   - type: ScreechOnTrigger
     vfx: EffectScreechLarge
+    screechSound: /Audio/Effects/Changeling/changeling_horror_transform.ogg
     range: 30
     effects:
     - !type:MovementSpeedModifier # Very small slowdown as a sorta "Oh fuck something happened", also maybe will let you catch someone off guard
