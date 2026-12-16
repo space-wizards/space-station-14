@@ -327,12 +327,30 @@ public sealed class EntityTableTest : GameTest
             Assert.That(items, Does.Contain(RandomEntitySelectorTestItem));
             Assert.That(mobs, Does.Not.Contain(RandomEntitySelectorTestItem));
             Assert.That(mobs, Does.Contain(RandomEntitySelectorTestMob));
-            Assert.That(mobs, Does.Not.Contain(RandomEntitySelectorTestIdleMob));
+            // The Mob category itself contains catatonic mobs. Spawners filter them out with RequireComponents.
+            Assert.That(mobs, Does.Contain(RandomEntitySelectorTestIdleMob));
             Assert.That(any, Does.Contain(RandomEntitySelectorTestIdleMob));
             Assert.That(angryMobs, Does.Contain(RandomEntitySelectorTestAngryMob));
             Assert.That(angryMobs, Does.Not.Contain(RandomEntitySelectorTestMob));
             Assert.That(pets, Does.Contain(RandomEntitySelectorTestPet));
             Assert.That(pets, Does.Not.Contain(RandomEntitySelectorTestAngryMob));
+        }
+    }
+
+    [Test]
+    [RunOnSide(Side.Server)]
+    public void RandomEntitySelector_RequiresComponents()
+    {
+        var withoutRequirement = List(RandomEntitySelectorType.Mob);
+        var withRequirement = List(RandomEntitySelectorType.Mob, [], ["HTN"]);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(withoutRequirement, Does.Contain(RandomEntitySelectorTestIdleMob));
+            Assert.That(withRequirement, Does.Not.Contain(RandomEntitySelectorTestIdleMob));
+            Assert.That(withRequirement, Does.Contain(RandomEntitySelectorTestMob));
+            Assert.That(withRequirement, Does.Contain(RandomEntitySelectorTestAngryMob));
+            Assert.That(withRequirement, Does.Contain(RandomEntitySelectorTestPet));
         }
     }
 
@@ -642,7 +660,15 @@ public sealed class EntityTableTest : GameTest
     private EntityTablePrototype Table(ProtoId<EntityTablePrototype> id) => SProtoMan.Index(id);
 
     private EntProtoId[] List(RandomEntitySelectorType type, params string[] excludeComponents)
-        => new RandomEntitySelector { EntityType = type, ExcludeComponents = excludeComponents.ToList() }
+        => List(type, excludeComponents, []);
+
+    private EntProtoId[] List(RandomEntitySelectorType type, string[] excludeComponents, string[] requireComponents)
+        => new RandomEntitySelector
+            {
+                EntityType = type,
+                ExcludeComponents = excludeComponents.ToList(),
+                RequireComponents = requireComponents.ToList(),
+            }
             .ListSpawns(SEntMan, SProtoMan, new EntityTableContext())
             .Select(x => x.spawn)
             .ToArray();

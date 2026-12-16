@@ -22,10 +22,16 @@ public sealed partial class RandomEntitySelectorSystem : EntitySystem
         { RandomEntitySelectorType.Pet, [] },
     };
 
+
+    /// <summary>
+    /// Filtered cache for custom component exclusion and requirements in addition to the more general
+    /// <see cref="RandomEntitySelectorType"/>.
+    /// </summary>
+    private readonly Dictionary<(RandomEntitySelectorType Type, string Excluded, string Required), List<EntProtoId>>
+        _filteredCache = new();
+
     private readonly ProtoId<TagPrototype> _petTag = "VimPilot";
     private readonly ProtoId<NpcFactionPrototype> _enemyOfHostiles = "NanoTrasen";
-
-    private const string HtnComponentName = "HTN";
 
     public override void Initialize()
     {
@@ -35,40 +41,67 @@ public sealed partial class RandomEntitySelectorSystem : EntitySystem
     }
 
     /// <summary>
-    /// Gets the candidate prototypes for the given type, optionally excluding any prototype
-    /// that has one of the components named in <paramref name="excludeComponents"/>.
+    /// Gets the candidate prototypes for the given type.
     /// </summary>
     /// <param name="type">The category to select candidates from.</param>
     /// <param name="excludeComponents">
     /// Component prototype names contained in candidates to exclude. Null or empty disables exclusion.
     /// </param>
+    /// <param name="requireComponents">
+    /// Component prototype names that candidates must contain to be included. Null or empty disables the requirement.
+    /// </param>
     public IReadOnlyList<EntProtoId> GetCandidates(RandomEntitySelectorType type,
-        List<string>? excludeComponents = null)
+        List<string>? excludeComponents = null,
+        List<string>? requireComponents = null)
     {
+        if (excludeComponents is not { Count: > 0 } && requireComponents is not { Count: > 0 })
+            return _candidates[type];
+
+        var excludedKey = excludeComponents is null ? "" : string.Join(",", excludeComponents);
+        var requiredKey = requireComponents is null ? "" : string.Join(",", requireComponents);
+        var key = (type, excludedKey, requiredKey);
+
+        if (_filteredCache.TryGetValue(key, out var cached))
+            return cached;
+
         var candidates = _candidates[type];
-
-        if (excludeComponents is null || excludeComponents.Count == 0)
-            return candidates;
-
         var filtered = new List<EntProtoId>(candidates.Count);
         foreach (var candidate in candidates)
         {
             var prototype = ProtoMan.Index(candidate);
-            var excluded = false;
+            if (!MatchesFilters(prototype, excludeComponents, requireComponents))
+                continue;
+
+            filtered.Add(candidate);
+        }
+
+        _filteredCache[key] = filtered;
+        return filtered;
+    }
+
+    private static bool MatchesFilters(EntityPrototype prototype,
+        List<string>? excludeComponents,
+        List<string>? requireComponents)
+    {
+        if (excludeComponents is { Count: > 0 })
+        {
             foreach (var exclude in excludeComponents)
             {
                 if (prototype.Components.ContainsKey(exclude))
-                {
-                    excluded = true;
-                    break;
-                }
+                    return false;
             }
-
-            if (!excluded)
-                filtered.Add(candidate);
         }
 
-        return filtered;
+        if (requireComponents is { Count: > 0 })
+        {
+            foreach (var require in requireComponents)
+            {
+                if (!prototype.Components.ContainsKey(require))
+                    return false;
+            }
+        }
+
+        return true;
     }
 
     [SubscribeLocalEvent]
@@ -80,6 +113,8 @@ public sealed partial class RandomEntitySelectorSystem : EntitySystem
 
     private void BuildIndex()
     {
+        _filteredCache.Clear();
+
         foreach (var candidates in _candidates.Values)
         {
             candidates.Clear();
@@ -104,8 +139,7 @@ public sealed partial class RandomEntitySelectorSystem : EntitySystem
             if (prototype.TryComp<ItemComponent>(out _, Factory))
                 _candidates[RandomEntitySelectorType.Item].Add(prototype.ID);
 
-            if (prototype.TryComp<MobStateComponent>(out _, Factory)
-                && prototype.Components.ContainsKey(HtnComponentName)) // Skip catatonic mobs.
+            if (prototype.TryComp<MobStateComponent>(out _, Factory))
             {
                 _candidates[RandomEntitySelectorType.Mob].Add(prototype.ID);
 

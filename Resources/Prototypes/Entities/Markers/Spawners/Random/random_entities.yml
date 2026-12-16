@@ -54,6 +54,8 @@
   - type: EntityTableSpawner
     table: !type:RandomEntitySelector
       entityType: Mob
+      requireComponents:
+      - HTN # Skip catatonic mobs.
 
 - type: entity
   parent: MarkerBase
@@ -67,6 +69,8 @@
   - type: EntityTableSpawner
     table: !type:RandomEntitySelector
       entityType: AngryMob
+      requireComponents:
+      - HTN
 
 - type: entity
   parent: MarkerBase
@@ -80,3 +84,5 @@
   - type: EntityTableSpawner
     table: !type:RandomEntitySelector
       entityType: Pet
+      requireComponents:
+      - HTN
