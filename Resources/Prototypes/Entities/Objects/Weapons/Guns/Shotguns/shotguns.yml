@@ -137,7 +137,7 @@
     spread: 0.6
   - type: BallisticAmmoProvider
     soundRack:
-      path: /Audio/Weapons/Guns/Cock/shotgun_rack.ogg
+      path: /Audio/Weapons/Guns/MagOut/revolver_magout.ogg
       params:
         variation: 0.075
     capacity: 2
@@ -154,10 +154,6 @@
   suffix: Non-Lethal
   components:
   - type: BallisticAmmoProvider
-    soundRack:
-      path: /Audio/Weapons/Guns/MagOut/revolver_magout.ogg
-      params:
-        variation: 0.075
     proto: ShellShotgunBeanbag
 
 - type: entity
@@ -343,10 +339,6 @@
   id: WeaponShotgunImprovisedLoaded
   components:
   - type: BallisticAmmoProvider
-    soundRack:
-      path: /Audio/Weapons/Guns/Cock/shotgun_rack.ogg
-      params:
-        variation: 0.075
     proto: ShellShotgunImprovised
 
 - type: entity
