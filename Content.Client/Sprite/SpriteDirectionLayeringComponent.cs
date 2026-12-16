@@ -19,7 +19,7 @@ public sealed partial class SpriteDirectionLayeringComponent : Component
     /// are either included as parent/children, or as overlay sprites added to the end of the render list.
     /// </remarks>
     [DataField]
-    public Dictionary<RsiDirection, List<PrototypeLayerData>> DirectionLayers = new();
+    public Dictionary<RsiDirection, List<string>> DirectionLayers = new();
 
     /// <summary>
     /// The direction types available in <see cref="DirectionLayers"/>, passed on to the sprite's <see cref="SpriteComponent.LayersOrderOverrideDirectionType"/>. By default 4, North/South/East/West.

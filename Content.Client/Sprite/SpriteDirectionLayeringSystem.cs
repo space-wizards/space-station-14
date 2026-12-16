@@ -1,7 +1,4 @@
-using System.Linq;
 using Robust.Client.GameObjects;
-using Robust.Client.Graphics;
-using Robust.Shared.Graphics.RSI;
 using Robust.Shared.Reflection;
 
 namespace Content.Client.Sprite;
@@ -10,13 +7,6 @@ public sealed partial class SpriteDirectionLayeringSystem : EntitySystem
 {
     [Dependency] private SpriteSystem _sprite = default!;
     [Dependency] private IReflectionManager _reflection = default!;
-
-    private EntityQuery<SpriteComponent> _spriteQuery;
-
-    public override void Initialize()
-    {
-        _spriteQuery = GetEntityQuery<SpriteComponent>();
-    }
 
     public override void FrameUpdate(float frameTime)
     {
@@ -38,7 +28,7 @@ public sealed partial class SpriteDirectionLayeringSystem : EntitySystem
     /// <param name="entity">The entity to update the overrides of.</param>
     public void DirtyCachedOverrides(Entity<SpriteDirectionLayeringComponent?> entity)
     {
-        if (!Resolve(entity, ref entity.Comp))
+        if (!Resolve(entity, ref entity.Comp, false))
             return;
 
         entity.Comp.DirtyOverrides = true;
@@ -55,47 +45,44 @@ public sealed partial class SpriteDirectionLayeringSystem : EntitySystem
         return keyString;
     }
 
-    private void RegenerateCachedOverrides(Entity<SpriteDirectionLayeringComponent?> entity)
+    private void RegenerateCachedOverrides(Entity<SpriteDirectionLayeringComponent?, SpriteComponent?> entity)
     {
-        if (!Resolve(entity, ref entity.Comp))
+        if (!Resolve(entity, ref entity.Comp1, false))
             return;
 
-        if (!_spriteQuery.TryComp(entity.Owner, out var sprite) || entity.Comp == null)
+        if (!Resolve(entity.Owner, ref entity.Comp2))
             return;
 
-        foreach (var (direction, list) in entity.Comp.DirectionLayers)
+        foreach (var (direction, list) in entity.Comp1.DirectionLayers)
         {
             List<int>? subList;
 
-            if (!entity.Comp.CachedLayerOverrides.TryGetValue(direction, out subList))
+            if (!entity.Comp1.CachedLayerOverrides.TryGetValue(direction, out subList))
                 subList = new List<int>();
             else
                 subList.Clear();
 
             for (var i = 0; i < list.Count; i++)
             {
-                var layer = list[i];
-                var key = layer.MapKeys?.FirstOrDefault();
-                if (key == null)
-                    continue;
+                var key = list[i];
 
                 var parsedKey = ParseKey(key);
 
                 if (parsedKey is Enum enumkey)
                 {
-                    if (_sprite.LayerMapTryGet((entity.Owner, sprite), enumkey, out var index, false))
+                    if (_sprite.LayerMapTryGet((entity.Owner, entity.Comp2), enumkey, out var index, true))
                         subList.Add(index);
                 }
                 else if (parsedKey is string stringkey)
                 {
-                    if (_sprite.LayerMapTryGet((entity.Owner, sprite), stringkey, out var index, false))
+                    if (_sprite.LayerMapTryGet((entity.Owner, entity.Comp2), stringkey, out var index, true))
                         subList.Add(index);
                 }
             }
 
-            entity.Comp.CachedLayerOverrides[direction] = subList;
+            entity.Comp1.CachedLayerOverrides[direction] = subList;
         }
 
-        _sprite.SetLayersOrderOverride((entity.Owner, sprite), entity.Comp.CachedLayerOverrides, entity.Comp.DirectionType);
+        _sprite.SetLayersOrderOverride((entity.Owner, entity.Comp2), entity.Comp1.CachedLayerOverrides, entity.Comp1.DirectionType);
     }
 }
