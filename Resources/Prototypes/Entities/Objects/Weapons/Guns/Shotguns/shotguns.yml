@@ -35,6 +35,10 @@
     loadedAmmoSprite: Interface/ItemStatus/Shotgun_Shells/not_spent.png
     spentAmmoSprite: Interface/ItemStatus/Shotgun_Shells/spent.png
   - type: BallisticAmmoProvider
+    soundRack:
+      path: /Audio/Weapons/Guns/Cock/shotgun_rack.ogg
+      params:
+        variation: 0.075
     whitelist:
       tags:
       - ShellShotgun
@@ -104,6 +108,10 @@
       gun_magazine: !type:ContainerSlot
       gun_chamber: !type:ContainerSlot
   - type: MagazineAmmoProvider
+    soundRack:
+      path: /Audio/Weapons/Guns/Cock/sf_rifle_cock.ogg
+      params:
+        variation: 0.075
   - type: MagazineVisuals
     magState: mag
     steps: 1
@@ -128,6 +136,10 @@
   - type: GunSpreadModifier
     spread: 0.6
   - type: BallisticAmmoProvider
+    soundRack:
+      path: /Audio/Weapons/Guns/Cock/shotgun_rack.ogg
+      params:
+        variation: 0.075
     capacity: 2
   - type: Construction
     graph: ShotgunSawn
@@ -142,6 +154,10 @@
   suffix: Non-Lethal
   components:
   - type: BallisticAmmoProvider
+    soundRack:
+      path: /Audio/Weapons/Guns/Cock/revolver_magout.ogg
+      params:
+        variation: 0.075
     proto: ShellShotgunBeanbag
 
 - type: entity
@@ -157,6 +173,10 @@
   - type: Item
     sprite: Objects/Weapons/Guns/Shotguns/enforcer_inhands_64x.rsi
   - type: BallisticAmmoProvider
+    soundRack:
+      path: /Audio/Weapons/Guns/Cock/sf_rifle_cock.ogg
+      params:
+        variation: 0.075
   - type: GunRequiresWield #remove when inaccuracy on spreads is fixed
 
 - type: entity
@@ -208,6 +228,10 @@
   - type: GunSpreadModifier
     spread: 1.4
   - type: BallisticAmmoProvider
+    soundRack:
+      path: /Audio/Weapons/Guns/Cock/revolver_magout.ogg
+      params:
+        variation: 0.075
     capacity: 2
   - type: Construction
     graph: ShotgunSawn
@@ -222,6 +246,10 @@
   suffix: Empty
   components:
   - type: BallisticAmmoProvider
+    soundRack:
+      path: /Audio/Weapons/Guns/Cock/revolver_magout.ogg
+      params:
+        variation: 0.075
     proto: null
   - type: Construction
     graph: ShotgunSawn
@@ -247,6 +275,10 @@
   - type: Gun
     fireRate: 4
   - type: BallisticAmmoProvider
+    soundRack:
+      path: /Audio/Weapons/Guns/Cock/revolver_magout.ogg
+      params:
+        variation: 0.075
     capacity: 1
   - type: Construction
     graph: ShotgunSawn
@@ -268,6 +300,10 @@
   - type: Gun
     fireRate: 2
   - type: BallisticAmmoProvider
+    soundRack:
+      path: /Audio/Weapons/Guns/Cock/revolver_magout.ogg
+      params:
+        variation: 0.075
     capacity: 1
   - type: StaticPrice
     price: 0
@@ -288,6 +324,10 @@
   - type: Gun
     fireRate: 4 #No reason to stifle the firerate since you have to manually reload every time anyways.
   - type: BallisticAmmoProvider
+    soundRack:
+      path: /Audio/Weapons/Guns/Cock/revolver_magout.ogg
+      params:
+        variation: 0.075
     capacity: 1
     proto: null
   - type: Construction
@@ -303,6 +343,10 @@
   id: WeaponShotgunImprovisedLoaded
   components:
   - type: BallisticAmmoProvider
+    soundRack:
+      path: /Audio/Weapons/Guns/Cock/shotgun_rack.ogg
+      params:
+        variation: 0.075
     proto: ShellShotgunImprovised
 
 - type: entity
@@ -320,6 +364,10 @@
     shape:
     - 0,0,3,0 # smaller than BaseShotgun by 1 tile
   - type: BallisticAmmoProvider
+    soundRack:
+      path: /Audio/Weapons/Guns/Cock/shotgun_rack.ogg
+      params:
+        variation: 0.075
     capacity: 4
   - type: GunRequiresWield
   - type: Gun
