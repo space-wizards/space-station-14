@@ -7,13 +7,8 @@ using Content.Shared.FixedPoint;
 using Content.Shared.Mech;
 using Content.Shared.Mech.Components;
 using Content.Shared.Mech.Systems;
-using Content.Shared.Movement.Components;
-using Content.Shared.Movement.Events;
 using Content.Shared.Power.EntitySystems;
-using Content.Shared.PowerCell;
-using Content.Shared.PowerCell.Components;
 using Content.Shared.Repairable;
-using Content.Shared.Vehicle;
 using Robust.Server.GameObjects;
 
 namespace Content.Server.Mech.Systems;
@@ -24,7 +19,6 @@ public sealed partial class ServerMechSystem : MechSystem
     [Dependency] private ContainerAirSystem _containerAir = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
     [Dependency] private SharedBatterySystem _battery = default!;
-    [Dependency] private PowerCellSystem _powerCell = default!;
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private DestructibleSystem _destructible = default!;
 
@@ -32,41 +26,6 @@ public sealed partial class ServerMechSystem : MechSystem
     private void OnMapInit(EntityUid uid, MechComponent component, MapInitEvent args)
     {
         Vehicle.RefreshCanRun(uid);
-    }
-
-    [SubscribeLocalEvent]
-    private void OnMechMoveInput(Entity<MechComponent> ent, ref MoveInputEvent args)
-    {
-        UpdateMovementPowerDraw(ent.Owner);
-    }
-
-    [SubscribeLocalEvent]
-    private void OnMechCanMoveUpdated(Entity<MechComponent> ent, ref CanMoveUpdatedEvent args)
-    {
-        UpdateMovementPowerDraw(ent.Owner);
-    }
-
-    [SubscribeLocalEvent]
-    private void OnMechOperatorSet(Entity<MechComponent> ent, ref VehicleOperatorSetEvent args)
-    {
-        UpdateMovementPowerDraw(ent.Owner);
-    }
-
-    private void UpdateMovementPowerDraw(EntityUid uid)
-    {
-        if (!TryComp<PowerCellDrawComponent>(uid, out var draw))
-            return;
-
-        var enabled = TryComp<InputMoverComponent>(uid, out var mover) &&
-                      mover is { HasDirectionalMovement: true, CanMove: true } &&
-                      Vehicle.GetOperatorOrNull(uid) is { } operatorUid &&
-                      TryComp<InputMoverComponent>(operatorUid, out var operatorMover) &&
-                      operatorMover.CanMove;
-
-        if (draw.Enabled == enabled)
-            return;
-
-        _powerCell.SetDrawEnabled(uid, enabled);
     }
 
     [SubscribeLocalEvent]
