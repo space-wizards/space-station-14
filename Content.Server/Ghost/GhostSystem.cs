@@ -78,7 +78,7 @@ namespace Content.Server.Ghost
         private static readonly TimeSpan UpdateInterval = TimeSpan.FromSeconds(5);
         private TimeSpan _lastUpdateTime = TimeSpan.Zero;
 
-        private EntityUid? _currentMostFollowed;
+        private bool _hasFollowedPlayers;
 
         [Dependency] private EntityQuery<GhostComponent> _ghostQuery = default!;
         [Dependency] private EntityQuery<FollowerComponent> _followerQuery = default!;
@@ -123,32 +123,22 @@ namespace Content.Server.Ghost
             base.Update(frameTime);
 
             if (_lastUpdateTime + UpdateInterval > GameTiming.CurTime)
-            {
                 return;
-            }
 
             _lastUpdateTime = GameTiming.CurTime;
 
-            var newMostFollowed = _followerSystem.GetMostGhostFollowed();
-            if (newMostFollowed == _currentMostFollowed)
-            {
+            var hasFollowedPlayers = _followerSystem.GetMostGhostFollowed() is not null;
+            if (hasFollowedPlayers == _hasFollowedPlayers)
                 return;
-            }
 
-            _currentMostFollowed = newMostFollowed;
+            _hasFollowedPlayers = hasFollowedPlayers;
 
-            var allPlayerData = _player.GetAllPlayerData();
-
-            foreach (var sessionData in allPlayerData)
+            foreach (var session in _player.Sessions)
             {
-                var session = _player.GetSessionById(sessionData.UserId);
-                var uid = session.AttachedEntity;
-                if (!_ghostQuery.HasComp(uid))
-                {
+                if (session.AttachedEntity is not { Valid: true } uid || !_ghostQuery.HasComp(uid))
                     continue;
-                }
 
-                SendGhostnadoResponse(uid.Value, session, false);
+                RaiseNetworkEvent(new GhostnadoResponseEvent(hasFollowedPlayers), session);
             }
         }
 
@@ -370,7 +360,7 @@ namespace Content.Server.Ghost
 
         private void SendGhostnadoResponse(EntityUid player, ICommonSession session, bool warp)
         {
-            var target = _currentMostFollowed;
+            var target = _followerSystem.GetMostGhostFollowed();
 
             var response = new GhostnadoResponseEvent(target is not null);
 
