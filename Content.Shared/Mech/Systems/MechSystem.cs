@@ -68,13 +68,13 @@ public abstract partial class MechSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnMechMoveInput(Entity<MechComponent> ent, ref MoveInputEvent args)
     {
-        UpdateMovementPowerDraw(ent.Owner);
+        UpdateMovementPowerDraw(ent);
     }
 
     [SubscribeLocalEvent]
     private void OnMechCanMoveUpdated(Entity<MechComponent> ent, ref CanMoveUpdatedEvent args)
     {
-        UpdateMovementPowerDraw(ent.Owner);
+        UpdateMovementPowerDraw(ent);
     }
 
     [SubscribeLocalEvent]
@@ -371,7 +371,7 @@ public abstract partial class MechSystem : EntitySystem
 
         UpdateAppearance(ent);
         UpdateUserInterface(ent, ent);
-        UpdateMovementPowerDraw(ent.Owner);
+        UpdateMovementPowerDraw(ent);
 
         if (args.NewOperator is not null || args.OldOperator is null)
             return;
@@ -380,21 +380,21 @@ public abstract partial class MechSystem : EntitySystem
         _userInterface.CloseUi(ent.Owner, MechUiKey.EquipmentRadial);
     }
 
-    private void UpdateMovementPowerDraw(EntityUid uid)
+    private void UpdateMovementPowerDraw(Entity<MechComponent> ent)
     {
-        if (!TryComp<PowerCellDrawComponent>(uid, out var draw))
+        if (!TryComp<PowerCellDrawComponent>(ent, out var draw))
             return;
 
-        var enabled = TryComp<InputMoverComponent>(uid, out var mover) &&
+        var enabled = TryComp<InputMoverComponent>(ent, out var mover) &&
                       mover is { HasDirectionalMovement: true, CanMove: true } &&
-                      Vehicle.GetOperatorOrNull(uid) is { } operatorUid &&
+                      Vehicle.GetOperatorOrNull(ent.Owner) is { } operatorUid &&
                       TryComp<InputMoverComponent>(operatorUid, out var operatorMover) &&
                       operatorMover.CanMove;
 
         if (draw.Enabled == enabled)
             return;
 
-        _powerCell.SetDrawEnabled(uid, enabled);
+        _powerCell.SetDrawEnabled(ent.Owner, enabled);
     }
 
     /// <summary>
