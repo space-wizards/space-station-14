@@ -112,6 +112,8 @@
     wattage: 0.2
     toggleOnInteract: false
     toggleAction: ActionMechToggleLight
+    turnOnSound: /Audio/Mecha/brass_skewer.ogg
+    turnOffSound: /Audio/Mecha/brass_skewer.ogg
   - type: ItemTogglePointLight
   - type: ToggleableVisuals # TODO: Add ligth overlay sprites
     spriteLayer: light
