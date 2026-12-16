@@ -550,6 +550,7 @@ public abstract partial class SharedDoorSystem : EntitySystem
 
         // Find entities and apply crushing effects
         var stunTime = door.DoorStunTime + door.OpenTimeOne;
+        var doorPosition = _transformSystem.GetWorldPosition(uid);
         foreach (var entity in GetColliding(uid, physics, null, door.CheckFixtureCollision, door.AllowMachineLayer))
         {
             door.CurrentlyCrushing.Add(entity);
@@ -559,15 +560,15 @@ public abstract partial class SharedDoorSystem : EntitySystem
             _stunSystem.TryUpdateParalyzeDuration(entity, stunTime);
 
             var entityPosition = _transformSystem.GetWorldPosition(entity);
-            var doorPosition = _transformSystem.GetWorldPosition(uid);
             var entityDirection = entityPosition - doorPosition;
             // Shove entity away, more if closer to door center, to always land just outside the door.
             PhysicsSystem.ApplyLinearImpulse(entity, (2f * entityDirection.Normalized() - entityDirection) * 300f);
-            Audio.PlayPredicted(door.CrushSound, uid, entity);
         }
 
         if (door.CurrentlyCrushing.Count == 0)
             return;
+
+        Audio.PlayPredicted(door.CrushSound, uid, door.CurrentlyCrushing.First());
 
         // queue the door to open so that the player is no longer stunned once it has FINISHED opening.
         door.NextStateChange = GameTiming.CurTime + door.DoorStunTime;
