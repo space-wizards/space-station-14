@@ -1,3 +1,4 @@
+using System.Linq;
 using Content.Shared.Destructible;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Audio;
@@ -41,7 +42,7 @@ public sealed partial class GibbingSystem : EntitySystem
         if (!_destructible.DestroyEntity(ent))
             return new();
 
-        _audio.PlayPvs(GibSound, ent);
+        _audio.PlayPvs(GibSound, Transform(ent).Coordinates);
 
         var gibbed = new HashSet<EntityUid>();
         var beingGibbed = new BeingGibbedEvent(gibbed);
