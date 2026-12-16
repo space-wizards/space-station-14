@@ -84,19 +84,30 @@ public abstract partial class MechSystem : EntitySystem
         UpdateMechBatteryState(ent.Owner, mech);
     }
 
+    protected internal bool CanServiceMech(EntityUid uid, EntityUid user)
+    {
+        if (!Vehicle.HasOperator(uid))
+            return true;
+
+        _popup.PopupEntity(Loc.GetString("mech-cannot-modify-closed-popup"), uid, user);
+        return false;
+    }
+
     [SubscribeLocalEvent]
     private void OnItemSlotInsertAttempt(Entity<MechComponent> mech, ref ItemSlotInsertAttemptEvent args)
     {
         if (args.Cancelled)
             return;
 
-        if (!TryComp<PowerCellSlotComponent>(mech, out var cellSlotComp))
+        if (!TryComp<PowerCellSlotComponent>(mech, out var cellSlotComp) ||
+            !TryComp<WiresPanelComponent>(mech, out var panelComp))
             return;
 
         if (!_itemSlots.TryGetSlot(mech.Owner, cellSlotComp.CellSlotId, out var cellSlot) || cellSlot != args.Slot)
             return;
 
-        if (args.User == mech.Owner || args.User is { } user && !CanServiceBattery(mech.Owner, user))
+        if (args.User == mech.Owner ||
+            args.User is { } user && (!panelComp.Open || !CanServiceMech(mech.Owner, user)))
             args.Cancelled = true;
     }
 
@@ -106,7 +117,8 @@ public abstract partial class MechSystem : EntitySystem
         if (!_toolSystem.HasQuality(args.Used, PryingQuality) ||
             !TryComp<PowerCellSlotComponent>(mech, out var cellSlotComp) ||
             !_powerCell.HasBattery((mech.Owner, cellSlotComp)) ||
-            !CanServiceBattery(mech.Owner, args.User))
+            TryComp<WiresPanelComponent>(mech, out var panel) && !panel.Open ||
+            !CanServiceMech(mech.Owner, args.User))
             return;
 
         var doAfterEventArgs = new DoAfterArgs(EntityManager, args.User, mech.Comp.BatteryRemovalDelay,
@@ -124,12 +136,9 @@ public abstract partial class MechSystem : EntitySystem
         if (args.Cancelled || args.Handled)
             return;
 
-        args.Handled = CanServiceBattery(mech.Owner, args.User) && RemoveBattery(mech.Owner);
-    }
-
-    private bool CanServiceBattery(EntityUid uid, EntityUid user)
-    {
-        return CanServiceMech(uid, user) && TryComp<WiresPanelComponent>(uid, out var panel) && panel.Open;
+        args.Handled = (!TryComp<WiresPanelComponent>(mech, out var panel) || panel.Open) &&
+                       CanServiceMech(mech.Owner, args.User) &&
+                       RemoveBattery(mech.Owner);
     }
 
     private void UpdateMechBatteryState(EntityUid uid, MechComponent mech)

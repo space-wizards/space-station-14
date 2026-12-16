@@ -162,18 +162,6 @@ public abstract partial class MechSystem
     }
 
     /// <summary>
-    /// Checks whether an occupied mech can be externally serviced.
-    /// </summary>
-    protected internal bool CanServiceMech(EntityUid uid, EntityUid user)
-    {
-        if (!Vehicle.HasOperator(uid))
-            return true;
-
-        _popup.PopupEntity(Loc.GetString("mech-cannot-modify-closed-popup"), uid, user);
-        return false;
-    }
-
-    /// <summary>
     /// Attempts to spend energy from the mech's battery.
     /// </summary>
     /// <param name="uid">The mech itself.</param>
