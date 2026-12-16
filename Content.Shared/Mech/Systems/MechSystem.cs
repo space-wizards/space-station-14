@@ -90,26 +90,23 @@ public abstract partial class MechSystem : EntitySystem
         if (args.Cancelled)
             return;
 
-        if (!TryComp<PowerCellSlotComponent>(mech, out var cellSlotComp) ||
-            !TryComp<WiresPanelComponent>(mech, out var panelComp))
+        if (!TryComp<PowerCellSlotComponent>(mech, out var cellSlotComp))
             return;
 
         if (!_itemSlots.TryGetSlot(mech.Owner, cellSlotComp.CellSlotId, out var cellSlot) || cellSlot != args.Slot)
             return;
 
-        if (args.User == mech.Owner || args.User != null && !panelComp.Open)
+        if (args.User == mech.Owner || args.User is { } user && !CanServiceBattery(mech.Owner, user))
             args.Cancelled = true;
     }
 
     [SubscribeLocalEvent]
     private void OnInteractUsing(Entity<MechComponent> mech, ref InteractUsingEvent args)
     {
-        if (TryComp<WiresPanelComponent>(mech, out var panel) && !panel.Open)
-            return;
-
         if (!_toolSystem.HasQuality(args.Used, PryingQuality) ||
             !TryComp<PowerCellSlotComponent>(mech, out var cellSlotComp) ||
-            !_powerCell.HasBattery((mech.Owner, cellSlotComp)))
+            !_powerCell.HasBattery((mech.Owner, cellSlotComp)) ||
+            !CanServiceBattery(mech.Owner, args.User))
             return;
 
         var doAfterEventArgs = new DoAfterArgs(EntityManager, args.User, mech.Comp.BatteryRemovalDelay,
@@ -127,7 +124,12 @@ public abstract partial class MechSystem : EntitySystem
         if (args.Cancelled || args.Handled)
             return;
 
-        args.Handled = RemoveBattery(mech);
+        args.Handled = CanServiceBattery(mech.Owner, args.User) && RemoveBattery(mech.Owner);
+    }
+
+    private bool CanServiceBattery(EntityUid uid, EntityUid user)
+    {
+        return CanServiceMech(uid, user) && TryComp<WiresPanelComponent>(uid, out var panel) && panel.Open;
     }
 
     private void UpdateMechBatteryState(EntityUid uid, MechComponent mech)
