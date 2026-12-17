@@ -4,6 +4,9 @@ using Robust.Shared.Utility;
 
 namespace Content.Shared.Damage.Systems;
 
+/// <summary>
+/// Simple damage model which has one damage tracker for the whole entity.
+/// </summary>
 public sealed partial class InjurableSystem : IDamageModelSystem<InjurableComponent>
 {
     protected override void OnDamageDealt(Entity<InjurableComponent> ent, ref DamageDealtEvent args)
