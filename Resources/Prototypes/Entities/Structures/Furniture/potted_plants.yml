@@ -130,6 +130,7 @@
   - type: PointLight
     radius: 2
     color: "#2cb2e8"
+    castShadows: false
 
 - type: entity
   id: PottedPlant10

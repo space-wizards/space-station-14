@@ -6,6 +6,7 @@ using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.Reaction;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.GameTicking.Components;
+using Content.Shared.StationEvents.Events;
 using JetBrains.Annotations;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
@@ -36,10 +37,10 @@ public sealed partial class VentClogRule : StationEventSystem<VentClogRuleCompon
             var targetCoords = Transform(ventPump).Coordinates;
             var solution = new Solution();
 
-            if (!RobustRandom.Prob(0.33f))
+            if (!RobustRandom.Prob(ent.Comp1.VentClogChance))
                 continue;
 
-            var pickAny = RobustRandom.Prob(0.05f);
+            var pickAny = RobustRandom.Prob(ent.Comp1.AnyReagentChance);
             var reagent = RobustRandom.Pick(pickAny ? allReagents : ventClog.SafeishVentChemicals);
 
             var weak = ventClog.WeakReagents.Contains(reagent);

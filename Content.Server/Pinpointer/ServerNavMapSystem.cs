@@ -1,10 +1,10 @@
 using Content.Server.Administration.Logs;
 using Content.Server.Atmos.Components;
 using Content.Server.Atmos.EntitySystems;
-using Content.Server.Station.Systems;
 using Content.Shared.Database;
 using Content.Shared.Maps;
 using Content.Shared.Pinpointer;
+using Content.Shared.Station.Events;
 using Content.Shared.Warps;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Timing;
@@ -118,9 +118,20 @@ public sealed partial class ServerNavMapSystem : NavMapSystem
         }
 
         var chunkOrigin = SharedMapSystem.GetChunkIndices(args.Position.Tile, ChunkSize);
+
+        // Airtight entities get updated for all sorts of reasons that don't change what the nav map shows, so only dirty
+        // the chunk if the tile actually changed.
+        var hadChunk = navMap.Chunks.TryGetValue(chunkOrigin, out var oldChunk);
+        var oldValue = hadChunk
+            ? oldChunk!.TileData[GetTileIndex(SharedMapSystem.GetChunkRelative(args.Position.Tile, ChunkSize))]
+            : 0;
+
         var (newValue, chunk) = RefreshTileEntityContents(gridUid, navMap, mapGrid, chunkOrigin, args.Position.Tile, setFloor: false);
 
         if (newValue == 0 && PruneEmpty((gridUid, navMap), chunk))
+            return;
+
+        if (hadChunk && newValue == oldValue)
             return;
 
         DirtyChunk((gridUid, navMap), chunk);
@@ -288,7 +299,7 @@ public sealed partial class ServerNavMapSystem : NavMapSystem
 
     #region: Beacon functions
 
-    private void UpdateNavMapBeaconData(EntityUid uid, NavMapBeaconComponent component, TransformComponent? xform = null)
+    protected override void UpdateNavMapBeaconData(EntityUid uid, NavMapBeaconComponent component, TransformComponent? xform = null)
     {
         if (!Resolve(uid, ref xform))
             return;
@@ -300,12 +311,22 @@ public sealed partial class ServerNavMapSystem : NavMapSystem
             return;
 
         var meta = MetaData(uid);
-        var changed = navMap.Beacons.Remove(meta.NetEntity);
+        var hadBeacon = navMap.Beacons.TryGetValue(meta.NetEntity, out var oldBeacon);
+        var changed = false;
 
         if (TryCreateNavMapBeaconData(uid, component, xform, meta, out var beaconData))
         {
-            navMap.Beacons.Add(meta.NetEntity, beaconData.Value);
-            changed = true;
+            // Only dirty the nav map if the beacon actually changed. The whole beacon list gets sent every time it is
+            // dirtied.
+            if (!hadBeacon || oldBeacon != beaconData.Value)
+            {
+                navMap.Beacons[meta.NetEntity] = beaconData.Value;
+                changed = true;
+            }
+        }
+        else
+        {
+            changed = navMap.Beacons.Remove(meta.NetEntity);
         }
 
         if (changed)
