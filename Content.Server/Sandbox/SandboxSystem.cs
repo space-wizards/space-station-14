@@ -106,11 +106,14 @@ namespace Content.Server.Sandbox
             if (args.Type != PlacementRequestType.PlaceEntities)
                 return;
 
-            args.Cancelled = !TryConsumeEntitySpawn(player.UserId, player);
+            args.Cancelled = !TryConsumeEntitySpawns(player.UserId, player, args.SpawnCount);
         }
 
-        private bool TryConsumeEntitySpawn(NetUserId userId, ICommonSession player)
+        private bool TryConsumeEntitySpawns(NetUserId userId, ICommonSession player, int count)
         {
+            if (count <= 0)
+                return true;
+
             var now = _timing.CurTime;
 
             if (_entitySpawnWindow <= TimeSpan.Zero || _maxEntitySpawnsPerTimeFrame <= 0)
@@ -133,7 +136,7 @@ namespace Content.Server.Sandbox
                 recentSpawns.Dequeue();
             }
 
-            if (recentSpawns.Count >= _maxEntitySpawnsPerTimeFrame)
+            if (count > _maxEntitySpawnsPerTimeFrame - recentSpawns.Count)
             {
                 var uid = player.AttachedEntity;
 
@@ -149,7 +152,11 @@ namespace Content.Server.Sandbox
                 return false;
             }
 
-            recentSpawns.Enqueue(now);
+            for (var i = 0; i < count; i++)
+            {
+                recentSpawns.Enqueue(now);
+            }
+
             return true;
         }
 
