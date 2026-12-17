@@ -10,8 +10,7 @@ namespace Content.Server.Anomaly.Components;
 /// they generate points for the selected server based on
 /// the anomaly's stability and severity.
 /// </summary>
-[RegisterComponent, Access(typeof(SharedAnomalySystem))]
-[AutoGenerateComponentPause, AutoGenerateEntityRelations]
+[RegisterComponent, Access(typeof(AnomalySystem)), AutoGenerateComponentPause, AutoGenerateEntityRelations]
 public sealed partial class AnomalyVesselComponent : Component
 {
     /// <summary>

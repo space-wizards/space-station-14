@@ -28,3 +28,17 @@
     - state: select-type
   - type: InstantAction
     event: !type:BorgToggleSelectTypeEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionDumpStorage
+  name: Dump Storage
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 0.5
+  - type: Sprite
+    layers:
+    - texture: Interface/VerbIcons/drop.svg.192dpi.png
+  - type: InstantAction
+    event: !type:DumpStorageActionEvent

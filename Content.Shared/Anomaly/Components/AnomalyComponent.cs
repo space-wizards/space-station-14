@@ -17,7 +17,7 @@ namespace Content.Shared.Anomaly.Components;
 /// </summary>
 [RegisterComponent, NetworkedComponent]
 [AutoGenerateComponentState, AutoGenerateComponentPause, AutoGenerateEntityRelations]
-[Access(typeof(SharedAnomalySystem), typeof(SharedInnerBodyAnomalySystem))]
+[Access(typeof(AnomalySystem), typeof(SharedInnerBodyAnomalySystem))]
 public sealed partial class AnomalyComponent : Component
 {
     /// <summary>

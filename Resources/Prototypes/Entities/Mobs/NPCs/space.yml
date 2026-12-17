@@ -42,7 +42,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: Cryoxadone
-        Quantity: 300
+        Quantity: 600
   - type: CombatMode
   - type: Temperature
   - type: TemperatureDamage
@@ -220,7 +220,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: Cryoxadone
-        Quantity: 250
+        Quantity: 500
   - type: Fixtures
     fixtures:
       fix1:
@@ -330,7 +330,7 @@
       bloodReferenceSolution:
         reagents:
         - ReagentId: Cryoxadone
-          Quantity: 200
+          Quantity: 400
     - type: Fixtures
       fixtures:
         fix1:
@@ -370,10 +370,10 @@
       color: "#4faffb"
     - type: Stealth
       enabledOnDeath: false
-      maxVisibility: 1.2
-    - type: StealthOnMove
-      passiveVisibilityRate: -0.25
-      movementVisibilityRate: 0.25
+      data:
+        maxVisibility: 1.2
+        passiveVisibilityRate: -0.25
+        movementVisibilityRate: 0.25
 
 - type: entity
   parent: [SolutionWeapon, SolutionTiny]
@@ -606,7 +606,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: Cryoxadone
-        Quantity: 30
+        Quantity: 60
   - type: CanEscapeInventory
   - type: MobPrice
     price: 50

@@ -224,6 +224,7 @@
   components:
   - type: Tag
     tags:
+    - Meat
     - Structure
   - type: Sprite
     sprite: Structures/Walls/meat.rsi

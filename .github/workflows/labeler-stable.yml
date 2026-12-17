@@ -2,15 +2,15 @@ name: "Labels: Branch stable"
 
 on:
   pull_request_target:
-    types:
-      - opened
-    branches:
-      - 'stable'
+    types: [ opened ]
+    branches: 'stable'
 
 jobs:
-  add_label:
+  label:
     runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
     steps:
-    - uses: actions-ecosystem/action-add-labels@v1
-      with:
-        labels: "Branch: Stable"
+      - uses: actions-ecosystem/action-add-labels@v1
+        with:
+          labels: "Branch: Stable"

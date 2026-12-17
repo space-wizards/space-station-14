@@ -3,8 +3,10 @@ using System.Threading;
 using Content.Server.Power.Components;
 using Content.Server.Power.EntitySystems;
 using Content.Server.StationEvents.Components;
+using Content.Shared.APC;
 using Content.Shared.GameTicking.Components;
 using Content.Shared.Station.Components;
+using Content.Shared.StationEvents.Events;
 using JetBrains.Annotations;
 using Robust.Shared.Player;
 using Timer = Robust.Shared.Timing.Timer;
@@ -67,7 +69,7 @@ public sealed partial class PowerGridCheckRule : StationEventSystem<PowerGridChe
             || !apcComp.MainBreakerEnabled)
             return;
 
-        _apc.ApcToggleBreaker(apcUid, apcComp);
+        _apc.ApcToggleBreaker((apcUid, apcComp));
         _relations.AddRelation(rule.Value.Owner, rule.Value.Comp.Unpowered, apcUid);
     }
 
@@ -123,7 +125,7 @@ public sealed partial class PowerGridCheckRule : StationEventSystem<PowerGridChe
                 continue;
 
             if (!apcComponent.MainBreakerEnabled)
-                _apc.ApcToggleBreaker(entity, apcComponent);
+                _apc.ApcToggleBreaker((entity, apcComponent));
         }
 
         rule.Comp.Unpowered.Clear();
@@ -173,7 +175,7 @@ public sealed partial class PowerGridCheckRule : StationEventSystem<PowerGridChe
             if (TryComp<ApcComponent>(selected, out var apcComponent))
             {
                 if (apcComponent.MainBreakerEnabled)
-                    _apc.ApcToggleBreaker(selected, apcComponent);
+                    _apc.ApcToggleBreaker((selected, apcComponent));
             }
 
             _relations.AddRelation(uid, component.Unpowered, selected);

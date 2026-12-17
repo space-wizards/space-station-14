@@ -239,6 +239,9 @@ public abstract partial class SharedActionsSystem : EntitySystem
         if (GetAction(action) is not {} ent || ent.Comp.Toggled == toggled)
             return;
 
+        var ev = new ActionToggledEvent(toggled);
+        RaiseLocalEvent(ent, ref ev);
+
         ent.Comp.Toggled = toggled;
         _appearance.SetData(ent, ActionState.Toggled, toggled);
         UpdateAction(ent);
