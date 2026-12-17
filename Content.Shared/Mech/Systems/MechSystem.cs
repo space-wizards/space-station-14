@@ -113,7 +113,8 @@ public abstract partial class MechSystem : EntitySystem
             return;
 
         if (args.User == mech.Owner ||
-            args.User is { } user && (!panelComp.Open || !CanServiceMech(mech.Owner, user)))
+            args.User is { } user && (!panelComp.Open||
+            !CanServiceMech(mech.Owner, user)))
             args.Cancelled = true;
     }
 
