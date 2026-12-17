@@ -38,9 +38,9 @@
       params:
         variation: 0.075
     soundBoltClosed:
-      path: /Audio//Weapons/Guns/Bolt/lmg_bolt_closed.ogg
+      path: /Audio/Weapons/Guns/Bolt/lmg_bolt_closed.ogg
     soundBoltOpened:
-      path: /Audio//Weapons/Guns/Bolt/lmg_bolt_open.ogg
+      path: /Audio/Weapons/Guns/Bolt/lmg_bolt_open.ogg
   - type: AmmoCounter
   - type: ItemSlots
     slots:
