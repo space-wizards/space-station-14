@@ -31,6 +31,7 @@ food-sequence-content-solarflower = solarflower
 food-sequence-content-shadowflower = shadowflower
 food-sequence-content-soy = soy
 food-sequence-content-cheese = cheese
+food-sequence-content-tofu = tofu
 food-sequence-content-brain = brain
 food-sequence-content-meat = meat
 food-sequence-content-carp = carp meat
