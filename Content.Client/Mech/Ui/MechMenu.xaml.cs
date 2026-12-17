@@ -29,8 +29,8 @@ public sealed partial class MechMenu : FancyWindow
 
     public void SetEntity(EntityUid uid)
     {
-        MechView.SetEntity(uid);
         _mech = uid;
+        MechView.SetEntity(uid);
     }
 
     public void UpdateMechStats(float integrity)
