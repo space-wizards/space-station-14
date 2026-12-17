@@ -12,22 +12,22 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared.Body.Systems;
 
-public sealed partial class BleedOnDamageSystem : IBloodLossSystem
+/// <summary>
+/// Simple bleeding system for when bleeding is applied to the whole body.
+/// </summary>
+public sealed partial class BleedOnDamageSystem : IBloodLossSystem<BleedOnDamageComponent>
 {
     [Dependency] private SharedSolutionContainerSystem _solutionContainer = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private StatusEffectsSystem _status = default!;
-    [Dependency] private DamageableSystem _damageableSystem = default!;
-    [Dependency] private BloodstreamSystem _bloodstream = default!;
 
     [Dependency] private EntityQuery<BloodstreamComponent> _bloodQuery = default!;
 
     public static readonly EntProtoId Bloodloss = "StatusEffectBloodloss";
 
-    [SubscribeLocalEvent]
-    private void OnDamageDealt(Entity<BleedOnDamageComponent> ent, ref DamageDealtEvent args)
+    protected override void OnDamageDealt(Entity<BleedOnDamageComponent> ent, ref DamageDealtEvent args)
     {
         // The incoming state from the server raises a DamageDealtEvent as well.
         // But the changes to the bloodstream have also been dirtied,
@@ -57,7 +57,7 @@ public sealed partial class BleedOnDamageSystem : IBloodLossSystem
         var oldBleedAmount = bloodstream.BleedAmount;
         var total = bloodloss.GetTotal();
         var totalFloat = total.Float();
-        _bloodstream.TryModifyBleedAmount((ent.Owner, bloodstream), totalFloat);
+        Bloodstream.TryModifyBleedAmount((ent.Owner, bloodstream), totalFloat);
 
         // Critical hit. Causes target to lose blood, using the bleed rate modifier of the weapon, currently divided by 5
         // The crit chance is currently the bleed rate modifier divided by 25.
@@ -67,7 +67,7 @@ public sealed partial class BleedOnDamageSystem : IBloodLossSystem
         var prob = Math.Clamp(totalFloat / 25, 0, 1);
         if (totalFloat > 0 && SharedRandomExtensions.PredictedProb(_timing, prob, GetNetEntity(ent), GetNetEntity(args.Origin)))
         {
-            _bloodstream.TryBleedOut((ent.Owner, bloodstream), total / 5);
+            Bloodstream.TryBleedOut((ent.Owner, bloodstream), total / 5);
             _audio.PlayPredicted(ent.Comp.InstantBloodSound, ent, args.Origin);
         }
 
@@ -84,14 +84,12 @@ public sealed partial class BleedOnDamageSystem : IBloodLossSystem
         }
     }
 
-    [SubscribeLocalEvent]
-    private void OnTickModifyBleedEvent(Entity<BleedOnDamageComponent> ent, ref TickModifyBleedEvent args)
+    protected override void OnTickModifyBleedEvent(Entity<BleedOnDamageComponent> ent, ref TickModifyBleedEvent args)
     {
-        _bloodstream.TryModifyBleedAmount(ent.Owner, -args.BleedReductionAmount * ent.Comp.BleedReductionAmount);
+        Bloodstream.TryModifyBleedAmount(ent.Owner, -args.BleedReductionAmount * ent.Comp.BleedReductionAmount);
     }
 
-    [SubscribeLocalEvent]
-    private void OnModifyBleedEvent(Entity<BleedOnDamageComponent> ent, ref ModifyBleedEvent args)
+    protected override void OnModifyBleedEvent(Entity<BleedOnDamageComponent> ent, ref ModifyBleedEvent args)
     {
         if (!_bloodQuery.TryComp(ent, out var bloodstream))
             return;
@@ -99,23 +97,21 @@ public sealed partial class BleedOnDamageSystem : IBloodLossSystem
         bloodstream.BleedAmount += args.Amount;
     }
 
-    [SubscribeLocalEvent]
-    private void OnClearBleedingEvent(Entity<BleedOnDamageComponent> ent, ref ClearBleedingEvent args)
+    protected override void OnClearBleedingEvent(Entity<BleedOnDamageComponent> ent, ref ClearBleedingEvent args)
     {
-        _bloodstream.TryModifyBleedAmount(ent.Owner, -args.Bloodstream.BleedAmount);
+        Bloodstream.TryModifyBleedAmount(ent.Owner, -args.Bloodstream.BleedAmount);
     }
 
-    [SubscribeLocalEvent]
-    private void TickBleedDamage(Entity<BleedOnDamageComponent> ent, ref TickBleedDamage args)
+    protected override void TickBleedDamage(Entity<BleedOnDamageComponent> ent, ref TickBleedDamage args)
     {
         // deal bloodloss damage if their blood level is below a threshold.
-        var bloodPercentage = _bloodstream.GetBloodLevel((ent.Owner, args.Bloodstream));
+        var bloodPercentage = Bloodstream.GetBloodLevel((ent.Owner, args.Bloodstream));
         if (bloodPercentage < ent.Comp.BloodlossThreshold)
         {
             // bloodloss damage is based on the base value, and modified by how low your blood level is.
             var amt = ent.Comp.BloodlossDamage / (0.1f + bloodPercentage);
 
-            _damageableSystem.TryChangeDamage(ent.Owner, amt, ignoreResistances: false, interruptsDoAfters: false);
+            Damageable.TryChangeDamage(ent.Owner, amt, ignoreResistances: false, interruptsDoAfters: false);
 
             // Apply dizziness as a symptom of bloodloss.
             // The effect is applied in a way that it will never be cleared without being healthy.
@@ -125,14 +121,13 @@ public sealed partial class BleedOnDamageSystem : IBloodLossSystem
         else
         {
             // If they're healthy, we'll try and heal some bloodloss instead.
-            _damageableSystem.TryChangeDamage(ent.Owner, ent.Comp.BloodlossHealDamage * bloodPercentage, ignoreResistances: true, interruptsDoAfters: false);
+            Damageable.TryChangeDamage(ent.Owner, ent.Comp.BloodlossHealDamage * bloodPercentage, ignoreResistances: true, interruptsDoAfters: false);
 
             _status.TryRemoveStatusEffect(ent.Owner, Bloodloss);
         }
     }
 
-    [SubscribeLocalEvent]
-    public void CopyBleedableComponent(Entity<BleedOnDamageComponent> source, ref BloodStreamCloningEvent args)
+    protected override void CopyBleedableComponent(Entity<BleedOnDamageComponent> source, ref BloodStreamCloningEvent args)
     {
         var cloneComp = EnsureComp<BleedOnDamageComponent>(args.CloneUid);
         cloneComp.BleedReductionAmount = source.Comp.BleedReductionAmount;

@@ -17,7 +17,7 @@ namespace Content.Shared.Body.Components;
 /// </summary>
 [RegisterComponent, NetworkedComponent,]
 [AutoGenerateComponentState(fieldDeltas: true), AutoGenerateComponentPause]
-[Access(typeof(BloodstreamSystem), typeof(IBloodLossSystem))]
+[Access(typeof(BloodstreamSystem), typeof(IBloodLossSystemBase))]
 public sealed partial class BloodstreamComponent : Component
 {
     public const string DefaultBloodSolutionName = "bloodstream";
@@ -59,7 +59,7 @@ public sealed partial class BloodstreamComponent : Component
     /// <remarks>
     /// This generally corresponds to an amount of damage and can't go above 100.
     /// </remarks>
-    [DataField, AutoNetworkedField, Access(typeof(BloodstreamSystem), typeof(IBloodLossSystem), Other = AccessPermissions.Read)]
+    [DataField, AutoNetworkedField, Access(typeof(BloodstreamSystem), typeof(IBloodLossSystemBase), Other = AccessPermissions.Read)]
     public float BleedAmount;
 
     /// <summary>
