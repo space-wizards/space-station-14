@@ -1,8 +1,13 @@
 name: "Labels: Size"
-on: pull_request_target
+
+on: [ pull_request_target ]
+
 jobs:
-  size-label:
+  label:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
     steps:
       - name: size-label
         uses: "pascalgn/size-label-action@v0.5.5"
