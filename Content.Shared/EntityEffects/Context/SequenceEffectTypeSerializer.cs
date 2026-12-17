@@ -57,14 +57,6 @@ public sealed class SequenceEffectTypeSerializer : ITypeReader<SequenceEffect, M
                         continue;
                     }
 
-                    if (key is IEntityEffectCollectionKey collectionKey
-                        && collectionKey.Length != 1)
-                    {
-                        errorBuilder ??= new StringBuilder();
-                        errorBuilder.AppendLine($"Input collection variable '{key.VariableName}' should never specify length.");
-                        continue;
-                    }
-
                     // When we provide a whole collection into a singleton input,
                     // and if the collection isn't a single slot, some data will be thrown away without being handled.
                     // This is bad, but not game-breaking.
