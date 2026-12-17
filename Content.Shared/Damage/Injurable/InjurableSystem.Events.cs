@@ -6,8 +6,7 @@ namespace Content.Shared.Damage.Systems;
 
 public sealed partial class InjurableSystem
 {
-    [SubscribeLocalEvent]
-    private void OnDamageDealt(Entity<InjurableComponent> ent, ref DamageDealtEvent args)
+    protected override void OnDamageDealt(Entity<InjurableComponent> ent, ref DamageDealtEvent args)
     {
         var damageDone = new DamageSpecifier();
 
@@ -16,7 +15,7 @@ public sealed partial class InjurableSystem
         var dict = args.Damageable.Damage.DamageDict;
         foreach (var (type, value) in args.Damage.DamageDict)
         {
-            if (!_damageable.SupportsType(ent.Comp.DamageContainer, type))
+            if (!Damageable.SupportsType(ent.Comp.DamageContainer, type))
                 continue;
 
             var oldValue = dict.GetValueOrDefault(type);
@@ -29,37 +28,32 @@ public sealed partial class InjurableSystem
         }
 
         if (!damageDone.Empty)
-            _damageable.OnEntityDamageChanged((ent, args.Damageable), damageDone, args.InterruptsDoAfters, args.Origin);
+            Damageable.OnEntityDamageChanged((ent, args.Damageable), damageDone, args.InterruptsDoAfters, args.Origin);
     }
 
-    [SubscribeLocalEvent]
-    private void OnClearAllDamage(Entity<InjurableComponent> ent, ref ClearAllDamageEvent args)
+    protected override void OnClearAllDamage(Entity<InjurableComponent> ent, ref ClearAllDamageEvent args)
     {
-        _damageable.SetAllDamage(ent.Owner, FixedPoint2.Zero);
+        Damageable.SetAllDamage(ent.Owner, FixedPoint2.Zero);
     }
 
-    [SubscribeLocalEvent]
-    private void CanBeDamagedBy(Entity<InjurableComponent> ent, ref GetCanBeDamagedByEvent args)
+    protected override void CanBeDamagedBy(Entity<InjurableComponent> ent, ref GetCanBeDamagedByEvent args)
     {
-        args.CanDamage = _damageable.SupportsType(ent.Comp.DamageContainer, args.Type) ? true : args.CanDamage;
+        args.CanDamage = Damageable.SupportsType(ent.Comp.DamageContainer, args.Type) ? true : args.CanDamage;
     }
 
-    [SubscribeLocalEvent]
-    private void CanBeDamagedBy(Entity<InjurableComponent> ent, ref GetCanBeDamagedByContainerEvent args)
+    protected override void CanBeDamagedBy(Entity<InjurableComponent> ent, ref GetCanBeDamagedByContainerEvent args)
     {
         args.CanDamage = (ent.Comp.DamageContainer != null && args.Containers.Contains(ent.Comp.DamageContainer.Value)) ? true : args.CanDamage;
     }
 
-    [SubscribeLocalEvent]
-    private void OnGetDamageModel(Entity<InjurableComponent> ent, ref GetDamageModelEvent args)
+    protected override void OnGetDamageModel(Entity<InjurableComponent> ent, ref GetDamageModelEvent args)
     {
         DebugTools.Assert(args.Model == DamageModel.None, $"Multiple damage models found on {ent.ToString()}");
 
         args.Model = DamageModel.Injurable;
     }
 
-    [SubscribeLocalEvent]
-    public void CopyBleedableComponent(Entity<InjurableComponent> source, ref DamageModelCloningEvent args)
+    protected override void CopyDamageableComponent(Entity<InjurableComponent> source, ref DamageModelCloningEvent args)
     {
         var cloneComp = EnsureComp<InjurableComponent>(args.CloneUid);
         cloneComp.DamageContainer = source.Comp.DamageContainer;
