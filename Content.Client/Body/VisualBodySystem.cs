@@ -11,9 +11,11 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
     [Dependency] private VisualOrganMarkingsVisualizer _organMarkingsVisualizer = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private EntityQuery<AppearanceComponent> _appearanceQuery = default!;
+
     public override void Initialize()
     {
         base.Initialize();
+
         Subs.CVar(_cfg, CCVars.AccessibilityClientCensorNudity, OnCensorshipChanged, true);
         Subs.CVar(_cfg, CCVars.AccessibilityServerCensorNudity, OnCensorshipChanged, true);
     }

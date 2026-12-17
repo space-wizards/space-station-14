@@ -17,16 +17,18 @@ public sealed partial class VisualOrganVisualizer : VisualizerSystem<VisualOrgan
         if (!TryInitLayers(ent))
         {
             Log.Error($"Failed to setup organ layers on {ent}.");
-            return;
         }
     }
 
     /// <summary>
-    /// This sets up the initial layers on an organ using <see cref="VisualOrganComponent.Layer"> and
-    /// <see cref="HumanoidVisualLayersExtension.Sublayers">.
+    /// This sets up the initial layers on an organ using <see cref="VisualOrganComponent.Layer" /> and
+    /// <see cref="HumanoidVisualLayersExtension.Sublayers" />.
     /// </summary>
-    /// <param name="ent"> The organ without setup layers </param>
-    /// <returns> false if sprite comp not present or <see cref="VisualOrganComponent.Layer"> is not a <see cref="HumanoidVisualLayers">. </returns>
+    /// <param name="ent"> The organ that needs layers setup. </param>
+    /// <returns>
+    /// False if <see cref="SpriteComponent"/> not present or <see cref="VisualOrganComponent.Layer" />
+    /// is not a <see cref="HumanoidVisualLayers" />.
+    /// </returns>
     private bool TryInitLayers(Entity<VisualOrganComponent> ent)
     {
         if (!TryComp<SpriteComponent>(ent.Owner, out var sprite))
@@ -36,6 +38,7 @@ public sealed partial class VisualOrganVisualizer : VisualizerSystem<VisualOrgan
         {
             if (!SpriteSystem.TryGetLayer((ent.Owner, sprite), 0, out _, false))
                 SpriteSystem.AddBlankLayer((ent.Owner, sprite), index: 0);
+
             SpriteSystem.LayerMapSet((ent.Owner, sprite), ent.Comp.Layer, 0);
         }
 
@@ -51,10 +54,12 @@ public sealed partial class VisualOrganVisualizer : VisualizerSystem<VisualOrgan
                 layerIndex = index;
                 continue;
             }
+
             layerIndex++;
             SpriteSystem.AddBlankLayer((ent.Owner, sprite), index: layerIndex);
             SpriteSystem.LayerMapSet((ent.Owner, sprite), subLayer, layerIndex);
         }
+
         return true;
     }
 
