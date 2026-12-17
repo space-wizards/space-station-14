@@ -55,6 +55,7 @@ public sealed partial class DiskConsoleSystem : EntitySystem
             {
                 DoPrintDisk(uid, component);
             },
+            Text = Loc.GetString("tech-disk-verb-print-disk"),
         };
         args.Verbs.Add(verb);
     }
