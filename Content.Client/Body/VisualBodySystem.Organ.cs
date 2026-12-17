@@ -82,7 +82,6 @@ public sealed partial class VisualOrganVisualizer : VisualizerSystem<VisualOrgan
             return;
 
         var bodyEnt = GetEntity(body);
-
         if (bodyEnt != null && bodyEnt != EntityUid.Invalid)
         {
             ApplyVisual(bodyEnt.Value, layer, sprite, displacementProto?.Displacement);
@@ -102,18 +101,9 @@ public sealed partial class VisualOrganVisualizer : VisualizerSystem<VisualOrgan
         var targetSprite = new Entity<SpriteComponent>(target, target.Comp);
 
         if (displacement != null)
-        {
-            _displacement.TryAddDisplacement(displacement,
-                targetSprite,
-                index,
-                layer,
-                out _);
-        }
-
-        if (displacement == null)
-        {
-            _displacement.EnsureDisplacementIsNotOnSprite((target, Comp<SpriteComponent>(target)), layer);
-        }
+            _displacement.TryAddDisplacement(displacement, targetSprite, index, layer, out _);
+        else
+            _displacement.EnsureDisplacementIsNotOnSprite((target, target.Comp), layer);
     }
 
     [Access(typeof(VisualBodySystem), Other = AccessPermissions.None)]
@@ -125,10 +115,8 @@ public sealed partial class VisualOrganVisualizer : VisualizerSystem<VisualOrgan
         if (!SpriteSystem.LayerMapTryGet(target, layer, out var index, true))
             return;
 
-        var targetSprite = new Entity<SpriteComponent>(target, target.Comp);
-
         SpriteSystem.LayerSetRsiState(target, index, RSI.StateId.Invalid);
 
-        _displacement.EnsureDisplacementIsNotOnSprite((targetSprite, Comp<SpriteComponent>(target)), layer);
+        _displacement.EnsureDisplacementIsNotOnSprite((target, target.Comp), layer);
     }
 }
