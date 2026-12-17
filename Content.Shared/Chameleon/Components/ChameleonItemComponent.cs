@@ -23,7 +23,7 @@ public sealed partial class ChameleonItemComponent : Component
     ///     Chameleon system will provide options that have any one of the flags
     ///     For Non-Clothing items, use PREVENTEQUIP flag.
     /// </summary>
-    [DataField(required: true)]
+    [DataField(required: true), AutoNetworkedField]
     public SlotFlags Slot;
 
     /// <summary>

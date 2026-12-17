@@ -333,12 +333,12 @@ public abstract partial class SharedChameleonItemSystem : EntitySystem
         if (validate)
         {
             var valid = false;
-            foreach (var flag in Enum.GetValues<SlotFlags>()) //validation assumes a single flag, so check one at a time
+            foreach (var flag in Enum.GetValues<SlotFlags>().ToArray()) //validation assumes a single flag, so check one at a time
             {
-                if (!ent.Comp.Slot.HasFlag(flag) || flag == SlotFlags.NONE)
+                if ((ent.Comp.Slot & flag) == 0 || flag <= SlotFlags.NONE || flag == SlotFlags.All)
                     continue;
 
-                if (IsValidTarget(proto, flag, ent.Comp.Whitelist, !flag.HasFlag(NotClothingSlots)))
+                if (IsValidTarget(proto, flag, ent.Comp.Whitelist, (flag & NotClothingSlots) != 0))
                     valid = true;
             }
             if (valid == false)
@@ -383,11 +383,11 @@ public abstract partial class SharedChameleonItemSystem : EntitySystem
         proto.TryComp(out ClothingComponent? clothing, Factory);
 
         // if limiting to only clothing, do not allow non clothing or clothing without slots or clothing that does not match the assigned slot
-        if (isClothing == true && (clothing == null || clothing.Slots == SlotFlags.NONE || !clothing.Slots.HasFlag(chameleonSlot)))
+        if (isClothing == true && (clothing == null || clothing.Slots == SlotFlags.NONE || (clothing.Slots & chameleonSlot) == 0))
             return false;
 
         // if not allowing clothing but item has clothing component, check to make sure its SlotFlag is only NONE or has SUITSTORAGE (EG: weapons which can be worn on the back)
-        if (isClothing == false && clothing != null && !clothing.Slots.HasFlag(chameleonSlot))
+        if (isClothing == false && clothing != null && (clothing.Slots & chameleonSlot) == 0)
             return false;
 
         return true;
@@ -427,14 +427,14 @@ public abstract partial class SharedChameleonItemSystem : EntitySystem
     public IEnumerable<EntProtoId> GetValidTargets(SlotFlags slot, EntityWhitelist? whitelist = null)
     {
         var validTargets = new List<EntProtoId>();
-        foreach (var flag in Enum.GetValues<SlotFlags>()) //_data[flag] assume a single SlotFlag, so check for each provided SlotFlag
+        foreach (var flag in Enum.GetValues<SlotFlags>().ToArray()) //_data[flag] assume a single SlotFlag, so check for each provided SlotFlag
         {
-            if (!slot.HasFlag(flag) || flag == SlotFlags.NONE)
+            if ((slot & flag) == 0 || flag <= SlotFlags.NONE || flag == SlotFlags.All)
                 continue;
 
             foreach (var proto in _data[flag])
             {
-                if (IsValidTarget(ProtoMan.Index(proto), flag, whitelist, !flag.HasFlag(NotClothingSlots)) && !validTargets.Contains(proto))
+                if (IsValidTarget(ProtoMan.Index(proto), flag, whitelist, (flag & NotClothingSlots) != 0) && !validTargets.Contains(proto))
                     validTargets.Add(proto);
             }
         }
@@ -470,7 +470,7 @@ public abstract partial class SharedChameleonItemSystem : EntitySystem
                 // one item can be placed in several buckets
                 foreach (var slot in Slots)
                 {
-                    if (!item.Slots.HasFlag(slot))
+                    if ((item.Slots & slot) == 0)
                         continue;
 
                     if (!_data.ContainsKey(slot))
