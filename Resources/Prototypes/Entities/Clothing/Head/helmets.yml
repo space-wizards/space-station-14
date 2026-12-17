@@ -532,7 +532,7 @@
   parent: [ClothingHeadHelmetArmoredBase, BaseSecurityContraband]
   id: ClothingHeadHelmetJustice
   name: justice helm
-  description: Advanced security gear. Protects the station from ne'er-do-wells.
+  description: Advanced security gear. Protects the station from ne'er-do-wells. Its inefficient circuits seem to eat powercells like mad.
   components:
   - type: Sprite
     sprite: Clothing/Head/Helmets/justice.rsi
@@ -591,9 +591,9 @@
     slots:
       cell_slot:
         name: power-cell-slot-component-slot-name-default
-        startingItem: PowerCellSmall
+        startingItem: PowerCellMedium
   - type: PowerCellDraw
-    drawRate: 2
+    drawRate: 15
   - type: ToggleCellDraw
   - type: Construction
     graph: HelmetJustice

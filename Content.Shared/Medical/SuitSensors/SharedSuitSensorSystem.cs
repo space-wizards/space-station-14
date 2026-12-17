@@ -70,9 +70,15 @@ public abstract partial class SharedSuitSensorSystem : EntitySystem
         if (!sensor.Comp.StationId.HasValue && Transform(sensor.Owner).GridUid == null)
             return false;
 
-        sensor.Comp.StationId = _stationSystem.GetOwningStation(sensor.Owner);
-        Dirty(sensor);
-        return sensor.Comp.StationId.HasValue;
+        // This runs on every sensor update, so only dirty if the station actually changed.
+        var station = _stationSystem.GetOwningStation(sensor.Owner);
+        if (sensor.Comp.StationId != station)
+        {
+            sensor.Comp.StationId = station;
+            Dirty(sensor);
+        }
+
+        return station.HasValue;
     }
 
     private void OnMapInit(Entity<SuitSensorComponent> ent, ref MapInitEvent args)
@@ -376,7 +382,7 @@ public abstract partial class SharedSuitSensorSystem : EntitySystem
         var userJobDepartments = new List<string>();
         string? userJobProto = null;
 
-        if (_idCardSystem.TryFindIdCard(sensor.User.Value, out var card))
+        if (_idCardSystem.TryGetIdCardFromInventorySlot(sensor.User.Value, out var card))
         {
             if (card.Value.Comp.FullName != null)
                 userName = card.Value.Comp.FullName;

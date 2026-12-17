@@ -3,6 +3,7 @@ mech-equipment-finish-install = Finished installing {THE($item)}
 
 mech-equipment-select-popup = {$item} selected
 mech-equipment-select-none-popup = Nothing selected
+mech-radial-no-equipment = No Equipment
 
 mech-ui-open-verb = Open control panel
 
