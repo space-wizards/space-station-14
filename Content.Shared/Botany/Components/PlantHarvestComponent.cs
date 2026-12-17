@@ -1,5 +1,7 @@
 using Content.Shared.Botany.Systems;
+using Content.Shared.Tools;
 using Robust.Shared.GameStates;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 
 namespace Content.Shared.Botany.Components;
@@ -16,6 +18,11 @@ public sealed partial class PlantHarvestComponent : Component
     /// </summary>
     [DataField, AutoNetworkedField]
     public HarvestType HarvestRepeat = HarvestType.NoRepeat;
+
+    /// <summary>
+    /// Tools that can optionally be used to harvest the plant
+    /// </summary>
+    public ProtoId<ToolQualityPrototype> CanHarvestWith = "Slicing";
 }
 
 /// <summary>
