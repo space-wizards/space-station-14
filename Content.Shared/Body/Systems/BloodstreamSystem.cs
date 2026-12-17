@@ -21,6 +21,12 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared.Body.Systems;
 
+/// <summary>
+/// Used for tracking the bloodstream of a mob.
+/// This will raise events intended to interface with an <see cref="IBloodLossSystem".
+/// This system will not add bleeding on its own or add bloodloss damage, it only tracks current blood levels
+/// and performs blood spillage based on the given bleed amount.
+/// </summary>
 public sealed partial class BloodstreamSystem : EntitySystem
 {
     public static readonly EntProtoId Bloodloss = "StatusEffectBloodloss";
