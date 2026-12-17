@@ -80,14 +80,14 @@ public sealed partial class TegGeneratorComponent : Component
     /// How much energy the teg has stored internally.
     /// </summary>
     [ViewVariables(VVAccess.ReadWrite)]
-    [DataField("storedEnergy")]
+    [DataField]
     public float StoredEnergy = 0;
 
     /// <summary>
     /// Fraction of stored energy that should be released as electricity per second.
     /// </summary>
     [ViewVariables(VVAccess.ReadWrite)]
-    [DataField("storedEnergyDischargeRate")]
+    [DataField]
     public float StoredEnergyDischargeRate = 0.05f;
 
     /// <summary>
@@ -95,6 +95,6 @@ public sealed partial class TegGeneratorComponent : Component
     /// Allows for the internal energy buffer to fully empty.
     /// </summary>
     [ViewVariables(VVAccess.ReadWrite)]
-    [DataField("linearDischargeThreshold")]
+    [DataField]
     public float LinearDischargeThreshold = 5000f;
 }
