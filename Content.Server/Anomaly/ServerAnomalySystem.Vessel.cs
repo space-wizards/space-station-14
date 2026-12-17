@@ -45,7 +45,7 @@ public sealed partial class ServerAnomalySystem
         if (!TryComp<AnomalyComponent>(anomaly, out var anomalyComponent) || anomalyComponent.ConnectedVessel != null)
             return;
 
-        _relations.SetRelation(ent.Owner, ref component.Anomaly, anomaly);
+        _relations.SetRelation(ent.Owner, ref ent.Comp.Anomaly, anomaly);
         _relations.SetRelation(anomaly, ref anomalyComponent.ConnectedVessel, ent.Owner);
         _radiation.SetSourceEnabled(ent.Owner, true);
         UpdateVesselAppearance(ent, ent);
