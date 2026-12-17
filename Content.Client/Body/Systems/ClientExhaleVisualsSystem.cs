@@ -23,44 +23,34 @@ public sealed partial class ClientExhaleVisualsSystem : EntitySystem
     [SubscribeNetworkEvent]
     private void OnMapInit(ExhaleParticleEvent args)
     {
-        var coords = GetCoordinates(args.Position);
-        var spawned = SpawnAtPosition("EffectColdBreath", coords);
         var target = GetEntity(args.Target);
+        var spawned = SpawnNextToOrDrop("EffectColdBreath", target);
         var targetComp = _exhaleQuery.EnsureComp(target);
 
         var targetXform = Transform(target);
-        var entDir = targetXform.LocalRotation.GetCardinalDir();
-        var entOffset = Vector2.Zero;
-        var entDrawDepth = 0;
-        var animationOffset = new Vector2(0, .1f);
+        var targetDir = targetXform.LocalRotation.GetCardinalDir();
+        var targetOffset = Vector2.Zero;
+        var targetDrawDepth = 0;
+        var animationOffset = Vector2.Zero;
 
         foreach (var (dir, data) in targetComp.ExhaleData)
         {
-            if (dir != entDir)
+            if (dir != targetDir)
                 continue;
 
-            entOffset = data.Offset;
-            entDrawDepth = data.DrawDepth;
+            targetOffset = data.Offset;
+            targetDrawDepth = data.DrawDepth;
+            animationOffset = data.AnimationOffset;
             break;
         }
 
         var xform = Transform(spawned);
         var sprite = _spriteQuery.Comp(spawned);
 
-        _sprite.SetDrawDepth((spawned, sprite), entDrawDepth);
-        _sprite.SetOffset((spawned, sprite), entOffset);
+        _sprite.SetDrawDepth((spawned, sprite), targetDrawDepth);
+        _sprite.SetOffset((spawned, sprite), targetOffset);
 
         var curRotation = sprite.Rotation;
-
-        switch (args.Direction)
-        {
-            case Direction.East:
-                animationOffset.X += .1f;
-                break;
-            case Direction.West:
-                animationOffset.X -= .1f;
-                break;
-        }
 
         var animation = new Animation
         {
