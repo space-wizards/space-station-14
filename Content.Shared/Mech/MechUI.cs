@@ -7,7 +7,17 @@ namespace Content.Shared.Mech;
 [Serializable, NetSerializable]
 public enum MechUiKey : byte
 {
-    Key
+    Key,
+    EquipmentRadial
+}
+
+/// <summary>
+/// Request to select equipment for a mech.
+/// </summary>
+[Serializable, NetSerializable]
+public sealed class RequestMechEquipmentSelectMessage(NetEntity? equipment) : BoundUserInterfaceMessage
+{
+    public NetEntity? Equipment = equipment;
 }
 
 /// <summary>
@@ -100,6 +110,7 @@ public sealed class MechBoundUiState : BoundUserInterfaceState
 {
     public Dictionary<NetEntity, BoundUserInterfaceState> EquipmentStates = new();
     public MechBatteryUiState Battery;
+    public float Integrity;
 }
 
 [Serializable, NetSerializable]

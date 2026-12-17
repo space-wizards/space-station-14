@@ -1,3 +1,5 @@
+using Robust.Shared.Containers;
+
 namespace Content.Shared.Construction.Steps
 {
     [ImplicitDataDefinitionForInheritors]
@@ -15,6 +17,12 @@ namespace Content.Shared.Construction.Steps
         [DataField]
         public int Amount { get; private set; } = 1;
 
-        public abstract bool EntityValid(EntityUid uid, IEntityManager entityManager, IComponentFactory compFactory);
+        [MustCallBase]
+        public virtual bool EntityValid(EntityUid uid, IEntityManager entityManager, IComponentFactory compFactory)
+        {
+            // If the entity can't be removed from its container, it's not valid
+            var containerSys = entityManager.System<SharedContainerSystem>();
+            return !containerSys.TryGetContainingContainer(uid, out var container) || containerSys.CanRemove(uid, container);
+        }
     }
 }
