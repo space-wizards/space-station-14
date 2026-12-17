@@ -344,6 +344,7 @@
 
 - type: foodSequenceElement
   id: MeatCutletBurger
+  name: food-sequence-burger-content-meat
   sprites:
   - sprite: Objects/Consumable/Food/burger_sequence_cutlet.rsi
     state: meat
