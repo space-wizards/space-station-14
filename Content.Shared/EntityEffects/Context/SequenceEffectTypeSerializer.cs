@@ -36,6 +36,13 @@ public sealed class SequenceEffectTypeSerializer : ITypeReader<SequenceEffect, M
                 continue; // Can't verify an invalid EntityEffect
 
             var effect = serializationManager.Read<EntityEffect>(listNode, context, notNullableOverride: false);
+            if (effect is SequenceEffect)
+            {
+                errorBuilder ??= new StringBuilder();
+                errorBuilder.AppendLine($"{nameof(SequenceEffect)} can't be nested into another {nameof(SequenceEffect)}.");
+                continue;
+            }
+            
             if (effect is IInSequenceEntityEffect inEffect)
             {
                 foreach (var key in inEffect.InKeys)
