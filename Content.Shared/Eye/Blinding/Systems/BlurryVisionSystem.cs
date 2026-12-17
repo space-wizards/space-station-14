@@ -57,17 +57,11 @@ public sealed partial class BlurryVisionSystem : EntitySystem
     }
 }
 
-public sealed class GetBlurEvent : EntityEventArgs, IInventoryRelayEvent
+public sealed class GetBlurEvent(float blur) : EntityEventArgs, IInventoryRelayEvent
 {
-    public readonly float BaseBlur;
-    public float Blur;
+    public readonly float BaseBlur = blur;
+    public float Blur = blur;
     public float CorrectionPower = BlurryVisionComponent.DefaultCorrectionPower;
-
-    public GetBlurEvent(float blur)
-    {
-        Blur = blur;
-        BaseBlur = blur;
-    }
 
     public SlotFlags TargetSlots => SlotFlags.HEAD | SlotFlags.MASK | SlotFlags.EYES;
 }

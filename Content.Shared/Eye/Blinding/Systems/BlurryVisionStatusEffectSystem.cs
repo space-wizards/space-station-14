@@ -11,18 +11,21 @@ public sealed partial class BlurryVisionStatusEffectSystem : EntitySystem
 {
     [Dependency] private BlurryVisionSystem _blurryVision = default!;
 
+    /// <summary> Forces updates for blur on vision. </summary>
     [SubscribeLocalEvent]
     private void OnStatusEffectApplied(Entity<BlurryVisionStatusEffectComponent> ent, ref StatusEffectAppliedEvent args)
     {
         _blurryVision.UpdateBlurMagnitude(args.Target);
     }
 
+    /// <summary> Forces updates for blur on vision. </summary>
     [SubscribeLocalEvent]
     private void OnStatusEffectRemoved(Entity<BlurryVisionStatusEffectComponent> ent, ref StatusEffectRemovedEvent args)
     {
         _blurryVision.UpdateBlurMagnitude(args.Target);
     }
 
+    /// <summary> Appends values for blur vision. </summary>
     [SubscribeLocalEvent]
     private void OnGetBlur(Entity<BlurryVisionStatusEffectComponent> ent, ref StatusEffectRelayedEvent<GetBlurEvent> args)
     {
