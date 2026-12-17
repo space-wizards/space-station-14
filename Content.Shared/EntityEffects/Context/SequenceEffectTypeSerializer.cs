@@ -160,6 +160,12 @@ public sealed class SequenceEffectTypeSerializer : ITypeReader<SequenceEffect, M
                     }
 
                     key.Index = outKey.Index;
+
+                    if (key is IEntityEffectCollectionKey collectionKey
+                        && outKey is IEntityEffectCollectionKey outCollectionKey)
+                    {
+                        collectionKey.Length = outCollectionKey.Length;
+                    }
                 }
             }
             if (effect is IOutSequenceEntityEffect outEffect)

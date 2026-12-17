@@ -32,7 +32,7 @@ public interface IEntityEffectCollectionKey : IEntityEffectContextKey
     /// How many slots to pre-allocate.
     /// The effect should never output more data than this length.
     /// </summary>
-    int Length { get; }
+    int Length { get; set; }
 }
 
 /// <inheritdoc cref="IEntityEffectContextKey" />
@@ -54,6 +54,8 @@ public partial record EntityEffectCollectionKey<T>(string VariableName, int Inde
 {
     /// <inheritdoc/>
     public int Index { get; set; } = Index;
+
+    public int Length { get; set; } = Length;
 
     /// <inheritdoc/>
     public Type StoredType => typeof(T);

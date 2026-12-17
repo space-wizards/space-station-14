@@ -5,9 +5,10 @@
     effects:
     - !type:SpawnEntity
       entity: MobHuman
+      number: 5
       spawnedKeyOut:
         name: human
-        length: 1
+        length: 5
     - !type:TargetEffect
       targetIn: human
       effect: !type:SetCreamPied
