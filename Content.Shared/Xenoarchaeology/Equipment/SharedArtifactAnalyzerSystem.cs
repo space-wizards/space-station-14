@@ -144,10 +144,11 @@ public abstract partial class SharedArtifactAnalyzerSystem : EntitySystem
         if (!TryGetAnalyzer(ent, out var analyzer))
             return false;
 
-        if (!TryComp<XenoArtifactComponent>(analyzer.Value.Comp.CurrentArtifacts.FirstOrDefault(), out var comp))
+        var currentArtifact = analyzer.Value.Comp.CurrentArtifacts.FirstOrDefault();
+        if (!TryComp<XenoArtifactComponent>(currentArtifact, out var comp))
             return false;
 
-        artifact = (analyzer.Value.Comp.CurrentArtifacts.FirstOrDefault(), comp);
+        artifact = (currentArtifact, comp);
         return true;
     }
 
