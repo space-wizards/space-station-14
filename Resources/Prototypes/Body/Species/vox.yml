@@ -228,6 +228,20 @@
       types:
         Slash: 5 # Reduce?
   - type: Wagging
+  - type: ExhaleVisuals
+    offsets:
+      East:
+        offset: 0.3, 0.2
+        drawDepth: Effects
+      South:
+        offset: 0, 0.2
+        drawDepth: Effects
+      West:
+        offset: -0.3, 0.2
+        drawDepth: Effects
+      North:
+        offset: 0, 0.2
+        drawDepth: 0
 
 - type: entity
   parent: OrganBaseOrganic

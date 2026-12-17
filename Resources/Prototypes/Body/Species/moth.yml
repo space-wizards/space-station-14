@@ -205,7 +205,7 @@
         drawDepth: Effects
       North:
         offset: 0, 0.2
-        drawDepth: Mobs
+        drawDepth: 0
 
 - type: entity
   parent: OrganBaseOrganic
