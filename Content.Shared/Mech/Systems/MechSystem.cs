@@ -80,22 +80,22 @@ public abstract partial class MechSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnPowerCellChanged(Entity<MechComponent> ent, ref PowerCellChangedEvent args)
     {
-        UpdateMechBatteryState(ent.Owner, ent.Comp);
+        RefreshMechCanRun(ent.Owner);
     }
 
     [SubscribeLocalEvent]
     private void OnBatteryStateChanged(Entity<MechComponent> ent, ref BatteryStateChangedEvent args)
     {
-        UpdateMechBatteryState(ent.Owner, ent.Comp);
+        RefreshMechCanRun(ent.Owner);
     }
 
     [SubscribeLocalEvent]
     private void OnBatteryChargeChanged(Entity<PowerCellSlotComponent> ent, ref ChargeChangedEvent args)
     {
-        if (!TryComp<MechComponent>(ent.Owner, out var mech))
+        if (!TryComp<MechComponent>(ent.Owner, out _))
             return;
 
-        UpdateMechBatteryState(ent.Owner, mech);
+        RefreshMechCanRun(ent.Owner);
     }
 
     [SubscribeLocalEvent]
@@ -144,10 +144,9 @@ public abstract partial class MechSystem : EntitySystem
         args.Handled = RemoveBattery(mech);
     }
 
-    private void UpdateMechBatteryState(EntityUid uid, MechComponent mech)
+    private void RefreshMechCanRun(EntityUid uid)
     {
         Vehicle.RefreshCanRun(uid);
-        UpdateUserInterface(uid, mech);
     }
 
     [SubscribeLocalEvent]
