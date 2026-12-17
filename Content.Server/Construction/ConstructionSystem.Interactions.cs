@@ -274,7 +274,7 @@ namespace Content.Server.Construction
 
                     // Since many things inherit this step, we delegate the "is this entity valid?" logic to them.
                     // While this is very OOP and I find it icky, I must admit that it simplifies the code here a lot.
-                    if(!insertStep.EntityValid(insertList[0], EntityManager, Factory))
+                    if (!insertStep.EntityValid(insertList[0], EntityManager, Factory))
                         return HandleResult.False;
 
                     // If we need more than one entity we'll need to find them nearby
