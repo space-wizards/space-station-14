@@ -189,8 +189,8 @@ public sealed partial class TegSystem : EntitySystem
 
         component.LastGeneration = electricalEnergy;
 
-        var circAComp = Comp<TegCirculatorComponent>(circA);
-        var circBComp = Comp<TegCirculatorComponent>(circB);
+        var circAComp = Comp<TegCirculatorComponent>(circA.Value);
+        var circBComp = Comp<TegCirculatorComponent>(circB.Value);
 
         circAComp.LastPressureDelta = δpA;
         circAComp.LastMolesTransferred = airA.TotalMoles;
