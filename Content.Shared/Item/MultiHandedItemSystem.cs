@@ -24,6 +24,10 @@ public sealed partial class MultiHandedItemSystem : EntitySystem
 
     private void OnEquipped(Entity<MultiHandedItemComponent> ent, ref GotEquippedHandEvent args)
     {
+        // The server's state already has its virtual items.
+        if (_timing.ApplyingState)
+            return;
+
         for (var i = 0; i < ent.Comp.HandsNeeded - 1; i++)
         {
             _virtualItem.TrySpawnVirtualItemInHand(ent.Owner, args.User);
@@ -32,6 +36,9 @@ public sealed partial class MultiHandedItemSystem : EntitySystem
 
     private void OnUnequipped(Entity<MultiHandedItemComponent> ent, ref GotUnequippedHandEvent args)
     {
+        if (_timing.ApplyingState)
+            return;
+
         _virtualItem.DeleteInHandsMatching(args.User, ent.Owner);
     }
 
