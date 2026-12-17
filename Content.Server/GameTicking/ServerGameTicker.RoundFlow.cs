@@ -804,11 +804,13 @@ public sealed partial class ServerGameTicker
 
         // 5 second buffer for vote to be finished before map preloading begins
         var preloadTime = RoundPreloadTime + TimeSpan.FromSeconds(5);
+
         // Always ends up fairly close to the latest a map vote can be, ~1m50s to next round with default settings
-        var delay = LobbyDuration - (preloadTime + TimeSpan.FromSeconds(Cfg.GetCVar(CCVars.VoteTimerMap)));
+        var voteTimeSeconds = Cfg.GetCVar(CCVars.VoteTimerMap);
+        var delay = LobbyDuration - (preloadTime + TimeSpan.FromSeconds(voteTimeSeconds));
         if (delay < TimeSpan.Zero)
         {
-            Log.Error("Attempted to create a vote with a negative delay.");
+            Log.Error($"Attempted to create a vote with a negative delay, {CCVars.VoteTimerMap.Name} may be too long at {voteTimeSeconds} seconds.");
             return;
         }
 
