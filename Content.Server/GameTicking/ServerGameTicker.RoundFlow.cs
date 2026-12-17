@@ -1,6 +1,6 @@
 using System.Linq;
 using System.Numerics;
-using Threading = System.Threading; // System.Threading.Timer overlaps with Robust.Shared.Timing.Timer
+using System.Threading;
 using Content.Server.Announcements;
 using Content.Server.Discord;
 using Content.Server.Roles;
@@ -25,8 +25,8 @@ using Robust.Shared.Network;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
-using Robust.Shared.Timing;
 using Robust.Shared.Utility;
+using Timer = Robust.Shared.Timing.Timer;
 
 namespace Content.Server.GameTicking;
 
@@ -55,8 +55,7 @@ public sealed partial class ServerGameTicker
     [ViewVariables]
     private bool _startingRound;
 
-    private bool _autoVoteWaiting;
-    private Threading.CancellationTokenSource? _voteTokenSource;
+    private CancellationTokenSource? _voteTokenSource;
 
     private RoundEndMessageEvent.RoundEndPlayerInfo[]? _replayRoundPlayerInfo;
 
@@ -365,7 +364,11 @@ public sealed partial class ServerGameTicker
         DebugTools.AssertEqual(readyPlayers.Count, ReadyPlayerCount());
 
         // If the round is started before the vote can start cancel the vote.
-        _voteTokenSource?.Cancel();
+        if (_voteTokenSource != null)
+        {
+            _voteTokenSource.Cancel();
+            _voteTokenSource = null; // Allow GC collection
+        }
 
         // Just in case it hasn't been loaded previously we'll try loading it.
         LoadMaps();
@@ -794,7 +797,7 @@ public sealed partial class ServerGameTicker
 
     private void ReadyNextRoundMapVote()
     {
-        if (_autoVoteWaiting ||
+        if (_voteTokenSource?.IsCancellationRequested == false || // Needs to be null or cancelled for a new vote
             !Cfg.GetCVar(CCVars.GameLobbyAutoVote) ||
             _voteManager.ActiveVotes.Any(x => x.Title == Loc.GetString("ui-vote-map-title"))) // There isn't really a better way to identify an already running map vote...
             return;
@@ -809,15 +812,13 @@ public sealed partial class ServerGameTicker
             return;
         }
 
-        _autoVoteWaiting = true;
-        _voteTokenSource = new Threading.CancellationTokenSource(); // Reset can't be reversed, just make a new one.
+        _voteTokenSource = new CancellationTokenSource(); // Reset can't be reversed, just make a new one.
 
         Timer.Spawn((int)delay.TotalMilliseconds, StartMapVote, _voteTokenSource.Token);
     }
 
     private void StartMapVote()
     {
-        _autoVoteWaiting = false;
         _voteTokenSource = null;
         _voteManager.CreateStandardVote(null, StandardVoteType.Map);
     }
