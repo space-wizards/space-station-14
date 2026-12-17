@@ -59,9 +59,6 @@ public sealed partial class HandheldLightComponent : Component
     [DataField]
     public EntityUid? ToggleActionEntity;
 
-    [DataField]
-    public EntityUid? SelfToggleActionEntity;
-
     public const int StatusLevels = 6;
 
     /// <summary>

@@ -235,8 +235,11 @@ public abstract partial class NavMapSystem : EntitySystem
     [PublicAPI]
     public void AddOrUpdateNavMapRegion(EntityUid uid, NavMapComponent component, NetEntity regionOwner, NavMapRegionProperties regionProperties)
     {
-        // Check if a new region has been added or an existing one has been altered
-        var isDirty = !component.RegionProperties.TryGetValue(regionOwner, out var oldProperties) || oldProperties != regionProperties;
+        // Check if a new region has been added or an existing one has been altered.
+        // Callers usually build a new seed set every update, so compare the seeds by contents rather than by reference.
+        var isDirty = !component.RegionProperties.TryGetValue(regionOwner, out var oldProperties)
+                      || oldProperties with { Seeds = regionProperties.Seeds } != regionProperties
+                      || !oldProperties.Seeds.SetEquals(regionProperties.Seeds);
 
         if (isDirty)
         {

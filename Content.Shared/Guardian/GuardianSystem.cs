@@ -107,6 +107,11 @@ public sealed partial class GuardianSystem : EntitySystem
     private void OnHostInit(Entity<GuardianHostComponent> ent, ref ComponentInit args)
     {
         ent.Comp.GuardianContainer = _container.EnsureContainer<ContainerSlot>(ent.Owner, "GuardianContainer");
+    }
+
+    [SubscribeLocalEvent]
+    private void OnHostMapInit(Entity<GuardianHostComponent> ent, ref MapInitEvent args)
+    {
         _action.AddAction(ent.Owner, ref ent.Comp.ActionEntity, ent.Comp.Action);
     }
 
