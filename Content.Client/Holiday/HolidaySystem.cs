@@ -3,11 +3,12 @@ using Content.Shared.Item;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.TypeSerializers.Implementations;
 
 namespace Content.Client.Holiday;
 
-public sealed partial class HolidaySystem : EntitySystem
+public sealed partial class HolidaySystem : SharedHolidaySystem
 {
     [Dependency] private IResourceCache _rescache = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
@@ -19,9 +20,17 @@ public sealed partial class HolidaySystem : EntitySystem
         SubscribeLocalEvent<HolidayRsiSwapComponent, AppearanceChangeEvent>(OnAppearanceChange);
     }
 
+    /// <summary>
+    /// Holidays are only tracked on the server.
+    /// </summary>
+    public override bool IsCurrentlyHoliday(ProtoId<HolidayPrototype>? holiday)
+    {
+        return false;
+    }
+
     private void OnAppearanceChange(Entity<HolidayRsiSwapComponent> ent, ref AppearanceChangeEvent args)
     {
-        if (!_appearance.TryGetData<string>(ent, HolidayVisuals.Holiday, out var data, args.Component))
+        if (!args.TryGetData<string>(HolidayVisuals.Holiday, out var data))
             return;
 
         var comp = ent.Comp;
