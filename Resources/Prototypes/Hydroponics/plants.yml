@@ -163,7 +163,7 @@
     waterConsumption: 0.6
   - type: PlantAtmospheric
     lowHeatTolerance: 288 # 15°C
-    highHeatTolerance: 308 # 45°C
+    highHeatTolerance: 318 # 45°C
   - type: PlantChemicals
     chemicals:
       Vitamin:
@@ -198,7 +198,7 @@
     waterConsumption: 0.6
   - type: PlantAtmospheric
     lowHeatTolerance: 288 # 15°C
-    highHeatTolerance: 308 # 45°C
+    highHeatTolerance: 318 # 45°C
   - type: PlantChemicals
     chemicals:
       MuteToxin:
@@ -540,7 +540,7 @@
     harvestRepeat: Repeat
   - type: PlantAtmospheric
     lowHeatTolerance: 288 # 15°C
-    highHeatTolerance: 308 # 45°C
+    highHeatTolerance: 318 # 45°C
   - type: PlantChemicals
     chemicals:
       Sugar:
@@ -573,7 +573,7 @@
     waterConsumption: 0.6
   - type: PlantAtmospheric
     lowHeatTolerance: 288 # 15°C
-    highHeatTolerance: 308 # 45°C
+    highHeatTolerance: 318 # 45°C
   - type: PlantChemicals
     chemicals:
       Vitamin:
@@ -604,7 +604,7 @@
     harvestRepeat: Repeat
   - type: PlantAtmospheric
     lowHeatTolerance: 288 # 15°C
-    highHeatTolerance: 308 # 45°C
+    highHeatTolerance: 318 # 45°C
 
 - type: entity
   parent: BasePlant
@@ -632,7 +632,7 @@
     nutrientConsumption: 0.5
   - type: PlantAtmospheric
     lowHeatTolerance: 288 # 15°C
-    highHeatTolerance: 308 # 45°C
+    highHeatTolerance: 318 # 45°C
   - type: PlantTraitLigneous
 
 - type: entity
@@ -660,7 +660,7 @@
     nutrientConsumption: 0.8
   - type: PlantAtmospheric
     lowHeatTolerance: 288 # 15°C
-    highHeatTolerance: 308 # 45°C
+    highHeatTolerance: 318 # 45°C
   - type: PlantTraitLigneous
 
 - type: entity
@@ -689,7 +689,7 @@
     nutrientConsumption: 0.4
   - type: PlantAtmospheric
     lowHeatTolerance: 288 # 15°C
-    highHeatTolerance: 308 # 45°C
+    highHeatTolerance: 318 # 45°C
   - type: PlantChemicals
     chemicals:
       Nutriment:
@@ -730,7 +730,7 @@
     nutrientConsumption: 0.7
   - type: PlantAtmospheric
     lowHeatTolerance: 288 # 15°C
-    highHeatTolerance: 308 # 45°C
+    highHeatTolerance: 318 # 45°C
   - type: PlantChemicals
     chemicals:
       Nutriment:
@@ -772,7 +772,7 @@
     nutrientConsumption: 0.7
   - type: PlantAtmospheric
     lowHeatTolerance: 288 # 15°C
-    highHeatTolerance: 308 # 45°C
+    highHeatTolerance: 318 # 45°C
   - type: PlantChemicals
     chemicals:
       Blood:
@@ -813,7 +813,7 @@
     nutrientConsumption: 0.7
   - type: PlantAtmospheric
     lowHeatTolerance: 288 # 15°C
-    highHeatTolerance: 308 # 45°C
+    highHeatTolerance: 318 # 45°C
   - type: PlantChemicals
     chemicals:
       Blood:
@@ -849,7 +849,7 @@
     harvestRepeat: Repeat
   - type: PlantAtmospheric
     lowHeatTolerance: 288 # 15°C
-    highHeatTolerance: 308 # 45°C
+    highHeatTolerance: 318 # 45°C
   - type: PlantChemicals
     chemicals:
       Nutriment:
@@ -1017,7 +1017,7 @@
     waterConsumption: 0.6
   - type: PlantAtmospheric
     lowHeatTolerance: 288 # 15°C
-    highHeatTolerance: 308 # 45°C
+    highHeatTolerance: 318 # 45°C
   - type: PlantChemicals
     chemicals:
       Nutriment:
@@ -1056,7 +1056,7 @@
     nutrientConsumption: 0.5
   - type: PlantAtmospheric
     lowHeatTolerance: 288 # 15°C
-    highHeatTolerance: 308 # 45°C
+    highHeatTolerance: 318 # 45°C
   - type: PlantChemicals
     chemicals:
       Nutriment:
@@ -1097,7 +1097,7 @@
     waterConsumption: 0.6
   - type: PlantAtmospheric
     lowHeatTolerance: 288 # 15°C
-    highHeatTolerance: 308 # 45°C
+    highHeatTolerance: 318 # 45°C
   - type: PlantChemicals
     chemicals:
       Nutriment:
@@ -1138,7 +1138,7 @@
     nutrientConsumption: 0.5
   - type: PlantAtmospheric
     lowHeatTolerance: 288 # 15°C
-    highHeatTolerance: 308 # 45°C
+    highHeatTolerance: 318 # 45°C
   - type: PlantChemicals
     chemicals:
       Nutriment:
@@ -1170,7 +1170,7 @@
     nutrientConsumption: 0.5
   - type: PlantAtmospheric
     lowHeatTolerance: 288 # 15°C
-    highHeatTolerance: 308 # 45°C
+    highHeatTolerance: 318 # 45°C
   - type: PlantChemicals
     chemicals:
       Egg:
@@ -1204,7 +1204,7 @@
     waterConsumption: 0.4
   - type: PlantAtmospheric
     lowHeatTolerance: 288 # 15°C
-    highHeatTolerance: 308 # 45°C
+    highHeatTolerance: 318 # 45°C
   - type: PlantChemicals
     chemicals:
       THC:
@@ -1237,7 +1237,7 @@
     nutrientConsumption: 0.5
   - type: PlantAtmospheric
     lowHeatTolerance: 288 # 15°C
-    highHeatTolerance: 308 # 45°C
+    highHeatTolerance: 318 # 45°C
   - type: PlantChemicals
     chemicals:
       SpaceDrugs:
@@ -1285,7 +1285,7 @@
     waterConsumption: 0.4
   - type: PlantAtmospheric
     lowHeatTolerance: 288 # 15°C
-    highHeatTolerance: 308 # 45°C
+    highHeatTolerance: 318 # 45°C
   - type: PlantChemicals
     chemicals:
       Nicotine:
@@ -1317,7 +1317,7 @@
     waterConsumption: 0.6
   - type: PlantAtmospheric
     lowHeatTolerance: 288 # 15°C
-    highHeatTolerance: 308 # 45°C
+    highHeatTolerance: 318 # 45°C
   - type: PlantChemicals
     chemicals:
       Histamine:
@@ -1351,7 +1351,7 @@
     nutrientConsumption: 0.8
   - type: PlantAtmospheric
     lowHeatTolerance: 288 # 15°C
-    highHeatTolerance: 308 # 45°C
+    highHeatTolerance: 318 # 45°C
   - type: PlantChemicals
     chemicals:
       SulfuricAcid:
@@ -1386,7 +1386,7 @@
     harvestRepeat: Repeat
   - type: PlantAtmospheric
     lowHeatTolerance: 288 # 15°C
-    highHeatTolerance: 308 # 45°C
+    highHeatTolerance: 318 # 45°C
   - type: PlantChemicals
     chemicals:
       CapsaicinOil:
@@ -1424,7 +1424,7 @@
     harvestRepeat: Repeat
   - type: PlantAtmospheric
     lowHeatTolerance: 288 # 15°C
-    highHeatTolerance: 308 # 45°C
+    highHeatTolerance: 318 # 45°C
   - type: PlantChemicals
     chemicals:
       FrostOil:
@@ -2140,7 +2140,7 @@
     nutrientConsumption: 0.8
   - type: PlantAtmospheric
     lowHeatTolerance: 288 # 15°C
-    highHeatTolerance: 308 # 45°C
+    highHeatTolerance: 318 # 45°C
   - type: PlantChemicals
     chemicals:
       Vitamin:
@@ -2209,7 +2209,7 @@
     waterConsumption: 0.6
   - type: PlantAtmospheric
     lowHeatTolerance: 288 # 15°C
-    highHeatTolerance: 308 # 45°C
+    highHeatTolerance: 318 # 45°C
   - type: PlantChemicals
     chemicals:
       Nutriment:
@@ -2316,7 +2316,7 @@
     growthStages: 3
   - type: PlantAtmospheric
     lowHeatTolerance: 288 # 15°C
-    highHeatTolerance: 308 # 45°C
+    highHeatTolerance: 318 # 45°C
   - type: PlantChemicals
     chemicals:
       PumpkinFlesh:
@@ -2349,7 +2349,7 @@
     growthStages: 3
   - type: PlantAtmospheric
     lowHeatTolerance: 288 # 15°C
-    highHeatTolerance: 308 # 45°C
+    highHeatTolerance: 318 # 45°C
   - type: PlantChemicals
     chemicals:
       Ammonia:
