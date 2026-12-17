@@ -293,7 +293,7 @@
     - trigger: *DamageFurnitureWeak
       behaviors:
       - !type:PlaySoundBehavior
-        sound: /Audio//Weapons/pierce.ogg
+        sound: /Audio/Weapons/pierce.ogg
       - !type:SpawnEntitiesBehavior
         spawn:
           MaterialCardboard:

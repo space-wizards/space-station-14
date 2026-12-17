@@ -29237,6 +29237,14 @@ entities:
       - Arsenal
       - Experimental
       - CivilianServices
+- proto: CleanerDispenser
+  entities:
+  - uid: 5031
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: -11.5,-6.5
 - proto: ClosetBombFilled
   entities:
   - uid: 8282
