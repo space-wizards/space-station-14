@@ -478,10 +478,10 @@
     effects:
     - !type:EvenHealthChange
       damage:
-        Burn: -3
+        Burn: -2
         Toxin: -6
         Airloss: -6
-        Brute: -10
+        Brute: -8
     - !type:ModifyBleed
       amount: -3
     - !type:ModifyBloodLevel
@@ -489,7 +489,7 @@
     - !type:Jitter
     - !type:ModifyStatusEffect
       effectProto: StatusEffectFrail # Reduced combat viability
-      time: 10
+      time: 15
       type: Update
     - !type:CleanBloodstream
       cleanseRate: 10
@@ -513,17 +513,17 @@
     effects:
     - !type:EvenHealthChange
       damage:
-        Burn: -3
+        Burn: -2
         Toxin: -6
         Airloss: -6
-        Brute: -10
+        Brute: -8
     - !type:ModifyBleed
       amount: -3
     - !type:ModifyBloodLevel
       amount: 15
     - !type:ModifyStatusEffect
       effectProto: StatusEffectFrail # Reduced combat viability
-      time: 10
+      time: 15
       type: Update
     - !type:CleanBloodstream
       cleanseRate: 10

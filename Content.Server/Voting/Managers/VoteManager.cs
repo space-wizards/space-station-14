@@ -51,6 +51,8 @@ namespace Content.Server.Voting.Managers
         private readonly HashSet<ICommonSession> _playerCanCallVoteDirty = new();
         private readonly StandardVoteType[] _standardVoteTypeValues = Enum.GetValues<StandardVoteType>();
 
+        private int _mapChoices;
+
         public void Initialize()
         {
             _netManager.RegisterNetMessage<MsgVoteData>();
@@ -72,6 +74,8 @@ namespace Content.Server.Voting.Managers
                     DirtyCanCallVoteAll();
                 });
             }
+
+            _cfg.OnValueChanged(CCVars.VoteMapChoices, value => _mapChoices = value, true);
         }
 
         private void ReceiveVoteMenu(MsgVoteMenu message)

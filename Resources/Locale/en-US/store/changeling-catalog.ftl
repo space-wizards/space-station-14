@@ -65,6 +65,7 @@ changeling-catalog-horror-form-desc = Adds a nigh-unstoppable juggernaut to your
 
                                       Needs 3 devours to be purchased.
                                       Can only be used when alive and unrestrained.
+                                      Requires at least 10 DNA to transform.
 
 # Fleshtomb
 changeling-catalog-fleshtomb-name = Fleshtomb
