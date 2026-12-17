@@ -434,7 +434,7 @@ public record struct InhaledGasEvent(GasMixture Gas, bool Handled = false, bool 
 public record struct ExhaledGasEvent(GasMixture Gas, bool Handled = false);
 
 /// <summary>
-/// Event raised when an entity is exhaling
+/// Event raised when an entity is successfully exhaled gas. Exist because <see cref="ExhaledGasEvent"/> is relay event.
 /// </summary>
 /// <param name="Gas">The gas mixture we're exhaling into.</param>
 [ByRefEvent]

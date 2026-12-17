@@ -2,8 +2,6 @@
   id: EffectColdBreath
   categories: [ HideSpawnMenu ]
   components:
- # - type: TimedDespawn
- #   lifetime: 0.5
   - type: Sprite
     drawdepth: Mobs
     layers:
@@ -14,4 +12,3 @@
     tags:
     - HideContextMenu
   - type: AnimationPlayer
-  - type: BreathParticle
