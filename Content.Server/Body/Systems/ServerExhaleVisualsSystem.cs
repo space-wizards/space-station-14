@@ -1,14 +1,15 @@
-using System.Numerics;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Events;
+using Content.Shared.Body.Systems;
 using Robust.Shared.Player;
 
 namespace Content.Server.Body.Systems;
 
-/// <summary>
-/// This handles...
-/// </summary>
-public sealed partial class ServerExhaleVisualsSystem : EntitySystem
+/// <inheritdoc/>
+/// <remarks>
+/// Server side only handles events and raises networked events
+/// </remarks>
+public sealed partial class ServerExhaleVisualsSystem : ExhaleVisualsSystem
 {
     [Dependency] private EntityQuery<InternalsComponent> _internalsQuery;
 
