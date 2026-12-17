@@ -17,5 +17,5 @@ public sealed partial class MousetrapComponent : Component
     /// equation will occur.
     /// </summary>
     [DataField, AutoNetworkedField]
-    public int MassBalance = 10;
+    public int MassBalance = 2;
 }
