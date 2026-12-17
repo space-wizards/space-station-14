@@ -13,10 +13,17 @@ public sealed partial class SequenceEntityEffectSystem : EntityEffectSystem<Meta
 
     protected override void Effect(Entity<MetaDataComponent> entity, ref EntityEffectEvent<SequenceEffect> args)
     {
-        EntityEffectContext.Instance.Clear();
-        foreach (var effect in args.Effect.Effects)
+        var context = EntityEffectContext.GetContext();
+        try
         {
-            _effects.TryApplyEffect(entity, effect, args.Scale, args.User, EntityEffectContext.Instance);
+            foreach (var effect in args.Effect.Effects)
+            {
+                _effects.TryApplyEffect(entity.Owner, effect, args.Scale, args.User, context);
+            }
+        }
+        finally
+        {
+            EntityEffectContext.ReturnContext(context);
         }
     }
 }

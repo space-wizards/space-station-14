@@ -6,12 +6,29 @@ namespace Content.Shared.EntityEffects.Context;
 
 public sealed class EntityEffectContext : IEntityEffectContext
 {
-    /// <summary>
-    /// Gets a shared instance of a context.
-    /// </summary>
-    public static readonly EntityEffectContext Instance = new();
-
     private IStorage?[] _storages = new IStorage[4];
+
+    private static readonly Queue<EntityEffectContext> Pool = new(4);
+
+    /// <summary>
+    /// Gets a pooled instance of a context.
+    /// </summary>
+    /// <remarks>
+    /// Always call <see cref="ReturnContext"/> method in a try-finally block!
+    /// </remarks>
+    public static EntityEffectContext GetContext()
+    {
+        return Pool.TryDequeue(out var context) ? context : new EntityEffectContext();
+    }
+
+    /// <summary>
+    /// Clears and returns a context back to the internal pool.
+    /// </summary>
+    public static void ReturnContext(EntityEffectContext context)
+    {
+        context.Clear();
+        Pool.Enqueue(context);
+    }
 
     /// <inheritdoc/>
     [PublicAPI]
