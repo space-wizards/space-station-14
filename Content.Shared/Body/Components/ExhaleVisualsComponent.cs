@@ -1,25 +1,30 @@
 using System.Numerics;
+using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 using DrawDepthTag = Robust.Shared.GameObjects.DrawDepth;
 
-namespace Content.Server.Body.Components;
+namespace Content.Shared.Body.Components;
 
 /// <summary>
 /// This is used for...
 /// </summary>
 [RegisterComponent]
+[NetworkedComponent]
 public sealed partial class ExhaleVisualsComponent : Component
 {
     [DataField]
-    public Dictionary<Direction, ExhaleVisualsData> Offsets = new();
+    public Dictionary<Direction, ExhaleVisualsData> ExhaleData = new();
 
     [DataField]
     public EntProtoId SpawnId = "EffectColdBreath";
 
     [DataField]
     public float MaxTemperature = 260;
+
+    [DataField]
+    public Dictionary<Direction, Vector2> AnimationOffsets = new();
 }
 
 [DataDefinition, Serializable, NetSerializable]
@@ -32,5 +37,5 @@ public sealed partial class ExhaleVisualsData
     public Vector2 Offset;
 
     [DataField(customTypeSerializer: typeof(ConstantSerializer<DrawDepthTag>))]
-    internal int DrawDepth = DrawDepthTag.Default;
+    public int DrawDepth = DrawDepthTag.Default;
 }

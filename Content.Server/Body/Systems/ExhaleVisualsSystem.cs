@@ -1,10 +1,6 @@
 using System.Numerics;
-using Content.Server.Body.Components;
 using Content.Shared.Body.Components;
-using Content.Shared.Clothing.EntitySystems;
-using Content.Shared.Inventory;
-using Robust.Server.GameObjects;
-using Robust.Shared.Map;
+using Content.Shared.Body.Events;
 using Robust.Shared.Player;
 
 namespace Content.Server.Body.Systems;
@@ -25,23 +21,8 @@ public sealed partial class ServerExhaleVisualsSystem : EntitySystem
             || _internalsQuery.TryComp(ent, out var internalsComponent) && internalsComponent.GasTankEntity is not null)
             return;
 
-        var xform = Transform(ent);
-        var entDir = xform.LocalRotation.GetCardinalDir();
-        var entOffset = Vector2.Zero;
-        var entDrawDepth = 0;
-
-        foreach (var (dir, data) in ent.Comp.Offsets)
-        {
-            if (dir != entDir)
-                continue;
-
-            entOffset = data.Offset;
-            entDrawDepth = data.DrawDepth;
-            break;
-        }
-
         var filter = Filter.Pvs(ent);
-        var ev = new SendEv(GetNetCoordinates(xform.Coordinates), entOffset, entDrawDepth, entDir);
+        var ev = new ExhaleParticleEvent(GetNetEntity(ent));
         RaiseNetworkEvent(ev, filter);
     }
 }
