@@ -106,23 +106,35 @@ namespace Content.Server.Sandbox
             if (args.Type != PlacementRequestType.PlaceEntities)
                 return;
 
-            args.Cancelled = !TryConsumeEntitySpawns(player.UserId, player, args.SpawnCount);
+            var allowed = TryConsumeEntitySpawns(player.UserId, player, args.SpawnCount);
+
+            if (allowed <= 0)
+            {
+                args.Cancelled = true;
+                return;
+            }
+
+            if (allowed < args.SpawnCount)
+                args.AllowedCount = allowed;
         }
 
-        private bool TryConsumeEntitySpawns(NetUserId userId, ICommonSession player, int count)
+        /// <summary>
+        /// Consumes as many entity spawns as the rate limit allows and returns how many may be placed.
+        /// </summary>
+        private int TryConsumeEntitySpawns(NetUserId userId, ICommonSession player, int count)
         {
             if (count <= 0)
-                return true;
+                return 0;
 
             var now = _timing.CurTime;
 
             if (_entitySpawnWindow <= TimeSpan.Zero || _maxEntitySpawnsPerTimeFrame <= 0)
-                return true;
+                return count;
 
             if (_lastRateLimitHits.TryGetValue(userId, out var lastHit)
                 && now - lastHit < _spawnRateLimitHitCooldown)
             {
-                return false;
+                return 0;
             }
 
             if (!_entitySpawnHistories.TryGetValue(userId, out var recentSpawns))
@@ -136,28 +148,37 @@ namespace Content.Server.Sandbox
                 recentSpawns.Dequeue();
             }
 
-            if (count > _maxEntitySpawnsPerTimeFrame - recentSpawns.Count)
+            var allowed = Math.Min(count, _maxEntitySpawnsPerTimeFrame - recentSpawns.Count);
+
+            if (allowed <= 0)
             {
-                var uid = player.AttachedEntity;
-
-                _lastRateLimitHits[userId] = now;
-                if (uid is not null)
-                {
-                    _popupSystem.PopupEntity(Loc.GetString("sandbox-spawn-rate-reached-popup"),
-                        uid.Value,
-                        uid.Value,
-                        PopupType.Medium);
-                }
-
-                return false;
+                ShowRateLimitPopup(userId, player, now);
+                return 0;
             }
 
-            for (var i = 0; i < count; i++)
+            for (var i = 0; i < allowed; i++)
             {
                 recentSpawns.Enqueue(now);
             }
 
-            return true;
+            if (allowed < count)
+                ShowRateLimitPopup(userId, player, now);
+
+            return allowed;
+        }
+
+        private void ShowRateLimitPopup(NetUserId userId, ICommonSession player, TimeSpan now)
+        {
+            _lastRateLimitHits[userId] = now;
+
+            var uid = player.AttachedEntity;
+            if (uid is not null)
+            {
+                _popupSystem.PopupEntity(Loc.GetString("sandbox-spawn-rate-reached-popup"),
+                    uid.Value,
+                    uid.Value,
+                    PopupType.Medium);
+            }
         }
 
         private void GameTickerOnOnRunLevelChanged(GameRunLevelChangedEvent obj)
