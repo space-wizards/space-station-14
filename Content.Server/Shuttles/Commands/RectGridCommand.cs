@@ -20,9 +20,11 @@ namespace Content.Server.Shuttles.Commands;
 public sealed partial class RectGridCommand : ToolshedCommand
 {
     private static readonly ProtoId<ContentTileDefinition> DefaultTile = "Plating";
+
     [Dependency] private ITileDefinitionManager _tileDefs = null!;
-    private SharedMapSystem Map => field ??= GetSys<SharedMapSystem>();
-    private SharedTransformSystem Transforms => field ??= GetSys<SharedTransformSystem>();
+
+    private SharedMapSystem? _map;
+    private SharedTransformSystem? _transforms;
 
     [CommandImplementation("make_coords")]
     public EntityUid MakeAtCoords([PipedArgument] EntityUid mapUid,
@@ -40,20 +42,27 @@ public sealed partial class RectGridCommand : ToolshedCommand
         EntityUid target,
         ProtoId<ContentTileDefinition> tile = default)
     {
+        _transforms ??= GetSys<SharedTransformSystem>();
         if (Transform(target).MapUid is { } mapUid)
-            return MakeAtCoords(mapUid, dimensions, Transforms.GetWorldPosition(target), tile);
+            return MakeAtCoords(mapUid, dimensions, _transforms.GetWorldPosition(target), tile);
+
         ctx.WriteLine("Target is not on the map");
         return EntityUid.Invalid;
     }
 
     private EntityUid CreateRect(Vector2i dimensions, EntityCoordinates where, ProtoId<ContentTileDefinition> tile)
     {
+        if (dimensions.X <= 0 || dimensions.Y <= 0)
+            return EntityUid.Invalid;
+
+        _map ??= GetSys<SharedMapSystem>();
+        _transforms ??= GetSys<SharedTransformSystem>();
         var name = string.IsNullOrEmpty(tile.Id) ? DefaultTile : tile;
         var tileId = _tileDefs[name].TileId;
-        var grid = Map.CreateGridEntity(where.EntityId);
+        var grid = _map.CreateGridEntity(where.EntityId);
         var tiles = Rectangle(dimensions.X, dimensions.Y, tileId).ToList();
-        Map.SetTiles(grid, tiles);
-        Transforms.SetWorldPosition(grid.Owner, where.Position);
+        _map.SetTiles(grid, tiles);
+        _transforms.SetWorldPosition(grid.Owner, where.Position);
         return grid.Owner;
     }
 }
