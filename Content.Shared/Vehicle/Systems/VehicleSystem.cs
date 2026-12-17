@@ -1,13 +1,14 @@
 using System.Diagnostics.CodeAnalysis;
 using Content.Shared.Access.Components;
 using Content.Shared.ActionBlocker;
+using Content.Shared.CombatMode.Pacification;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Systems;
 using Content.Shared.DoAfter;
 using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
-using Content.Shared.Interaction.Events;
 using Content.Shared.Interaction.Components;
+using Content.Shared.Interaction.Events;
 using Content.Shared.Inventory.VirtualItem;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Events;
@@ -167,6 +168,7 @@ public sealed partial class VehicleSystem : EntitySystem
             return false;
 
         entity.Comp.Operator = operatorUid;
+        EnsureComp<PacifismDangerousAttackComponent>(entity);
 
         vehicleOperator ??= AddComp<VehicleOperatorComponent>(operatorUid);
         vehicleOperator.Vehicle = entity.Owner;
@@ -212,6 +214,7 @@ public sealed partial class VehicleSystem : EntitySystem
         UnblockHands(entity.Owner, currentOperator);
 
         entity.Comp.Operator = null;
+        RemComp<PacifismDangerousAttackComponent>(entity);
         ClearOperatorRelays(currentOperator, entity);
 
         RefreshCanRun((entity, entity.Comp));

@@ -784,6 +784,9 @@
   id: HonkerCentralControlModule # ConstructionGraph: Honker
 
 - type: Tag
+  id: HonkerHead # PartAssembly: HonkerHarness. ItemMapper: HonkerHarness
+
+- type: Tag
   id: HonkerLArm # PartAssembly: HonkerHarness. ItemMapper: HonkerHarness
 
 - type: Tag
