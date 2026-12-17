@@ -78,7 +78,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: Blood
-        Quantity: 60
+        Quantity: 120
   - type: Respirator
     damage:
       types:

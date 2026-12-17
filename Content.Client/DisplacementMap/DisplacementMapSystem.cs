@@ -57,17 +57,6 @@ public sealed partial class DisplacementMapSystem : EntitySystem
                     : data.ShaderOverride);
         }
 
-        //allows you not to write it every time in the YML
-        foreach (var pair in data.SizeMaps)
-        {
-            pair.Value.CopyToShaderParameters ??= new()
-            {
-                LayerKey = "dummy",
-                ParameterTexture = "displacementMap",
-                ParameterUV = "displacementUV",
-            };
-        }
-
         if (!data.SizeMaps.ContainsKey(32))
         {
             Log.Error($"DISPLACEMENT: {displacementKey} don't have 32x32 default displacement map");
@@ -91,7 +80,16 @@ public sealed partial class DisplacementMapSystem : EntitySystem
                 displacementDataLayer = map;
         }
 
+        // Set the defaults on the copy, as the data may be shared with component states and prototypes.
         var displacementLayer = _serialization.CreateCopy(displacementDataLayer, notNullableOverride: true);
+
+        //allows you not to write it every time in the YML
+        displacementLayer.CopyToShaderParameters ??= new()
+        {
+            LayerKey = "dummy",
+            ParameterTexture = "displacementMap",
+            ParameterUV = "displacementUV",
+        };
 
         if (key is Enum)
         {

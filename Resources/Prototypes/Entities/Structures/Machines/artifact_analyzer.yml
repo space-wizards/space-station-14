@@ -145,6 +145,10 @@
       tags:
       - CanPilot # People
       - VimPilot # Pets
+  - type: ContainerAir
+    airVolume: 200
+    air:
+      volume: 200
   - type: Appearance
   - type: GenericVisualizer
     visuals:
@@ -164,6 +168,10 @@
     containers:
     - machine_board
     - machine_parts
+    - entity_storage
+    - output_container
+  - type: EmptyOnMachineDeconstruct
+    containers:
     - entity_storage
     - output_container
   - type: ContainerContainer

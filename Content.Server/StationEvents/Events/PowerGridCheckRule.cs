@@ -2,8 +2,10 @@ using System.Threading;
 using Content.Server.Power.Components;
 using Content.Server.Power.EntitySystems;
 using Content.Server.StationEvents.Components;
+using Content.Shared.APC;
 using Content.Shared.GameTicking.Components;
 using Content.Shared.Station.Components;
+using Content.Shared.StationEvents.Events;
 using JetBrains.Annotations;
 using Robust.Shared.Player;
 using Robust.Shared.Utility;
@@ -66,7 +68,7 @@ public sealed partial class PowerGridCheckRule : StationEventSystem<PowerGridChe
         if (rule == null || !apcComp.MainBreakerEnabled)
             return;
 
-        _apc.ApcToggleBreaker(apcUid, apcComp);
+        _apc.ApcToggleBreaker((apcUid, apcComp));
         rule.Unpowered.Add(apcUid);
     }
 
@@ -120,11 +122,18 @@ public sealed partial class PowerGridCheckRule : StationEventSystem<PowerGridChe
                 continue;
 
             if (!apcComponent.MainBreakerEnabled)
-                _apc.ApcToggleBreaker(entity, apcComponent);
+                _apc.ApcToggleBreaker((entity, apcComponent));
         }
+
+        rule.Comp.Unpowered.Clear();
 
         // Can't use the default EndAudio
         rule.Comp.AnnounceCancelToken?.Cancel();
+        rule.Comp.AnnounceCancelToken = null;
+
+        if (TerminatingOrDeleted(rule))
+            return;
+
         rule.Comp.AnnounceCancelToken = new CancellationTokenSource();
         Timer.Spawn(3000,
             () =>
@@ -132,7 +141,13 @@ public sealed partial class PowerGridCheckRule : StationEventSystem<PowerGridChe
             Audio.PlayGlobal(rule.Comp.PowerOnSound, Filter.Broadcast(), true);
         },
             rule.Comp.AnnounceCancelToken.Token);
-        rule.Comp.Unpowered.Clear();
+    }
+
+    [SubscribeLocalEvent]
+    private void OnShutdown(EntityUid uid, PowerGridCheckRuleComponent component, ComponentShutdown args)
+    {
+        component.AnnounceCancelToken?.Cancel();
+        component.AnnounceCancelToken = null;
     }
 
     protected override void ActiveTick(EntityUid uid, PowerGridCheckRuleComponent component, GameRuleComponent gameRule, float frameTime)
@@ -159,7 +174,7 @@ public sealed partial class PowerGridCheckRule : StationEventSystem<PowerGridChe
             if (TryComp<ApcComponent>(selected, out var apcComponent))
             {
                 if (apcComponent.MainBreakerEnabled)
-                    _apc.ApcToggleBreaker(selected, apcComponent);
+                    _apc.ApcToggleBreaker((selected, apcComponent));
             }
 
             component.Unpowered.Add(selected);
