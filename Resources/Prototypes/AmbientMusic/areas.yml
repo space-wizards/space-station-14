@@ -76,6 +76,7 @@
     count: 2
     range: 10
   - !type:NearbyComponentsCondition # make sure we aren't on a shuttle
+    inverted: true
     anchored: true
     count: 1
     components:

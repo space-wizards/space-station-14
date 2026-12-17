@@ -35,7 +35,6 @@ public sealed partial class NearPlayerConditionSystem : EntityConditionSystem<Tr
     }
 }
 
-
 /// <inheritdoc cref="EntityCondition"/>
 public sealed partial class NearPlayerCondition : EntityConditionBase<NearPlayerCondition>
 {

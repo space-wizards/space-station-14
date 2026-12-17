@@ -14,7 +14,6 @@ public sealed class OnStationGridConditionSystem : EntityConditionSystem<Transfo
     }
 }
 
-
 /// <inheritdoc cref="EntityCondition"/>
 public sealed partial class OnStationGridCondition : EntityConditionBase<OnStationGridCondition>
 {
