@@ -50,6 +50,7 @@
   id: WheatPlants
   categories: [HideSpawnMenu]
   name: wheat stalk
+  description: Feeding humanity for tens of thousands of years through a variety of tasty baked goods.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/wheat.rsi
@@ -82,6 +83,7 @@
   id: MeatWheatPlants
   categories: [HideSpawnMenu]
   name: meatwheat stalk
+  description: Feeding humanoids for a few hundred years through a variety of very questionable meat-alternative snacks. A mutation of wheat.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/meatwheat.rsi
@@ -113,6 +115,7 @@
   id: OatPlants
   categories: [HideSpawnMenu]
   name: oat stalk
+  description: A favourite of particularly rotund hogs. Used to make oatmeal.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/oat.rsi
@@ -144,6 +147,7 @@
   id: BananaPlants
   categories: [HideSpawnMenu]
   name: banana plant
+  description: The patron-fruit of clowns everywhere. A key ingredient in the banana cream pie.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/banana.rsi
@@ -180,6 +184,7 @@
   id: MimanaPlants
   categories: [HideSpawnMenu]
   name: mimana plant
+  description: The patron-fruit of mimes everywhere. A mutation of bananas.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/mimana.rsi
@@ -215,6 +220,7 @@
   id: CarrotPlants
   categories: [HideSpawnMenu]
   name: carrot
+  description: A useful culinary ingredient. Allegedly eating these helps with eyesight. 
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/carrot.rsi
@@ -251,6 +257,7 @@
   id: LaughinPeaPlants
   categories: [HideSpawnMenu]
   name: laughin' pea
+  description: A mutation of peas, allegedly it evolved the ability to make its consumers laugh as a defensive measure in the wild. But that just seems like a funny story.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/laughin_pea.rsi
@@ -291,6 +298,7 @@
   id: LemonPlants
   categories: [HideSpawnMenu]
   name: lemon tree
+  description: A member of the citrus family. Not given to us by life, but rather crossbred by humanity thousands of years ago.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/lemon.rsi
@@ -323,6 +331,7 @@
   id: LemoonPlants
   categories: [HideSpawnMenu]
   name: lemoon tree
+  description: A mutation of lemons, synthesised in NanoTrasen's biotechnical laboritories purely to make the pun of its name a reality.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/lemoon.rsi
@@ -354,6 +363,7 @@
   id: LimePlants
   categories: [HideSpawnMenu]
   name: lime tree
+  description: A member of the citrus family, controversially voted the least interesting of the three at Solgov's 73rd Interplantary Horticulture Convention.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/lime.rsi
@@ -386,6 +396,7 @@
   id: OrangePlants
   categories: [HideSpawnMenu]
   name: orange tree
+  description: A member of the citrus family, considered a popular addition to many bar drinks.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/orange.rsi
@@ -418,6 +429,7 @@
   id: ExtradimensionalOrangePlants
   categories: [HideSpawnMenu]
   name: extradimensional orange tree
+  description: A mutation of oranges with anomalies properties. Said to interfere with the rumoured third dimension.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/extradimensional_orange.rsi
@@ -453,6 +465,7 @@
   id: PineapplePlants
   categories: [HideSpawnMenu]
   name: pineapple plant
+  description: A tropical fruit with a particular taste that some find enjoyable on pizza.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/pineapple.rsi
@@ -489,6 +502,7 @@
   id: PotatoPlants
   categories: [HideSpawnMenu]
   name: potato
+  description: A robust tuberous vegetable that can be boiled, mashed, and stuck in stews.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/potato.rsi
@@ -521,6 +535,7 @@
   id: SugarcanePlants
   categories: [HideSpawnMenu]
   name: sugarcane
+  description: A reliable source of sugar for a variety of teeth-threatening snacks.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/sugarcane.rsi
@@ -553,6 +568,7 @@
   id: TeaPlantPlants
   categories: [HideSpawnMenu]
   name: tea plant
+  description: For thousands of years the leaves of this plant have been dried and processed into a warm drink to sooth the mind.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/tea_plant.rsi
@@ -586,6 +602,7 @@
   id: PapercanePlants
   categories: [HideSpawnMenu]
   name: papercane
+  description: An ill-fated attempt to enforce bureaucracy on the disorder of nature. A mutation of sugarcane. 
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/papercane.rsi
@@ -611,6 +628,7 @@
   id: TowercapPlants
   categories: [HideSpawnMenu]
   name: tower cap
+  description: A condensed and genetically modified mushroom capable of producing hardy wood stock without the bother of trying to grow real trees in space.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/towercap.rsi
@@ -640,6 +658,7 @@
   id: SteelcapPlants
   categories: [HideSpawnMenu]
   name: steel cap
+  description: A mutation of towercap, capable of producing industrial-grade steel. One of the keystones of a botanist's path to total self-sufficiency.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/steelcap.rsi
@@ -668,6 +687,7 @@
   id: TomatoPlants
   categories: [HideSpawnMenu]
   name: tomato plant
+  description: Officially designated by NanoTrasen as both a fruit and a vegetable. Useful in a variety of food recipes.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/tomato.rsi
@@ -710,6 +730,7 @@
   id: BlueTomatoPlants
   categories: [HideSpawnMenu]
   name: blue tomato plant
+  description: A mutation of tomatos, its original creator is lost to history but considering what's inside they might have been a clown.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/blue_tomato.rsi
@@ -751,6 +772,7 @@
   id: BloodTomatoPlants
   categories: [HideSpawnMenu]
   name: blood tomato plant
+  description: A mutation of tomatos, enjoyed by the lizardfolk.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/blood_tomato.rsi
@@ -789,6 +811,7 @@
   id: KillerTomatoPlants
   categories: [HideSpawnMenu]
   name: tomato killer plant
+  description: A mutation of blood tomatos whose produce are aggressive living weapons. Feeding the plant a person's blood has shown reduced aggression towards them.
   components:
   - type: NPCImprinted
   - type: Sprite
@@ -830,6 +853,7 @@
   id: EggplantPlants
   categories: [HideSpawnMenu]
   name: eggplant
+  description: A nutrious fruit with a strange colouration and even stranger mutation. Used in some stews.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/eggplant.rsi
@@ -866,6 +890,7 @@
   id: CabbagePlants
   categories: [HideSpawnMenu]
   name: cabbage
+  description: A nutrious plant with a quick turnaround. Used in a variety of chef recipes.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/cabbage.rsi
@@ -896,6 +921,7 @@
   id: GarlicPlants
   categories: [HideSpawnMenu]
   name: garlic head
+  description: The predecessor to garlic bread.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/garlic.rsi
@@ -930,6 +956,7 @@
   id: ApplePlants
   categories: [HideSpawnMenu]
   name: apple tree
+  description: A ubiquitous fruit with excellent nutrional contents and a long lifespan. Good for a beginner botanist.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/apple.rsi
@@ -962,6 +989,7 @@
   id: GoldenApplePlants
   categories: [HideSpawnMenu]
   name: golden apple tree
+  description: A mutation of apples, medically and financially useful for many botanists.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/golden_apple.rsi
@@ -999,6 +1027,7 @@
   id: CornPlants
   categories: [HideSpawnMenu]
   name: ear of corn
+  description: A cereal plant more commonly seen planet-side than the depths of space.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/corn.rsi
@@ -1034,6 +1063,7 @@
   id: OnionPlants
   categories: [HideSpawnMenu]
   name: onion
+  description: A chef's right hand man, its slices are an addition to many a recipe.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/onion.rsi
@@ -1077,6 +1107,7 @@
   id: OnionRedPlants
   categories: [HideSpawnMenu]
   name: red onion
+  description: A mutation of onions. The difference is mostly aesthetic. 
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/onion_red.rsi
@@ -1118,6 +1149,7 @@
   id: ChanterellePlants
   categories: [HideSpawnMenu]
   name: chanterelle mushroom
+  description: A high-yield nutrional mushroom, a common choice for mashing into fungal soil.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/chanterelle.rsi
@@ -1151,6 +1183,7 @@
   id: EggyPlants
   categories: [HideSpawnMenu]
   name: egg-plant
+  description: A mutation of Eggplants. Far more convenient to deal with than chickens.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/eggy.rsi
@@ -1183,6 +1216,7 @@
   id: CannabisPlants
   categories: [HideSpawnMenu]
   name: cannabis
+  description: Voted as "most requested plant", every year since its legalisation.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/cannabis.rsi
@@ -1217,6 +1251,7 @@
   id: RainbowCannabisPlants
   categories: [HideSpawnMenu]
   name: rainbow cannabis
+  description: A mesmerising lightshow to precede the highest highs known to man.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/rainbow_cannabis.rsi
@@ -1265,6 +1300,7 @@
   id: TobaccoPlants
   categories: [HideSpawnMenu]
   name: tobacco plant
+  description: Can be dried and ground into a variety of smokable parephenalia.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/tobacco.rsi
@@ -1298,6 +1334,7 @@
   id: NettlePlants
   categories: [HideSpawnMenu]
   name: nettle
+  description: Keep your botany gloves on for this one.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/nettle.rsi
@@ -1330,6 +1367,7 @@
   id: DeathNettlePlants
   categories: [HideSpawnMenu]
   name: death nettle
+  description: A mutation of nettles, definitely keep your botany gloves on this one. Its produce are considered a lethal weapon.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/death_nettle.rsi
@@ -1368,6 +1406,7 @@
   id: ChiliPlants
   categories: [HideSpawnMenu]
   name: chili pepper
+  description: A spicy addition to a variety of chef foods.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/chili.rsi
@@ -1407,6 +1446,7 @@
   id: ChillyPlants
   categories: [HideSpawnMenu]
   name: chilly pepper
+  description: A mutation of chili peppers. Its contents, Frost Oil, is capable of solidifying liquid gold and silver. A tool in the Botanist's self-sufficency arsenal.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/chilly.rsi
@@ -1445,6 +1485,7 @@
   id: PoppyPlants
   categories: [HideSpawnMenu]
   name: poppy
+  description: Its seeds go well on bagels as long as you don't mind potentially failing a drug test.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/poppy.rsi
@@ -1478,6 +1519,7 @@
   id: LilyPlants
   categories: [HideSpawnMenu]
   name: lily
+  description: A mutation of poppies, with the groundbreaking distinction of being yellow rather than red.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/lily.rsi
@@ -1511,6 +1553,7 @@
   id: AloePlants
   categories: [HideSpawnMenu]
   name: aloe
+  description: A medicinal plant that can be cooked into a natural ointment cream. Liked by chemists.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/aloe.rsi
@@ -1544,6 +1587,7 @@
   id: AloeIgnisPlants
   categories: [ HideSpawnMenu ]
   name: aloe ignis
+  description: A mutation of aloe, with a potent anti-burn medicine reagent.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/aloe_ignis.rsi
@@ -1578,6 +1622,7 @@
   id: DragonTailPlants
   categories: [ HideSpawnMenu ]
   name: dragon's tail
+  description: A more stable variant of aloe ignis. Capable of being cut into medical burn creams.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/dragon_tail.rsi
@@ -1604,6 +1649,7 @@
   id: LingzhiPlants
   categories: [HideSpawnMenu]
   name: lingzhi
+  description: A medicinal mushroom capable of keeping a person alive. Provides multiple difficult to source reagents highly prized by chemists.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/lingzhi.rsi
@@ -1637,6 +1683,7 @@
   id: AmbrosiaVulgarisPlants
   categories: [HideSpawnMenu]
   name: ambrosia vulgaris
+  description: A plant with a several basic useful medical reagents, and the precursor of Ambrosia Deus.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/ambrosia_vulgaris.rsi
@@ -1678,6 +1725,7 @@
   id: AmbrosiaDeusPlants
   categories: [HideSpawnMenu]
   name: ambrosia deus
+  description: A mutation of ambrosia vulgaris, and a plant whose discovery is shrouded in mystery. Capable of producing the predecessor chemicals to the mythical drug Omnizine.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/ambrosia_deus.rsi
@@ -1714,6 +1762,7 @@
   id: GalaxythistlePlants
   categories: [HideSpawnMenu]
   name: galaxythistle
+  description: A flower that produces a useful anti-poison medicine, a favourite of chemists alongside aloe.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/galaxythistle.rsi
@@ -1743,6 +1792,7 @@
   id: GlasstlePlants
   categories: [HideSpawnMenu]
   name: glasstle
+  description: A dangerous blue-crystal flower that can be shattered into shards of glass, a tool of botanical self-sufficiency.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/glasstle.rsi
@@ -1773,6 +1823,7 @@
   id: FlyAmanitaPlants
   categories: [HideSpawnMenu]
   name: fly amanita
+  description: The least friendly of the mushrooms, containing a lethal poison if consumed.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/fly_amanita.rsi
@@ -1807,6 +1858,7 @@
   id: GatfruitPlants
   categories: [HideSpawnMenu]
   name: gatfruit tree
+  description: A product of Interdyne's biological weapons testing, allowing for the covert production of a theoretically infinite amount of low-grade firearms.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/gatfruit.rsi
@@ -1838,6 +1890,7 @@
   id: FakeCapfruitPlants
   categories: [HideSpawnMenu]
   name: capfruit tree
+  description: A member of Interdyne Pharmacutical's family friendly GrowToys™ line. Pulled from the shelves over alleged reports of sometimes containing armour-piercing bullets.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/capfruit.rsi
@@ -1868,6 +1921,7 @@
   id: RealCapfruitPlants
   categories: [HideSpawnMenu]
   name: capfruit tree
+  description: A member of Interdyne Pharmacutical's family friendly GrowToys™ line. Pulled from the shelves over alleged reports of sometimes containing armour-piercing bullets.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/capfruit.rsi
@@ -1898,6 +1952,7 @@
   id: RicePlants
   categories: [HideSpawnMenu]
   name: rice stalk
+  description: Welcome to the rice fields. The essential ingredient of a variety of oriental foods.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/rice.rsi
@@ -1931,6 +1986,7 @@
   id: SoybeanPlants
   categories: [HideSpawnMenu]
   name: soy plant
+  description: A plant with only minor nutritional properties, but that can be juiced for a lactose-free alternative to milk.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/soybeans.rsi
@@ -1960,6 +2016,7 @@
   id: SpacemansTrumpetPlants
   categories: [HideSpawnMenu]
   name: spaceman's trumpet plant
+  description: A mutation of lilys, containing a very potent general medicinal reagent.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/spacemans_trumpet.rsi
@@ -1992,6 +2049,7 @@
   id: KoibeanPlants
   categories: [HideSpawnMenu]
   name: koibean plant
+  description: A suspiciously carp-shaped plant, containing the toxin they are known for. Genetically engineered by those too scared to battle them for real in space.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/koibean.rsi
@@ -2024,6 +2082,7 @@
   id: GrapePlants
   categories: [HideSpawnMenu]
   name: grape plant
+  description: Unfortunately, fermenatation technology currently takes longer than a single shift.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/grape.rsi
@@ -2054,6 +2113,7 @@
   id: WatermelonPlants
   categories: [HideSpawnMenu]
   name: watermelon vine
+  description: A sizeable fruit with a lot of water.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/watermelon.rsi
@@ -2088,6 +2148,7 @@
   id: HolymelonPlants
   categories: [HideSpawnMenu]
   name: holymelon vine
+  description: Created during a drunkenly argument between a priest and a botanist. The exact details are seemingly redacted.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/holymelon.rsi
@@ -2121,6 +2182,7 @@
   id: CocoaPlants
   categories: [HideSpawnMenu]
   name: cocoa plant
+  description: A botanist's workhorse plant, its high yield making an excellent starting point for crossbreeding. Also makes chocolate.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/cocoa.rsi
@@ -2157,6 +2219,7 @@
   id: BerryPlants
   categories: [HideSpawnMenu]
   name: berry bush
+  description: A genetic amalgamation of a variety of different berries grown within a single plant.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/berries.rsi
@@ -2189,6 +2252,7 @@
   id: BungoPlants
   categories: [HideSpawnMenu]
   name: bungo plant
+  description: It's bungo, that should be self explanatory.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/bungo.rsi
@@ -2226,6 +2290,7 @@
   id: PeaPlants
   categories: [HideSpawnMenu]
   name: pea vine
+  description: A side-dish for the chef, and the starting point for several far more interesting mutations.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/pea.rsi
@@ -2261,6 +2326,7 @@
   id: WorldPeaPlants
   categories: [HideSpawnMenu]
   name: world pea vine
+  description: A mutation of Laughin' Peas. The ideal plant for creating peace through force.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/world_pea.rsi
@@ -2299,6 +2365,7 @@
   id: PumpkinPlants
   categories: [HideSpawnMenu]
   name: pumpkin
+  description: A bulky plant particularly famous during one month of the year. 
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/pumpkin.rsi
@@ -2333,6 +2400,7 @@
   id: BluePumpkinPlants
   categories: [HideSpawnMenu]
   name: blue pumpkin
+  description: A mutation of pumpkins, with a horrible odour.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/blue_pumpkin.rsi
@@ -2370,6 +2438,7 @@
   id: CottonPlants
   categories: [HideSpawnMenu]
   name: cotton plant
+  description: A favoured food of moths for its fiberous taste.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/cotton.rsi
@@ -2399,6 +2468,7 @@
   id: PyrottonPlants
   categories: [HideSpawnMenu]
   name: pyrotton plant
+  description: An unfavoured food of moths for its ability to set them on fire. A mutation of cotton.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/pyrotton.rsi
@@ -2434,6 +2504,7 @@
   id: CherryPlants
   categories: [HideSpawnMenu]
   name: cherry tree
+  description: A mildly nutrious fruit that goes well in pies.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/cherry.rsi
@@ -2465,6 +2536,7 @@
   id: AnomalyBerryPlants
   categories: [HideSpawnMenu]
   name: anomaly berry
+  description: An unnatural growth left over from a floral anomaly core. Best to keep an eye on it.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/anomaly_berry.rsi
@@ -2502,6 +2574,7 @@
   id: BloonionPlants
   categories: [HideSpawnMenu]
   name: bloonion bulb
+  description: An explosive mutation of onions. 
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/bloonion.rsi
@@ -2543,6 +2616,7 @@
   id: SunflowerPlants
   categories: [HideSpawnMenu]
   name: sunflower
+  description: A modified variant of natural sunflowers to contain synthetic oils, in the abscence of the sun they seem to stare at any nearby light instead.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/sunflower.rsi
@@ -2580,6 +2654,7 @@
   id: SolarflowerPlants
   categories: [HideSpawnMenu]
   name: solarflower
+  description: A mutation of sunflowers, containing a strange oil that produces light and heat for a time.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/solarflower.rsi
@@ -2621,6 +2696,7 @@
   id: ShadowflowerPlants
   categories: [HideSpawnMenu]
   name: shadowflower
+  description: A mutation of sunflowers that is born in darkness, molded by it. 
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/shadowflower.rsi
