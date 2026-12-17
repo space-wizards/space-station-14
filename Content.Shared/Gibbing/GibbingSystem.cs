@@ -41,7 +41,7 @@ public sealed partial class GibbingSystem : EntitySystem
         if (!_destructible.DestroyEntity(ent))
             return new();
 
-        _audio.PlayPvs(GibSound, ent);
+        _audio.PlayPvs(GibSound, Transform(ent).Coordinates);
 
         var gibbed = new HashSet<EntityUid>();
         var beingGibbed = new BeingGibbedEvent(gibbed);

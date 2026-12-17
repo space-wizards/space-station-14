@@ -1,4 +1,5 @@
 using Content.Shared.Maps;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server.Maps;
 
@@ -43,14 +44,20 @@ public interface IGameMapManager
     /// </summary>
     /// <param name="gameMap">map prototype</param>
     /// <returns>success or failure</returns>
-    bool TrySelectMapIfEligible(string gameMap);
+    bool TrySelectMapIfEligible(ProtoId<GameMapPrototype> gameMap);
 
     /// <summary>
     /// Select the given map regardless of eligibility
     /// </summary>
     /// <param name="gameMap">map prototype</param>
+    void SelectMap(ProtoId<GameMapPrototype> gameMap);
+
+    /// <summary>
+    /// Attempts to select the given map regardless of eligibility
+    /// </summary>
+    /// <param name="gameMap">map prototype</param>
     /// <returns>success or failure</returns>
-    void SelectMap(string gameMap);
+    bool TrySelectMap(ProtoId<GameMapPrototype> gameMap);
 
     /// <summary>
     /// Selects a random map eligible map
@@ -60,13 +67,24 @@ public interface IGameMapManager
     /// <summary>
     /// Selects the map at the front of the rotation queue
     /// </summary>
-    /// <returns>selected map</returns>
-    void SelectMapFromRotationQueue(bool markAsPlayed = false);
+    void SelectMapFromRotationQueue();
+
+    /// <summary>
+    /// Selects the map at the front of the rotation queue
+    /// </summary>
+    [Obsolete("The selected map is automatically queued at roundstart when needed. Use version without bool.")]
+    void SelectMapFromRotationQueue(bool markAsPlayed);
 
     /// <summary>
     /// Selects the map by following rules set in the config
     /// </summary>
-    public void SelectMapByConfigRules();
+    void SelectMapByConfigRules();
+
+    /// <summary>
+    /// Ensures there is a selected map and returns it
+    /// </summary>
+    /// <returns>The currently selected map</returns>
+    GameMapPrototype EnsureMapAndQueue();
 
     /// <summary>
     /// Checks if the given map exists

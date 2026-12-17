@@ -1,3 +1,4 @@
+using System.Linq;
 using Content.Shared.Actions;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Damage.Systems;
@@ -21,6 +22,7 @@ using Content.Shared.Vehicle.Systems;
 using Content.Shared.Verbs;
 using Content.Shared.Weapons.Melee;
 using Content.Shared.Whitelist;
+using Robust.Shared.Audio.Systems;
 using Content.Shared.Wires;
 using Robust.Shared.Collections;
 using Robust.Shared.Containers;
@@ -40,11 +42,11 @@ public abstract partial class MechSystem : EntitySystem
     [Dependency] private SharedActionsSystem _actions = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private SharedContainerSystem _container = default!;
-    [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedUserInterfaceSystem _userInterface = default!;
     [Dependency] private SharedBatterySystem _battery = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private ItemSlotsSystem _itemSlots = default!;
     [Dependency] private PowerCellSystem _powerCell = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
@@ -57,7 +59,7 @@ public abstract partial class MechSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnMechCanMoveEvent(Entity<MechComponent> ent, ref VehicleCanRunEvent args)
     {
-        if (ent.Comp.Broken || ent.Comp.Integrity <= 0 || _battery.GetCharge(ent.Owner).Charge <= 0)
+        if (ent.Comp.State == MechState.Broken || _battery.GetCharge(ent.Owner).Charge <= 0)
             args.CanRun = false;
     }
 
@@ -142,19 +144,9 @@ public abstract partial class MechSystem : EntitySystem
     }
 
     [SubscribeLocalEvent]
-    private void OnDamageChanged(EntityUid uid, MechComponent component, DamageChangedEvent args)
+    private void OnDamageChanged(Entity<MechComponent> ent, ref DamageChangedEvent args)
     {
-        var integrity = component.MaxIntegrity - _damageable.GetTotalDamage((uid, args.Damageable));
-        SetIntegrity(uid, integrity, component);
-    }
-
-    [SubscribeLocalEvent]
-    private void OnToggleEquipmentAction(EntityUid uid, MechComponent component, MechToggleEquipmentEvent args)
-    {
-        if (args.Handled)
-            return;
-        args.Handled = true;
-        CycleEquipment(uid);
+        UpdateUserInterface(ent.Owner, ent.Comp);
     }
 
     [SubscribeLocalEvent]
@@ -178,7 +170,7 @@ public abstract partial class MechSystem : EntitySystem
     {
         if (!args.CanAccess ||
             !args.CanInteract ||
-            component.Broken ||
+            component.State == MechState.Broken ||
             Vehicle.HasOperator(uid))
             return;
 
@@ -215,9 +207,41 @@ public abstract partial class MechSystem : EntitySystem
     }
 
     [SubscribeLocalEvent]
-    private void OnDestruction(EntityUid uid, MechComponent component, DestructionEventArgs args)
+    private void OnBreakage(Entity<MechComponent> ent, ref BreakageEventArgs args)
     {
-        BreakMech(uid, component);
+        BreakMech(ent.Owner, ent.Comp);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnDestruction(Entity<MechComponent> ent, ref DestructionEventArgs args)
+    {
+        if (ent.Comp.State != MechState.Broken)
+            BreakMech(ent.Owner, ent.Comp);
+        else
+            EjectMechContents(ent);
+    }
+
+    private void EjectMechContents(Entity<MechComponent> ent)
+    {
+        Vehicle.TryExit(ent.Owner);
+        RemoveBattery(ent.Owner);
+        var equipment = new List<EntityUid>(ent.Comp.EquipmentContainer.ContainedEntities);
+        foreach (var equipmentEntity in equipment)
+        {
+            RemoveEquipment(ent.Owner, equipmentEntity, ent.Comp, forced: true);
+        }
+    }
+
+    protected void SetMechState(Entity<MechComponent> ent, MechState state)
+    {
+        if (ent.Comp.State == state)
+            return;
+
+        ent.Comp.State = state;
+
+        Dirty(ent);
+        UpdateAppearance(ent.Owner, ent.Comp);
+        Vehicle.RefreshCanRun(ent.Owner);
     }
 
     [SubscribeLocalEvent]
@@ -301,20 +325,20 @@ public abstract partial class MechSystem : EntitySystem
             return;
 
         _appearance.SetData(uid, MechVisuals.Open, !Vehicle.HasOperator(uid), appearance);
-        _appearance.SetData(uid, MechVisuals.Broken, component.Broken, appearance);
+        _appearance.SetData(uid, MechVisuals.Broken, component.State == MechState.Broken, appearance);
     }
 
     [SubscribeLocalEvent]
     private void OnMechEntryAttempt(Entity<MechComponent> ent, ref ContainerVehicleEntryAttemptEvent args)
     {
-        if (ent.Comp.Broken)
+        if (ent.Comp.State == MechState.Broken)
             args.Cancelled = true;
     }
 
     [SubscribeLocalEvent]
     private void OnMechExitAttempt(Entity<MechComponent> ent, ref ContainerVehicleExitAttemptEvent args)
     {
-        if (ent.Comp.Broken)
+        if (ent.Comp.State == MechState.Broken)
             args.Cancelled = true;
     }
 
@@ -334,7 +358,44 @@ public abstract partial class MechSystem : EntitySystem
         UpdateAppearance(ent);
         UpdateUserInterface(ent, ent);
 
-        if (args.NewOperator is null && args.OldOperator is not null)
-            _userInterface.CloseUi(ent.Owner, MechUiKey.Key);
+        if (args.NewOperator is not null || args.OldOperator is null)
+            return;
+
+        _userInterface.CloseUi(ent.Owner, MechUiKey.Key);
+        _userInterface.CloseUi(ent.Owner, MechUiKey.EquipmentRadial);
+    }
+
+    /// <summary>
+    /// Handles an equipment selection request from the operator.
+    /// </summary>
+    [SubscribeLocalEvent]
+    private void OnRequestMechEquipmentSelect(Entity<MechComponent> ent, ref RequestMechEquipmentSelectMessage args)
+    {
+        if (!TryComp<VehicleOperatorComponent>(args.Actor, out var operatorComponent) ||
+            operatorComponent.Vehicle is not { } mech ||
+            !TryComp<MechComponent>(mech, out var mechComponent) ||
+            Vehicle.GetOperatorOrNull(mech) != args.Actor)
+        {
+            return;
+        }
+
+        EntityUid? equipment = null;
+        if (args.Equipment is { } netEquipment)
+        {
+            var selectedEquipment = GetEntity(netEquipment);
+            if (!Exists(selectedEquipment) || !mechComponent.EquipmentContainer.ContainedEntities.Contains(selectedEquipment))
+                return;
+
+            equipment = selectedEquipment;
+        }
+
+        mechComponent.CurrentSelectedEquipment = equipment;
+        Dirty(mech, mechComponent);
+
+        var popupString = equipment != null
+            ? Loc.GetString("mech-equipment-select-popup", ("item", equipment))
+            : Loc.GetString("mech-equipment-select-none-popup");
+
+        _popup.PopupEntity(popupString, mech, args.Actor);
     }
 }

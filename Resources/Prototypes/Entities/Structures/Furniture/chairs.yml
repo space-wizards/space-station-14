@@ -323,6 +323,9 @@
         Quantity: 15
       - ReagentId: Fat
         Quantity: 10
+  - type: Tag
+    tags:
+    - Meat
 
 - type: entity
   name: cursed chair

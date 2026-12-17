@@ -31,6 +31,10 @@
   - type: BallisticAmmoProvider
     capacity: 10
     proto: CartridgeLightRifle
+    soundRack:
+      path: /Audio/Weapons/Guns/Cock/ltrifle_cock.ogg
+      params:
+        variation: 0.075
     whitelist:
       tags:
       - CartridgeLightRifle
@@ -65,6 +69,11 @@
   - type: Gun
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/mosin.ogg
+      params:
+        variation: 0.075
+  - type: BallisticAmmoProvider
+    soundRack:
+      path: /Audio/Weapons/Guns/Cock/batrifle_cock.ogg
       params:
         variation: 0.075
   - type: MeleeWeapon
@@ -125,6 +134,10 @@
     whitelist:
       tags:
       - CartridgeAntiMateriel
+    soundRack:
+      path: /Audio/Weapons/Guns/Cock/sf_rifle_cock.ogg
+      params:
+        variation: 0.075
     capacity: 5
     proto: CartridgeAntiMateriel
   - type: SpeedModifiedOnWield
@@ -161,6 +174,10 @@
   - type: UseDelay
     delay: 8 #it's a musket
   - type: BallisticAmmoProvider
+    soundRack:
+      path: /Audio/Weapons/Guns/MagOut/revolver_magout.ogg
+      params:
+        variation: 0.075
     whitelist:
       tags:
       - CartridgeAntiMateriel
@@ -201,6 +218,10 @@
   - type: UseDelay
     delay: 8 #it's a flintlock
   - type: BallisticAmmoProvider
+    soundRack:
+      path: /Audio/Weapons/Guns/MagOut/revolver_magout.ogg
+      params:
+        variation: 0.075
     whitelist:
       tags:
         - CartridgeMagnum # changed from Anti-material rifle rounds because it's a flintlock pistol not a Hristov

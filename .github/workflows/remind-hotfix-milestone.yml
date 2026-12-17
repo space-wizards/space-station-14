@@ -5,14 +5,13 @@ on:
     types: [ closed ]
     branches: [ staging, stable ]
 
-permissions:
-  issues: write
-
 jobs:
   remind:
     name: Comment with milestone reminder
-    runs-on: ubuntu-latest
     if: ${{ github.event.pull_request.merged == true }}
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
     steps:
       - name: Remind PR author to assign a release milestone
         env:
