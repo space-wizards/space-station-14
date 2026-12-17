@@ -475,8 +475,8 @@ public sealed partial class ExplosionSystem
         {
             if (_flammableQuery.TryGetComponent(uid, out var flammable))
             {
-                flammable.FireStacks += fireStacksOnIgnite.Value;
-                _flammableSystem.Ignite(uid, uid, flammable);
+                _flammableSystem.AdjustFireStacks((uid, flammable), fireStacksOnIgnite.Value);
+                _flammableSystem.Ignite((uid, flammable), uid);
             }
         }
 

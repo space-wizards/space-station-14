@@ -69,7 +69,7 @@ public abstract partial class HealthAnalyzerSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnInsertedIntoContainer(Entity<HealthAnalyzerComponent> analyzer, ref EntGotInsertedIntoContainerMessage args)
     {
-        if (_timing.ApplyingState)
+        if (_timing.ApplyingState || !analyzer.Comp.CancelOnDrop)
             return;
 
         StopAnalyzingEntity(analyzer);
@@ -78,7 +78,7 @@ public abstract partial class HealthAnalyzerSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnDropped(Entity<HealthAnalyzerComponent> analyzer, ref DroppedEvent args)
     {
-        if (_timing.ApplyingState)
+        if (_timing.ApplyingState || !analyzer.Comp.CancelOnDrop)
             return;
 
         StopAnalyzingEntity(analyzer);

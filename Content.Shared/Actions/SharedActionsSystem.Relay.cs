@@ -1,8 +1,12 @@
 using Content.Shared.Actions.Components;
+using Content.Shared.Atmos;
 using Content.Shared.Changeling.Systems;
-using Content.Shared.Ghost;
+using Content.Shared.Chat;
 using Content.Shared.Ghost.Systems;
+using Content.Shared.IdentityManagement.Components;
 using Content.Shared.Mobs;
+using Content.Shared.Stealth;
+using Content.Shared.VoiceMask;
 
 namespace Content.Shared.Actions;
 
@@ -10,9 +14,18 @@ public abstract partial class SharedActionsSystem
 {
     private void InitializeRelay()
     {
+        // By-ref events
         SubscribeLocalEvent<ActionsComponent, BodyTakenByHeadslugEvent>(RefRelayActionEvent);
         SubscribeLocalEvent<ActionsComponent, MobStateChangedEvent>(RefRelayActionEvent);
         SubscribeLocalEvent<ActionsComponent, GhostAttemptEvent>(RefRelayActionEvent);
+        SubscribeLocalEvent<ActionsComponent, RefreshStealthEvent>(RefRelayActionEvent);
+        SubscribeLocalEvent<ActionsComponent, IgnitedEvent>(RefRelayActionEvent);
+
+        // non-ref
+        SubscribeLocalEvent<ActionsComponent, TransformSpeakerNameEvent>(RelayActionEvent);
+        SubscribeLocalEvent<ActionsComponent, SeeIdentityAttemptEvent>(RelayActionEvent);
+        SubscribeLocalEvent<ActionsComponent, TransformSpeechEvent>(RelayActionEvent);
+        SubscribeLocalEvent<ActionsComponent, VoiceMaskToggledEvent>(RelayActionEvent);
     }
 
     private void RefRelayActionEvent<T>(EntityUid uid, ActionsComponent component, ref T args) where T : struct

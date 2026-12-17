@@ -2,6 +2,8 @@
 
 - type: foodSequenceElement
   id: BunTopBurger
+  useRandomOffset: false
+  canFlip: false
   final: true
   sprites:
   - sprite: Objects/Consumable/Food/burger_sequence.rsi
@@ -60,6 +62,17 @@
 
 - type: foodSequenceElement
   id: MeatSteak
+  name: food-sequence-content-meat
+  sprites:
+  - sprite: Objects/Consumable/Food/meat.rsi
+    state: plain-cooked
+  tags:
+  - Cooked
+  - Meat
+
+- type: foodSequenceElement
+  id: MeatSteakBurger
+  name: food-sequence-burger-content-meat
   sprites:
   - sprite: Objects/Consumable/Food/meat.rsi
     state: plain-cooked
@@ -71,6 +84,8 @@
 
 - type: foodSequenceElement
   id: MeatPatty
+  name: food-sequence-content-patty
+  offset: -0.03125, 0 # left by 1 pixel
   sprites:
   - sprite: Objects/Consumable/Food/meat.rsi
     state: patty
@@ -94,6 +109,7 @@
 
 - type: foodSequenceElement
   id: MeatBacon
+  name: food-sequence-content-bacon
   sprites:
   - sprite: Objects/Consumable/Food/meat.rsi
     state: bacon-cooked
@@ -293,6 +309,7 @@
 
 - type: foodSequenceElement
   id: MeatBall
+  name: food-sequence-content-meatball
   sprites:
   - sprite: Objects/Consumable/Food/meat.rsi
     state: meatball-cooked
@@ -316,6 +333,7 @@
 
 - type: foodSequenceElement
   id: MeatCutlet
+  name: food-sequence-content-meat
   sprites:
   - sprite: Objects/Consumable/Food/meat.rsi
     state: cutlet-cooked
@@ -432,7 +450,7 @@
   - Cutlet
   - Meat
 
-# Spider cutlet
+# Lizard cutlet
 
 - type: foodSequenceElement
   id: LizardCutlet
@@ -823,6 +841,8 @@
 - type: foodSequenceElement
   id: PineappleSliceBurger
   name: food-sequence-burger-content-pineapple
+  scale: 0.9, 0.9
+  offset: -0.015625, 0.03125 # left by 0.5 pixel, up by 1 pixel
   sprites:
   - sprite: Objects/Specific/Hydroponics/pineapple.rsi
     state: slice
@@ -845,6 +865,7 @@
 - type: foodSequenceElement
   id: OnionSliceBurger
   name: food-sequence-burger-content-onion
+  offset: -0.015625, 0.03125 # left by 0.5 pixel, up by 1 pixel
   sprites:
   - sprite: Objects/Specific/Hydroponics/onion.rsi
     state: slice
@@ -867,6 +888,7 @@
 - type: foodSequenceElement
   id: OnionRedSliceBurger
   name: food-sequence-burger-content-onion
+  offset: -0.015625, 0.03125 # left by 0.5 pixel, up by 1 pixel
   sprites:
   - sprite: Objects/Specific/Hydroponics/onion_red.rsi
     state: slice
@@ -1413,6 +1435,8 @@
 
 - type: foodSequenceElement
   id: CottonBunTopBurger
+  useRandomOffset: false
+  canFlip: false
   final: true
   sprites:
   - sprite: Objects/Consumable/Food/cottonburger.rsi
@@ -1761,6 +1785,7 @@
   - sprite: Objects/Fun/toy_ian.rsi
     state: icon
 
+#Sheep Plushies
 - type: foodSequenceElement
   id: SheepPlushie
   scale: 0.8, 0.8

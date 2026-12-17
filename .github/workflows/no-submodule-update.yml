@@ -13,8 +13,10 @@ concurrency:
 jobs:
   this_aint_right:
     name: Submodule update in pr found
-    if: github.actor != 'PJBot' && github.event.pull_request.draft == false
+    if: github.event.pull_request.draft == false
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v7
         with:

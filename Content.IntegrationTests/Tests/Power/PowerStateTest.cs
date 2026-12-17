@@ -1,3 +1,4 @@
+using System.Linq;
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Fixtures.Attributes;
 using Content.IntegrationTests.Tests.Helpers;
@@ -9,7 +10,6 @@ using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
-using System.Linq;
 
 namespace Content.IntegrationTests.Tests.Power;
 
@@ -35,7 +35,7 @@ public sealed class PowerStateTest : GameTest
             isWorking: false
             idlePowerDraw: 10
             workingPowerDraw: 50
-        
+
         - type: entity
           id: {DebugApc}
           components:
@@ -52,6 +52,7 @@ public sealed class PowerStateTest : GameTest
           - type: BatteryDischarger
             voltage: Apc
           - type: Apc
+          - type: PowerProvider
             voltage: Apc
           - type: NodeContainer
             nodes:
@@ -347,4 +348,3 @@ public sealed class PowerStateTest : GameTest
     private sealed class TurnedOnChangedListenerSystem : TestListenerSystem<TurnedOnStateChanged>;
     private sealed class OperatingChangedListenerSystem : TestListenerSystem<OperatingStateChanged>;
 }
-

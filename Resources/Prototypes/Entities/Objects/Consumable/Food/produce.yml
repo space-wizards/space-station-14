@@ -87,9 +87,9 @@
       reagents:
       - ReagentId: UncookedAnimalProteins
         Quantity: 15
-  - type: SpawnItemsOnUse
-    items:
-      - id: FoodMeatWheat
+  - type: SpawnTableOnUse
+    table:
+      id: FoodMeatWheat
     sound:
       path: /Audio/Voice/Slime/slime_squish.ogg
   - type: Produce
@@ -1164,9 +1164,9 @@
     sprite: Objects/Specific/Hydroponics/cocoa.rsi
   - type: Produce
     plantId: CocoaPlants
-  - type: SpawnItemsOnUse
-    items:
-      - id: FoodCocoaBeans
+  - type: SpawnTableOnUse
+    table:
+      id: FoodCocoaBeans
     sound:
       path: /Audio/Effects/packetrip.ogg
   - type: Tag

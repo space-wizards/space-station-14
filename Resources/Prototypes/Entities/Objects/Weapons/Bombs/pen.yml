@@ -47,8 +47,8 @@
   - type: Sprite
     sprite: Objects/Storage/penbox.rsi
     state: exploding_pen
-  - type: SpawnItemsOnUse
-    items:
-    - id: PenExploding
+  - type: SpawnTableOnUse
+    table:
+      id: PenExploding
     sound:
       path: /Audio/Effects/unwrap.ogg
