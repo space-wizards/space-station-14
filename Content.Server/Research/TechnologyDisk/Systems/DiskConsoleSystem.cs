@@ -49,7 +49,14 @@ public sealed partial class DiskConsoleSystem : EntitySystem
         if (!args.CanInteract || !args.CanComplexInteract)
             return;
 
-        DoPrintDisk(uid, component);
+        AlternativeVerb verb = new()
+        {
+            Act = () =>
+            {
+                DoPrintDisk(uid, component);
+            },
+        };
+        args.Verbs.Add(verb);
     }
 
     private void OnPrintDisk(EntityUid uid, DiskConsoleComponent component, DiskConsolePrintDiskMessage args)
