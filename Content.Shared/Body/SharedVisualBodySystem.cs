@@ -345,7 +345,7 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
 
     private void SendMarkingsToAppearance(Entity<VisualOrganMarkingsComponent> ent)
     {
-        var hiddenLayers = ent.Comp.HiddenLayers;
+        var hiddenLayers = new HashSet<HumanoidVisualLayers>(ent.Comp.HiddenLayers);
         var sublayers = hiddenLayers.SelectMany(HumanoidVisualLayersExtension.Sublayers)
             .ToArray();
         hiddenLayers.UnionWith(sublayers);
