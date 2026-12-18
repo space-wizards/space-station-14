@@ -182,7 +182,13 @@ public sealed partial class BugReportManager : IBugReportManager, IPostInjectIni
             NumberOfPlayers = _player.PlayerCount,
             SubmittedTime = DateTime.UtcNow,
             BuildVersion = _cfg.GetCVar(CVars.BuildVersion),
+            SourceUrl = _cfg.GetCVar(CVars.SourceUrl),
+            SourceCommitId = _cfg.GetCVar(CVars.SourceCommitId),
+            SourceBranchName = _cfg.GetCVar(CVars.SourceBranchName),
             EngineVersion = _cfg.GetCVar(CVars.BuildEngineVersion),
+            EngineSourceUrl = _cfg.GetCVar(CVars.EngineSourceUrl),
+            EngineSourceCommitId = _cfg.GetCVar(CVars.EngineSourceCommitId),
+            EngineSourceBranchName = _cfg.GetCVar(CVars.EngineSourceBranchName),
         };
 
         // Only add these if you are in round.

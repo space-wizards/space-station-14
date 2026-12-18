@@ -19,7 +19,13 @@ github-issue-format = ## Description:
 
                       ## Meta Data:
                       Build version: {$buildVersion}
+                      SourceUrl: {$sourceUrl}
+                      SourceCommitId: {$sourceCommitId}
+                      SourceBranchName: {$sourceBranchName}
                       Engine version: {$engineVersion}
+                      EngineSourceUrl: {$engineSourceUrl}
+                      EngineSourceCommitId: {$engineSourceCommitId}
+                      EngineSourceBranchName: {$engineSourceBranchName}
 
                       Server name: {$serverName}
                       Submitted time: {$submittedTime}

@@ -1,3 +1,4 @@
+using Robust.Shared;
 using Robust.Shared.Network;
 
 namespace Content.Server.BugReports;
@@ -91,4 +92,22 @@ public sealed class BugReportMetaData
     /// </summary>
     /// <example>253.0.0</example>
     public required string EngineVersion;
+
+    /// <inheritdoc cref="CVars.SourceUrl"/>
+    public string? SourceUrl;
+
+    /// <inheritdoc cref="CVars.SourceCommitId"/>
+    public string? SourceCommitId;
+
+    /// <inheritdoc cref="CVars.SourceBranchName"/>
+    public string? SourceBranchName;
+
+    /// <inheritdoc cref="CVars.EngineSourceUrl"/>
+    public string? EngineSourceUrl;
+
+    /// <inheritdoc cref="CVars.EngineSourceCommitId"/>
+    public string? EngineSourceCommitId;
+
+    /// <inheritdoc cref="CVars.EngineSourceBranchName"/>
+    public string? EngineSourceBranchName;
 }
