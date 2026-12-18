@@ -90,15 +90,6 @@ public abstract partial class MechSystem : EntitySystem
     }
 
     [SubscribeLocalEvent]
-    private void OnBatteryChargeChanged(Entity<PowerCellSlotComponent> ent, ref ChargeChangedEvent args)
-    {
-        if (!TryComp<MechComponent>(ent.Owner, out _))
-            return;
-
-        Vehicle.RefreshCanRun(ent.Owner);
-    }
-
-    [SubscribeLocalEvent]
     private void OnItemSlotInsertAttempt(Entity<MechComponent> mech, ref ItemSlotInsertAttemptEvent args)
     {
         if (args.Cancelled)
