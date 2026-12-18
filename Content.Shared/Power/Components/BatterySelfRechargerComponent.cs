@@ -8,7 +8,7 @@ namespace Content.Shared.Power.Components;
 /// To be used in combination with <see cref="BatteryComponent"/>.
 /// </summary>
 [RegisterComponent, NetworkedComponent]
-[AutoGenerateComponentState(true), AutoGenerateComponentPause]
+[AutoGenerateComponentState(true)]
 public sealed partial class BatterySelfRechargerComponent : Component
 {
     /// <summary>
@@ -27,6 +27,6 @@ public sealed partial class BatterySelfRechargerComponent : Component
     /// Do not auto recharge if this timestamp has yet to happen, set for the auto recharge pause system.
     /// </summary>
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer))]
-    [AutoNetworkedField, AutoPausedField, ViewVariables]
+    [AutoNetworkedField, ViewVariables]
     public TimeSpan? NextAutoRecharge = TimeSpan.FromSeconds(0);
 }

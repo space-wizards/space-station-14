@@ -20,7 +20,7 @@ namespace Content.Shared.Power.Components;
 /// However, you should write your systems to avoid using update loops and instead change the battery's charge rate using <see cref="SharedBatterySystem.RefreshChargeRate"/> and
 /// the current charge will automatically be inferred if you use <see cref="SharedBatterySystem.GetCharge"/>.
 /// </remarks>
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true), AutoGenerateComponentPause]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
 [Access(typeof(SharedBatterySystem))]
 public sealed partial class BatteryComponent : Component
 {
@@ -41,7 +41,7 @@ public sealed partial class BatteryComponent : Component
     /// Time stamp of the last networked update.
     /// </summary>
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer))]
-    [AutoNetworkedField, AutoPausedField, ViewVariables]
+    [AutoNetworkedField, ViewVariables]
     public TimeSpan LastUpdate = TimeSpan.Zero;
 
     /// <summary>

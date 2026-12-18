@@ -32,6 +32,7 @@ public sealed partial class BatterySystem : SharedBatterySystem
         if (!ent.Comp.NetSyncEnabled)
         {
             UpdateActiveBattery(ent);
+            UpdateActiveRecharger(ent.Owner);
             return;
         }
 
@@ -40,6 +41,7 @@ public sealed partial class BatterySystem : SharedBatterySystem
         DebugTools.Assert(!HasComp<PowerConsumerComponent>(ent), $"{ToPrettyString(ent.Owner)} has a predicted battery connected to the power net. Disable net sync!");
 
         UpdateActiveBattery(ent);
+        UpdateActiveRecharger(ent.Owner);
     }
 
 
