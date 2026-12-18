@@ -57,7 +57,7 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
             return;
 
         _appearance.SetData(ent, VisualOrganKeys.Markings, ent.Comp.Markings.Values.SelectMany(list => list).ToList(), appearance);
-        if (ent.Comp.MarkingsDisplacement != null)
+        if (ent.Comp.MarkingsDisplacement.Count() > 0)
             _appearance.SetData(ent, VisualOrganKeys.MarkingsDisplacement, ent.Comp.MarkingsDisplacement, appearance);
         else
             _appearance.RemoveData(ent, VisualOrganKeys.MarkingsDisplacement, appearance);
