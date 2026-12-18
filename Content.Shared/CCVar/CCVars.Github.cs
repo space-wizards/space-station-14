@@ -16,7 +16,7 @@ public sealed partial class CCVars
     /// GitHub app (for reporting issues) private keys location. <b>PLEASE READ THIS CAREFULLY!!</b>
     /// <list type="bullet">
     /// <item>
-    ///     Its highly recommend to create a new (private) repository specifically for this app. This will help avoid
+    ///     Its highly recommended to create a new (private) repository specifically for this app. This will help avoid
     ///     moderation issues and also allow you to ignore duplicate or useless issues. You can just transfer legitimate
     ///     issues from the private repository to the main public one.
     /// </item>
