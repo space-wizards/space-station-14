@@ -25,7 +25,9 @@ public sealed partial class BugReportUIController : UIController, IOnStateEntere
     // This is the link to the hotbar button
     private MenuButton? BugReportButton => UIManager.GetActiveUIWidgetOrNull<GameTopMenuBar>()?.ReportBugButton;
 
-    // Don't clear this window. It needs to be saved so the input doesn't get erased when it's closed!
+    /// <remarks>
+    /// Don't clear this window. It needs to be saved so the input doesn't get erased when it's closed!
+    /// </remarks>
     private BugReportWindow _bugReportWindow = default!;
 
     private static readonly ResPath Bug = new("/Textures/Interface/bug.svg.192dpi.png");
