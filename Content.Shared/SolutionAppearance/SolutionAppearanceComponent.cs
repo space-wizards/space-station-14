@@ -1,13 +1,13 @@
 using Content.Shared.Whitelist;
 using Robust.Shared.Containers;
-using Robust.Shared.Serialization;
 
 namespace Content.Shared.SolutionAppearance;
 
 /// <summary>
-/// Used to relay the visuals of a solution to the containing entity. Using <see cref="SolutionItemSlotAppearanceSystem" />
+/// Used to relay the visuals of a solution to the containing entity.
 /// </summary>
 [RegisterComponent]
+[Access(typeof(SolutionItemSlotAppearanceSystem))]
 public sealed partial class SolutionAppearanceComponent : Component
 {
     /// <summary>

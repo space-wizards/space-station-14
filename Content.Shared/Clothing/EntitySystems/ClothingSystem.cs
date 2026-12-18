@@ -40,32 +40,39 @@ public abstract partial class ClothingSystem : EntitySystem
         Entity<ClothingComponent> toEquipEnt,
         Entity<InventoryComponent, HandsComponent> userEnt)
     {
+        // First pass: use the first valid empty slot.
+        var altSlots = new List<(SlotDefinition, EntityUid)>(userEnt.Comp1.Slots.Length);
         foreach (var slotDef in userEnt.Comp1.Slots)
         {
-            if (!_invSystem.CanEquip(userEnt, toEquipEnt, slotDef.Name, out _, slotDef, userEnt, toEquipEnt, assumeEmpty: true))
+            if (slotDef.SlotFlags.HasFlag(toEquipEnt.Comp.QuickEquipSlotFlagsBlackList))
+                continue;
+
+            if (!_invSystem.CanEquip(userEnt.Owner, toEquipEnt.Owner, slotDef.Name, out _, assumeEmpty: true))
                 continue;
 
             if (_invSystem.TryGetSlotEntity(userEnt, slotDef.Name, out var slotEntity, userEnt))
             {
-                // Item in slot has to be quick equipable as well
-                if (ClothingQuery.TryComp(slotEntity, out ClothingComponent? item) && !item.QuickEquip)
-                    continue;
-
-                if (!_invSystem.TryUnequip(userEnt, slotDef.Name, true, inventory: userEnt, checkDoafter: true))
-                    continue;
-
-                if (!_invSystem.TryEquip(userEnt, toEquipEnt, slotDef.Name, inventory: userEnt, clothing: toEquipEnt, checkDoafter: true, triggerHandContact: true))
-                    continue;
-
-                _handsSystem.PickupOrDrop(userEnt, slotEntity.Value, handsComp: userEnt);
-            }
-            else
-            {
-                if (!_invSystem.TryEquip(userEnt, toEquipEnt, slotDef.Name, inventory: userEnt, clothing: toEquipEnt, checkDoafter: true, triggerHandContact: true))
-                    continue;
+                altSlots.Add((slotDef, slotEntity.Value));
+                continue;
             }
 
-            break;
+            _invSystem.TryEquip(userEnt, toEquipEnt, slotDef.Name, inventory: userEnt, clothing: toEquipEnt, checkDoafter: true, triggerHandContact: true);
+            return;
+        }
+
+        // Second pass: swap with the first item that can be unequipped quickly.
+        foreach (var (slotDef, slotEntity) in altSlots)
+        {
+            if (ClothingQuery.TryComp(slotEntity, out var existingItem) &&
+                (!existingItem.QuickEquip || existingItem.UnequipDelay > TimeSpan.Zero))
+                continue;
+
+            if (!_invSystem.TryUnequip(userEnt, userEnt, slotDef.Name, silent: true, inventory: userEnt, checkDoafter: true))
+                continue;
+
+            _invSystem.TryEquip(userEnt, toEquipEnt, slotDef.Name, inventory: userEnt, clothing: toEquipEnt, checkDoafter: true, triggerHandContact: true);
+            _handsSystem.PickupOrDrop(userEnt, slotEntity, handsComp: userEnt);
+            return;
         }
     }
 
@@ -181,7 +188,7 @@ public abstract partial class ClothingSystem : EntitySystem
     /// <summary>
     ///     Copy all clothing specific visuals from another item.
     /// </summary>
-    public void CopyVisuals(EntityUid uid, ClothingComponent otherClothing, ClothingComponent? clothing = null)
+    public void CopyVisuals(EntityUid uid, ClothingComponent otherClothing, ClothingComponent? clothing = null, bool notifyVisualsChanged = true)
     {
         if (!Resolve(uid, ref clothing))
             return;
@@ -190,7 +197,8 @@ public abstract partial class ClothingSystem : EntitySystem
         clothing.EquippedPrefix = otherClothing.EquippedPrefix;
         clothing.RsiPath = otherClothing.RsiPath;
 
-        _itemSys.VisualsChanged(uid);
+        if (notifyVisualsChanged)
+            _itemSys.VisualsChanged(uid);
         Dirty(uid, clothing);
     }
 
@@ -198,10 +206,7 @@ public abstract partial class ClothingSystem : EntitySystem
     {
         foreach (var layer in clothing.ClothingVisuals[slot])
         {
-            if (layer.MapKeys == null)
-                return;
-
-            if (!layer.MapKeys.Contains(mapKey))
+            if (layer.MapKeys == null || !layer.MapKeys.Contains(mapKey))
                 continue;
 
             layer.Color = color;
@@ -212,10 +217,7 @@ public abstract partial class ClothingSystem : EntitySystem
     {
         foreach (var layer in clothing.ClothingVisuals[slot])
         {
-            if (layer.MapKeys == null)
-                return;
-
-            if (!layer.MapKeys.Contains(mapKey))
+            if (layer.MapKeys == null || !layer.MapKeys.Contains(mapKey))
                 continue;
 
             layer.State = state;
