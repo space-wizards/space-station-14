@@ -46,7 +46,7 @@ public sealed class DamageModifyEvent(DamageSpecifier damage, EntityUid? origin 
 }
 
 /// <summary>
-/// Event raised when an entity with <see cref="DamageableComponent" /> has taken some amount of damage.
+/// Event raised when an entity with <see cref="DamageableComponent"/> has taken some amount of damage.
 /// </summary>
 /// <param name="Damage">The amount of damage the entity is being subject to.</param>
 /// <param name="Origin">The originator of the damage</param>
@@ -70,13 +70,13 @@ public readonly record struct DamageDealtEvent(DamageSpecifier Damage, EntityUid
     public readonly FixedPoint2 Total = Damage.GetTotal();
 
     /// <summary>
-    /// A cached value of the <see cref="DamageableComponent"> for the entity this is being called on.
+    /// A cached value of the <see cref="DamageableComponent"/> for the entity this is being called on.
     /// </summary>
     public readonly DamageableComponent Damageable = Damageable;
 }
 
 /// <summary>
-/// Event raised when an entity with <see cref="DamageableComponent" /> has taken some amount of damage.
+/// Event raised when an entity with <see cref="DamageableComponent"/> has taken some amount of damage.
 /// It is called after <see cref="DamageDealtEvent"/> has already been handled by the damage model.
 /// It would be more accurate to think of this as a PostDamageChangedEvent
 /// </summary>
@@ -143,29 +143,67 @@ public sealed class DamageChangedEvent : EntityEventArgs
     }
 }
 
-
+/// <summary>
+/// Raised by <see cref="DamageableSystem.CanBeDamagedBy"/> when finding if an entity can
+/// be damaged by a specific <see cref="DamageTypePrototype">.
+/// </summary>
 [ByRefEvent]
 public sealed class GetCanBeDamagedByEvent(ProtoId<DamageTypePrototype> type) : EntityEventArgs
 {
+    /// <summary>
+    /// The type of damage which is checked.
+    /// </summary>
     public readonly ProtoId<DamageTypePrototype> Type = type;
+    /// <summary>
+    /// If the entity the event was raised on can take damage of the given type.
+    /// </summary>
     public bool CanDamage = false;
 }
 
+/// <summary>
+/// Raised by <see cref="DamageableSystem.CanBeDamagedBy"/> when finding if an entity can
+/// be damaged by a any given <see cref="DamageContainerPrototype">.
+/// </summary>
 [ByRefEvent]
 public sealed class GetCanBeDamagedByContainerEvent(List<ProtoId<DamageContainerPrototype>> containers) : EntityEventArgs
 {
+    /// <summary>
+    /// List of damage containers.
+    /// If any damage container matches it will return true
+    /// </summary>
     public readonly List<ProtoId<DamageContainerPrototype>> Containers = containers;
+    /// <summary>
+    /// If the entity the event was raised on can take damage from any of the given containers.
+    /// </summary>
     public bool CanDamage = false;
 }
 
+/// <summary>
+/// Raised on an entity from <see cref="DamageableSystem.ClearAllDamage"/>.
+/// Clears all the damage on the entity.
+/// </summary>
 [ByRefEvent]
 public record struct ClearAllDamageEvent();
 
+/// <summary>
+/// Raised on an entity from <see cref="DamageableSystem.GetDamageModel"/>.
+/// Returns the damage models used on the entity.
+/// </summary>
 [ByRefEvent]
 public sealed class GetDamageModelEvent() : EntityEventArgs
 {
+    /// <summary>
+    /// The damage model/models used on the entity.
+    /// Some damage models may be compatible, in which case this may return multiple flags.
+    /// </summary>
     public DamageModel Model = DamageModel.None;
 }
 
+/// <summary>
+/// Raised on an entity from <see cref="DamageableSystem.CopyComponent"/>.
+/// Used to copy the damage model components from one entity to another.
+/// This is raised on the source of the components.
+/// </summary>
+/// <param name="CloneUid"> The entity to clone the components to. </param>
 [ByRefEvent]
 public record struct DamageModelCloningEvent(EntityUid CloneUid);
