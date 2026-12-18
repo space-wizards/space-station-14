@@ -28,7 +28,7 @@ public sealed partial class CCVars
     /// </item>
     /// </list>
     /// Also remember to use the <code>testgithubapi</code> command to test if you set everything up correctly.
-    /// [Insert YouTube video link with walkthrough here]
+    /// TODO [Insert YouTube video link with walkthrough here]
     /// </summary>
     /// <example>
     /// (If you're on linux): /home/beck/key.pem
