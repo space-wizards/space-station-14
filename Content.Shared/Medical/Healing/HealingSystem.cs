@@ -49,7 +49,7 @@ public sealed partial class HealingSystem : EntitySystem
             return;
 
         if (healing.DamageContainers is not null &&
-            _damageable.CanBeDamagedBy(target.AsNullable(), healing.DamageContainers))
+            !_damageable.CanBeDamagedBy(target.AsNullable(), healing.DamageContainers))
         {
             return;
         }
