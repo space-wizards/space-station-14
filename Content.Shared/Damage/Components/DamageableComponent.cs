@@ -38,7 +38,7 @@ public sealed partial class DamageableComponent : Component
     ///     If this data-field is specified, this allows damageable components to be initialized with non-zero damage.
     /// </remarks>
     [DataField]
-    [Access(typeof(DamageableSystem), typeof(IDamageModelSystemBase), Other = AccessPermissions.None)]
+    [Access(typeof(DamageableSystem), typeof(DamageModelSystemBase), Other = AccessPermissions.None)]
     public DamageSpecifier Damage = new();
 
     /// <summary>

@@ -7,13 +7,13 @@ namespace Content.Shared.Damage.Systems;
 /// You can't define access using Access(oftype(IDamageModelSystem<>))
 /// So instead we are giving access using Access(oftype(IDamageModelSystemBase))
 /// </summary>
-public abstract partial class IDamageModelSystemBase : EntitySystem { }
+public abstract partial class DamageModelSystemBase : EntitySystem { }
 
 /// <summary>
 /// System to be inherited by damage model systems.
 /// </summary>
-public abstract partial class IDamageModelSystem<T> : IDamageModelSystemBase
-    where T : IDamageModelComponent
+public abstract partial class DamageModelSystemBase<T> : DamageModelSystemBase
+    where T : DamageModelComponentBase
 {
     [Dependency] protected DamageableSystem Damageable = default!;
 

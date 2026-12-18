@@ -9,7 +9,7 @@ namespace Content.Shared.Damage.Systems;
 public sealed partial class DamageableSystem
 {
     /// <returns>If the damage container can take the given damage type</returns>
-    [Access(typeof(IDamageModelSystemBase), Other = AccessPermissions.None)]
+    [Access(typeof(DamageModelSystemBase), Other = AccessPermissions.None)]
     public bool SupportsType(ProtoId<DamageContainerPrototype>? container, ProtoId<DamageTypePrototype> type)
     {
         if (container is null)
