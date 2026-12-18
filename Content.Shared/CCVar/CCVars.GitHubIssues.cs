@@ -37,7 +37,10 @@ public sealed partial class CCVars
         CVarDef.Create("github_issues.github_app_private_key_path", "", CVar.SERVERONLY );
 
     /// <summary>
-    /// The GitHub apps app id. Is used for reporting issues. Go to https://github.com/settings/apps/APPNAME to find the app id.
+    /// The GitHub apps app id. Is used for GH authentication to reporting issues.
+    /// See https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/registering-a-github-app to create GH app.
+    /// See https://docs.github.com/en/apps/using-github-apps/installing-your-own-github-app to register created app for your repository.
+    /// Go to https://github.com/settings/apps/APPNAME to find the app id.
     /// </summary>
     /// <example>
     /// 1009555
