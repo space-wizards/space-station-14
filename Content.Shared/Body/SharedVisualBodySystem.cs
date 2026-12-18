@@ -56,11 +56,7 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
         if (!_appearanceQuery.TryComp(ent, out var appearance))
             return;
 
-        var markingsToSend = ent.Comp.Markings.Where(kvp => !ent.Comp.HideableLayers.Contains(kvp.Key)).SelectMany(kvp => kvp.Value).ToList();
-        if (markingsToSend.Count() > 0)
-            _appearance.SetData(ent, VisualOrganKeys.Markings, markingsToSend, appearance);
-        else
-            _appearance.RemoveData(ent, VisualOrganKeys.Markings, appearance);
+        SendMarkingsToAppearance(ent);
 
         if (ent.Comp.MarkingsDisplacement.Count() > 0)
             _appearance.SetData(ent, VisualOrganKeys.MarkingsDisplacement, ent.Comp.MarkingsDisplacement, appearance);
@@ -172,11 +168,7 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
         if (!_appearanceQuery.TryComp(ent, out var appearance))
             return;
 
-        var markingsToSend = markings.Where(kvp => !hideability.Contains(kvp.Key)).SelectMany(kvp => kvp.Value).ToList();
-        if (markingsToSend.Count() > 0)
-            _appearance.SetData(ent, VisualOrganKeys.Markings, markingsToSend, appearance);
-        else
-            _appearance.RemoveData(ent, VisualOrganKeys.Markings, appearance);
+        SendMarkingsToAppearance(ent);
 
         if (displacement.Count > 0)
             _appearance.SetData(ent, VisualOrganKeys.MarkingsDisplacement, displacement, appearance);
@@ -348,7 +340,12 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
             }
         }
 
-        var markingsToSend = ent.Comp.Markings.Where(kvp => !hiddenLayers.Contains(kvp.Key)).SelectMany(kvp => kvp.Value).ToList();
+        SendMarkingsToAppearance(ent);
+    }
+
+    private void SendMarkingsToAppearance(Entity<VisualOrganMarkingsComponent> ent)
+    {
+        var markingsToSend = ent.Comp.Markings.Where(kvp => !ent.Comp.HideableLayers.Contains(kvp.Key)).SelectMany(kvp => kvp.Value).ToList();
         if (markingsToSend.Count() > 0)
             _appearance.SetData(ent, VisualOrganKeys.Markings, markingsToSend);
         else
