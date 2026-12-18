@@ -19,6 +19,10 @@ public sealed partial class BatterySystem : SharedBatterySystem
 
     protected override void OnStartup(Entity<BatteryComponent> ent, ref ComponentStartup args)
     {
+        if (ent.Comp.ChargeRate != 0f)
+            UpdateActiveBattery(ent);
+        UpdateActiveRecharger(ent.Owner);
+
         // Debug assert to prevent anyone from killing their networking performance by dirtying a battery's charge every single tick.
         // This checks for components that interact with the power network, have a charge rate that ramps up over time and therefore
         // have to set the charge in an update loop instead of using a <see cref="RefreshChargeRateEvent"/> subscription.
@@ -30,18 +34,11 @@ public sealed partial class BatterySystem : SharedBatterySystem
         /// </code>
         /// This disables networking and prediction for this battery.
         if (!ent.Comp.NetSyncEnabled)
-        {
-            UpdateActiveBattery(ent);
-            UpdateActiveRecharger(ent.Owner);
             return;
-        }
 
         DebugTools.Assert(!HasComp<ApcPowerReceiverBatteryComponent>(ent), $"{ToPrettyString(ent.Owner)} has a predicted battery connected to the power net. Disable net sync!");
         DebugTools.Assert(!HasComp<PowerNetworkBatteryComponent>(ent), $"{ToPrettyString(ent.Owner)} has a predicted battery connected to the power net. Disable net sync!");
         DebugTools.Assert(!HasComp<PowerConsumerComponent>(ent), $"{ToPrettyString(ent.Owner)} has a predicted battery connected to the power net. Disable net sync!");
-
-        UpdateActiveBattery(ent);
-        UpdateActiveRecharger(ent.Owner);
     }
 
 

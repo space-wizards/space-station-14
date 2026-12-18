@@ -59,8 +59,8 @@ public abstract partial class SharedBatterySystem
         RaiseLocalEvent(ent, ref changedEv);
 
         // Raise events if the battery status changed between full, empty, or neither.
-        UpdateState(ent);
-        UpdateActiveBattery((ent.Owner, ent.Comp));
+        if (!UpdateStateInternal((ent.Owner, ent.Comp)) && ent.Comp.ChargeRate != 0f)
+            UpdateActiveBattery((ent.Owner, ent.Comp));
         return delta;
     }
 
@@ -119,8 +119,8 @@ public abstract partial class SharedBatterySystem
         RaiseLocalEvent(ent, ref ev);
 
         // Raise events if the battery status changed between full, empty, or neither.
-        UpdateState(ent);
-        UpdateActiveBattery((ent.Owner, ent.Comp));
+        if (!UpdateStateInternal((ent.Owner, ent.Comp)) && ent.Comp.ChargeRate != 0f)
+            UpdateActiveBattery((ent.Owner, ent.Comp));
     }
 
     /// <summary>
@@ -147,8 +147,8 @@ public abstract partial class SharedBatterySystem
         RaiseLocalEvent(ent, ref ev);
 
         // Raise events if the battery status changed between full, empty, or neither.
-        UpdateState(ent);
-        UpdateActiveBattery((ent.Owner, ent.Comp));
+        if (!UpdateStateInternal((ent.Owner, ent.Comp)) && ent.Comp.ChargeRate != 0f)
+            UpdateActiveBattery((ent.Owner, ent.Comp));
     }
 
     /// <summary>
@@ -160,11 +160,16 @@ public abstract partial class SharedBatterySystem
         if (!Resolve(ent, ref ent.Comp))
             return;
 
+        UpdateStateInternal((ent.Owner, ent.Comp));
+    }
+
+    private bool UpdateStateInternal(Entity<BatteryComponent> ent, MetaDataComponent? meta = null)
+    {
         var oldState = ent.Comp.State;
 
         var newState = BatteryState.Neither;
 
-        var charge = GetCharge(ent);
+        var charge = GetCharge(ent.AsNullable());
 
         if (charge >= ent.Comp.MaxCharge)
             newState = BatteryState.Full;
@@ -172,15 +177,17 @@ public abstract partial class SharedBatterySystem
             newState = BatteryState.Empty;
 
         if (oldState == newState)
-            return;
+            return false;
 
         ent.Comp.State = newState;
-        Dirty(ent);
+        Dirty(ent, meta);
 
         var changedEv = new BatteryStateChangedEvent(oldState, newState);
         RaiseLocalEvent(ent, ref changedEv);
 
-        UpdateActiveBattery((ent.Owner, ent.Comp));
+        if (ent.Comp.ChargeRate != 0f)
+            UpdateActiveBattery(ent, meta);
+        return true;
     }
 
     /// <summary>
@@ -266,6 +273,11 @@ public abstract partial class SharedBatterySystem
     [PublicAPI]
     public float RefreshChargeRate(Entity<BatteryComponent?> ent)
     {
+        return RefreshChargeRateInternal(ent, null);
+    }
+
+    private float RefreshChargeRateInternal(Entity<BatteryComponent?> ent, MetaDataComponent? meta)
+    {
         if (!Resolve(ent, ref ent.Comp, false))
             return 0f;
 
@@ -276,13 +288,13 @@ public abstract partial class SharedBatterySystem
         var refreshEv = new RefreshChargeRateEvent(ent.Comp.MaxCharge);
         RaiseLocalEvent(ent, ref refreshEv);
         ent.Comp.ChargeRate = refreshEv.NewChargeRate;
-        Dirty(ent);
+        Dirty(ent, meta);
 
         // Inform other systems about the new rate;
         var changedEv = new ChargeChangedEvent(ent.Comp.LastCharge, 0f, ent.Comp.ChargeRate, ent.Comp.MaxCharge);
         RaiseLocalEvent(ent, ref changedEv);
 
-        UpdateActiveBattery((ent.Owner, ent.Comp));
+        UpdateActiveBattery((ent.Owner, ent.Comp), meta);
         return refreshEv.NewChargeRate;
     }
 
