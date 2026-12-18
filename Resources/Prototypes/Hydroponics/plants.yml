@@ -52,7 +52,7 @@
   components:
   - type: PlantAtmospheric
     lowHeatTolerance: 288 # 15°C
-    highHeatTolerance: 318 # 45°C
+    highHeatTolerance: 308 # 35°C
 
 - type: entity
   parent: BasePlant
