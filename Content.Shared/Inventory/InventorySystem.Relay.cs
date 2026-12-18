@@ -19,8 +19,6 @@ public partial class InventorySystem
         {
             RaiseLocalEvent(item, ref ev);
         }
-
-        // args = ev.Args;
     }
 
     /// <summary>
@@ -33,13 +31,11 @@ public partial class InventorySystem
             return;
 
         var ev = new InventoryRelayedEvent<T>(args, inventory.Owner);
-        var enumerator = new InventorySlotEnumerator(inventory, args.TargetSlots);
+        var enumerator = new InventorySlotEnumerator(inventory.Comp, args.TargetSlots);
         while (enumerator.NextItem(out var item))
         {
             RaiseLocalEvent(item, ref ev);
         }
-
-        // args = ev.Args;
     }
 
     /// <summary>
@@ -81,11 +77,14 @@ public partial class InventorySystem
 ///     Event wrapper for relayed events.
 /// </summary>
 /// <remarks>
-///      This avoids nested inventory relays, and makes it easy to have certain events only handled by the initial
-///      target entity. E.g. health based movement speed modifiers should not be handled by a hat, even if that hat
-///      happens to be a dead mouse. Clothing that wishes to modify movement speed must subscribe to
-///      InventoryRelayedEvent&lt;RefreshMovementSpeedModifiersEvent&gt;
+///     This avoids nested inventory relays, and makes it easy to have certain events only handled by the initial
+///     target entity. E.g. health based movement speed modifiers should not be handled by a hat, even if that hat
+///     happens to be a dead mouse.
 /// </remarks>
+/// <example>
+///     Clothing that wishes to modify movement speed must subscribe to
+///     InventoryRelayedEvent&lt;RefreshMovementSpeedModifiersEvent&gt;.
+/// </example>
 [ByRefEvent]
 public record struct InventoryRelayedEvent<TEvent>(TEvent Args, EntityUid Owner)
 {
@@ -94,6 +93,9 @@ public record struct InventoryRelayedEvent<TEvent>(TEvent Args, EntityUid Owner)
     public EntityUid Owner = Owner;
 }
 
+/// <summary>
+/// Universal interface for classes that point to inventory slots.
+/// </summary>
 public interface IClothingSlots
 {
     SlotFlags Slots { get; }
