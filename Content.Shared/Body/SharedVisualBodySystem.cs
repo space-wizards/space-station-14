@@ -281,7 +281,11 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
             }
         }
 
-        _appearance.SetData(ent, VisualOrganKeys.CensorMarkings, censorMarkings);
+        if (censorMarkings.Count() > 0)
+            _appearance.SetData(ent, VisualOrganKeys.CensorMarkings, censorMarkings);
+        else
+            _appearance.RemoveData(ent, VisualOrganKeys.CensorMarkings);
+
 
         var profile = Comp<VisualOrganComponent>(ent).Profile;
         var resolved = organMarkings.ToDictionary(
