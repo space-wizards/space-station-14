@@ -23,27 +23,27 @@ public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<Vis
     {
         var clientComp = EnsureComp<VisualBodyClientComponent>(uid);
 
-        if (!args.TryGetData<Dictionary<HumanoidVisualLayers, ProtoId<DisplacementDataPrototype>>>(VisualOrganKeys.MarkingsDisplacement, out var displacement))
-            displacement = new();
-
         args.TryGetData<HumanoidVisualLayers?>(VisualOrganKeys.Layer, out var layer);
+        if (layer == null)
+            return;
+
+        args.TryGetData<Dictionary<HumanoidVisualLayers, ProtoId<DisplacementDataPrototype>>>(VisualOrganKeys.MarkingsDisplacement, out var displacement);
+        displacement ??= new();
+
         args.TryGetData<NetEntity?>(VisualOrganKeys.Body, out var body);
 
-        if (!args.TryGetData<List<Marking>>(VisualOrganKeys.Markings, out var markings))
-            markings = new List<Marking>();
+        args.TryGetData<List<Marking>>(VisualOrganKeys.Markings, out var markings);
+        markings ??= new();
 
-        if (!args.TryGetData<List<Marking>>(VisualOrganKeys.CensorMarkings, out var censorMarkings))
-            censorMarkings = new List<Marking>();
+        args.TryGetData<List<Marking>>(VisualOrganKeys.CensorMarkings, out var censorMarkings);
+        censorMarkings ??= new();
 
-        if (!args.TryGetData<HashSet<HumanoidVisualLayers>>(VisualOrganKeys.HiddenLayers, out var hidden))
-            hidden = new();
+        args.TryGetData<HashSet<HumanoidVisualLayers>>(VisualOrganKeys.HiddenLayers, out var hidden);
+        hidden ??= new();
 
         args.TryGetData<bool>(VisualOrganKeys.ForceUpdate, out var forceUpdate);
         if (forceUpdate)
             AppearanceSystem.SetData(uid, VisualOrganKeys.ForceUpdate, false);
-
-        if (layer == null)
-            return;
 
         var bodyEnt = GetEntity(body);
         if (bodyEnt == null || bodyEnt == EntityUid.Invalid)
