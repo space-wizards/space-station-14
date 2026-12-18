@@ -695,6 +695,8 @@ public sealed partial class ServerGameTicker
 
         _banManager.Restart();
 
+        _bugManager.Restart();
+
         _gameMapManager.ClearSelectedMap();
 
         // Clear up any game rules.
