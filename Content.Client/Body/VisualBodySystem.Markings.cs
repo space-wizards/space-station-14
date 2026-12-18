@@ -66,7 +66,8 @@ public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<Vis
         Dictionary<HumanoidVisualLayers, ProtoId<DisplacementDataPrototype>> markingsDisplacement
     )
     {
-        var sublayers = hiddenLayers.SelectMany(HumanoidVisualLayersExtension.Sublayers);
+        var sublayers = hiddenLayers.SelectMany(HumanoidVisualLayersExtension.Sublayers)
+                                    .ToArray();
 
         hiddenLayers.UnionWith(sublayers);
 
