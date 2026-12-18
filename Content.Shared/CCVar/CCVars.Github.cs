@@ -31,7 +31,7 @@ public sealed partial class CCVars
     /// [Insert YouTube video link with walkthrough here]
     /// </summary>
     /// <example>
-    /// (If your on linux): /home/beck/key.pem
+    /// (If you're on linux): /home/beck/key.pem
     /// </example>
     public static readonly CVarDef<string> GithubIssuesAppPrivateKeyPath =
         CVarDef.Create("github_issues.github_app_private_key_path", "", CVar.SERVERONLY );
