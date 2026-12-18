@@ -14,20 +14,24 @@ public sealed partial class VisualOrganVisualizer : VisualizerSystem<VisualOrgan
     // no Entity<T> for you I guess
     protected override void OnAppearanceChange(EntityUid uid, VisualOrganComponent visuals, ref AppearanceChangeEvent args)
     {
-        args.TryGetData<string>(VisualOrganKeys.Displacement, out var displacement);
         args.TryGetData<HumanoidVisualLayers?>(VisualOrganKeys.Layer, out var layer);
+        if (layer == null)
+            return;
+
+        args.TryGetData<PrototypeLayerData>(VisualOrganKeys.Sprite, out var sprite);
+        if (sprite == null)
+            return;
+
+        args.TryGetData<string>(VisualOrganKeys.Displacement, out var displacement);
         DisplacementDataPrototype? displacementProto = null;
         if (displacement != null)
             ProtoMan.Resolve(displacement, out displacementProto);
 
         args.TryGetData<NetEntity?>(VisualOrganKeys.Body, out var body);
-        args.TryGetData<PrototypeLayerData>(VisualOrganKeys.Sprite, out var sprite);
+
         args.TryGetData<bool>(VisualOrganKeys.ForceUpdate, out var forceUpdate);
         if (forceUpdate)
             AppearanceSystem.SetData(uid, VisualOrganKeys.ForceUpdate, false);
-
-        if (layer == null || sprite == null)
-            return;
 
         var bodyEnt = GetEntity(body);
         if (bodyEnt == null)
