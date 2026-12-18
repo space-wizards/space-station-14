@@ -18,7 +18,7 @@ public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<Vis
     [Dependency] private MarkingManager _marking = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
 
-    // no Entity<T> for you I guess
+    // no Entity<T> for you, I guess
     protected override void OnAppearanceChange(EntityUid uid, VisualOrganMarkingsComponent visuals, ref AppearanceChangeEvent args)
     {
         var clientComp = EnsureComp<VisualBodyClientComponent>(uid);
@@ -46,31 +46,29 @@ public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<Vis
             return;
 
         var bodyEnt = GetEntity(body);
+        if (bodyEnt == null || bodyEnt == EntityUid.Invalid)
+            return;
 
-        if (bodyEnt != null && bodyEnt != EntityUid.Invalid)
-        {
-            RemoveMarkings(uid, bodyEnt.Value, clientComp.AppliedMarkingsByTarget);
-            ApplyMarkings(bodyEnt.Value, clientComp.AppliedMarkingsByTarget, layer, markings, censorMarkings, hidden, displacement);
-        }
+        RemoveMarkings(uid, bodyEnt.Value, clientComp.AppliedMarkingsByTarget);
+        ApplyMarkings(bodyEnt.Value, clientComp.AppliedMarkingsByTarget, layer, markings, censorMarkings, hidden, displacement);
     }
 
     /// <summary>
-    ///     Adds the markings associated with a specific organ to the sprite layers of a body.
+    /// Adds the markings associated with a specific organ to the sprite layers of a body.
     /// </summary>
-    private void ApplyMarkings(Entity<SpriteComponent?> target,
+    private void ApplyMarkings(
+        Entity<SpriteComponent?> target,
         Dictionary<EntityUid, List<Marking>> appliedMarkingsByTarget,
         Enum layer,
         List<Marking> markings,
         List<Marking> censorMarkings,
         HashSet<HumanoidVisualLayers> hiddenLayers,
-        Dictionary<HumanoidVisualLayers, ProtoId<DisplacementDataPrototype>> markingsDisplacement)
+        Dictionary<HumanoidVisualLayers, ProtoId<DisplacementDataPrototype>> markingsDisplacement
+    )
     {
-        var sublayers = hiddenLayers
-                .OfType<HumanoidVisualLayers>()
-                .SelectMany(HumanoidVisualLayersExtension.Sublayers)
-                .ToList();
+        var sublayers = hiddenLayers.SelectMany(HumanoidVisualLayersExtension.Sublayers);
 
-        hiddenLayers.UnionWith(sublayers.Cast<HumanoidVisualLayers>());
+        hiddenLayers.UnionWith(sublayers);
 
         if (!Resolve(target, ref target.Comp))
             return;
@@ -115,20 +113,21 @@ public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<Vis
         }
     }
 
-
     /// <summary>
-    ///     Add sprite layers over a sprite layer of the target entity from a marking prototype.
+    /// Add sprite layers over a sprite layer of the target entity from a marking prototype.
     /// </summary>
-    /// <param name="target">The entity to apply the marking.</param>
-    /// <param name="baseLayerIndex">The index of the base layer on the entity's sprite stack.</param>
-    /// <param name="markingConfig">The marking's configuration data.</param>
-    /// <param name="markingProto">The marking prototype to add.</param>
-    /// <param name="displacement">Optional displacement data associated with this marking.</param>
-    private void ApplyMarkingLayers(Entity<SpriteComponent?> target,
+    /// <param name="target"> The entity to apply the marking to. </param>
+    /// <param name="baseLayerIndex"> The index of the base layer on the entity's sprite stack. </param>
+    /// <param name="markingConfig"> The marking's configuration data. </param>
+    /// <param name="markingProto"> The marking prototype to add. </param>
+    /// <param name="displacement"> Optional displacement data associated with this marking. </param>
+    private void ApplyMarkingLayers(
+        Entity<SpriteComponent?> target,
         int baseLayerIndex,
         Marking markingConfig,
         MarkingPrototype markingProto,
-        DisplacementData? displacement = null)
+        DisplacementData? displacement = null
+    )
     {
         if (!Resolve(target, ref target.Comp) || !SpriteSystem.LayerExists(target, baseLayerIndex))
             return;
@@ -143,32 +142,37 @@ public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<Vis
                 markingConfig,
                 markingProto,
                 ref numDisplacements,
-                displacement);
+                displacement
+            );
         }
     }
 
     /// <summary>
-    ///     Applies a single layer of a marking prototype on a target's sprite layer stack, adding the layer if needed.
+    /// Applies a single layer of a marking prototype on a target's sprite layer stack, adding the layer if needed.
     /// </summary>
-    /// <param name="target">The target entity.</param>
-    /// <param name="markingLayer">The index of the marking layer to add.</param>
-    /// <param name="baseLayerIndex">The sprite layer index of the base layer to apply the marking to.</param>
-    /// <param name="markingConfig">The marking's configuration data.</param>
-    /// <param name="markingProto">The marking prototype.</param>
-    /// <param name="numDisplacements">How many displacements have been applied so far.</param>
-    /// <param name="displacement">Displacement data associated with this marking.</param>
-    private void ApplyMarkingLayer(Entity<SpriteComponent?> target,
+    /// <param name="target"> The target entity. </param>
+    /// <param name="markingLayer"> The index of the marking layer to add. </param>
+    /// <param name="baseLayerIndex"> The sprite layer index of the base layer to apply the marking to. </param>
+    /// <param name="markingConfig"> The marking's configuration data. </param>
+    /// <param name="markingProto"> The marking prototype. </param>
+    /// <param name="numDisplacements"> How many displacements have been applied so far. </param>
+    /// <param name="displacement"> Displacement data associated with this marking. </param>
+    private void ApplyMarkingLayer(
+        Entity<SpriteComponent?> target,
         int markingLayer,
         int baseLayerIndex,
         Marking markingConfig,
         MarkingPrototype markingProto,
         ref int numDisplacements,
-        DisplacementData? displacement = null)
+        DisplacementData? displacement = null
+    )
     {
         if (!Resolve(target, ref target.Comp)
             || !markingProto.Sprites.TryGetValue(markingLayer, out var layerData)
             || !SpriteSystem.TryGetLayer(target, baseLayerIndex, out var baseLayer, true))
+        {
             return;
+        }
 
         // - The +1 ensures that marking layers are added on top of the base organ.
         var spriteLayerIndex = baseLayerIndex + markingLayer + 1;
@@ -179,7 +183,8 @@ public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<Vis
             markingProto,
             layerData,
             newLayerIndex: spriteLayerIndex + numDisplacements,
-            visible: baseLayer.Visible);
+            visible: baseLayer.Visible
+        );
 
         UpdateLayerColor(target, markingConfig, markingLayer, spriteLayer);
 
@@ -211,20 +216,22 @@ public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<Vis
     }
 
     /// <summary>
-    ///     Gets the target layer off of an entity, otherwise adds the marking layer
-    ///     to the target entity, if the target doesn't have it yet
+    /// Gets the target layer off of an entity, otherwise adds the marking layer
+    /// to the target entity, if the target doesn't have it yet
     /// </summary>
-    /// <param name="target">The target entity.</param>
-    /// <param name="markingProto">The marking prototype.</param>
-    /// <param name="layerData">The data associated with this layer.</param>
-    /// <param name="newLayerIndex">The index that this layer should be found in.</param>
-    /// <param name="visible">Whether or not this layer should be visible.</param>
-    /// <returns>The index of the sprite layer associated with this marking layer.</returns>
-    private int EnsureTargetLayer(Entity<SpriteComponent?> target,
+    /// <param name="target"> The target entity. </param>
+    /// <param name="markingProto"> The marking prototype. </param>
+    /// <param name="layerData"> The data associated with this layer. </param>
+    /// <param name="newLayerIndex"> The index that this layer should be found in. </param>
+    /// <param name="visible"> Whether this layer should be visible, or not. </param>
+    /// <returns> The index of the sprite layer associated with this marking layer. </returns>
+    private int EnsureTargetLayer(
+        Entity<SpriteComponent?> target,
         MarkingPrototype markingProto,
         MarkingLayerData layerData,
         int newLayerIndex,
-        bool visible)
+        bool visible
+    )
     {
         var layerId = layerData.GetLayerID(markingProto.ID);
         var sprite = layerData.Sprite;
@@ -241,16 +248,18 @@ public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<Vis
     }
 
     /// <summary>
-    ///     Sets the color of a layer according to marking preference data.
+    /// Sets the color of a layer according to marking preference data.
     /// </summary>
     /// <param name="target">The target entity.</param>
     /// <param name="markingConfig">The marking's configuration data.</param>
     /// <param name="markingLayer">The index of the layer in the marking prototype.</param>
     /// <param name="spriteLayer">The index of the sprite layer associated with this marking layer.</param>
-    private void UpdateLayerColor(Entity<SpriteComponent?> target,
+    private void UpdateLayerColor(
+        Entity<SpriteComponent?> target,
         Marking markingConfig,
         int markingLayer,
-        int spriteLayer)
+        int spriteLayer
+    )
     {
         var layerColor = markingLayer < markingConfig.MarkingColors?.Count
             ? markingConfig.MarkingColors[markingLayer]
@@ -290,10 +299,10 @@ public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<Vis
     }
 
     /// <summary>
-    ///     Removes all sprite layers associated with a certain marking prototype from an entity.
+    /// Removes all sprite layers associated with a certain marking prototype from an entity.
     /// </summary>
-    /// <param name="target">The target entity.</param>
-    /// <param name="proto">The marking prototype.</param>
+    /// <param name="target"> The target entity. </param>
+    /// <param name="proto"> The marking prototype. </param>
     private void RemoveMarkingSpriteLayers(Entity<SpriteComponent?> target, MarkingPrototype proto)
     {
         if (!Resolve(target, ref target.Comp))
@@ -307,11 +316,11 @@ public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<Vis
     }
 
     /// <summary>
-    ///     Removes a single layer associated with a marking prototype from an entity.
+    /// Removes a single layer associated with a marking prototype from an entity.
     /// </summary>
-    /// <param name="target">The target entity.</param>
-    /// <param name="layerId">The ID of the layer to remove.</param>
-    /// <param name="proto">THe marking prototype.</param>
+    /// <param name="target"> The target entity. </param>
+    /// <param name="layerId"> The ID of the layer to remove. </param>
+    /// <param name="proto"> The marking prototype. </param>
     private void RemoveMarkingSprite(Entity<SpriteComponent?> target, string layerId, MarkingPrototype proto)
     {
         if (!Resolve(target, ref target.Comp))
@@ -332,11 +341,11 @@ public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<Vis
     }
 
     /// <summary>
-    ///     Update the visibility of a marking prototype.
+    /// Update the visibility of a marking prototype.
     /// </summary>
-    /// <param name="proto">The marking prototype.</param>
-    /// <param name="body">The entity with this marking.</param>
-    /// <param name="visible">The visibility of this marking.</param>
+    /// <param name="proto"> The marking prototype. </param>
+    /// <param name="body"> The entity with this marking. </param>
+    /// <param name="visible"> The visibility of this marking. </param>
     private void UpdateMarkingLayerVisibility(MarkingPrototype proto, EntityUid body, bool visible)
     {
         foreach (var layer in proto.Sprites)
