@@ -283,6 +283,7 @@ public sealed partial class DamageableSystem
     /// <param name="damage">Damage specifier we're returning with</param>
     /// <param name="group">An optional group, note that if it fails to index it will just use all damage.</param>
     /// <returns>True if the total damage is greater than the specified amount</returns>
+    [Obsolete("Do not rely on the ability to determine a numerically quantifiable amount of damage")]
     public bool TryGetDamageGreaterThan(Entity<DamageableComponent> ent,
         FixedPoint2 amount,
         out DamageSpecifier damage,
@@ -301,6 +302,7 @@ public sealed partial class DamageableSystem
     /// <param name="ent">entity with damage</param>
     /// <param name="group">group of damage to get values from</param>
     /// <returns></returns>
+    [Obsolete("Do not rely on the ability to determine a numerically quantifiable amount of damage")]
     public DamageSpecifier GetPositiveDamage(Entity<DamageableComponent> ent, ProtoId<DamageGroupPrototype> group)
     {
         // No damage if no group exists...
@@ -326,6 +328,7 @@ public sealed partial class DamageableSystem
     /// </summary>
     /// <param name="ent">entity with damage</param>
     /// <returns></returns>
+    [Obsolete("Do not rely on the ability to determine a numerically quantifiable amount of damage")]
     public DamageSpecifier GetPositiveDamage(Entity<DamageableComponent> ent)
     {
         var damage = new DamageSpecifier();
@@ -373,9 +376,9 @@ public sealed partial class DamageableSystem
         return damage;
     }
 
-    public void ClearAllDamage(Entity<DamageableComponent?> ent)
+    public void ClearAllDamage(Entity<DamageableComponent?> ent, DamageModel model = DamageModel.All)
     {
-        var ev = new ClearAllDamageEvent();
+        var ev = new ClearAllDamageEvent(model);
         RaiseLocalEvent(ent, ref ev);
     }
 
@@ -422,6 +425,7 @@ public sealed partial class DamageableSystem
     /// <summary>
     /// Gets the damages currently sustained by an entity.
     /// </summary>
+    [Obsolete("Do not rely on the ability to determine a numerically quantifiable amount of damage")]
     public DamageSpecifier GetAllDamage(Entity<DamageableComponent?> ent)
     {
         if (!_damageableQuery.Resolve(ent, ref ent.Comp))
@@ -433,6 +437,7 @@ public sealed partial class DamageableSystem
     /// <summary>
     /// Gets the total amount of damage currently sustained by an entity.
     /// </summary>
+    [Obsolete("Do not rely on the ability to determine a numerically quantifiable amount of damage")]
     public FixedPoint2 GetTotalDamage(Entity<DamageableComponent?> ent)
     {
         if (!_damageableQuery.Resolve(ent, ref ent.Comp, false))
@@ -444,6 +449,7 @@ public sealed partial class DamageableSystem
     /// <summary>
     /// Gets the total amount of damage currently sustained by an entity, indexed by damage group.
     /// </summary>
+    [Obsolete("Do not rely on the ability to determine a numerically quantifiable amount of damage")]
     public IReadOnlyDictionary<ProtoId<DamageGroupPrototype>, FixedPoint2> GetDamagePerGroup(Entity<DamageableComponent?> ent)
     {
         if (!_damageableQuery.Resolve(ent, ref ent.Comp))
@@ -455,12 +461,12 @@ public sealed partial class DamageableSystem
     /// <summary>
     /// Returns whether the entity can be damaged by the given type of damage
     /// </summary>
-    public bool CanBeDamagedBy(Entity<DamageableComponent?> ent, ProtoId<DamageTypePrototype> type)
+    public bool CanBeDamagedBy(Entity<DamageableComponent?> ent, ProtoId<DamageTypePrototype> type, DamageModel model = DamageModel.All)
     {
         if (!_damageableQuery.Resolve(ent, ref ent.Comp, false))
             return false;
 
-        var ev = new GetCanBeDamagedByEvent(type);
+        var ev = new GetCanBeDamagedByEvent(type, model);
         RaiseLocalEvent(ent, ref ev);
 
         return ev.CanDamage;
@@ -469,12 +475,12 @@ public sealed partial class DamageableSystem
     /// <summary>
     /// Returns whether the entity can be damaged by the given type of damage
     /// </summary>
-    public bool CanBeDamagedBy(Entity<DamageableComponent?> ent, HashSet<ProtoId<DamageContainerPrototype>> containers)
+    public bool CanBeDamagedBy(Entity<DamageableComponent?> ent, HashSet<ProtoId<DamageContainerPrototype>> containers, DamageModel model = DamageModel.All)
     {
         if (!_damageableQuery.Resolve(ent, ref ent.Comp, false))
             return false;
 
-        var ev = new GetCanBeDamagedByContainerEvent(containers);
+        var ev = new GetCanBeDamagedByContainerEvent(containers, model);
         RaiseLocalEvent(ent, ref ev);
 
         return ev.CanDamage;

@@ -18,4 +18,5 @@ public enum DamageModel
     /// and has the <see cref="InjurableComponent"/>.
     /// </summary>
     Injurable = 1 << 0,
+    All = Injurable,
 }

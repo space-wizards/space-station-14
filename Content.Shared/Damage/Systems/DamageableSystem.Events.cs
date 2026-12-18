@@ -148,7 +148,7 @@ public sealed class DamageChangedEvent : EntityEventArgs
 /// be damaged by a specific <see cref="DamageTypePrototype">.
 /// </summary>
 [ByRefEvent]
-public record struct GetCanBeDamagedByEvent(ProtoId<DamageTypePrototype> Type)
+public record struct GetCanBeDamagedByEvent(ProtoId<DamageTypePrototype> Type, DamageModel Model = DamageModel.All)
 {
     /// <summary>
     /// If the entity the event was raised on can take damage of the given type.
@@ -161,7 +161,7 @@ public record struct GetCanBeDamagedByEvent(ProtoId<DamageTypePrototype> Type)
 /// be damaged by a any given <see cref="DamageContainerPrototype">.
 /// </summary>
 [ByRefEvent]
-public record struct GetCanBeDamagedByContainerEvent(HashSet<ProtoId<DamageContainerPrototype>> Containers)
+public record struct GetCanBeDamagedByContainerEvent(HashSet<ProtoId<DamageContainerPrototype>> Containers, DamageModel Model = DamageModel.All)
 {
     /// <summary>
     /// If the entity the event was raised on can take damage from any of the given containers.
@@ -174,7 +174,7 @@ public record struct GetCanBeDamagedByContainerEvent(HashSet<ProtoId<DamageConta
 /// Clears all the damage on the entity.
 /// </summary>
 [ByRefEvent]
-public record struct ClearAllDamageEvent();
+public record struct ClearAllDamageEvent(DamageModel Model = DamageModel.All);
 
 /// <summary>
 /// Raised on an entity from <see cref="DamageableSystem.GetDamageModel"/>.
@@ -197,4 +197,4 @@ public record struct GetDamageModelEvent()
 /// </summary>
 /// <param name="CloneUid"> The entity to clone the components to. </param>
 [ByRefEvent]
-public record struct DamageModelCloningEvent(EntityUid CloneUid);
+public record struct DamageModelCloningEvent(EntityUid CloneUid, DamageModel Model = DamageModel.All);

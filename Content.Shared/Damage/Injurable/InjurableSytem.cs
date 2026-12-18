@@ -9,6 +9,8 @@ namespace Content.Shared.Damage.Systems;
 /// </summary>
 public sealed partial class InjurableSystem : DamageModelSystemBase<InjurableComponent>
 {
+    public readonly static DamageModel Model = DamageModel.Injurable;
+
     protected override void OnDamageDealt(Entity<InjurableComponent> ent, ref DamageDealtEvent args)
     {
         var damageDone = new DamageSpecifier();
@@ -36,16 +38,25 @@ public sealed partial class InjurableSystem : DamageModelSystemBase<InjurableCom
 
     protected override void OnClearAllDamage(Entity<InjurableComponent> ent, ref ClearAllDamageEvent args)
     {
+        if ((args.Model & Model) == 0)
+            return;
+
         Damageable.SetAllDamage(ent.Owner, FixedPoint2.Zero);
     }
 
     protected override void CanBeDamagedBy(Entity<InjurableComponent> ent, ref GetCanBeDamagedByEvent args)
     {
+        if ((args.Model & Model) == 0)
+            return;
+
         args = args with { CanDamage = args.CanDamage || Damageable.SupportsType(ent.Comp.DamageContainer, args.Type) };
     }
 
     protected override void CanBeDamagedBy(Entity<InjurableComponent> ent, ref GetCanBeDamagedByContainerEvent args)
     {
+        if ((args.Model & Model) == 0)
+            return;
+
         args = args with { CanDamage = args.CanDamage || ent.Comp.DamageContainer != null && args.Containers.Contains(ent.Comp.DamageContainer.Value) };
     }
 
@@ -53,11 +64,14 @@ public sealed partial class InjurableSystem : DamageModelSystemBase<InjurableCom
     {
         DebugTools.Assert(args.Model == DamageModel.None, $"Multiple damage models found on {ent.ToString()}");
 
-        args = args with { Model = DamageModel.Injurable };
+        args = args with { Model = Model };
     }
 
     protected override void CopyDamageableComponent(Entity<InjurableComponent> source, ref DamageModelCloningEvent args)
     {
+        if ((args.Model & Model) == 0)
+            return;
+
         var cloneComp = EnsureComp<InjurableComponent>(args.CloneUid);
         cloneComp.DamageContainer = source.Comp.DamageContainer;
         cloneComp.PainDamageGroups = source.Comp.PainDamageGroups;
