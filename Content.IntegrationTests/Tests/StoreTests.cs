@@ -16,7 +16,6 @@ namespace Content.IntegrationTests.Tests;
 
 public sealed class StoreTests : GameTest
 {
-
     [TestPrototypes]
     private const string Prototypes = @"
 - type: entity
@@ -29,26 +28,7 @@ public sealed class StoreTests : GameTest
     slots:
     - idcard
   - type: Pda
-
-- type: listing
-  id: TestLimitedStockListing
-  categories:
-  - Debug
-  cost:
-    DebugDollar: 10
-  conditions:
-  - check:
-      !type:StockCondition
-      stock: 1
-    target: Store
 ";
-
-    [Test]
-    [Description("Tests that an item properly tracks its purchase amount and stops selling when its out of stock.")]
-    public async Task StoreLimitedStock()
-    {
-
-    }
 
     [Test]
     [Description("Tests that a traitor PDA works as a store, that it can purchase, discount and refund items.")]

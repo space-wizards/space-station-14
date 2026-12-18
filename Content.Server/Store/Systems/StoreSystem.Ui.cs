@@ -56,9 +56,9 @@ public sealed partial class StoreSystem
         ent.Comp.BoughtEntities.Remove(args.Uid);
     }
 
-    private void RemoteStoreRelay(Entity<RemoteStoreComponent> entity, object ev)
+    private void RemoteStoreRelay<T>(Entity<RemoteStoreComponent> entity, T ev) where T : notnull
     {
-        if (entity.Comp.Store == null || !TryComp<StoreComponent>(entity.Comp.Store, out var store))
+        if (entity.Comp.Store == null)
             return;
 
         RaiseLocalEvent(entity.Comp.Store.Value, ev);
@@ -132,7 +132,7 @@ public sealed partial class StoreSystem
         //spawn entity
         if (listingInfo.ProductEntity != null)
         {
-            var product = Spawn(listingInfo.ProductEntity, Transform(buyer).Coordinates);
+            var product = SpawnAtPosition(listingInfo.ProductEntity, Transform(buyer).Coordinates);
             _hands.PickupOrDrop(buyer, product);
 
             HandleRefundComp(uid, component, product);
@@ -206,25 +206,13 @@ public sealed partial class StoreSystem
                 HandleRefundComp(uid, component, upgradeActionId.Value);
         }
 
-        if (listingInfo.DisableRefund)
-        {
-            component.RefundAllowed = false;
-        }
-
         if (listingInfo.Effects != null)
         {
             foreach (var entry in listingInfo.Effects)
             {
-                var target = entry.Target switch
-                {
-                    ListingConditionTarget.Buyer => buyer,
-                    ListingConditionTarget.Mind => GetBuyerMind(buyer),
-                    ListingConditionTarget.Store => uid,
-                    _ => throw new ArgumentOutOfRangeException(),
-                };
-
+                var target = GetTarget(entry.Target, buyer, uid);
                 if (target != null)
-                    _effects.TryApplyEffect(target.Value, entry.Effect)
+                    _effects.TryApplyEffect(target.Value, entry.Effect, user: buyer);
             }
         }
 
@@ -398,16 +386,7 @@ public sealed partial class StoreSystem
         return component.StartingMap == xform.MapUid;
     }
 
-    /// <summary>
-    ///     Disables refunds for this store
-    /// </summary>
-    public void DisableRefund(EntityUid store, StoreComponent? component = null)
-    {
-        if (!Resolve(store, ref component))
-            return;
 
-        component.RefundAllowed = false;
-    }
 }
 
 /// <summary>

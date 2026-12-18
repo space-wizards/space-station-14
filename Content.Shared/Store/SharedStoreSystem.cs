@@ -29,6 +29,8 @@ public abstract partial class SharedStoreSystem : EntitySystem
     [Dependency] protected EntityQuery<StoreComponent> StoreQuery = default!;
     [Dependency] protected EntityQuery<RemoteStoreComponent> RemoteStoreQuery = default!;
 
+    private readonly List<StoreListing> _cache = new();
+
     public override void Initialize()
     {
         base.Initialize();
@@ -349,6 +351,28 @@ public abstract partial class SharedStoreSystem : EntitySystem
         [NotNullWhen(true)] out StoreListing? listing)
     {
         return TryEnsureListing(ent, ProtoMan.Index(listingId).ListingId, out listing);
+    }
+
+    /// <summary>
+    ///     Disables refunds for this store.
+    /// </summary>
+    public void DisableRefund(EntityUid store, StoreComponent? component = null)
+    {
+        if (!Resolve(store, ref component))
+            return;
+
+        component.RefundAllowed = false;
+    }
+
+    /// <summary>
+    ///     Sets the refund ability for this store.
+    /// </summary>
+    public void SetRefund(Entity<StoreComponent?> store, bool value)
+    {
+        if (!Resolve(store.Owner, ref store.Comp))
+            return;
+
+        store.Comp.RefundAllowed = value;
     }
 }
 

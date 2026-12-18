@@ -15,21 +15,15 @@ namespace Content.Server.StoreDiscount.Systems;
 /// </summary>
 public sealed partial class StoreDiscountSystem : EntitySystem
 {
-    private static readonly ProtoId<StoreCategoryPrototype> DiscountedStoreCategoryPrototypeKey = "DiscountedItems";
-
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private SharedStoreSystem _store = default!;
 
-    /// <inheritdoc />
-    public override void Initialize()
-    {
-        base.Initialize();
+    private readonly List<StoreListing> _listingCache = new();
 
-        SubscribeLocalEvent<StoreInitializedEvent>(OnStoreInitialized);
-        SubscribeLocalEvent<StoreBuyFinishedEvent>(OnBuyFinished);
-    }
+    private static readonly ProtoId<StoreCategoryPrototype> DiscountedStoreCategoryPrototypeKey = "DiscountedItems";
 
     /// <summary> Decrements discounted item count, removes discount modifier and category, if counter reaches zero. </summary>
+    [SubscribeLocalEvent]
     private void OnBuyFinished(ref StoreBuyFinishedEvent ev)
     {
         if (!TryComp<StoreDiscountComponent>(ev.StoreUid, out var discountsComponent))
@@ -55,6 +49,7 @@ public sealed partial class StoreDiscountSystem : EntitySystem
     }
 
     /// <summary> Initialized discounts if required. </summary>
+    [SubscribeLocalEvent]
     private void OnStoreInitialized(ref StoreInitializedEvent ev)
     {
         if (!ev.UseDiscounts)
@@ -63,13 +58,17 @@ public sealed partial class StoreDiscountSystem : EntitySystem
         }
 
         var discountComponent = EnsureComp<StoreDiscountComponent>(ev.Store);
-        var discounts = InitializeDiscounts(_store.GetAvailableListings(ev.TargetUser, ev.Store.Owner, ev.Store.Comp).Values);
-        ApplyDiscounts(ev.Store, ev.Listings, discounts);
+        _listingCache.Clear();
+        _store.GetAvailableListings(ev.TargetUser, ev.Store, _listingCache);
+        var discounts = new List<StoreDiscountData>();
+        InitializeDiscounts(_listingCache, discounts);
+        ApplyDiscounts(ev.Store, discounts);
         discountComponent.Discounts = discounts;
     }
 
-    private IReadOnlyList<StoreDiscountData> InitializeDiscounts(
-        IReadOnlyCollection<StoreListing> listings,
+    private void InitializeDiscounts(
+        List<StoreListing> listings,
+        List<StoreDiscountData> discounts,
         int totalAvailableDiscounts = 6
     )
     {
@@ -84,7 +83,7 @@ public sealed partial class StoreDiscountSystem : EntitySystem
         var categoriesWithCumulativeWeight = new CategoriesWithCumulativeWeightMap(prototypes);
         var uniqueListingItemCountByCategory = PickCategoriesToRoll(totalAvailableDiscounts, categoriesWithCumulativeWeight);
 
-        return RollItems(listings, uniqueListingItemCountByCategory);
+        RollItems(listings, discounts, uniqueListingItemCountByCategory);
     }
 
     /// <summary>
@@ -145,9 +144,10 @@ public sealed partial class StoreDiscountSystem : EntitySystem
     /// Rolls list of exact <see cref="ListingData"/> items to be discounted, and amount of currency to be discounted.
     /// </summary>
     /// <param name="listings">List of all available listing items from which discounted ones could be selected.</param>
+    /// <param name="discounts"></param>
     /// <param name="chosenDiscounts"></param>
     /// <returns>Collection of containers with rolled discount data.</returns>
-    private IReadOnlyList<StoreDiscountData> RollItems(IEnumerable<StoreListing> listings, Dictionary<ProtoId<DiscountCategoryPrototype>, int> chosenDiscounts)
+    private void RollItems(IEnumerable<StoreListing> listings, List<StoreDiscountData> discounts, Dictionary<ProtoId<DiscountCategoryPrototype>, int> chosenDiscounts)
     {
         // To roll for discounts on items we: pick listing items that have values inside 'DiscountDownTo'.
         // then we iterate over discount categories that were chosen on previous step and pick unique set
@@ -155,8 +155,6 @@ public sealed partial class StoreDiscountSystem : EntitySystem
         // cost could be anything between DiscountDownTo value and actual item cost.
 
         var listingsByDiscountCategory = GroupDiscountableListingsByDiscountCategory(listings);
-
-        var list = new List<StoreDiscountData>();
         foreach (var (discountCategory, itemsCount) in chosenDiscounts)
         {
             if (!listingsByDiscountCategory.TryGetValue(discountCategory, out var itemsForDiscount))
@@ -177,11 +175,9 @@ public sealed partial class StoreDiscountSystem : EntitySystem
                     DiscountCategory = listingData.Data.DiscountCategory!.Value,
                     DiscountAmountByCurrency = discountAmountByCurrencyId
                 };
-                list.Add(discountData);
+                discounts.Add(discountData);
             }
         }
-
-        return list;
     }
 
     /// <summary> Roll amount of each currency by which item cost should be reduced. </summary>
@@ -213,8 +209,7 @@ public sealed partial class StoreDiscountSystem : EntitySystem
 
     private void ApplyDiscounts(
         Entity<StoreComponent> store,
-        Dictionary<ListingId, StoreListing> listings,
-        IReadOnlyCollection<StoreDiscountData> discounts)
+        List<StoreDiscountData> discounts)
     {
         foreach (var discountData in discounts)
         {
@@ -231,7 +226,6 @@ public sealed partial class StoreDiscountSystem : EntitySystem
 
             listing.Value.AddCostModifier(discountData.DiscountCategory, discountData.DiscountAmountByCurrency);
             listing.Value.TryAddCategory(DiscountedStoreCategoryPrototypeKey);
-            listings[discountData.ListingId] = listing.Value; // Just to feel safe.
         }
     }
 
@@ -379,11 +373,9 @@ public sealed partial class StoreDiscountSystem : EntitySystem
 /// <param name="TargetUser">EntityUid of store entity owner.</param>
 /// <param name="Store">EntityUid of store entity.</param>
 /// <param name="UseDiscounts">Marker, if store should have discounts.</param>
-/// <param name="Listings">List of available listings items.</param>
 [ByRefEvent]
 public record struct StoreInitializedEvent(
     EntityUid TargetUser,
     Entity<StoreComponent> Store,
-    bool UseDiscounts,
-    Dictionary<ListingId, StoreListing> Listings
+    bool UseDiscounts
 );

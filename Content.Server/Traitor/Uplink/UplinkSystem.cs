@@ -149,8 +149,7 @@ public sealed partial class UplinkSystem : EntitySystem
         var uplinkInitializedEvent = new StoreInitializedEvent(
             TargetUser: mind,
             Store: (store, storeComp),
-            UseDiscounts: giveDiscounts,
-            Listings: _store.GetAvailableListings(mind, store, storeComp));
+            UseDiscounts: giveDiscounts);
         RaiseLocalEvent(ref uplinkInitializedEvent);
     }
 

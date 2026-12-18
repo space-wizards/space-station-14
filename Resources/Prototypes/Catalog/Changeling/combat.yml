@@ -39,6 +39,6 @@
     target: Buyer
   effects:
   - effect:
-      !type:RaiseEvent
+      !type:EventEffect
       event: !type:ChangelingUnlockHorrorEvent
     target: Buyer

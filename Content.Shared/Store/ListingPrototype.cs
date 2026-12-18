@@ -37,7 +37,6 @@ public sealed partial class ListingData : IRobustCloneable<ListingData>
         other.Cost,
         other.RestockTime,
         other.DiscountDownTo,
-        other.DisableRefund,
         other.ApplyToMob,
         other.Effects
     )
@@ -46,9 +45,9 @@ public sealed partial class ListingData : IRobustCloneable<ListingData>
     }
 
     public ListingData(
-        string? name,
+        LocId? name,
         ProtoId<DiscountCategoryPrototype>? discountCategory,
-        string? description,
+        LocId? description,
         ListingConditionEntry[]? conditions,
         SpriteSpecifier? icon,
         int priority,
@@ -59,7 +58,6 @@ public sealed partial class ListingData : IRobustCloneable<ListingData>
         IReadOnlyDictionary<ProtoId<CurrencyPrototype>, FixedPoint2> originalCost,
         TimeSpan restockTime,
         Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2> dataDiscountDownTo,
-        bool disableRefund,
         bool applyToMob,
         ListingEffectEntry[]? effects
     )
@@ -77,7 +75,6 @@ public sealed partial class ListingData : IRobustCloneable<ListingData>
         Cost = originalCost;
         RestockTime = restockTime;
         DiscountDownTo = new Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2>(dataDiscountDownTo);
-        DisableRefund = disableRefund;
         ApplyToMob = applyToMob;
         Effects = effects;
     }
@@ -86,7 +83,7 @@ public sealed partial class ListingData : IRobustCloneable<ListingData>
     /// The name of the listing. If empty, uses the entity's name (if present)
     /// </summary>
     [DataField]
-    public string? Name { get; private set; }
+    public LocId? Name { get; private set; }
 
     /// <summary>
     /// Discount category for listing item. This marker describes chance of how often will item be discounted.
@@ -98,7 +95,7 @@ public sealed partial class ListingData : IRobustCloneable<ListingData>
     /// The description of the listing. If empty, uses the entity's description (if present)
     /// </summary>
     [DataField]
-    public string? Description { get; private set; }
+    public LocId? Description { get; private set; }
 
     /// <summary>
     /// The default categories that this listing applies to. Used for filtering a listing for a store.
@@ -174,12 +171,6 @@ public sealed partial class ListingData : IRobustCloneable<ListingData>
     public Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2> DiscountDownTo { get; private set; } = new();
 
     /// <summary>
-    /// Whether to disable refunding for the store when the listing is purchased from it.
-    /// </summary>
-    [DataField]
-    public bool DisableRefund { get; private set; }
-
-    /// <summary>
     /// Whether to apply the store listing's added actions to the player mob rather than the player mind.
     /// </summary>
     [DataField]
@@ -209,7 +200,6 @@ public sealed partial class ListingData : IRobustCloneable<ListingData>
             Cost,
             RestockTime,
             DiscountDownTo,
-            DisableRefund,
             ApplyToMob,
             Effects);
     }
@@ -635,12 +625,6 @@ public readonly partial record struct ListingEffectEntry
     /// </summary>
     [DataField(required: true)] // Marked as required for prototype clarity
     public readonly ListingConditionTarget Target;
-
-    /// <summary>
-    /// An optional User to be passed into the entity effect.
-    /// </summary>
-    [DataField]
-    public readonly ListingConditionTarget? User;
 }
 
 /// <summary>

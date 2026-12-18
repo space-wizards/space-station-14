@@ -1,4 +1,3 @@
-using System.Linq;
 using Content.Shared.FixedPoint;
 using Content.Shared.PDA.Ringer;
 using Content.Shared.Store.Components;
@@ -7,11 +6,10 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Shared.Store;
 
-/// <summary>
-/// This handles...
-/// </summary>
 public abstract partial class SharedStoreSystem
 {
+
+
     /// <summary>
     /// Toggles the store Ui open and closed
     /// </summary>
@@ -75,11 +73,14 @@ public abstract partial class SharedStoreSystem
         // only tell operatives to lock their uplink if it can be locked
         var showFooter = HasComp<RingerUplinkComponent>(store);
 
-        var state = new StoreUpdateState(
-            GetAvailableListings(component.AccountOwner ?? user, store, component).Values.ToHashSet(),
+        _cache.Clear();
+        GetAvailableListings(component.AccountOwner ?? user, (store, component), _cache);
+
+        var state = new StoreUpdateState(_cache,
             allCurrency,
             showFooter,
             component.RefundAllowed);
+
         UpdateRemoteStores(store, state);
         UI.SetUiState(store, StoreUiKey.Key, state);
     }

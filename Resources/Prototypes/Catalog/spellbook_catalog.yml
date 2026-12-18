@@ -88,7 +88,9 @@
   - check:
       !type:StockCondition
       stock: 1
-    disableRefund: true
+    target: Store
+  effects:
+  - effect: !type:DisableRefund
     target: Store
 
 # Defensive
@@ -365,7 +367,9 @@
   - check:
       !type:StockCondition
       stock: 1
-    disableRefund: true
+    target: Store
+  effects:
+  - effect: !type:DisableRefund
     target: Store
 
 - type: listing
@@ -381,7 +385,9 @@
   - check:
       !type:StockCondition
       stock: 1
-    disableRefund: true
+    target: Store
+  effects:
+  - effect: !type:DisableRefund
     target: Store
 
 # Upgrades

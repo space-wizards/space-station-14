@@ -47,35 +47,33 @@ public abstract partial class SharedStoreSystem
     }
 
     /// <summary>
-    /// Gets the available listings for a store
+    /// Gets the available listings for a store.
     /// </summary>
     /// <param name="buyer">Either the account owner, user, or an inanimate object (e.g., surplus bundle)</param>
-    /// <param name="store"></param>
-    /// <param name="component">The store the listings are coming from.</param>
-    /// <returns>The available listings.</returns>
-    public Dictionary<ListingId, StoreListing> GetAvailableListings(EntityUid? buyer, EntityUid store, StoreComponent component)
+    /// <param name="store">The store the listings are coming from.</param>
+    /// <param name="list">List to add the listings to.</param>
+    public void GetAvailableListings(EntityUid? buyer, Entity<StoreComponent> store, List<StoreListing> list)
     {
-        return GetAvailableListings(buyer, GetAllListings(), component.Categories, store);
+        GetAvailableListings(buyer, GetAllListings(), store.Comp.Categories, store.Owner, list);
     }
 
     /// <summary>
     /// Gets the available listings for a user given an overall set of listings and categories to filter by.
     /// </summary>
     /// <param name="buyer">Either the account owner, user, or an inanimate object (e.g., surplus bundle)</param>
-    /// <param name="listings">All of the listings that are available. If null, will just get all listings from the prototypes.</param>
+    /// <param name="listings">All listings that are available. If null, will just get all listings from the prototypes.</param>
     /// <param name="categories">What categories to filter by.</param>
     /// <param name="storeEntity">The physial entity of the store.</param>
-    /// <returns>The available listings.</returns>
-    public Dictionary<ListingId, StoreListing> GetAvailableListings(
+    /// <param name="list">List to add the listings to.</param>
+    public void GetAvailableListings(
         EntityUid? buyer,
         IReadOnlyCollection<StoreListing>? listings,
         HashSet<ProtoId<StoreCategoryPrototype>> categories,
-        EntityUid storeEntity
-    )
+        EntityUid storeEntity,
+        List<StoreListing> list)
     {
         listings ??= GetAllListings();
 
-        var dict = new Dictionary<ListingId, StoreListing>();
         foreach (var listingMods in listings)
         {
             var listing = listingMods;
@@ -89,10 +87,8 @@ public abstract partial class SharedStoreSystem
                 continue;
 
             listing.Locked = locked;
-            dict.Add(listingMods.ListingId, listing);
+            list.Add(listing);
         }
-
-        return dict;
     }
 
     /// <summary>
@@ -122,13 +118,7 @@ public abstract partial class SharedStoreSystem
             if (condition.Check is IListingCondition { Id: null } listingCondition)
                 listingCondition.Id = listingId;
 
-            var target = condition.Target switch
-            {
-                ListingConditionTarget.Buyer => buyer,
-                ListingConditionTarget.Mind => GetBuyerMind(buyer),
-                ListingConditionTarget.Store => store,
-                _ => throw new ArgumentOutOfRangeException(),
-            };
+            var target = GetTarget(condition.Target, buyer, store);
 
             if (target != null
                 && _conditions.TryCondition(target.Value, condition.Check))
@@ -145,9 +135,15 @@ public abstract partial class SharedStoreSystem
         return !failed;
     }
 
-    protected bool TryGetTarget(ListingConditionTarget target, EntityUid buyer, EntityUid store)
+    protected EntityUid? GetTarget(ListingConditionTarget target, EntityUid? buyer, EntityUid? store)
     {
-
+        return target switch
+        {
+            ListingConditionTarget.Buyer => buyer,
+            ListingConditionTarget.Mind => GetBuyerMind(buyer),
+            ListingConditionTarget.Store => store,
+            _ => throw new ArgumentOutOfRangeException(),
+        };
     }
 
     /// <summary>

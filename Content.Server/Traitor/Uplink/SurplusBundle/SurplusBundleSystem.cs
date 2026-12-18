@@ -1,4 +1,3 @@
-using System.Linq;
 using Content.Server.Storage.EntitySystems;
 using Content.Server.Store.Systems;
 using Content.Shared.FixedPoint;
@@ -13,6 +12,9 @@ public sealed partial class SurplusBundleSystem : EntitySystem
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private EntityStorageSystem _entityStorage = default!;
     [Dependency] private StoreSystem _store = default!;
+
+    private readonly List<StoreListing> _listingCache = new();
+    private readonly List<ListingData> _dataCache = new();
 
     public override void Initialize()
     {
@@ -32,26 +34,25 @@ public sealed partial class SurplusBundleSystem : EntitySystem
     private void FillStorage(Entity<SurplusBundleComponent, StoreComponent> ent)
     {
         var cords = Transform(ent).Coordinates;
-        var content = GetRandomContent(ent);
-        foreach (var item in content)
+        _dataCache.Clear();
+        GetRandomContent(ent, _dataCache);
+        foreach (var item in _dataCache)
         {
-            var dode = Spawn(item.ProductEntity, cords);
+            var dode = SpawnAtPosition(item.ProductEntity, cords);
             _entityStorage.Insert(dode, ent);
         }
     }
 
     // wow, is this leetcode reference?
-    private List<ListingData> GetRandomContent(Entity<SurplusBundleComponent, StoreComponent> ent)
+    private void GetRandomContent(Entity<SurplusBundleComponent, StoreComponent> ent, List<ListingData> ret)
     {
-        var ret = new List<ListingData>();
+        _listingCache.Clear();
+        _store.GetAvailableListings(ent, null, ent.Comp2.Categories, ent.Owner, _listingCache);
 
-        var listings = _store.GetAvailableListings(ent, null, ent.Comp2.Categories, ent.Owner)
-            .Values
-            .OrderBy(p => p.Cost.Values.Sum())
-            .ToList();
+        if (_listingCache.Count == 0)
+            return;
 
-        if (listings.Count == 0)
-            return ret;
+        _listingCache.Sort(CostComparer);
 
         var totalCost = FixedPoint2.Zero;
         var index = 0;
@@ -61,25 +62,35 @@ public sealed partial class SurplusBundleSystem : EntitySystem
             // Find new item with the lowest acceptable price
             // All expansive items will be before index, all acceptable after
             var remainingBudget = ent.Comp1.TotalPrice - totalCost;
-            while (listings[index].Cost.Values.Sum() > remainingBudget)
+            while (_listingCache[index].Cost.Values.Sum() > remainingBudget)
             {
                 index++;
-                if (index >= listings.Count)
+                if (index >= _listingCache.Count)
                 {
                     // Looks like no cheap items left
                     // It shouldn't be case for ss14 content
                     // Because there are 1 TC items
-                    return ret;
+                    return;
                 }
             }
 
             // Select random listing and add into crate
-            var randomIndex = _random.Next(index, listings.Count);
-            var randomItem = listings[randomIndex];
+            var randomIndex = _random.Next(index, _listingCache.Count);
+            var randomItem = _listingCache[randomIndex];
             ret.Add(randomItem.Data);
             totalCost += randomItem.Cost.Values.Sum();
         }
+    }
 
-        return ret;
+    private static readonly IComparer<StoreListing> CostComparer = new CostComparerImpl();
+
+    private sealed class CostComparerImpl : IComparer<StoreListing>
+    {
+        public int Compare(StoreListing x, StoreListing y)
+        {
+            var xSum = x.Cost.Values.Sum();
+            var ySum = y.Cost.Values.Sum();
+            return xSum.CompareTo(ySum);
+        }
     }
 }
