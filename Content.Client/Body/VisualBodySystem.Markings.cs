@@ -269,9 +269,11 @@ public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<Vis
     }
 
     /// <summary>
-    ///     Removes the sprite layers for every marking applied to an organ.
+    /// Removes the sprite layers for every marking applied to an organ.
     /// </summary>
-    /// <param name="target">The visual body of the entity.</param>
+    /// <param name="uid"> The organ with marking data to be removed </param>
+    /// <param name="target"> The visual body of the entity. </param>
+    /// <param name="appliedMarkingsByTarget"> The currently applied markings by which entity they are applied to. </param>
     [Access(typeof(VisualBodySystem), Other = AccessPermissions.None)]
     public void RemoveMarkings(EntityUid uid, Entity<SpriteComponent?> target, Dictionary<EntityUid, List<Marking>>? appliedMarkingsByTarget = null)
     {

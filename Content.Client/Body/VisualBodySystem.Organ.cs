@@ -58,6 +58,12 @@ public sealed partial class VisualOrganVisualizer : VisualizerSystem<VisualOrgan
             _displacement.EnsureDisplacementIsNotOnSprite((target, target.Comp), layer);
     }
 
+    /// <summary>
+    /// Hides the target layer on an entity.
+    /// It does not actually remove the layer.
+    /// </summary>
+    /// <param name="target"> Entity to have layer hidden. </param>
+    /// <param name="layer"> Sprite Layer. </param>
     [Access(typeof(VisualBodySystem), Other = AccessPermissions.None)]
     public void RemoveVisual(Entity<SpriteComponent?> target, Enum layer)
     {
