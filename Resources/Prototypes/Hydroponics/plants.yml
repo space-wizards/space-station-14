@@ -46,6 +46,15 @@
   - type: PlantConsumeExudeGas
 
 - type: entity
+  abstract: true
+  parent: BasePlant
+  id: BasePlantTropical
+  components:
+  - type: PlantAtmospheric
+    lowHeatTolerance: 288 # 15°C
+    highHeatTolerance: 308 # 35°C
+
+- type: entity
   parent: BasePlant
   id: WheatPlants
   categories: [HideSpawnMenu]
@@ -140,7 +149,7 @@
         potencyDivisor: 20
 
 - type: entity
-  parent: BasePlant
+  parent: BasePlantTropical
   id: BananaPlants
   categories: [HideSpawnMenu]
   name: banana plant
@@ -161,9 +170,12 @@
     harvestRepeat: Repeat
   - type: PlantGrowth
     waterConsumption: 0.6
+<<<<<<< Updated upstream
   - type: PlantAtmospheric
     lowHeatTolerance: 288 # 15°C
     highHeatTolerance: 318 # 45°C
+=======
+>>>>>>> Stashed changes
   - type: PlantChemicals
     chemicals:
       Vitamin:
@@ -176,7 +188,7 @@
         potencyDivisor: 50
 
 - type: entity
-  parent: BasePlant
+  parent: BasePlantTropical
   id: MimanaPlants
   categories: [HideSpawnMenu]
   name: mimana plant
@@ -196,9 +208,12 @@
     harvestRepeat: Repeat
   - type: PlantGrowth
     waterConsumption: 0.6
+<<<<<<< Updated upstream
   - type: PlantAtmospheric
     lowHeatTolerance: 288 # 15°C
     highHeatTolerance: 318 # 45°C
+=======
+>>>>>>> Stashed changes
   - type: PlantChemicals
     chemicals:
       MuteToxin:
@@ -517,7 +532,7 @@
         potencyDivisor: 25
 
 - type: entity
-  parent: BasePlant
+  parent: BasePlantTropical
   id: SugarcanePlants
   categories: [HideSpawnMenu]
   name: sugarcane
@@ -538,9 +553,12 @@
     growthStages: 3
   - type: PlantHarvest
     harvestRepeat: Repeat
+<<<<<<< Updated upstream
   - type: PlantAtmospheric
     lowHeatTolerance: 288 # 15°C
     highHeatTolerance: 318 # 45°C
+=======
+>>>>>>> Stashed changes
   - type: PlantChemicals
     chemicals:
       Sugar:
@@ -549,7 +567,7 @@
         potencyDivisor: 5
 
 - type: entity
-  parent: BasePlant
+  parent: BasePlantTropical
   id: TeaPlantPlants
   categories: [HideSpawnMenu]
   name: tea plant
@@ -571,9 +589,12 @@
     harvestRepeat: Repeat
   - type: PlantGrowth
     waterConsumption: 0.6
+<<<<<<< Updated upstream
   - type: PlantAtmospheric
     lowHeatTolerance: 288 # 15°C
     highHeatTolerance: 318 # 45°C
+=======
+>>>>>>> Stashed changes
   - type: PlantChemicals
     chemicals:
       Vitamin:
@@ -582,7 +603,7 @@
         potencyDivisor: 20
 
 - type: entity
-  parent: BasePlant
+  parent: BasePlantTropical
   id: PapercanePlants
   categories: [HideSpawnMenu]
   name: papercane
@@ -602,12 +623,15 @@
     growthStages: 3
   - type: PlantHarvest
     harvestRepeat: Repeat
+<<<<<<< Updated upstream
   - type: PlantAtmospheric
     lowHeatTolerance: 288 # 15°C
     highHeatTolerance: 318 # 45°C
+=======
+>>>>>>> Stashed changes
 
 - type: entity
-  parent: BasePlant
+  parent: BasePlantTropical
   id: TowercapPlants
   categories: [HideSpawnMenu]
   name: tower cap
@@ -630,13 +654,16 @@
   - type: PlantGrowth
     waterConsumption: 0.6
     nutrientConsumption: 0.5
+<<<<<<< Updated upstream
   - type: PlantAtmospheric
     lowHeatTolerance: 288 # 15°C
     highHeatTolerance: 318 # 45°C
+=======
+>>>>>>> Stashed changes
   - type: PlantTraitLigneous
 
 - type: entity
-  parent: BasePlant
+  parent: BasePlantTropical
   id: SteelcapPlants
   categories: [HideSpawnMenu]
   name: steel cap
@@ -658,13 +685,16 @@
   - type: PlantGrowth
     waterConsumption: 0.6
     nutrientConsumption: 0.8
+<<<<<<< Updated upstream
   - type: PlantAtmospheric
     lowHeatTolerance: 288 # 15°C
     highHeatTolerance: 318 # 45°C
+=======
+>>>>>>> Stashed changes
   - type: PlantTraitLigneous
 
 - type: entity
-  parent: BasePlant
+  parent: BasePlantTropical
   id: TomatoPlants
   categories: [HideSpawnMenu]
   name: tomato plant
@@ -687,9 +717,12 @@
   - type: PlantGrowth
     waterConsumption: 0.6
     nutrientConsumption: 0.4
+<<<<<<< Updated upstream
   - type: PlantAtmospheric
     lowHeatTolerance: 288 # 15°C
     highHeatTolerance: 318 # 45°C
+=======
+>>>>>>> Stashed changes
   - type: PlantChemicals
     chemicals:
       Nutriment:
@@ -706,7 +739,7 @@
         potencyDivisor: 25
 
 - type: entity
-  parent: BasePlant
+  parent: BasePlantTropical
   id: BlueTomatoPlants
   categories: [HideSpawnMenu]
   name: blue tomato plant
@@ -728,9 +761,12 @@
   - type: PlantGrowth
     waterConsumption: 0.6
     nutrientConsumption: 0.7
+<<<<<<< Updated upstream
   - type: PlantAtmospheric
     lowHeatTolerance: 288 # 15°C
     highHeatTolerance: 318 # 45°C
+=======
+>>>>>>> Stashed changes
   - type: PlantChemicals
     chemicals:
       Nutriment:
@@ -747,7 +783,7 @@
         potencyDivisor: 25
 
 - type: entity
-  parent: BasePlant
+  parent: BasePlantTropical
   id: BloodTomatoPlants
   categories: [HideSpawnMenu]
   name: blood tomato plant
@@ -770,9 +806,12 @@
   - type: PlantGrowth
     waterConsumption: 0.6
     nutrientConsumption: 0.7
+<<<<<<< Updated upstream
   - type: PlantAtmospheric
     lowHeatTolerance: 288 # 15°C
     highHeatTolerance: 318 # 45°C
+=======
+>>>>>>> Stashed changes
   - type: PlantChemicals
     chemicals:
       Blood:
@@ -785,7 +824,7 @@
         potencyDivisor: 25
 
 - type: entity
-  parent: BasePlant
+  parent: BasePlantTropical
   id: KillerTomatoPlants
   categories: [HideSpawnMenu]
   name: tomato killer plant
@@ -811,9 +850,12 @@
   - type: PlantGrowth
     waterConsumption: 0.6
     nutrientConsumption: 0.7
+<<<<<<< Updated upstream
   - type: PlantAtmospheric
     lowHeatTolerance: 288 # 15°C
     highHeatTolerance: 318 # 45°C
+=======
+>>>>>>> Stashed changes
   - type: PlantChemicals
     chemicals:
       Blood:
@@ -826,7 +868,7 @@
         potencyDivisor: 25
 
 - type: entity
-  parent: BasePlant
+  parent: BasePlantTropical
   id: EggplantPlants
   categories: [HideSpawnMenu]
   name: eggplant
@@ -847,9 +889,12 @@
     growthStages: 3
   - type: PlantHarvest
     harvestRepeat: Repeat
+<<<<<<< Updated upstream
   - type: PlantAtmospheric
     lowHeatTolerance: 288 # 15°C
     highHeatTolerance: 318 # 45°C
+=======
+>>>>>>> Stashed changes
   - type: PlantChemicals
     chemicals:
       Nutriment:
@@ -995,7 +1040,7 @@
         potencyDivisor: 10
 
 - type: entity
-  parent: BasePlant
+  parent: BasePlantTropical
   id: CornPlants
   categories: [HideSpawnMenu]
   name: ear of corn
@@ -1015,9 +1060,12 @@
     growthStages: 3
   - type: PlantGrowth
     waterConsumption: 0.6
+<<<<<<< Updated upstream
   - type: PlantAtmospheric
     lowHeatTolerance: 288 # 15°C
     highHeatTolerance: 318 # 45°C
+=======
+>>>>>>> Stashed changes
   - type: PlantChemicals
     chemicals:
       Nutriment:
@@ -1030,7 +1078,7 @@
         potencyDivisor: 10
 
 - type: entity
-  parent: BasePlant
+  parent: BasePlantTropical
   id: OnionPlants
   categories: [HideSpawnMenu]
   name: onion
@@ -1054,9 +1102,12 @@
   - type: PlantGrowth
     waterConsumption: 0.6
     nutrientConsumption: 0.5
+<<<<<<< Updated upstream
   - type: PlantAtmospheric
     lowHeatTolerance: 288 # 15°C
     highHeatTolerance: 318 # 45°C
+=======
+>>>>>>> Stashed changes
   - type: PlantChemicals
     chemicals:
       Nutriment:
@@ -1073,7 +1124,7 @@
         potencyDivisor: 25
 
 - type: entity
-  parent: BasePlant
+  parent: BasePlantTropical
   id: OnionRedPlants
   categories: [HideSpawnMenu]
   name: red onion
@@ -1095,9 +1146,12 @@
     harvestRepeat: Repeat
   - type: PlantGrowth
     waterConsumption: 0.6
+<<<<<<< Updated upstream
   - type: PlantAtmospheric
     lowHeatTolerance: 288 # 15°C
     highHeatTolerance: 318 # 45°C
+=======
+>>>>>>> Stashed changes
   - type: PlantChemicals
     chemicals:
       Nutriment:
@@ -1114,7 +1168,7 @@
         potencyDivisor: 25
 
 - type: entity
-  parent: BasePlant
+  parent: BasePlantTropical
   id: ChanterellePlants
   categories: [HideSpawnMenu]
   name: chanterelle mushroom
@@ -1136,9 +1190,12 @@
   - type: PlantGrowth
     waterConsumption: 0.6
     nutrientConsumption: 0.5
+<<<<<<< Updated upstream
   - type: PlantAtmospheric
     lowHeatTolerance: 288 # 15°C
     highHeatTolerance: 318 # 45°C
+=======
+>>>>>>> Stashed changes
   - type: PlantChemicals
     chemicals:
       Nutriment:
@@ -1147,7 +1204,7 @@
         potencyDivisor: 25
 
 - type: entity
-  parent: BasePlant
+  parent: BasePlantTropical
   id: EggyPlants
   categories: [HideSpawnMenu]
   name: egg-plant
@@ -1168,9 +1225,12 @@
     harvestRepeat: Repeat
   - type: PlantGrowth
     nutrientConsumption: 0.5
+<<<<<<< Updated upstream
   - type: PlantAtmospheric
     lowHeatTolerance: 288 # 15°C
     highHeatTolerance: 318 # 45°C
+=======
+>>>>>>> Stashed changes
   - type: PlantChemicals
     chemicals:
       Egg:
@@ -1179,7 +1239,7 @@
         potencyDivisor: 10
 
 - type: entity
-  parent: BasePlant
+  parent: BasePlantTropical
   id: CannabisPlants
   categories: [HideSpawnMenu]
   name: cannabis
@@ -1202,9 +1262,12 @@
     harvestRepeat: Repeat
   - type: PlantGrowth
     waterConsumption: 0.4
+<<<<<<< Updated upstream
   - type: PlantAtmospheric
     lowHeatTolerance: 288 # 15°C
     highHeatTolerance: 318 # 45°C
+=======
+>>>>>>> Stashed changes
   - type: PlantChemicals
     chemicals:
       THC:
@@ -1213,7 +1276,7 @@
         potencyDivisor: 10
 
 - type: entity
-  parent: BasePlant
+  parent: BasePlantTropical
   id: RainbowCannabisPlants
   categories: [HideSpawnMenu]
   name: rainbow cannabis
@@ -1235,9 +1298,12 @@
     harvestRepeat: Repeat
   - type: PlantGrowth
     nutrientConsumption: 0.5
+<<<<<<< Updated upstream
   - type: PlantAtmospheric
     lowHeatTolerance: 288 # 15°C
     highHeatTolerance: 318 # 45°C
+=======
+>>>>>>> Stashed changes
   - type: PlantChemicals
     chemicals:
       SpaceDrugs:
@@ -1261,7 +1327,7 @@
         potencyDivisor: 33
 
 - type: entity
-  parent: BasePlant
+  parent: BasePlantTropical
   id: TobaccoPlants
   categories: [HideSpawnMenu]
   name: tobacco plant
@@ -1283,9 +1349,12 @@
     harvestRepeat: Repeat
   - type: PlantGrowth
     waterConsumption: 0.4
+<<<<<<< Updated upstream
   - type: PlantAtmospheric
     lowHeatTolerance: 288 # 15°C
     highHeatTolerance: 318 # 45°C
+=======
+>>>>>>> Stashed changes
   - type: PlantChemicals
     chemicals:
       Nicotine:
@@ -1294,7 +1363,7 @@
         potencyDivisor: 10
 
 - type: entity
-  parent: BasePlant
+  parent: BasePlantTropical
   id: NettlePlants
   categories: [HideSpawnMenu]
   name: nettle
@@ -1315,9 +1384,12 @@
     growthStages: 5
   - type: PlantGrowth
     waterConsumption: 0.6
+<<<<<<< Updated upstream
   - type: PlantAtmospheric
     lowHeatTolerance: 288 # 15°C
     highHeatTolerance: 318 # 45°C
+=======
+>>>>>>> Stashed changes
   - type: PlantChemicals
     chemicals:
       Histamine:
@@ -1326,7 +1398,7 @@
         potencyDivisor: 4
 
 - type: entity
-  parent: BasePlant
+  parent: BasePlantTropical
   id: DeathNettlePlants
   categories: [HideSpawnMenu]
   name: death nettle
@@ -1349,9 +1421,12 @@
   - type: PlantGrowth
     waterConsumption: 0.7
     nutrientConsumption: 0.8
+<<<<<<< Updated upstream
   - type: PlantAtmospheric
     lowHeatTolerance: 288 # 15°C
     highHeatTolerance: 318 # 45°C
+=======
+>>>>>>> Stashed changes
   - type: PlantChemicals
     chemicals:
       SulfuricAcid:
@@ -1364,7 +1439,7 @@
         potencyDivisor: 6
 
 - type: entity
-  parent: BasePlant
+  parent: BasePlantTropical
   id: ChiliPlants
   categories: [HideSpawnMenu]
   name: chili pepper
@@ -1384,9 +1459,12 @@
     potency: 20
   - type: PlantHarvest
     harvestRepeat: Repeat
+<<<<<<< Updated upstream
   - type: PlantAtmospheric
     lowHeatTolerance: 288 # 15°C
     highHeatTolerance: 318 # 45°C
+=======
+>>>>>>> Stashed changes
   - type: PlantChemicals
     chemicals:
       CapsaicinOil:
@@ -1403,7 +1481,7 @@
         potencyDivisor: 25
 
 - type: entity
-  parent: BasePlant
+  parent: BasePlantTropical
   id: ChillyPlants
   categories: [HideSpawnMenu]
   name: chilly pepper
@@ -1422,9 +1500,12 @@
     potency: 20
   - type: PlantHarvest
     harvestRepeat: Repeat
+<<<<<<< Updated upstream
   - type: PlantAtmospheric
     lowHeatTolerance: 288 # 15°C
     highHeatTolerance: 318 # 45°C
+=======
+>>>>>>> Stashed changes
   - type: PlantChemicals
     chemicals:
       FrostOil:
@@ -2117,7 +2198,7 @@
         potencyDivisor: 20
 
 - type: entity
-  parent: BasePlant
+  parent: BasePlantTropical
   id: CocoaPlants
   categories: [HideSpawnMenu]
   name: cocoa plant
@@ -2138,9 +2219,12 @@
   - type: PlantGrowth
     waterConsumption: 1.0
     nutrientConsumption: 0.8
+<<<<<<< Updated upstream
   - type: PlantAtmospheric
     lowHeatTolerance: 288 # 15°C
     highHeatTolerance: 318 # 45°C
+=======
+>>>>>>> Stashed changes
   - type: PlantChemicals
     chemicals:
       Vitamin:
@@ -2185,7 +2269,7 @@
         potencyDivisor: 40
 
 - type: entity
-  parent: BasePlant
+  parent: BasePlantTropical
   id: BungoPlants
   categories: [HideSpawnMenu]
   name: bungo plant
@@ -2207,9 +2291,12 @@
     harvestRepeat: Repeat
   - type: PlantGrowth
     waterConsumption: 0.6
+<<<<<<< Updated upstream
   - type: PlantAtmospheric
     lowHeatTolerance: 288 # 15°C
     highHeatTolerance: 318 # 45°C
+=======
+>>>>>>> Stashed changes
   - type: PlantChemicals
     chemicals:
       Nutriment:
@@ -2295,7 +2382,7 @@
         potencyDivisor: 50
 
 - type: entity
-  parent: BasePlant
+  parent: BasePlantTropical
   id: PumpkinPlants
   categories: [HideSpawnMenu]
   name: pumpkin
@@ -2314,9 +2401,12 @@
     yield: 2
     potency: 10
     growthStages: 3
+<<<<<<< Updated upstream
   - type: PlantAtmospheric
     lowHeatTolerance: 288 # 15°C
     highHeatTolerance: 318 # 45°C
+=======
+>>>>>>> Stashed changes
   - type: PlantChemicals
     chemicals:
       PumpkinFlesh:
@@ -2329,7 +2419,7 @@
         potencyDivisor: 20
 
 - type: entity
-  parent: BasePlant
+  parent: BasePlantTropical
   id: BluePumpkinPlants
   categories: [HideSpawnMenu]
   name: blue pumpkin
@@ -2347,9 +2437,12 @@
     yield: 2
     potency: 10
     growthStages: 3
+<<<<<<< Updated upstream
   - type: PlantAtmospheric
     lowHeatTolerance: 288 # 15°C
     highHeatTolerance: 318 # 45°C
+=======
+>>>>>>> Stashed changes
   - type: PlantChemicals
     chemicals:
       Ammonia:
@@ -2576,7 +2669,7 @@
         potencyDivisor: 5
 
 - type: entity
-  parent: BasePlant
+  parent: BasePlantTropical
   id: SolarflowerPlants
   categories: [HideSpawnMenu]
   name: solarflower
