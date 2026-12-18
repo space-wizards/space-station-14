@@ -165,13 +165,13 @@ public sealed class GetCanBeDamagedByEvent(ProtoId<DamageTypePrototype> type) : 
 /// be damaged by a any given <see cref="DamageContainerPrototype">.
 /// </summary>
 [ByRefEvent]
-public sealed class GetCanBeDamagedByContainerEvent(List<ProtoId<DamageContainerPrototype>> containers) : EntityEventArgs
+public sealed class GetCanBeDamagedByContainerEvent(HashSet<ProtoId<DamageContainerPrototype>> containers) : EntityEventArgs
 {
     /// <summary>
     /// List of damage containers.
     /// If any damage container matches it will return true
     /// </summary>
-    public readonly List<ProtoId<DamageContainerPrototype>> Containers = containers;
+    public readonly HashSet<ProtoId<DamageContainerPrototype>> Containers = containers;
     /// <summary>
     /// If the entity the event was raised on can take damage from any of the given containers.
     /// </summary>

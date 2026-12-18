@@ -41,12 +41,12 @@ public sealed partial class InjurableSystem : DamageModelSystemBase<InjurableCom
 
     protected override void CanBeDamagedBy(Entity<InjurableComponent> ent, ref GetCanBeDamagedByEvent args)
     {
-        args.CanDamage = Damageable.SupportsType(ent.Comp.DamageContainer, args.Type) ? true : args.CanDamage;
+        args.CanDamage |= Damageable.SupportsType(ent.Comp.DamageContainer, args.Type);
     }
 
     protected override void CanBeDamagedBy(Entity<InjurableComponent> ent, ref GetCanBeDamagedByContainerEvent args)
     {
-        args.CanDamage = (ent.Comp.DamageContainer != null && args.Containers.Contains(ent.Comp.DamageContainer.Value)) ? true : args.CanDamage;
+        args.CanDamage |= (ent.Comp.DamageContainer != null && args.Containers.Contains(ent.Comp.DamageContainer.Value));
     }
 
     protected override void OnGetDamageModel(Entity<InjurableComponent> ent, ref GetDamageModelEvent args)

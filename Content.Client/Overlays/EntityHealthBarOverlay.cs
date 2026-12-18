@@ -37,7 +37,7 @@ public sealed class EntityHealthBarOverlay : Overlay
 
 
     public override OverlaySpace Space => OverlaySpace.WorldSpaceBelowFOV;
-    public HashSet<string> DamageContainers = new();
+    public HashSet<ProtoId<DamageContainerPrototype>> DamageContainers = new();
     public ProtoId<StatusIconPrototype>? StatusIcon;
 
     public EntityHealthBarOverlay(IEntityManager entManager, IPrototypeManager prototype)
@@ -79,8 +79,7 @@ public sealed class EntityHealthBarOverlay : Overlay
                 xform.MapID != args.MapId)
                 continue;
 
-            if (!_damageable.CanBeDamagedBy((uid, damageableComponent),
-                DamageContainers.Select(s => new ProtoId<DamageContainerPrototype>(s)).ToList()))
+            if (!_damageable.CanBeDamagedBy((uid, damageableComponent), DamageContainers))
                 continue;
 
             if (!spriteQuery.TryGetComponent(uid, out var sprite))

@@ -469,7 +469,7 @@ public sealed partial class DamageableSystem
     /// <summary>
     /// Returns whether the entity can be damaged by the given type of damage
     /// </summary>
-    public bool CanBeDamagedBy(Entity<DamageableComponent?> ent, List<ProtoId<DamageContainerPrototype>> containers)
+    public bool CanBeDamagedBy(Entity<DamageableComponent?> ent, HashSet<ProtoId<DamageContainerPrototype>> containers)
     {
         if (!_damageableQuery.Resolve(ent, ref ent.Comp, false))
             return false;
