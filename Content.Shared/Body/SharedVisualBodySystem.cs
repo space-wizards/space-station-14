@@ -345,7 +345,12 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
 
     private void SendMarkingsToAppearance(Entity<VisualOrganMarkingsComponent> ent)
     {
-        var markingsToSend = ent.Comp.Markings.Where(kvp => !ent.Comp.HideableLayers.Contains(kvp.Key)).SelectMany(kvp => kvp.Value).ToList();
+        var hiddenLayers = ent.Comp.HiddenLayers;
+        var sublayers = hiddenLayers.SelectMany(HumanoidVisualLayersExtension.Sublayers)
+            .ToArray();
+        hiddenLayers.UnionWith(sublayers);
+
+        var markingsToSend = ent.Comp.Markings.Where(kvp => !hiddenLayers.Contains(kvp.Key)).SelectMany(kvp => kvp.Value).ToList();
         if (markingsToSend.Count() > 0)
             _appearance.SetData(ent, VisualOrganKeys.Markings, markingsToSend);
         else
