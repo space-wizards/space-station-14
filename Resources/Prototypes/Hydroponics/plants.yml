@@ -1027,7 +1027,7 @@
   id: CornPlants
   categories: [HideSpawnMenu]
   name: ear of corn
-  description: A cereal plant more commonly seen planet-side than the depths of space.
+  description: A cereal plant more commonly seen planet-side than the depths of space. Used in cornmeal doughs and tortillas.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/corn.rsi
