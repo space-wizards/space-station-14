@@ -50,7 +50,6 @@ public sealed partial class StationAiCustomizationMenu : FancyWindow
         var groupPrototypes = _protoManager.EnumeratePrototypes<StationAiCustomizationGroupPrototype>();
         groupPrototypes = groupPrototypes.OrderBy(x => x.ID); // To ensure consistency in presentation
 
-        CustomizationGroupsContainer.RemoveAllChildren();
         foreach (var groupPrototype in groupPrototypes)
         {
             StationAiCustomizationPrototype? selectedPrototype = null;
