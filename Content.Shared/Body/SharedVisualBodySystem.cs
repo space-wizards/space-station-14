@@ -41,10 +41,12 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
 
         if (ent.Comp.Layer is HumanoidVisualLayers layer)
             _appearance.SetData(ent, VisualOrganKeys.Layer, layer, appearance);
+
         if (ent.Comp.Displacement != null)
             _appearance.SetData(ent, VisualOrganKeys.Displacement, ent.Comp.Displacement.Value.Id, appearance);
         else
             _appearance.RemoveData(ent, VisualOrganKeys.Displacement, appearance);
+
         _appearance.SetData(ent, VisualOrganKeys.Sprite, ent.Comp.Data, appearance);
     }
 
