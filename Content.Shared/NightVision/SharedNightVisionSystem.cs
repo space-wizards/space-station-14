@@ -2,6 +2,7 @@ using Content.Shared.Actions;
 using Content.Shared.Inventory;
 using Content.Shared.Inventory.Events;
 using Content.Shared.Overlays;
+using Content.Shared.StatusEffectNew;
 
 namespace Content.Shared.NightVision;
 
@@ -21,6 +22,17 @@ public abstract partial class SharedNightVisionSystem : EntitySystem
 
         RefreshOverlay(ent);
         _actions.AddAction(ent, ref ent.Comp.ActionEntity, ent.Comp.Action);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnRefreshStatusEffect(Entity<NightVisionComponent> ent, ref StatusEffectRelayedEvent<RefreshNightVisionEvent> args)
+    {
+        // Do not add if disabled or the component is shutting down.
+        // Shutting down components still pick up events, so when it gets shutdown it would not correctly update the overlay.
+        if (!ent.Comp.Enabled || ent.Comp.LifeStage > ComponentLifeStage.Running)
+            return;
+
+        args.Args.Entities.Add(ent);
     }
 
     [SubscribeLocalEvent]
@@ -61,7 +73,9 @@ public abstract partial class SharedNightVisionSystem : EntitySystem
     [SubscribeLocalEvent]
     protected virtual void OnRefreshComponentHud(Entity<NightVisionComponent> ent, ref RefreshNightVisionEvent args)
     {
-        if (!ent.Comp.Enabled)
+        // Do not add if disabled or the component is shutting down.
+        // Shutting down components still pick up events, so when it gets shutdown it would not correctly update the overlay.
+        if (!ent.Comp.Enabled || ent.Comp.LifeStage > ComponentLifeStage.Running)
             return;
 
         args.Entities.Add(ent);

@@ -1,3 +1,4 @@
+using System.Linq;
 using Content.Server.Fluids.EntitySystems;
 using Content.Server.Hands.Systems;
 using Content.Server.NPC.Queries;
@@ -5,6 +6,8 @@ using Content.Server.NPC.Queries.Considerations;
 using Content.Server.NPC.Queries.Curves;
 using Content.Server.NPC.Queries.Queries;
 using Content.Server.Nutrition.Components;
+using Content.Shared.Atmos.Components;
+using Content.Shared.Body.Systems;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Examine;
 using Content.Shared.Fluids.Components;
@@ -14,8 +17,11 @@ using Content.Shared.Mobs.Systems;
 using Content.Shared.NPC.Systems;
 using Content.Shared.Nutrition.Components;
 using Content.Shared.Nutrition.EntitySystems;
+using Content.Shared.Stealth;
+using Content.Shared.Stealth.Components;
 using Content.Shared.Storage.Components;
 using Content.Shared.Stunnable;
+using Content.Shared.Temperature.Components;
 using Content.Shared.Tools.Systems;
 using Content.Shared.Turrets;
 using Content.Shared.Weapons.Melee;
@@ -26,14 +32,6 @@ using Microsoft.Extensions.ObjectPool;
 using Robust.Server.Containers;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
-using Content.Shared.Atmos.Components;
-using System.Linq;
-using Content.Shared.Damage.Components;
-using Content.Shared.Damage.Systems;
-using Content.Shared.Mobs.Components;
-using Content.Shared.Temperature.Components;
-using Content.Shared.Stealth;
-using Content.Shared.Stealth.Components;
 
 namespace Content.Server.NPC.Systems;
 
@@ -55,11 +53,11 @@ public sealed partial class NPCUtilitySystem : EntitySystem
     [Dependency] private WeldableSystem _weldable = default!;
     [Dependency] private ExamineSystemShared _examine = default!;
     [Dependency] private EntityWhitelistSystem _whitelistSystem = default!;
-    [Dependency] private MobThresholdSystem _thresholdSystem = default!;
     [Dependency] private TurretTargetSettingsSystem _turretTargetSettings = default!;
-    [Dependency] private DamageableSystem _damageable = default!;
-    [Dependency] private SharedStealthSystem _stealth = default!;
+    [Dependency] private SatiationSystem _satiation = default!;
+    [Dependency] private StealthSystem _stealth = default!;
     [Dependency] private EntityQuery<PuddleComponent> _puddleQuery = default!;
+    [Dependency] private HealthSeveritySystem _severity = default!;
 
     private ObjectPool<HashSet<EntityUid>> _entPool =
         new DefaultObjectPool<HashSet<EntityUid>>(new SetPolicy<EntityUid>(), 256);
@@ -164,7 +162,7 @@ public sealed partial class NPCUtilitySystem : EntitySystem
         var owner = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
         switch (consideration)
         {
-            case FoodValueCon:
+            case FoodValueCon foodValueConsideration:
             {
                 // do we have a mouth available? Is the food item opened?
                 if (!_ingestion.CanConsume(owner, targetUid))
@@ -173,7 +171,9 @@ public sealed partial class NPCUtilitySystem : EntitySystem
                 var avoidBadFood = !HasComp<IgnoreBadFoodComponent>(owner);
 
                 // only eat when hungry or if it will eat anything
-                if (TryComp<HungerComponent>(owner, out var hunger) && hunger.CurrentThreshold > HungerThreshold.Okay && avoidBadFood)
+                if (TryComp<SatiationComponent>(owner, out var satiation) &&
+                    _satiation.IsValueInRange((owner, satiation), SatiationSystem.Hunger, above: foodValueConsideration.HungerThreshold) &&
+                    avoidBadFood)
                     return 0f;
 
                 // no mouse don't eat the uranium-235
@@ -186,14 +186,15 @@ public sealed partial class NPCUtilitySystem : EntitySystem
 
                 return 1f;
             }
-            case DrinkValueCon:
+            case DrinkValueCon drinkValueConsideration:
             {
                 // can't drink closed drinks and can't drink with a mask on...
                 if (!_ingestion.CanConsume(owner, targetUid))
                     return 0f;
 
                 // only drink when thirsty
-                if (TryComp<ThirstComponent>(owner, out var thirst) && thirst.CurrentThirstThreshold > ThirstThreshold.Okay)
+                if (TryComp<SatiationComponent>(owner, out var satiation) &&
+                    _satiation.IsValueInRange((owner, satiation), SatiationSystem.Thirst, above: drinkValueConsideration.ThirstThreshold))
                     return 0f;
 
                 // no janicow don't drink the blood puddle
@@ -281,8 +282,8 @@ public sealed partial class NPCUtilitySystem : EntitySystem
             }
             case TargetIsVisibleCon:
             {
-                if (!TryComp(targetUid, out StealthComponent? stealth))
-                    return 1f; // If there is no StealthComponent, we see it.
+                if (!TryComp(targetUid, out InStealthComponent? stealth))
+                    return 1f; // If there is no InStealthComponent, we see it.
 
                 // Checking the visibility level
                 var visibility = _stealth.GetVisibility(targetUid, stealth);
@@ -307,15 +308,10 @@ public sealed partial class NPCUtilitySystem : EntitySystem
             }
             case TargetHealthCon con:
             {
-                if (!TryComp(targetUid, out DamageableComponent? damage) || !TryComp(targetUid, out MobThresholdsComponent? threshold))
-                    return 0f;
+                if (con.TargetState == MobState.Invalid)
+                    return 1f - _severity.GetDamagePercent(targetUid, MobState.Alive, failurePercent: 1);
 
-                var totalDamage = _damageable.GetTotalDamage((targetUid, damage));
-                if (con.TargetState != MobState.Invalid && _thresholdSystem.TryGetPercentageForState(targetUid, con.TargetState, totalDamage, out var percentage, threshold))
-                    return Math.Clamp((float)(1 - percentage), 0f, 1f);
-                if (_thresholdSystem.TryGetIncapPercentage(targetUid, totalDamage, out var incapPercentage, threshold))
-                    return Math.Clamp((float)(1 - incapPercentage), 0f, 1f);
-                return 0f;
+                return 1f - _severity.GetDamagePercent(targetUid, con.TargetState, failurePercent: 1, severityWithinBand: false);
             }
             case TargetInLOSCon:
             {
@@ -511,7 +507,7 @@ public sealed partial class NPCUtilitySystem : EntitySystem
     {
         switch (filter)
         {
-            case Content.Server.NPC.Queries.Queries.ComponentFilter compFilter:
+            case ComponentFilter compFilter:
             {
                 _entityList.Clear();
 

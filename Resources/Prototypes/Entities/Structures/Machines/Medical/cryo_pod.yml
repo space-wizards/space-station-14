@@ -1,4 +1,4 @@
-﻿- type: entity
+- type: entity
   parent: [BaseStructure, ConstructibleMachine, BaseConstructibleMachineDestructible] # Not a BaseMachinePowered since we don't want the anchorable component
   id: CryoPod
   name: cryo pod
@@ -23,8 +23,6 @@
       map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
       visible: false
   - type: InteractionOutline
-  - type: Transform
-    noRot: true
   - type: Fixtures
     fixtures:
       fix1:
@@ -54,14 +52,13 @@
     boardName: wires-board-name-cryopod
     layoutId: CryoPod
   - type: Damageable
-    damageModifierSet: StructuralMetallic
+    damageModifierSet: GlassReinforcedMod
   - type: Destructible
     thresholds:
     - trigger:
         !type:DamageTrigger
         damage: 175
       behaviors:
-      - !type:EmptyAllContainersBehaviour
       - !type:PlaySoundBehavior
         sound:
           collection: WindowShatter
@@ -104,15 +101,23 @@
     solutions:
     - SolutionCryoBuffer
   - type: CryoPod
-  - type: CryoPodAir
   - type: Climbable # so that ejected bodies don't get stuck
     vaultable: false
   - type: ContainerTemperature
     coldDamageThreshold: 213
+  - type: ContainerAir
+    airVolume: 2000
+    airtight: true
+    air:
+      volume: 2000
   - type: GuideHelp
     guides:
     - Cryogenics
   - type: AmbientMusicMarkerMedical
+  - type: DirectionalArrowIndicator
+    arrows:
+    - offset: 0, -1.5
+      arrowType: BlueDirectionalArrowIndicator
 
 - type: entity
   parent: SolutionSmall
@@ -123,7 +128,7 @@
     id: injectionBuffer
 
 - type: entity
-  parent: BaseMachine
+  parent: [ BaseMachine, BaseMachineDestructible ]
   id: CryoPodDestroyed
   name: destroyed cryo pod
   description: A cryo pod that has seen better days. It's entirely inoperable; not good for anything but scrap.
@@ -145,17 +150,17 @@
         - MachineMask
         layer:
         - MachineLayer
+  - type: Damageable
+    damageModifierSet: GlassMod
   - type: Destructible
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 100
+        damage: 175
       behaviors:
       - !type:PlaySoundBehavior
         sound:
           collection: WindowShatter
-      - !type:DoActsBehavior
-        acts: [ "Destruction" ]
   - type: PhysicalComposition
     materialComposition:
       Steel: 2000 # 20 sheets

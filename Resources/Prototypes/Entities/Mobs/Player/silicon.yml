@@ -1,4 +1,4 @@
-﻿# Be careful with these as they get removed on shutdown too!
+# Be careful with these as they get removed on shutdown too!
 - type: entity
   id: AiHeld
   description: Components added / removed from an entity that gets inserted into an AI core.
@@ -32,9 +32,11 @@
   - type: StationAiOverlay
   - type: ShowElectrocutionHUD
   - type: ActionGrant
+    removeOnShutdown: false
     actions:
     - ActionJumpToCore
     - ActionAIViewLaws
+    - ActionOpenDoorRadialMenu
   - type: UserInterface
     interfaces:
       enum.RadarConsoleUiKey.Key:
@@ -47,6 +49,8 @@
         type: SiliconLawBoundUserInterface
       enum.CommunicationsConsoleUiKey.Key:
         type: CommunicationsConsoleBoundUserInterface
+      enum.DoorRemoteUiKey.Key:
+        type: DoorRemoteBoundUserInterface
   - type: IntrinsicUI
     uis:
       enum.RadarConsoleUiKey.Key:
@@ -203,7 +207,7 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 400
+        damage: 500
       behaviors:
       - !type:PlaySoundBehavior
         sound:
@@ -212,7 +216,7 @@
         acts: [ "Breakage" ]
     - trigger:
         !type:DamageTrigger
-        damage: 2000
+        damage: 1000
       behaviors:
       - !type:PlaySoundBehavior
         sound:
@@ -283,7 +287,7 @@
       state: creampie_ai
   - type: Reactive
     reactions:
-    - reagents: [Water, SpaceCleaner]
+    - reagents: [ Water, Holywater, SpaceCleaner ]
       methods: [Touch]
       effects:
       - !type:WashCreamPie
@@ -412,7 +416,7 @@
 # The actual brain inside the core
 - type: entity
   id: StationAiBrain
-  parent: PositronicBrain
+  parent: [ PositronicBrain, DoorRemoteOptionsBase, DoorRemoteOptionsCanElectrifyDoors ]
   categories: [ HideSpawnMenu, DoNotMap ]
   components:
   - type: Sprite
@@ -471,6 +475,8 @@
     mindRoles:
     - MindRoleGhostRoleSilicon
     job: StationAi
+  - type: DoorRemote
+    requireInRangeUnoccluded: false
 
 # Hologram projection that the AI's eye tracks.
 - type: entity

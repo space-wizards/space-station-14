@@ -33,11 +33,13 @@ namespace Content.Client.Lobby.UI
             DefaultState.Visible = false;
             CharacterSetupState.Visible = false;
 
+            JoinRoundPanel.Orphan();
             switch (state)
             {
                 case LobbyGuiState.Default:
                     DefaultState.Visible = true;
                     RightSide.Visible = true;
+                    JoinRoundStripeBack.AddChild(JoinRoundPanel);
                     break;
                 case LobbyGuiState.CharacterSetup:
                     CharacterSetupState.Visible = true;
@@ -50,7 +52,8 @@ namespace Content.Client.Lobby.UI
                         RightSide.Visible = false;
                     }
 
-                    UserInterfaceManager.GetUIController<LobbyUIController>().ReloadCharacterSetup();
+                    var characterSetup = UserInterfaceManager.GetUIController<LobbyUIController>().ReloadCharacterSetup();
+                    characterSetup.AttachJoinRoundPanel(JoinRoundPanel);
 
                     break;
             }

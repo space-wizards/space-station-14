@@ -20,10 +20,6 @@
     bodyType: Static
   - type: Transform
     anchored: true
-  - type: Damageable
-    damageModifierSet: Wood
-  - type: Injurable
-    damageContainer: StructuralInorganic
   - type: RCDDeconstructable
     cost: 2
     delay: 2
@@ -34,14 +30,16 @@
 
 - type: entity
   abstract: true
-  parent: BaseFenceWood
+  parent: [ BaseFenceWood, StructureHealthBarrier ]
   id: BaseFenceWoodHigh
   components:
+  - type: Damageable
+    damageModifierSet: WoodMod
   - type: Destructible
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 125
+        damage: 80
       behaviors:
       - !type:PlaySoundBehavior
         sound:
@@ -51,12 +49,10 @@
           MaterialWoodPlank:
             min: 1
             max: 2
-      - !type:DoActsBehavior
-        acts: [ "Destruction" ]
 
 - type: entity
   abstract: true
-  parent: BaseFenceWood
+  parent: [ BaseFenceWood, StructureHealthBarrierWeak ]
   id: BaseFenceWoodSmall
   name: small wooden fence
   description: Wooden piece of small fence. The best protection for the fencing of a private territory!
@@ -65,7 +61,7 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 75
+        damage: 30
       behaviors:
       - !type:PlaySoundBehavior
         sound:
@@ -75,8 +71,6 @@
           MaterialWoodPlank:
             min: 0
             max: 1
-      - !type:DoActsBehavior
-        acts: [ "Destruction" ]
   - type: Climbable
     delay: 2.5
   - type: RequireProjectileTarget
@@ -87,9 +81,6 @@
   id: FenceWoodHighStraight
   suffix: Straight
   components:
-  - type: Icon
-    sprite: Structures/Walls/wooden_fence.rsi
-    state: straight
   - type: Sprite
     layers:
     - state: straight
@@ -116,9 +107,6 @@
   id: FenceWoodHighEnd
   suffix: End
   components:
-  - type: Icon
-    sprite: Structures/Walls/wooden_fence.rsi
-    state: end
   - type: Sprite
     layers:
     - state: end
@@ -145,9 +133,6 @@
   id: FenceWoodHighCorner
   suffix: Corner
   components:
-  - type: Icon
-    sprite: Structures/Walls/wooden_fence.rsi
-    state: corner
   - type: Sprite
     layers:
     - state: corner
@@ -183,9 +168,6 @@
   id: FenceWoodHighTJunction
   suffix: T-Junction
   components:
-  - type: Icon
-    sprite: Structures/Walls/wooden_fence.rsi
-    state: tjunction
   - type: Sprite
     layers:
     - state: tjunction
@@ -272,9 +254,6 @@
   id: FenceWoodSmallStraight
   suffix: Straight
   components:
-  - type: Icon
-    sprite: Structures/Walls/wooden_fence.rsi
-    state: straight_small
   - type: Sprite
     layers:
     - state: straight_small
@@ -300,9 +279,6 @@
   id: FenceWoodSmallEnd
   suffix: End
   components:
-  - type: Icon
-    sprite: Structures/Walls/wooden_fence.rsi
-    state: end_small
   - type: Sprite
     layers:
     - state: end_small
@@ -328,9 +304,6 @@
   id: FenceWoodSmallCorner
   suffix: Corner
   components:
-  - type: Icon
-    sprite: Structures/Walls/wooden_fence.rsi
-    state: corner_small
   - type: Sprite
     layers:
     - state: corner_small
@@ -365,9 +338,6 @@
   id: FenceWoodSmallTJunction
   suffix: T-Junction
   components:
-  - type: Icon
-    sprite: Structures/Walls/wooden_fence.rsi
-    state: tjunction_small
   - type: Sprite
     layers:
     - state: tjunction_small

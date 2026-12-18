@@ -51,6 +51,8 @@ namespace Content.Server.Voting.Managers
         private readonly HashSet<ICommonSession> _playerCanCallVoteDirty = new();
         private readonly StandardVoteType[] _standardVoteTypeValues = Enum.GetValues<StandardVoteType>();
 
+        private int _mapChoices;
+
         public void Initialize()
         {
             _netManager.RegisterNetMessage<MsgVoteData>();
@@ -72,6 +74,8 @@ namespace Content.Server.Voting.Managers
                     DirtyCanCallVoteAll();
                 });
             }
+
+            _cfg.OnValueChanged(CCVars.VoteMapChoices, value => _mapChoices = value, true);
         }
 
         private void ReceiveVoteMenu(MsgVoteMenu message)
@@ -363,7 +367,7 @@ namespace Content.Server.Voting.Managers
             if (voteType == StandardVoteType.Preset)
             {
                 var presets = GetGamePresets();
-                if (presets.Count == 1 && presets.Select(x => x.Key).Single() == _entityManager.System<GameTicker>().Preset?.ID)
+                if (presets.Count == 1 && presets.Select(x => x.Key).Single() == _entityManager.System<ServerGameTicker>().Preset?.ID)
                     return false;
             }
 

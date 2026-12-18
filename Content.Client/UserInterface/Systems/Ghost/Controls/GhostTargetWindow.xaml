@@ -1,16 +1,17 @@
-<DefaultWindow xmlns="https://spacestation14.io" Title="{Loc 'ghost-target-window-title'}" MinSize="450 450"
+<DefaultWindow xmlns="https://spacestation14.io"
+               xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls" Title="{Loc 'ghost-target-window-title'}" MinSize="450 450"
                SetSize="450 500">
     <BoxContainer Orientation="Vertical" HorizontalExpand="True" SizeFlagsStretchRatio="0.4">
         <BoxContainer Orientation="Vertical" Margin="0 4 0 4">
             <RichTextLabel Text="{Loc 'ghost-target-window-warp-to-title'}" HorizontalAlignment="Center" />
-            <PanelContainer StyleClasses="LowDivider" Margin="0 5" />
+            <controls:Separator StyleClasses="LowDivider" Margin="0 5"/>
             <BoxContainer Orientation="Horizontal" Align="Center">
                 <Button Name="GhostnadoButton" Text="{Loc 'ghost-target-window-warp-to-most-followed'}"
                         ToolTip="{Loc 'ghost-target-window-warp-to-most-followed-tooltip'}"
-                        HorizontalAlignment="Center" StyleClasses="OpenRight" />
+                        HorizontalAlignment="Center" StyleClasses="OpenRight" Disabled="True"/>
                 <Button Name="WarpToRandomFollowedButton" Text="{Loc 'ghost-target-window-warp-to-random-followed'}"
                         ToolTip="{Loc 'ghost-target-window-warp-to-random-followed-tooltip'}"
-                        HorizontalAlignment="Center" StyleClasses="OpenBoth" />
+                        HorizontalAlignment="Center" StyleClasses="OpenBoth" Disabled="True"/>
                 <Button Name="WarpToRandomButton" Text="{Loc 'ghost-target-window-warp-to-random'}"
                         ToolTip="{Loc 'ghost-target-window-warp-to-random-tooltip'}" HorizontalAlignment="Center"
                         StyleClasses="OpenLeft" />

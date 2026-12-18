@@ -1,10 +1,15 @@
+using Content.Shared.Administration.Managers;
+using Content.Shared.Chat;
 using Content.Shared.Emoting;
 using Content.Shared.Examine;
+using Content.Shared.Follower;
 using Content.Shared.Ghost.Components;
 using Content.Shared.Hands;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Item;
 using Content.Shared.Popups;
+using Content.Shared.Tag;
+using Robust.Shared.ContentPack;
 using Robust.Shared.Serialization;
 using Robust.Shared.Timing;
 
@@ -16,8 +21,11 @@ namespace Content.Shared.Ghost.Systems;
 /// </summary>
 public abstract partial class SharedGhostSystem : EntitySystem
 {
+    [Dependency] protected IGameTiming GameTiming = default!;
+    [Dependency] protected ISharedAdminManager _admin = default!;
+    [Dependency] protected FollowerSystem _follower = default!;
     [Dependency] protected SharedPopupSystem Popup = default!;
-    [Dependency] protected IGameTiming _gameTiming = default!;
+    [Dependency] private TagSystem _tag = default!;
 
     public override void Initialize()
     {
@@ -32,7 +40,7 @@ public abstract partial class SharedGhostSystem : EntitySystem
 
     private void OnGhostExamine(EntityUid uid, GhostComponent component, ExaminedEvent args)
     {
-        var timeSinceDeath = _gameTiming.RealTime.Subtract(component.TimeOfDeath);
+        var timeSinceDeath = GameTiming.RealTime.Subtract(component.TimeOfDeath);
         var deathTimeInfo = timeSinceDeath.Minutes > 0
             ? Loc.GetString("comp-ghost-examine-time-minutes", ("minutes", timeSinceDeath.Minutes))
             : Loc.GetString("comp-ghost-examine-time-seconds", ("seconds", timeSinceDeath.Seconds));
@@ -115,6 +123,24 @@ public abstract partial class SharedGhostSystem : EntitySystem
         entity.Comp.CanGhostInteract = value;
         Dirty(entity);
     }
+
+    /// <summary>
+    /// Returns if `entity` should be able to warp to `warpTarget` through chat
+    /// </summary>
+    protected bool CheckCanChatWarp(EntityUid entity, EntityUid warpTarget)
+    {
+        return _admin.IsAdmin(entity) || !_tag.HasTag(warpTarget, FollowerSystem.PreventGhostnadoWarpTag); //tag is used on any ghost that shouldn't be teleported to
+    }
+}
+
+/// <summary>
+/// A client to server request to check if the entity is allowed to warp to
+/// the specific entity mentioned.
+/// </summary>
+[Serializable, NetSerializable]
+public sealed class GhostChatWarpRequest(NetEntity warpEntity) : EntityEventArgs
+{
+    public NetEntity WarpEntity { get; } = warpEntity;
 }
 
 /// <summary>
@@ -154,7 +180,7 @@ public struct GhostWarp
     /// <summary>
     /// Whether this warp represents a warp point or a player
     /// </summary>
-    public bool IsWarpPoint { get;  }
+    public bool IsWarpPoint { get; }
 }
 
 /// <summary>
@@ -193,15 +219,31 @@ public sealed class GhostWarpToTargetRequestEvent : EntityEventArgs
 /// A client to server request for their ghost to be warped to the most followed player.
 /// </summary>
 [Serializable, NetSerializable]
-public sealed class GhostnadoRequestEvent : EntityEventArgs;
+public sealed class GhostnadoRequestEvent(bool warp = false) : EntityEventArgs
+{
+    public bool Warp { get; } = warp;
+}
+
+/// <summary>
+/// A server to client response for <see cref="GhostnadoRequestEvent"/>.
+/// </summary>
+/// <param name="entityFound">Whether any entity to warp to was found.</param>
+[Serializable, NetSerializable]
+public sealed class GhostnadoResponseEvent(bool entityFound) : EntityEventArgs
+{
+    public bool EntityFound { get; } = entityFound;
+}
 
 /// <summary>
 /// A client to server request for their ghost to be warped to a random player with at least one ghost follower.
 /// </summary>
 [Serializable, NetSerializable]
-public sealed class WarpToRandomFollowedRequestEvent : EntityEventArgs;
-/// <summary>
+public sealed class WarpToRandomFollowedRequestEvent(bool warp = false) : EntityEventArgs
+{
+    public bool Warp { get; } = warp;
+}
 
+/// <summary>
 /// A client to server request for their ghost to be warped to a random player.
 /// </summary>
 [Serializable, NetSerializable]
@@ -228,3 +270,9 @@ public sealed class GhostUpdateGhostRoleCountEvent : EntityEventArgs
         AvailableGhostRoles = availableGhostRoleCount;
     }
 }
+
+/// <summary>
+/// Raised on an entity when Its mind is attempting to ghost out.
+/// </summary>
+[ByRefEvent]
+public record struct GhostAttemptEvent(EntityUid Mind, bool Cancelled = false);
