@@ -65,9 +65,10 @@ public abstract partial class DamageModelSystemBase<T> : DamageModelSystemBase
     /// Override this to describe tell the event what damage model is listening.
     /// </summary>
     /// <remarks>
-    /// New damage models should be added to <see cref="DamageModel"/>
+    /// New damage models should be added to <see cref="DamageModel"/>.
     /// You may also want to check for other damage models applying first.
-    /// You could have multiple damage models applied at the same time but they should be explicitly compatible here.
+    /// You could have multiple damage models applied at the same time but they should
+    /// be explicitly compatible here and otherwise debug assert.
     /// </remarks>
     protected virtual void OnGetDamageModel(Entity<T> ent, ref GetDamageModelEvent args) { }
 
