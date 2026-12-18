@@ -38,7 +38,7 @@ public sealed partial class VisualOrganVisualizer : VisualizerSystem<VisualOrgan
 
     private void ApplyVisual(Entity<SpriteComponent?> target, Enum layer, PrototypeLayerData data, DisplacementData? displacement)
     {
-        if (!Resolve(target.Owner, ref target.Comp, false))
+        if (!Resolve(target.Owner, ref target.Comp))
             return;
 
         if (!SpriteSystem.LayerMapTryGet(target, layer, out var index, true))
@@ -57,7 +57,7 @@ public sealed partial class VisualOrganVisualizer : VisualizerSystem<VisualOrgan
     [Access(typeof(VisualBodySystem), Other = AccessPermissions.None)]
     public void RemoveVisual(Entity<SpriteComponent?> target, Enum layer)
     {
-        if (!Resolve(target.Owner, ref target.Comp, false))
+        if (!Resolve(target.Owner, ref target.Comp))
             return;
 
         if (!SpriteSystem.LayerMapTryGet(target, layer, out var index, true))
