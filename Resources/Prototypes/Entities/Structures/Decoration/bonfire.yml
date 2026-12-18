@@ -43,10 +43,7 @@
           True: { state: burning }
           False: { state: bonfire }
   - type: Flammable
-    fireSpread: false
-    canResistFire: false
     alwaysCombustible: true
-    canExtinguish: true
     firestacksOnIgnite: 5.0
     firestackFade: 0
     damage:
