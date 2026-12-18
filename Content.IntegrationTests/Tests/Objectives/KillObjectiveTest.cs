@@ -23,63 +23,64 @@ public sealed class KillObjectiveTest : GameTest
     private const string KillStationAiObjective = "TestKillStationAiObjective";
 
     [TestPrototypes]
-    private const string Prototypes = $"""
-- type: entity
-  id: {KillRandomPersonObjective}
-  components:
-  - type: Objective
-    issuer: TheSyndicate
-    difficulty: 1
-  - type: TargetObjective
-    title: objective-condition-maroon-person-title
-  - type: PickRandomPerson
-    conditions:
-    - !type:AntagonistTagCondition # Only roll on-station targets.
-      tags:
-      - OnStation
-    # Can't have multiple objectives to kill the same person.
-    - !type:ObjectiveTargetCondition
-      inverted: true
-      whitelist:
-        components:
-        - KillPersonCondition
-  - type: KillPersonCondition
+    private const string Prototypes =
+        $"""
+        - type: entity
+            id: {KillRandomPersonObjective}
+            components:
+            - type: Objective
+            issuer: TheSyndicate
+            difficulty: 1
+            - type: TargetObjective
+            title: objective-condition-maroon-person-title
+            - type: PickRandomPerson
+            conditions:
+            - !type:AntagonistTagCondition # Only roll on-station targets.
+                tags:
+                - OnStation
+            # Can't have multiple objectives to kill the same person.
+            - !type:ObjectiveTargetCondition
+                inverted: true
+                whitelist:
+                components:
+                - KillPersonCondition
+            - type: KillPersonCondition
 
-- type: entity
-  id: {KillRandomHeadObjective}
-  components:
-  - type: Objective
-    issuer: TheSyndicate
-    difficulty: 1
-  - type: TargetObjective
-    title: objective-condition-kill-maroon-title
-  - type: PickRandomPerson
-    conditions:
-    - !type:AntagonistTagCondition # Only roll on-station targets.
-      tags:
-      - OnStation
-    - !type:BodyWhitelistCondition
-      whitelist:
-        components:
-        - CommandStaff
-  - type: KillPersonCondition
+        - type: entity
+            id: {KillRandomHeadObjective}
+            components:
+            - type: Objective
+            issuer: TheSyndicate
+            difficulty: 1
+            - type: TargetObjective
+            title: objective-condition-kill-maroon-title
+            - type: PickRandomPerson
+            conditions:
+            - !type:AntagonistTagCondition # Only roll on-station targets.
+                tags:
+                - OnStation
+            - !type:BodyWhitelistCondition
+                whitelist:
+                components:
+                - CommandStaff
+            - type: KillPersonCondition
 
-- type: entity
-  id: {KillStationAiObjective}
-  components:
-  - type: Objective
-    issuer: TheSyndicate
-    difficulty: 1
-  - type: TargetObjective
-    title: objective-condition-kill-station-ai
-  - type: PickRandomPerson
-    pool: !type:AliveAiPool
-    conditions:
-    - !type:AntagonistTagCondition # Only roll on-station targets.
-      tags:
-      - OnStation
-  - type: KillPersonCondition
-""";
+        - type: entity
+            id: {KillStationAiObjective}
+            components:
+            - type: Objective
+            issuer: TheSyndicate
+            difficulty: 1
+            - type: TargetObjective
+            title: objective-condition-kill-station-ai
+            - type: PickRandomPerson
+            pool: !type:AliveAiPool
+            conditions:
+            - !type:AntagonistTagCondition # Only roll on-station targets.
+                tags:
+                - OnStation
+            - type: KillPersonCondition
+        """;
 
     public override PoolSettings PoolSettings => new()
     {
