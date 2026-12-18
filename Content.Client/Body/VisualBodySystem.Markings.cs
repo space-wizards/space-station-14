@@ -88,7 +88,7 @@ public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<Vis
                 ProtoMan.TryIndex(displacement, out displacementDataPrototype);
 
             // Add the marking's layers to the target's sprite
-            ApplyMarkingLayers(target, organIndex, marking, proto, displacementDataPrototype?.Displacement);
+            ApplyMarkingLayers((target, target.Comp), organIndex, marking, proto, displacementDataPrototype?.Displacement);
             applied.Add(marking);
 
             UpdateMarkingLayerVisibility(proto, target, !hiddenLayers.Contains(proto.BodyPart));
@@ -123,14 +123,14 @@ public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<Vis
     /// <param name="markingProto"> The marking prototype to add. </param>
     /// <param name="displacement"> Optional displacement data associated with this marking. </param>
     private void ApplyMarkingLayers(
-        Entity<SpriteComponent?> target,
+        Entity<SpriteComponent> target,
         int baseLayerIndex,
         Marking markingConfig,
         MarkingPrototype markingProto,
         DisplacementData? displacement = null
     )
     {
-        if (!Resolve(target, ref target.Comp) || !SpriteSystem.LayerExists(target, baseLayerIndex))
+        if (!SpriteSystem.LayerExists(target.AsNullable(), baseLayerIndex))
             return;
 
         var numDisplacements = 0;
@@ -159,7 +159,7 @@ public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<Vis
     /// <param name="numDisplacements"> How many displacements have been applied so far. </param>
     /// <param name="displacement"> Displacement data associated with this marking. </param>
     private void ApplyMarkingLayer(
-        Entity<SpriteComponent?> target,
+        Entity<SpriteComponent> target,
         int markingLayer,
         int baseLayerIndex,
         Marking markingConfig,
@@ -168,9 +168,8 @@ public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<Vis
         DisplacementData? displacement = null
     )
     {
-        if (!Resolve(target, ref target.Comp)
-            || !markingProto.Sprites.TryGetValue(markingLayer, out var layerData)
-            || !SpriteSystem.TryGetLayer(target, baseLayerIndex, out var baseLayer, true))
+        if (!markingProto.Sprites.TryGetValue(markingLayer, out var layerData)
+            || !SpriteSystem.TryGetLayer(target.AsNullable(), baseLayerIndex, out var baseLayer, true))
         {
             return;
         }
@@ -180,14 +179,14 @@ public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<Vis
 
         // Add the marking layer to the target entity, if the target doesn't have it yet
         var spriteLayer = EnsureTargetLayer(
-            target,
+            target.AsNullable(),
             markingProto,
             layerData,
             newLayerIndex: spriteLayerIndex + numDisplacements,
             visible: baseLayer.Visible
         );
 
-        UpdateLayerColor(target, markingConfig, markingLayer, spriteLayer);
+        UpdateLayerColor(target.AsNullable(), markingConfig, markingLayer, spriteLayer);
 
         // Apply displacements
         if (displacement != null && markingProto.CanBeDisplaced)
@@ -295,7 +294,7 @@ public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<Vis
             if (!_marking.TryGetMarking(marking, out var proto))
                 continue;
 
-            RemoveMarkingSpriteLayers(target, proto);
+            RemoveMarkingSpriteLayers((target, target.Comp), proto);
         }
     }
 
@@ -304,11 +303,8 @@ public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<Vis
     /// </summary>
     /// <param name="target"> The target entity. </param>
     /// <param name="proto"> The marking prototype. </param>
-    private void RemoveMarkingSpriteLayers(Entity<SpriteComponent?> target, MarkingPrototype proto)
+    private void RemoveMarkingSpriteLayers(Entity<SpriteComponent> target, MarkingPrototype proto)
     {
-        if (!Resolve(target, ref target.Comp))
-            return;
-
         foreach (var layer in proto.Sprites)
         {
             var layerId = layer.GetLayerID(proto.ID);
@@ -322,11 +318,8 @@ public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<Vis
     /// <param name="target"> The target entity. </param>
     /// <param name="layerId"> The ID of the layer to remove. </param>
     /// <param name="proto"> The marking prototype. </param>
-    private void RemoveMarkingSprite(Entity<SpriteComponent?> target, string layerId, MarkingPrototype proto)
+    private void RemoveMarkingSprite(Entity<SpriteComponent> target, string layerId, MarkingPrototype proto)
     {
-        if (!Resolve(target, ref target.Comp))
-            return;
-
         // If this marking is one that can be displaced, we need to remove the displacement as well; otherwise
         // altering a marking at runtime can lead to the renderer falling over.
         // The Vulps must be shaved.
@@ -334,11 +327,11 @@ public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<Vis
         if (proto.CanBeDisplaced)
             _displacement.EnsureDisplacementIsNotOnSprite((target, target.Comp), layerId);
 
-        if (!SpriteSystem.LayerMapTryGet(target, layerId, out var index, false))
+        if (!SpriteSystem.LayerMapTryGet(target.AsNullable(), layerId, out var index, false))
             return;
 
-        SpriteSystem.LayerMapRemove(target, layerId);
-        SpriteSystem.RemoveLayer(target, index);
+        SpriteSystem.LayerMapRemove(target.AsNullable(), layerId);
+        SpriteSystem.RemoveLayer(target.AsNullable(), index);
     }
 
     /// <summary>
