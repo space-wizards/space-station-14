@@ -2520,7 +2520,7 @@
     potency: 25
     growthStages: 3
   - type: PlantAtmospheric
-    highHeatTolerance: 323 # 50°C
+    highHeatTolerance: 313 # 40°C
   - type: PlantGrowth
     nutrientConsumption: 0.5
   - type: PlantChemicals
