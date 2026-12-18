@@ -170,12 +170,6 @@
     harvestRepeat: Repeat
   - type: PlantGrowth
     waterConsumption: 0.6
-<<<<<<< Updated upstream
-  - type: PlantAtmospheric
-    lowHeatTolerance: 288 # 15°C
-    highHeatTolerance: 318 # 45°C
-=======
->>>>>>> Stashed changes
   - type: PlantChemicals
     chemicals:
       Vitamin:
@@ -208,12 +202,6 @@
     harvestRepeat: Repeat
   - type: PlantGrowth
     waterConsumption: 0.6
-<<<<<<< Updated upstream
-  - type: PlantAtmospheric
-    lowHeatTolerance: 288 # 15°C
-    highHeatTolerance: 318 # 45°C
-=======
->>>>>>> Stashed changes
   - type: PlantChemicals
     chemicals:
       MuteToxin:
@@ -553,12 +541,6 @@
     growthStages: 3
   - type: PlantHarvest
     harvestRepeat: Repeat
-<<<<<<< Updated upstream
-  - type: PlantAtmospheric
-    lowHeatTolerance: 288 # 15°C
-    highHeatTolerance: 318 # 45°C
-=======
->>>>>>> Stashed changes
   - type: PlantChemicals
     chemicals:
       Sugar:
@@ -589,12 +571,6 @@
     harvestRepeat: Repeat
   - type: PlantGrowth
     waterConsumption: 0.6
-<<<<<<< Updated upstream
-  - type: PlantAtmospheric
-    lowHeatTolerance: 288 # 15°C
-    highHeatTolerance: 318 # 45°C
-=======
->>>>>>> Stashed changes
   - type: PlantChemicals
     chemicals:
       Vitamin:
@@ -623,12 +599,6 @@
     growthStages: 3
   - type: PlantHarvest
     harvestRepeat: Repeat
-<<<<<<< Updated upstream
-  - type: PlantAtmospheric
-    lowHeatTolerance: 288 # 15°C
-    highHeatTolerance: 318 # 45°C
-=======
->>>>>>> Stashed changes
 
 - type: entity
   parent: BasePlantTropical
@@ -654,12 +624,6 @@
   - type: PlantGrowth
     waterConsumption: 0.6
     nutrientConsumption: 0.5
-<<<<<<< Updated upstream
-  - type: PlantAtmospheric
-    lowHeatTolerance: 288 # 15°C
-    highHeatTolerance: 318 # 45°C
-=======
->>>>>>> Stashed changes
   - type: PlantTraitLigneous
 
 - type: entity
@@ -685,12 +649,6 @@
   - type: PlantGrowth
     waterConsumption: 0.6
     nutrientConsumption: 0.8
-<<<<<<< Updated upstream
-  - type: PlantAtmospheric
-    lowHeatTolerance: 288 # 15°C
-    highHeatTolerance: 318 # 45°C
-=======
->>>>>>> Stashed changes
   - type: PlantTraitLigneous
 
 - type: entity
@@ -717,12 +675,6 @@
   - type: PlantGrowth
     waterConsumption: 0.6
     nutrientConsumption: 0.4
-<<<<<<< Updated upstream
-  - type: PlantAtmospheric
-    lowHeatTolerance: 288 # 15°C
-    highHeatTolerance: 318 # 45°C
-=======
->>>>>>> Stashed changes
   - type: PlantChemicals
     chemicals:
       Nutriment:
@@ -761,12 +713,6 @@
   - type: PlantGrowth
     waterConsumption: 0.6
     nutrientConsumption: 0.7
-<<<<<<< Updated upstream
-  - type: PlantAtmospheric
-    lowHeatTolerance: 288 # 15°C
-    highHeatTolerance: 318 # 45°C
-=======
->>>>>>> Stashed changes
   - type: PlantChemicals
     chemicals:
       Nutriment:
@@ -806,12 +752,6 @@
   - type: PlantGrowth
     waterConsumption: 0.6
     nutrientConsumption: 0.7
-<<<<<<< Updated upstream
-  - type: PlantAtmospheric
-    lowHeatTolerance: 288 # 15°C
-    highHeatTolerance: 318 # 45°C
-=======
->>>>>>> Stashed changes
   - type: PlantChemicals
     chemicals:
       Blood:
@@ -850,12 +790,6 @@
   - type: PlantGrowth
     waterConsumption: 0.6
     nutrientConsumption: 0.7
-<<<<<<< Updated upstream
-  - type: PlantAtmospheric
-    lowHeatTolerance: 288 # 15°C
-    highHeatTolerance: 318 # 45°C
-=======
->>>>>>> Stashed changes
   - type: PlantChemicals
     chemicals:
       Blood:
@@ -889,12 +823,6 @@
     growthStages: 3
   - type: PlantHarvest
     harvestRepeat: Repeat
-<<<<<<< Updated upstream
-  - type: PlantAtmospheric
-    lowHeatTolerance: 288 # 15°C
-    highHeatTolerance: 318 # 45°C
-=======
->>>>>>> Stashed changes
   - type: PlantChemicals
     chemicals:
       Nutriment:
@@ -1060,12 +988,6 @@
     growthStages: 3
   - type: PlantGrowth
     waterConsumption: 0.6
-<<<<<<< Updated upstream
-  - type: PlantAtmospheric
-    lowHeatTolerance: 288 # 15°C
-    highHeatTolerance: 318 # 45°C
-=======
->>>>>>> Stashed changes
   - type: PlantChemicals
     chemicals:
       Nutriment:
@@ -1102,12 +1024,6 @@
   - type: PlantGrowth
     waterConsumption: 0.6
     nutrientConsumption: 0.5
-<<<<<<< Updated upstream
-  - type: PlantAtmospheric
-    lowHeatTolerance: 288 # 15°C
-    highHeatTolerance: 318 # 45°C
-=======
->>>>>>> Stashed changes
   - type: PlantChemicals
     chemicals:
       Nutriment:
@@ -1146,12 +1062,6 @@
     harvestRepeat: Repeat
   - type: PlantGrowth
     waterConsumption: 0.6
-<<<<<<< Updated upstream
-  - type: PlantAtmospheric
-    lowHeatTolerance: 288 # 15°C
-    highHeatTolerance: 318 # 45°C
-=======
->>>>>>> Stashed changes
   - type: PlantChemicals
     chemicals:
       Nutriment:
@@ -1190,12 +1100,6 @@
   - type: PlantGrowth
     waterConsumption: 0.6
     nutrientConsumption: 0.5
-<<<<<<< Updated upstream
-  - type: PlantAtmospheric
-    lowHeatTolerance: 288 # 15°C
-    highHeatTolerance: 318 # 45°C
-=======
->>>>>>> Stashed changes
   - type: PlantChemicals
     chemicals:
       Nutriment:
@@ -1225,12 +1129,6 @@
     harvestRepeat: Repeat
   - type: PlantGrowth
     nutrientConsumption: 0.5
-<<<<<<< Updated upstream
-  - type: PlantAtmospheric
-    lowHeatTolerance: 288 # 15°C
-    highHeatTolerance: 318 # 45°C
-=======
->>>>>>> Stashed changes
   - type: PlantChemicals
     chemicals:
       Egg:
@@ -1262,12 +1160,6 @@
     harvestRepeat: Repeat
   - type: PlantGrowth
     waterConsumption: 0.4
-<<<<<<< Updated upstream
-  - type: PlantAtmospheric
-    lowHeatTolerance: 288 # 15°C
-    highHeatTolerance: 318 # 45°C
-=======
->>>>>>> Stashed changes
   - type: PlantChemicals
     chemicals:
       THC:
@@ -1298,12 +1190,6 @@
     harvestRepeat: Repeat
   - type: PlantGrowth
     nutrientConsumption: 0.5
-<<<<<<< Updated upstream
-  - type: PlantAtmospheric
-    lowHeatTolerance: 288 # 15°C
-    highHeatTolerance: 318 # 45°C
-=======
->>>>>>> Stashed changes
   - type: PlantChemicals
     chemicals:
       SpaceDrugs:
@@ -1349,12 +1235,6 @@
     harvestRepeat: Repeat
   - type: PlantGrowth
     waterConsumption: 0.4
-<<<<<<< Updated upstream
-  - type: PlantAtmospheric
-    lowHeatTolerance: 288 # 15°C
-    highHeatTolerance: 318 # 45°C
-=======
->>>>>>> Stashed changes
   - type: PlantChemicals
     chemicals:
       Nicotine:
@@ -1384,12 +1264,6 @@
     growthStages: 5
   - type: PlantGrowth
     waterConsumption: 0.6
-<<<<<<< Updated upstream
-  - type: PlantAtmospheric
-    lowHeatTolerance: 288 # 15°C
-    highHeatTolerance: 318 # 45°C
-=======
->>>>>>> Stashed changes
   - type: PlantChemicals
     chemicals:
       Histamine:
@@ -1421,18 +1295,8 @@
   - type: PlantGrowth
     waterConsumption: 0.7
     nutrientConsumption: 0.8
-<<<<<<< Updated upstream
-  - type: PlantAtmospheric
-    lowHeatTolerance: 288 # 15°C
-    highHeatTolerance: 318 # 45°C
-=======
->>>>>>> Stashed changes
   - type: PlantChemicals
     chemicals:
-      SulfuricAcid:
-        min: 1
-        max: 15
-        potencyDivisor: 6
       FluorosulfuricAcid:
         min: 1
         max: 15
@@ -1459,12 +1323,6 @@
     potency: 20
   - type: PlantHarvest
     harvestRepeat: Repeat
-<<<<<<< Updated upstream
-  - type: PlantAtmospheric
-    lowHeatTolerance: 288 # 15°C
-    highHeatTolerance: 318 # 45°C
-=======
->>>>>>> Stashed changes
   - type: PlantChemicals
     chemicals:
       CapsaicinOil:
@@ -1500,12 +1358,6 @@
     potency: 20
   - type: PlantHarvest
     harvestRepeat: Repeat
-<<<<<<< Updated upstream
-  - type: PlantAtmospheric
-    lowHeatTolerance: 288 # 15°C
-    highHeatTolerance: 318 # 45°C
-=======
->>>>>>> Stashed changes
   - type: PlantChemicals
     chemicals:
       FrostOil:
@@ -2219,12 +2071,6 @@
   - type: PlantGrowth
     waterConsumption: 1.0
     nutrientConsumption: 0.8
-<<<<<<< Updated upstream
-  - type: PlantAtmospheric
-    lowHeatTolerance: 288 # 15°C
-    highHeatTolerance: 318 # 45°C
-=======
->>>>>>> Stashed changes
   - type: PlantChemicals
     chemicals:
       Vitamin:
@@ -2291,12 +2137,6 @@
     harvestRepeat: Repeat
   - type: PlantGrowth
     waterConsumption: 0.6
-<<<<<<< Updated upstream
-  - type: PlantAtmospheric
-    lowHeatTolerance: 288 # 15°C
-    highHeatTolerance: 318 # 45°C
-=======
->>>>>>> Stashed changes
   - type: PlantChemicals
     chemicals:
       Nutriment:
@@ -2401,12 +2241,6 @@
     yield: 2
     potency: 10
     growthStages: 3
-<<<<<<< Updated upstream
-  - type: PlantAtmospheric
-    lowHeatTolerance: 288 # 15°C
-    highHeatTolerance: 318 # 45°C
-=======
->>>>>>> Stashed changes
   - type: PlantChemicals
     chemicals:
       PumpkinFlesh:
@@ -2437,12 +2271,6 @@
     yield: 2
     potency: 10
     growthStages: 3
-<<<<<<< Updated upstream
-  - type: PlantAtmospheric
-    lowHeatTolerance: 288 # 15°C
-    highHeatTolerance: 318 # 45°C
-=======
->>>>>>> Stashed changes
   - type: PlantChemicals
     chemicals:
       Ammonia:
