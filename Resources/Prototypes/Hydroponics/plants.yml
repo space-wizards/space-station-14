@@ -1297,6 +1297,10 @@
     nutrientConsumption: 0.8
   - type: PlantChemicals
     chemicals:
+      SulfuricAcid:
+        min: 1
+        max: 15
+        potencyDivisor: 6
       FluorosulfuricAcid:
         min: 1
         max: 15
