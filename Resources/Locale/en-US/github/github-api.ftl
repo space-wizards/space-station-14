@@ -1,6 +1,6 @@
 github-command-test-name = testgithubapi
 
-cmd-testgithubapi-desc = This command makes an issue request to the github api. Remember to check the servers console for errors.
+cmd-testgithubapi-desc = This command makes an issue request to the github api. Remember to check the server console for errors.
 cmd-testgithubapi-help = Usage: testgithubapi
 
 github-command-not-enabled = The api is not enabled!
