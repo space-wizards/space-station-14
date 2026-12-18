@@ -56,7 +56,11 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
         if (!_appearanceQuery.TryComp(ent, out var appearance))
             return;
 
-        _appearance.SetData(ent, VisualOrganKeys.Markings, ent.Comp.Markings.Values.SelectMany(list => list).ToList(), appearance);
+        var markingsToSend = ent.Comp.Markings.Where(kvp => !ent.Comp.HideableLayers.Contains(kvp.Key)).SelectMany(kvp => kvp.Value).ToList();
+        if (markingsToSend.Count() > 0)
+            _appearance.SetData(ent, VisualOrganKeys.Markings, markingsToSend, appearance);
+        else
+            _appearance.RemoveData(ent, VisualOrganKeys.Markings, appearance);
         if (ent.Comp.MarkingsDisplacement.Count() > 0)
             _appearance.SetData(ent, VisualOrganKeys.MarkingsDisplacement, ent.Comp.MarkingsDisplacement, appearance);
         else
@@ -167,7 +171,12 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
         if (!_appearanceQuery.TryComp(ent, out var appearance))
             return;
 
-        _appearance.SetData(ent, VisualOrganKeys.Markings, markings.Values.SelectMany(list => list).ToList(), appearance);
+        var markingsToSend = markings.Where(kvp => !hideability.Contains(kvp.Key)).SelectMany(kvp => kvp.Value).ToList();
+        if (markingsToSend.Count() > 0)
+            _appearance.SetData(ent, VisualOrganKeys.Markings, markingsToSend, appearance);
+        else
+            _appearance.RemoveData(ent, VisualOrganKeys.Markings, appearance);
+
         if (displacement.Count > 0)
             _appearance.SetData(ent, VisualOrganKeys.MarkingsDisplacement, displacement, appearance);
         else
@@ -314,8 +323,7 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
         // This hurts.
         args.Args = args.Args with { ShouldHide = true };
 
-        if (!_appearance.TryGetData<HashSet<HumanoidVisualLayers>>(ent, VisualOrganKeys.HiddenLayers, out var hiddenLayers))
-            hiddenLayers = new();
+        var hiddenLayers = ent.Comp.HiddenLayers;
 
         foreach (var markings in ent.Comp.Markings.Values)
         {
@@ -334,7 +342,12 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
                     hiddenLayers.Add(proto.BodyPart);
             }
         }
-        _appearance.SetData(ent, VisualOrganKeys.HiddenLayers, hiddenLayers);
+
+        var markingsToSend = ent.Comp.Markings.Where(kvp => !hiddenLayers.Contains(kvp.Key)).SelectMany(kvp => kvp.Value).ToList();
+        if (markingsToSend.Count() > 0)
+            _appearance.SetData(ent, VisualOrganKeys.Markings, markingsToSend);
+        else
+            _appearance.RemoveData(ent, VisualOrganKeys.Markings);
     }
 }
 

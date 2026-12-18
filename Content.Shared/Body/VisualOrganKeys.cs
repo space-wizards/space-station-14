@@ -33,10 +33,6 @@ public enum VisualOrganKeys
     /// </summary>
     CensorMarkings,
     /// <summary>
-    /// HashSet<HumanoidVisualLayers>, marking layers to be hidden
-    /// </summary>
-    HiddenLayers,
-    /// <summary>
     /// Dictionary<HumanoidVisualLayers, ProtoId<DisplacementDataPrototype>>
     /// Displacement of each marking layer.
     /// </summary>

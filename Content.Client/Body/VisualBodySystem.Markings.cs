@@ -38,9 +38,6 @@ public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<Vis
         args.TryGetData<List<Marking>>(VisualOrganKeys.CensorMarkings, out var censorMarkings);
         censorMarkings ??= new();
 
-        args.TryGetData<HashSet<HumanoidVisualLayers>>(VisualOrganKeys.HiddenLayers, out var hidden);
-        hidden ??= new();
-
         args.TryGetData<bool>(VisualOrganKeys.ForceUpdate, out var forceUpdate);
         if (forceUpdate)
             AppearanceSystem.SetData(uid, VisualOrganKeys.ForceUpdate, false);
@@ -50,7 +47,7 @@ public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<Vis
             return;
 
         RemoveMarkings(uid, bodyEnt.Value, clientComp.AppliedMarkingsByTarget);
-        ApplyMarkings(bodyEnt.Value, clientComp.AppliedMarkingsByTarget, layer, markings, censorMarkings, hidden, displacement);
+        ApplyMarkings(bodyEnt.Value, clientComp.AppliedMarkingsByTarget, layer, markings, censorMarkings, displacement);
     }
 
     /// <summary>
@@ -62,15 +59,9 @@ public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<Vis
         Enum layer,
         List<Marking> markings,
         List<Marking> censorMarkings,
-        HashSet<HumanoidVisualLayers> hiddenLayers,
         Dictionary<HumanoidVisualLayers, ProtoId<DisplacementDataPrototype>> markingsDisplacement
     )
     {
-        var sublayers = hiddenLayers.SelectMany(HumanoidVisualLayersExtension.Sublayers)
-                                    .ToArray();
-
-        hiddenLayers.UnionWith(sublayers);
-
         if (!Resolve(target, ref target.Comp))
             return;
 
@@ -90,8 +81,6 @@ public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<Vis
             // Add the marking's layers to the target's sprite
             ApplyMarkingLayers((target, target.Comp), organIndex, marking, proto, displacementDataPrototype?.Displacement);
             applied.Add(marking);
-
-            UpdateMarkingLayerVisibility(proto, target, !hiddenLayers.Contains(proto.BodyPart));
         }
 
         appliedMarkingsByTarget[target.Owner] = applied;
@@ -334,23 +323,5 @@ public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<Vis
 
         SpriteSystem.LayerMapRemove(target.AsNullable(), layerId);
         SpriteSystem.RemoveLayer(target.AsNullable(), index);
-    }
-
-    /// <summary>
-    /// Update the visibility of a marking prototype.
-    /// </summary>
-    /// <param name="proto"> The marking prototype. </param>
-    /// <param name="body"> The entity with this marking. </param>
-    /// <param name="visible"> The visibility of this marking. </param>
-    private void UpdateMarkingLayerVisibility(MarkingPrototype proto, EntityUid body, bool visible)
-    {
-        foreach (var layer in proto.Sprites)
-        {
-            var layerId = layer.GetLayerID(proto.ID);
-
-            // Not logging, can be called on initialization before the body's sprites are setup!
-            if (SpriteSystem.LayerMapTryGet(body, layerId, out var index, logMissing: false))
-                SpriteSystem.LayerSetVisible(body, index, visible);
-        }
     }
 }

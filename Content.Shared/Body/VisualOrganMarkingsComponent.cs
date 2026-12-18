@@ -33,6 +33,12 @@ public sealed partial class VisualOrganMarkingsComponent : Component
     public HashSet<HumanoidVisualLayers> HideableLayers = new();
 
     /// <summary>
+    /// Hidden Layers
+    /// </summary>
+    [DataField, AutoNetworkedField, AlwaysPushInheritance]
+    public HashSet<HumanoidVisualLayers> HiddenLayers = new();
+
+    /// <summary>
     /// Optional displacement data for this organ to apply to markings.
     /// Only applies to markings which support displacement data.
     /// </summary>
