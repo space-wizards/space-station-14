@@ -35,7 +35,7 @@ public sealed partial class VisualOrganMarkingsComponent : Component
     /// <summary>
     /// Hidden Layers
     /// </summary>
-    [DataField, AutoNetworkedField, AlwaysPushInheritance]
+    [DataField, AlwaysPushInheritance]
     public HashSet<HumanoidVisualLayers> HiddenLayers = new();
 
     /// <summary>
