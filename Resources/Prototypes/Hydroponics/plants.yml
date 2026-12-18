@@ -115,7 +115,7 @@
   id: OatPlants
   categories: [HideSpawnMenu]
   name: oat stalk
-  description: A favourite of particularly rotund hogs. Used to make oatmeal.
+  description: A favourite of pigs. Used to make oatmeal.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/oat.rsi
@@ -220,7 +220,7 @@
   id: CarrotPlants
   categories: [HideSpawnMenu]
   name: carrot
-  description: A useful culinary ingredient. Allegedly eating these helps with eyesight. 
+  description: A useful culinary ingredient. Allegedly eating these helps with eyesight.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/carrot.rsi
@@ -602,7 +602,7 @@
   id: PapercanePlants
   categories: [HideSpawnMenu]
   name: papercane
-  description: An ill-fated attempt to enforce bureaucracy on the disorder of nature. A mutation of sugarcane. 
+  description: An ill-fated attempt to enforce bureaucracy on the disorder of nature. A mutation of sugarcane.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/papercane.rsi
@@ -811,7 +811,7 @@
   id: KillerTomatoPlants
   categories: [HideSpawnMenu]
   name: tomato killer plant
-  description: A mutation of blood tomatos whose produce are aggressive living weapons. Feeding the plant a person's blood has shown reduced aggression towards them.
+  description: A mutation of blood tomatos whose produce are aggressive living weapons. Providing the plant a blood sample seems to result in reduced aggression towards the host.
   components:
   - type: NPCImprinted
   - type: Sprite
@@ -890,7 +890,7 @@
   id: CabbagePlants
   categories: [HideSpawnMenu]
   name: cabbage
-  description: A nutrious plant with a quick turnaround. Used in a variety of chef recipes.
+  description: A nutrious leafy green with a quick turnaround. Used in a variety of chef recipes.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/cabbage.rsi
@@ -989,7 +989,7 @@
   id: GoldenApplePlants
   categories: [HideSpawnMenu]
   name: golden apple tree
-  description: A mutation of apples, medically and financially useful for many botanists.
+  description: A mutation of apples, medically and financially desired by many botanists.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/golden_apple.rsi
@@ -1107,7 +1107,7 @@
   id: OnionRedPlants
   categories: [HideSpawnMenu]
   name: red onion
-  description: A mutation of onions. The difference is mostly aesthetic. 
+  description: A mutation of onions. The difference is mostly aesthetic.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/onion_red.rsi
@@ -1367,7 +1367,7 @@
   id: DeathNettlePlants
   categories: [HideSpawnMenu]
   name: death nettle
-  description: A mutation of nettles, definitely keep your botany gloves on this one. Its produce are considered a lethal weapon.
+  description: A highly dangerous mutation of nettles, definitely keep your botany gloves on this one.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/death_nettle.rsi
@@ -1446,7 +1446,7 @@
   id: ChillyPlants
   categories: [HideSpawnMenu]
   name: chilly pepper
-  description: A mutation of chili peppers. Its contents, Frost Oil, is capable of solidifying liquid gold and silver. A tool in the Botanist's self-sufficency arsenal.
+  description: A mutation of chili peppers. Prized for Frost Oil's ability to solidify some liquid metals.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/chilly.rsi
@@ -1683,7 +1683,7 @@
   id: AmbrosiaVulgarisPlants
   categories: [HideSpawnMenu]
   name: ambrosia vulgaris
-  description: A plant with a several basic useful medical reagents, and the precursor of Ambrosia Deus.
+  description: A traditional medicinal plant amongst some tribal cultures, still serving its purpose in the modern era.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/ambrosia_vulgaris.rsi
@@ -1762,7 +1762,7 @@
   id: GalaxythistlePlants
   categories: [HideSpawnMenu]
   name: galaxythistle
-  description: A flower that produces a useful anti-poison medicine, a favourite of chemists alongside aloe.
+  description: A flower that produces a useful anti-poison medicine, a favourite of chemists alongside Aloe.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/galaxythistle.rsi
@@ -2016,7 +2016,7 @@
   id: SpacemansTrumpetPlants
   categories: [HideSpawnMenu]
   name: spaceman's trumpet plant
-  description: A mutation of lilys, containing a very potent general medicinal reagent.
+  description: A genetic offshoot of lilys discovered deep within the jungles of a far-away world, containing a very potent general medicinal reagent.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/spacemans_trumpet.rsi
@@ -2082,7 +2082,7 @@
   id: GrapePlants
   categories: [HideSpawnMenu]
   name: grape plant
-  description: Unfortunately, fermenatation technology currently takes longer than a single shift.
+  description: Unfortunately, fermentation technology currently takes longer than a single shift.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/grape.rsi
@@ -2113,7 +2113,7 @@
   id: WatermelonPlants
   categories: [HideSpawnMenu]
   name: watermelon vine
-  description: A sizeable fruit with a lot of water.
+  description: A sizeable fruit with a lot of water and a tough exterior.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/watermelon.rsi
@@ -2148,7 +2148,7 @@
   id: HolymelonPlants
   categories: [HideSpawnMenu]
   name: holymelon vine
-  description: Created during a drunkenly argument between a priest and a botanist. The exact details are seemingly redacted.
+  description: Created during a drunken argument between a priest and a botanist. The exact details are seemingly redacted.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/holymelon.rsi
@@ -2365,7 +2365,7 @@
   id: PumpkinPlants
   categories: [HideSpawnMenu]
   name: pumpkin
-  description: A bulky plant particularly famous during one month of the year. 
+  description: A bulky fruit particularly famous during one month of the year.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/pumpkin.rsi
@@ -2574,7 +2574,7 @@
   id: BloonionPlants
   categories: [HideSpawnMenu]
   name: bloonion bulb
-  description: An explosive mutation of onions. 
+  description: An explosive mutation of onions genetically engineered as an amusing party gimmick.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/bloonion.rsi
@@ -2696,7 +2696,7 @@
   id: ShadowflowerPlants
   categories: [HideSpawnMenu]
   name: shadowflower
-  description: A mutation of sunflowers that is born in darkness, molded by it. 
+  description: A mutation of sunflowers that was born in darkness, molded by it.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/shadowflower.rsi
