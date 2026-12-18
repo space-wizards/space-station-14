@@ -30,10 +30,10 @@ public sealed partial class VisualOrganVisualizer : VisualizerSystem<VisualOrgan
             return;
 
         var bodyEnt = GetEntity(body);
-        if (bodyEnt != null && bodyEnt != EntityUid.Invalid)
-        {
-            ApplyVisual(bodyEnt.Value, layer, sprite, displacementProto?.Displacement);
-        }
+        if (bodyEnt == null)
+            return;
+
+        ApplyVisual(bodyEnt.Value, layer, sprite, displacementProto?.Displacement);
     }
 
     private void ApplyVisual(Entity<SpriteComponent?> target, Enum layer, PrototypeLayerData data, DisplacementData? displacement)

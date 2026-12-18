@@ -290,7 +290,7 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
     [SubscribeLocalEvent]
     protected virtual void OnOrganGotRemoved(Entity<VisualOrganComponent> ent, ref OrganGotRemovedEvent args)
     {
-        _appearance.SetData(ent, VisualOrganKeys.Body, NetEntity.Invalid);
+        _appearance.RemoveData(ent, VisualOrganKeys.Body);
     }
 
     [SubscribeLocalEvent]
@@ -302,7 +302,7 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
     [SubscribeLocalEvent]
     protected virtual void OnMarkingsGotRemoved(Entity<VisualOrganMarkingsComponent> ent, ref OrganGotRemovedEvent args)
     {
-        _appearance.SetData(ent, VisualOrganKeys.Body, NetEntity.Invalid);
+        _appearance.RemoveData(ent, VisualOrganKeys.Body);
     }
 
     [SubscribeLocalEvent]
