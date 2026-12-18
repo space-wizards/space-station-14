@@ -4,6 +4,7 @@ namespace Content.Shared.SolutionAppearance;
 /// Allows the visuals of an inserted solution to be relayed to the owner of this component. Using <see cref="SolutionItemSlotAppearanceSystem" />
 /// </summary>
 [RegisterComponent]
+[Access(typeof(SolutionItemSlotAppearanceSystem))]
 public sealed partial class SolutionItemSlotAppearanceComponent : Component
 {
     /// <summary>
