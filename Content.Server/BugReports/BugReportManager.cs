@@ -173,7 +173,7 @@ public sealed partial class BugReportManager : IBugReportManager, IPostInjectIni
     private ValidatedPlayerBugReport CreateBugReport(BugReportMessage message)
     {
         // todo: don't request entity system out of sim, check if you are in-sim before doing so. Bug report should work out of sim too.
-        var ticker = _entity.System<GameTicker>();
+        var ticker = _entity.System<ServerGameTicker>();
         var metadata = new BugReportMetaData
         {
             Username = message.MsgChannel.UserName,
