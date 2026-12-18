@@ -22,7 +22,6 @@ public enum VisualOrganKeys
     /// <summary>
     /// Displacement of the organ sprite
     /// </summary>
-
     Displacement,
     /// <summary>
     /// List<Marking> of the bodies markings
