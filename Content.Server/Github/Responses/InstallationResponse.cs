@@ -20,4 +20,3 @@ public sealed class GithubInstallationAccount
 {
     public required string Login { get; set; }
 }
-
