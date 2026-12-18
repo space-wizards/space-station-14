@@ -23,7 +23,10 @@ namespace Content.Shared.Construction.Steps
 
         public override bool EntityValid(EntityUid uid, IEntityManager entityManager, IComponentFactory compFactory)
         {
-            return entityManager.TryGetComponent(uid, out StackComponent? stack) && stack.StackTypeId == MaterialPrototypeId && stack.Count >= Amount;
+            return base.EntityValid(uid, entityManager, compFactory)
+                   && entityManager.TryGetComponent(uid, out StackComponent? stack)
+                   && stack.StackTypeId == MaterialPrototypeId
+                   && stack.Count >= Amount;
         }
 
         public bool EntityValid(EntityUid entity, [NotNullWhen(true)] out StackComponent? stack)
