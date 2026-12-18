@@ -17,10 +17,6 @@
   - type: Sprite
     noRot: true
     sprite: Structures/Decoration/bonfire.rsi
-  - type: PointLight
-    radius: 5
-    energy: 3
-    color: "#FFC90C"
   - type: Damageable
     damageModifierSet: WoodMod
   - type: Destructible
@@ -32,32 +28,76 @@
       - !type:PlaySoundBehavior
         sound:
           collection: WoodDestroy
-  - type: AmbientSound
-    volume: -5
-    range: 5
-    sound:
-      path: /Audio/Ambience/Objects/fireplace.ogg
-  - type: AlwaysHot
-  - type: IgnitionSource
-    temperature: 700
-    ignited: true
   - type: RequireProjectileTarget
 
 - type: entity
+  abstract: true
   parent: BaseBonfire
+  id: BaseBonfireIgnitable
+  components:
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.FireVisuals.OnFire:
+        base:
+          True: { state: burning }
+          False: { state: bonfire }
+  - type: Flammable
+    fireSpread: false
+    canResistFire: false
+    alwaysCombustible: true
+    canExtinguish: true
+    firestacksOnIgnite: 5.0
+    firestackFade: 0
+    damage:
+      types:
+        Heat: 0
+  - type: Reactive
+    groups:
+      Extinguish: [ Touch ]
+  - type: IgnitionSource
+    temperature: 700
+  - type: TriggerOnIgnited
+    keyOut: ignited
+  - type: TriggerOnExtinguished
+    keyOut: extinguished
+  - type: AddComponentsOnTrigger
+    keysIn:
+    - ignited
+    components:
+    - type: PointLight
+      radius: 5
+      energy: 3
+      color: "#FFC90C"
+    - type: AmbientSound
+      volume: -5
+      range: 5
+      sound:
+        path: /Audio/Ambience/Objects/fireplace.ogg
+  - type: RemoveComponentsOnTrigger
+    keysIn:
+    - extinguished
+    components:
+    - type: PointLight
+    - type: AmbientSound
+      sound:
+        path: /Audio/Ambience/Objects/fireplace.ogg
+
+- type: entity
+  parent: BaseBonfireIgnitable
   id: Bonfire
   name: bonfire
   description: What can be better than a late evening under the sky with guitar and friends?
   components:
   - type: Sprite
     layers:
-    - state: burning
+    - state: bonfire
   - type: Construction
     graph: Bonfire
     node: bonfire
 
 - type: entity
-  parent: BaseBonfire
+  parent: BaseBonfireIgnitable
   id: BonfireStake
   name: bonfire with stake
   description: A sinister bonfire with a stake for... ceremonial purposes. Best not to ask.
@@ -65,16 +105,38 @@
   - type: Sprite
     sprite: Structures/Decoration/bonfire_stake.rsi
     layers:
-    - state: burning
+    - state: bonfire
     offset: "0, 0.5"
   - type: Strap
     position: Stand
     buckleOffset: "0, 0.4"
     buckleDoafterTime: 5
-  - type: IgniteOnBuckle
-    fireStacks: 0.3
-    igniteTime: 2
-    maxFireStacks: 3.2
+  - type: AddComponentsOnTrigger
+    keysIn:
+    - ignited
+    components:
+    - type: PointLight
+      radius: 5
+      energy: 3
+      color: "#FFC90C"
+    - type: AmbientSound
+      volume: -5
+      range: 5
+      sound:
+        path: /Audio/Ambience/Objects/fireplace.ogg
+    - type: IgniteOnBuckle
+      fireStacks: 0.3
+      igniteTime: 2
+      maxFireStacks: 3.2
+  - type: RemoveComponentsOnTrigger
+    keysIn:
+    - extinguished
+    components:
+    - type: PointLight
+    - type: AmbientSound
+      sound:
+        path: /Audio/Ambience/Objects/fireplace.ogg
+    - type: IgniteOnBuckle
   - type: Construction
     graph: Bonfire
     node: bonfireStake
@@ -89,4 +151,15 @@
     layers:
     - state: legionnaire_bonfire
   - type: PointLight
+    radius: 5
+    energy: 3
     color: "#FF5601"
+  - type: AmbientSound
+    volume: -5
+    range: 5
+    sound:
+      path: /Audio/Ambience/Objects/fireplace.ogg
+  - type: AlwaysHot
+  - type: IgnitionSource
+    temperature: 700
+    ignited: true
