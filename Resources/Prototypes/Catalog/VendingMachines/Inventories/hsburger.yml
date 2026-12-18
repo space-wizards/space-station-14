@@ -1,0 +1,17 @@
+- type: vendingMachineInventory
+  id: HSBurgerInventory
+  categories:
+  - name: vending-machine-category-food
+    icon: { entity: FoodBurgerCheese }
+    startingInventory:
+      FoodBurgerCheese: 8
+      FoodBurgerChicken: 8
+      BluntRainbow: 6
+      FoodCottonBun: 8
+      FoodBagelCotton: 8
+    contrabandInventory:
+      FoodBurgerHuman: 4
+      FoodMealCubancarp: 2
+    emaggedInventory:
+      PipeBomb: 4
+
