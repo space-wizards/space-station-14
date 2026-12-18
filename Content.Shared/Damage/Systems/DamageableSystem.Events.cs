@@ -148,12 +148,8 @@ public sealed class DamageChangedEvent : EntityEventArgs
 /// be damaged by a specific <see cref="DamageTypePrototype">.
 /// </summary>
 [ByRefEvent]
-public sealed class GetCanBeDamagedByEvent(ProtoId<DamageTypePrototype> type) : EntityEventArgs
+public record struct GetCanBeDamagedByEvent(ProtoId<DamageTypePrototype> Type)
 {
-    /// <summary>
-    /// The type of damage which is checked.
-    /// </summary>
-    public readonly ProtoId<DamageTypePrototype> Type = type;
     /// <summary>
     /// If the entity the event was raised on can take damage of the given type.
     /// </summary>
@@ -165,13 +161,8 @@ public sealed class GetCanBeDamagedByEvent(ProtoId<DamageTypePrototype> type) : 
 /// be damaged by a any given <see cref="DamageContainerPrototype">.
 /// </summary>
 [ByRefEvent]
-public sealed class GetCanBeDamagedByContainerEvent(HashSet<ProtoId<DamageContainerPrototype>> containers) : EntityEventArgs
+public record struct GetCanBeDamagedByContainerEvent(HashSet<ProtoId<DamageContainerPrototype>> Containers)
 {
-    /// <summary>
-    /// List of damage containers.
-    /// If any damage container matches it will return true
-    /// </summary>
-    public readonly HashSet<ProtoId<DamageContainerPrototype>> Containers = containers;
     /// <summary>
     /// If the entity the event was raised on can take damage from any of the given containers.
     /// </summary>
@@ -190,7 +181,7 @@ public record struct ClearAllDamageEvent();
 /// Returns the damage models used on the entity.
 /// </summary>
 [ByRefEvent]
-public sealed class GetDamageModelEvent() : EntityEventArgs
+public record struct GetDamageModelEvent()
 {
     /// <summary>
     /// The damage model/models used on the entity.

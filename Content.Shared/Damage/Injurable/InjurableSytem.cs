@@ -41,19 +41,19 @@ public sealed partial class InjurableSystem : DamageModelSystemBase<InjurableCom
 
     protected override void CanBeDamagedBy(Entity<InjurableComponent> ent, ref GetCanBeDamagedByEvent args)
     {
-        args.CanDamage |= Damageable.SupportsType(ent.Comp.DamageContainer, args.Type);
+        args = args with { CanDamage = args.CanDamage || Damageable.SupportsType(ent.Comp.DamageContainer, args.Type) };
     }
 
     protected override void CanBeDamagedBy(Entity<InjurableComponent> ent, ref GetCanBeDamagedByContainerEvent args)
     {
-        args.CanDamage |= (ent.Comp.DamageContainer != null && args.Containers.Contains(ent.Comp.DamageContainer.Value));
+        args = args with { CanDamage = args.CanDamage || ent.Comp.DamageContainer != null && args.Containers.Contains(ent.Comp.DamageContainer.Value) };
     }
 
     protected override void OnGetDamageModel(Entity<InjurableComponent> ent, ref GetDamageModelEvent args)
     {
         DebugTools.Assert(args.Model == DamageModel.None, $"Multiple damage models found on {ent.ToString()}");
 
-        args.Model = DamageModel.Injurable;
+        args = args with { Model = DamageModel.Injurable };
     }
 
     protected override void CopyDamageableComponent(Entity<InjurableComponent> source, ref DamageModelCloningEvent args)
