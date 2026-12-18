@@ -30,11 +30,16 @@ public sealed partial class BatterySystem : SharedBatterySystem
         /// </code>
         /// This disables networking and prediction for this battery.
         if (!ent.Comp.NetSyncEnabled)
+        {
+            UpdateActiveBattery(ent);
             return;
+        }
 
         DebugTools.Assert(!HasComp<ApcPowerReceiverBatteryComponent>(ent), $"{ToPrettyString(ent.Owner)} has a predicted battery connected to the power net. Disable net sync!");
         DebugTools.Assert(!HasComp<PowerNetworkBatteryComponent>(ent), $"{ToPrettyString(ent.Owner)} has a predicted battery connected to the power net. Disable net sync!");
         DebugTools.Assert(!HasComp<PowerConsumerComponent>(ent), $"{ToPrettyString(ent.Owner)} has a predicted battery connected to the power net. Disable net sync!");
+
+        UpdateActiveBattery(ent);
     }
 
 

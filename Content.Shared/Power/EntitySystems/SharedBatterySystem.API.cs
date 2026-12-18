@@ -60,6 +60,7 @@ public abstract partial class SharedBatterySystem
 
         // Raise events if the battery status changed between full, empty, or neither.
         UpdateState(ent);
+        UpdateActiveBattery((ent.Owner, ent.Comp));
         return delta;
     }
 
@@ -119,6 +120,7 @@ public abstract partial class SharedBatterySystem
 
         // Raise events if the battery status changed between full, empty, or neither.
         UpdateState(ent);
+        UpdateActiveBattery((ent.Owner, ent.Comp));
     }
 
     /// <summary>
@@ -146,6 +148,7 @@ public abstract partial class SharedBatterySystem
 
         // Raise events if the battery status changed between full, empty, or neither.
         UpdateState(ent);
+        UpdateActiveBattery((ent.Owner, ent.Comp));
     }
 
     /// <summary>
@@ -176,6 +179,8 @@ public abstract partial class SharedBatterySystem
 
         var changedEv = new BatteryStateChangedEvent(oldState, newState);
         RaiseLocalEvent(ent, ref changedEv);
+
+        UpdateActiveBattery((ent.Owner, ent.Comp));
     }
 
     /// <summary>
@@ -277,6 +282,7 @@ public abstract partial class SharedBatterySystem
         var changedEv = new ChargeChangedEvent(ent.Comp.LastCharge, 0f, ent.Comp.ChargeRate, ent.Comp.MaxCharge);
         RaiseLocalEvent(ent, ref changedEv);
 
+        UpdateActiveBattery((ent.Owner, ent.Comp));
         return refreshEv.NewChargeRate;
     }
 
@@ -310,6 +316,7 @@ public abstract partial class SharedBatterySystem
 
         ent.Comp.NextAutoRecharge = _timing.CurTime + cooldown;
         Dirty(ent);
+        UpdateActiveRecharger((ent.Owner, ent.Comp));
         RefreshChargeRate(ent.Owner); // Apply the new charge rate.
     }
 
