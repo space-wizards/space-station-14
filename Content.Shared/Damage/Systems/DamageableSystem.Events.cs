@@ -192,7 +192,7 @@ public record struct GetDamageModelEvent()
 {
     /// <summary>
     /// The damage model/models used on the entity.
-    /// Some damage models may be compatible, in which case this may return multiple flags.
+    /// This will often return multiple flags.
     /// </summary>
     public DamageModel Model = DamageModel.None;
 }

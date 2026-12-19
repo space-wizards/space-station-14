@@ -80,13 +80,11 @@ public abstract partial class DamageModelSystemBase<T> : DamageModelSystemBase
     protected virtual void CanBeDamagedBy(Entity<T> ent, ref GetCanBeDamagedByContainerEvent args) { }
 
     /// <summary>
-    /// Override this to describe tell the event what damage model is listening.
+    /// This gets the damage model of the system using <see cref="SystemModel"/>.
     /// </summary>
     /// <remarks>
+    /// This should generally not be overridden but instead <see cref="SystemModel"/> should be overridden in the system.
     /// New damage models should be added to <see cref="DamageModel"/>.
-    /// You may also want to check for other damage models applying first.
-    /// You could have multiple damage models applied at the same time but they should
-    /// be explicitly compatible here and otherwise debug assert.
     /// </remarks>
     protected virtual void OnGetDamageModel(Entity<T> ent, ref GetDamageModelEvent args)
     {
