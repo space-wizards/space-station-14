@@ -6,6 +6,8 @@ round-end-system-shuttle-auto-called-announcement = An automatic crew shift chan
 round-end-system-shuttle-recalled-announcement = The emergency shuttle has been recalled.
 round-end-system-shuttle-sender-announcement = Station
 round-end-system-round-restart-eta-announcement = Restarting the round in {$time} {$units}...
+round-end-system-mass-casualty-announcement = CentComm received an automated alert of an ongoing mass-casualty event. An Emergency Shuttle has been sent, ETA: {$time} {$units}. It cannot be recalled.
+round-end-system-mass-casualty-sender-announcement = CentComm
 
 eta-units-minutes = {$amount ->
     [one] minute
