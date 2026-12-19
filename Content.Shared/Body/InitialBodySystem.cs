@@ -9,6 +9,7 @@ public sealed partial class InitialBodySystem : EntitySystem
 {
     [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private OrganRelationSystem _organRelation = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
 
     public override void Initialize()
     {
@@ -48,6 +49,7 @@ public sealed partial class InitialBodySystem : EntitySystem
             }
 
             spawned[part] = spawn;
+            _appearance.SetData(spawn, VisualOrganKeys.Body, GetNetEntity(ent.Owner));
         }
 
         if (ent.Comp.Relationships is null)

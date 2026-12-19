@@ -58,7 +58,7 @@ public sealed class HideablePrototypeValidation : GameTest
             }
         }
 
-        var provided = new HashSet<Enum>();
+        var provided = new HashSet<HumanoidVisualLayers>();
         foreach (var (_, component) in Pair.GetPrototypesWithComponent<VisualOrganMarkingsComponent>())
         {
             provided.UnionWith(component.HideableLayers);
