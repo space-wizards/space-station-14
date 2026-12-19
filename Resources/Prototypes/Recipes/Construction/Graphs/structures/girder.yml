@@ -298,6 +298,8 @@
           conditions:
             - !type:EntityAnchored { }
           steps:
+            - tool: Screwing
+              doAfter: 2
             - tool: Welding
               doAfter: 4
             - material: MetalRod
