@@ -13,7 +13,32 @@
   copyright: "Made by @DarkIcedCoffee on Discord for SS14, utilizing sounds from jedg and reg7783 on freesound."
   source: "https://youtu.be/iviCUO2xH_E"
 
+- files: ["horror_consume.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Made by @DarkIcedCoffee on Discord for SS14, utilizing sounds from jedg and reg7783 on freesound. Modified by Carrionamita for horror variation."
+  source: "https://youtu.be/iviCUO2xH_E"
+
 - files: ["changeling_transform.ogg"]
   license: "CC-BY-SA-3.0"
   copyright: "Made by @DarkIcedCoffee on Discord for SS14"
   source: "https://youtu.be/iviCUO2xH_E"
+
+- files: ["changeling_screech_strong.ogg", "changeling_horror_transform.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Made by Carrionamita using sounds taken from Citadel Station 13 PR https://github.com/Citadel-Station-13/Citadel-Station-13/pull/8052 made mono by ketufaispikinut and sounds from TG station at commit https://github.com/tgstation/tgstation/commit/3d049e69fe71a0be2133005e65ea469135d648c8"
+  source: "https://github.com/Citadel-Station-13/Citadel-Station-13/commit/1d2584f4764e9ff8d7764d8ceef718bd3dc3fed2"
+
+- files: ["changeling_screech_weak.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Taken from Citadel Station 13 PR https://github.com/Citadel-Station-13/Citadel-Station-13/pull/8052, and made mono by ketufaispikinut"
+  source: "https://github.com/Citadel-Station-13/Citadel-Station-13/commit/1d2584f4764e9ff8d7764d8ceef718bd3dc3fed2"
+
+- files: ["armblade1.ogg", "armblade2.ogg", "armblade3.ogg", "headslug_infest.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Made by Carrionamita using sounds taken from TG Station and freesound.org cc0"
+  source: "https://github.com/tgstation/tgstation/commit/9863748c999a0e38e514d7cf9d328add520dde07"
+
+- files: ["recovery1.ogg", "recovery2.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Made by Carrionamita using sounds recorded by deltanedas, freesound.org cc0, and Citadel Station"
+  source: "https://github.com/Citadel-Station-13/Citadel-Station-13-RP/tree/cc701aedb633d83eae8339a8b3712ad8ad99cca0/sound"

@@ -13,9 +13,12 @@ changeling-devour-attempt-failed-no-space = We have exceeded the maximum number 
 
 changeling-devour-begin-windup-self = Our uncanny mouth reveals itself with otherworldly hunger.
 changeling-devour-begin-windup-others = { CAPITALIZE(POSS-ADJ($user)) } uncanny mouth reveals itself with otherworldly hunger.
-changeling-devour-begin-consume-self = The uncanny mouth digs deep into its victim.
+changeling-devour-begin-consume-self = Our uncanny mouth digs deep into its victim.
 changeling-devour-begin-consume-others = { CAPITALIZE(POSS-ADJ($user)) } uncanny mouth digs deep into { POSS-ADJ($user) } victim.
-changeling-devour-consume-complete-self = Our uncanny mouth retreats, biomass consumed.
+changeling-devour-consume-complete-self = { $slotsLeft ->
+                    [1] Biomass consumed. We must purge identities to obtain more.
+                    *[other] Our uncanny mouth retreats. Biomass consumed.
+                   }
 changeling-devour-consume-complete-others = { CAPITALIZE(POSS-ADJ($user)) } uncanny mouth retreats.
 
 changeling-devour-doafter-windup = [color=red]{ CAPITALIZE(POSS-ADJ($user)) } face is splitting open, preparing to feast![/color]
@@ -64,11 +67,23 @@ changeling-fake-mindshield-disabled = We stop emitting fake mindshield waves.
 # chemicals
 changeling-not-enough-chemicals = We don't have enough Chemicals.
 
+# fleshtomb
+changeling-fleshtomb-not-dead = We can only entomb a corpse.
+
+# rapid recovery
+changeling-rapid-recovery-dead = We aren't strong enough.
+changeling-rapid-recovery-in-horror-form = Our form is already rapidly healing.
+
+# adaptive camouflage
+changeling-adaptive-camouflage-in-horror-form = We have no need to hide!
+
 # other
 changeling-action-fail-generic = We cannot do this right now.
+changeling-action-fail-on-fire = We cannot do this while on fire!
 changeling-paused-map-name = Changeling identity storage map
 changeling-cocoon-success = We encase {THE($target)} in a fleshy tomb.
 changeling-cocoon-doafter = [color=red]{ CAPITALIZE(SUBJECT($user)) } { CONJUGATE-BE($user) } covering { THE($target) } in a fleshy mass![/color]
+changeling-rapid-recovery-doafter = [color=red]{ CAPITALIZE(POSS-ADJ($user)) } flesh is writhing and convulsing! [/color]
 
 # horror transformation
 changeling-horror-alert-time-name = Remaining time
