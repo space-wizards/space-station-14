@@ -1,0 +1,26 @@
+- type: entity
+  parent: [BaseItem, BaseSyndicateContraband]
+  id: AnomalySabotage
+  name: anomaly bug
+  description: A tiny parasite-like device that attaches to an anomaly, destabilizing it while spoofing Nanotrasen's sensors.
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Research/anomaly_bug.rsi
+    state: icon
+  - type: Item
+    size: Tiny
+    sprite: Objects/Specific/Research/anomaly_bug.rsi
+  - type: AnomalySabotage
+    instabilityPerPulse: 0.2
+
+- type: entity
+  parent: [BaseItem, BaseSyndicateContraband]
+  id: AnomalySabotageBroken
+  name: broken anomaly bug
+  description: A broken anomaly bug.
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Research/anomaly_bug.rsi
+    state: broken
+  - type: Item
+    size: Tiny

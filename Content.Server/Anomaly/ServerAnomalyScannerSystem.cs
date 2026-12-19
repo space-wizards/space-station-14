@@ -82,7 +82,15 @@ public sealed partial class ServerAnomalyScannerSystem : AnomalyScannerSystem
 
         base.OnDoAfter(ent, ref args);
 
+        if (TryComp<AnomalySabotagedComponent>(target.Value, out var sabotage) && !sabotage.Revealed && !ent.Comp.IgnoreSecret)
+        {
+            sabotage.Revealed = true;
+            Dirty(target.Value, sabotage);
+            Popup.PopupEntity(Loc.GetString("anomaly-sabotage-revealed"), target.Value, args.User);
+        }
+
         UpdateScannerWithNewAnomaly(ent, target.Value, ent);
+
     }
 
     [SubscribeLocalEvent]
