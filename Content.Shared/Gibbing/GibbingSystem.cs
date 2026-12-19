@@ -1,8 +1,8 @@
 using System.Numerics;
 using Content.Shared.Destructible;
 using Content.Shared.Throwing;
-using Robust.Shared.Audio.Systems;
 using Robust.Shared.Audio;
+using Robust.Shared.Audio.Systems;
 using Robust.Shared.Network;
 
 namespace Content.Shared.Gibbing;
@@ -31,7 +31,7 @@ public sealed partial class GibbingSystem : EntitySystem
     /// <param name="scatterGiblets">Whether to instantly scatter giblets around the entity.</param>
     /// <param name="user">The user gibbing the entity, if any.</param>
     /// <returns>The set of giblets for this entity, if any.</returns>
-    public HashSet<EntityUid> Gib(EntityUid ent, bool dropGiblets = true, float gibletLaunchImpulse = 3, Vector2? gibletLaunchDirection = null, Angle throwCone = default, bool scatterGiblets = false, EntityUid? user = null)
+    public HashSet<EntityUid> Gib(EntityUid ent, bool dropGiblets = true, float gibletLaunchImpulse = 3f, Vector2? gibletLaunchDirection = null, Angle throwCone = default, bool scatterGiblets = false, EntityUid? user = null)
     {
         // user is unused because of prediction woes, eventually it'll be used for audio
 

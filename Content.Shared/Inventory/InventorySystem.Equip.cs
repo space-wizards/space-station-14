@@ -567,12 +567,6 @@ public abstract partial class InventorySystem
         return true;
     }
 
-    private void ForceUnequip(EntityUid owner, EntityUid item)
-    {
-        if (_containerSystem.TryGetContainingContainer(item, out var container))
-            _containerSystem.Remove(item, container, force: true);
-    }
-
     public bool CanUnequip(EntityUid uid, string slot, [NotNullWhen(false)] out string? reason,
         ContainerSlot? containerSlot = null, SlotDefinition? slotDefinition = null,
         InventoryComponent? inventory = null) =>
@@ -637,47 +631,22 @@ public abstract partial class InventorySystem
     /// <returns>Successfully unequipped items. This value attempts to include every single unequipped item.</returns>
     public HashSet<EntityUid> TryUnequipAll(Entity<InventoryComponent?> ent, bool forceUnequip = true)
     {
-        var unequippedItems = new HashSet<EntityUid>();
+        var items = new HashSet<EntityUid>(GetHandOrInventoryEntities((ent.Owner, null, ent.Comp)));
 
-        if (!Resolve(ent.Owner, ref ent.Comp, false))
+        foreach (var item in items)
         {
-            return unequippedItems;
+            if (!_containerSystem.TryGetContainingContainer(item, out var container) ||
+                container.Owner != ent.Owner)
+                continue;
+
+            if (TryGetSlot(ent.Owner, container.ID, out _, ent.Comp))
+                TryUnequip(ent.Owner, container.ID, silent: true, force: forceUnequip, inventory: ent.Comp);
+            else if (!_handsSystem.TryDrop(ent.Owner, item, checkActionBlocker: !forceUnequip) && forceUnequip)
+                _containerSystem.Remove(item, container, force: true);
         }
 
-        var inventoryItems = new Queue<EntityUid>(GetHandOrInventoryEntities(ent.Owner));
-
-        foreach (var heldItem in _handsSystem.EnumerateHeld(ent.Owner))
-        {
-            if (_handsSystem.TryDrop(ent.Owner, heldItem, checkActionBlocker: false))
-            {
-                unequippedItems.Add(heldItem);
-            }
-        }
-
-        while (inventoryItems.TryDequeue(out var item))
-        {
-            if (TryGetContainingSlot(item, out var itemSlot))
-            {
-                if (HasItemsInDependentSlots((ent, ent.Comp), itemSlot.Name))
-                {
-                    inventoryItems.Enqueue(item);
-                    continue;
-                }
-
-                if (!TryUnequip(ent, ent, itemSlot.Name, force: forceUnequip, silent: true))
-                {
-                    ForceUnequip(ent.Owner, item);
-                }
-            }
-            else
-            {
-                ForceUnequip(ent.Owner, item);
-            }
-
-            unequippedItems.Add(item);
-        }
-
-        return unequippedItems;
+        items.RemoveWhere(item => TerminatingOrDeleted(item) || _containerSystem.IsEntityInContainer(item));
+        return items;
     }
 
     /// <summary>

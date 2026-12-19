@@ -3,7 +3,6 @@ using Content.Shared.Administration.Logs;
 using Content.Shared.Camera;
 using Content.Shared.CCVar;
 using Content.Shared.Construction.Components;
-using Content.Shared.Construction.EntitySystems;
 using Content.Shared.Database;
 using Content.Shared.Projectiles;
 using Content.Shared.Random.Helpers;
@@ -274,13 +273,11 @@ public sealed partial class ThrowingSystem : EntitySystem
         bool scatterItems = false)
     {
         if (items.Count == 0)
-        {
             return;
-        }
 
         foreach (var item in items)
         {
-            if (_containers.IsEntityOrParentInContainer(item))
+            if (TerminatingOrDeleted(item) || _containers.IsEntityOrParentInContainer(item))
                 continue;
 
             var rand = SharedRandomExtensions.PredictedRandom(_gameTiming, GetNetEntity(item));
@@ -308,8 +305,8 @@ public sealed partial class ThrowingSystem : EntitySystem
                 continue;
 
             var positionDifference = new Angle(rand.NextFloat() * MathF.Tau);
-            _transform.SetWorldPosition(item,
-                _transform.GetWorldPosition(item) + positionDifference.ToVec() * rand.NextFloat(0, 0.5f));
+            var position = _transform.GetWorldPosition(item) + positionDifference.ToVec() * rand.NextFloat(0, 0.5f);
+            _transform.SetWorldPosition(item, position);
         }
     }
 }
