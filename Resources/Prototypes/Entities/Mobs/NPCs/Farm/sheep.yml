@@ -80,6 +80,7 @@
     requiresSpecialDigestion: true
     requireDead: false
   - type: ToolRefinable
+    gib: true
     refineResult:
     - id: FoodMeat
       amount: 4

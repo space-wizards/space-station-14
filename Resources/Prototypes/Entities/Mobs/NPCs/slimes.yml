@@ -37,6 +37,7 @@
     - FootstepSound
     - DoorBumpOpener
   - type: ToolRefinable
+    gib: true
     refineResult:
     - id: FoodMeatSlime
       amount: 2

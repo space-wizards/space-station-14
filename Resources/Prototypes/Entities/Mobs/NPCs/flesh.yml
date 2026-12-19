@@ -44,6 +44,7 @@
     baseCritThreshold: 50
     animationThreshold: 25
   - type: ToolRefinable
+    gib: true
     refineResult:
     - id: FoodMeat
   - type: Bloodstream
@@ -245,6 +246,7 @@
     baseCritThreshold: 50
     animationThreshold: 25
   - type: ToolRefinable
+    gib: true
     refineResult:
     - id: FoodMeat
   - type: Bloodstream

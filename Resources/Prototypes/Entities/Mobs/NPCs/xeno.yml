@@ -377,6 +377,7 @@
       Dead:
         Base: dead_purple_snake
   - type: ToolRefinable
+    gib: true
     refineResult:
     - id: FoodMeatSnake
       amount: 4
@@ -456,6 +457,7 @@
       Dead:
         Base: dead_small_purple_snake
   - type: ToolRefinable
+    gib: true
     refineResult:
     - id: FoodMeatSnake
       amount: 2

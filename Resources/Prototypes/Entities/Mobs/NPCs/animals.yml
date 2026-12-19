@@ -37,6 +37,7 @@
       Dead:
         Base: dead
   - type: ToolRefinable
+    gib: true
     refineResult:
     - id: FoodMeat
       amount: 1
@@ -126,6 +127,7 @@
       Dead:
         Base: dead
   - type: ToolRefinable
+    gib: true
     refineResult:
     - id: FoodMeatCrab
       amount: 2
@@ -183,6 +185,7 @@
       Dead:
         Base: dead
   - type: ToolRefinable
+    gib: true
     refineResult:
     - id: FoodMeatChicken
       amount: 2
@@ -235,6 +238,7 @@
       Dead:
         Base: dead
   - type: ToolRefinable
+    gib: true
     refineResult:
     - id: FoodMeat
       amount: 4
@@ -322,6 +326,7 @@
   - type: ReplacementAccent
     accent: kangaroo
   - type: ToolRefinable
+    gib: true
     refineResult:
     - id: FoodMeat
   - type: DamageStateVisuals
@@ -416,6 +421,7 @@
       Dead:
         Base: dead
   - type: ToolRefinable
+    gib: true
     refineResult:
     - id: FoodMeatLizard
       amount: 1
@@ -473,6 +479,7 @@
       Dead:
         Base: dead
   - type: ToolRefinable
+    gib: true
     refineResult:
     - id: FoodMeat
       amount: 1
@@ -530,6 +537,7 @@
       Dead:
         Base: dead
   - type: ToolRefinable
+    gib: true
     refineResult:
     - id: FoodMeat
       amount: 1
@@ -595,6 +603,7 @@
       Dead:
         Base: dead
   - type: ToolRefinable
+    gib: true
     refineResult:
     - id: FoodMeat
       amount: 1
@@ -678,6 +687,7 @@
       Dead:
         Base: penguin_dead
   - type: ToolRefinable
+    gib: true
     refineResult:
     - id: FoodMeatPenguin
       amount: 3
@@ -814,6 +824,7 @@
       Dead:
         Base: dead
   - type: ToolRefinable
+    gib: true
     refineResult:
     - id: FoodMeatSnake
       amount: 1
@@ -866,6 +877,7 @@
       Dead:
         Base: possum_dead
   - type: ToolRefinable
+    gib: true
     refineResult:
     - id: FoodMeat
       amount: 3
@@ -939,6 +951,7 @@
       Dead:
         Base: raccoon_dead
   - type: ToolRefinable
+    gib: true
     refineResult:
     - id: FoodMeat
       amount: 3
@@ -999,6 +1012,7 @@
       Dead:
         Base: fox_dead
   - type: ToolRefinable
+    gib: true
     refineResult:
     - id: FoodMeat
       amount: 3
@@ -1121,6 +1135,7 @@
       Dead:
         Base: corgi_dead
   - type: ToolRefinable
+    gib: true
     refineResult:
     - id: FoodMeat
       amount: 2
@@ -1259,6 +1274,7 @@
     speechSounds: Cat
     speechVerb: SmallMob
   - type: ToolRefinable
+    gib: true
     refineResult:
     - id: FoodMeat
       amount: 3
@@ -1445,6 +1461,7 @@
       Dead:
         Base: kitten_dead
   - type: ToolRefinable
+    gib: true
     refineResult:
     - id: FoodMeat
       amount: 1
@@ -1498,6 +1515,7 @@
       Dead:
         Base: sloth_dead
   - type: ToolRefinable
+    gib: true
     refineResult:
     - id: FoodMeat
       amount: 3
@@ -1552,6 +1570,7 @@
       Dead:
         Base: ferret_dead
   - type: ToolRefinable
+    gib: true
     refineResult:
     - id: FoodMeat
       amount: 3
@@ -1611,6 +1630,7 @@
       Dead:
         Base: nymph_dead
   - type: ToolRefinable
+    gib: true
     refineResult:
     - id: MaterialWoodPlank1
       amount: 2
@@ -1698,6 +1718,7 @@
       Dead:
         Base: reindeer_buck_dead
   - type: ToolRefinable
+    gib: true
     refineResult:
     - id: FoodMeat
       amount: 4

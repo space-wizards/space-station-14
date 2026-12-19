@@ -135,6 +135,7 @@
   - type: Extractable
     grindableSolutionName: food
   - type: ToolRefinable
+    gib: true
     refineResult:
     - id: FoodMeatRat
       amount: 1
@@ -274,6 +275,7 @@
       - ReagentId: Uranium
         Quantity: 10
   - type: ToolRefinable
+    gib: true
     refineResult:
     - id: FoodMeatRat
       amount: 1

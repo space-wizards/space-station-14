@@ -60,6 +60,7 @@
     flavors:
     - fiber
   - type: ToolRefinable
+    gib: true
     refineResult:
     - id: FoodMeat
       amount: 4

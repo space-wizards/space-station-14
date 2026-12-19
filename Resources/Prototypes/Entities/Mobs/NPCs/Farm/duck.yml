@@ -50,6 +50,7 @@
       Dead:
         Base: dead-0
   - type: ToolRefinable
+    gib: true
     refineResult:
     - id: FoodMeatDuck
       amount: 1

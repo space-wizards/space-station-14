@@ -62,6 +62,7 @@
       Dead:
         Base: dead
   - type: ToolRefinable
+    gib: true
     refineResult:
     - id: FoodMeatXeno
   - type: Bloodstream

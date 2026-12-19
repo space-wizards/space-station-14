@@ -157,6 +157,7 @@
       Dead:
         Base: dead
   - type: ToolRefinable
+    gib: true
     refineResult:
     - id: FoodMeatTomato
       amount: 2
