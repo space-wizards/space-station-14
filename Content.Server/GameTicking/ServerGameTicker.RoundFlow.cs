@@ -329,7 +329,6 @@ public sealed partial class ServerGameTicker
 
         var readyPlayers = new List<ICommonSession>();
         var readyPlayerProfiles = new Dictionary<NetUserId, HumanoidCharacterProfile>();
-        var autoDeAdmin = Cfg.GetCVar(CCVars.AdminDeadminOnJoin);
         foreach (var (userId, status) in _playerGameStatuses)
         {
             if (LobbyEnabled && status != PlayerGameStatus.ReadyToPlay)
@@ -337,11 +336,6 @@ public sealed partial class ServerGameTicker
 
             if (!_playerManager.TryGetSessionById(userId, out var session))
                 continue;
-
-            if (autoDeAdmin && _adminManager.IsAdmin(session))
-            {
-                _adminManager.DeAdmin(session);
-            }
 #if DEBUG
             DebugTools.Assert(_userDb.IsLoadComplete(session), $"Player was readied up but didn't have user DB data loaded yet??");
 #endif
