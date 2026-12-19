@@ -31,6 +31,11 @@
   copyright: "Taken from tgstation at https://github.com/tgstation/tgstation/commit/948ad3dd5b22803a01cd74c27f37e509dc61395b"
   source: "https://github.com/tgstation/tgstation/blob/948ad3dd5b22803a01cd74c27f37e509dc61395b/sound/voice/moth/moth_death.ogg"
 
+- files: "sec_death.ogg"
+  license: "CC-BY-SA-3.0"
+  copyright: "Taken from tgstation at https://github.com/tgstation/tgstation/commit/13ab27ce609ca2a2825c60c24f88e9b3865f677a"
+  source: "https://github.com/tgstation/tgstation/commit/13ab27ce609ca2a2825c60c24f88e9b3865f677a"
+
 - files:
   - vox_DeathGasp.ogg
   - vox_gasp.ogg
