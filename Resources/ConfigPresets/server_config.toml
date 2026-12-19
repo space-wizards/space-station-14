@@ -36,6 +36,10 @@ role_timers = true
 ipintel_enabled = false
 # Required contact email to use IPIntel.
 ipintel_contact_email = ""
+# Which service to ask: "getipintel" or "vpndetection" (https://vpndetection.io, which needs no contact email).
+ipintel_provider = "getipintel"
+# Optional key for "vpndetection". Its VPN flag needs a free key, and an answer without the flag counts as unknown.
+ipintel_vpndetection_key = ""
 # IPIntel score to reject connections.
 ipintel_bad_rating = 0.95
 
