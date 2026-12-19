@@ -2,11 +2,11 @@ using System.Linq;
 using System.Text.Json.Serialization;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Prototypes;
+using Content.Shared.Damage.Systems;
 using Content.Shared.FixedPoint;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 using Robust.Shared.Serialization;
-using Robust.Shared.Serialization.TypeSerializers.Implementations.Generic;
 
 namespace Content.Shared.Damage
 {
@@ -22,6 +22,9 @@ namespace Content.Shared.Damage
     {
         /// <summary>
         ///     Main DamageSpecifier dictionary. Most DamageSpecifier functions exist to somehow modifying this.
+        ///     Depending on the damage model used this may only report the current damage and changing
+        ///     this value may not reflect dealing or healing damage.
+        ///     Use <see cref="DamageableSystem.TryChangeDamage"/> to actually change the damage of an entity.
         /// </summary>
         [DataField("types")]
         public Dictionary<ProtoId<DamageTypePrototype>, FixedPoint2> DamageDict { get; set; } = new();
@@ -44,15 +47,31 @@ namespace Content.Shared.Damage
         }
 
         /// <summary>
-        /// Returns true if the specifier contains any positive damage values.
-        /// Differs from <see cref="Empty"/> as a damage specifier might contain entries with zeroes.
-        /// This also returns false if the specifier only contains negative values.
+        ///     Returns true if the specifier contains any positive damage values.
+        ///     Differs from <see cref="Empty"/> as a damage specifier might contain entries with zeroes.
+        ///     This also returns false if the specifier only contains negative values.
         /// </summary>
         public bool AnyPositive()
         {
             foreach (var value in DamageDict.Values)
             {
                 if (value > FixedPoint2.Zero)
+                    return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        ///     Returns true if the specifier contains any negative damage values.
+        ///     Differs from <see cref="Empty"/> as a damage specifier might contain entries with zeroes.
+        ///     This also returns false if the specifier only contains positive values.
+        /// </summary>
+        public bool AnyNegative()
+        {
+            foreach (var value in DamageDict.Values)
+            {
+                if (value < FixedPoint2.Zero)
                     return true;
             }
 
