@@ -45,7 +45,7 @@ entities:
         path: /Audio/Effects/alert.ogg
     - type: DeviceNetwork
       deviceNets:
-      - Private
+      - Global
       transmitFrequencyId: ArrivalsShuttleTimer
     - type: TileHistory
       chunkHistory: {}

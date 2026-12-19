@@ -85,7 +85,7 @@
   - type: DeviceNetworkRequiresPower
   - type: DeviceNetwork
     deviceNets:
-    - Wireless
+    - Global
     receiveFrequencyId: Fax
     transmitFrequencyId: Fax
   - type: RequireProjectileTarget

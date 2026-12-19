@@ -69,7 +69,7 @@ entities:
       dampingModifier: 0.25
     - type: DeviceNetwork
       deviceNets:
-      - Private
+      - Global
       transmitFrequencyId: ArrivalsShuttleTimer
       deviceLists: []
       configurators: []

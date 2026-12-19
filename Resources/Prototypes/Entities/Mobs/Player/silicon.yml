@@ -66,6 +66,7 @@
   - type: DeviceNetwork
     deviceNets:
     - Wireless
+    - Global
     receiveFrequencyId: CrewMonitor
     transmitFrequencyId: ShuttleTimer
   - type: RadarConsole

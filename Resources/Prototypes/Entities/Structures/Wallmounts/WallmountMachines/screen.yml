@@ -54,5 +54,5 @@
   components:
   - type: DeviceNetwork
     deviceNets:
-    - Private
+    - Global
     receiveFrequencyId: ArrivalsShuttleTimer
