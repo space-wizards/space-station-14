@@ -1,12 +1,9 @@
 using System.Numerics;
 using Content.Shared.Conveyor;
 using Content.Shared.Gravity;
-using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Events;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Stacks;
-using Robust.Shared.Collections;
-using Robust.Shared.Map;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Controllers;
@@ -18,7 +15,6 @@ namespace Content.Shared.Physics.Controllers;
 
 public abstract partial class SharedConveyorController : VirtualController
 {
-    [Dependency] protected IMapManager MapManager = default!;
     [Dependency] private IParallelManager _parallel = default!;
     [Dependency] private CollisionWakeSystem _wake = default!;
     [Dependency] protected EntityLookupSystem Lookup = default!;
@@ -37,6 +33,9 @@ public abstract partial class SharedConveyorController : VirtualController
     [Dependency] protected EntityQuery<TransformComponent> XformQuery = default!;
 
     protected HashSet<EntityUid> Intersecting = new();
+
+    // So I don't need to recalculate this every time, it's used for corner conveyors to turn 90 degrees instead of 180.
+    private const float HalfPI = MathF.PI / 2f;
 
     public override void Initialize()
     {
@@ -290,7 +289,14 @@ public abstract partial class SharedConveyorController : VirtualController
         conveyorRot += bestConveyor.Comp!.Angle;
 
         if (comp.State == ConveyorState.Reverse)
-            conveyorRot += MathF.PI;
+        {
+            conveyorRot += comp.CornerDirection switch
+            {
+                ConveyorCornerDirection.Left => HalfPI,
+                ConveyorCornerDirection.Right => -HalfPI,
+                _ => MathF.PI
+            };
+        }
 
         var conveyorDirection = conveyorRot.ToWorldVec();
         direction = conveyorDirection;

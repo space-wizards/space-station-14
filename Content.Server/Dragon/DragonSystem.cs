@@ -12,6 +12,7 @@ using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Systems;
 using Content.Shared.NPC.Systems;
+using Content.Shared.StatusEffectNew;
 using Content.Shared.Zombies;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Map;
@@ -23,7 +24,7 @@ public sealed partial class DragonSystem : EntitySystem
 {
     [Dependency] private CarpRiftsConditionSystem _carpRifts = default!;
     [Dependency] private SharedMindSystem _mind = default!;
-    [Dependency] private MovementSpeedModifierSystem _movement = default!;
+    [Dependency] private MovementModStatusSystem _movementMod = default!;
     [Dependency] private NpcFactionSystem _faction = default!;
     [Dependency] private PopupSystem _popup = default!;
     [Dependency] private SharedActionsSystem _actions = default!;
@@ -34,6 +35,7 @@ public sealed partial class DragonSystem : EntitySystem
     [Dependency] private TurfSystem _turf = default!;
     [Dependency] private GibbingSystem _gibbing = default!;
     [Dependency] private SmokeSystem _smoke = default!;
+    [Dependency] private StatusEffectsSystem _status = default!;
 
     [Dependency] private EntityQuery<CarpRiftsConditionComponent> _carpRiftsConditionQuery = default!;
 
@@ -49,18 +51,6 @@ public sealed partial class DragonSystem : EntitySystem
 
     private const int RiftsAllowed = 3;
 
-    public override void Initialize()
-    {
-        base.Initialize();
-
-        SubscribeLocalEvent<DragonComponent, MapInitEvent>(OnInit);
-        SubscribeLocalEvent<DragonComponent, ComponentShutdown>(OnShutdown);
-        SubscribeLocalEvent<DragonComponent, DragonSpawnRiftActionEvent>(OnSpawnRift);
-        SubscribeLocalEvent<DragonComponent, RefreshMovementSpeedModifiersEvent>(OnDragonMove);
-        SubscribeLocalEvent<DragonComponent, MobStateChangedEvent>(OnMobStateChanged);
-        SubscribeLocalEvent<DragonComponent, EntityZombifiedEvent>(OnZombified);
-    }
-
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
@@ -68,18 +58,6 @@ public sealed partial class DragonSystem : EntitySystem
         var query = EntityQueryEnumerator<DragonComponent>();
         while (query.MoveNext(out var uid, out var comp))
         {
-            if (comp.WeakenedAccumulator > 0f)
-            {
-                comp.WeakenedAccumulator -= frameTime;
-
-                // No longer weakened.
-                if (comp.WeakenedAccumulator < 0f)
-                {
-                    comp.WeakenedAccumulator = 0f;
-                    _movement.RefreshMovementSpeedModifiers(uid);
-                }
-            }
-
             // At max rifts
             if (comp.Rifts.Count >= RiftsAllowed)
                 continue;
@@ -111,20 +89,23 @@ public sealed partial class DragonSystem : EntitySystem
         }
     }
 
+    [SubscribeLocalEvent]
     private void OnInit(EntityUid uid, DragonComponent component, MapInitEvent args)
     {
         Roar(uid, component);
         _actions.AddAction(uid, ref component.SpawnRiftActionEntity, component.SpawnRiftAction);
     }
 
-    private void OnShutdown(EntityUid uid, DragonComponent component, ComponentShutdown args)
+    [SubscribeLocalEvent]
+    private void OnShutdown(EntityUid uid, DragonComponent component, ref ComponentShutdown args)
     {
         DeleteRifts(uid, false, component);
     }
 
+    [SubscribeLocalEvent]
     private void OnSpawnRift(EntityUid uid, DragonComponent component, DragonSpawnRiftActionEvent args)
     {
-        if (component.Weakened)
+        if (_status.HasStatusEffect(uid, MovementModStatusSystem.StatusEffectWeakened))
         {
             _popup.PopupEntity(Loc.GetString("carp-rift-weakened"), uid, uid);
             return;
@@ -161,8 +142,10 @@ public sealed partial class DragonSystem : EntitySystem
             }
         }
 
+        var position = _transform.GetWorldPosition(xform);
+
         // cant put a rift on solars
-        foreach (var tile in _map.GetTilesIntersecting(xform.GridUid.Value, grid, new Circle(_transform.GetWorldPosition(xform), RiftTileRadius), false))
+        foreach (var tile in _map.GetTilesIntersecting(xform.GridUid.Value, grid, new Circle(position, RiftTileRadius), false))
         {
             if (!_turf.IsSpace(tile))
                 continue;
@@ -171,22 +154,13 @@ public sealed partial class DragonSystem : EntitySystem
             return;
         }
 
-        var carpUid = Spawn(component.RiftPrototype, _transform.GetMapCoordinates(uid, xform: xform));
-        Transform(carpUid).LocalRotation = Angle.Zero;
+        var carpUid = Spawn(component.RiftPrototype, new MapCoordinates(position, xform.MapID), rotation: Transform(xform.GridUid.Value).LocalRotation);
 
         component.Rifts.Add(carpUid);
         Comp<DragonRiftComponent>(carpUid).Dragon = uid;
     }
 
-    // TODO: just make this a move speed modifier component???
-    private void OnDragonMove(EntityUid uid, DragonComponent component, RefreshMovementSpeedModifiersEvent args)
-    {
-        if (component.Weakened)
-        {
-            args.ModifySpeed(0.5f, 0.5f);
-        }
-    }
-
+    [SubscribeLocalEvent]
     private void OnMobStateChanged(EntityUid uid, DragonComponent component, MobStateChangedEvent args)
     {
         // Deletes all rifts after dying
@@ -200,6 +174,7 @@ public sealed partial class DragonSystem : EntitySystem
         DeleteRifts(uid, false, component);
     }
 
+    [SubscribeLocalEvent]
     private void OnZombified(Entity<DragonComponent> ent, ref EntityZombifiedEvent args)
     {
         // prevent carp attacking zombie dragon
@@ -278,9 +253,10 @@ public sealed partial class DragonSystem : EntitySystem
         if (!Resolve(uid, ref comp))
             return;
 
-        // We can't predict the rift being destroyed anyway so no point adding weakened to shared.
-        comp.WeakenedAccumulator = comp.WeakenedDuration;
-        _movement.RefreshMovementSpeedModifiers(uid);
+        if (_status.HasStatusEffect(uid, MovementModStatusSystem.StatusEffectWeakened))
+            return;
+
+        _movementMod.TryUpdateMovementSpeedModDuration(uid, MovementModStatusSystem.StatusEffectWeakened, TimeSpan.FromSeconds(comp.WeakenedDuration), comp.WeakenedSlowdown);
         _popup.PopupEntity(Loc.GetString("carp-rift-destroyed"), uid, uid);
     }
 }

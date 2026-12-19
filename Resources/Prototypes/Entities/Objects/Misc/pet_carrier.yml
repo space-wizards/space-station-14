@@ -33,10 +33,14 @@
         - ItemMask
   - type: EntityStorage
     capacity: 1
-    airtight: false
     whitelist:
       tags:
         - VimPilot # If it can fit in a Vim it can fit in a pet carrier.
+  - type: ContainerAir
+    airVolume: 200
+    air:
+      volume: 200
+    airtight: false
   - type: Weldable
   - type: ResistLocker
   - type: PlaceableSurface
@@ -47,12 +51,12 @@
     damageContainer: Inorganic
   - type: Destructible
     thresholds:
-      - trigger:
-          !type:DamageTrigger
-          damage: 50
-        behaviors:
-          - !type:DoActsBehavior
-            acts: ["Destruction"]
+    - trigger:
+        !type:DamageTrigger
+        damage: 50
+      behaviors:
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
   - type: Appearance
   - type: EntityStorageVisuals
     stateDoorOpen: pet_carrier_open

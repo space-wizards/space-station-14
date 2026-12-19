@@ -23,56 +23,49 @@ public sealed partial class KudzuSystem : EntitySystem
 
     private static readonly ProtoId<EdgeSpreaderPrototype> KudzuGroup = "Kudzu";
 
-    /// <inheritdoc/>
-    public override void Initialize()
-    {
-        SubscribeLocalEvent<KudzuComponent, ComponentStartup>(SetupKudzu);
-        SubscribeLocalEvent<KudzuComponent, SpreadNeighborsEvent>(OnKudzuSpread);
-        SubscribeLocalEvent<KudzuComponent, DamageChangedEvent>(OnDamageChanged);
-    }
-
-    private void OnDamageChanged(EntityUid uid, KudzuComponent component, DamageChangedEvent args)
+    [SubscribeLocalEvent]
+    private void OnDamageChanged(Entity<KudzuComponent> ent, ref DamageChangedEvent args)
     {
         // Every time we take any damage, we reduce growth depending on all damage over the growth impact
         // so the kudzu gets slower growing the more it is hurt.
-        var growthDamage = (int) (_damageable.GetTotalDamage((uid, args.Damageable)) / component.GrowthHealth);
+        var growthDamage = (int)(_damageable.GetTotalDamage((ent, args.Damageable)) / ent.Comp.GrowthHealth);
         if (growthDamage > 0)
         {
-            if (!EnsureComp<GrowingKudzuComponent>(uid, out _))
-                component.GrowthLevel = 3;
+            if (!EnsureComp<GrowingKudzuComponent>(ent, out _))
+                ent.Comp.GrowthLevel = 3;
 
-            var oldLevel = component.GrowthLevel;
-            component.GrowthLevel = Math.Max(1, component.GrowthLevel - growthDamage);
+            var oldLevel = ent.Comp.GrowthLevel;
+            ent.Comp.GrowthLevel = Math.Max(1, ent.Comp.GrowthLevel - growthDamage);
 
-            if (oldLevel != component.GrowthLevel)
+            if (oldLevel != ent.Comp.GrowthLevel)
             {
-                if (TryComp<AppearanceComponent>(uid, out var appearance))
-                    _appearance.SetData(uid, KudzuVisuals.GrowthLevel, component.GrowthLevel, appearance);
+                if (TryComp<AppearanceComponent>(ent, out var appearance))
+                    _appearance.SetData(ent, KudzuVisuals.GrowthLevel, ent.Comp.GrowthLevel, appearance);
 
-                UpdateOcclusion(uid, component);
+                UpdateOcclusion(uid, ent.Comp);
             }
         }
     }
 
     private void OnKudzuSpread(EntityUid uid, KudzuComponent component, ref SpreadNeighborsEvent args)
     {
-        if (component.GrowthLevel < 3)
+        if (ent.Comp.GrowthLevel < 3)
             return;
 
         if (args.NeighborFreeTiles.Count == 0)
         {
-            RemCompDeferred<ActiveEdgeSpreaderComponent>(uid);
+            RemCompDeferred<ActiveEdgeSpreaderComponent>(ent);
             return;
         }
 
-        if (!_robustRandom.Prob(component.SpreadChance))
+        if (!_robustRandom.Prob(ent.Comp.SpreadChance))
             return;
 
-        var prototype = MetaData(uid).EntityPrototype?.ID;
+        var prototype = MetaData(ent).EntityPrototype?.ID;
 
         if (prototype == null)
         {
-            RemCompDeferred<ActiveEdgeSpreaderComponent>(uid);
+            RemCompDeferred<ActiveEdgeSpreaderComponent>(ent);
             return;
         }
 
@@ -88,15 +81,14 @@ public sealed partial class KudzuSystem : EntitySystem
         }
     }
 
-    private void SetupKudzu(EntityUid uid, KudzuComponent component, ComponentStartup args)
+    [SubscribeLocalEvent]
+    private void SetupKudzu(Entity<KudzuComponent> ent, ref ComponentStartup args)
     {
-        if (!TryComp<AppearanceComponent>(uid, out var appearance))
-        {
+        if (!_appearanceQuery.TryComp(ent, out var appearance))
             return;
-        }
 
-        _appearance.SetData(uid, KudzuVisuals.Variant, _robustRandom.Next(1, component.SpriteVariants), appearance);
-        _appearance.SetData(uid, KudzuVisuals.GrowthLevel, 1, appearance);
+        _appearance.SetData(ent, KudzuVisuals.Variant, _robustRandom.Next(1, ent.Comp.SpriteVariants), appearance);
+        _appearance.SetData(ent, KudzuVisuals.GrowthLevel, 1, appearance);
 
         UpdateOcclusion(uid, component);
     }
@@ -167,10 +159,7 @@ public sealed partial class KudzuSystem : EntitySystem
                 RemCompDeferred(uid, grow);
             }
 
-            if (_appearanceQuery.TryGetComponent(uid, out var appearance))
-            {
-                _appearance.SetData(uid, KudzuVisuals.GrowthLevel, kudzu.GrowthLevel, appearance);
-            }
+            _appearance.SetData(uid, KudzuVisuals.GrowthLevel, kudzu.GrowthLevel);
 
             UpdateOcclusion(uid, kudzu);
         }

@@ -38,7 +38,8 @@ namespace Content.Server.Database
             IConfigurationManager cfg,
             bool synchronous,
             ISawmill opsLog,
-            ISerializationManager serialization)
+            ISerializationManager serialization,
+            bool snapshot)
             : base(opsLog, serialization)
         {
             _options = options;
@@ -51,7 +52,12 @@ namespace Content.Server.Database
 
             if (synchronous)
             {
-                prefsCtx.Database.Migrate();
+                // EnsureCreated means you can't apply migrations later, fine for tests
+                if (snapshot)
+                    prefsCtx.Database.EnsureCreated();
+                else
+                    prefsCtx.Database.Migrate();
+
                 _dbReadyTask = Task.CompletedTask;
                 prefsCtx.Dispose();
             }
@@ -65,6 +71,24 @@ namespace Content.Server.Database
             }
 
             cfg.OnValueChanged(CCVars.DatabaseSqliteDelay, v => _msDelay = v, true);
+        }
+
+        protected override Task UpsertIPIntelCacheCore(
+            ServerDbContext db,
+            DateTime time,
+            IPAddress ip,
+            float score)
+        {
+            var address = ip.ToString();
+
+            return db.Database.ExecuteSqlAsync($"""
+                INSERT INTO ipintel_cache (address, time, score)
+                VALUES ({address}, {time}, {score})
+                ON CONFLICT (address) DO UPDATE
+                SET
+                    time = excluded.time,
+                    score = excluded.score;
+                """);
         }
 
         #region Ban
