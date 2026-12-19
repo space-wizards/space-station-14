@@ -14,10 +14,11 @@ public sealed partial class InjurableSystem : DamageModelSystemBase<InjurableCom
     protected override void OnDamageDealt(Entity<InjurableComponent> ent, ref DamageDealtEvent args)
     {
         var damageDone = new DamageSpecifier();
+        var damageable = DamageableQuery.Comp(ent);
 
         damageDone.DamageDict.EnsureCapacity(args.Damage.DamageDict.Count);
 
-        var dict = args.Damageable.Damage.DamageDict;
+        var dict = damageable.Damage.DamageDict;
         foreach (var (type, value) in args.Damage.DamageDict)
         {
             if (!Damageable.SupportsType(ent.Comp.DamageContainer, type))
@@ -33,7 +34,7 @@ public sealed partial class InjurableSystem : DamageModelSystemBase<InjurableCom
         }
 
         if (!damageDone.Empty)
-            Damageable.OnEntityDamageChanged((ent, args.Damageable), damageDone, args.InterruptsDoAfters, args.Origin);
+            Damageable.OnEntityDamageChanged((ent, damageable), damageDone, args.InterruptsDoAfters, args.Origin);
     }
 
     protected override void OnClearAllDamage(Entity<InjurableComponent> ent, ref ClearAllDamageEvent args)
