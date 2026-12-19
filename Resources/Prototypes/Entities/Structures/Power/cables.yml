@@ -263,3 +263,22 @@
   - type: Tag
     tags:
     - ExCable
+
+- type: entity
+  id: VisibleCableExtensionLV
+  categories: [ HideSpawnMenu, DoNotMap ]
+  save: false
+  components:
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    sprite: Structures/Power/Cables/extension_cable.rsi
+    state: extensioncable_1
+    drawdepth: LowFloors
+    color: "#00800066"
+  - type: Appearance
+    netsync: false
+  - type: SubFloorHide
+  - type: Tag
+    tags:
+    - HideContextMenu
