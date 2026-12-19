@@ -3,7 +3,13 @@
   id: BaseSpeciesLayers
   components:
   - type: Sprite
-    layers:
+    layers: # Make sure any changes here also get reflected in BaseMobDirectionalLayers
+    # Southwards-facing layer order:
+    # Things "behind" the character
+    - map: [ "enum.HumanoidVisualLayers.Tail" ]
+    - map: [ "enum.HumanoidVisualLayers.TailOverlay" ]
+    - map: [ "suitstorage" ]
+    - map: [ "back" ]
     # Torso
     - map: [ "enum.HumanoidVisualLayers.Chest" ]
 
@@ -20,21 +26,21 @@
     - map: [ "enum.HumanoidVisualLayers.RLeg" ]
     - map: [ "enum.HumanoidVisualLayers.LLeg" ]
 
+    # Extremities
+    - map: [ "enum.HumanoidVisualLayers.LFoot" ]
+    - map: [ "enum.HumanoidVisualLayers.RFoot" ]
+    - map: [ "enum.HumanoidVisualLayers.LHand" ]
+    - map: [ "enum.HumanoidVisualLayers.RHand" ]
+
     # Underwear & clothing
     - map: [ "enum.HumanoidVisualLayers.UndergarmentBottom" ]
     - map: [ "enum.HumanoidVisualLayers.UndergarmentTop" ]
-    - map: ["jumpsuit"]
-
-    # Extremities
-    - map: ["enum.HumanoidVisualLayers.LFoot"]
-    - map: ["enum.HumanoidVisualLayers.RFoot"]
-    - map: ["enum.HumanoidVisualLayers.LHand"]
-    - map: ["enum.HumanoidVisualLayers.RHand"]
+    - map: [ "jumpsuit" ]
 
     # Stuff that goes over the body but below equipment
-    - map: ["enum.HumanoidVisualLayers.Overlay"]
+    - map: [ "enum.HumanoidVisualLayers.Overlay" ]
 
-    # More equipment
+    # Equipment
     - map: [ "gloves" ]
     - map: [ "shoes" ]
     - map: [ "ears" ]
@@ -42,9 +48,7 @@
     - map: [ "belt" ]
     - map: [ "id" ]
     - map: [ "outerClothing" ]
-    - map: [ "back" ]
     - map: [ "neck" ]
-    - map: [ "suitstorage" ]
 
     # Stuff that goes in front of equipment
     - map: [ "enum.HumanoidVisualLayers.SnoutCover" ]
@@ -52,8 +56,6 @@
     - map: [ "enum.HumanoidVisualLayers.Hair" ]
     - map: [ "enum.HumanoidVisualLayers.HeadSide" ]
     - map: [ "enum.HumanoidVisualLayers.HeadTop" ]
-    - map: [ "enum.HumanoidVisualLayers.Tail" ]
-    - map: [ "enum.HumanoidVisualLayers.TailOverlay" ]
 
     # Stuff that goes in front of stuff that goes in front of equipment
     - map: [ "mask" ]
@@ -62,7 +64,7 @@
     - map: [ "pocket2" ]
 
     # Extra stuff
-    - map: ["enum.HumanoidVisualLayers.Handcuffs"]
+    - map: [ "enum.HumanoidVisualLayers.Handcuffs" ]
       color: "#ffffff"
       sprite: Objects/Misc/handcuffs.rsi
       state: body-overlay-2
@@ -73,6 +75,7 @@
   parent:
   - InventoryBase
   - BaseSpeciesLayers
+  - BaseMobDirectionalLayers
   abstract: true
   save: false
   components:
@@ -97,3 +100,134 @@
       ArmRight: [HandRight]
       LegLeft: [FootLeft]
       LegRight: [FootRight]
+
+- type: entity
+  id: BaseMobDirectionalLayers
+  abstract: true
+  save: false
+  components:
+  - type: SpriteDirectionLayering
+    directionLayers:
+      North:
+      - enum.HumanoidVisualLayers.Snout
+      - enum.HumanoidVisualLayers.SnoutCover
+      - enum.HumanoidVisualLayers.Head
+      - enum.HumanoidVisualLayers.Chest
+      - enum.HumanoidVisualLayers.Eyes
+      - enum.HumanoidVisualLayers.Eyelids
+      - enum.HumanoidVisualLayers.OverEyes
+      - enum.HumanoidVisualLayers.RArm
+      - enum.HumanoidVisualLayers.LArm
+      - enum.HumanoidVisualLayers.RLeg
+      - enum.HumanoidVisualLayers.LLeg
+      - enum.HumanoidVisualLayers.LFoot
+      - enum.HumanoidVisualLayers.RFoot
+      - enum.HumanoidVisualLayers.LHand
+      - enum.HumanoidVisualLayers.RHand
+      - enum.HumanoidVisualLayers.UndergarmentBottom
+      - enum.HumanoidVisualLayers.UndergarmentTop
+      - enum.HumanoidVisualLayers.Overlay
+      - suitstorage
+      - jumpsuit
+      - gloves
+      - shoes
+      - ears
+      - eyes
+      - belt
+      - id
+      - outerClothing
+      - back
+      - neck
+      - enum.HumanoidVisualLayers.FacialHair
+      - enum.HumanoidVisualLayers.Hair
+      - enum.HumanoidVisualLayers.HeadSide
+      - enum.HumanoidVisualLayers.HeadTop
+      - mask
+      - head
+      - pocket1
+      - pocket2
+      - enum.HumanoidVisualLayers.Handcuffs
+      - enum.HumanoidVisualLayers.Tail
+      - enum.HumanoidVisualLayers.TailOverlay
+      East:
+      - enum.HumanoidVisualLayers.Chest
+      - enum.HumanoidVisualLayers.Head
+      - enum.HumanoidVisualLayers.Snout
+      - enum.HumanoidVisualLayers.SnoutCover
+      - enum.HumanoidVisualLayers.Eyes
+      - enum.HumanoidVisualLayers.Eyelids
+      - enum.HumanoidVisualLayers.OverEyes
+      - enum.HumanoidVisualLayers.LArm
+      - enum.HumanoidVisualLayers.LLeg
+      - enum.HumanoidVisualLayers.LFoot
+      - enum.HumanoidVisualLayers.LHand
+      - enum.HumanoidVisualLayers.RArm
+      - enum.HumanoidVisualLayers.RLeg
+      - enum.HumanoidVisualLayers.RFoot
+      - enum.HumanoidVisualLayers.UndergarmentBottom
+      - enum.HumanoidVisualLayers.UndergarmentTop
+      - enum.HumanoidVisualLayers.Overlay
+      - suitstorage
+      - jumpsuit
+      - enum.HumanoidVisualLayers.RHand
+      - gloves
+      - shoes
+      - ears
+      - eyes
+      - belt
+      - id
+      - outerClothing
+      - back
+      - neck
+      - enum.HumanoidVisualLayers.FacialHair
+      - enum.HumanoidVisualLayers.Hair
+      - enum.HumanoidVisualLayers.HeadSide
+      - enum.HumanoidVisualLayers.HeadTop
+      - mask
+      - head
+      - pocket1
+      - pocket2
+      - enum.HumanoidVisualLayers.Handcuffs
+      - enum.HumanoidVisualLayers.Tail
+      - enum.HumanoidVisualLayers.TailOverlay
+      West:
+      - enum.HumanoidVisualLayers.Chest
+      - enum.HumanoidVisualLayers.Head
+      - enum.HumanoidVisualLayers.Snout
+      - enum.HumanoidVisualLayers.SnoutCover
+      - enum.HumanoidVisualLayers.Eyes
+      - enum.HumanoidVisualLayers.Eyelids
+      - enum.HumanoidVisualLayers.OverEyes
+      - enum.HumanoidVisualLayers.RArm
+      - enum.HumanoidVisualLayers.RLeg
+      - enum.HumanoidVisualLayers.RFoot
+      - enum.HumanoidVisualLayers.RHand
+      - enum.HumanoidVisualLayers.LArm
+      - enum.HumanoidVisualLayers.LLeg
+      - enum.HumanoidVisualLayers.LFoot
+      - enum.HumanoidVisualLayers.UndergarmentBottom
+      - enum.HumanoidVisualLayers.UndergarmentTop
+      - enum.HumanoidVisualLayers.Overlay
+      - suitstorage
+      - jumpsuit
+      - enum.HumanoidVisualLayers.LHand
+      - gloves
+      - shoes
+      - ears
+      - eyes
+      - belt
+      - id
+      - outerClothing
+      - back
+      - neck
+      - enum.HumanoidVisualLayers.FacialHair
+      - enum.HumanoidVisualLayers.Hair
+      - enum.HumanoidVisualLayers.HeadSide
+      - enum.HumanoidVisualLayers.HeadTop
+      - mask
+      - head
+      - pocket1
+      - pocket2
+      - enum.HumanoidVisualLayers.Handcuffs
+      - enum.HumanoidVisualLayers.Tail
+      - enum.HumanoidVisualLayers.TailOverlay
