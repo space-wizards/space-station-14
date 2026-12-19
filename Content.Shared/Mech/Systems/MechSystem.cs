@@ -7,6 +7,8 @@ using Content.Shared.DoAfter;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Components;
 using Content.Shared.Mech.Components;
+using Content.Shared.Movement.Components;
+using Content.Shared.Movement.Events;
 using Content.Shared.Popups;
 using Content.Shared.Power;
 using Content.Shared.Power.EntitySystems;
@@ -22,8 +24,8 @@ using Content.Shared.Vehicle.Systems;
 using Content.Shared.Verbs;
 using Content.Shared.Weapons.Melee;
 using Content.Shared.Whitelist;
-using Robust.Shared.Audio.Systems;
 using Content.Shared.Wires;
+using Robust.Shared.Audio.Systems;
 using Robust.Shared.Collections;
 using Robust.Shared.Containers;
 using Robust.Shared.Network;
@@ -64,24 +66,27 @@ public abstract partial class MechSystem : EntitySystem
     }
 
     [SubscribeLocalEvent]
+    private void OnMechMoveInput(Entity<MechComponent> ent, ref MoveInputEvent args)
+    {
+        UpdateMovementPowerDraw(ent);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnMechCanMoveUpdated(Entity<MechComponent> ent, ref CanMoveUpdatedEvent args)
+    {
+        UpdateMovementPowerDraw(ent);
+    }
+
+    [SubscribeLocalEvent]
     private void OnPowerCellChanged(Entity<MechComponent> ent, ref PowerCellChangedEvent args)
     {
-        UpdateMechBatteryState(ent.Owner, ent.Comp);
+        Vehicle.RefreshCanRun(ent.Owner);
     }
 
     [SubscribeLocalEvent]
     private void OnBatteryStateChanged(Entity<MechComponent> ent, ref BatteryStateChangedEvent args)
     {
-        UpdateMechBatteryState(ent.Owner, ent.Comp);
-    }
-
-    [SubscribeLocalEvent]
-    private void OnBatteryChargeChanged(Entity<PowerCellSlotComponent> ent, ref ChargeChangedEvent args)
-    {
-        if (!TryComp<MechComponent>(ent.Owner, out var mech))
-            return;
-
-        UpdateMechBatteryState(ent.Owner, mech);
+        Vehicle.RefreshCanRun(ent.Owner);
     }
 
     [SubscribeLocalEvent]
@@ -128,12 +133,6 @@ public abstract partial class MechSystem : EntitySystem
             return;
 
         args.Handled = RemoveBattery(mech);
-    }
-
-    private void UpdateMechBatteryState(EntityUid uid, MechComponent mech)
-    {
-        Vehicle.RefreshCanRun(uid);
-        UpdateUserInterface(uid, mech);
     }
 
     [SubscribeLocalEvent]
@@ -357,12 +356,30 @@ public abstract partial class MechSystem : EntitySystem
 
         UpdateAppearance(ent);
         UpdateUserInterface(ent, ent);
+        UpdateMovementPowerDraw(ent);
 
         if (args.NewOperator is not null || args.OldOperator is null)
             return;
 
         _userInterface.CloseUi(ent.Owner, MechUiKey.Key);
         _userInterface.CloseUi(ent.Owner, MechUiKey.EquipmentRadial);
+    }
+
+    private void UpdateMovementPowerDraw(Entity<MechComponent> ent)
+    {
+        if (!TryComp<PowerCellDrawComponent>(ent, out var draw))
+            return;
+
+        var enabled = TryComp<InputMoverComponent>(ent, out var mover) &&
+                      mover is { HasDirectionalMovement: true, CanMove: true } &&
+                      Vehicle.GetOperatorOrNull(ent.Owner) is { } operatorUid &&
+                      TryComp<InputMoverComponent>(operatorUid, out var operatorMover) &&
+                      operatorMover.CanMove;
+
+        if (draw.Enabled == enabled)
+            return;
+
+        _powerCell.SetDrawEnabled(ent.Owner, enabled);
     }
 
     /// <summary>
