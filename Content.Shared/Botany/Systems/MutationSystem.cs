@@ -1,10 +1,11 @@
-using System.Linq;
 using Content.Shared.Atmos;
 using Content.Shared.Botany.Components;
 using Content.Shared.Botany.Events;
 using Content.Shared.Botany.Traits.Components;
 using Content.Shared.Chemistry.Reagent;
+using Content.Shared.EntityConditions;
 using Content.Shared.EntityEffects;
+using Content.Shared.EntityEffects.Effects.Botany;
 using JetBrains.Annotations;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
@@ -26,9 +27,50 @@ public sealed partial class PlantMutationSystem : EntitySystem
     [Dependency] private PlantSystem _plant = default!;
     [Dependency] private PlantTraySystem _plantTray = default!;
     [Dependency] private SharedEntityEffectsSystem _entityEffects = default!;
+    [Dependency] private SharedEntityConditionsSystem _conditions = default!;
 
     [Dependency] private EntityQuery<PlantChemicalsComponent> _chemicalsQuery;
     [Dependency] private EntityQuery<PlantComponent> _plantQuery;
+
+    /// <summary>
+    /// Resolves mutation data from overrides, checks the plant override, then the passed override (from mutation list), and finally uses the original prototype for default values.
+    /// </summary>
+    [PublicAPI]
+    public static ResolvedPlantMutation ResolveMutation(
+        RandomPlantMutationOverride mutation,
+        PlantComponent plant,
+        IPrototypeManager prototypes)
+    {
+        var prototype = prototypes.Index(mutation.Prototype);
+        plant.MutationOverrides.TryGetValue(mutation.Prototype, out var plantOverride);
+
+        return new ResolvedPlantMutation(
+            plantOverride?.Name ?? mutation.Name ?? prototype.Name,
+            plantOverride?.Description ?? mutation.Description ?? prototype.Description,
+            plantOverride?.Effect ?? mutation.Effect ?? prototype.Effect,
+            plantOverride?.Conditions ?? mutation.Conditions ?? prototype.Conditions);
+    }
+
+    /// <summary>
+    /// Lists species this plant can mutate into.
+    /// </summary>
+    [PublicAPI]
+    public static HashSet<EntProtoId> GetSpeciesMutationTargets(PlantComponent plant)
+    {
+        var targets = new HashSet<EntProtoId>();
+        foreach (var mutation in plant.MutationOverrides.Values)
+        {
+            if (mutation.Effect is not PlantMutateSpeciesChange effect)
+                continue;
+
+            foreach (var option in effect.SpeciesOptions)
+            {
+                targets.Add(option.Prototype);
+            }
+        }
+
+        return targets;
+    }
 
     /// <summary>
     /// For each mutation table, go through each mutation.
@@ -41,15 +83,19 @@ public sealed partial class PlantMutationSystem : EntitySystem
             return;
 
         var mutationTable = ProtoMan.Index(mutationTableId);
-        foreach (var mutation in mutationTable.Mutations)
+        foreach (var entry in mutationTable.Mutations)
         {
             var triggers = 0;
-            while (mutation.BaseOdds * severity > triggers) // If the odds are greater than one, potentially trigger the mutation multiple times
+            ResolvedPlantMutation? mutation = null;
+            while (entry.BaseOdds * severity > triggers) // If the odds are greater than one, potentially trigger the mutation multiple times
             {
-                var odds = mutation.BaseOdds * severity - triggers;
+                var odds = entry.BaseOdds * severity - triggers;
                 triggers++;
                 if (Random(Math.Min(odds, 1.0f)))
-                    TryAddMutation(ent, mutation, false);
+                {
+                    mutation ??= ResolveMutation(entry.Mutation, ent.Comp, ProtoMan);
+                    TryAddMutation(ent, mutation.Value, false);
+                }
             }
         }
 
@@ -58,36 +104,27 @@ public sealed partial class PlantMutationSystem : EntitySystem
     }
 
     /// <summary>
-    /// Adds a specific mutation to a plant, applying its immediate plant effect and preventing duplicates.
+    /// Applies a resolved mutation to a plant if its conditions pass.
     /// </summary>
     /// <returns>True if the mutation was applied.</returns>
     [PublicAPI]
-    public bool TryAddMutation(Entity<PlantComponent?> ent, RandomPlantMutation mutation, bool raiseMutationChangedEvent = true)
+    public bool TryAddMutation(Entity<PlantComponent?> ent, ResolvedPlantMutation mutation, bool raiseMutationChangedEvent = true)
     {
         if (!Resolve(ent, ref ent.Comp, false))
             return false;
 
-        // If we already have the mutation don't apply it twice
-        if (mutation.Persists && ent.Comp.Mutations.Any(existingMutation => existingMutation.Name == mutation.Name))
+        if (!_conditions.TryConditions(ent.Owner, mutation.Conditions))
             return false;
 
-        ApplyMutation((ent, ent.Comp), mutation);
+        if (!_entityEffects.TryApplyEffect(ent, mutation.Effect))
+            return false;
+
         if (raiseMutationChangedEvent)
         {
             var ev = new PlantMutationsChangedEvent(ent.Owner);
             RaiseLocalEvent(ref ev);
         }
         return true;
-    }
-
-    private void ApplyMutation(Entity<PlantComponent> ent, RandomPlantMutation mutation)
-    {
-        if (mutation.AppliesToPlant)
-            _entityEffects.TryApplyEffect(ent, mutation.Effect);
-
-        // Stat adjustments do not persist by being an attached effect, they just change the stat.
-        if (mutation.Persists)
-            ent.Comp.Mutations.Add(mutation);
     }
 
     /// <summary>
@@ -98,9 +135,6 @@ public sealed partial class PlantMutationSystem : EntitySystem
     public void SpeciesChange(Entity<PlantDataComponent?> oldPlant, EntProtoId newPlantProto)
     {
         if (!Resolve(oldPlant, ref oldPlant.Comp, false))
-            return;
-
-        if (oldPlant.Comp.MutationPrototypes.Count == 0)
             return;
 
         if (!_net.IsServer)
@@ -158,7 +192,7 @@ public sealed partial class PlantMutationSystem : EntitySystem
     /// Copies information from the PlantComponent on a prototype over to a given plant.
     /// </summary>
     /// <remarks>
-    /// <see cref="PlantComponent.GrowthStages"/> must stay true for the given plant.
+    /// Growth stages and mutation overrides belong to the new species rather than the cloned plant state.
     /// TODO: better support excluding fields depending on clone context.
     /// </remarks>
     private void PlantSpeciesChange(EntityUid plantUid, EntProtoId plantProto)
@@ -168,23 +202,8 @@ public sealed partial class PlantMutationSystem : EntitySystem
             return;
 
         plant.GrowthStages = newSpecies.GrowthStages;
+        plant.MutationOverrides = _serialization.CreateCopy(newSpecies.MutationOverrides, notNullableOverride: true);
         DirtyField(plantUid, plant, nameof(PlantComponent.GrowthStages));
-    }
-
-    /// <summary>
-    /// Combines mutations from the pollen and target plants.
-    /// </summary>
-    [PublicAPI]
-    public void CrossMutations(EntityUid pollenPlant, EntProtoId? pollenProtoId, EntityUid targetPlant)
-    {
-        if (!_botany.TryGetPlantComponent<PlantComponent>(pollenPlant, pollenProtoId, out var pollenCore) ||
-            !_plantQuery.TryComp(targetPlant, out var targetCore))
-            return;
-
-        // LINQ Explanation
-        // For the list of mutation effects on both plants, use a 50% chance to pick each one.
-        // Union all of the chosen mutations into one list, and pick ones with a Distinct (unique) name.
-        targetCore.Mutations = targetCore.Mutations.Where(_ => Random(0.5f)).Union(pollenCore.Mutations.Where(_ => Random(0.5f))).DistinctBy(m => m.Name).ToList();
     }
 
     /// <summary>

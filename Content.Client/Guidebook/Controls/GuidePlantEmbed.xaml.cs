@@ -7,6 +7,7 @@ using Content.Client.Stylesheets.Colorspace;
 using Content.Client.UserInterface.ControlExtensions;
 using Content.Client.UserInterface.Controls;
 using Content.Shared.Botany.Components;
+using Content.Shared.Botany.Systems;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.Kitchen.Components;
@@ -116,11 +117,18 @@ public sealed partial class GuidePlantEmbed : PanelContainer, IDocumentTag, ISea
 
         AddMutations(MutatesFromContainer,
             _prototype.EnumeratePrototypes<EntityPrototype>().Where(p => !p.Abstract &&
-                p.TryComp<PlantDataComponent>(out var parent, _factory) && parent.MutationPrototypes.Contains(plant.ID)));
-        AddMutations(MutatesToContainer, data.MutationPrototypes.Select(id => _prototype.Index(id)));
+                p.HasComp<PlantDataComponent>(_factory) && GetMutationTargets(p).Contains(plant.ID)));
+        AddMutations(MutatesToContainer, GetMutationTargets(plant).Select(id => _prototype.Index(id)));
         MutatesFromSection.Visible = MutatesFromContainer.ChildCount > 0;
         MutatesToSection.Visible = MutatesToContainer.ChildCount > 0;
         MutationsContainer.Visible = MutatesFromSection.Visible || MutatesToSection.Visible;
+    }
+
+    private HashSet<EntProtoId> GetMutationTargets(EntityPrototype plant)
+    {
+        return plant.TryComp<PlantComponent>(out var component, _factory)
+            ? PlantMutationSystem.GetSpeciesMutationTargets(component)
+            : [];
     }
 
     private void AddGrowthStage(EntityPrototype plant, string state, string label)
