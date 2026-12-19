@@ -11,8 +11,10 @@
   categories:
   - ChangelingStoreStealth
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store
   productAction: ActionChangelingStingDna
 
 # Blind Sting
@@ -27,8 +29,10 @@
   categories:
   - ChangelingStoreCombat
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store
   productAction: ActionChangelingStingBlind
 
 # Cryo sting
@@ -43,8 +47,10 @@
   categories:
   - ChangelingStoreCombat
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store
   productAction: ActionChangelingStingCryogenic
 
 # Lethal sting
@@ -59,8 +65,10 @@
   categories:
   - ChangelingStoreUtility
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store
   productAction: ActionChangelingStingLead
 
 # Mute sting
@@ -75,8 +83,10 @@
   categories:
   - ChangelingStoreStealth
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store
   productAction: ActionChangelingStingMute
 
 # Armblade sting
@@ -91,8 +101,10 @@
   categories:
   - ChangelingStoreUtility
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store
   productAction: ActionChangelingStingArmblade
 
 # Hemotox sting
@@ -107,6 +119,8 @@
   categories:
   - ChangelingStoreCombat
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store
   productAction: ActionChangelingStingHemotoxin
