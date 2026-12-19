@@ -381,7 +381,7 @@ public abstract partial class SharedMagicSystem : EntitySystem
 
         var direction = _transform.GetMapCoordinates(ev.Target, Transform(ev.Target)).Position - _transform.GetMapCoordinates(ev.Performer, Transform(ev.Performer)).Position;
 
-        _gibbing.Gib(ev.Target, true, 25f, direction, Angle.FromDegrees(60f));
+        _gibbing.Gib(ev.Target, true, 15f, direction, Angle.FromDegrees(60f));
     }
 
     // End Touch Spells

@@ -1,5 +1,4 @@
 using System.Diagnostics.CodeAnalysis;
-using System.Linq;
 using System.Numerics;
 using Content.Shared.Armor;
 using Content.Shared.Clothing.Components;
@@ -568,6 +567,12 @@ public abstract partial class InventorySystem
         return true;
     }
 
+    private void ForceUnequip(EntityUid owner, EntityUid item)
+    {
+        if (_containerSystem.TryGetContainingContainer(item, out var container))
+            _containerSystem.Remove(item, container, force: true);
+    }
+
     public bool CanUnequip(EntityUid uid, string slot, [NotNullWhen(false)] out string? reason,
         ContainerSlot? containerSlot = null, SlotDefinition? slotDefinition = null,
         InventoryComponent? inventory = null) =>
@@ -661,12 +666,12 @@ public abstract partial class InventorySystem
 
                 if (!TryUnequip(ent, ent, itemSlot.Name, force: forceUnequip, silent: true))
                 {
-                    _transform.DropNextTo(ent.Owner, item);
+                    ForceUnequip(ent.Owner, item);
                 }
             }
             else
             {
-                _transform.DropNextTo(ent.Owner, item);
+                ForceUnequip(ent.Owner, item);
             }
 
             unequippedItems.Add(item);
@@ -682,8 +687,7 @@ public abstract partial class InventorySystem
     /// <param name="scatterItems">Whether to instantly scatter items around <see cref="ent"/>,
     /// preventing them from being all in the same exact position in the next tick.</param>
     /// <param name="throwItems">Whether to throw items in random directions close to <see cref="ent"/>.</param>
-    /// <param name="maxThrowImpulseModifier">If <see cref="throwItems"/> is true, modifies the maximum random force
-    /// applied to the thrown items.</param>
+    /// <param name="maxThrowForce">If <see cref="throwItems"/> is true, the maximum force applied to thrown items.</param>
     /// <param name="throwDirection">If <see cref="throwItems"/> is true, The direction in which to throw the
     /// items.</param>
     /// <param name="throwCone">If <see cref="throwDirection"/> is defined, the full spread angle of thrown
@@ -693,19 +697,19 @@ public abstract partial class InventorySystem
     public HashSet<EntityUid> TryUnequipAllAndThrow(Entity<InventoryComponent?, HandsComponent?> ent,
         bool scatterItems = false,
         bool throwItems = false,
-        float maxThrowImpulseModifier = 1.0f,
+        float maxThrowForce = 1f,
         Vector2? throwDirection = null,
         Angle throwCone = default,
         bool forceUnequip = true)
     {
         var unequippedItems = TryUnequipAll(ent, forceUnequip);
 
-        maxThrowImpulseModifier = throwItems ? maxThrowImpulseModifier : 0.0f;
+        maxThrowForce = throwItems ? maxThrowForce : 0.0f;
 
         _throwingSystem.TryThrowManyRandom(unequippedItems,
             throwDirection,
             throwCone,
-            maxThrowImpulseModifier,
+            maxThrowForce,
             scatterItems);
 
         return unequippedItems;

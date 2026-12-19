@@ -8,12 +8,12 @@ using Content.Shared.Database;
 using Content.Shared.Projectiles;
 using Content.Shared.Random.Helpers;
 using Robust.Shared.Configuration;
+using Robust.Shared.Containers;
 using Robust.Shared.Map;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Serialization;
-using Robust.Shared.Random;
 using Robust.Shared.Timing;
 
 namespace Content.Shared.Throwing;
@@ -31,7 +31,6 @@ public sealed partial class ThrowingSystem : EntitySystem
     private float _frictionModifier;
     private float _airDamping;
 
-    private const float ThrowManyRandomDefaultMaxForce = 0.6f;
     private readonly (float, float) _throwSpeedRange = (0.2f, 1.0f);
     private readonly (float, float) _throwVariationRange = (1.0f, 2.0f);
 
@@ -42,7 +41,7 @@ public sealed partial class ThrowingSystem : EntitySystem
     [Dependency] private SharedCameraRecoilSystem _recoil = default!;
     [Dependency] private ISharedAdminLogManager _adminLogger = default!;
     [Dependency] private IConfigurationManager _configManager = default!;
-    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private SharedContainerSystem _containers = default!;
 
     [Dependency] private EntityQuery<AnchorableComponent> _anchorableQuery = default!;
     [Dependency] private EntityQuery<PhysicsComponent> _physicsQuery = default!;
@@ -264,13 +263,14 @@ public sealed partial class ThrowingSystem : EntitySystem
     /// <param name="throwDirection">The direction in which to throw the items in a cone.</param>
     /// <param name="throwCone"> The full spread angle of thrown items. Defaults to 360 degrees if
     /// <see cref="throwDirection"/> is not defined, else 0 degrees.</param>
-    /// <param name="maxThrowImpulseModifier">Modifies how far each item will be thrown at most.</param>
+    /// <param name="maxThrowForce">The maximum force each item can be thrown with. Every item is thrown with a
+    /// random fraction of this force.</param>
     /// <param name="scatterItems">Whether to scatter the items near their original position.</param>
     public void TryThrowManyRandom(
         HashSet<EntityUid> items,
         Vector2? throwDirection = null,
         Angle throwCone = default,
-        float maxThrowImpulseModifier = 1.0f,
+        float maxThrowForce = 1f,
         bool scatterItems = false)
     {
         if (items.Count == 0)
@@ -278,34 +278,31 @@ public sealed partial class ThrowingSystem : EntitySystem
             return;
         }
 
-        var maxThrowImpulse = maxThrowImpulseModifier * ThrowManyRandomDefaultMaxForce;
-
         foreach (var item in items)
         {
-            // TODO: Replace with RandomPredicted once the engine PR is merged (#5849)
-            var seed = SharedRandomExtensions.HashCodeCombine((int)_gameTiming.CurTick.Value, GetNetEntity(item).Id);
-            var rand = new System.Random(seed);
-
-            if (maxThrowImpulse == 0.0f)
-            {
+            if (_containers.IsEntityOrParentInContainer(item))
                 continue;
-            }
 
-            Vector2 currentDir;
-            if (throwDirection is not null)
-            {
-                var currentAngle = throwDirection.Value.ToAngle();
-                currentAngle += _random.NextAngle((-throwCone / 2.0f), (throwCone / 2.0f));
-                currentDir = currentAngle.ToVec();
-            }
-            else
-            {
-                currentDir = _random.NextAngle().ToVec();
-            }
+            var rand = SharedRandomExtensions.PredictedRandom(_gameTiming, GetNetEntity(item));
 
-            var throwSpeed = _random.NextFloat(_throwSpeedRange.Item1, _throwSpeedRange.Item2) * maxThrowImpulse;
-            var airTimeVariance = _random.NextFloat(_throwVariationRange.Item1, _throwVariationRange.Item2);
-            TryThrow(item, currentDir * throwSpeed, throwSpeed * airTimeVariance);
+            if (maxThrowForce > 0.0f)
+            {
+                Vector2 currentDir;
+                if (throwDirection is not null)
+                {
+                    var currentAngle = throwDirection.Value.ToAngle();
+                    currentAngle += rand.NextAngle((-throwCone / 2.0f), (throwCone / 2.0f));
+                    currentDir = currentAngle.ToVec();
+                }
+                else
+                {
+                    currentDir = rand.NextAngle().ToVec();
+                }
+
+                var throwSpeed = rand.NextFloat(_throwSpeedRange.Item1, _throwSpeedRange.Item2) * maxThrowForce;
+                var airTimeVariance = rand.NextFloat(_throwVariationRange.Item1, _throwVariationRange.Item2);
+                TryThrow(item, currentDir * throwSpeed, throwSpeed * airTimeVariance);
+            }
 
             if (!scatterItems)
                 continue;
