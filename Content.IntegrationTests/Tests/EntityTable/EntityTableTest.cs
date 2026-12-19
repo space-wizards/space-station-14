@@ -58,61 +58,6 @@ public sealed class EntityTableTest : GameTest
     private const string Prototypes =
         $"""
         - type: entity
-          id: {RandomEntitySelectorTestItem}
-          components:
-          - type: Physics
-          - type: Item
-
-        - type: htnCompound
-          id: {RandomEntitySelectorTestCompound}
-          branches: []
-
-        - type: entity
-          id: {RandomEntitySelectorTestMob}
-          components:
-          - type: Physics
-          - type: MobState
-          - type: HTN
-            rootTask:
-              task: {RandomEntitySelectorTestCompound}
-
-        - type: entity
-          id: {RandomEntitySelectorTestAngryMob}
-          components:
-          - type: Physics
-          - type: MobState
-          - type: HTN
-            rootTask:
-              task: {RandomEntitySelectorTestCompound}
-          - type: NpcFactionMember
-            factions:
-            - SimpleHostile
-
-        - type: entity
-          id: {RandomEntitySelectorTestPet}
-          components:
-          - type: Physics
-          - type: MobState
-          - type: HTN
-            rootTask:
-              task: {RandomEntitySelectorTestCompound}
-          - type: Tag
-            tags:
-            - VimPilot
-
-        - type: entity
-          id: {RandomEntitySelectorTestIdleMob}
-          components:
-          - type: Physics
-          - type: MobState
-
-        - type: entity
-          id: {RandomEntitySelectorTestDangerous}
-          components:
-          - type: Physics
-          - type: EventHorizon
-
-        - type: entity
           id: {EntProto1}
 
         - type: entity
@@ -301,6 +246,61 @@ public sealed class EntityTableTest : GameTest
             - id: {EntProto1}
               conditions:
               - !type:EmptyContainerCondition
+
+        - type: entity
+          id: {RandomEntitySelectorTestItem}
+          components:
+          - type: Physics
+          - type: Item
+
+        - type: htnCompound
+          id: {RandomEntitySelectorTestCompound}
+          branches: []
+
+        - type: entity
+          id: {RandomEntitySelectorTestMob}
+          components:
+          - type: Physics
+          - type: MobState
+          - type: HTN
+            rootTask:
+              task: {RandomEntitySelectorTestCompound}
+
+        - type: entity
+          id: {RandomEntitySelectorTestAngryMob}
+          components:
+          - type: Physics
+          - type: MobState
+          - type: HTN
+            rootTask:
+              task: {RandomEntitySelectorTestCompound}
+          - type: NpcFactionMember
+            factions:
+            - SimpleHostile
+
+        - type: entity
+          id: {RandomEntitySelectorTestPet}
+          components:
+          - type: Physics
+          - type: MobState
+          - type: HTN
+            rootTask:
+              task: {RandomEntitySelectorTestCompound}
+          - type: Tag
+            tags:
+            - VimPilot
+
+        - type: entity
+          id: {RandomEntitySelectorTestIdleMob}
+          components:
+          - type: Physics
+          - type: MobState
+
+        - type: entity
+          id: {RandomEntitySelectorTestDangerous}
+          components:
+          - type: Physics
+          - type: EventHorizon
         """;
 
     [Test]
