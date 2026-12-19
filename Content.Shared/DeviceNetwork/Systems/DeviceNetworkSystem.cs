@@ -152,7 +152,7 @@ public sealed partial class DeviceNetworkSystem : EntitySystem
             i++;
         }
 
-        foreach (var uid in _entityCache.AsSpan(0, ent.Comp.Devices.Count))
+        foreach (var uid in _entityCache.AsSpan(0, i))
         {
             ReconnectDevice(uid);
         }

@@ -149,6 +149,8 @@ public sealed partial class DeviceNetworkSystem
             ent.Comp.ConnectedNets.TryAdd(network.Comp.DeviceNetId.Value, network.Owner);
         }
 
+        DirtyField(ent.AsNullable(), nameof(DeviceNetworkComponent.ConnectedNets));
+
         var deviceComp = ent.Comp;
         var device = new Device((ent.Owner, ent.Comp));
 
@@ -191,8 +193,9 @@ public sealed partial class DeviceNetworkSystem
             return false; // Not connected to this net
 
         ent.Comp.ConnectedNets.Remove(network.Comp.DeviceNetId.Value);
+        DirtyField(ent.AsNullable(), nameof(DeviceNetworkComponent.ConnectedNets));
 
-        if (network.Comp.Devices.Count == 0)
+        if (_net.IsServer && network.Comp.Devices.Count == 0)
         {
             // Dispose the network if it has no devices.
             // Not a big deal to keep it, but entity tests say otherwise.

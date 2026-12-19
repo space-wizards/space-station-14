@@ -203,7 +203,7 @@ public sealed partial class DeviceNetworkSystem
     [PublicAPI]
     public void ReconnectDevice(Entity<DeviceNetworkComponent?> ent)
     {
-        DisconnectDevice(ent);
+        DisconnectDevice(ent, false);
         ConnectDevice(ent);
     }
 
@@ -221,8 +221,7 @@ public sealed partial class DeviceNetworkSystem
         GetNetworks(ent, _managerCache);
         foreach (var net in _managerCache)
         {
-            var device = new Device(ent!);
-            if (net.Comp.Devices.ContainsValue(device))
+            if (net.Comp.Devices.TryGetValue(ent.Comp.Address, out var device) && device.Owner == ent.Owner)
                 return true;
         }
 
@@ -300,9 +299,6 @@ public sealed partial class DeviceNetworkSystem
     public void SetTransmitFrequency(Entity<DeviceNetworkComponent?> ent, DeviceFrequency? frequency)
     {
         if (!_deviceQuery.Resolve(ent.Owner, ref ent.Comp, false))
-            return;
-
-        if (ent.Comp.TransmitFrequency == frequency)
             return;
 
         var oldFrequency = ent.Comp.TransmitFrequency;
@@ -425,9 +421,15 @@ public sealed partial class DeviceNetworkSystem
             return;
 
         if (enabled)
+        {
+            ent.Comp.Enabled = true;
             ConnectDevice(ent);
+        }
         else
-            DisconnectDevice(ent);
+        {
+            DisconnectDevice(ent, false);
+            ent.Comp.Enabled = false;
+        }
 
         ent.Comp.Enabled = enabled;
         DirtyField(ent, nameof(DeviceNetworkComponent.Enabled));
