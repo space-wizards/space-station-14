@@ -29,6 +29,8 @@ public abstract partial class DamageModelSystemBase : EntitySystem { }
 public abstract partial class DamageModelSystemBase<T> : DamageModelSystemBase
     where T : DamageModelComponentBase
 {
+    public virtual DamageModel SystemModel => DamageModel.None;
+
     [Dependency] protected DamageableSystem Damageable = default!;
 
     [Dependency] protected EntityQuery<DamageableComponent> DamageableQuery = default!;
@@ -86,7 +88,10 @@ public abstract partial class DamageModelSystemBase<T> : DamageModelSystemBase
     /// You could have multiple damage models applied at the same time but they should
     /// be explicitly compatible here and otherwise debug assert.
     /// </remarks>
-    protected virtual void OnGetDamageModel(Entity<T> ent, ref GetDamageModelEvent args) { }
+    protected virtual void OnGetDamageModel(Entity<T> ent, ref GetDamageModelEvent args)
+    {
+        args = args with { Model = SystemModel | args.Model };
+    }
 
     /// <summary>
     /// Override this to describe how this damage model is copied to clones.
