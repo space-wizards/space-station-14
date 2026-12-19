@@ -26,15 +26,15 @@
   name: security gas mask
   description: A standard issue Security gas mask.
   components:
-  - type: EmoteModifier
-    modifiesEmotes:
-      DefaultDeathgasp: SecDeath
   - type: Item
     size: Tiny
   - type: Sprite
     sprite: Clothing/Mask/gassecurity.rsi
   - type: Clothing
     sprite: Clothing/Mask/gassecurity.rsi
+  - type: EmoteModifier
+    modifiesEmotes:
+      DefaultDeathgasp: SecDeath
   - type: Armor
     modifiers:
       coefficients:
@@ -395,6 +395,9 @@
     - HeadTop
     - HeadSide
     hideOnToggle: true
+  - type: EmoteModifier
+    modifiesEmotes:
+      DefaultDeathgasp: SecDeath
   - type: Armor
     modifiers:
       coefficients:
