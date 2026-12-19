@@ -60,7 +60,7 @@ public sealed partial class VocalSystem : EntitySystem
             return;
 
         // raise BeforeEmoteSoundEvent to allow for modifications to emote sounds.
-        var ev = new BeforeEmoteSoundEvent(ent, args.Emote);
+        var ev = new BeforeEmoteSoundEvent(args.Emote);
         RaiseLocalEvent(ent, ref ev);
 
         if (ev.ReplacementEmote != null)
