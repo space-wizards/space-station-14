@@ -39,15 +39,14 @@ public sealed partial class KudzuSystem : EntitySystem
 
             if (oldLevel != ent.Comp.GrowthLevel)
             {
-                if (TryComp<AppearanceComponent>(ent, out var appearance))
-                    _appearance.SetData(ent, KudzuVisuals.GrowthLevel, ent.Comp.GrowthLevel, appearance);
-
-                UpdateOcclusion(uid, ent.Comp);
+                _appearance.SetData(ent, KudzuVisuals.GrowthLevel, ent.Comp.GrowthLevel);
+                UpdateOcclusion(ent);
             }
         }
     }
 
-    private void OnKudzuSpread(EntityUid uid, KudzuComponent component, ref SpreadNeighborsEvent args)
+    [SubscribeLocalEvent]
+    private void OnKudzuSpread(Entity<KudzuComponent> ent, ref SpreadNeighborsEvent args)
     {
         if (ent.Comp.GrowthLevel < 3)
             return;
@@ -90,20 +89,20 @@ public sealed partial class KudzuSystem : EntitySystem
         _appearance.SetData(ent, KudzuVisuals.Variant, _robustRandom.Next(1, ent.Comp.SpriteVariants), appearance);
         _appearance.SetData(ent, KudzuVisuals.GrowthLevel, 1, appearance);
 
-        UpdateOcclusion(uid, component);
+        UpdateOcclusion(ent);
     }
 
-    private void UpdateOcclusion(EntityUid uid, KudzuComponent component)
+    private void UpdateOcclusion(Entity<KudzuComponent> ent)
     {
-        if (!component.BlockVisionAtLevel.HasValue)
+        var comp = ent.Comp;
+        if (!comp.BlockVisionAtLevel.HasValue)
             return;
 
-        if (!TryComp<OccluderComponent>(uid, out var occluder))
+        if (!TryComp<OccluderComponent>(ent, out var occluder))
             return;
 
-        var shouldBlock = component.GrowthLevel >= component.BlockVisionAtLevel.Value;
-
-        _occluder.SetEnabled(uid, shouldBlock, occluder);
+        var shouldBlock = comp.GrowthLevel >= comp.BlockVisionAtLevel.Value;
+        _occluder.SetEnabled(ent, shouldBlock, occluder);
     }
 
     /// <inheritdoc/>
@@ -160,8 +159,7 @@ public sealed partial class KudzuSystem : EntitySystem
             }
 
             _appearance.SetData(uid, KudzuVisuals.GrowthLevel, kudzu.GrowthLevel);
-
-            UpdateOcclusion(uid, kudzu);
+            UpdateOcclusion((uid, kudzu));
         }
     }
 }

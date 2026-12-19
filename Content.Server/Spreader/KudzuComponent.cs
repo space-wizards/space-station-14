@@ -42,7 +42,7 @@ public sealed partial class KudzuComponent : Component
     public float GrowthTickChance = 1f;
 
     /// <summary>
-    /// Number of sprite variations for kudzu
+    /// Number of sprite variations for kudzu.
     /// </summary>
     [DataField]
     public int SpriteVariants = 3;
