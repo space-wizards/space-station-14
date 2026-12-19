@@ -10,11 +10,7 @@ public sealed partial class EmoteModifierSystem : EntitySystem
 {
     [Dependency] private SharedAudioSystem _audio = default!;
 
-    public override void Initialize()
-    {
-        base.Initialize();
-        SubscribeLocalEvent<EmoteModifierComponent, InventoryRelayedEvent<BeforeEmoteSoundEvent>>(OnEmote);
-}
+    [SubscribeLocalEvent]
     private void OnEmote(Entity<EmoteModifierComponent> ent, ref InventoryRelayedEvent<BeforeEmoteSoundEvent> args)
     {
         if (ent.Comp.ModifiesEmotes.TryGetValue(args.Args.Emote, out var replacementEmote))

@@ -25,11 +25,21 @@ public sealed class BeforeEmoteEvent(EntityUid source, EmotePrototype emote)
     public SlotFlags TargetSlots => SlotFlags.WITHOUT_POCKET;
 }
 
+
+/// <summary>
+/// An event raised just before an emote is performed, providing systems with an opportunity to change the emote's sound effect.
+/// </summary>
 [ByRefEvent]
 public sealed class BeforeEmoteSoundEvent(EntityUid source, EmotePrototype emote)
     : IHandleableEvent, IInventoryRelayEvent
 {
+    /// <summary>
+    /// The used emote.
+    /// </summary>
     public readonly EmotePrototype Emote = emote;
+    /// <summary>
+    /// The emote prototype to replace the used emote.
+    /// </summary>
     public ProtoId<EmoteSoundsPrototype>? ReplacementEmote = null;
 
     public bool Handled { get; set; }
