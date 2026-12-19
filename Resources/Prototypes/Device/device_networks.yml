@@ -1,0 +1,37 @@
+# A General network without any restrictions. This is a default value for all devices.
+# WARNING: Usually you don't want to use it.
+- type: deviceNetwork
+  id: Private
+  name: device-net-id-private
+  managerId: DeviceNetworkBase
+
+# A network that functions globally across all maps.
+# Should be used for long-range devices, for example fax machines or arrivals screens.
+- type: deviceNetwork
+  id: Global
+  name: device-net-id-global
+  managerId: DeviceNetworkBase
+
+# A network that functions over a map and optionally a certain distance.
+- type: deviceNetwork
+  id: Wireless
+  name: device-net-id-wireless
+  managerId: DeviceNetworkWireless
+
+# A network that functions over a grid.
+- type: deviceNetwork
+  id: Wired
+  name: device-net-id-wired
+  managerId: DeviceNetworkWired
+
+# A special network used by APC network switches.
+- type: deviceNetwork
+  id: Apc
+  name: device-net-id-apc
+  managerId: DeviceNetworkWired
+
+# A special network used by all atmos devices.
+- type: deviceNetwork
+  id: AtmosDevices
+  name: device-net-id-atmos-devices
+  managerId: DeviceNetworkWireless

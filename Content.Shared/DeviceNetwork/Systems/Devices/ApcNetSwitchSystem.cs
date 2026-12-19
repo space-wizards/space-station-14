@@ -28,11 +28,7 @@ public sealed partial class ApcNetSwitchSystem : EntitySystem
         if (networkComponent.TransmitFrequency == null)
             return;
 
-        var payload = new ApcNetTogglePayload
-        {
-            Enabled = component.State,
-        };
-
+        var payload = new ApcNetTogglePayload(component.State);
         _deviceNetworkSystem.SendPacket(uid, null, ref payload);
         args.Handled = true;
     }

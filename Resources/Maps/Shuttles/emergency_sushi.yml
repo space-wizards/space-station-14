@@ -258,7 +258,8 @@ entities:
         chunkSize: 4
     - type: DeviceNetwork
       transmitFrequencyId: ShuttleTimer
-      deviceNetId: Wireless
+      deviceNets:
+      - Wireless
     - type: Fixtures
       fixtures: {}
     - type: GridSplitNode
