@@ -16,6 +16,16 @@ public abstract partial class DamageModelSystemBase : EntitySystem { }
 /// <summary>
 /// System to be inherited by damage model systems.
 /// </summary>
+/// <remark>
+/// A damage model is essentially a system which listens to the DamageDealtEvent and then changes a persistent value based on the damage.
+/// Examples of damage models are:
+/// - Injurable system, which adds damage to a damage tracker and once reaching certain thresholds will either change the mob state or destroy the entity.
+/// - Bleeding system, which adds bleeding when the entity is damaged. This bleeding spills reagents from the bloodstream solution.
+/// - Revenant essence, while this is also a currency for abilities, it drops while damaged and will kill the revenant once it reaches 0.
+/// - Woundable system, which collects damage into wounds on specific organs. These wounds can also cause bleeding.
+/// Not all of these systems currently use this system, they will be converted in the future.
+/// Some systems listen to DamageDealtEvent for other reasons, like interrupts or NPC aggravation, these are not damage models.
+/// </remark>
 public abstract partial class DamageModelSystemBase<T> : DamageModelSystemBase
     where T : DamageModelComponentBase
 {
@@ -43,6 +53,12 @@ public abstract partial class DamageModelSystemBase<T> : DamageModelSystemBase
     /// <summary>
     /// Override this to describe how all damage is cleared.
     /// </summary>
+    /// <remarks>
+    /// Sometimes clearing damage isn't as simple as setting a number to 0.
+    /// Generally it should reset the damage state back to when it was initialized, similar to rejuvenate.
+    /// Avoid also clearing damage in other systems, for example, the bleeding system should not reset
+    /// the bloodstream reagent on clear damage. Anything which wants both can call both.
+    /// </remarks>
     protected virtual void OnClearAllDamage(Entity<T> ent, ref ClearAllDamageEvent args) { }
 
     /// <summary>
