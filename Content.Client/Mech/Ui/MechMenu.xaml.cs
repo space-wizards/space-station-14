@@ -15,8 +15,7 @@ public sealed partial class MechMenu : FancyWindow
     private readonly SharedBatterySystem _battery;
 
     private EntityUid _mech;
-    private int? _lastBatteryState;
-    private const int MissingBatteryState = -1;
+    private int? _lastBatteryPercent;
 
     public event Action<EntityUid>? OnRemoveButtonPressed;
 
@@ -47,27 +46,24 @@ public sealed partial class MechMenu : FancyWindow
 
     private void UpdateBatteryDisplay(float charge, float maxCharge)
     {
-        int batteryState;
+        var fraction = 0f;
+        int? percent = null;
 
         if (maxCharge > 0f)
         {
-            var energyPercent = Math.Clamp(charge / maxCharge, 0f, 1f);
-            EnergyDisplayBar.Value = energyPercent;
-            batteryState = (int) MathF.Round(energyPercent * 100);
-        }
-        else
-        {
-            EnergyDisplayBar.Value = 0f;
-            batteryState = MissingBatteryState;
+            fraction = Math.Clamp(charge / maxCharge, 0f, 1f);
+            percent = (int) MathF.Round(fraction * 100);
         }
 
-        if (_lastBatteryState == batteryState)
+        EnergyDisplayBar.Value = fraction;
+
+        if (_lastBatteryPercent == percent)
             return;
 
-        _lastBatteryState = batteryState;
-        EnergyDisplay.Text = batteryState == MissingBatteryState
-            ? Loc.GetString("mech-energy-missing")
-            : Loc.GetString("mech-energy-display", ("amount", batteryState));
+        _lastBatteryPercent = percent;
+        EnergyDisplay.Text = percent.HasValue
+            ? Loc.GetString("mech-energy-display", ("amount", percent.Value))
+            : Loc.GetString("mech-energy-missing");
     }
 
     protected override void FrameUpdate(FrameEventArgs args)
