@@ -203,6 +203,24 @@
     sprite:
       sprite: Effects/creampie.rsi
       state: creampie_vulpkanin
+  - type: ExhaleVisuals
+    exhaleData:
+      East:
+        offset: 0.15, 0.2
+        drawDepth: Effects
+        animationDirection: 0.1, 0.1
+      South:
+        offset: 0, 0.2
+        drawDepth: Effects
+        animationDirection: 0, 0.1
+      West:
+        offset: -0.15, 0.2
+        drawDepth: Effects
+        animationDirection: -0.1, 0.1
+      North:
+        offset: 0, 0.2
+        drawDepth: 0
+        animationDirection: 0, 0.1
 
 - type: entity
   parent: OrganBaseOrganic
