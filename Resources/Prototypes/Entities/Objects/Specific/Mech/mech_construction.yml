@@ -170,6 +170,10 @@
   - type: Appearance
   - type: ItemMapper
     mapLayers:
+      honker_head+o:
+        whitelist:
+          tags:
+          - HonkerHead
       honker_l_arm+o:
         whitelist:
           tags:
@@ -199,6 +203,7 @@
   - type: PartAssembly
     parts:
       Honker:
+      - HonkerHead
       - HonkerLArm
       - HonkerRArm
       - HonkerLLeg
@@ -207,6 +212,18 @@
   - type: Construction
     graph: Honker
     node: start
+
+- type: entity
+  parent: BaseHonkerPartItem
+  id: HonkerHead
+  name: H.O.N.K. head
+  description: A H.O.N.K. head. Houses advanced slip prediction sensors and a squeezable nose.
+  components:
+  - type: Sprite
+    state: honker_head
+  - type: Tag
+    tags:
+    - HonkerHead
 
 - type: entity
   parent: BaseHonkerPartItem
@@ -417,6 +434,8 @@
     containers:
       mech-assembly-container: !type:Container
       battery-container: !type:Container
+  - type: MechAssemblyVisuals
+    statePrefix: vim
   - type: PartAssembly
     parts:
       Vim:

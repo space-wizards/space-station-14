@@ -11,16 +11,12 @@ on:
         type: string
       rotate_milestones:
         description: "If 'false' - will not close existing release milestone, and will not create new one."
-        required: true
         type: boolean
+        default: true
       merge_master_to_staging:
         description: "If 'false' - will not merge master into staging."
-        required: true
         type: boolean
-
-permissions:
-  contents: write
-  issues: write
+        default: true
 
 concurrency:
   group: rotate-release-milestone
@@ -30,6 +26,9 @@ jobs:
   rotate:
     name: Do staging cutoff, rotate release milestones
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
     env:
       RELEASE_BRANCH: staging
       REPO: ${{ github.repository }}
