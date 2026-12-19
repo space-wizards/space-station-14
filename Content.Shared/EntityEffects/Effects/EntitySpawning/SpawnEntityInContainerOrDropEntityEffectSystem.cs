@@ -23,16 +23,24 @@ public sealed partial class SpawnEntityInContainerOrDropEntityEffectSystem : Ent
 
         if (args.Effect.Predicted)
         {
+            var span = args.Effect.SpawnedKeyOut != null ? args.Context.AllocateCollection(args.Effect.SpawnedKeyOut).Span : null;
+
             for (var i = 0; i < quantity; i++)
             {
-                PredictedSpawnInContainerOrDrop(proto, entity, container, xform, entity.Comp);
+                var spawned = PredictedSpawnInContainerOrDrop(proto, entity, container, xform, entity.Comp);
+                if (args.Effect.SpawnedKeyOut != null)
+                    span[i] = spawned;
             }
         }
         else if (_net.IsServer)
         {
+            var span = args.Effect.SpawnedKeyOut != null ? args.Context.AllocateCollection(args.Effect.SpawnedKeyOut).Span : null;
+
             for (var i = 0; i < quantity; i++)
             {
-                SpawnInContainerOrDrop(proto, entity, container, xform, entity.Comp);
+                var spawned = SpawnInContainerOrDrop(proto, entity, container, xform, entity.Comp);
+                if (args.Effect.SpawnedKeyOut != null)
+                    span[i] = spawned;
             }
         }
     }

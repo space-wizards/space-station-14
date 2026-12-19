@@ -1,0 +1,19 @@
+- type: entityEffect
+  id: DebugEffectSequence
+  effects:
+  - !type:SequenceEffect
+    effects:
+    - !type:SpawnEntity
+      entity: MobHuman
+      number: 5
+      spawnedKeyOut:
+        name: human
+        length: 5
+    - !type:TargetEffect
+      targetIn: human
+      effect: !type:SetCreamPied
+    - !type:TargetEffect
+      targetIn: human
+      effect: !type:Slip
+    - !type:Flammable
+    - !type:Ignite
