@@ -1,5 +1,6 @@
 using Content.Shared.Chat.Prototypes;
 using Content.Shared.Inventory;
+using Robust.Shared.Audio;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
@@ -21,6 +22,27 @@ public sealed class BeforeEmoteEvent(EntityUid source, EmotePrototype emote)
     /// </summary>
     public EntityUid? Blocker = null;
 
+    public SlotFlags TargetSlots => SlotFlags.WITHOUT_POCKET;
+}
+
+
+/// <summary>
+/// An event raised just before an emote is performed, providing systems with an opportunity to change the emote's sound effect.
+/// </summary>
+[ByRefEvent]
+public sealed class BeforeEmoteSoundEvent(EmotePrototype emote)
+    : IHandleableEvent, IInventoryRelayEvent
+{
+    /// <summary>
+    /// The used emote.
+    /// </summary>
+    public readonly EmotePrototype Emote = emote;
+    /// <summary>
+    /// The emote prototype to replace the used emote.
+    /// </summary>
+    public ProtoId<EmoteSoundsPrototype>? ReplacementEmote = null;
+
+    public bool Handled { get; set; }
     public SlotFlags TargetSlots => SlotFlags.WITHOUT_POCKET;
 }
 

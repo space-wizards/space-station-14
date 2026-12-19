@@ -26,6 +26,9 @@
   name: security gas mask
   description: A standard issue Security gas mask.
   components:
+  - type: EmoteModifier
+    modifiesEmotes:
+      DefaultDeathgasp: SecDeath
   - type: Item
     size: Tiny
   - type: Sprite
