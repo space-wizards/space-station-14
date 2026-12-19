@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 using Content.Client.Message;
 using Content.Client.Pinpointer.UI;
 using Content.Client.Stylesheets.Palette;
@@ -13,11 +15,12 @@ using Robust.Client.UserInterface.XAML;
 using Robust.Shared.Map;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
-using System.Diagnostics.CodeAnalysis;
-using System.Linq;
 
 namespace Content.Client.Atmos.Consoles;
 
+/// <summary>
+/// A window to display current atmospheric alerts and query the status of air alarms.
+/// </summary>
 [GenerateTypedNameReferences]
 public sealed partial class AtmosAlertsComputerWindow : FancyWindow
 {
@@ -25,15 +28,13 @@ public sealed partial class AtmosAlertsComputerWindow : FancyWindow
     private readonly SpriteSystem _spriteSystem;
     private readonly NavMapSystem _navMapSystem;
 
-    private EntityUid? _owner;
+    private EntityUid? _console;
     private NetEntity? _trackedEntity;
 
-    private AtmosAlertsComputerEntry[]? _airAlarms = null;
-    private AtmosAlertsComputerEntry[]? _fireAlarms = null;
-    private IEnumerable<AtmosAlertsComputerEntry>? _allAlarms = null;
+    private IEnumerable<AtmosAlertsComputerEntry>? _allAlarms;
 
-    private IEnumerable<AtmosAlertsComputerEntry>? _activeAlarms = null;
-    private Dictionary<NetEntity, float> _deviceSilencingProgress = new();
+    private IEnumerable<AtmosAlertsComputerEntry>? _activeAlarms;
+    private readonly Dictionary<NetEntity, float> _deviceSilencingProgress = new();
 
     public event Action<NetEntity?>? SendFocusChangeMessageAction;
     public event Action<NetEntity, bool>? SendDeviceSilencedMessageAction;
@@ -55,49 +56,24 @@ public sealed partial class AtmosAlertsComputerWindow : FancyWindow
     private Color _warningColor = new Color(255, 182, 72);
     private Color _dangerColor = new Color(255, 67, 67);
 
-    public AtmosAlertsComputerWindow(AtmosAlertsComputerBoundUserInterface userInterface, EntityUid? owner)
+    /// <inheritdoc cref="AtmosAlertsComputerWindow"/>
+    public AtmosAlertsComputerWindow()
     {
         RobustXamlLoader.Load(this);
         _entManager = IoCManager.Resolve<IEntityManager>();
         _spriteSystem = _entManager.System<SpriteSystem>();
         _navMapSystem = _entManager.System<NavMapSystem>();
 
-        // Pass the owner to nav map
-        _owner = owner;
-        NavMap.Owner = _owner;
-
         // Set nav map colors
         NavMap.WallColor = _wallColor;
         NavMap.TileColor = _tileColor;
 
         // Set nav map grid uid
-        var stationName = Loc.GetString("atmos-alerts-window-unknown-location");
-
-        if (_entManager.TryGetComponent<TransformComponent>(owner, out var xform))
-        {
-            NavMap.MapUid = xform.GridUid;
-
-            // Assign station name
-            if (_entManager.TryGetComponent<MetaDataComponent>(xform.GridUid, out var stationMetaData))
-                stationName = stationMetaData.EntityName;
-
-            var msg = new FormattedMessage();
-            msg.TryAddMarkup(Loc.GetString("atmos-alerts-window-station-name", ("stationName", stationName)), out _);
-
-            StationName.SetMessage(msg);
-        }
-
-        else
-        {
-            StationName.SetMessage(stationName);
-            NavMap.Visible = false;
-        }
+        StationName.SetMessage(Loc.GetString("atmos-alerts-window-unknown-location"));
+        NavMap.Visible = false;
 
         // Set trackable entity selected action
         NavMap.TrackedEntitySelectedAction += SetTrackedEntityFromNavMap;
-
-        // Update nav map
-        NavMap.ForceNavMapUpdate();
 
         // Set tab container headers
         MasterTabContainer.SetTabTitle(0, Loc.GetString("atmos-alerts-window-tab-no-alerts"));
@@ -109,20 +85,52 @@ public sealed partial class AtmosAlertsComputerWindow : FancyWindow
         ShowNormalAlarms.OnToggled += _ => OnShowAlarmsToggled(ShowNormalAlarms, AtmosAlarmType.Normal);
         ShowWarningAlarms.OnToggled += _ => OnShowAlarmsToggled(ShowWarningAlarms, AtmosAlarmType.Warning);
         ShowDangerAlarms.OnToggled += _ => OnShowAlarmsToggled(ShowDangerAlarms, AtmosAlarmType.Danger);
+    }
 
-        // Set atmos monitoring message action
-        SendFocusChangeMessageAction += userInterface.SendFocusChangeMessage;
-        SendDeviceSilencedMessageAction += userInterface.SendDeviceSilencedMessage;
+    /// <summary>
+    /// Sets the console entity this window represents.
+    /// </summary>
+    /// <remarks>
+    /// Populates the nav map data on call.
+    /// </remarks>
+    public void SetConsole(EntityUid console)
+    {
+        // Pass the owner to nav map
+        _console = console;
+        NavMap.Owner = _console;
+
+        // Set nav map grid uid
+        var stationName = Loc.GetString("atmos-alerts-window-unknown-location");
+
+        if (_entManager.TryGetComponent<TransformComponent>(_console, out var xform))
+        {
+            NavMap.MapUid = xform.GridUid;
+
+            // Assign station name
+            if (_entManager.TryGetComponent<MetaDataComponent>(xform.GridUid, out var stationMetaData))
+                stationName = stationMetaData.EntityName;
+
+            var msg = new FormattedMessage();
+            msg.TryAddMarkup(Loc.GetString("atmos-alerts-window-station-name", ("stationName", stationName)), out _);
+
+            StationName.SetMessage(msg);
+            NavMap.Visible = true;
+        }
+        else
+        {
+            StationName.SetMessage(stationName);
+            NavMap.Visible = false;
+        }
+
+        // Update nav map
+        NavMap.ForceNavMapUpdate();
     }
 
     #region Toggle handling
 
     private void OnShowAlarmsToggled(CheckBox toggle, AtmosAlarmType toggledAlarmState)
     {
-        if (_owner == null)
-            return;
-
-        if (!_entManager.TryGetComponent<AtmosAlertsComputerComponent>(_owner.Value, out var console))
+        if (!_entManager.TryGetComponent<AtmosAlertsComputerComponent>(_console, out var console))
             return;
 
         foreach (var device in console.AtmosDevices)
@@ -142,7 +150,7 @@ public sealed partial class AtmosAlertsComputerWindow : FancyWindow
 
     private void OnSilenceAlertsToggled(NetEntity netEntity, bool toggleState)
     {
-        if (!_entManager.TryGetComponent<AtmosAlertsComputerComponent>(_owner, out var console))
+        if (!_entManager.HasComponent<AtmosAlertsComputerComponent>(_console))
             return;
 
         if (toggleState)
@@ -151,8 +159,9 @@ public sealed partial class AtmosAlertsComputerWindow : FancyWindow
         else
             _deviceSilencingProgress.Remove(netEntity);
 
-        foreach (AtmosAlarmEntryContainer entryContainer in AlertsTable.Children)
+        foreach (var control in AlertsTable.Children)
         {
+            var entryContainer = (AtmosAlarmEntryContainer)control;
             if (entryContainer.NetEntity == netEntity)
                 entryContainer.SilenceAlarmProgressBar.Visible = toggleState;
         }
@@ -164,10 +173,7 @@ public sealed partial class AtmosAlertsComputerWindow : FancyWindow
 
     public void UpdateUI(EntityCoordinates? consoleCoords, AtmosAlertsComputerEntry[] airAlarms, AtmosAlertsComputerEntry[] fireAlarms, AtmosAlertsFocusDeviceData? focusData)
     {
-        if (_owner == null)
-            return;
-
-        if (!_entManager.TryGetComponent<AtmosAlertsComputerComponent>(_owner.Value, out var console))
+        if (!_entManager.TryGetComponent<AtmosAlertsComputerComponent>(_console, out var console))
             return;
 
         if (_trackedEntity != focusData?.NetEntity)
@@ -177,8 +183,6 @@ public sealed partial class AtmosAlertsComputerWindow : FancyWindow
         }
 
         // Retain alarm data for use inbetween updates
-        _airAlarms = airAlarms;
-        _fireAlarms = fireAlarms;
         _allAlarms = airAlarms.Concat(fireAlarms);
 
         var silenced = console.SilencedDevices;
@@ -221,7 +225,7 @@ public sealed partial class AtmosAlertsComputerWindow : FancyWindow
         }
 
         // Show the monitor location
-        var consoleUid = _entManager.GetNetEntity(_owner);
+        var consoleUid = _entManager.GetNetEntity(_console);
 
         if (consoleCoords != null && consoleUid != null)
         {
@@ -246,19 +250,19 @@ public sealed partial class AtmosAlertsComputerWindow : FancyWindow
             FireAlarmsTable.RemoveChild(FireAlarmsTable.GetChild(FireAlarmsTable.ChildCount - 1));
 
         // Update all entries in each table
-        for (int index = 0; index < _activeAlarms.Count(); index++)
+        for (var index = 0; index < _activeAlarms.Count(); index++)
         {
             var entry = _activeAlarms.ElementAt(index);
             UpdateUIEntry(entry, index, AlertsTable, console, focusData);
         }
 
-        for (int index = 0; index < airAlarms.Count(); index++)
+        for (var index = 0; index < airAlarms.Length; index++)
         {
             var entry = airAlarms.ElementAt(index);
             UpdateUIEntry(entry, index, AirAlarmsTable, console, focusData);
         }
 
-        for (int index = 0; index < fireAlarms.Count(); index++)
+        for (var index = 0; index < fireAlarms.Length; index++)
         {
             var entry = fireAlarms.ElementAt(index);
             UpdateUIEntry(entry, index, FireAlarmsTable, console, focusData);
@@ -267,7 +271,7 @@ public sealed partial class AtmosAlertsComputerWindow : FancyWindow
         // If no alerts are active, display a message
         if (MasterTabContainer.CurrentTab == 0 && activeAlarmCount == 0)
         {
-            var label = new RichTextLabel()
+            var label = new RichTextLabel
             {
                 HorizontalExpand = true,
                 VerticalExpand = true,
@@ -283,7 +287,6 @@ public sealed partial class AtmosAlertsComputerWindow : FancyWindow
         // Update the alerts tab with the number of active alerts
         if (activeAlarmCount == 0)
             MasterTabContainer.SetTabTitle(0, Loc.GetString("atmos-alerts-window-tab-no-alerts"));
-
         else
             MasterTabContainer.SetTabTitle(0, Loc.GetString("atmos-alerts-window-tab-alerts", ("value", activeAlarmCount)));
 
@@ -291,11 +294,11 @@ public sealed partial class AtmosAlertsComputerWindow : FancyWindow
         NavMap.RegionOverlays.Clear();
         var prioritizedRegionOverlays = new Dictionary<NavMapRegionOverlay, int>();
 
-        if (_owner != null &&
-            _entManager.TryGetComponent<TransformComponent>(_owner, out var xform) &&
+        if (_console != null &&
+            _entManager.TryGetComponent<TransformComponent>(_console, out var xform) &&
             _entManager.TryGetComponent<NavMapComponent>(xform.GridUid, out var navMap))
         {
-            var regionOverlays = _navMapSystem.GetNavMapRegionOverlays(_owner.Value, navMap, AtmosAlertsComputerUiKey.Key);
+            var regionOverlays = _navMapSystem.GetNavMapRegionOverlays(_console.Value, navMap, AtmosAlertsComputerUiKey.Key);
 
             foreach (var (regionOwner, regionOverlay) in regionOverlays)
             {
@@ -306,7 +309,7 @@ public sealed partial class AtmosAlertsComputerWindow : FancyWindow
 
                 regionOverlay.Color = regionColor;
 
-                var priority = (_trackedEntity == regionOwner) ? 999 : (int)alarmState;
+                var priority = _trackedEntity == regionOwner ? 999 : (int)alarmState;
                 prioritizedRegionOverlays.Add(regionOverlay, priority);
             }
 
@@ -337,8 +340,7 @@ public sealed partial class AtmosAlertsComputerWindow : FancyWindow
         if (_trackedEntity != null && _trackedEntity != metaData.NetEntity)
             color *= _untrackedEntColor;
 
-        var selectable = true;
-        var blip = new NavMapBlip(coords, _spriteSystem.Frame0(texture), color, _trackedEntity == metaData.NetEntity, selectable);
+        var blip = new NavMapBlip(coords, _spriteSystem.Frame0(texture), color, _trackedEntity == metaData.NetEntity);
 
         NavMap.TrackedEntities[metaData.NetEntity] = blip;
     }
@@ -369,7 +371,7 @@ public sealed partial class AtmosAlertsComputerWindow : FancyWindow
             var newEntryContainer = new AtmosAlarmEntryContainer(entry.NetEntity, _entManager.GetCoordinates(entry.Coordinates));
 
             // On click
-            newEntryContainer.FocusButton.OnButtonUp += args =>
+            newEntryContainer.FocusButton.OnButtonUp += _ =>
             {
                 if (_trackedEntity == newEntryContainer.NetEntity)
                 {
@@ -388,9 +390,9 @@ public sealed partial class AtmosAlertsComputerWindow : FancyWindow
                 SendFocusChangeMessageAction?.Invoke(_trackedEntity);
 
                 // Update affected UI elements across all tables
-                UpdateConsoleTable(console, AlertsTable, _trackedEntity);
-                UpdateConsoleTable(console, AirAlarmsTable, _trackedEntity);
-                UpdateConsoleTable(console, FireAlarmsTable, _trackedEntity);
+                UpdateConsoleTable(AlertsTable, _trackedEntity);
+                UpdateConsoleTable(AirAlarmsTable, _trackedEntity);
+                UpdateConsoleTable(FireAlarmsTable, _trackedEntity);
             };
 
             // On toggling the silence check box
@@ -403,7 +405,7 @@ public sealed partial class AtmosAlertsComputerWindow : FancyWindow
         // Update values and UI elements
         var tableChild = table.GetChild(index);
 
-        if (tableChild is not AtmosAlarmEntryContainer)
+        if (tableChild is not AtmosAlarmEntryContainer entryContainer)
         {
             table.RemoveChild(tableChild);
             UpdateUIEntry(entry, index, table, console, focusData);
@@ -411,27 +413,23 @@ public sealed partial class AtmosAlertsComputerWindow : FancyWindow
             return;
         }
 
-        var entryContainer = (AtmosAlarmEntryContainer)tableChild;
-
         entryContainer.UpdateEntry(entry, entry.NetEntity == _trackedEntity, focusData);
 
         if (_trackedEntity != entry.NetEntity)
         {
             var silenced = console.SilencedDevices;
-            entryContainer.SilenceCheckBox.Pressed = (silenced.Contains(entry.NetEntity) || _deviceSilencingProgress.ContainsKey(entry.NetEntity));
+            entryContainer.SilenceCheckBox.Pressed = silenced.Contains(entry.NetEntity) || _deviceSilencingProgress.ContainsKey(entry.NetEntity);
         }
 
-        entryContainer.SilenceAlarmProgressBar.Visible = (table == AlertsTable && _deviceSilencingProgress.ContainsKey(entry.NetEntity));
+        entryContainer.SilenceAlarmProgressBar.Visible = table == AlertsTable && _deviceSilencingProgress.ContainsKey(entry.NetEntity);
     }
 
-    private void UpdateConsoleTable(AtmosAlertsComputerComponent console, Control table, NetEntity? currTrackedEntity)
+    private void UpdateConsoleTable(Control table, NetEntity? currTrackedEntity)
     {
         foreach (var tableChild in table.Children)
         {
-            if (tableChild is not AtmosAlarmEntryContainer)
+            if (tableChild is not AtmosAlarmEntryContainer entryContainer)
                 continue;
-
-            var entryContainer = (AtmosAlarmEntryContainer)tableChild;
 
             if (entryContainer.NetEntity != currTrackedEntity)
                 entryContainer.RemoveAsFocus();
@@ -446,30 +444,26 @@ public sealed partial class AtmosAlertsComputerWindow : FancyWindow
         if (netEntity == null)
             return;
 
-        if (!_entManager.TryGetComponent<AtmosAlertsComputerComponent>(_owner, out var console))
+        if (!_entManager.TryGetComponent<AtmosAlertsComputerComponent>(_console, out var console))
             return;
 
         _trackedEntity = netEntity;
 
-        if (netEntity != null)
+        // Tab switching
+        if (MasterTabContainer.CurrentTab != 0 || _activeAlarms?.Any(x => x.NetEntity == netEntity) == false)
         {
-            // Tab switching
-            if (MasterTabContainer.CurrentTab != 0 || _activeAlarms?.Any(x => x.NetEntity == netEntity) == false)
+            var device = console.AtmosDevices.FirstOrNull(x => x.NetEntity == netEntity);
+
+            MasterTabContainer.CurrentTab = device?.Group switch
             {
-                var device = console.AtmosDevices.FirstOrNull(x => x.NetEntity == netEntity);
-
-                switch (device?.Group)
-                {
-                    case AtmosAlertsComputerGroup.AirAlarm:
-                        MasterTabContainer.CurrentTab = 1; break;
-                    case AtmosAlertsComputerGroup.FireAlarm:
-                        MasterTabContainer.CurrentTab = 2; break;
-                }
-            }
-
-            // Get the scroll position of the selected entity on the selected button the UI
-            ActivateAutoScrollToFocus();
+                AtmosAlertsComputerGroup.AirAlarm => 1,
+                AtmosAlertsComputerGroup.FireAlarm => 2,
+                _ => MasterTabContainer.CurrentTab
+            };
         }
+
+        // Get the scroll position of the selected entity on the selected button the UI
+        ActivateAutoScrollToFocus();
 
         // Send message to console that the focus has changed
         SendFocusChangeMessageAction?.Invoke(_trackedEntity);
@@ -480,7 +474,7 @@ public sealed partial class AtmosAlertsComputerWindow : FancyWindow
         AutoScrollToFocus();
 
         // Device silencing update
-        foreach ((var device, var remainingTime) in _deviceSilencingProgress)
+        foreach (var (device, remainingTime) in _deviceSilencingProgress)
         {
             var t = remainingTime - args.DeltaSeconds;
 
@@ -508,11 +502,10 @@ public sealed partial class AtmosAlertsComputerWindow : FancyWindow
         if (!_autoScrollActive)
             return;
 
-        var scroll = MasterTabContainer.Children.ElementAt(MasterTabContainer.CurrentTab) as ScrollContainer;
-        if (scroll == null)
+        if (MasterTabContainer.Children.ElementAt(MasterTabContainer.CurrentTab) is not ScrollContainer scroll)
             return;
 
-        if (!TryGetNextScrollPosition(out float? nextScrollPosition))
+        if (!TryGetNextScrollPosition(out var nextScrollPosition))
             return;
 
         scroll.VScrollTarget = nextScrollPosition.Value;
@@ -525,12 +518,10 @@ public sealed partial class AtmosAlertsComputerWindow : FancyWindow
     {
         nextScrollPosition = null;
 
-        var scroll = MasterTabContainer.Children.ElementAt(MasterTabContainer.CurrentTab) as ScrollContainer;
-        if (scroll == null)
+        if (MasterTabContainer.Children.ElementAt(MasterTabContainer.CurrentTab) is not ScrollContainer scroll)
             return false;
 
-        var container = scroll.Children.ElementAt(0) as BoxContainer;
-        if (container == null || container.Children.Count() == 0)
+        if (scroll.Children.ElementAt(0) is not BoxContainer container || !container.Children.Any())
             return false;
 
         // Exit if the heights of the children haven't been initialized yet
@@ -541,13 +532,13 @@ public sealed partial class AtmosAlertsComputerWindow : FancyWindow
 
         foreach (var control in container.Children)
         {
-            if (control == null || control is not AtmosAlarmEntryContainer)
+            if (control is not AtmosAlarmEntryContainer entryContainer)
                 continue;
 
-            if (((AtmosAlarmEntryContainer)control).NetEntity == _trackedEntity)
+            if (entryContainer.NetEntity == _trackedEntity)
                 return true;
 
-            nextScrollPosition += control.Height;
+            nextScrollPosition += entryContainer.Height;
         }
 
         // Failed to find control
@@ -568,19 +559,21 @@ public sealed partial class AtmosAlertsComputerWindow : FancyWindow
 
     private (SpriteSpecifier.Texture, Color)? GetBlipTexture(AtmosAlarmType alarmState)
     {
-        (SpriteSpecifier.Texture, Color)? output = null;
-
-        switch (alarmState)
+        (SpriteSpecifier.Texture, Color)? output = alarmState switch
         {
-            case AtmosAlarmType.Invalid:
-                output = (new SpriteSpecifier.Texture(new ResPath("/Textures/Interface/NavMap/beveled_circle.png")), _inactiveColor); break;
-            case AtmosAlarmType.Normal:
-                output = (new SpriteSpecifier.Texture(new ResPath("/Textures/Interface/NavMap/beveled_circle.png")), _goodColor); break;
-            case AtmosAlarmType.Warning:
-                output = (new SpriteSpecifier.Texture(new ResPath("/Textures/Interface/NavMap/beveled_triangle.png")), _warningColor); break;
-            case AtmosAlarmType.Danger:
-                output = (new SpriteSpecifier.Texture(new ResPath("/Textures/Interface/NavMap/beveled_square.png")), _dangerColor); break;
-        }
+            AtmosAlarmType.Invalid => (
+                new SpriteSpecifier.Texture(new ResPath("/Textures/Interface/NavMap/beveled_circle.png")),
+                _inactiveColor),
+            AtmosAlarmType.Normal => (
+                new SpriteSpecifier.Texture(new ResPath("/Textures/Interface/NavMap/beveled_circle.png")), _goodColor),
+            AtmosAlarmType.Warning => (
+                new SpriteSpecifier.Texture(new ResPath("/Textures/Interface/NavMap/beveled_triangle.png")),
+                _warningColor),
+            AtmosAlarmType.Danger => (
+                new SpriteSpecifier.Texture(new ResPath("/Textures/Interface/NavMap/beveled_square.png")),
+                _dangerColor),
+            _ => null
+        };
 
         return output;
     }

@@ -54,7 +54,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: InsectBlood
-        Quantity: 0.1
+        Quantity: 0.2
   - type: Solution
     solution:
       reagents:

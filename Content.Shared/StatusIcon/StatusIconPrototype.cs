@@ -39,7 +39,7 @@ public partial class StatusIconData : IComparable<StatusIconData>
     public bool HideInContainer = true;
 
     /// <summary>
-    /// Whether or not to hide the icon when the entity has an active <see cref="StealthComponent"/>
+    /// Whether or not to hide the icon when the entity has an active <see cref="InStealthComponent"/>
     /// </summary>
     [DataField]
     public bool HideOnStealth = true;

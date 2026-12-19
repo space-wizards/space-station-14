@@ -376,11 +376,7 @@ public abstract partial class SharedMoverController : VirtualController
 
     public void SetWishDir(Entity<InputMoverComponent> mover, Vector2 wishDir)
     {
-        if (mover.Comp.WishDir.Equals(wishDir))
-            return;
-
         mover.Comp.WishDir = wishDir;
-        Dirty(mover);
     }
 
     public void LerpRotation(EntityUid uid, InputMoverComponent mover, float frameTime)
