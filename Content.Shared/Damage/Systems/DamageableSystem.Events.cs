@@ -80,8 +80,8 @@ public record struct DamageDealtEvent(DamageSpecifier Damage, EntityUid? Origin,
 /// </summary>
 /// <remarks>
 /// It would be more accurate to think of this as a PostDamageChangedEvent.
-/// This event should only be used for things like visuals which rely on the total amount of damage changed.
 /// </remarks>
+[Obsolete("Will be replaced with damage-model specific events; general 'took damage' can be served by DamageDealtEvent")]
 public sealed class DamageChangedEvent : EntityEventArgs
 {
     /// <summary>
