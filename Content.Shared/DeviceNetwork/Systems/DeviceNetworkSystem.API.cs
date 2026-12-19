@@ -30,52 +30,7 @@ public sealed partial class DeviceNetworkSystem
         ProtoId<DeviceNetworkPrototype>? network = null)
         where T : INetworkPayload
     {
-        if (!_deviceQuery.Resolve(ent.Owner, ref ent.Comp, false))
-            return false;
-
-        var device = ent.Comp;
-        if (device.Address == DeviceAddress.Invalid)
-            return false;
-
-        frequency ??= device.TransmitFrequency;
-
-        if (frequency == null)
-            return false;
-
-        if (network != null)
-        {
-            if (!ent.Comp.DeviceNets.Contains(network.Value))
-                return false;
-
-            if (CheckJammedDevice(ent.Owner, network.Value))
-                return false;
-
-            var packet = new DeviceNetworkPacketEvent<T>(network.Value,
-                address,
-                frequency.Value,
-                device.Address,
-                ent!,
-                data);
-            SendPacket(ref packet);
-        }
-        else
-        {
-            foreach (var net in ent.Comp.DeviceNets)
-            {
-                if (CheckJammedDevice(ent.Owner, net))
-                    continue;
-
-                var packet = new DeviceNetworkPacketEvent<T>(net,
-                    address,
-                    frequency.Value,
-                    device.Address,
-                    ent!,
-                    data);
-                SendPacket(ref packet);
-            }
-        }
-
-        return true;
+        return SendPacketInternal(ent, address, ref data, frequency, network, null);
     }
 
     /// <summary>
@@ -97,11 +52,19 @@ public sealed partial class DeviceNetworkSystem
         params ProtoId<DeviceNetworkPrototype>[] networks)
         where T : INetworkPayload
     {
-        if (!_deviceQuery.Resolve(ent.Owner, ref ent.Comp, false))
-            return false;
+        return SendPacketInternal(ent, address, ref data, frequency, null, networks);
+    }
 
-        // Device is 100% disconnected
-        if (ent.Comp.Address == DeviceAddress.Invalid)
+    private bool SendPacketInternal<T>(
+        Entity<DeviceNetworkComponent?> ent,
+        DeviceAddress? address,
+        ref T data,
+        DeviceFrequency? frequency,
+        ProtoId<DeviceNetworkPrototype>? network,
+        ProtoId<DeviceNetworkPrototype>[]? networks)
+        where T : INetworkPayload
+    {
+        if (!_deviceQuery.Resolve(ent.Owner, ref ent.Comp, false) || ent.Comp.Address == DeviceAddress.Invalid)
             return false;
 
         frequency ??= ent.Comp.TransmitFrequency;
@@ -110,10 +73,21 @@ public sealed partial class DeviceNetworkSystem
         if (frequency == null)
             return false;
 
-        foreach (var net in networks)
+        if (network != null && !ent.Comp.DeviceNets.Contains(network.Value))
+            return false;
+
+        ReadOnlySpan<ProtoId<DeviceNetworkPrototype>> targets = network != null
+            ? [network.Value]
+            : networks ?? ent.Comp.DeviceNets;
+        foreach (var net in targets)
         {
             if (CheckJammedDevice(ent.Owner, net))
+            {
+                if (network != null)
+                    return false;
+
                 continue;
+            }
 
             var packet = new DeviceNetworkPacketEvent<T>(net, address, frequency.Value, ent.Comp.Address, ent!, data);
             SendPacket(ref packet);
@@ -471,10 +445,8 @@ public sealed partial class DeviceNetworkSystem
     public void JamDevice(Entity<DeviceNetworkComponent?> ent, TimeSpan delay, ProtoId<DeviceNetworkPrototype> networkId)
     {
         var jammed = EnsureComp<JammedDeviceComponent>(ent.Owner);
-        var endTime = _timing.CurTime + delay;
-        if (!jammed.JammedTimeouts.TryAdd(networkId, endTime)
-            && jammed.JammedTimeouts[networkId] < endTime)
-            jammed.JammedTimeouts[networkId] = _timing.CurTime + endTime;
+        if (ExtendJam(jammed, networkId, _timing.CurTime + delay))
+            Dirty(ent.Owner, jammed);
     }
 
     /// <summary>
@@ -488,14 +460,28 @@ public sealed partial class DeviceNetworkSystem
     [PublicAPI]
     public void JamDevice(Entity<DeviceNetworkComponent?> ent, TimeSpan delay, IReadOnlySet<ProtoId<DeviceNetworkPrototype>> networkIds)
     {
+        if (networkIds.Count == 0)
+            return;
+
         var jammed = EnsureComp<JammedDeviceComponent>(ent.Owner);
         var endTime = _timing.CurTime + delay;
+        var changed = false;
         foreach (var networkId in networkIds)
         {
-            if (!jammed.JammedTimeouts.TryAdd(networkId, endTime)
-                && jammed.JammedTimeouts[networkId] < endTime)
-                jammed.JammedTimeouts[networkId] = endTime;
+            changed |= ExtendJam(jammed, networkId, endTime);
         }
+
+        if (changed)
+            Dirty(ent.Owner, jammed);
+    }
+
+    private bool ExtendJam(JammedDeviceComponent jammed, ProtoId<DeviceNetworkPrototype> networkId, TimeSpan endTime)
+    {
+        if (jammed.JammedTimeouts.TryGetValue(networkId, out var current) && current >= endTime)
+            return false;
+
+        jammed.JammedTimeouts[networkId] = endTime;
+        return true;
     }
 
     /// <summary>
@@ -520,7 +506,12 @@ public sealed partial class DeviceNetworkSystem
         if (_timing.CurTime < timeout)
             return true;
 
-        UnjamDevice(ent);
+        ent.Comp.JammedTimeouts.Remove(network);
+        if (ent.Comp.JammedTimeouts.Count == 0)
+            UnjamDevice(ent);
+        else
+            Dirty(ent.Owner, ent.Comp);
+
         return false;
     }
 
