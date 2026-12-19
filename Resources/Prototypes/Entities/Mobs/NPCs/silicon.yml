@@ -82,8 +82,6 @@
   - type: MovementSpeedModifier
     baseWalkSpeed : 3
     baseSprintSpeed : 4
-  - type: Stamina
-    baseCritThreshold: 120
   - type: Destructible
     thresholds:
     - trigger:
@@ -169,6 +167,8 @@
   - type: HTN
     rootTask:
       task: HonkbotCompound
+  - type: Stamina
+    baseCritThreshold: 120
   - type: Slippery
     slipData:
       launchForwardsMultiplier: 2
