@@ -84,38 +84,35 @@ public abstract partial class MechSystem : EntitySystem
         UpdateMechBatteryState((ent.Owner, mech));
     }
 
-    protected internal bool CanServiceMech(EntityUid uid, EntityUid user)
+    protected internal bool CanServiceMech(EntityUid uid, EntityUid user, bool showPopup = true)
     {
         if (!Vehicle.HasOperator(uid))
             return true;
 
-        _popup.PopupEntity(Loc.GetString("mech-cannot-modify-closed-popup"), uid, user);
+        if (showPopup)
+            _popup.PopupEntity(Loc.GetString("mech-cannot-modify-closed-popup"), uid, user);
+
         return false;
     }
 
-    private bool CanAccessMechBattery(Entity<MechComponent> mech, EntityUid user)
+    private bool CanAccessMechBattery(Entity<MechComponent> mech, EntityUid user, bool showPopup = true)
     {
         return (!TryComp<WiresPanelComponent>(mech, out var panel) || panel.Open) &&
-               CanServiceMech(mech.Owner, user);
+               CanServiceMech(mech.Owner, user, showPopup);
     }
 
     [SubscribeLocalEvent]
     private void OnItemSlotInsertAttempt(Entity<MechComponent> mech, ref ItemSlotInsertAttemptEvent args)
     {
-        if (args.Cancelled)
+        if (args.Cancelled || args.User is not { } user)
             return;
 
         if (!TryComp<PowerCellSlotComponent>(mech, out var cellSlotComp) ||
-            !TryComp<WiresPanelComponent>(mech, out var panelComp))
+            !_itemSlots.TryGetSlot(mech.Owner, cellSlotComp.CellSlotId, out var cellSlot) ||
+            cellSlot != args.Slot)
             return;
 
-        if (!_itemSlots.TryGetSlot(mech.Owner, cellSlotComp.CellSlotId, out var cellSlot) || cellSlot != args.Slot)
-            return;
-
-        if (args.User == mech.Owner ||
-            args.User is { } user && (!panelComp.Open||
-            !CanServiceMech(mech.Owner, user)))
-            args.Cancelled = true;
+        args.Cancelled = user == mech.Owner || !CanAccessMechBattery(mech, user, args.ShowPopup);
     }
 
     [SubscribeLocalEvent]
