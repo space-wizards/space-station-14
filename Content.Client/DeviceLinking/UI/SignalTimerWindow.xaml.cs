@@ -43,6 +43,7 @@ public sealed partial class SignalTimerWindow : DefaultWindow
         {
             _timerStarted = true;
             _triggerTime = _timing.CurTime + GetDelay();
+            StartTimer.Text = Loc.GetString("signal-timer-menu-stop");
         }
         else
         {
@@ -61,11 +62,12 @@ public sealed partial class SignalTimerWindow : DefaultWindow
 
         if (_timing.CurTime < _triggerTime.Value)
         {
-            var displayValue = TextScreenSystem.ConvertTimeToDisplayValue(_triggerTime.Value - _timing.CurTime, true);
-            StartTimer.Text = displayValue.ToString();
+            var timingCurTime = _triggerTime.Value - _timing.CurTime;
+            Display.SetTime(timingCurTime);
         }
         else
         {
+            StartTimer.Text = Loc.GetString("signal-timer-menu-start");
             SetTimerStarted(false);
         }
     }
@@ -164,9 +166,11 @@ public sealed partial class SignalTimerWindow : DefaultWindow
     public void SetTimerStarted(bool timerStarted)
     {
         _timerStarted = timerStarted;
-
         if (!timerStarted)
+        {
+            Display.SetTime(TimeSpan.Zero);
             StartTimer.Text = Loc.GetString("signal-timer-menu-start");
+        }
     }
 
     /// <summary>

@@ -1,5 +1,8 @@
 <DefaultWindow xmlns="https://spacestation14.io"
-            Title="{Loc signal-timer-menu-title}">
+               xmlns:c="clr-namespace:Content.Client.UserInterface.Controls"
+               xmlns:g="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
+               Title="{Loc signal-timer-menu-title}"
+               Resizable="False">
     <BoxContainer Orientation="Vertical" SeparationOverride="4" MinWidth="150">
         <BoxContainer Name="TextEdit" Orientation="Horizontal">
             <Label Name="CurrentLabel" Text="{Loc signal-timer-menu-label}" />
@@ -12,6 +15,15 @@
             <LineEdit Name="CurrentDelayEditSeconds" MinWidth="32" />
             <Label Name="DelayInfo" Text=" (mm:ss)" />
         </BoxContainer>
+        <PanelContainer Margin="5">
+            <PanelContainer.PanelOverride>
+                <g:StyleBoxFlat
+                    BackgroundColor="#1e272a"
+                    BorderColor="#2C2F33"
+                    BorderThickness="2" />
+            </PanelContainer.PanelOverride>
+            <c:SegmentedDisplay Name="Display" MinWidth="170" Padding="8"/>
+        </PanelContainer>
         <Button Name="StartTimer" Text="{Loc signal-timer-menu-start}" />
     </BoxContainer>
 </DefaultWindow>
