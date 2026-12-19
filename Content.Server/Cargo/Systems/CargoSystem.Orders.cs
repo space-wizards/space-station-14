@@ -178,11 +178,12 @@ public sealed partial class CargoSystem
 
         var cost = product.Cost * order.OrderQuantity;
         var accountBalance = GetBalanceFromAccount((station.Value, bank), order.Account);
+        var missing = cost - accountBalance;
 
         // Not enough balance
-        if (cost > accountBalance)
+        if (missing > 0)
         {
-            _popup.PopupCursor(Loc.GetString("cargo-console-insufficient-funds", ("cost", cost)), args.Actor);
+            _popup.PopupCursor(Loc.GetString("cargo-console-insufficient-funds", ("missing", missing), ("cost", cost)), args.Actor);
             PlayDenySound(ent);
             return;
         }
