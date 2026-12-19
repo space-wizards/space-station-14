@@ -73,7 +73,7 @@ reagent-name-siderlac = siderlac
 reagent-desc-siderlac = A powerful anti-caustic medicine derived from plants.
 
 reagent-name-stellibinin = stellibinin
-reagent-desc-stellibinin = A natual anti-toxin with particular effectiveness against amatoxin.
+reagent-desc-stellibinin = A natural anti-toxin with particular effectiveness against bungotoxin.
 
 reagent-name-synaptizine = synaptizine
 reagent-desc-synaptizine = A toxic chemical that halves the duration of stuns and knockdowns.
