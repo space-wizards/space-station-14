@@ -2,15 +2,13 @@ using System.Threading;
 using System.Threading.Tasks;
 using Robust.Shared.CPUJob.JobQueues.Queues;
 using Content.Server.Decals;
-using Content.Server.GameTicking.Events;
-using Content.Shared.CCVar;
 using Content.Shared.Construction.EntitySystems;
 using Content.Shared.GameTicking;
 using Content.Shared.GameTicking.Events;
 using Content.Shared.Maps;
 using Content.Shared.Physics;
 using Content.Shared.Procedural;
-using Robust.Shared.Configuration;
+using Robust.Shared.ContentPack;
 using Robust.Shared.Console;
 using Robust.Shared.EntitySerialization;
 using Robust.Shared.EntitySerialization.Systems;
@@ -18,13 +16,13 @@ using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
+using Robust.Shared.Serialization.Manager;
 using Robust.Shared.Utility;
 
 namespace Content.Server.Procedural;
 
 public sealed partial class DungeonSystem : SharedDungeonSystem
 {
-    [Dependency] private IConfigurationManager _configManager = default!;
     [Dependency] private IConsoleHost _console = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private ITileDefinitionManager _tileDefManager = default!;
@@ -33,9 +31,10 @@ public sealed partial class DungeonSystem : SharedDungeonSystem
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private TileSystem _tile = default!;
     [Dependency] private TurfSystem _turf = default!;
-    [Dependency] private MapLoaderSystem _loader = default!;
+    [Dependency] private IResourceManager _resources = default!;
     [Dependency] private SharedMapSystem _maps = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private ISerializationManager _serManager = default!;
 
     private readonly List<(Vector2i, Tile)> _tiles = new();
 
@@ -63,7 +62,6 @@ public sealed partial class DungeonSystem : SharedDungeonSystem
         _console.RegisterCommand("dungen_pack_vis", Loc.GetString("cmd-dungen_pack_vis-desc"), Loc.GetString("cmd-dungen_pack_vis-help"), DungeonPackVis, PackCallback);
         SubscribeLocalEvent<PrototypesReloadedEventArgs>(PrototypeReload);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundCleanup);
-        SubscribeLocalEvent<RoundStartingEvent>(OnRoundStart);
     }
 
     public override void Update(float frameTime)
@@ -82,25 +80,6 @@ public sealed partial class DungeonSystem : SharedDungeonSystem
         _dungeonJobs.Clear();
     }
 
-    private void OnRoundStart(RoundStartingEvent ev)
-    {
-        var query = AllEntityQuery<DungeonAtlasTemplateComponent>();
-
-        while (query.MoveNext(out var uid, out _))
-        {
-            QueueDel(uid);
-        }
-
-        if (!_configManager.GetCVar(CCVars.ProcgenPreload))
-            return;
-
-        // Force all templates to be setup.
-        foreach (var room in ProtoMan.EnumeratePrototypes<DungeonRoomPrototype>())
-        {
-            GetOrCreateTemplate(room);
-        }
-    }
-
     public override void Shutdown()
     {
         base.Shutdown();
@@ -114,6 +93,9 @@ public sealed partial class DungeonSystem : SharedDungeonSystem
 
     private void PrototypeReload(PrototypesReloadedEventArgs obj)
     {
+        // Tile aliases or entity prototypes may have changed.
+        _atlasContext = null;
+
         if (!obj.ByType.TryGetValue(typeof(DungeonRoomPrototype), out var rooms))
         {
             return;
@@ -121,68 +103,8 @@ public sealed partial class DungeonSystem : SharedDungeonSystem
 
         foreach (var proto in rooms.Modified.Values)
         {
-            var roomProto = (DungeonRoomPrototype) proto;
-            var query = AllEntityQuery<DungeonAtlasTemplateComponent>();
-
-            while (query.MoveNext(out var uid, out var comp))
-            {
-                if (!roomProto.AtlasPath.Equals(comp.Path))
-                    continue;
-
-                QueueDel(uid);
-                break;
-            }
+            InvalidateAtlas(((DungeonRoomPrototype) proto).AtlasPath);
         }
-
-        if (!_configManager.GetCVar(CCVars.ProcgenPreload))
-            return;
-
-        foreach (var proto in rooms.Modified.Values)
-        {
-            var roomProto = (DungeonRoomPrototype) proto;
-            var query = AllEntityQuery<DungeonAtlasTemplateComponent>();
-            var found = false;
-
-            while (query.MoveNext(out var comp))
-            {
-                if (!roomProto.AtlasPath.Equals(comp.Path))
-                    continue;
-
-                found = true;
-                break;
-            }
-
-            if (!found)
-            {
-                GetOrCreateTemplate(roomProto);
-            }
-        }
-    }
-
-    public MapId GetOrCreateTemplate(DungeonRoomPrototype proto)
-    {
-        var query = AllEntityQuery<DungeonAtlasTemplateComponent>();
-        DungeonAtlasTemplateComponent? comp;
-
-        while (query.MoveNext(out var uid, out comp))
-        {
-            // Exists
-            if (comp.Path.Equals(proto.AtlasPath))
-                return Transform(uid).MapID;
-        }
-
-        var opts = new MapLoadOptions
-        {
-            DeserializationOptions = DeserializationOptions.Default with {PauseMaps = true},
-            ExpectedCategory = FileCategory.Map
-        };
-
-        if (!_loader.TryLoadGeneric(proto.AtlasPath, out var res, opts) || !res.Maps.TryFirstOrNull(out var map))
-            throw new Exception($"Failed to load dungeon template.");
-
-        comp = AddComp<DungeonAtlasTemplateComponent>(map.Value.Owner);
-        comp.Path = proto.AtlasPath;
-        return map.Value.Comp.MapId;
     }
 
     /// <summary>
