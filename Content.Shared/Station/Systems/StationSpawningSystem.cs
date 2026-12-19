@@ -177,15 +177,15 @@ public sealed partial class StationSpawningSystem : EntitySystem
                 if (entProtos.Count == 0)
                     continue;
 
-                if (inventoryComp != null &&
-                    _inventory.TryGetSlotEntity(entity, slotName, out var slotEnt, inventoryComponent: inventoryComp) &&
-                    _storageQuery.TryComp(slotEnt, out var storage))
+                if (inventoryComp == null)
+                    continue;
+
+                var spawnedEntities = entProtos.Select(entProto => Spawn(entProto, coords)).ToArray();
+
+                if (_inventory.TryGetSlotEntity(entity, slotName, out var slotEnt, inventoryComponent: inventoryComp) && _storageQuery.TryComp(slotEnt, out var storage))
                 {
-
-                    foreach (var entProto in entProtos)
+                    foreach (var spawnedEntity in spawnedEntities)
                     {
-                        var spawnedEntity = Spawn(entProto, coords);
-
                         _storage.Insert(slotEnt.Value, spawnedEntity, out _, storageComp: storage, playSound: false);
                     }
                 }
