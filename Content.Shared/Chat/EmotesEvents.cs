@@ -30,7 +30,7 @@ public sealed class BeforeEmoteEvent(EntityUid source, EmotePrototype emote)
 /// An event raised just before an emote is performed, providing systems with an opportunity to change the emote's sound effect.
 /// </summary>
 [ByRefEvent]
-public sealed class BeforeEmoteSoundEvent(EntityUid source, EmotePrototype emote)
+public sealed class BeforeEmoteSoundEvent(EmotePrototype emote)
     : IHandleableEvent, IInventoryRelayEvent
 {
     /// <summary>
