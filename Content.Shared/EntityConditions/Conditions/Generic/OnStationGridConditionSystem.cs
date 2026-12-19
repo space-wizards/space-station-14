@@ -4,7 +4,7 @@ using Robust.Shared.Prototypes;
 namespace Content.Shared.EntityConditions.Conditions.Generic;
 
 /// <summary>
-/// Returns true if entity is on a station grid
+/// Returns true if entity is on a station grid.
 /// </summary>
 public sealed class OnStationGridConditionSystem : EntityConditionSystem<TransformComponent, OnStationGridCondition>
 {
@@ -17,5 +17,5 @@ public sealed class OnStationGridConditionSystem : EntityConditionSystem<Transfo
 /// <inheritdoc cref="EntityCondition"/>
 public sealed partial class OnStationGridCondition : EntityConditionBase<OnStationGridCondition>
 {
-    public override string EntityConditionGuidebookText(IPrototypeManager prototype) => String.Empty;
+    public override string EntityConditionGuidebookText(IPrototypeManager prototype) => string.Empty;
 }

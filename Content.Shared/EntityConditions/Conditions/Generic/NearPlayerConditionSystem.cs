@@ -1,11 +1,10 @@
-using Content.Shared.Ghost;
 using Content.Shared.Mind.Components;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared.EntityConditions.Conditions.Generic;
 
 /// <summary>
-/// Checks if the entity is near a player
+/// Checks if the entity is near a player.
 /// </summary>
 public sealed partial class NearPlayerConditionSystem : EntityConditionSystem<TransformComponent, NearPlayerCondition>
 {
@@ -39,13 +38,13 @@ public sealed partial class NearPlayerConditionSystem : EntityConditionSystem<Tr
 public sealed partial class NearPlayerCondition : EntityConditionBase<NearPlayerCondition>
 {
     /// <summary>
-    /// Desired mindstate to check for
+    /// Desired mindstate to check for.
     /// </summary>
     [DataField]
     public MindState State = MindState.None;
 
     /// <summary>
-    /// Range around entity to check
+    /// Range around entity to check.
     /// </summary>
     [DataField]
     public float Range = 10f;
