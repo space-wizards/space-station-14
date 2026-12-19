@@ -41,8 +41,8 @@ public sealed partial class SignalTimerWindow : DefaultWindow
     {
         if (!_timerStarted)
         {
-            _timerStarted = true;
             _triggerTime = _timing.CurTime + GetDelay();
+            SetTimerStarted(true);
         }
         else
         {
@@ -62,7 +62,7 @@ public sealed partial class SignalTimerWindow : DefaultWindow
         if (_timing.CurTime < _triggerTime.Value)
         {
             var displayValue = TextScreenSystem.ConvertTimeToDisplayValue(_triggerTime.Value - _timing.CurTime, true);
-            StartTimer.Text = displayValue.ToString();
+            CountdownDisplay.Text = displayValue.ToString();
         }
         else
         {
@@ -164,13 +164,14 @@ public sealed partial class SignalTimerWindow : DefaultWindow
     public void SetTimerStarted(bool timerStarted)
     {
         _timerStarted = timerStarted;
+        StartTimer.Text = Loc.GetString(timerStarted ? "signal-timer-menu-stop" : "signal-timer-menu-start");
 
         if (!timerStarted)
-            StartTimer.Text = Loc.GetString("signal-timer-menu-start");
+            CountdownDisplay.Text = "00:00";
     }
 
     /// <summary>
-    ///     Disables fields and buttons if you don't have the access.
+    /// Disables fields and buttons if you don't have the access.
     /// </summary>
     public void SetHasAccess(bool hasAccess)
     {
@@ -181,7 +182,7 @@ public sealed partial class SignalTimerWindow : DefaultWindow
     }
 
     /// <summary>
-    ///     Returns a TimeSpan from the currently entered delay.
+    /// Returns a TimeSpan from the currently entered delay.
     /// </summary>
     public TimeSpan GetDelay()
     {
