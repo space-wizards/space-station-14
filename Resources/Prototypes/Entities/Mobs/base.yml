@@ -277,6 +277,7 @@
   - type: InjectableSolution
     solution: bloodstream
   - type: Bloodstream
+  - type: BleedOnDamage
     bloodlossDamage:
       types:
         Bloodloss: 0.5

@@ -5,8 +5,6 @@ using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Chemistry.Reaction;
 using Content.Shared.Chemistry.Reagent;
-using Content.Shared.Damage;
-using Content.Shared.Damage.Systems;
 using Content.Shared.EntityEffects.Effects.Solution;
 using Content.Shared.FixedPoint;
 using Content.Shared.Fluids;
@@ -16,30 +14,28 @@ using Content.Shared.Gibbing;
 using Content.Shared.HealthExaminable;
 using Content.Shared.Metabolism;
 using Content.Shared.Mobs.Systems;
-using Content.Shared.Popups;
-using Content.Shared.Random.Helpers;
 using Content.Shared.Rejuvenate;
-using Content.Shared.StatusEffectNew;
-using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
 namespace Content.Shared.Body.Systems;
 
+/// <summary>
+/// Used for tracking the bloodstream of a mob.
+/// This will raise events intended to interface with an <see cref="IBloodLossSystem".
+/// This system will not add bleeding on its own or add bloodloss damage, it only tracks current blood levels
+/// and performs blood spillage based on the given bleed amount.
+/// </summary>
 public sealed partial class BloodstreamSystem : EntitySystem
 {
     public static readonly EntProtoId Bloodloss = "StatusEffectBloodloss";
 
     [Dependency] private SharedSolutionContainerSystem _solutionContainer = default!;
     [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private SharedAudioSystem _audio = default!;
-    [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedPuddleSystem _puddle = default!;
-    [Dependency] private StatusEffectsSystem _status = default!;
     [Dependency] private AlertsSystem _alertsSystem = default!;
     [Dependency] private MobStateSystem _mobStateSystem = default!;
-    [Dependency] private DamageableSystem _damageableSystem = default!;
     [Dependency] private MetabolizerSystem _metabolizer = default!;
     [Dependency] private HealthSeveritySystem _severity = default!;
 
@@ -60,39 +56,15 @@ public sealed partial class BloodstreamSystem : EntitySystem
             if (!_solutionContainer.ResolveSolution(uid, bloodstream.BloodSolutionName, ref bloodstream.BloodSolution))
                 continue;
 
-            // Blood level regulation. Must be alive.
-            if (!_mobStateSystem.IsDead(uid))
-            {
-                TryRegulateBloodLevel(uid, bloodstream.BloodRefreshAmount);
+            TickBleed((uid, bloodstream));
 
-                TickBleed((uid, bloodstream));
+            if (_mobStateSystem.IsDead(uid))
+                return;
 
-                // deal bloodloss damage if their blood level is below a threshold.
-                var bloodPercentage = GetBloodLevel(uid);
-                if (bloodPercentage < bloodstream.BloodlossThreshold)
-                {
-                    // bloodloss damage is based on the base value, and modified by how low your blood level is.
-                    var amt = bloodstream.BloodlossDamage / (0.1f + bloodPercentage);
+            TryRegulateBloodLevel(uid, bloodstream.BloodRefreshAmount);
 
-                    _damageableSystem.TryChangeDamage(uid, amt, ignoreResistances: false, interruptsDoAfters: false);
-
-                    // Apply dizziness as a symptom of bloodloss.
-                    // The effect is applied in a way that it will never be cleared without being healthy.
-                    // Multiplying by 2 is arbitrary but works for this case, it just prevents the time from running out
-                    _status.TrySetStatusEffectDuration(uid, Bloodloss);
-                }
-                else
-                {
-                    // If they're healthy, we'll try and heal some bloodloss instead.
-                    _damageableSystem.TryChangeDamage(uid, bloodstream.BloodlossHealDamage * bloodPercentage, ignoreResistances: true, interruptsDoAfters: false);
-
-                    _status.TryRemoveStatusEffect(uid, Bloodloss);
-                }
-            }
-            else
-            {
-                TickBleed((uid, bloodstream));
-            }
+            var ev = new TickBleedDamage(bloodstream);
+            RaiseLocalEvent(uid, ref ev);
         }
     }
 
@@ -190,61 +162,6 @@ public sealed partial class BloodstreamSystem : EntitySystem
         OnReactionAttempt(ent, ref args.Event);
     }
 
-    [SubscribeLocalEvent]
-    private void OnDamageDealt(Entity<BloodstreamComponent> ent, ref DamageDealtEvent args)
-    {
-        // The incoming state from the server raises a DamageDealtEvent as well.
-        // But the changes to the bloodstream have also been dirtied,
-        // so we prevent applying them twice.
-        if (_timing.ApplyingState)
-            return;
-
-        if (!args.AnyPositive)
-            return;
-
-        // TODO probably cache this or something. humans get hurt a lot
-        if (!ProtoMan.Resolve(ent.Comp.DamageBleedModifiers, out var modifiers))
-            return;
-
-        // some reagents may deal and heal different damage types in the same tick, which means DamageIncreased will be true
-        // but we only want to consider the dealt damage when causing bleeding
-        var damage = DamageSpecifier.GetPositive(args.Damage);
-        var bloodloss = DamageSpecifier.ApplyModifierSet(damage, modifiers);
-
-        if (bloodloss.Empty)
-            return;
-
-        // Does the calculation of how much bleed rate should be added/removed, then applies it
-        var oldBleedAmount = ent.Comp.BleedAmount;
-        var total = bloodloss.GetTotal();
-        var totalFloat = total.Float();
-        TryModifyBleedAmount(ent.AsNullable(), totalFloat);
-
-        // Critical hit. Causes target to lose blood, using the bleed rate modifier of the weapon, currently divided by 5
-        // The crit chance is currently the bleed rate modifier divided by 25.
-        // Higher damage weapons have a higher chance to crit!
-
-        // Use both the receiver and the damage causing entity for the seed so that we have different results for multiple attacks in the same tick
-        var prob = Math.Clamp(totalFloat / 25, 0, 1);
-        if (totalFloat > 0 && SharedRandomExtensions.PredictedProb(_timing, prob, GetNetEntity(ent), GetNetEntity(args.Origin)))
-        {
-            TryBleedOut(ent.AsNullable(), total / 5);
-            _audio.PlayPredicted(ent.Comp.InstantBloodSound, ent, args.Origin);
-        }
-
-        // Heat damage will cauterize, causing the bleed rate to be reduced.
-        else if (totalFloat <= ent.Comp.BloodHealedSoundThreshold && oldBleedAmount > 0)
-        {
-            // Magically, this damage has healed some bleeding, likely
-            // because it's burn damage that cauterized their wounds.
-
-            // We'll play a special sound and popup for feedback.
-            // Only the burned entity can see the popup.
-            _popup.PopupEntity(Loc.GetString("bloodstream-component-wounds-cauterized"), ent, ent, PopupType.Medium);
-            _audio.PlayPredicted(ent.Comp.BloodHealedSound, ent, args.Origin);
-        }
-    }
-
     /// <summary>
     /// Shows text on health examine, based on bleed rate and blood level.
     /// </summary>
@@ -300,14 +217,9 @@ public sealed partial class BloodstreamSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnRejuvenate(Entity<BloodstreamComponent> ent, ref RejuvenateEvent args)
     {
-        TryModifyBleedAmount(ent.AsNullable(), -ent.Comp.BleedAmount);
+        ClearBleeding(ent.AsNullable());
 
-        if (_solutionContainer.ResolveSolution(ent.Owner, ent.Comp.BloodSolutionName, ref ent.Comp.BloodSolution))
-        {
-            _solutionContainer.RemoveAllSolution(ent.Comp.BloodSolution.Value);
-            // TODO: Use Solutions API for this when it exists
-            TryRegulateBloodLevel(ent.AsNullable(), ent.Comp.BloodReferenceSolution.Volume);
-        }
+        RejuvenateBloodstreamLevels(ent.AsNullable());
     }
 
     [SubscribeLocalEvent]
@@ -468,14 +380,14 @@ public sealed partial class BloodstreamSystem : EntitySystem
         if (entity.Comp.BleedAmount <= 0)
             return;
 
-        var ev = new BleedModifierEvent(entity.Comp.BleedAmount, entity.Comp.BleedReductionAmount);
+        var ev = new BleedModifierEvent(1f, 1f);
         RaiseLocalEvent(entity, ref ev);
 
         // Blood is removed from the bloodstream at a 1-1 rate with the bleed amount
-        TryBleedOut(entity.AsNullable(), ev.BleedAmount);
+        TryBleedOut(entity.AsNullable(), ev.BleedAmount * entity.Comp.BleedAmount);
 
-        // Bleed rate is reduced by the bleed reduction amount in the bloodstream component.
-        TryModifyBleedAmount(entity.AsNullable(), -ev.BleedReductionAmount);
+        var evt = new TickModifyBleedEvent(ev.BleedReductionAmount);
+        RaiseLocalEvent(entity, ref evt);
     }
 
     /// <summary>
@@ -517,22 +429,45 @@ public sealed partial class BloodstreamSystem : EntitySystem
         if (!Resolve(ent, ref ent.Comp, logMissing: false))
             return false;
 
-        ent.Comp.BleedAmount += amount;
+        var ev = new ModifyBleedEvent(amount);
+        RaiseLocalEvent(ent, ref ev);
+
         ent.Comp.BleedAmount = Math.Clamp(ent.Comp.BleedAmount, 0, ent.Comp.MaxBleedAmount);
 
         DirtyField(ent, ent.Comp, nameof(BloodstreamComponent.BleedAmount));
 
-        if (ent.Comp.BleedAmount == 0)
-            _alertsSystem.ClearAlert(ent.Owner, ent.Comp.BleedingAlert);
-        else
-        {
-            var severity = (short)(_severity.GetBleedSeverity(ent.Owner,
+        var severity = (short)(_severity.GetBleedSeverity(ent.Owner,
                 _alertsSystem.GetSeverityRange(ent.Comp.BleedingAlert))
                 + _alertsSystem.GetMinSeverity(ent.Comp.BleedingAlert));
+
+        if (severity == 0)
+            _alertsSystem.ClearAlert(ent.Owner, ent.Comp.BleedingAlert);
+        else
             _alertsSystem.ShowAlert(ent.Owner, ent.Comp.BleedingAlert, severity);
-        }
 
         return true;
+    }
+
+    public void ClearBleeding(Entity<BloodstreamComponent?> ent)
+    {
+        if (!Resolve(ent, ref ent.Comp, logMissing: false))
+            return;
+
+        var ev = new ClearBleedingEvent(ent.Comp);
+        RaiseLocalEvent(ent, ref ev);
+    }
+
+    public void RejuvenateBloodstreamLevels(Entity<BloodstreamComponent?> ent)
+    {
+        if (!Resolve(ent, ref ent.Comp, logMissing: false))
+            return;
+
+        if (_solutionContainer.ResolveSolution(ent.Owner, ent.Comp.BloodSolutionName, ref ent.Comp.BloodSolution))
+        {
+            _solutionContainer.RemoveAllSolution(ent.Comp.BloodSolution.Value);
+            // TODO: Use Solutions API for this when it exists
+            TryRegulateBloodLevel(ent.AsNullable(), ent.Comp.BloodReferenceSolution.Volume);
+        }
     }
 
     /// <summary>
@@ -686,23 +621,19 @@ public sealed partial class BloodstreamSystem : EntitySystem
         var cloneComp = EnsureComp<BloodstreamComponent>(target);
         cloneComp.UpdateInterval = source.Comp.UpdateInterval;
         cloneComp.UpdateIntervalMultiplier = source.Comp.UpdateIntervalMultiplier;
-        cloneComp.BleedReductionAmount = source.Comp.BleedReductionAmount;
         cloneComp.MaxBleedAmount = source.Comp.MaxBleedAmount;
         cloneComp.BloodlossThreshold = source.Comp.BloodlossThreshold;
-        cloneComp.BloodlossDamage = new DamageSpecifier(source.Comp.BloodlossDamage);
-        cloneComp.BloodlossHealDamage = new DamageSpecifier(source.Comp.BloodlossHealDamage);
         cloneComp.BloodRefreshAmount =  source.Comp.BloodRefreshAmount;
         cloneComp.BleedPuddleThreshold = source.Comp.BleedPuddleThreshold;
-        cloneComp.DamageBleedModifiers = source.Comp.DamageBleedModifiers;
         cloneComp.MaxVolumeModifier = source.Comp.MaxVolumeModifier;
-        cloneComp.InstantBloodSound = source.Comp.InstantBloodSound;
-        cloneComp.BloodHealedSound = source.Comp.BloodHealedSound;
-        cloneComp.BloodHealedSoundThreshold = source.Comp.BloodHealedSoundThreshold;
 
         Dirty(target, cloneComp);
 
         // ChangeBloodReagents dirties the values it changes by itself.
         ChangeBloodReagents((target, cloneComp), source.Comp.BloodReferenceSolution);
         _metabolizer.UpdateMetabolicMultiplier(target);
+
+        var ev = new BloodStreamCloningEvent(target);
+        RaiseLocalEvent(source, ref ev);
     }
 }
