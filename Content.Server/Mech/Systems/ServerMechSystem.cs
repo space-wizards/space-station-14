@@ -37,6 +37,9 @@ public sealed partial class ServerMechSystem : MechSystem
         if (!component.EquipmentContainer.ContainedEntities.Contains(equip))
             return;
 
+        if (!CanServiceMech(uid, args.Actor))
+            return;
+
         RemoveEquipment(uid, equip, component);
     }
 

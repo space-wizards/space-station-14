@@ -1,17 +1,22 @@
 meta:
   format: 7
   category: Map
-  engineVersion: 298.0.0
+  engineVersion: 298.0.1
   forkId: ""
   forkVersion: ""
-  time: 12/12/2026 13:10:52
-  entityCount: 23931
+  time: 12/15/2026 23:07:05
+  entityCount: 23926
 maps:
 - 5350
 grids:
 - 30
 orphans: []
 nullspace:
+- 3189
+- 3708
+- 7440
+- 9401
+- 9405
 - 21486
 - 21487
 - 21488
@@ -66,11 +71,6 @@ nullspace:
 - 23924
 - 23925
 - 23926
-- 23927
-- 23928
-- 23929
-- 23930
-- 23931
 tilemap:
   0: Space
   43: FloorArcadeBlue
@@ -137,25 +137,8 @@ entities:
       bodyType: Dynamic
       bodyStatus: InAir
       angularDamping: 0.05
-    - type: BecomesStation
-      id: Marathon
-    - type: RadiationGridResistance
-    - type: GravityShake
-      shakeTimes: 10
-    - type: SpreaderGrid
-    - type: Broadphase
-    - type: Gravity
-      gravityShakeSound: !type:SoundPathSpecifier
-        path: /Audio/Effects/alert.ogg
-    - type: TileHistory
-      chunkHistory: {}
-    - type: ExplosionAirtightGrid
     - type: Shuttle
       dampingModifier: 0.25
-    - type: OccluderTree
-    - type: Fixtures
-      fixtures: {}
-    - type: GridSplitNode
     - type: MapGrid
       chunks:
         -1,0:
@@ -518,8 +501,73 @@ entities:
           ind: 0,-5
           tiles: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH0AAAAAAgB9AAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB9AAAAAAIAfgAAAAAAAH0AAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==
           version: 7
-    - type: GridPathfinding
-    - type: GasTileOverlay
+    - type: GravityShake
+      shakeTimes: 10
+    - type: Fixtures
+      fixtures: {}
+    - type: ChunkContainer
+      chunkEntities:
+      - 3189
+      - 3708
+      - 7440
+      - 9401
+      - 9405
+      - 21486
+      - 21487
+      - 21488
+      - 21588
+      - 21589
+      - 22293
+      - 22294
+      - 22297
+      - 22301
+      - 22302
+      - 22303
+      - 22304
+      - 22305
+      - 22306
+      - 22307
+      - 22715
+      - 23196
+      - 23890
+      - 23891
+      - 23892
+      - 23893
+      - 23894
+      - 23895
+      - 23896
+      - 23897
+      - 23898
+      - 23899
+      - 23900
+      - 23901
+      - 23902
+      - 23903
+      - 23904
+      - 23905
+      - 23906
+      - 23907
+      - 23908
+      - 23909
+      - 23910
+      - 23911
+      - 23912
+      - 23913
+      - 23914
+      - 23915
+      - 23916
+      - 23917
+      - 23918
+      - 23919
+      - 23920
+      - 23921
+      - 23922
+      - 23923
+      - 23924
+      - 23925
+      - 23926
+    - type: ExplosionAirtightGrid
+    - type: SpreaderGrid
     - type: GridAtmosphere
       version: 2
       data:
@@ -2928,79 +2976,31 @@ entities:
           14,3:
             2: 12288
         chunkSize: 4
-    - type: ChunkContainer
-      chunkEntities:
-      - 21486
-      - 21487
-      - 21488
-      - 21588
-      - 21589
-      - 22293
-      - 22294
-      - 22297
-      - 22301
-      - 22302
-      - 22303
-      - 22304
-      - 22305
-      - 22306
-      - 22307
-      - 22715
-      - 23196
-      - 23890
-      - 23891
-      - 23892
-      - 23893
-      - 23894
-      - 23895
-      - 23896
-      - 23897
-      - 23898
-      - 23899
-      - 23900
-      - 23901
-      - 23902
-      - 23903
-      - 23904
-      - 23905
-      - 23906
-      - 23907
-      - 23908
-      - 23909
-      - 23910
-      - 23911
-      - 23912
-      - 23913
-      - 23914
-      - 23915
-      - 23916
-      - 23917
-      - 23918
-      - 23919
-      - 23920
-      - 23921
-      - 23922
-      - 23923
-      - 23924
-      - 23925
-      - 23926
-      - 23927
-      - 23928
-      - 23929
-      - 23930
-      - 23931
+    - type: Broadphase
+    - type: BecomesStation
+      id: Marathon
+    - type: GridSplitNode
+    - type: Gravity
+      gravityShakeSound: !type:SoundPathSpecifier
+        path: /Audio/Effects/alert.ogg
+    - type: GridPathfinding
     - type: ImplicitRoof
+    - type: GasTileOverlay
+    - type: TileHistory
+      chunkHistory: {}
+    - type: OccluderTree
+    - type: RadiationGridResistance
   - uid: 5350
     components:
     - type: MetaData
     - type: Transform
-    - type: GridTree
+    - type: ChunkContainer
+      chunkEntities: []
     - type: Broadphase
+    - type: GridTree
     - type: OccluderTree
     - type: Map
       mapPaused: True
-    - type: ChunkContainer
-      chunkEntities: []
 - proto: AcousticGuitarInstrument
   entities:
   - uid: 525
@@ -3262,13 +3262,13 @@ entities:
       parent: 30
       rot: 3.141592653589793 rad
       pos: 8.5,-35.5
+    - type: AccessReader
+      accessListsOriginal:
+      - - Atmospherics
     - type: DeviceList
       devices:
       - 14529
       - 10909
-    - type: AccessReader
-      accessListsOriginal:
-      - - Atmospherics
   - uid: 11361
     components:
     - type: Transform
@@ -7059,7 +7059,7 @@ entities:
         DoorStatus: True
     - type: Door
       state: Opening
-      secondsUntilStateChange: -63366.082
+      secondsUntilStateChange: -63472.105
   - uid: 9716
     components:
     - type: Transform
@@ -13507,17 +13507,6 @@ entities:
       pos: -36.5,56.5
 - proto: ButtonFrameJanitor
   entities:
-  - uid: 9401
-    components:
-    - type: Transform
-      parent: 30
-      rot: -1.5707963267948966 rad
-      pos: 22.5,-5.5
-  - uid: 9405
-    components:
-    - type: Transform
-      parent: 30
-      pos: 18.5,17.5
   - uid: 21483
     components:
     - type: Transform
@@ -49157,7 +49146,7 @@ entities:
       pos: -56.515633,10.561228
 - proto: ChunkEntity
   entities:
-  - uid: 21486
+  - uid: 3189
     components:
     - type: ChunkEntity
       root: 30
@@ -49423,7 +49412,7 @@ entities:
             1280: -44,32
             2183: -42,32
             2184: -45,32
-  - uid: 21487
+  - uid: 3708
     components:
     - type: ChunkEntity
       root: 30
@@ -49475,7 +49464,7 @@ entities:
             1284: -52,32
             1285: -53,32
             1292: -54,32
-  - uid: 21488
+  - uid: 7440
     components:
     - type: ChunkEntity
       root: 30
@@ -49659,7 +49648,7 @@ entities:
             1622: 28,16
             1630: 27,16
             1631: 26,16
-  - uid: 21588
+  - uid: 9401
     components:
     - type: ChunkEntity
       root: 30
@@ -49913,7 +49902,7 @@ entities:
             0: 8,-17
             1: 7,-17
             5: 6,-17
-  - uid: 21589
+  - uid: 9405
     components:
     - type: ChunkEntity
       root: 30
@@ -50008,7 +49997,7 @@ entities:
             1181: 19,-21
             2802: 16,-19
             2803: 17,-19
-  - uid: 22293
+  - uid: 21486
     components:
     - type: ChunkEntity
       root: 30
@@ -50037,7 +50026,7 @@ entities:
             color: '#FFFFFFFF'
           decals:
             3387: 21,-37
-  - uid: 22294
+  - uid: 21487
     components:
     - type: ChunkEntity
       root: 30
@@ -50368,7 +50357,7 @@ entities:
             2358: -31,-3
             2359: -31,-2
             2360: -31,-1
-  - uid: 22297
+  - uid: 21488
     components:
     - type: ChunkEntity
       root: 30
@@ -50451,7 +50440,7 @@ entities:
             color: '#FFFFFFFF'
           decals:
             1119: 32,-12
-  - uid: 22301
+  - uid: 21588
     components:
     - type: ChunkEntity
       root: 30
@@ -50616,7 +50605,7 @@ entities:
             color: '#FFFFFFFF'
           decals:
             1600: 0,15
-  - uid: 22302
+  - uid: 21589
     components:
     - type: ChunkEntity
       root: 30
@@ -50821,7 +50810,7 @@ entities:
             color: '#FFFFFFFF'
           decals:
             3062: -37,22
-  - uid: 22303
+  - uid: 22293
     components:
     - type: ChunkEntity
       root: 30
@@ -51029,7 +51018,7 @@ entities:
             color: '#FFFFFFFF'
           decals:
             3065: -37,12
-  - uid: 22304
+  - uid: 22294
     components:
     - type: ChunkEntity
       root: 30
@@ -51212,7 +51201,7 @@ entities:
             1289: -50,29
             1290: -49,29
             1291: -54,29
-  - uid: 22305
+  - uid: 22297
     components:
     - type: ChunkEntity
       root: 30
@@ -51332,7 +51321,7 @@ entities:
             1295: -24,52
             1296: -25,52
             1297: -26,52
-  - uid: 22306
+  - uid: 22301
     components:
     - type: ChunkEntity
       root: 30
@@ -51485,7 +51474,7 @@ entities:
             color: '#FFFFFFFF'
           decals:
             1336: -22,30
-  - uid: 22307
+  - uid: 22302
     components:
     - type: ChunkEntity
       root: 30
@@ -51765,7 +51754,7 @@ entities:
             7: 0,21
             8: 0,22
             9: 0,23
-  - uid: 22715
+  - uid: 22303
     components:
     - type: ChunkEntity
       root: 30
@@ -51877,7 +51866,7 @@ entities:
             1436: 4,34
             1437: 5,34
             1438: 2,34
-  - uid: 23196
+  - uid: 22304
     components:
     - type: ChunkEntity
       root: 30
@@ -52189,7 +52178,7 @@ entities:
             3073: -5,-3
             3074: -1,-3
             3110: -5,-12
-  - uid: 23890
+  - uid: 22305
     components:
     - type: ChunkEntity
       root: 30
@@ -52490,7 +52479,7 @@ entities:
             1616: 3,-8
             1617: 3,-7
             1618: 3,-6
-  - uid: 23891
+  - uid: 22306
     components:
     - type: ChunkEntity
       root: 30
@@ -52700,7 +52689,7 @@ entities:
             1649: 27,0
             1650: 27,1
             1651: 27,2
-  - uid: 23892
+  - uid: 22307
     components:
     - type: ChunkEntity
       root: 30
@@ -52920,7 +52909,7 @@ entities:
             color: '#FFFFFFFF'
           decals:
             1443: -19,32
-  - uid: 23893
+  - uid: 22715
     components:
     - type: ChunkEntity
       root: 30
@@ -53127,7 +53116,7 @@ entities:
             color: '#FFFFFFFF'
           decals:
             3187: -38,51
-  - uid: 23894
+  - uid: 23196
     components:
     - type: ChunkEntity
       root: 30
@@ -53347,7 +53336,7 @@ entities:
             3092: 21,-4
             3093: 20,-4
             3094: 19,-4
-  - uid: 23895
+  - uid: 23890
     components:
     - type: ChunkEntity
       root: 30
@@ -53447,7 +53436,7 @@ entities:
             688: 37,12
             689: 36,12
             690: 35,12
-  - uid: 23896
+  - uid: 23891
     components:
     - type: ChunkEntity
       root: 30
@@ -53705,7 +53694,7 @@ entities:
             color: '#FFFFFFFF'
           decals:
             1432: -2,31
-  - uid: 23897
+  - uid: 23892
     components:
     - type: ChunkEntity
       root: 30
@@ -53776,7 +53765,7 @@ entities:
           decals:
             1528: 34,30
             1529: 33,30
-  - uid: 23898
+  - uid: 23893
     components:
     - type: ChunkEntity
       root: 30
@@ -54107,7 +54096,7 @@ entities:
             color: '#FFFFFFFF'
           decals:
             1461: -9,41
-  - uid: 23899
+  - uid: 23894
     components:
     - type: ChunkEntity
       root: 30
@@ -54167,7 +54156,7 @@ entities:
             1536: 43,38
             1537: 43,39
             1538: 43,40
-  - uid: 23900
+  - uid: 23895
     components:
     - type: ChunkEntity
       root: 30
@@ -54247,7 +54236,7 @@ entities:
             color: '#FFFFFFFF'
           decals:
             3170: 29,42
-  - uid: 23901
+  - uid: 23896
     components:
     - type: ChunkEntity
       root: 30
@@ -54523,7 +54512,7 @@ entities:
             color: '#FFFFFFFF'
           decals:
             3107: -4,-22
-  - uid: 23902
+  - uid: 23897
     components:
     - type: ChunkEntity
       root: 30
@@ -54648,7 +54637,7 @@ entities:
             1596: -3,15
             1597: -2,15
             1598: -1,15
-  - uid: 23903
+  - uid: 23898
     components:
     - type: ChunkEntity
       root: 30
@@ -54804,7 +54793,7 @@ entities:
           decals:
             2423: -47,-10
             2424: -47,-9
-  - uid: 23904
+  - uid: 23899
     components:
     - type: ChunkEntity
       root: 30
@@ -55049,7 +55038,7 @@ entities:
             2526: -23,-23
             2527: -23,-17
             2642: -31,-18
-  - uid: 23905
+  - uid: 23900
     components:
     - type: ChunkEntity
       root: 30
@@ -55201,7 +55190,7 @@ entities:
             2875: -1,-48
             3357: -3,-48
             3358: -4,-48
-  - uid: 23906
+  - uid: 23901
     components:
     - type: ChunkEntity
       root: 30
@@ -55343,7 +55332,7 @@ entities:
             2816: -9,-51
             2867: -2,-52
             2868: -1,-52
-  - uid: 23907
+  - uid: 23902
     components:
     - type: ChunkEntity
       root: 30
@@ -55469,7 +55458,7 @@ entities:
             2878: 2,-48
             3382: 3,-48
             3383: 4,-48
-  - uid: 23908
+  - uid: 23903
     components:
     - type: ChunkEntity
       root: 30
@@ -55541,7 +55530,7 @@ entities:
           decals:
             2869: 0,-52
             2870: 0,-52
-  - uid: 23909
+  - uid: 23904
     components:
     - type: ChunkEntity
       root: 30
@@ -55615,7 +55604,7 @@ entities:
             angle: 1.5707963267948966 rad
           decals:
             892: -57,-22
-  - uid: 23910
+  - uid: 23905
     components:
     - type: ChunkEntity
       root: 30
@@ -55638,7 +55627,7 @@ entities:
             angle: -3.141592653589793 rad
           decals:
             3414: -22,-72
-  - uid: 23911
+  - uid: 23906
     components:
     - type: ChunkEntity
       root: 30
@@ -55727,7 +55716,7 @@ entities:
             color: '#FFFFFFFF'
           decals:
             2941: -18,-53
-  - uid: 23912
+  - uid: 23907
     components:
     - type: ChunkEntity
       root: 30
@@ -55789,7 +55778,7 @@ entities:
             angle: -1.5707963267948966 rad
           decals:
             893: -47,-22
-  - uid: 23913
+  - uid: 23908
     components:
     - type: ChunkEntity
       root: 30
@@ -55975,7 +55964,7 @@ entities:
             color: '#FFFFFFFF'
           decals:
             1566: -56,-54
-  - uid: 23914
+  - uid: 23909
     components:
     - type: ChunkEntity
       root: 30
@@ -56147,7 +56136,7 @@ entities:
             1551: -74,-54
             1552: -74,-53
             1553: -74,-52
-  - uid: 23915
+  - uid: 23910
     components:
     - type: ChunkEntity
       root: 30
@@ -56315,7 +56304,7 @@ entities:
             1681: -58,13
             1682: -58,14
             1683: -58,15
-  - uid: 23916
+  - uid: 23911
     components:
     - type: ChunkEntity
       root: 30
@@ -56508,7 +56497,7 @@ entities:
             color: '#FFFFFFFF'
           decals:
             3066: -30,3
-  - uid: 23917
+  - uid: 23912
     components:
     - type: ChunkEntity
       root: 30
@@ -56612,7 +56601,7 @@ entities:
             855: -26,-37
             856: -28,-37
             857: -28,-37
-  - uid: 23918
+  - uid: 23913
     components:
     - type: ChunkEntity
       root: 30
@@ -56652,7 +56641,7 @@ entities:
             color: '#FFFFFFFF'
           decals:
             966: -67.18431,-28.324245
-  - uid: 23919
+  - uid: 23914
     components:
     - type: ChunkEntity
       root: 30
@@ -56786,7 +56775,7 @@ entities:
             780: -79,-48
             781: -78,-48
             782: -77,-48
-  - uid: 23920
+  - uid: 23915
     components:
     - type: ChunkEntity
       root: 30
@@ -56841,7 +56830,7 @@ entities:
             color: '#FFFFFFFF'
           decals:
             1591: -52.942307,-42.899807
-  - uid: 23921
+  - uid: 23916
     components:
     - type: ChunkEntity
       root: 30
@@ -56875,7 +56864,7 @@ entities:
             cleanable: True
           decals:
             700: 52,19
-  - uid: 23922
+  - uid: 23917
     components:
     - type: ChunkEntity
       root: 30
@@ -56920,7 +56909,7 @@ entities:
             color: '#EFB34196'
           decals:
             778: -81,-48
-  - uid: 23923
+  - uid: 23918
     components:
     - type: ChunkEntity
       root: 30
@@ -56969,7 +56958,7 @@ entities:
             color: '#FFFFFFFF'
           decals:
             3028: -5,78
-  - uid: 23924
+  - uid: 23919
     components:
     - type: ChunkEntity
       root: 30
@@ -57026,7 +57015,7 @@ entities:
           decals:
             3355: -50,52
             3356: -50,56
-  - uid: 23925
+  - uid: 23920
     components:
     - type: ChunkEntity
       root: 30
@@ -57048,7 +57037,7 @@ entities:
           decals:
             906: -4,62
             907: -4,63
-  - uid: 23926
+  - uid: 23921
     components:
     - type: ChunkEntity
       root: 30
@@ -57075,7 +57064,7 @@ entities:
             color: '#DE3A3A96'
           decals:
             3312: -52,67
-  - uid: 23927
+  - uid: 23922
     components:
     - type: ChunkEntity
       root: 30
@@ -57118,7 +57107,7 @@ entities:
             color: '#FFFFFFFF'
           decals:
             3031: 4,79
-  - uid: 23928
+  - uid: 23923
     components:
     - type: ChunkEntity
       root: 30
@@ -57140,7 +57129,7 @@ entities:
           decals:
             903: 2,62
             904: 2,63
-  - uid: 23929
+  - uid: 23924
     components:
     - type: ChunkEntity
       root: 30
@@ -57183,7 +57172,7 @@ entities:
             color: '#DE3A3A96'
           decals:
             3310: -44,67
-  - uid: 23930
+  - uid: 23925
     components:
     - type: ChunkEntity
       root: 30
@@ -57208,7 +57197,7 @@ entities:
             color: '#FFFFFFFF'
           decals:
             3034: 4,87
-  - uid: 23931
+  - uid: 23926
     components:
     - type: ChunkEntity
       root: 30
@@ -57348,27 +57337,11 @@ entities:
     - type: Transform
       parent: 30
       pos: -30.5,56.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 21712
     components:
     - type: Transform
       parent: 30
       pos: 33.5,19.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
 - proto: ClosetChef
   entities:
   - uid: 19558
@@ -57376,14 +57349,6 @@ entities:
     - type: Transform
       parent: 30
       pos: -79.5,-51.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
 - proto: ClosetChefFilled
   entities:
   - uid: 2228
@@ -57403,14 +57368,6 @@ entities:
           ent: null
           showEnts: False
           occludes: True
-    - type: EntityStorage
-      air:
-        temperature: 293.14673
-        volume: 200
-        moles:
-          Oxygen: 1.7459903
-          Nitrogen: 6.568249
-        immutable: False
   - uid: 18188
     components:
     - type: Transform
@@ -57440,79 +57397,31 @@ entities:
     - type: Transform
       parent: 30
       pos: -48.5,19.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 1276
     components:
     - type: Transform
       parent: 30
       pos: -48.5,18.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 1346
     components:
     - type: Transform
       parent: 30
       pos: -37.5,18.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 1347
     components:
     - type: Transform
       parent: 30
       pos: -37.5,19.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 5662
     components:
     - type: Transform
       parent: 30
       pos: -24.5,44.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 5727
     components:
     - type: Transform
       parent: 30
       pos: -1.5,40.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 6032
     components:
     - type: Transform
@@ -57523,14 +57432,6 @@ entities:
     - type: Transform
       parent: 30
       pos: 16.5,31.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 7271
     components:
     - type: Transform
@@ -57546,14 +57447,6 @@ entities:
     - type: Transform
       parent: 30
       pos: 33.5,-13.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 12817
     components:
     - type: Transform
@@ -57569,118 +57462,46 @@ entities:
     - type: Transform
       parent: 30
       pos: 47.5,17.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 15827
     components:
     - type: Transform
       parent: 30
       pos: 44.5,4.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 15970
     components:
     - type: Transform
       parent: 30
       pos: 50.5,29.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 16114
     components:
     - type: Transform
       parent: 30
       pos: 23.5,42.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 16171
     components:
     - type: Transform
       parent: 30
       pos: 53.5,19.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 16814
     components:
     - type: Transform
       parent: 30
       pos: -56.5,41.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 17340
     components:
     - type: Transform
       parent: 30
       pos: -56.5,-21.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 17490
     components:
     - type: Transform
       parent: 30
       pos: -53.5,-48.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 18176
     components:
     - type: Transform
       parent: 30
       pos: -81.5,-58.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 19242
     components:
     - type: Transform
@@ -57696,53 +57517,21 @@ entities:
     - type: Transform
       parent: 30
       pos: -34.5,-38.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 21046
     components:
     - type: Transform
       parent: 30
       pos: 15.5,54.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 21089
     components:
     - type: Transform
       parent: 30
       pos: -35.5,-45.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 22508
     components:
     - type: Transform
       parent: 30
       pos: 2.5,62.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 23219
     components:
     - type: Transform
@@ -57762,53 +57551,21 @@ entities:
     - type: Transform
       parent: 30
       pos: -48.5,17.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 1348
     components:
     - type: Transform
       parent: 30
       pos: -37.5,17.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 6366
     components:
     - type: Transform
       parent: 30
       pos: 27.5,42.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 8336
     components:
     - type: Transform
       parent: 30
       pos: 0.5,-32.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 9067
     components:
     - type: Transform
@@ -57819,27 +57576,11 @@ entities:
     - type: Transform
       parent: 30
       pos: 10.5,-22.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 9243
     components:
     - type: Transform
       parent: 30
       pos: 11.5,-22.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 10562
     components:
     - type: Transform
@@ -57855,27 +57596,11 @@ entities:
     - type: Transform
       parent: 30
       pos: 45.5,29.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 13340
     components:
     - type: Transform
       parent: 30
       pos: 38.5,7.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 14329
     components:
     - type: Transform
@@ -57886,27 +57611,11 @@ entities:
     - type: Transform
       parent: 30
       pos: 20.5,50.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 16815
     components:
     - type: Transform
       parent: 30
       pos: -57.5,41.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 18856
     components:
     - type: Transform
@@ -57917,14 +57626,6 @@ entities:
     - type: Transform
       parent: 30
       pos: 33.5,20.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
 - proto: ClosetJanitorFilled
   entities:
   - uid: 539
@@ -57932,14 +57633,6 @@ entities:
     - type: Transform
       parent: 30
       pos: -32.5,13.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
 - proto: ClosetL3JanitorFilled
   entities:
   - uid: 538
@@ -57947,14 +57640,6 @@ entities:
     - type: Transform
       parent: 30
       pos: -30.5,9.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
 - proto: ClosetL3ScienceFilled
   entities:
   - uid: 13356
@@ -57962,14 +57647,6 @@ entities:
     - type: Transform
       parent: 30
       pos: 40.5,7.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
 - proto: ClosetL3SecurityFilled
   entities:
   - uid: 2041
@@ -57982,14 +57659,6 @@ entities:
     - type: Transform
       parent: 30
       pos: -19.5,-1.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
 - proto: ClosetLegalFilled
   entities:
   - uid: 16938
@@ -57997,27 +57666,11 @@ entities:
     - type: Transform
       parent: 30
       pos: -48.5,32.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 21523
     components:
     - type: Transform
       parent: 30
       pos: 35.5,41.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
 - proto: ClosetMaintenanceFilledRandom
   entities:
   - uid: 729
@@ -58025,14 +57678,6 @@ entities:
     - type: Transform
       parent: 30
       pos: -25.5,19.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 7008
     components:
     - type: Transform
@@ -58043,14 +57688,6 @@ entities:
     - type: Transform
       parent: 30
       pos: -3.5,-15.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 10161
     components:
     - type: Transform
@@ -58066,53 +57703,21 @@ entities:
     - type: Transform
       parent: 30
       pos: 27.5,4.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 16820
     components:
     - type: Transform
       parent: 30
       pos: -52.5,40.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 16928
     components:
     - type: Transform
       parent: 30
       pos: -55.5,30.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 20494
     components:
     - type: Transform
       parent: 30
       pos: -38.5,-31.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 23216
     components:
     - type: Transform
@@ -58145,14 +57750,6 @@ entities:
     - type: Transform
       parent: 30
       pos: 39.5,7.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 14333
     components:
     - type: Transform
@@ -58165,14 +57762,6 @@ entities:
     - type: Transform
       parent: 30
       pos: 26.5,4.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
 - proto: ClosetToolFilled
   entities:
   - uid: 13446
@@ -58180,27 +57769,11 @@ entities:
     - type: Transform
       parent: 30
       pos: 13.5,51.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 15157
     components:
     - type: Transform
       parent: 30
       pos: 12.5,8.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
 - proto: ClothingBackpack
   entities:
   - uid: 16077
@@ -60488,14 +60061,6 @@ entities:
     - type: Transform
       parent: 30
       pos: 41.5,14.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
 - proto: CrateCoffin
   entities:
   - uid: 20530
@@ -60568,14 +60133,6 @@ entities:
     - type: Transform
       parent: 30
       pos: -43.5,19.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 7840
     components:
     - type: Transform
@@ -60596,27 +60153,11 @@ entities:
     - type: Transform
       parent: 30
       pos: -54.5,41.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 22442
     components:
     - type: Transform
       parent: 30
       pos: 5.5,20.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
 - proto: CrateEngineeringCableHV
   entities:
   - uid: 10211
@@ -60631,14 +60172,6 @@ entities:
     - type: Transform
       parent: 30
       pos: -31.5,-38.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
 - proto: CrateFilledSpawner
   entities:
   - uid: 3505
@@ -60715,14 +60248,6 @@ entities:
     - type: Transform
       parent: 30
       pos: -28.5,17.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
 - proto: CrateJanitorialSupplies
   entities:
   - uid: 541
@@ -60730,27 +60255,11 @@ entities:
     - type: Transform
       parent: 30
       pos: -32.5,12.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 16170
     components:
     - type: Transform
       parent: 30
       pos: 46.5,23.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
 - proto: CrateLockBoxEngineering
   entities:
   - uid: 21679
@@ -60930,14 +60439,6 @@ entities:
     - type: Transform
       parent: 30
       pos: -77.5,-38.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
 - proto: CrewMonitoringServer
   entities:
   - uid: 7439
@@ -68361,18 +67862,18 @@ entities:
       parent: 30
       rot: -1.5707963267948966 rad
       pos: -60.5,-23.5
+    - type: ActiveEmergencyLight
     - type: PointLight
       enabled: True
-    - type: ActiveEmergencyLight
   - uid: 19657
     components:
     - type: Transform
       parent: 30
       rot: 1.5707963267948966 rad
       pos: -58.5,-23.5
+    - type: ActiveEmergencyLight
     - type: PointLight
       enabled: True
-    - type: ActiveEmergencyLight
   - uid: 19661
     components:
     - type: Transform
@@ -68396,9 +67897,9 @@ entities:
       parent: 30
       rot: 1.5707963267948966 rad
       pos: -14.5,42.5
+    - type: ActiveEmergencyLight
     - type: PointLight
       enabled: True
-    - type: ActiveEmergencyLight
   - uid: 19769
     components:
     - type: Transform
@@ -68429,9 +67930,9 @@ entities:
       parent: 30
       rot: -1.5707963267948966 rad
       pos: -34.5,6.5
+    - type: ActiveEmergencyLight
     - type: PointLight
       enabled: True
-    - type: ActiveEmergencyLight
   - uid: 20375
     components:
     - type: Transform
@@ -68444,9 +67945,9 @@ entities:
       parent: 30
       rot: 1.5707963267948966 rad
       pos: -28.5,10.5
+    - type: ActiveEmergencyLight
     - type: PointLight
       enabled: True
-    - type: ActiveEmergencyLight
   - uid: 21205
     components:
     - type: Transform
@@ -68465,18 +67966,18 @@ entities:
       parent: 30
       rot: -1.5707963267948966 rad
       pos: 12.5,-28.5
+    - type: ActiveEmergencyLight
     - type: PointLight
       enabled: True
-    - type: ActiveEmergencyLight
   - uid: 21332
     components:
     - type: Transform
       parent: 30
       rot: 1.5707963267948966 rad
       pos: 14.5,-28.5
+    - type: ActiveEmergencyLight
     - type: PointLight
       enabled: True
-    - type: ActiveEmergencyLight
   - uid: 21375
     components:
     - type: Transform
@@ -68506,18 +68007,18 @@ entities:
       parent: 30
       rot: 1.5707963267948966 rad
       pos: -15.5,31.5
+    - type: ActiveEmergencyLight
     - type: PointLight
       enabled: True
-    - type: ActiveEmergencyLight
   - uid: 21386
     components:
     - type: Transform
       parent: 30
       rot: -1.5707963267948966 rad
       pos: -3.5,31.5
+    - type: ActiveEmergencyLight
     - type: PointLight
       enabled: True
-    - type: ActiveEmergencyLight
   - uid: 21388
     components:
     - type: Transform
@@ -68529,18 +68030,18 @@ entities:
     - type: Transform
       parent: 30
       pos: 37.5,41.5
+    - type: ActiveEmergencyLight
     - type: PointLight
       enabled: True
-    - type: ActiveEmergencyLight
   - uid: 21437
     components:
     - type: Transform
       parent: 30
       rot: 3.141592653589793 rad
       pos: 25.5,33.5
+    - type: ActiveEmergencyLight
     - type: PointLight
       enabled: True
-    - type: ActiveEmergencyLight
   - uid: 21678
     components:
     - type: Transform
@@ -72159,10 +71660,10 @@ entities:
     - type: Transform
       parent: 30
       pos: -71.47805,-56.360016
-    - type: Tag
-      tags: []
     - type: RefillableSolution
       solution: food
+    - type: Tag
+      tags: []
 - proto: FoodCondimentPacketSalt
   entities:
   - uid: 19521
@@ -72170,10 +71671,10 @@ entities:
     - type: Transform
       parent: 30
       pos: -71.649925,-56.485016
-    - type: Tag
-      tags: []
     - type: RefillableSolution
       solution: food
+    - type: Tag
+      tags: []
 - proto: FoodContainerEgg
   entities:
   - uid: 1762
@@ -74447,12 +73948,12 @@ entities:
     - type: Transform
       parent: 30
       pos: 3.5,-54.5
+    - type: AtmosPipeColor
+      color: '#947507FF'
     - type: Label
       currentLabel: TEG Supply
     - type: NameModifier
       baseName: gas pipe sensor
-    - type: AtmosPipeColor
-      color: '#947507FF'
   - uid: 10653
     components:
     - type: MetaData
@@ -74461,12 +73962,12 @@ entities:
       parent: 30
       rot: -1.5707963267948966 rad
       pos: -32.5,-10.5
+    - type: AtmosPipeColor
+      color: '#03FCD3FF'
     - type: Label
       currentLabel: Cryogenics
     - type: NameModifier
       baseName: gas pipe sensor
-    - type: AtmosPipeColor
-      color: '#03FCD3FF'
 - proto: GasPipeSensorDistribution
   entities:
   - uid: 11070
@@ -95040,10 +94541,10 @@ entities:
       parent: 30
       rot: 3.141592653589793 rad
       pos: 5.5,-58.5
-    - type: GasPressureRegulator
-      threshold: 95000
     - type: AtmosPipeColor
       color: '#3AB334FF'
+    - type: GasPressureRegulator
+      threshold: 95000
 - proto: GasThermoMachineFreezer
   entities:
   - uid: 482
@@ -95116,30 +94617,30 @@ entities:
       parent: 30
       rot: -1.5707963267948966 rad
       pos: 16.5,-23.5
-    - type: AtmosPipeColor
-      color: '#990000FF'
     - type: GasValve
       open: False
+    - type: AtmosPipeColor
+      color: '#990000FF'
   - uid: 8781
     components:
     - type: Transform
       parent: 30
       rot: -1.5707963267948966 rad
       pos: 16.5,-24.5
-    - type: AtmosPipeColor
-      color: '#0055CCFF'
     - type: GasValve
       open: False
+    - type: AtmosPipeColor
+      color: '#0055CCFF'
   - uid: 9000
     components:
     - type: Transform
       parent: 30
       rot: -1.5707963267948966 rad
       pos: 4.5,-50.5
-    - type: AtmosPipeColor
-      color: '#947507FF'
     - type: GasValve
       open: False
+    - type: AtmosPipeColor
+      color: '#947507FF'
   - uid: 9294
     components:
     - type: MetaData
@@ -95158,28 +94659,28 @@ entities:
       parent: 30
       rot: 1.5707963267948966 rad
       pos: 24.5,-20.5
-    - type: AtmosPipeColor
-      color: '#990000FF'
     - type: GasValve
       open: False
+    - type: AtmosPipeColor
+      color: '#990000FF'
   - uid: 23280
     components:
     - type: Transform
       parent: 30
       pos: -1.5,-53.5
-    - type: AtmosPipeColor
-      color: '#947507FF'
     - type: GasValve
       open: False
+    - type: AtmosPipeColor
+      color: '#947507FF'
   - uid: 23283
     components:
     - type: Transform
       parent: 30
       pos: 0.5,-53.5
-    - type: AtmosPipeColor
-      color: '#947507FF'
     - type: GasValve
       open: False
+    - type: AtmosPipeColor
+      color: '#947507FF'
 - proto: GasVentPump
   entities:
   - uid: 448
@@ -108891,40 +108392,16 @@ entities:
     - type: Transform
       parent: 30
       pos: 12.5,-29.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 9080
     components:
     - type: Transform
       parent: 30
       pos: 12.5,-28.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 9081
     components:
     - type: Transform
       parent: 30
       pos: 12.5,-27.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
 - proto: LockerBoozeFilled
   entities:
   - uid: 453
@@ -108932,27 +108409,11 @@ entities:
     - type: Transform
       parent: 30
       pos: -9.5,19.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 13719
     components:
     - type: Transform
       parent: 30
       pos: 19.5,62.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 20650
     components:
     - type: Transform
@@ -108965,40 +108426,16 @@ entities:
     - type: Transform
       parent: 30
       pos: -24.5,17.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 420
     components:
     - type: Transform
       parent: 30
       pos: -25.5,17.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 421
     components:
     - type: Transform
       parent: 30
       pos: -26.5,17.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
 - proto: LockerCaptainFilledNoLaser
   entities:
   - uid: 12238
@@ -109013,14 +108450,6 @@ entities:
     - type: Transform
       parent: 30
       pos: -9.5,-11.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
 - proto: LockerChiefEngineerFilled
   entities:
   - uid: 11058
@@ -109042,14 +108471,6 @@ entities:
     - type: Transform
       parent: 30
       pos: -44.5,31.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
 - proto: LockerElectricalSuppliesFilled
   entities:
   - uid: 11061
@@ -109062,14 +108483,6 @@ entities:
     - type: Transform
       parent: 30
       pos: -59.5,37.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
 - proto: LockerEngineer
   entities:
   - uid: 19420
@@ -109128,14 +108541,6 @@ entities:
     - type: Transform
       parent: 30
       pos: -15.5,13.5
-    - type: EntityStorage
-      air:
-        temperature: 234.99968
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 477
     components:
     - type: Transform
@@ -109154,14 +108559,6 @@ entities:
           ent: null
           showEnts: False
           occludes: True
-    - type: EntityStorage
-      air:
-        temperature: 234.99968
-        volume: 200
-        moles:
-          Oxygen: 2.0214376
-          Nitrogen: 7.6044564
-        immutable: False
   - uid: 758
     components:
     - type: Transform
@@ -109182,14 +108579,6 @@ entities:
           ent: null
           showEnts: False
           occludes: True
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 759
     components:
     - type: Transform
@@ -109206,14 +108595,6 @@ entities:
           ent: null
           showEnts: False
           occludes: True
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 2089
     components:
     - type: Transform
@@ -109224,40 +108605,16 @@ entities:
     - type: Transform
       parent: 30
       pos: 1.5,-6.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 19537
     components:
     - type: Transform
       parent: 30
       pos: -79.5,-53.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 19669
     components:
     - type: Transform
       parent: 30
       pos: -27.5,-30.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
 - proto: LockerFreezerVaultFilled
   entities:
   - uid: 5608
@@ -109272,14 +108629,6 @@ entities:
     - type: Transform
       parent: 30
       pos: -1.5,33.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
 - proto: LockerHeadOfSecurityFilled
   entities:
   - uid: 2126
@@ -109287,14 +108636,6 @@ entities:
     - type: Transform
       parent: 30
       pos: -21.5,53.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
 - proto: LockerMedicalFilled
   entities:
   - uid: 4805
@@ -109430,14 +108771,6 @@ entities:
           ent: null
           showEnts: False
           occludes: True
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 2.0214376
-          Nitrogen: 7.6044564
-        immutable: False
 - proto: LockerResearchDirectorFilled
   entities:
   - uid: 4399
@@ -109445,14 +108778,6 @@ entities:
     - type: Transform
       parent: 30
       pos: 26.5,16.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
 - proto: LockerSalvageSpecialistFilledHardsuit
   entities:
   - uid: 7253
@@ -109477,40 +108802,16 @@ entities:
     - type: Transform
       parent: 30
       pos: 21.5,8.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 21702
     components:
     - type: Transform
       parent: 30
       pos: 21.5,7.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 21703
     components:
     - type: Transform
       parent: 30
       pos: 21.5,9.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
 - proto: LockerSecurity
   entities:
   - uid: 6567
@@ -109518,27 +108819,11 @@ entities:
     - type: Transform
       parent: 30
       pos: 12.5,20.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 6752
     components:
     - type: Transform
       parent: 30
       pos: -19.5,-2.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
 - proto: LockerSecurityFilled
   entities:
   - uid: 1072
@@ -109546,14 +108831,6 @@ entities:
     - type: Transform
       parent: 30
       pos: -38.5,11.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 1854
     components:
     - type: Transform
@@ -109569,53 +108846,21 @@ entities:
     - type: Transform
       parent: 30
       pos: -34.5,60.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 2080
     components:
     - type: Transform
       parent: 30
       pos: -33.5,60.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 2081
     components:
     - type: Transform
       parent: 30
       pos: -32.5,60.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 2082
     components:
     - type: Transform
       parent: 30
       pos: -31.5,60.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 22430
     components:
     - type: Transform
@@ -109640,14 +108885,6 @@ entities:
     - type: Transform
       parent: 30
       pos: 49.5,29.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 9725
     components:
     - type: Transform
@@ -109663,14 +108900,6 @@ entities:
     - type: Transform
       parent: 30
       pos: 18.5,31.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
 - proto: MachineAnomalyGenerator
   entities:
   - uid: 22436
@@ -110285,98 +109514,42 @@ entities:
       parent: 30
       rot: 1.5707963267948966 rad
       pos: -25.5,-1.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 6906
     components:
     - type: Transform
       parent: 30
       rot: 1.5707963267948966 rad
       pos: -25.5,-4.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 6907
     components:
     - type: Transform
       parent: 30
       rot: 1.5707963267948966 rad
       pos: -25.5,-2.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 6913
     components:
     - type: Transform
       parent: 30
       rot: -1.5707963267948966 rad
       pos: -21.5,-1.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.3955739
-          Nitrogen: 12.773826
-        immutable: False
   - uid: 6914
     components:
     - type: Transform
       parent: 30
       rot: -1.5707963267948966 rad
       pos: -21.5,-2.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.3955739
-          Nitrogen: 12.773826
-        immutable: False
   - uid: 6915
     components:
     - type: Transform
       parent: 30
       rot: -1.5707963267948966 rad
       pos: -21.5,-3.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.3955739
-          Nitrogen: 12.773826
-        immutable: False
   - uid: 6916
     components:
     - type: Transform
       parent: 30
       rot: -1.5707963267948966 rad
       pos: -21.5,-4.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.3955739
-          Nitrogen: 12.773826
-        immutable: False
   - uid: 8832
     components:
     - type: Transform
@@ -110389,56 +109562,24 @@ entities:
       parent: 30
       rot: 1.5707963267948966 rad
       pos: -23.5,-2.5
-    - type: EntityStorage
-      air:
-        temperature: 293.14954
-        volume: 200
-        moles:
-          Oxygen: 3.1239278
-          Nitrogen: 11.75192
-        immutable: False
   - uid: 21242
     components:
     - type: Transform
       parent: 30
       rot: 1.5707963267948966 rad
       pos: -23.5,-3.5
-    - type: EntityStorage
-      air:
-        temperature: 293.14954
-        volume: 200
-        moles:
-          Oxygen: 3.1239278
-          Nitrogen: 11.75192
-        immutable: False
   - uid: 21244
     components:
     - type: Transform
       parent: 30
       rot: 1.5707963267948966 rad
       pos: -23.5,-1.5
-    - type: EntityStorage
-      air:
-        temperature: 293.14954
-        volume: 200
-        moles:
-          Oxygen: 3.1239278
-          Nitrogen: 11.75192
-        immutable: False
   - uid: 21245
     components:
     - type: Transform
       parent: 30
       rot: 1.5707963267948966 rad
       pos: -25.5,-3.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
 - proto: Multitool
   entities:
   - uid: 545
@@ -110549,14 +109690,14 @@ entities:
     - type: Transform
       parent: 30
       pos: 4.3357787,-46.395798
+    - type: ActionsContainer
+    - type: GasTank
+      toggleActionEntity: 9163
     - type: ContainerContainer
       containers:
         actions: !type:Container
           ents:
           - 9163
-    - type: GasTank
-      toggleActionEntity: 9163
-    - type: ActionsContainer
 - proto: NitrousOxideCanister
   entities:
   - uid: 7289
@@ -123275,14 +122416,6 @@ entities:
       parent: 30
       rot: 1.5707963267948966 rad
       pos: -44.5,61.5
-  - uid: 3189
-    components:
-    - type: MetaData
-      name: Janitorial Service Light
-    - type: Transform
-      parent: 30
-      rot: -1.5707963267948966 rad
-      pos: 22.5,-5.5
   - uid: 3204
     components:
     - type: Transform
@@ -123308,11 +122441,6 @@ entities:
         7992:
         - source: Pressed
           sink: Toggle
-  - uid: 3708
-    components:
-    - type: Transform
-      parent: 30
-      pos: 18.5,17.5
   - uid: 4731
     components:
     - type: Transform
@@ -123376,16 +122504,6 @@ entities:
         6991:
         - source: Pressed
           sink: Toggle
-  - uid: 7440
-    components:
-    - type: MetaData
-      name: Janitorial Service Light
-    - type: Transform
-      parent: 30
-      rot: 1.5707963267948966 rad
-      pos: -16.5,-4.5
-    - type: SignalSwitch
-      state: True
   - uid: 7673
     components:
     - type: Transform
@@ -123547,8 +122665,6 @@ entities:
       parent: 30
       rot: 1.5707963267948966 rad
       pos: -20.5,-52.5
-    - type: SignalSwitch
-      state: True
     - type: DeviceLinkSource
       linkedPorts:
         23813:
@@ -123572,6 +122688,8 @@ entities:
         23819:
         - source: Pressed
           sink: Toggle
+    - type: SignalSwitch
+      state: True
   - uid: 23883
     components:
     - type: Transform
@@ -123641,8 +122759,6 @@ entities:
       parent: 30
       rot: 1.5707963267948966 rad
       pos: -36.5,56.5
-    - type: SignalSwitch
-      state: True
     - type: DeviceLinkSource
       linkedPorts:
         20391:
@@ -123695,6 +122811,8 @@ entities:
           sink: Open
         - source: Off
           sink: Close
+    - type: SignalSwitch
+      state: True
   - uid: 3131
     components:
     - type: Transform
@@ -132890,6 +132008,31 @@ entities:
       parent: 30
       rot: 1.5707963267948966 rad
       pos: -0.5,-50.5
+    - type: ApcPowerReceiver
+      powerDisabled: False
+    - type: MultipartMachine
+      parts:
+        enum.TegParts.CirculatorA:
+          rotation: 1.5707963267948966 rad
+          optional: False
+          offset: 0,1
+          graph: null
+          ghostTransparency: 0.6
+          ghostProto: TegCirculator
+          expectedNode: null
+          entity: 11292
+          component: TegCirculator
+        enum.TegParts.CirculatorB:
+          rotation: -1.5707963267948966 rad
+          optional: False
+          offset: 0,-1
+          graph: null
+          ghostTransparency: 0.6
+          ghostProto: TegCirculator
+          expectedNode: null
+          entity: 11286
+          component: TegCirculator
+      isAssembled: True
 - proto: TegCirculator
   entities:
   - uid: 11286
@@ -132898,7 +132041,10 @@ entities:
       parent: 30
       pos: 0.5,-50.5
     - type: PointLight
+      enabled: True
       color: '#FF3300FF'
+    - type: MultipartMachinePart
+      master: 9817
   - uid: 11292
     components:
     - type: Transform
@@ -132906,7 +132052,10 @@ entities:
       rot: 3.141592653589793 rad
       pos: -1.5,-50.5
     - type: PointLight
+      enabled: True
       color: '#FF3300FF'
+    - type: MultipartMachinePart
+      master: 9817
 - proto: TelecomServer
   entities:
   - uid: 20892
@@ -133745,16 +132894,16 @@ entities:
     - type: Transform
       parent: 30
       pos: 1.5,31.5
-    - type: MaterialStorage
-      materialWhiteList:
-      - Cloth
-      - Durathread
     - type: TechnologyDatabase
       supportedDisciplines:
       - Industrial
       - Arsenal
       - Experimental
       - CivilianServices
+    - type: MaterialStorage
+      materialWhiteList:
+      - Cloth
+      - Durathread
 - proto: UniformShortsRed
   entities:
   - uid: 6720
@@ -148831,14 +147980,6 @@ entities:
     - type: Transform
       parent: 30
       pos: 29.5,39.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
 - proto: WardrobeCargoFilled
   entities:
   - uid: 6362
@@ -148846,27 +147987,11 @@ entities:
     - type: Transform
       parent: 30
       pos: 19.5,-9.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 22106
     components:
     - type: Transform
       parent: 30
       pos: 19.5,-8.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
 - proto: WardrobeChapel
   entities:
   - uid: 17952
@@ -148874,27 +147999,11 @@ entities:
     - type: Transform
       parent: 30
       pos: -53.5,-51.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
   - uid: 17953
     components:
     - type: Transform
       parent: 30
       pos: -53.5,-55.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
 - proto: WardrobeChapelFilled
   entities:
   - uid: 17622
@@ -148902,14 +148011,6 @@ entities:
     - type: Transform
       parent: 30
       pos: -84.5,-44.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
 - proto: WardrobeEngineeringFilled
   entities:
   - uid: 7112
@@ -148943,14 +148044,6 @@ entities:
           ent: null
           showEnts: False
           occludes: True
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
 - proto: WardrobeGreenFilled
   entities:
   - uid: 9943
@@ -148972,14 +148065,6 @@ entities:
     - type: Transform
       parent: 30
       pos: -59.5,32.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
 - proto: WardrobePrisonFilled
   entities:
   - uid: 2734
@@ -148999,14 +148084,6 @@ entities:
     - type: Transform
       parent: 30
       pos: -19.5,-0.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
 - proto: WardrobeYellowFilled
   entities:
   - uid: 16043
@@ -149014,14 +148091,6 @@ entities:
     - type: Transform
       parent: 30
       pos: 32.5,34.5
-    - type: EntityStorage
-      air:
-        temperature: 293.1496
-        volume: 200
-        moles:
-          Oxygen: 3.4430928
-          Nitrogen: 12.952587
-        immutable: False
 - proto: WarningCO2
   entities:
   - uid: 8666

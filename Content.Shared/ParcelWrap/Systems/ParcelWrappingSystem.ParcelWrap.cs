@@ -161,7 +161,7 @@ public sealed partial class ParcelWrappingSystem
         {
             DebugTools.Assert(
                 $"Failed to insert target entity into newly spawned parcel. target={PrettyPrint.PrintUserFacing(target)}");
-            PredictedDel(spawned);
+            Del(spawned);
         }
     }
 
