@@ -9,6 +9,7 @@ using Robust.Shared.Serialization.Markdown.Validation;
 using Robust.Shared.Serialization.Markdown.Value;
 using Robust.Shared.Serialization.TypeSerializers.Implementations;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
+using Robust.Shared.Serialization.TypeSerializers.Implementations.Generic;
 using Robust.Shared.Serialization.TypeSerializers.Interfaces;
 
 namespace Content.Shared.Nutrition.EntitySystems;
@@ -72,6 +73,12 @@ public sealed partial class Satiation : IRobustCloneable<Satiation>
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer))]
     public TimeSpan? NextAlertUpdateTime;
 
+    /// <summary>
+    /// Overrides the values for <see cref="SatiationPrototype.Thresholds"/>
+    /// </summary>
+    [DataField(customTypeSerializer: typeof(DictionarySerializer<string, int>))]
+    public Dictionary<string, int> OverrideThresholds = [];
+
     /// <inheritdoc/>
     [Access(typeof(SatiationDictionary))]
     public Satiation Clone() => new()
@@ -83,6 +90,7 @@ public sealed partial class Satiation : IRobustCloneable<Satiation>
         ActualChangeRate = ActualChangeRate,
         NextChangeRateModUpdateTime = NextChangeRateModUpdateTime,
         NextAlertUpdateTime = NextAlertUpdateTime,
+        OverrideThresholds = OverrideThresholds,
     };
 }
 
