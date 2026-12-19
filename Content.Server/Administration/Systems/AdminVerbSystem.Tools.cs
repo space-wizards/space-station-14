@@ -775,9 +775,9 @@ public sealed partial class AdminVerbSystem
     {
         if (TryComp<StationDataComponent>(target, out var station))
         {
-            foreach (var grid in station.Grids)
+            foreach (var gridRelation in station.Grids)
             {
-                var enumerator = Transform(grid).ChildEnumerator;
+                var enumerator = Transform(gridRelation).ChildEnumerator;
                 while (enumerator.MoveNext(out var ent))
                 {
                     yield return ent;
