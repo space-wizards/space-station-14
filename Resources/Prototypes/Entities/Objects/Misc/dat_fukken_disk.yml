@@ -20,6 +20,7 @@
   - type: Tag
     tags:
     - HighRiskItem
+    - ComputerFloppyDisk
   - type: StealTarget
     stealGroup:
     - NukeDisk
@@ -39,3 +40,4 @@
   - type: Tag
     tags:
     - FakeNukeDisk
+    - ComputerFloppyDisk
