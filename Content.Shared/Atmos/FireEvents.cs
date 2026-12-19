@@ -1,4 +1,4 @@
-using Content.Shared.Inventory;
+﻿using Content.Shared.Inventory;
 using Content.Shared.Nutrition.Components;
 
 namespace Content.Shared.Atmos;
@@ -19,7 +19,7 @@ public struct ExtinguishEvent : IInventoryRelayEvent
     /// </summary>
     public float FireStacksAdjustment;
 
-    SlotFlags IInventoryRelayEvent.TargetSlots => SlotFlags.WITHOUT_POCKET;
+    public SlotFlags TargetSlots => SlotFlags.WITHOUT_POCKET;
 }
 
 /// <summary>

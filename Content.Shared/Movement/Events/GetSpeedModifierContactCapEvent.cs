@@ -8,7 +8,7 @@ namespace Content.Shared.Movement.Events;
 [ByRefEvent]
 public record struct GetSpeedModifierContactCapEvent() : IInventoryRelayEvent
 {
-    SlotFlags IInventoryRelayEvent.TargetSlots => ~SlotFlags.POCKET;
+    public SlotFlags TargetSlots => ~SlotFlags.POCKET;
 
     public float MaxSprintSlowdown = 0f;
 

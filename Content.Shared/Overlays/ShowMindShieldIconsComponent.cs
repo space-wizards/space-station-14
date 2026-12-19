@@ -1,3 +1,4 @@
+using Content.Shared.Inventory.Events;
 using Robust.Shared.GameStates;
 
 namespace Content.Shared.Overlays;
@@ -6,4 +7,4 @@ namespace Content.Shared.Overlays;
 ///     This component allows you to see mindshield icons above mobs.
 /// </summary>
 [RegisterComponent, NetworkedComponent]
-public sealed partial class ShowMindShieldIconsComponent : Component { }
+public sealed partial class ShowMindShieldIconsComponent : Component, IEquipmentHudComponent;
