@@ -49,9 +49,9 @@
   conserveEnergy: false
   reactants:
     Cornmeal:
-      amount: 15
+      amount: 45
     Milk: #replace with yoghurt when added
-      amount: 10
+      amount: 15
     Egg:
       amount: 6
   effects:
@@ -65,9 +65,9 @@
   conserveEnergy: false
   reactants:
     Cornmeal:
-      amount: 15
+      amount: 45
     Water:
-      amount: 10
+      amount: 15
   effects:
     - !type:SpawnEntity
       entity: FoodDoughTortilla

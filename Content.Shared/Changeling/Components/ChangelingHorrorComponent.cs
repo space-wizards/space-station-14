@@ -21,6 +21,12 @@ public sealed partial class ChangelingHorrorComponent : Component
     public SoundSpecifier? SpawnSound;
 
     /// <summary>
+    /// Sound that is supposed to replace the devour sound when in horror form.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public SoundSpecifier DevourSound = new SoundPathSpecifier("/Audio/Effects/Changeling/horror_consume.ogg");
+
+    /// <summary>
     /// The screech vfx to spawn when the changeling turns into an horror
     /// </summary>
     [DataField]

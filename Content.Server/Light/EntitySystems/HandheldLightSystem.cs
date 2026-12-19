@@ -2,15 +2,13 @@ using Content.Server.Actions;
 using Content.Server.Popups;
 using Content.Shared.Actions;
 using Content.Shared.Interaction;
+using Content.Shared.Item;
 using Content.Shared.Light;
 using Content.Shared.Light.Components;
 using Content.Shared.Power.EntitySystems;
 using Content.Shared.PowerCell;
 using Content.Shared.Rounding;
 using Content.Shared.Toggleable;
-using JetBrains.Annotations;
-using Robust.Server.GameObjects;
-using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.GameStates;
@@ -91,14 +89,15 @@ namespace Content.Server.Light.EntitySystems
         private void OnMapInit(Entity<HandheldLightComponent> ent, ref MapInitEvent args)
         {
             var component = ent.Comp;
-            _actionContainer.EnsureAction(ent, ref component.ToggleActionEntity, component.ToggleAction);
-            _actions.AddAction(ent, ref component.SelfToggleActionEntity, component.ToggleAction);
+            if (HasComp<ItemComponent>(ent))
+                _actionContainer.EnsureAction(ent, ref component.ToggleActionEntity, component.ToggleAction);
+            else
+                _actions.AddAction(ent, ref component.ToggleActionEntity, component.ToggleAction);
         }
 
         private void OnShutdown(EntityUid uid, HandheldLightComponent component, ref ComponentShutdown args)
         {
-            _actions.RemoveAction(uid, component.ToggleActionEntity);
-            _actions.RemoveAction(uid, component.SelfToggleActionEntity);
+            _actions.RemoveAction(component.ToggleActionEntity);
         }
 
         private byte? GetLevel(Entity<HandheldLightComponent> ent, float? charge = null)

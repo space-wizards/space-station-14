@@ -12,9 +12,10 @@ using Content.Shared.Overlays;
 using Content.Shared.PDA;
 using Content.Shared.Sandbox;
 using Robust.Server.Console;
-using Robust.Server.Placement;
 using Robust.Server.Player;
+using Robust.Shared.Analyzers;
 using Robust.Shared.Enums;
+using Robust.Shared.Placement;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 
@@ -23,7 +24,6 @@ namespace Content.Server.Sandbox
     public sealed partial class SandboxSystem : SharedSandboxSystem
     {
         [Dependency] private IPlayerManager _playerManager = default!;
-        [Dependency] private IPlacementManager _placementManager = default!;
         [Dependency] private IConGroupController _conGroupController = default!;
         [Dependency] private IServerConsoleHost _host = default!;
         [Dependency] private SharedAccessSystem _access = default!;
@@ -57,30 +57,20 @@ namespace Content.Server.Sandbox
             SubscribeLocalEvent<GameRunLevelChangedEvent>(GameTickerOnOnRunLevelChanged);
 
             _playerManager.PlayerStatusChanged += OnPlayerStatusChanged;
+        }
 
-            _placementManager.AllowPlacementFunc = placement =>
-            {
-                if (IsSandboxEnabled)
-                {
-                    return true;
-                }
+        [SubscribeLocalEvent]
+        private void OnPlacementAttempt(ref PlacementRequestAttemptEvent args)
+        {
+            if (IsSandboxEnabled || _conGroupController.CanAdminPlace(args.Session))
+                return;
 
-                var channel = placement.MsgChannel;
-                var player = _playerManager.GetSessionByChannel(channel);
-
-                if (_conGroupController.CanAdminPlace(player))
-                {
-                    return true;
-                }
-
-                return false;
-            };
+            args.Cancelled = true;
         }
 
         public override void Shutdown()
         {
             base.Shutdown();
-            _placementManager.AllowPlacementFunc = null;
             _playerManager.PlayerStatusChanged -= OnPlayerStatusChanged;
         }
 

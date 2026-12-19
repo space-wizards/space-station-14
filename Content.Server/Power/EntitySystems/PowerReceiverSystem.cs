@@ -1,14 +1,13 @@
-using System.Diagnostics.CodeAnalysis;
 using Content.Server.Administration.Managers;
 using Content.Server.Power.Components;
 using Content.Shared.Administration;
 using Content.Shared.Examine;
-using Content.Shared.Hands.Components;
 using Content.Shared.Power.Components;
 using Content.Shared.Power.EntitySystems;
 using Content.Shared.Verbs;
 using Robust.Shared.GameStates;
 using Robust.Shared.Utility;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Content.Server.Power.EntitySystems;
 
@@ -18,7 +17,6 @@ public sealed partial class PowerReceiverSystem : SharedPowerReceiverSystem
 
     [Dependency] private EntityQuery<ApcPowerReceiverComponent> _recQuery = default!;
     [Dependency] private EntityQuery<ApcPowerProviderComponent> _provQuery = default!;
-    [Dependency] private EntityQuery<HandsComponent> _handsQuery = default!;
 
     [SubscribeLocalEvent]
     private void OnExamined(Entity<ApcPowerReceiverComponent> ent, ref ExaminedEvent args)
@@ -93,35 +91,6 @@ public sealed partial class PowerReceiverSystem : SharedPowerReceiverSystem
         {
             provider.RemoveReceiver(receiver);
         }
-    }
-
-    [SubscribeLocalEvent]
-    private void AddSwitchPowerVerb(Entity<PowerSwitchComponent> ent, ref GetVerbsEvent<AlternativeVerb> args)
-    {
-        if (!args.CanAccess || !args.CanInteract)
-            return;
-
-        if (!_handsQuery.HasComp(args.User))
-            return;
-
-        if (!_recQuery.TryGetComponent(ent, out var receiver))
-            return;
-
-        if (!receiver.NeedsPower)
-            return;
-
-        var user = args.User;
-        AlternativeVerb verb = new()
-        {
-            Act = () =>
-            {
-                TogglePower(ent, user: user);
-            },
-            Icon = new SpriteSpecifier.Texture(new("/Textures/Interface/VerbIcons/Spare/poweronoff.svg.192dpi.png")),
-            Text = Loc.GetString("power-switch-component-toggle-verb"),
-            Priority = -3
-        };
-        args.Verbs.Add(verb);
     }
 
     [SubscribeLocalEvent]
