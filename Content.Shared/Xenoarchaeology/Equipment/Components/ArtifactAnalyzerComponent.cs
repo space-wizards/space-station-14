@@ -18,11 +18,10 @@ public sealed partial class ArtifactAnalyzerComponent : Component
     public TimeSpan AnalysisDuration = TimeSpan.FromSeconds(30);
 
     /// <summary>
-    /// The current artifact placed on this analyzer.
-    /// Can be null if none are present.
+    /// The artifacts currently placed on this analyzer.
     /// </summary>
     [DataField, AutoNetworkedField]
-    public EntityUid? CurrentArtifact;
+    public List<EntityUid> CurrentArtifacts = new();
 
     /// <summary>
     /// The corresponding console entity.

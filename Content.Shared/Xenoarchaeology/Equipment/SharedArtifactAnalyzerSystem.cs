@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Diagnostics.CodeAnalysis;
 using Content.Shared.DeviceLinking.Components;
 using Content.Shared.DeviceLinking.Events;
@@ -37,16 +38,16 @@ public abstract partial class SharedArtifactAnalyzerSystem : EntitySystem
 
     private void OnItemPlaced(Entity<ArtifactAnalyzerComponent> ent, ref ItemPlacedEvent args)
     {
-        ent.Comp.CurrentArtifact = args.OtherEntity;
+        ent.Comp.CurrentArtifacts.Add(args.OtherEntity);
         Dirty(ent);
     }
 
     private void OnItemRemoved(Entity<ArtifactAnalyzerComponent> ent, ref ItemRemovedEvent args)
     {
-        if (args.OtherEntity != ent.Comp.CurrentArtifact)
+        if (!ent.Comp.CurrentArtifacts.Contains(args.OtherEntity))
             return;
 
-        ent.Comp.CurrentArtifact = null;
+        ent.Comp.CurrentArtifacts.Remove(args.OtherEntity);
         Dirty(ent);
     }
 
@@ -143,10 +144,11 @@ public abstract partial class SharedArtifactAnalyzerSystem : EntitySystem
         if (!TryGetAnalyzer(ent, out var analyzer))
             return false;
 
-        if (!TryComp<XenoArtifactComponent>(analyzer.Value.Comp.CurrentArtifact, out var comp))
+        var currentArtifact = analyzer.Value.Comp.CurrentArtifacts.FirstOrDefault();
+        if (!TryComp<XenoArtifactComponent>(currentArtifact, out var comp))
             return false;
 
-        artifact = (analyzer.Value.Comp.CurrentArtifact.Value, comp);
+        artifact = (currentArtifact, comp);
         return true;
     }
 
