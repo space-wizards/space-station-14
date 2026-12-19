@@ -1,4 +1,3 @@
-using Content.Shared.Body.Components;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Inventory;
 using Content.Shared.Popups;
@@ -25,10 +24,7 @@ public sealed partial class BurnBodyBehavior : IThresholdBehavior
 
         if (system.EntityManager.TryGetComponent<InventoryComponent>(bodyId, out var comp))
         {
-            foreach (var item in inventorySystem.GetHandOrInventoryEntities(bodyId))
-            {
-                transformSystem.DropNextTo(item, bodyId);
-            }
+            inventorySystem.DropAllEntitiesInHandOrInventory(bodyId);
         }
 
         var bodyIdentity = Identity.Entity(bodyId, system.EntityManager);

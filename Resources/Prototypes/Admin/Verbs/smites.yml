@@ -447,11 +447,10 @@
     sprite: Objects/Materials/materials.rsi
     state: ash
   effects:
-  # TODO: Popup doesn't appear because the entity is deleted first. Add a way to apply effects sequentially
   - !type:PopupMessage
     messages: [ admin-smite-turned-ash-other ]
     type: Pvs
-    method: PopupEntity
+    method: PopupCoordinates
     visualType: LargeCaution
   - !type:SpawnEntity
     entity: Ash

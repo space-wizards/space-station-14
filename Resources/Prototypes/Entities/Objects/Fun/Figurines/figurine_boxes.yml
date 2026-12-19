@@ -51,53 +51,44 @@
     sprite: Objects/Fun/figurines.rsi
     layers:
     - state: fig_box
-  - type: SpawnItemsOnUse
-    items:
+  - type: SpawnTableOnUse
+    table: !type:AllSelector
+      children:
+      - !type:GroupSelector
+        children:
+        - id: HonkCoFlippo
+        - id: WaffleCoFlippo
+          weight: 0.35
+        - id: NanotrasenFlippo
+          weight: 0.25
+        - id: DonkcoLighter
+          weight: 0.25
+        - id: CybersunFlippo
+          weight: 0.15
+        - id: InterdyneFlippo
+          weight: 0.15
+        - id: GorlexMatchbox
+          weight: 0.15
+        - id: SyndicateFlippo
+          weight: 0.15
+        - id: SpiderclanFlippo
+          weight: 0.15
       - id: MysteryFigureBoxTrash
-      - id: CybersunFlippo
-        orGroup: Lighterbox
-        weight: 0.15
-      - id: InterdyneFlippo
-        orGroup: Lighterbox
-        weight: 0.15
-      - id: NanotrasenFlippo
-        orGroup: Lighterbox
-        weight: 0.25
-      - id: WaffleCoFlippo
-        orGroup: Lighterbox
-        weight: 0.35
-      - id: HonkCoFlippo
-        orGroup: Lighterbox
-      - id: GorlexMatchbox
-        orGroup: Lighterbox
-        weight: 0.15
-      - id: DonkcoLighter
-        orGroup: Lighterbox
-        weight: 0.25
-      - id: SyndicateFlippo
-        orGroup: Lighterbox
-        weight: 0.15
-      - id: SpiderclanFlippo
-        orGroup: Lighterbox
-        weight: 0.15
 
 - type: entity
   parent: MysteryLighterBox
   id: UplinkLighterBox
   suffix: Uplink
   components:
-  - type: SpawnItemsOnUse
-    items:
+  - type: SpawnTableOnUse
+    table: !type:AllSelector
+      children:
+      - !type:GroupSelector
+        children:
+        - id: CybersunFlippo
+        - id: InterdyneFlippo
+        - id: WaffleCoFlippo
+        - id: GorlexMatchbox
+        - id: DonkcoLighter
+        - id: SyndicateFlippo
       - id: MysteryFigureBoxTrash
-      - id: CybersunFlippo
-        orGroup: Lighterbox
-      - id: InterdyneFlippo
-        orGroup: Lighterbox
-      - id: WaffleCoFlippo
-        orGroup: Lighterbox
-      - id: GorlexMatchbox
-        orGroup: Lighterbox
-      - id: DonkcoLighter
-        orGroup: Lighterbox
-      - id: SyndicateFlippo
-        orGroup: Lighterbox
