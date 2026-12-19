@@ -12,3 +12,33 @@
   license: "CC-BY-SA-3.0"
   copyright: "Taken from CEV-Eris"
   source: "https://github.com/discordia-space/CEV-Eris/blob/01f7518e0f8177734a6579aba2bbf76024aa96c4"
+
+- files: ["long_gun_eject"]
+  license: "CC0-1.0"
+  copyright: "Created by nioczkus, converted to ogg & modified by Prole0"
+  source: "https://freesound.org/s/377145/"
+
+- files: ["long_gun_insert"]
+  license: "CC0-1.0"
+  copyright: "Created by nioczkus, converted to ogg & modified by Prole0"
+  source: "https://freesound.org/s/388819/"
+
+- files: ["sidearm_eject"]
+  license: "CC0-1.0"
+  copyright: "Created by nioczkus, converted to ogg & modified by Prole0"
+  source: "https://freesound.org/s/415304/"
+
+- files: ["sidearm_insert"]
+  license: "CC0-1.0"
+  copyright: "Created by nioczkus, converted to ogg & modified by Prole0"
+  source: "https://freesound.org/s/388819/"
+
+- files: ["utility_eject"]
+  license: "CC0-1.0"
+  copyright: "Created by Fewes, converted to ogg & modified by Prole0"
+  source: "https://freesound.org/s/233737/"
+
+- files: ["utility_insert"]
+  license: "CC0-1.0"
+  copyright: "Created by Fewes, converted to ogg & modified by Prole0"
+  source: "https://freesound.org/s/233737/"
