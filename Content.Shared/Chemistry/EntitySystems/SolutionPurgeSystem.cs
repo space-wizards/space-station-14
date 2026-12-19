@@ -38,6 +38,9 @@ public sealed partial class SolutionPurgeSystem : EntitySystem
             // Needs to be networked and dirtied so that the client can reroll it during prediction
             Dirty(uid, purge);
 
+            if (solution.Solution.Volume <= 0)
+                continue;
+
             _solutionContainer.SplitSolutionWithout((uid, solution),
                 purge.Quantity,
                 purge.Preserve.ToArray());
