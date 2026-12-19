@@ -4,6 +4,7 @@ using Content.Shared.Botany.Events;
 using Content.Shared.Database;
 using Content.Shared.Interaction;
 using Content.Shared.Popups;
+using Content.Shared.Tools.Systems;
 using JetBrains.Annotations;
 
 namespace Content.Shared.Botany.Systems;
@@ -19,6 +20,7 @@ public sealed partial class PlantHarvestSystem : EntitySystem
     [Dependency] private PlantSystem _plant = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private PlantHolderSystem _plantHolder = default!;
+    [Dependency] private SharedToolSystem _tool = default!;
 
     [Dependency] private EntityQuery<PlantHolderComponent> _holderQuery;
     [Dependency] private EntityQuery<PlantHarvestComponent> _harvestQuery;
@@ -63,6 +65,26 @@ public sealed partial class PlantHarvestSystem : EntitySystem
         }
 
         if (TryHandleHarvest(ent, args.User))
+            args.Handled = true;
+    }
+
+    [SubscribeLocalEvent]
+    private void OnInteractUsing(Entity<PlantHarvestComponent> ent, ref InteractUsingEvent args)
+    {
+        if (args.Handled)
+            return;
+
+        if (!(args.Used is { } used && _tool.HasQuality(used, ent.Comp.CanHarvestWith))) //permit using tools to harvest rather than hands.
+            return;
+
+        if (_plantHolder.IsDead(ent.Owner))
+        {
+            args.Handled = true;
+            _plant.RemovePlant(ent.Owner);
+            return;
+        }
+
+        if (TryHandleHarvest(ent, args.User, args.Used))
             args.Handled = true;
     }
 
