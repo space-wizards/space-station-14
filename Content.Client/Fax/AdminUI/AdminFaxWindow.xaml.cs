@@ -5,6 +5,7 @@ using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.CustomControls;
 using Robust.Client.UserInterface.XAML;
 using Robust.Shared.ContentPack;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 
 namespace Content.Client.Fax.AdminUI;
@@ -14,10 +15,11 @@ public sealed partial class AdminFaxWindow : DefaultWindow
 {
     private const string StampsRsiPath = "/Textures/Objects/Misc/bureaucracy.rsi";
 
-    public Action<(NetEntity entity, string title, string stampedBy, string message, string stampSprite, Color stampColor, bool locked)>? OnMessageSend;
+    public Action<(NetEntity entity, string title, string stampedBy, string message, string stampSprite, Color stampColor, bool locked, string? prototypeId)>? OnMessageSend;
     public Action<NetEntity>? OnFollowFax;
 
     [Dependency] private IResourceCache _resCache = default!;
+    [Dependency] private IPrototypeManager _prototypeManager = default!;
 
     public AdminFaxWindow()
     {
@@ -30,6 +32,7 @@ public sealed partial class AdminFaxWindow : DefaultWindow
         StampSelector.OnItemSelected += args => StampSelector.SelectId(args.Id);
         FollowButton.OnPressed += FollowFax;
         SendButton.OnPressed += SendMessage;
+        PrototypeEdit.OnTextChanged += _ => PrototypeError.Visible = false;
 
         // Don't use this, but ColorSelectorSliders requires it:
         // what the fok
@@ -92,13 +95,24 @@ public sealed partial class AdminFaxWindow : DefaultWindow
         if (string.IsNullOrEmpty(title))
             return;
 
+        string? prototypeId = PrototypeEdit.Text.Trim();
+        if (prototypeId.Length == 0)
+        {
+            prototypeId = null;
+        }
+        else if (!_prototypeManager.HasIndex<EntityPrototype>(prototypeId))
+        {
+            PrototypeError.Visible = true;
+            return;
+        }
+
         var message = Rope.Collapse(MessageEdit.TextRope);
-        if (string.IsNullOrEmpty(message))
+        if (string.IsNullOrEmpty(message) && string.IsNullOrEmpty(prototypeId))
             return;
 
         var from = FromEdit.Text;
         var stampColor = StampColorSelector.Color;
         var locked = LockPageCheckbox.Pressed;
-        OnMessageSend?.Invoke((faxEntity.Value, title, from, message, stamp, stampColor, locked));
+        OnMessageSend?.Invoke((faxEntity.Value, title, from, message, stamp, stampColor, locked, prototypeId));
     }
 }
