@@ -222,7 +222,7 @@ namespace Content.Shared.Interaction
         }
 
         [SubscribeLocalEvent]
-        private void OnUnequip(Entity<UnremoveableStatusEffectComponent> status, ref StatusEffectRelayedEvent<ContainerGettingRemovedAttemptEvent> args)
+        private void OnRemoveAttemptRelay(Entity<UnremoveableStatusEffectComponent> status, ref StatusEffectRelayedEvent<ContainerGettingRemovedAttemptEvent> args)
         {
             // don't prevent the server state for the container from being applied to the client correctly
             // otherwise this will cause an error if the client predicts adding UnremoveableComponent
@@ -246,7 +246,7 @@ namespace Content.Shared.Interaction
         }
 
         [SubscribeLocalEvent]
-        private void OnUnequip(Entity<UnremoveableStatusEffectComponent> status, ref StatusEffectRelayedEvent<GotUnequippedEvent> args)
+        private void OnUnequipRelay(Entity<UnremoveableStatusEffectComponent> status, ref StatusEffectRelayedEvent<GotUnequippedEvent> args)
         {
             if (_gameTiming.ApplyingState)
                 return; // The changes are already networked with the same gamestate as the container event.
@@ -254,7 +254,7 @@ namespace Content.Shared.Interaction
             if (!status.Comp.DeleteOnDrop)
                 RemCompDeferred<UnremoveableStatusEffectComponent>(status);
             else
-                PredictedQueueDel(status);
+                QueueDel(status);
         }
 
         private void OnUnequipHand(EntityUid uid, UnremoveableComponent item, GotUnequippedHandEvent args)
@@ -269,7 +269,7 @@ namespace Content.Shared.Interaction
         }
 
         [SubscribeLocalEvent]
-        private void OnUnequipHand(Entity<UnremoveableStatusEffectComponent> status, ref StatusEffectRelayedEvent<GotUnequippedHandEvent> args)
+        private void OnUnequipHandRelay(Entity<UnremoveableStatusEffectComponent> status, ref StatusEffectRelayedEvent<GotUnequippedHandEvent> args)
         {
             if (_gameTiming.ApplyingState)
                 return; // The changes are already networked with the same gamestate as the container event.
@@ -277,7 +277,7 @@ namespace Content.Shared.Interaction
             if (!status.Comp.DeleteOnDrop)
                 RemCompDeferred<UnremoveableStatusEffectComponent>(status);
             else
-                PredictedQueueDel(status);
+                QueueDel(status);
         }
 
         private void OnDropped(EntityUid uid, UnremoveableComponent item, DroppedEvent args)
@@ -294,7 +294,7 @@ namespace Content.Shared.Interaction
         }
 
         [SubscribeLocalEvent]
-        private void OnDropped(Entity<UnremoveableStatusEffectComponent> status, ref StatusEffectRelayedEvent<DroppedEvent> args)
+        private void OnDroppedRelay(Entity<UnremoveableStatusEffectComponent> status, ref StatusEffectRelayedEvent<DroppedEvent> args)
         {
             if (_gameTiming.ApplyingState)
                 return; // The changes are already networked with the same gamestate as the container event.
@@ -304,7 +304,7 @@ namespace Content.Shared.Interaction
             if (!status.Comp.DeleteOnDrop)
                 RemCompDeferred<UnremoveableStatusEffectComponent>(status);
             else
-                PredictedQueueDel(status);
+                QueueDel(status);
         }
 
 

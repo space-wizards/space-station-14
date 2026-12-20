@@ -22,15 +22,7 @@ public sealed partial class ApplicatorBottleSystem : EntitySystem
     [Dependency] private SharedSolutionContainerSystem _solutionContainer = default!;
     [Dependency] private StatusEffectsSystem _status = default!;
 
-    /// <inheritdoc/>
-    public override void Initialize()
-    {
-        base.Initialize();
-
-        SubscribeLocalEvent<ReagentApplicatorComponent, AfterInteractEvent>(OnInteract, after: new[] { typeof(OpenableSystem) });
-    }
-
-    // TODO: Move to [SubscribeLocalEvent] once "after:" can be applied.
+    [SubscribeLocalEvent(after: [typeof(OpenableSystem)])]
     private void OnInteract(Entity<ReagentApplicatorComponent> entity, ref AfterInteractEvent args)
     {
         if (args.Handled)
@@ -66,8 +58,7 @@ public sealed partial class ApplicatorBottleSystem : EntitySystem
 
     private bool TryApply(Entity<ReagentApplicatorComponent> entity, EntityUid target, EntityUid actor)
     {
-        if (_status.HasStatusEffect(target, entity.Comp.Status) // Don't allow for a massive duration
-            || !_status.CanAddStatusEffect(target, entity.Comp.Status) // Can't even apply it
+        if (!_status.CanAddStatusEffect(target, entity.Comp.Status) // Can't even apply it
             || !_solutionContainer.TryGetSolution(entity.Owner, entity.Comp.Solution, out var solutionEntity, out var sol) // No solution
             || !sol.ContainsPrototype(entity.Comp.Reagent)) // No reagent
         {
@@ -79,7 +70,11 @@ public sealed partial class ApplicatorBottleSystem : EntitySystem
 
         // Passed all checks, now actually apply the status
         var quantity = _solutionContainer.RemoveReagent(solutionEntity.Value, entity.Comp.Reagent, entity.Comp.Consumption);
-        _status.TryAddStatusEffectDuration(target, entity.Comp.Status, quantity.Double() * entity.Comp.DurationPerUnit);
+
+        if (entity.Comp.Refresh)
+            _status.TrySetStatusEffectDuration(target, entity.Comp.Status, quantity.Double() * entity.Comp.DurationPerUnit);
+        else
+            _status.TryAddStatusEffectDuration(target, entity.Comp.Status, quantity.Double() * entity.Comp.DurationPerUnit);
 
         _adminLogger.Add(
             LogType.Action,

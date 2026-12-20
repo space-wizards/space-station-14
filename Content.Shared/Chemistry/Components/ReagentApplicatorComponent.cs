@@ -49,6 +49,13 @@ public sealed partial class ReagentApplicatorComponent : Component
     public TimeSpan DurationPerUnit = TimeSpan.FromSeconds(6);
 
     /// <summary>
+    /// If true, the status is set to the applied duration.
+    /// If false, the status is added to the current duration.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public bool Refresh = true;
+
+    /// <summary>
     /// Noise made when applied.
     /// </summary>
     [DataField, AutoNetworkedField]
