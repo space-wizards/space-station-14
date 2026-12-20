@@ -104,8 +104,12 @@ public sealed class KillObjectiveTest : GameTest
     [Description("Tests that the game can properly assign kill objectives")]
     public async Task TestTraitorKillObjectiveTargets()
     {
-        var map = _sMapSystem.CreateMap();
-        var coordinates = new EntityCoordinates(map, System.Numerics.Vector2.Zero);
+        await CreateTestMap();
+
+        var tile = TestMap.Tile;
+        var gridUid = tile.GridUid;
+        var (x, y) = tile.GridIndices;
+        var coordinates = new EntityCoordinates(gridUid, x, y);
 
         var traitor = CreateMind(SSpawnAtPosition(MobHuman, coordinates), PassengerJob);
         _sRoleSystem.MindAddRole(traitor.Owner, MindRoleTraitor, silent: true);
