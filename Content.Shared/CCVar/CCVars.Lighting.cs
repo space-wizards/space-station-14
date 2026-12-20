@@ -4,10 +4,9 @@ namespace Content.Shared.CCVar;
 
 public sealed partial class CCVars
 {
-    // SS13 uses #8589fa (blue)
-    // The method of getting this value you can find in this PR https://github.com/space-wizards/space-station-14/pull/45208
-    // TODO: Point the link to the doc site about making MapLights when it gets written
-    public const string DefaultSpaceLightColor = "#223344";
+    // SS13 uses #8589FA (blue)
+    // #677C8E is translated linearly to #223344 for MapLight component
+    public const string DefaultSpaceLightColor = "#677C8E";
 
     /// <summary>
     /// Default space light color, in sRGB hex.
