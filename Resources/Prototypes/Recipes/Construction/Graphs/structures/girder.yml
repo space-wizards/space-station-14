@@ -46,8 +46,6 @@
           conditions:
             - !type:EntityAnchored {}
           steps:
-            - tool: Welding
-              doAfter: 4
             - material: Steel
               amount: 2
               doAfter: 2
@@ -272,8 +270,6 @@
           conditions:
             - !type:EntityAnchored {}
           steps:
-            - tool: Welding
-              doAfter: 4
             - material: Plasteel
               amount: 2
               doAfter: 1
@@ -298,10 +294,6 @@
           conditions:
             - !type:EntityAnchored { }
           steps:
-            - tool: Screwing
-              doAfter: 2
-            - tool: Welding
-              doAfter: 4
             - material: MetalRod
               amount: 4
               doAfter: 1
