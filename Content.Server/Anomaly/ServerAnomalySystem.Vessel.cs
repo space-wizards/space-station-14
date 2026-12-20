@@ -56,6 +56,7 @@ public sealed partial class ServerAnomalySystem
 
         if (!TryComp<AnomalyComponent>(anomaly, out var anomalyComponent) || anomalyComponent.ConnectedVessel != null)
             return;
+
         if (Transform(anomaly).GridUid != Transform(ent).GridUid)
             return;
 
