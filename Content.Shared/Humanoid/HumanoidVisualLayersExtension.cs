@@ -32,7 +32,6 @@ namespace Content.Shared.Humanoid
             switch (layer)
             {
                 case HumanoidVisualLayers.Head:
-                    yield return HumanoidVisualLayers.Special;
                     yield return HumanoidVisualLayers.Snout;
                     yield return HumanoidVisualLayers.Eyes;
                     yield return HumanoidVisualLayers.Eyelids;
@@ -44,18 +43,26 @@ namespace Content.Shared.Humanoid
                     yield return HumanoidVisualLayers.HeadSide;
                     yield return HumanoidVisualLayers.HeadTop;
                     break;
-                case HumanoidVisualLayers.Tail:
-                    yield return HumanoidVisualLayers.TailOverlay;
-                    break;
                 case HumanoidVisualLayers.Snout:
                     yield return HumanoidVisualLayers.SnoutCover;
+                    break;
+                case HumanoidVisualLayers.LArm:
+                    yield return HumanoidVisualLayers.LHand;
+                    break;
+                case HumanoidVisualLayers.RArm:
+                    yield return HumanoidVisualLayers.RHand;
+                    break;
+                case HumanoidVisualLayers.LLeg:
+                    yield return HumanoidVisualLayers.LFoot;
+                    break;
+                case HumanoidVisualLayers.RLeg:
+                    yield return HumanoidVisualLayers.RFoot;
                     break;
                 case HumanoidVisualLayers.Chest:
                     yield return HumanoidVisualLayers.UndergarmentBottom;
                     yield return HumanoidVisualLayers.UndergarmentTop;
                     yield return HumanoidVisualLayers.Overlay;
                     yield return HumanoidVisualLayers.Tail;
-                    yield return HumanoidVisualLayers.TailOverlay;
                     break;
                 case HumanoidVisualLayers.Eyes:
                     yield return HumanoidVisualLayers.Eyelids;

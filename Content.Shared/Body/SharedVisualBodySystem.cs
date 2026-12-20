@@ -290,12 +290,16 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
     protected virtual void OnOrganGotInserted(Entity<VisualOrganComponent> ent, ref OrganGotInsertedEvent args)
     {
         _appearance.SetData(ent, VisualOrganKeys.Body, GetNetEntity(args.Target));
+        if (ent.Comp.ItemState != null)
+            _appearance.SetData(ent, VisualOrganKeys.Sprite, ent.Comp.Data);
     }
 
     [SubscribeLocalEvent]
     protected virtual void OnOrganGotRemoved(Entity<VisualOrganComponent> ent, ref OrganGotRemovedEvent args)
     {
         _appearance.RemoveData(ent, VisualOrganKeys.Body);
+        if (ent.Comp.ItemState is PrototypeLayerData itemState)
+            _appearance.SetData(ent, VisualOrganKeys.Sprite, itemState);
     }
 
     [SubscribeLocalEvent]
