@@ -78,23 +78,8 @@ namespace Content.Client.Body;
 //     |-- Tail Layer
 //         |-- Tail marking 1
 //
-//
-// APPLYING VISUALS
-//
-// Layers and textures are applied to both the body and the organ using the pattern:
-//
-//     ApplyVisual(Entity<Comp> ent, Entity<SpriteComp?> target)
-//
-// The target is either the body or the organ. The function finds the layers it
-// needs to change by key. Do not use indices, as they can change whenever another
-// system adds more layers.
-//
-// Each system should also provide an ApplyOrganVisual(Entity<Comp> ent) wrapper
-// which does a TryComp for the organ's sprite, then calls
-// ApplyVisual(ent, (ent.Owner, sprite)).
-//
-// TODO: VisualBodyComp stuff should always happen first. The ordering of the other comps should also be deterministic and definable.
-// TODO: Split this file out, each comp should be one file.
+// Layers and textures are applied to both the body and the organ using the ApplyVisuals,
+// Changing which uid it changes the sprite for.
 //
 
 public sealed partial class VisualBodySystem : SharedVisualBodySystem
