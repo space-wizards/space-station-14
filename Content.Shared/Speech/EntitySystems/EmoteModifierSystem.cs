@@ -14,14 +14,12 @@ public sealed partial class EmoteModifierSystem : EntitySystem
         if (args.Args.Handled)
             return;
 
+        if (ent.Comp.ModifiesEmotes.TryGetValue(args.Args.Emote, out var replacementEmote))
         {
-            if (ent.Comp.ModifiesEmotes.TryGetValue(args.Args.Emote, out var replacementEmote))
-            {
-                args.Args.ReplacementEmote = replacementEmote;
-                args.Args.Handled = true;
-            }
-
+            args.Args.ReplacementEmote = replacementEmote;
+            args.Args.Handled = true;
         }
+
     }
 
 }
