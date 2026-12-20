@@ -57,8 +57,9 @@ public static class AdminFaxEuiMsg
         public string StampState { get; }
         public Color StampColor { get; }
         public bool Locked { get; }
+        public string? PrototypeId { get; }
 
-        public Send(NetEntity target, string title, string from, string content, string stamp, Color stampColor, bool locked)
+        public Send(NetEntity target, string title, string from, string content, string stamp, Color stampColor, bool locked, string? prototypeId = null)
         {
             Target = target;
             Title = title;
@@ -67,6 +68,7 @@ public static class AdminFaxEuiMsg
             StampState = stamp;
             StampColor = stampColor;
             Locked = locked;
+            PrototypeId = prototypeId;
         }
     }
 }
