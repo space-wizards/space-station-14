@@ -205,14 +205,12 @@ public abstract partial class SharedEntityStorageSystem : EntitySystem
         args.Verbs.Add(verb);
     }
 
-    private bool HandleToggleContainerKeybind(ICommonSession? playerSession, EntityCoordinates coordinates, EntityUid entity)
+    private bool HandleToggleContainerKeybind(ICommonSession? playerSession, EntityCoordinates coordinates)
     {
         if (playerSession?.AttachedEntity is not { Valid: true } player || !Exists(player))
             return false;
 
-        if (!_actionBlocker.CanInteract(player, entity)
-            || !_actionBlocker.CanComplexInteract(player)
-            || !_interaction.InRangeAndAccessible(player, entity))
+        if (!_actionBlocker.CanComplexInteract(player))
             return false;
 
         var entities = _lookup.GetEntitiesInRange(coordinates,
@@ -223,6 +221,10 @@ public abstract partial class SharedEntityStorageSystem : EntitySystem
         foreach (var uid in entities)
         {
             if (!_storageQuery.TryComp(uid, out var comp))
+                continue;
+
+            if (!_actionBlocker.CanInteract(player, uid)
+                || !_interaction.InRangeAndAccessible(player, uid))
                 continue;
 
             ToggleOpen(player, uid, comp);
