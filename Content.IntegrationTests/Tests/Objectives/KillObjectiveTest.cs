@@ -10,7 +10,6 @@ using Content.Shared.Roles;
 using Content.Shared.Silicons.StationAi;
 using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
-using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests.Objectives;
@@ -88,7 +87,6 @@ public sealed class KillObjectiveTest : GameTest
 
     [SidedDependency(Side.Server)] private MindSystem _sMindSystem = null!;
     [SidedDependency(Side.Server)] private RoleSystem _sRoleSystem = null!;
-    [SidedDependency(Side.Server)] private SharedMapSystem _sMapSystem = null!;
     [SidedDependency(Side.Server)] private SharedContainerSystem _sContainerSystem = null!;
 
     private static readonly EntProtoId MindRoleTraitor = "MindRoleTraitor";
