@@ -70,7 +70,7 @@ public sealed partial class AtmosAlertsComputerSystem : SharedAtmosAlertsCompute
     {
         if (args.FocusDevice is not { } netEntity
             || !TryGetEntity(netEntity, out var focus)
-            || !TryComp<TransformComponent>(focus.Value, out var focusXform)
+            || !TryComp(focus.Value, out TransformComponent? focusXform)
             || focusXform.GridUid != Transform(uid).GridUid
             || !HasComp<AirAlarmComponent>(focus.Value))
         {
@@ -318,7 +318,7 @@ public sealed partial class AtmosAlertsComputerSystem : SharedAtmosAlertsCompute
 
     private AtmosAlertsFocusDeviceData? GetFocusAlarmData(EntityUid uid, EntityUid? focusDevice, EntityUid gridUid)
     {
-        if (focusDevice == null || !TryComp<TransformComponent>(focusDevice.Value, out var focusDeviceXform))
+        if (focusDevice == null || !TryComp(focusDevice.Value, out TransformComponent? focusDeviceXform))
             return null;
 
         if (!focusDeviceXform.Anchored ||
