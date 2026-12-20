@@ -37,6 +37,8 @@
   name: lubed
   components:
   - type: PickupSlipStatusEffect
+  - type: LimitedCharges
+    maxCharges: 12 # Roughly the middle of previous effect
   - type: ModifyNameStatusEffect
     locId: status-effect-modify-name-lubed-prefix
   - type: ExaminableStatusEffect

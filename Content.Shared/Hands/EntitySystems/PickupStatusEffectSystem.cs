@@ -1,3 +1,5 @@
+using Content.Shared.Charges.Components;
+using Content.Shared.Charges.Systems;
 using Content.Shared.Hands.Components;
 using Content.Shared.Interaction.Components;
 using Content.Shared.Inventory;
@@ -16,6 +18,7 @@ public sealed partial class PickupStatusEffectSystem : EntitySystem
 {
     [Dependency] private INetManager _net = default!;
     [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private SharedChargesSystem _charges = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private ThrowingSystem _throwing = default!;
@@ -32,6 +35,14 @@ public sealed partial class PickupStatusEffectSystem : EntitySystem
             return; // Entity is immune to slippery, pick up as normal
 
         args.Args = args.Args with { Cancelled = true };
+
+        // If the lube is limited, decrement it and delete it if it's out
+        if (TryComp<LimitedChargesComponent>(status.Owner, out var chargeComp))
+        {
+            _charges.TryUseCharge((status.Owner, chargeComp));
+            if (_charges.IsEmpty((status.Owner, chargeComp)))
+                QueueDel(status);
+        }
 
         // Throwing isn't predicted so we don't want to predict setting coordinates, or it will look weird.
         if (_net.IsClient)
