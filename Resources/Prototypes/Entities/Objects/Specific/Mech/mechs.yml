@@ -131,7 +131,7 @@
     cellSlotId: mech-battery-slot
     fitsInCharger: true
   - type: PowerCellDraw
-    drawRate: 5
+    drawRate: 2
     enabled: false
   - type: ItemSlots
     slots:
