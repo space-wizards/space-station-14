@@ -106,21 +106,25 @@
   id: PickupMeleeCompound
   branches:
     - tasks:
+        # "Target" key is used for targets to attack, so we use a separate "WeaponTarget" for the weapon.
         - !type:HTNPrimitiveTask
           operator: !type:UtilityOperator
             proto: NearbyMeleeWeapons
+            key: WeaponTarget
+            keyCoordinates: WeaponCoordinates
 
         - !type:HTNPrimitiveTask
           operator: !type:MoveToOperator
+            targetKey: WeaponCoordinates
 
         - !type:HTNPrimitiveTask
           preconditions:
             - !type:ActiveHandFreePrecondition
             - !type:TargetInRangePrecondition
-              targetKey: Target
+              targetKey: WeaponTarget
               rangeKey: InteractRange
           operator: !type:InteractWithOperator
-            targetKey: Target
+            targetKey: WeaponTarget
 
 # Tries to melee attack our target.
 - type: htnCompound
