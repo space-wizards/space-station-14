@@ -1,4 +1,5 @@
 using Content.Shared.Alert;
+using Content.Shared.Examine;
 using Content.Shared.Mobs;
 using Content.Shared.Power.EntitySystems;
 using Content.Shared.PowerCell;
@@ -33,6 +34,8 @@ public sealed partial class BorgSystem : SharedBorgSystem
         InitializeBattery();
 
         SubscribeLocalEvent<BorgChassisComponent, AppearanceChangeEvent>(OnBorgAppearanceChanged);
+        SubscribeLocalEvent<BorgChassisComponent, ExaminedEvent>(OnExamined);
+        
         SubscribeLocalEvent<MMIComponent, AppearanceChangeEvent>(OnMMIAppearanceChanged);
     }
 
@@ -131,6 +134,17 @@ public sealed partial class BorgSystem : SharedBorgSystem
             _sprite.LayerSetVisible(spriteEnt, layerIndex, lightVisible);
             _sprite.LayerSetColor(spriteEnt, layerIndex, lightColor);
         }
+    }
+
+    private void OnExamined(Entity<BorgChassisComponent> ent, ref ExaminedEvent args)
+    {
+        var count = ent.Comp.ModuleContainer.ContainedEntities.Count;
+        var max = ent.Comp.MaxModules;
+
+        if (count == 0 && max == 0)
+            return;
+
+        args.PushMarkup(Loc.GetString("borg-examine-details", ("count", count.ToString()), ("max", max.ToString())));
     }
 
     /// <summary>
