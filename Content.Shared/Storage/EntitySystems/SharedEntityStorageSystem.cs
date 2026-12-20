@@ -215,14 +215,17 @@ public abstract partial class SharedEntityStorageSystem : EntitySystem
             || !_interaction.InRangeAndAccessible(player, entity))
             return false;
 
-        var tileUids = _turf.GetEntitiesInTile(coordinates, LookupFlags.Uncontained);
+        var entities = _lookup.GetEntitiesInRange(coordinates,
+            .18f,
+            LookupFlags.Approximate | LookupFlags.Dynamic | LookupFlags.Sundries
+        );
 
-        foreach (var tileUid in tileUids)
+        foreach (var uid in entities)
         {
-            if (!_storageQuery.TryComp(tileUid, out var comp))
+            if (!_storageQuery.TryComp(uid, out var comp))
                 continue;
 
-            ToggleOpen(player, tileUid, comp);
+            ToggleOpen(player, uid, comp);
             return false;
         }
 
