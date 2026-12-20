@@ -22,18 +22,18 @@ public sealed partial class VocalComponent : Component
     public ProtoId<EmotePrototype> ScreamId = "Scream";
 
     /// <summary>
-    /// Sound specifier for Wilhelm scream
+    /// Sound specifier for Special scream sounds
     /// </summary>
     [DataField]
     [AutoNetworkedField]
-    public SoundSpecifier Wilhelm = new SoundPathSpecifier("/Audio/Voice/Human/wilhelm_scream.ogg");
+    public SoundSpecifier SpecialScream = new SoundPathSpecifier("/Audio/Voice/Human/wilhelm_scream.ogg"); //This is used as a default since everything that has this component has a rare chance to do the scream. Unique easter eggs can be specified.
 
     /// <summary>
     /// Odds that screaming will be a Wilhelm scream
     /// </summary>
     [DataField]
     [AutoNetworkedField]
-    public float WilhelmProbability = 0.0002f;
+    public float SpecialScreamProbability = 0.0002f; //This is about 1/5000 probability
 
     /// <summary>
     /// Default Emote Action to grant
