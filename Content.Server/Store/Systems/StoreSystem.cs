@@ -28,7 +28,6 @@ public sealed partial class StoreSystem : SharedStoreSystem
 
     private void OnMapInit(EntityUid uid, StoreComponent component, MapInitEvent args)
     {
-        RefreshAllListings(component);
         component.StartingMap = Transform(uid).MapUid;
 
         // Add the bui key if it does not exist already (the check is needed to make sure that we don't overwrite existing InterfaceData).
@@ -38,12 +37,6 @@ public sealed partial class StoreSystem : SharedStoreSystem
 
     private void OnStartup(EntityUid uid, StoreComponent component, ComponentStartup args)
     {
-        // for traitors, because the StoreComponent for the PDA can be added at any time.
-        if (MetaData(uid).EntityLifeStage == EntityLifeStage.MapInitialized)
-        {
-            RefreshAllListings(component);
-        }
-
         var ev = new StoreAddedEvent();
         RaiseLocalEvent(uid, ref ev, true);
     }
@@ -80,10 +73,5 @@ public sealed partial class StoreSystem : SharedStoreSystem
             return;
 
         ToggleUi(args.Performer, store, store.Comp, entity, entity.Comp);
-    }
-
-    private void RefreshAllListings(StoreComponent component)
-    {
-        // TODO figure out whether something has to be done here
     }
 }

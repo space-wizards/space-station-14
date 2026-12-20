@@ -367,7 +367,7 @@ public sealed partial class StoreSystem
         }
 
         // Reset store back to its original state
-        RefreshAllListings(component);
+        component.ModifiedListings.Clear();
         component.BalanceSpent = new();
         UpdateUserInterface(buyer, uid, component);
     }
