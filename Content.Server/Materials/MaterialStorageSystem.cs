@@ -66,13 +66,32 @@ public sealed partial class MaterialStorageSystem : SharedMaterialStorageSystem
         if (!_actionBlocker.CanInteract(player, uid.Value))
             return;
 
-        if (!_interactionSystem.InRangeUnobstructed(player, uid.Value))
+        Enum? uiKey = null;
+
+        if (_ui.IsUiOpen(uid.Value, LatheUiKey.Key, player))
+            uiKey = LatheUiKey.Key;
+        else if (_ui.IsUiOpen(uid.Value, OreSiloUiKey.Key, player))
+            uiKey = OreSiloUiKey.Key;
+        else if (_ui.IsUiOpen(uid.Value, FlatpackCreatorUIKey.Key, player))
+            uiKey = FlatpackCreatorUIKey.Key;
+
+        if (uiKey == null)
             return;
 
-        if (!_ui.IsUiOpen(uid.Value, LatheUiKey.Key, player)
-            && !_ui.IsUiOpen(uid.Value, OreSiloUiKey.Key, player)
-            && !_ui.IsUiOpen(uid.Value, FlatpackCreatorUIKey.Key, player))
+        var uiRange = _ui.GetUiRange(uid.Value, uiKey);
+
+        if (uiRange > 0)
+        {
+            if (!_interactionSystem.InRangeAndAccessible(player, uid.Value, uiRange)
+                && !HasComp<IgnoreUIRangeComponent>(player))
+            {
+                return;
+            }
+        }
+        else if (!_interactionSystem.IsAccessible(player, uid.Value))
+        {
             return;
+        }
 
         if (!component.CanEjectStoredMaterials || !ProtoMan.TryIndex<MaterialPrototype>(msg.Material, out var material))
             return;
