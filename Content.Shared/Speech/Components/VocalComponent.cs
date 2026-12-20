@@ -15,7 +15,7 @@ public sealed partial class VocalComponent : Component
 {
     //TODO: Wilhelm scream logic needs to be more generic
     /// <summary>
-    /// Emote ID for screaming (for whilhelm scream)
+    /// Emote ID for screaming (for special scream)
     /// </summary>
     [DataField]
     [AutoNetworkedField]
