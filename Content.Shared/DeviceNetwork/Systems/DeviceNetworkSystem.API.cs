@@ -3,6 +3,7 @@ using Content.Shared.DeviceNetwork.Components.Networks;
 using Content.Shared.DeviceNetwork.Events;
 using JetBrains.Annotations;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Utility;
 
 namespace Content.Shared.DeviceNetwork.Systems;
 
@@ -109,7 +110,8 @@ public sealed partial class DeviceNetworkSystem
         if (!ent.Comp.Enabled)
             return false;
 
-        EnsureValidAddress(ent);
+        if (!EnsureValidAddress(ent))
+            return false;
 
         _managerCache.Clear();
         EnsureNetworks(ent, _managerCache);
@@ -129,10 +131,13 @@ public sealed partial class DeviceNetworkSystem
     /// that isn't a duplicate or <see cref="DeviceAddress.Invalid"/>.
     /// </summary>
     [PublicAPI]
-    public void EnsureValidAddress(Entity<DeviceNetworkComponent?> ent)
+    public bool EnsureValidAddress(Entity<DeviceNetworkComponent?> ent)
     {
         if (!_deviceQuery.Resolve(ent.Owner, ref ent.Comp))
-            return;
+            return false;
+
+        if (!TrySingle<DeviceAddressManagerComponent>(out var manager))
+            return false; // This happens during flushing, and at that point invalid device IDs don't matter.
 
         if (ent.Comp.Address == DeviceAddress.Invalid)
         {
@@ -140,23 +145,26 @@ public sealed partial class DeviceNetworkSystem
             DirtyField(ent.AsNullable(), nameof(DeviceNetworkComponent.Address));
         }
 
-        if (_occupiedAddresses.TryGetValue(ent.Comp.Address.AddressId, out var existing)
+        var comp = manager.Value.Comp;
+
+        if (comp.OccupiedAddresses.TryGetValue(ent.Comp.Address.AddressId, out var existing)
             && existing != ent.Owner)
         {
             if (TerminatingOrDeleted(existing))
-                _occupiedAddresses.Remove(ent.Comp.Address.AddressId); // Entity was deleted and therefore the address is free
+                comp.OccupiedAddresses.Remove(ent.Comp.Address.AddressId); // Entity was deleted and therefore the address is free
             else
             {
                 // This should only happen with corrupted game saves, otherwise it's a bug that needs to be reported.
+                DebugTools.Assert($"Device {ToPrettyString(ent.Owner)} has a duplicate address {GetAddress(ent)} with entity {ToPrettyString(existing)}. This is likely caused by a corrupted game save.");
                 Log.Warning(
-                    $"Device {ToPrettyString(ent.Owner)} has a duplicate address {ent.Comp.Address.ToString()} with entity {ToPrettyString(existing)}." +
+                    $"Device {ToPrettyString(ent.Owner)} has a duplicate address {GetAddress(ent)} with entity {ToPrettyString(existing)}." +
                     $"Replacing it with another address. This may lead to unexpected errors.");
                 ent.Comp.Address = GenerateValidAddressId();
                 DirtyField(ent.AsNullable(), nameof(DeviceNetworkComponent.Address));
             }
         }
 
-        _occupiedAddresses.TryAdd(ent.Comp.Address.AddressId, ent.Owner);
+        return comp.OccupiedAddresses.TryAdd(ent.Comp.Address.AddressId, ent.Owner);
     }
 
     /// <summary>
@@ -234,7 +242,9 @@ public sealed partial class DeviceNetworkSystem
     [PublicAPI]
     public bool IsAddressPresent(DeviceAddress? address)
     {
-        return address != null && _occupiedAddresses.ContainsKey(address.Value.AddressId);
+        return address != null
+               && Single<DeviceAddressManagerComponent>().Comp.OccupiedAddresses.TryGetValue(address.Value.AddressId, out var uid)
+               && !TerminatingOrDeleted(uid);
     }
 
     /// <summary>
@@ -335,30 +345,6 @@ public sealed partial class DeviceNetworkSystem
     }
 
     /// <summary>
-    /// Sets the address of the target device.
-    /// </summary>
-    [PublicAPI]
-    public void SetAddress(Entity<DeviceNetworkComponent?> ent, DeviceAddress address)
-    {
-        if (!_deviceQuery.Resolve(ent.Owner, ref ent.Comp, false))
-            return;
-
-        if (ent.Comp.Address == address)
-            return;
-
-        var oldAddress = ent.Comp.Address;
-
-        ent.Comp.Address = address;
-
-        ReconnectDevice(ent);
-
-        var ev = new DeviceAddressChangedEvent(oldAddress, address);
-        RaiseLocalEvent(ent, ref ev);
-
-        DirtyField(ent, nameof(DeviceNetworkComponent.Address));
-    }
-
-    /// <summary>
     /// Sets the address prefix of the target device.
     /// </summary>
     [PublicAPI]
@@ -372,26 +358,6 @@ public sealed partial class DeviceNetworkSystem
     }
 
     /// <summary>
-    /// Randomizes the address of the target device.
-    /// </summary>
-    [PublicAPI]
-    public void RandomizeAddress(Entity<DeviceNetworkComponent?> ent)
-    {
-        if (!_deviceQuery.Resolve(ent.Owner, ref ent.Comp, false))
-            return;
-
-        var oldAddress = ent.Comp.Address;
-        ent.Comp.Address = DeviceAddress.Invalid;
-
-        ReconnectDevice(ent);
-
-        var ev = new DeviceAddressChangedEvent(oldAddress, ent.Comp.Address);
-        RaiseLocalEvent(ent, ref ev);
-
-        DirtyField(ent, nameof(DeviceNetworkComponent.Address));
-    }
-
-    /// <summary>
     /// Gets the visible address as a string for the players to see.
     /// </summary>
     /// <param name="ent">The device to get the address of.</param>
@@ -399,10 +365,23 @@ public sealed partial class DeviceNetworkSystem
     [PublicAPI]
     public string GetAddress(Entity<DeviceNetworkComponent?> ent)
     {
-        if (!_deviceQuery.Resolve(ent.Owner, ref ent.Comp, false))
-            return string.Empty;
+        return !_deviceQuery.Resolve(ent.Owner, ref ent.Comp) ? string.Empty : GetAddress(ent.Comp.LocAddress);
+    }
 
-        return DeviceLocalizationHelpers.GetAddressFromId(ent.Comp.Address, ent.Comp.Prefix);
+    /// <summary>
+    /// Gets the visible address as a string for the players to see.
+    /// </summary>
+    /// <param name="address">Device address to convert into a string.</param>
+    /// <returns>The player-facing representation of an address.</returns>
+    [PublicAPI]
+    public string GetAddress(LocDeviceAddress address)
+    {
+        var manager = Single<DeviceAddressManagerComponent>();
+
+        var prefix = address.Prefix != null ? Loc.GetString(address.Prefix) : string.Empty;
+        var value = MurmurHash3(address.AddressId.AddressId, manager.Comp.Key);
+        var hex = value.ToString("X8");
+        return $"{prefix}{hex[..4]}-{hex.Substring(4, 4)}";
     }
 
     /// <summary>
@@ -538,5 +517,52 @@ public sealed partial class DeviceNetworkSystem
     {
         return query.TryComp(args.Entity, out var comp)
                && CheckNetworkIgnore<T>((args.Entity.Owner, comp, args.Entity.Comp), args.Manager.Comp.DeviceNetId);
+    }
+
+    // This method exists because SharedRandomExtensions hash function is ass for large values.
+    // Since device addresses have to look random even if they differ by a single digit,
+    // and performance is not a big issue for spawning new devices, this method should be okay.
+    private static int MurmurHash3(int first, int second)
+    {
+        unchecked
+        {
+            const uint c1 = 0xcc9e2d51u;
+            const uint c2 = 0x1b873593u;
+
+            uint h = 676767;
+
+            uint k = (uint)first;
+            k *= c1;
+            k = RotateLeft(k, 15);
+            k *= c2;
+
+            h ^= k;
+            h = RotateLeft(h, 13);
+            h = h * 5u + 0xe6546b64u;
+
+            k = (uint)second;
+            k *= c1;
+            k = RotateLeft(k, 15);
+            k *= c2;
+
+            h ^= k;
+            h = RotateLeft(h, 13);
+            h = h * 5u + 0xe6546b64u;
+
+            h ^= 8u;
+
+            h ^= h >> 16;
+            h *= 0x85ebca6bu;
+            h ^= h >> 13;
+            h *= 0xc2b2ae35u;
+            h ^= h >> 16;
+
+            return (int)h;
+        }
+    }
+
+    private static uint RotateLeft(uint value, int count)
+    {
+        return (value << count) | (value >> (32 - count));
     }
 }

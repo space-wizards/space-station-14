@@ -229,15 +229,7 @@ public sealed partial class DeviceNetworkSystem
     /// </summary>
     private DeviceAddress GenerateValidAddressId()
     {
-        // I hate this being O(n), but it's not like there will be millions of devices, right?
-        int addressId;
-        do
-        {
-            // There is a 1 in 2 billion chance to roll a 0.
-            // Would be funny for this to stay as a super-gamble test fail, but I am evil no fun on my evil Space Station
-            addressId = _random.Next();
-        } while (_occupiedAddresses.ContainsKey(addressId) || addressId == DeviceAddress.Invalid.AddressId);
-
-        return new DeviceAddress(addressId);
+        var manager = Single<DeviceAddressManagerComponent>();
+        return new DeviceAddress(++manager.Comp.LastAddress);
     }
 }

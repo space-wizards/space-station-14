@@ -23,7 +23,7 @@ public sealed partial class NetworkConfiguratorConfigurationMenu : FancyWindow
         };
     }
 
-    public void UpdateState(Dictionary<DeviceAddress, (LocId? AddressPrefix, string Name)> devices)
+    public void UpdateState(List<DeviceConfiguratorEntry> devices)
     {
         DeviceList.UpdateState(devices, false);
 

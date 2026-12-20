@@ -1,5 +1,6 @@
 using Content.Shared.DeviceNetwork;
 using Content.Shared.DeviceNetwork.Components;
+using Content.Shared.DeviceNetwork.Systems;
 using Content.Shared.Interaction;
 using Content.Shared.Popups;
 using Robust.Shared.Audio;
@@ -12,6 +13,7 @@ public sealed partial class NetProbeCartridgeSystem : EntitySystem
     [Dependency] private CartridgeLoaderSystem _cartridgeLoaderSystem = default!;
     [Dependency] private SharedPopupSystem _popupSystem = default!;
     [Dependency] private SharedAudioSystem _audioSystem = default!;
+    [Dependency] private DeviceNetworkSystem _device = default!;
 
     public override void Initialize()
     {
@@ -34,10 +36,12 @@ public sealed partial class NetProbeCartridgeSystem : EntitySystem
         if (!TryComp<DeviceNetworkComponent>(target, out var networkComponent))
             return;
 
+        var address = _device.GetAddress((target, networkComponent));
+
         // Check if device is already present in list
         foreach (var probedDevice in component.ProbedDevices)
         {
-            if (probedDevice.Address == DeviceLocalizationHelpers.GetAddressFromId(networkComponent))
+            if (probedDevice.Address == address)
                 return;
         }
 
@@ -55,7 +59,7 @@ public sealed partial class NetProbeCartridgeSystem : EntitySystem
 
         var device = new ProbedNetworkDevice(
             Name(target),
-            DeviceLocalizationHelpers.GetAddressFromId(networkComponent),
+            address,
             DeviceLocalizationHelpers.FrequencyToString(networkComponent.ReceiveFrequency),
             DeviceLocalizationHelpers.GetDeviceNetIdString(networkComponent.DeviceNets, ProtoMan)
         );

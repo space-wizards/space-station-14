@@ -1,11 +1,11 @@
 using Content.Server.EUI;
-using Content.Shared.DeviceNetwork;
 using Content.Shared.Eui;
 using Content.Shared.Fax.Components;
 using Content.Shared.Fax;
 using Content.Shared.Follower;
 using Content.Shared.Paper;
 using Content.Shared.DeviceNetwork.Components;
+using Content.Shared.DeviceNetwork.Systems;
 using Content.Shared.Ghost.Components;
 
 namespace Content.Server.Fax.AdminUI;
@@ -15,12 +15,14 @@ public sealed partial class AdminFaxEui : BaseEui
     [Dependency] private IEntityManager _entityManager = default!;
     private readonly FaxSystem _faxSystem;
     private readonly FollowerSystem _followerSystem;
+    private readonly DeviceNetworkSystem _deviceSystem;
 
     public AdminFaxEui()
     {
         IoCManager.InjectDependencies(this);
         _faxSystem = IoCManager.Resolve<IEntitySystemManager>().GetEntitySystem<FaxSystem>();
         _followerSystem = IoCManager.Resolve<IEntitySystemManager>().GetEntitySystem<FollowerSystem>();
+        _deviceSystem = IoCManager.Resolve<IEntitySystemManager>().GetEntitySystem<DeviceNetworkSystem>();
     }
 
     public override void Opened()
@@ -34,7 +36,7 @@ public sealed partial class AdminFaxEui : BaseEui
         var entries = new List<AdminFaxEntry>();
         while (faxes.MoveNext(out var uid, out var fax, out var device))
         {
-            entries.Add(new AdminFaxEntry(_entityManager.GetNetEntity(uid), fax.FaxName, DeviceLocalizationHelpers.GetAddressFromId(device)));
+            entries.Add(new AdminFaxEntry(_entityManager.GetNetEntity(uid), fax.FaxName, _deviceSystem.GetAddress((uid, device))));
         }
         return new AdminFaxEuiState(entries);
     }

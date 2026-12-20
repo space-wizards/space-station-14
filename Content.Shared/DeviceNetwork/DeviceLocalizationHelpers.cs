@@ -1,5 +1,4 @@
 using System.Linq;
-using Content.Shared.DeviceNetwork.Components;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared.DeviceNetwork;
@@ -18,27 +17,6 @@ public static class DeviceLocalizationHelpers
     public static string FrequencyToString(DeviceFrequency? frequency)
     {
         return frequency == null ? string.Empty : frequency.Value.ToString();
-    }
-
-    /// <remarks>
-    /// The address gets converted into its HEX representation,
-    /// and a prefix is added in front if a prefix is specified.
-    /// </remarks>
-    public static string GetAddressFromId(DeviceAddress addressId, LocId? prefix)
-    {
-        return new LocDeviceAddress(addressId, prefix).ToString();
-    }
-
-    /// <summary>
-    /// Gets the readable device address from a <see cref="DeviceNetworkComponent"/>.
-    /// </summary>
-    /// <remarks>
-    /// The address gets converted into its HEX representation,
-    /// and a prefix is added in front if a prefix is specified.
-    /// </remarks>
-    public static string GetAddressFromId(DeviceNetworkComponent comp)
-    {
-        return GetAddressFromId(comp.Address, comp.Prefix);
     }
 
     /// <summary>

@@ -16,6 +16,7 @@ using Content.Shared.DeviceConfigurator.Components;
 using Content.Shared.DeviceConfigurator.Systems;
 using Content.Shared.DeviceLinking;
 using Content.Shared.DeviceNetwork;
+using Content.Shared.DeviceNetwork.Systems;
 
 namespace Content.Server.Atmos.Monitor.Systems;
 
@@ -29,6 +30,7 @@ public sealed partial class AtmosAlertsComputerSystem : SharedAtmosAlertsCompute
     [Dependency] private TransformSystem _transformSystem = default!;
     [Dependency] private NavMapSystem _navMapSystem = default!;
     [Dependency] private DeviceListSystem _deviceListSystem = default!;
+    [Dependency] private DeviceNetworkSystem _deviceNetwork = default!;
 
     private readonly List<OptionDeviceAddress> _deviceCache = new();
 
@@ -264,7 +266,7 @@ public sealed partial class AtmosAlertsComputerSystem : SharedAtmosAlertsCompute
                 entDevice.Group,
                 alarmState,
                 MetaData(ent).EntityName,
-                DeviceLocalizationHelpers.GetAddressFromId(entDeviceNetwork));
+                _deviceNetwork.GetAddress((ent, entDeviceNetwork)));
 
             // Get the list of sensors attached to the alarm
             if (TryComp<DeviceListComponent>(ent, out var entDeviceList))

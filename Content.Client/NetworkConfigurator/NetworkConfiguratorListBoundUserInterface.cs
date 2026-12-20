@@ -1,14 +1,19 @@
 using Content.Shared.DeviceConfigurator;
 using Content.Shared.DeviceConfigurator.Components;
 using Content.Shared.DeviceNetwork;
+using Content.Shared.DeviceNetwork.Systems;
 using Robust.Client.UserInterface;
 
 namespace Content.Client.NetworkConfigurator;
 
-public sealed class NetworkConfiguratorListBoundUserInterface(EntityUid owner, Enum uiKey) : BoundUserInterface(owner, uiKey)
+public sealed partial class NetworkConfiguratorListBoundUserInterface(EntityUid owner, Enum uiKey) : BoundUserInterface(owner, uiKey)
 {
+    [Dependency] private DeviceNetworkSystem _device = default!;
+
     [ViewVariables]
     private NetworkConfiguratorListMenu? _listMenu;
+
+    private readonly List<DeviceConfiguratorEntry> _cache = new();
 
     protected override void Open()
     {
@@ -27,7 +32,14 @@ public sealed class NetworkConfiguratorListBoundUserInterface(EntityUid owner, E
         if (!EntMan.TryGetComponent(Owner, out NetworkConfiguratorComponent? config))
             return;
 
-        _listMenu?.UpdateState(config.NamedDevices);
+        _cache.Clear();
+        foreach (var (addressId, (prefix, name)) in config.NamedDevices)
+        {
+            var addressStr = _device.GetAddress(new LocDeviceAddress(addressId, prefix));
+            _cache.Add(new DeviceConfiguratorEntry(name, addressStr, addressId));
+        }
+
+        _listMenu?.UpdateState(_cache);
     }
 
     private void OnClearButtonPressed()

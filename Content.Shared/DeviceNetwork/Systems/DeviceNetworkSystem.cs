@@ -2,7 +2,7 @@ using Content.Shared.DeviceNetwork.Components;
 using Content.Shared.DeviceNetwork.Components.Networks;
 using Content.Shared.DeviceNetwork.Events;
 using Content.Shared.Examine;
-using Content.Shared.GameTicking;
+using Content.Shared.GameTicking.Events;
 using Robust.Shared.GameStates;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
@@ -31,25 +31,23 @@ public sealed partial class DeviceNetworkSystem : EntitySystem
     [Dependency] private EntityQuery<DeviceNetworkManagerComponent> _deviceManagerQuery;
     [Dependency] private EntityQuery<JammedDeviceComponent> _jammedDeviceQuery;
 
-    /// <summary>
-    /// A dictionary of occupied Device addresses and corresponding <see cref="EntityUid"/>.
-    /// The entity stores is not guaranteed to be valid.
-    /// </summary>
-    private readonly Dictionary<int, EntityUid> _occupiedAddresses = new();
-
     private Device[] _deviceCache = [];
-
     private EntityUid[] _entityCache = [];
-
     private readonly List<Entity<DeviceNetworkManagerComponent>> _managerCache = new();
 
-    /// <summary>
-    /// Frees all addresses on round restart.
-    /// </summary>
     [SubscribeLocalEvent]
-    private void OnRoundRestart(RoundRestartCleanupEvent ev)
+    private void OnRoundStart(RoundStartingEvent ev)
     {
-        _occupiedAddresses.Clear();
+        var manager = Spawn();
+        AddComp<DeviceAddressManagerComponent>(manager);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnMapInit(Entity<DeviceAddressManagerComponent> ent, ref MapInitEvent args)
+    {
+        ent.Comp.Key = _random.Next();
+        _pvsOverride.AddGlobalOverride(ent);
+        Dirty(ent);
     }
 
     /// <summary>
@@ -69,7 +67,7 @@ public sealed partial class DeviceNetworkSystem : EntitySystem
     private void OnExamine(Entity<DeviceNetworkComponent> ent, ref ExaminedEvent args)
     {
         if (ent.Comp.ExaminableAddress)
-            args.PushText(Loc.GetString(ent.Comp.ExamineMessage, ("address", DeviceLocalizationHelpers.GetAddressFromId(ent.Comp))));
+            args.PushText(Loc.GetString(ent.Comp.ExamineMessage, ("address", GetAddress(ent.AsNullable()))));
     }
 
     /// <summary>
@@ -98,7 +96,8 @@ public sealed partial class DeviceNetworkSystem : EntitySystem
             nameof(DeviceNetworkComponent.ReceiveFrequency),
             nameof(DeviceNetworkComponent.TransmitFrequency));
 
-        if (!ent.Comp.AutoConnect)
+        // Clients should never connect spawn menu entities because it can't assign device IDs.
+        if (_net.IsClient || !ent.Comp.AutoConnect)
             return;
 
         ConnectDevice(ent.AsNullable());
