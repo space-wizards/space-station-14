@@ -40,6 +40,7 @@ public sealed partial class SeparatedChatGameScreen : InGameScreen
         };
 
         ViewportContainer.OnResized += ResizeActionContainer;
+        InstallRockhillDock(WorldAndRail, ViewportContainer, MainViewport);
     }
 
     private void ResizeActionContainer()
@@ -70,7 +71,8 @@ public sealed partial class SeparatedChatGameScreen : InGameScreen
         if (snapDistance <= 0)
             return;
 
-        var viewportWidth = (int) MathF.Round((args.SplitCenter - ScreenContainer.SplitWidth / 2) * UIScale);
+        var dockWidth = WorldAndRail.Size.X - ViewportContainer.Size.X;
+        var viewportWidth = (int) MathF.Round((args.SplitCenter - ScreenContainer.SplitWidth / 2 - dockWidth) * UIScale);
         var viewportHeight = ViewportContainer.PixelHeight;
 
         if (viewportWidth <= 0 || viewportHeight <= 0)
@@ -84,6 +86,6 @@ public sealed partial class SeparatedChatGameScreen : InGameScreen
         if (MathF.Abs(viewportWidth - targetWidth) > snapDistance * UIScale)
             return;
 
-        args.SplitCenter = targetWidth / UIScale + ScreenContainer.SplitWidth / 2;
+        args.SplitCenter = targetWidth / UIScale + ScreenContainer.SplitWidth / 2 + dockWidth;
     }
 }

@@ -42,6 +42,7 @@ public sealed partial class InventoryUIController : UIController, IOnStateEntere
     private StrippingWindow? _strippingWindow;
     private ItemSlotButtonContainer? _inventoryHotbar;
     private SlotButton? _inventoryButton;
+    private bool _rockhillPresentation;
 
     private SlotControl? _lastHovered;
 
@@ -116,6 +117,8 @@ public sealed partial class InventoryUIController : UIController, IOnStateEntere
         {
             _inventoryButton = button;
             _inventoryButton.Pressed += InventoryButtonPressed;
+            if (_rockhillPresentation)
+                _inventoryButton.Visible = false;
         }
     }
 
@@ -160,7 +163,7 @@ public sealed partial class InventoryUIController : UIController, IOnStateEntere
         var clothing = clientInv.SlotData.Where(p => !p.Value.HasSlotGroup).ToList();
 
         if (_inventoryButton != null)
-            _inventoryButton.Visible = clothing.Count != 0;
+            _inventoryButton.Visible = !_rockhillPresentation && clothing.Count != 0;
         if (clothing.Count == 0)
             return;
 
@@ -236,6 +239,16 @@ public sealed partial class InventoryUIController : UIController, IOnStateEntere
         _strippingWindow.Open();
     }
 
+    public void SetRockhillInventoryPresentation(bool enabled)
+    {
+        if (_rockhillPresentation == enabled)
+            return;
+
+        _rockhillPresentation = enabled;
+        if (enabled && _inventoryHotbar != null)
+            _inventoryHotbar.Visible = false;
+        UpdateInventoryHotbar(_playerInventory);
+    }
     public void ToggleInventoryBar()
     {
         if (_inventoryHotbar == null)

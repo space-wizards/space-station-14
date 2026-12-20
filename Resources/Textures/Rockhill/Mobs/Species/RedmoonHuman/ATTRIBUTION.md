@@ -1,0 +1,14 @@
+# Redmoon Human base artwork
+
+Source: **Roguetown / Ratwood Keep body artwork inherited by BlueMoon-Labs/Redmoon-Keep**.
+The exact [Redmoon 1.9 tree](https://github.com/BlueMoon-Labs/Redmoon-Keep/tree/cc1361073dafc5056d691c789d35d108d947865f) assigns these files to its [Northern Human](https://github.com/BlueMoon-Labs/Redmoon-Keep/blob/cc1361073dafc5056d691c789d35d108d947865f/code/modules/mob/living/carbon/human/species_types/roguetown/human/humen.dm):
+- [Male body, mt.dmi](https://github.com/BlueMoon-Labs/Redmoon-Keep/blob/cc1361073dafc5056d691c789d35d108d947865f/icons/roguetown/mob/bodies/m/mt.dmi).
+- [Female body, fm.dmi](https://github.com/BlueMoon-Labs/Redmoon-Keep/blob/cc1361073dafc5056d691c789d35d108d947865f/icons/roguetown/mob/bodies/f/fm.dmi).
+
+License: [Creative Commons Attribution-ShareAlike 3.0 Unported](https://creativecommons.org/licenses/by-sa/3.0/), as stated for inherited icons and other assets in the [pinned Redmoon README](https://github.com/BlueMoon-Labs/Redmoon-Keep/blob/cc1361073dafc5056d691c789d35d108d947865f/README.md#license).
+Credits: upstream Roguetown sprite artists; copied files enter the visible history in the [Ratwood initial import](https://github.com/Rotwood-Vale/Ratwood-Keep/commit/d3e606bfdf1e3388175c9a0bfc1b0ea3ebb20669) recorded as Bob, not a claim of sole authorship. Visible changes: [OrangeDecay](https://github.com/Rotwood-Vale/Ratwood-Keep/commit/b1a17b2a47ef582eaac5f168122ba98136e4c66e), [Heheniy](https://github.com/Rotwood-Vale/Ratwood-Keep/commit/26c42e948ac9641bd79e17df71a21967cf1075db), and [EvenInDeathIStillServe](https://github.com/Rotwood-Vale/Ratwood-Keep/commit/2ff510e3805fd0259d232220edf856dc53ce9591) for male sprite edits. No assets from the separately licensed/proprietary paths are included.
+
+Adaptation: extracted the 32×32 south/north/east/west frames for the native `head`, `chest`, `*_arm`, `*_hand`, `*_leg`, and `*_leg_above` states, discarding inactive variants. Joined the auxiliary DMI layers before splitting wrist (row 18) and ankle (row 29) pixels for SS14's four detachable extremities. For the two opposite fixed out-of-order leg/foot overlays, the visible near-side pixel was copied into the already-overlapping far-side pixel; this preserves the standing profile under SS14's fixed layer order. Original pixels were not resized or resampled.
+This port does not import Redmoon hair, clothes, special chest overlays, damage, skeletons or prosthetics.
+
+The existing SS14 eye art and eyelids were shifted one pixel vertically to meet the male and female source eye positions. Eyes: [tgstation source](https://github.com/tgstation/tgstation/blob/8024397cc81c5f47f74cf4279e35728487d0a1a7/icons/mob/human_parts_greyscale.dmi), modified upstream by DrSmugleaf; eyelids: qrwas, as credited in the SS14 Human parts RSI. These adaptations remain CC BY-SA 3.0.

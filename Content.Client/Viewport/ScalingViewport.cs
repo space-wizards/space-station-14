@@ -48,6 +48,9 @@ namespace Content.Client.Viewport
 
         public int CurrentRenderScale => _curRenderScale;
 
+        /// <summary>Screen-only framing multiplier. Drawing and input projection use the same adjusted box.</summary>
+        public float PresentationZoom { get; set; } = 1f;
+
         /// <summary>
         ///     The eye to render.
         /// </summary>
@@ -230,7 +233,14 @@ namespace Content.Client.Viewport
         /// </summary>
         public UIBox2i GetDrawBox(Vector2i pixelSize)
         {
-            return GetDrawBox(pixelSize, GetRenderTargetSize(pixelSize));
+            var box = GetDrawBox(pixelSize, GetRenderTargetSize(pixelSize));
+            if (PresentationZoom == 1f)
+                return box;
+
+            var size = new Vector2i(
+                (int) MathF.Round(box.Width * PresentationZoom),
+                (int) MathF.Round(box.Height * PresentationZoom));
+            return UIBox2i.FromDimensions(box.TopLeft - (size - box.Size) / 2, size);
         }
 
         private UIBox2i GetDrawBox(Vector2i pixelSize, Vector2i viewportSize)

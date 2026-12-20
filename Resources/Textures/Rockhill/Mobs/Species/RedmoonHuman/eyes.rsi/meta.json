@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "SS14 / tgstation human_eyes as modified by DrSmugleaf, moved one pixel vertically. See ../ATTRIBUTION.md.",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "eyes_m",
+      "directions": 4
+    },
+    {
+      "name": "eyes_f",
+      "directions": 4
+    }
+  ]
+}

@@ -1,0 +1,268 @@
+{
+  "source": "icons/mob/rogueheat.dmi",
+  "timeUnit": "decisecond",
+  "series": {
+    "energy": {
+      "0": {
+        "sourceState": null,
+        "delays": [
+          1
+        ],
+        "loopCount": 1,
+        "frames": [
+          "vitals-energy-000-0.png"
+        ]
+      },
+      "10": {
+        "sourceState": "stam10",
+        "delays": [
+          3.0,
+          1.0,
+          1.0
+        ],
+        "loopCount": 0,
+        "frames": [
+          "vitals-energy-010-0.png",
+          "vitals-energy-010-1.png",
+          "vitals-energy-010-2.png"
+        ]
+      },
+      "20": {
+        "sourceState": "stam20",
+        "delays": [
+          8.0,
+          1.0
+        ],
+        "loopCount": 0,
+        "frames": [
+          "vitals-energy-020-0.png",
+          "vitals-energy-020-1.png"
+        ]
+      },
+      "30": {
+        "sourceState": "stam30",
+        "delays": [
+          1
+        ],
+        "loopCount": 1,
+        "frames": [
+          "vitals-energy-030-0.png"
+        ]
+      },
+      "40": {
+        "sourceState": "stam40",
+        "delays": [
+          1
+        ],
+        "loopCount": 1,
+        "frames": [
+          "vitals-energy-040-0.png"
+        ]
+      },
+      "50": {
+        "sourceState": "stam50",
+        "delays": [
+          1
+        ],
+        "loopCount": 1,
+        "frames": [
+          "vitals-energy-050-0.png"
+        ]
+      },
+      "60": {
+        "sourceState": "stam60",
+        "delays": [
+          1
+        ],
+        "loopCount": 1,
+        "frames": [
+          "vitals-energy-060-0.png"
+        ]
+      },
+      "70": {
+        "sourceState": "stam70",
+        "delays": [
+          1
+        ],
+        "loopCount": 1,
+        "frames": [
+          "vitals-energy-070-0.png"
+        ]
+      },
+      "80": {
+        "sourceState": "stam80",
+        "delays": [
+          1
+        ],
+        "loopCount": 1,
+        "frames": [
+          "vitals-energy-080-0.png"
+        ]
+      },
+      "90": {
+        "sourceState": "stam90",
+        "delays": [
+          1
+        ],
+        "loopCount": 1,
+        "frames": [
+          "vitals-energy-090-0.png"
+        ]
+      },
+      "100": {
+        "sourceState": "stam100",
+        "delays": [
+          40.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "loopCount": 0,
+        "frames": [
+          "vitals-energy-100-0.png",
+          "vitals-energy-100-1.png",
+          "vitals-energy-100-2.png",
+          "vitals-energy-100-3.png",
+          "vitals-energy-100-4.png",
+          "vitals-energy-100-5.png"
+        ]
+      }
+    },
+    "stamina": {
+      "0": {
+        "sourceState": null,
+        "delays": [
+          1
+        ],
+        "loopCount": 1,
+        "frames": [
+          "vitals-stamina-000-0.png"
+        ]
+      },
+      "10": {
+        "sourceState": "fat10",
+        "delays": [
+          1.0,
+          1.0
+        ],
+        "loopCount": 0,
+        "frames": [
+          "vitals-stamina-010-0.png",
+          "vitals-stamina-010-1.png"
+        ]
+      },
+      "20": {
+        "sourceState": "fat20",
+        "delays": [
+          3.0,
+          1.0
+        ],
+        "loopCount": 0,
+        "frames": [
+          "vitals-stamina-020-0.png",
+          "vitals-stamina-020-1.png"
+        ]
+      },
+      "30": {
+        "sourceState": "fat30",
+        "delays": [
+          1
+        ],
+        "loopCount": 1,
+        "frames": [
+          "vitals-stamina-030-0.png"
+        ]
+      },
+      "40": {
+        "sourceState": "fat40",
+        "delays": [
+          1
+        ],
+        "loopCount": 1,
+        "frames": [
+          "vitals-stamina-040-0.png"
+        ]
+      },
+      "50": {
+        "sourceState": "fat50",
+        "delays": [
+          1
+        ],
+        "loopCount": 1,
+        "frames": [
+          "vitals-stamina-050-0.png"
+        ]
+      },
+      "60": {
+        "sourceState": "fat60",
+        "delays": [
+          1
+        ],
+        "loopCount": 1,
+        "frames": [
+          "vitals-stamina-060-0.png"
+        ]
+      },
+      "70": {
+        "sourceState": "fat70",
+        "delays": [
+          1
+        ],
+        "loopCount": 1,
+        "frames": [
+          "vitals-stamina-070-0.png"
+        ]
+      },
+      "80": {
+        "sourceState": "fat80",
+        "delays": [
+          1
+        ],
+        "loopCount": 1,
+        "frames": [
+          "vitals-stamina-080-0.png"
+        ]
+      },
+      "90": {
+        "sourceState": "fat90",
+        "delays": [
+          1
+        ],
+        "loopCount": 1,
+        "frames": [
+          "vitals-stamina-090-0.png"
+        ]
+      },
+      "100": {
+        "sourceState": "fat100",
+        "delays": [
+          1.0,
+          1.0,
+          100.0
+        ],
+        "loopCount": 1,
+        "frames": [
+          "vitals-stamina-100-0.png",
+          "vitals-stamina-100-1.png",
+          "vitals-stamina-100-2.png"
+        ]
+      }
+    },
+    "frame": {
+      "100": {
+        "sourceState": "heatstamover",
+        "delays": [
+          300.0,
+          1.0
+        ],
+        "loopCount": 0,
+        "frames": [
+          "vitals-frame-0.png",
+          "vitals-frame-1.png"
+        ]
+      }
+    }
+  }
+}

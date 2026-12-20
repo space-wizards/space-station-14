@@ -93,6 +93,16 @@
   kind: source
   path: "/Textures/Shaders/blurryy.swsl"
 
+- type: shader
+  id: RockhillOwnerSilhouette
+  kind: source
+  path: "/Textures/Shaders/rockhill_owner_silhouette.swsl"
+
+- type: shader
+  id: RockhillObserverFade
+  kind: source
+  path: "/Textures/Shaders/rockhill_observer_fade.swsl"
+
 # cloaking distortion effect
 - type: shader
   id: Stealth

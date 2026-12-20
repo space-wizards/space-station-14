@@ -1,0 +1,8 @@
+light_mode unshaded;
+
+uniform highp float opacity;
+
+void fragment() {
+    // Entity render targets are premultiplied. Fade the finished sprite, not each clothing layer.
+    COLOR = zTexture(UV) * opacity;
+}

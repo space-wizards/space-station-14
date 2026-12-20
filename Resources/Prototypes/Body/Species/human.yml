@@ -64,18 +64,18 @@
             state: jumpsuit-female
   - type: InitialBody
     organs:
-      Torso: OrganHumanTorso
-      Head: OrganHumanHead
-      ArmLeft: OrganHumanArmLeft
-      ArmRight: OrganHumanArmRight
-      HandRight: OrganHumanHandRight
-      HandLeft: OrganHumanHandLeft
-      LegLeft: OrganHumanLegLeft
-      LegRight: OrganHumanLegRight
-      FootLeft: OrganHumanFootLeft
-      FootRight: OrganHumanFootRight
+      Torso: OrganRedmoonHumanTorso
+      Head: OrganRedmoonHumanHead
+      ArmLeft: OrganRedmoonHumanArmLeft
+      ArmRight: OrganRedmoonHumanArmRight
+      HandRight: OrganRedmoonHumanHandRight
+      HandLeft: OrganRedmoonHumanHandLeft
+      LegLeft: OrganRedmoonHumanLegLeft
+      LegRight: OrganRedmoonHumanLegRight
+      FootLeft: OrganRedmoonHumanFootLeft
+      FootRight: OrganRedmoonHumanFootRight
       Brain: OrganHumanBrain
-      Eyes: OrganHumanEyes
+      Eyes: OrganRedmoonHumanEyes
       Tongue: OrganHumanTongue
       Appendix: OrganHumanAppendix
       Ears: OrganHumanEars
@@ -94,6 +94,9 @@
   id: MobHuman
   name: Urist McHands
   components:
+  - type: RockhillCharacterStats
+  - type: RockhillSprint
+  - type: RockhillSneak
   - type: Butcherable
     spawned:
     - id: FoodMeatHuman

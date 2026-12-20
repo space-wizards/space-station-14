@@ -1,3 +1,4 @@
+using Content.Shared.Rockhill;
 using System.Numerics;
 using Content.Client.Stylesheets;
 using Content.Shared.CCVar;
@@ -168,6 +169,20 @@ namespace Content.Client.Options.UI.Tabs
             AddButton(EngineKeyFunctions.MoveDown);
             AddButton(EngineKeyFunctions.MoveRight);
             AddButton(EngineKeyFunctions.Walk);
+            AddButton(RockhillMovementKeyFunctions.Sprint);
+            AddButton(RockhillMovementKeyFunctions.Sneak);
+            void AddRockhillHold(string label, CVarDef<bool> setting)
+            {
+                AddCheckBox(label, _cfg.GetCVar(setting), args =>
+                {
+                    _cfg.SetCVar(setting, args.Pressed);
+                    _cfg.SaveToFile();
+                });
+            }
+
+            AddRockhillHold("rockhill-hold-sprint", RockhillMovementCVars.HoldSprint);
+            AddRockhillHold("rockhill-hold-sneak", RockhillMovementCVars.HoldSneak);
+
             AddCheckBox("ui-options-hotkey-toggle-walk", _cfg.GetCVar(CCVars.ToggleWalk), HandleToggleWalk);
             InitToggleWalk();
             AddButton(ContentKeyFunctions.ToggleKnockdown);

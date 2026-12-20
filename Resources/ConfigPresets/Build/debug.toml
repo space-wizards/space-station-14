@@ -1,1 +1,3 @@
-﻿
+# Rockhill shadow concealment needs server light sampling in local Debug runs.
+[lookup]
+enable_server_light_tree = true

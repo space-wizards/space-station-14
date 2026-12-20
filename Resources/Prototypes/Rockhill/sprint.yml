@@ -1,0 +1,14 @@
+- type: entity
+  id: ActionRockhillSprint
+  name: Sprint
+  description: Run faster while spending stamina and energy.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 0.25
+  - type: Sprite
+    sprite: Interface/Actions/jump.rsi
+    layers:
+    - state: icon
+  - type: InstantAction
+    event: !type:RockhillSprintActionEvent

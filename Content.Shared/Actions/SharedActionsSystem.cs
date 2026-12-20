@@ -346,6 +346,11 @@ public abstract partial class SharedActionsSystem : EntitySystem
         return true;
     }
 
+    /// <summary>Request an instant action through normal ownership, cooldown and interaction checks.</summary>
+    public bool TryPerformInstantAction(EntityUid user, EntityUid action) =>
+        HasComp<InstantActionComponent>(action) && TryPerformAction(new RequestPerformActionEvent(GetNetEntity(action)), user);
+
+
     private void OnValidate(Entity<ActionComponent> ent, ref ActionValidateEvent args)
     {
         if ((ent.Comp.CheckConsciousness && !_actionBlocker.CanConsciouslyPerformAction(args.User))

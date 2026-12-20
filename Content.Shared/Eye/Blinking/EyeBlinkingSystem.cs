@@ -50,6 +50,7 @@ public abstract partial class EyeBlinkingSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnApplyOrganProfileData(Entity<EyeBlinkingComponent> ent, ref ApplyOrganProfileDataEvent args)
     {
+        ApplyEyelidSprite(ent, args.Base);
         SetEyelidsColor(ent, args.Base?.SkinColor);
         AddEyeAction(ent, ent.Owner);
     }
@@ -57,12 +58,32 @@ public abstract partial class EyeBlinkingSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnApplyOrganProfileData(Entity<EyeBlinkingComponent> ent, ref BodyRelayedEvent<ApplyOrganProfileDataEvent> args)
     {
+        var eyelidProfile = args.Args.Base;
+        if (ent.Comp.EyelidsSpriteBySex != null &&
+            _organQuery.TryComp(ent.Owner, out var organ) &&
+            organ.Category is { } category &&
+            args.Args.Profiles?.TryGetValue(category, out var profileData) == true)
+        {
+            eyelidProfile = profileData;
+        }
+
+        ApplyEyelidSprite(ent, eyelidProfile);
         if (args.Args.Base != null)
             SetEyelidsColor(ent, args.Args.Base.Value.SkinColor);
         else if (args.Args.Profiles?.FirstOrDefault() is { } profile)
             SetEyelidsColor(ent, profile.Value.SkinColor);
 
         AddEyeAction(ent, args.Body.Owner);
+    }
+
+    private void ApplyEyelidSprite(Entity<EyeBlinkingComponent> ent, OrganProfileData? profile)
+    {
+        if (profile is not { } data || ent.Comp.EyelidsSpriteBySex?.TryGetValue(data.Sex, out var sprite) != true ||
+            ent.Comp.EyelidsSprite == sprite)
+            return;
+
+        ent.Comp.EyelidsSprite = sprite;
+        Dirty(ent);
     }
 
     [SubscribeLocalEvent]

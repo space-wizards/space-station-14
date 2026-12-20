@@ -10,10 +10,20 @@
             <Label Name="RoleType" VerticalAlignment="Top" Margin="0 6 0 10" HorizontalAlignment="Center" StyleClasses="LabelHeading" Access="Public"/>
             <BoxContainer Orientation="Horizontal">
                 <SpriteView OverrideDirection="South" Scale="2 2" Name="SpriteView" Access="Public" SetSize="64 64"/>
-                <BoxContainer Orientation="Vertical" VerticalAlignment="Top">
+                <BoxContainer Orientation="Vertical" VerticalAlignment="Top" HorizontalExpand="True">
                     <Label Name="NameLabel" Access="Public"/>
                     <Label Name="SubText" VerticalAlignment="Top" StyleClasses="LabelSubText" Access="Public"/>
                 </BoxContainer>
+                <PanelContainer Name="StatsCard" Visible="False" StyleClasses="PanelDark" Margin="8 0 4 6">
+                    <BoxContainer Orientation="Vertical" Margin="10 6">
+                        <Label Text="{Loc 'rockhill-panel-attributes'}" StyleClasses="LabelHeading"/>
+                        <BoxContainer Name="AttributeRows" Orientation="Vertical"/>
+                        <Label Name="StaminaLabel" Margin="0 6 0 0"/>
+                        <ProgressBar Name="StaminaBar" MinHeight="8"/>
+                        <Label Name="EnergyLabel" Margin="0 4 0 0"/>
+                        <ProgressBar Name="EnergyBar" MinHeight="8"/>
+                    </BoxContainer>
+                </PanelContainer>
             </BoxContainer>
             <Label Name="ObjectivesLabel" Access="Public" Text="{Loc 'character-info-objectives-label'}" HorizontalAlignment="Center"/>
             <BoxContainer Orientation="Vertical" Name="Objectives" Access="Public"/>

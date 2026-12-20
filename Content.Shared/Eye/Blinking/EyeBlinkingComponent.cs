@@ -124,6 +124,12 @@ public sealed partial class EyeBlinkingComponent : Component
     public ResPath? EyelidsSprite;
 
     /// <summary>
+    /// Optional eyelid artwork for body variants whose eyes sit at different heights.
+    /// </summary>
+    [DataField]
+    public Dictionary<Sex, ResPath>? EyelidsSpriteBySex;
+
+    /// <summary>
     /// The last received eyelid sprites.  Used client-side to detect when to update.
     /// </summary>
     [ViewVariables]

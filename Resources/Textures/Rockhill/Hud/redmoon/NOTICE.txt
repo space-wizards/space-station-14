@@ -1,0 +1,23 @@
+Selected HUD state previews (first frame only) from icons/mob/roguehud.dmi at BlueMoon-Labs/Redmoon-Keep cc1361073dafc5056d691c789d35d108d947865f. Pixels matched Azure Peak icons/mob/roguehud.dmi, documented under CC BY-SA 3.0. Credit: Rogue/Roguestation, Azure Peak, and Redmoon-Keep contributors (individual state artists not named in source assets). Source: https://github.com/BlueMoon-Labs/Redmoon-Keep/blob/cc1361073dafc5056d691c789d35d108d947865f/icons/mob/roguehud.dmi ; https://github.com/Azure-Peak/Azure-Peak/blob/HEAD/README.md#license . License: https://creativecommons.org/licenses/by-sa/3.0/ . Converted from DMI to individual PNG states for Rockhill14.
+
+rail.png: left 160x480 crop of the unnamed state of icons/mob/roguehudback2.dmi, from Redmoon-Keep cc1361073dafc5056d691c789d35d108d947865f. This inherited asset arrived via upstream merge e45c216157b0 and is identical in Azure Peak 2683435b08d32b38f008aad058361fc0d45f0bc7. Credit: upstream Rogue/Blackstone and Redmoon contributors; original artist not named in the source. The pinned Redmoon README licenses inherited assets under CC BY-SA 3.0 unless otherwise indicated; this file is not in its exceptions. https://github.com/BlueMoon-Labs/Redmoon-Keep/blob/cc1361073dafc5056d691c789d35d108d947865f/README.md#license
+
+Body selector and highlights: matching states m-zone_sel, f-zone_sel and m_/f_ body-region overlays from icons/mob/roguehud64.dmi at the same pinned Redmoon commit and Azure Peak. CC BY-SA 3.0, same source projects and attribution as above.
+
+heart-000 through heart-100: new color fill overlays adapted to the original frame’s heart cavity, not extracted DMI sprites. Adaptation distributed under CC BY-SA 3.0.
+
+Vitals and mode pixels: pinned Redmoon icons/mob/rogueheat.dmi, roguehud.dmi and roguehudgrabs.dmi (inherited assets covered by repository CC BY-SA 3.0 terms, no file-specific license exception). Original states: heatstamover and stamNN (blue), fatNN (green); inup, indown, intouch, inshove, ingrab, inpunch, def1on, def2on, rmbfeint_x; mouth, bite, pulling, grabbing. First frames exported; gauges cropped in register to 26x64. Credit: upstream Rogue/Blackstone and Redmoon contributors.
+
+redmoon-dam*.png: exact pinned Redmoon original heart-fill states from icons/mob/rogueheat.dmi. Cropped in register to (0,36)-(28,64); preceding heart-*.png are provisional adaptations and not needed for original rendering. Same inherited CC BY-SA 3.0 terms and credits.
+
+quad-*.png: original BITE, JUMP, KICK and STEAL row crops from pinned icons/mob/roguehud.dmi states mmbintents0...4. Exports retain exact 32x8 pixel rows and idle/selected text. Same inherited CC BY-SA 3.0 and credits.
+
+face-stress*.png: original rounded-mask mood portraits and background from inherited icons/mob/roguehud.dmi at Redmoon initial upstream import d3e606bfdf1e, before the later skull redraw. First-frame PNG extraction only; covered by Redmoon inherited asset CC BY-SA 3.0 terms. Individual artist is not identified in this source. https://github.com/BlueMoon-Labs/Redmoon-Keep/blob/d3e606bfdf1e/icons/mob/roguehud.dmi
+
+Animated vitals: all authored DMI frames for stam10..100 (blue), fat10..100 (green) and heatstamover (frame), exported to 26x64 PNGs with the original decisecond frame durations and loop counts in vitals-animation.json. Source and CC BY-SA 3.0 attribution as above. No authored zero state exists; zero fills are transparent.
+
+ring.png, wrist.png, hip.png: exact inherited roguehud.dmi states ring, wrist, and hip (32x32), byte-identical decoded pixels in pinned Redmoon and Azure Peak. Same CC BY-SA 3.0 notice and upstream attribution.
+
+mode-feint-stone.png: original FEINT HUD compositing, inherited roguehud.dmi states rmbintent base and rmbfeint_x glyph, combined at native 32x32 as screen_objects.dm renders the selected alt-intent icon. Matched Azure Peak states and covered by the CC BY-SA 3.0 notice above.
+
+alt-*.png: original Redmoon alternate intent buttons. Plain sprites use pinned roguehud.dmi rmbfeint, rmbdef, rmbguard, rmbaimed, rmbstrong, rmbswift, rmbweak and rmbspecial; -selected tiles composite the original rmbintent base and corresponding _x overlay. All source pixels match Azure Peak. Same CC BY-SA 3.0 terms and attribution as above.

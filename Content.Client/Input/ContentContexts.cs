@@ -1,3 +1,4 @@
+using Content.Shared.Rockhill;
 using Content.Shared.Input;
 using Robust.Shared.Input;
 
@@ -67,6 +68,8 @@ namespace Content.Client.Input
             common.AddFunction(ContentKeyFunctions.OpenGuidebook);
 
             var human = contexts.GetContext("human");
+            human.AddFunction(RockhillMovementKeyFunctions.Sprint);
+            human.AddFunction(RockhillMovementKeyFunctions.Sneak);
             var aghost = contexts.New("aghost", "common");
 
             // Key functions shared between human and aghost

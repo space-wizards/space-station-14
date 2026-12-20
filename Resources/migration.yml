@@ -1182,3 +1182,8 @@ PlushieArachind: PlushieArachnid
 
 # 2026-11-19
 ShardCrystalRandom: CrystalShardSpawner
+
+# Rockhill: retire modern weapons from old serialized maps.
+WeaponPistolEchis: null
+WeaponSubMachineGunAtreides: null
+WeaponSubMachineGunBriefcase: null

@@ -1,0 +1,192 @@
+# These visual variants are used by AppearanceHuman only.
+# Keep the original organ prototypes available to Dwarves, Gingerbread, recipes and map markers.
+
+- type: entity
+  parent: OrganHumanTorso
+  id: OrganRedmoonHumanTorso
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Rockhill/Mobs/Species/RedmoonHuman/parts.rsi
+    state: torso_m
+  - type: VisualOrgan
+    data:
+      sprite: Rockhill/Mobs/Species/RedmoonHuman/parts.rsi
+      state: torso_m
+    sexStateOverrides:
+      Male: torso_m
+      Female: torso_f
+      Unsexed: torso_m
+
+- type: entity
+  parent: OrganHumanHead
+  id: OrganRedmoonHumanHead
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Rockhill/Mobs/Species/RedmoonHuman/parts.rsi
+    state: head_m
+  - type: VisualOrgan
+    data:
+      sprite: Rockhill/Mobs/Species/RedmoonHuman/parts.rsi
+      state: head_m
+    sexStateOverrides:
+      Male: head_m
+      Female: head_f
+      Unsexed: head_m
+
+- type: entity
+  parent: OrganHumanArmLeft
+  id: OrganRedmoonHumanArmLeft
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Rockhill/Mobs/Species/RedmoonHuman/parts.rsi
+    state: l_arm_m
+  - type: VisualOrgan
+    data:
+      sprite: Rockhill/Mobs/Species/RedmoonHuman/parts.rsi
+      state: l_arm_m
+    sexStateOverrides:
+      Male: l_arm_m
+      Female: l_arm_f
+      Unsexed: l_arm_m
+
+- type: entity
+  parent: OrganHumanArmRight
+  id: OrganRedmoonHumanArmRight
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Rockhill/Mobs/Species/RedmoonHuman/parts.rsi
+    state: r_arm_m
+  - type: VisualOrgan
+    data:
+      sprite: Rockhill/Mobs/Species/RedmoonHuman/parts.rsi
+      state: r_arm_m
+    sexStateOverrides:
+      Male: r_arm_m
+      Female: r_arm_f
+      Unsexed: r_arm_m
+
+- type: entity
+  parent: OrganHumanHandRight
+  id: OrganRedmoonHumanHandRight
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Rockhill/Mobs/Species/RedmoonHuman/parts.rsi
+    state: r_hand_m
+  - type: VisualOrgan
+    data:
+      sprite: Rockhill/Mobs/Species/RedmoonHuman/parts.rsi
+      state: r_hand_m
+    sexStateOverrides:
+      Male: r_hand_m
+      Female: r_hand_f
+      Unsexed: r_hand_m
+
+- type: entity
+  parent: OrganHumanHandLeft
+  id: OrganRedmoonHumanHandLeft
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Rockhill/Mobs/Species/RedmoonHuman/parts.rsi
+    state: l_hand_m
+  - type: VisualOrgan
+    data:
+      sprite: Rockhill/Mobs/Species/RedmoonHuman/parts.rsi
+      state: l_hand_m
+    sexStateOverrides:
+      Male: l_hand_m
+      Female: l_hand_f
+      Unsexed: l_hand_m
+
+- type: entity
+  parent: OrganHumanLegLeft
+  id: OrganRedmoonHumanLegLeft
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Rockhill/Mobs/Species/RedmoonHuman/parts.rsi
+    state: l_leg_m
+  - type: VisualOrgan
+    data:
+      sprite: Rockhill/Mobs/Species/RedmoonHuman/parts.rsi
+      state: l_leg_m
+    sexStateOverrides:
+      Male: l_leg_m
+      Female: l_leg_f
+      Unsexed: l_leg_m
+
+- type: entity
+  parent: OrganHumanLegRight
+  id: OrganRedmoonHumanLegRight
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Rockhill/Mobs/Species/RedmoonHuman/parts.rsi
+    state: r_leg_m
+  - type: VisualOrgan
+    data:
+      sprite: Rockhill/Mobs/Species/RedmoonHuman/parts.rsi
+      state: r_leg_m
+    sexStateOverrides:
+      Male: r_leg_m
+      Female: r_leg_f
+      Unsexed: r_leg_m
+
+- type: entity
+  parent: OrganHumanFootLeft
+  id: OrganRedmoonHumanFootLeft
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Rockhill/Mobs/Species/RedmoonHuman/parts.rsi
+    state: l_foot_m
+  - type: VisualOrgan
+    data:
+      sprite: Rockhill/Mobs/Species/RedmoonHuman/parts.rsi
+      state: l_foot_m
+    sexStateOverrides:
+      Male: l_foot_m
+      Female: l_foot_f
+      Unsexed: l_foot_m
+
+- type: entity
+  parent: OrganHumanFootRight
+  id: OrganRedmoonHumanFootRight
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Rockhill/Mobs/Species/RedmoonHuman/parts.rsi
+    state: r_foot_m
+  - type: VisualOrgan
+    data:
+      sprite: Rockhill/Mobs/Species/RedmoonHuman/parts.rsi
+      state: r_foot_m
+    sexStateOverrides:
+      Male: r_foot_m
+      Female: r_foot_f
+      Unsexed: r_foot_m
+
+- type: entity
+  parent: OrganHumanEyes
+  id: OrganRedmoonHumanEyes
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: VisualOrgan
+    data:
+      sprite: Rockhill/Mobs/Species/RedmoonHuman/eyes.rsi
+      state: eyes_m
+    sexStateOverrides:
+      Male: eyes_m
+      Female: eyes_f
+      Unsexed: eyes_m
+  - type: EyeBlinking
+    eyelidsSprite: /Textures/Rockhill/Mobs/Species/RedmoonHuman/eyelids-m.rsi
+    eyelidsSpriteBySex:
+      Male: /Textures/Rockhill/Mobs/Species/RedmoonHuman/eyelids-m.rsi
+      Female: /Textures/Rockhill/Mobs/Species/RedmoonHuman/eyelids-f.rsi
+      Unsexed: /Textures/Rockhill/Mobs/Species/RedmoonHuman/eyelids-m.rsi

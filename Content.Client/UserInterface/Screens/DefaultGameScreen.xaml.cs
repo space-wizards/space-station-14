@@ -28,6 +28,7 @@ public sealed partial class DefaultGameScreen : InGameScreen
 
         MainViewport.OnResized += ResizeActionContainer;
         Inventory.OnResized += ResizeActionContainer;
+        InstallRockhillDock(this, ViewportContainer, MainViewport);
     }
 
     private void ResizeActionContainer()

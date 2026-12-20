@@ -1,27 +1,43 @@
 using Content.Client.Interactable.Components;
 using Content.Client.Graphics;
+using Content.Shared.Rockhill;
 using Content.Shared.Stealth;
 using Content.Shared.Stealth.Components;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
+using Robust.Client.Player;
+using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Timing;
 
 namespace Content.Client.Stealth;
 
 public sealed partial class ClientStealthSystem : StealthSystem
 {
     private static readonly ProtoId<ShaderPrototype> Shader = "Stealth";
+    private static readonly ProtoId<ShaderPrototype> SilhouetteShader = "RockhillOwnerSilhouette";
 
     [Dependency] private SharedTransformSystem _transformSystem = default!;
     [Dependency] private SpriteSystem _sprite = default!;
+    [Dependency] private IPlayerManager _players = default!;
+
+    [Dependency] private IGameTiming _timing = default!;
+
+    private EntityUid? _fadingOwner;
+    private TimeSpan _fadeStarted;
+    private float _fadeFrom = 1f;
+    private float _fadeTo = 1f;
+    private float _fadeSeconds;
 
     private ShaderInstance _shader = default!;
+    private ShaderInstance _silhouette = default!;
 
     public override void Initialize()
     {
         base.Initialize();
 
         _shader = ProtoMan.Index(Shader).InstanceUnique();
+        _silhouette = ProtoMan.Index(SilhouetteShader).InstanceUnique();
     }
 
     private void SetShader(Entity<InStealthComponent?, SpriteComponent?> ent, bool enabled)
@@ -30,18 +46,14 @@ public sealed partial class ClientStealthSystem : StealthSystem
             return;
 
         _sprite.SetColor((ent, ent.Comp2), Color.White);
-        if (enabled && !_sprite.HasPostShader(ent.Owner, ContentPostShaderIds.Stealth))
+        if (enabled)
         {
-            _sprite.SetPostShader((ent, ent.Comp2), new SpriteComponent.PostShaderArgs(ContentPostShaderIds.Stealth, _shader)
-            {
-                GetScreenTexture = true,
-                RaiseShaderEvent = true,
-                Before = ContentPostShaderIds.BeforeOutlines,
-            });
+            RefreshShader(ent.Owner);
         }
-        else if (!enabled)
+        else
         {
-            _sprite.RemovePostShader((ent, ent.Comp2), ContentPostShaderIds.Stealth);
+            if (_fadingOwner != ent.Owner)
+                _sprite.RemovePostShader((ent, ent.Comp2), ContentPostShaderIds.Stealth);
         }
 
         if (enabled)
@@ -54,6 +66,104 @@ public sealed partial class ClientStealthSystem : StealthSystem
             EnsureComp<InteractionOutlineComponent>(ent);
             ent.Comp1.HadOutline = false;
         }
+    }
+
+    private void RefreshShader(EntityUid uid, bool? attached = null)
+    {
+        if (!TryComp<SpriteComponent>(uid, out var sprite))
+            return;
+
+        var isLocal = attached ?? _players.LocalEntity == uid;
+        var target = 1f;
+        var skill = 0;
+        if (isLocal && TryComp<RockhillCharacterStatsComponent>(uid, out var stats))
+        {
+            target = stats.SneakOwnerOpacityPercent / 100f;
+            skill = stats.SneakSkill;
+        }
+        else if (_fadingOwner == uid)
+        {
+            _fadingOwner = null;
+        }
+
+        if ((target < 1f || _fadingOwner == uid) && (_fadingOwner != uid || _fadeTo != target))
+        {
+            _fadeFrom = _fadingOwner == uid ? CurrentOpacity : 1f;
+            _fadingOwner = uid;
+            _fadeStarted = _timing.CurTime;
+            _fadeTo = target;
+            // Shorten short transitions so creeping across a penumbra feels responsive.
+            _fadeSeconds = target < _fadeFrom
+                ? MathF.Max(0.2f, RockhillSneakTuning.FadeInSeconds(skill) * (_fadeFrom - target) / 0.72f)
+                : RockhillSneakTuning.FadeOutSeconds;
+        }
+
+        ApplyShader(uid, sprite);
+    }
+
+    internal void RefreshAfterRockhillObserverFade(EntityUid uid) => RefreshShader(uid);
+
+    private void ApplyShader(EntityUid uid, SpriteComponent sprite)
+    {
+        var ownerEffect = _fadingOwner == uid;
+        if (!ownerEffect && (!HasComp<InStealthComponent>(uid) ||
+            _sprite.HasPostShader(sprite, ContentPostShaderIds.RockhillObserverFade) ||
+            (_players.LocalEntity != uid && RockhillConcealmentComponent.IsConcealed(EntityManager, uid))))
+        {
+            _sprite.RemovePostShader((uid, sprite), ContentPostShaderIds.Stealth);
+            return;
+        }
+
+        var shader = ownerEffect ? _silhouette : _shader;
+        if (_sprite.TryGetPostShader(sprite, ContentPostShaderIds.Stealth, out var existing) &&
+            existing.Shader == shader)
+            return;
+
+        _sprite.SetColor((uid, sprite), Color.White);
+        _sprite.SetPostShader(sprite, new SpriteComponent.PostShaderArgs(ContentPostShaderIds.Stealth, shader)
+        {
+            GetScreenTexture = !ownerEffect,
+            RaiseShaderEvent = true,
+            Before = ContentPostShaderIds.BeforeOutlines,
+        });
+    }
+
+    private float CurrentOpacity => RockhillSneakTuning.InterpolateOpacity(
+        _fadeFrom, _fadeTo, (float) (_timing.CurTime - _fadeStarted).TotalSeconds, _fadeSeconds);
+
+    /// <summary>The current owner fade, which may still be returning to opaque after concealment ends.</summary>
+    public float GetRockhillOwnerOpacity(EntityUid uid) => _fadingOwner == uid ? CurrentOpacity : 1f;
+
+    public override void Update(float frameTime)
+    {
+        base.Update(frameTime);
+        if (_fadingOwner is not {} uid || _fadeTo != 1f || CurrentOpacity < 1f)
+            return;
+
+        _fadingOwner = null;
+        if (TryComp<SpriteComponent>(uid, out var sprite))
+            ApplyShader(uid, sprite);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnRockhillState(Entity<RockhillCharacterStatsComponent> ent, ref AfterAutoHandleStateEvent args)
+        => RefreshShader(ent.Owner);
+
+    [SubscribeLocalEvent]
+    private void OnAttach(Entity<RockhillCharacterStatsComponent> ent, ref LocalPlayerAttachedEvent args)
+        => RefreshShader(ent.Owner, true);
+
+    [SubscribeLocalEvent]
+    private void OnDetach(Entity<RockhillCharacterStatsComponent> ent, ref LocalPlayerDetachedEvent args)
+        => RefreshShader(ent.Owner, false);
+
+    [SubscribeLocalEvent]
+    private void OnRockhillRender(Entity<RockhillCharacterStatsComponent> ent, ref BeforePostShaderRenderEvent args)
+    {
+        if (args.Id != ContentPostShaderIds.Stealth || args.Shader != _silhouette)
+            return;
+
+        args.Shader.SetParameter("opacity", GetRockhillOwnerOpacity(ent.Owner));
     }
 
     [SubscribeLocalEvent]
@@ -72,6 +182,9 @@ public sealed partial class ClientStealthSystem : StealthSystem
     [SubscribeLocalEvent]
     private void OnShaderRender(Entity<InStealthComponent> ent, ref BeforePostShaderRenderEvent args)
     {
+        if (args.Id != ContentPostShaderIds.Stealth || args.Shader != _shader)
+            return;
+
         // Distortion effect uses screen coordinates. If a player moves, the entities appear to move on screen. this
         // makes the distortion very noticeable.
 

@@ -1364,7 +1364,6 @@
     - state: icon-syndicate
   - type: ItemBorgModule
     hands:
-    - item: WeaponPistolEchis
     - item: EnergyDaggerLoud
   - type: BorgModuleIcon
     icon: { sprite: Interface/Actions/actions_borg.rsi, state: syndicate-weapon-module }

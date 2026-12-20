@@ -1,0 +1,36 @@
+<rh:RockhillRail
+    xmlns="https://spacestation14.io"
+    xmlns:rh="clr-namespace:Content.Client.UserInterface.Systems.Rockhill">
+    <BoxContainer Name="RailContents" Visible="False" Orientation="Vertical">
+        <BoxContainer Orientation="Horizontal" SeparationOverride="3">
+            <Button Name="RailToggle" ToggleMode="True" Pressed="True" Text="−" MinWidth="21"
+                    ToolTip="{Loc 'rockhill-rail-toggle'}"/>
+            <Button Name="InventoryFallback" Text="{Loc 'rockhill-rail-open-inventory'}"
+                    ToolTip="{Loc 'rockhill-rail-open-inventory-help'}"/>
+        </BoxContainer>
+        <BoxContainer Orientation="Horizontal" SeparationOverride="4">
+            <ScrollContainer Name="RailPanel" HScrollEnabled="False" ReturnMeasure="True">
+                <LayoutContainer Name="RailCanvas" SetSize="160 480">
+                    <TextureRect Name="OriginalFrame" SetSize="160 480" TexturePath="/Textures/Rockhill/Hud/redmoon/rail.png"
+                                 Stretch="KeepAspectCentered" MouseFilter="Ignore"/>
+                    <TextureRect Name="BodyIcon" SetSize="56 62" Stretch="KeepAspectCentered" MouseFilter="Ignore"/>
+                    <TextureRect Name="BodyHighlight" SetSize="64 64" Stretch="KeepAspectCentered" MouseFilter="Ignore"/>
+                    <LayoutContainer Name="BodyZones" SetSize="56 62" MouseFilter="Ignore"/>
+                    <TextureRect Name="HeartIcon" SetSize="23 22" Stretch="KeepAspectCentered"/>
+                    <LayoutContainer Name="Modes" SetSize="160 480" MouseFilter="Ignore"/>
+                    <TextureRect Name="GaugeBase" SetSize="26 64" Stretch="KeepAspectCentered" MouseFilter="Ignore"/>
+                    <TextureRect Name="EnergyBar" SetSize="26 64" Stretch="KeepAspectCentered" MouseFilter="Ignore"/>
+                    <TextureRect Name="StaminaBar" SetSize="26 64" Stretch="KeepAspectCentered" MouseFilter="Ignore"/>
+                    <Control Name="EnergyGaugeTip" SetSize="6 48" MouseFilter="Pass" />
+                    <Control Name="StaminaGaugeTip" SetSize="6 48" MouseFilter="Pass" />
+
+                    <GridContainer Name="Equipment" Columns="3" HSeparationOverride="0" VSeparationOverride="0"/>
+                    <BoxContainer Name="EquipmentBottom" Orientation="Horizontal" SeparationOverride="0"/>
+                </LayoutContainer>
+            </ScrollContainer>
+            <PanelContainer Name="ModeHelp" Visible="False" MouseFilter="Ignore" VerticalAlignment="Top" Margin="0 127 0 0">
+                <RichTextLabel Name="ModeInfo" MouseFilter="Ignore" MaxWidth="165" Margin="5" />
+            </PanelContainer>
+        </BoxContainer>
+    </BoxContainer>
+</rh:RockhillRail>

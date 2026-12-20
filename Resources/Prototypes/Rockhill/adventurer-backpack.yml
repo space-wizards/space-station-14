@@ -1,0 +1,16 @@
+- type: entity
+  parent: ClothingBackpack
+  id: RockhillAdventurerBackpack
+  name: adventurer's backpack
+  description: A bulky leather pack for a long journey.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Clothing/Back/adventurer-backpack.rsi
+    layers:
+    - state: ground
+      map: ["enum.RockhillBackpackVisuals.Bag"]
+  - type: Icon
+    sprite: Rockhill/Clothing/Back/adventurer-backpack.rsi
+    state: icon
+  - type: Appearance
+  - type: RockhillBackpackVisuals

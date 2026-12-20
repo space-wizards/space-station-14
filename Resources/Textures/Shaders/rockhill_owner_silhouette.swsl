@@ -1,0 +1,11 @@
+light_mode unshaded;
+
+uniform highp float opacity;
+
+void fragment() {
+    highp vec4 sprite = zTexture(UV);
+    // The offscreen sprite is premultiplied. Fade the entire composite, not each clothing layer.
+    // In deep shadow retain a faint neutral silhouette for the owner only.
+    sprite.rgb = max(sprite.rgb, vec3(sprite.a * 0.12 * (1.0 - opacity)));
+    COLOR = sprite * opacity;
+}

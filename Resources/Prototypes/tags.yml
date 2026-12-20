@@ -924,7 +924,7 @@
   id: MagazinePistolHighCapacity # WeaponPistolViper
 
 - type: Tag
-  id: MagazinePistolSubMachineGun # WeaponSubMachineGunC20r, WeaponSubMachineGunDrozd, WeaponSubMachineGunAtreides
+  id: MagazinePistolSubMachineGun # WeaponSubMachineGunC20r, WeaponSubMachineGunDrozd
 
 - type: Tag
   id: MagazinePistolSubMachineGunTopMounted # WeaponSubMachineGunWt550

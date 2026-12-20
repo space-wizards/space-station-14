@@ -3,6 +3,7 @@ namespace Content.Client.Graphics;
 public static class ContentPostShaderIds
 {
     public const string Stealth = "stealth";
+    public const string RockhillObserverFade = "rockhill-observer-fade";
     public const string FloorOcclusion = "floor-occlusion";
     public const string Holopad = "holopad";
     public const string InteractionOutline = "interaction-outline";

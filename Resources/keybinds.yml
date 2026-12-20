@@ -41,9 +41,12 @@ binds:
 - function: MoveDown
   type: State
   key: S
-- function: Walk
+- function: RockhillSneak
   type: State
   key: Shift
+- function: RockhillSprint
+  type: State
+  key: Alt
 # Shuttle
 - function: ShuttleStrafeUp
   type: State

@@ -1,5 +1,7 @@
 using System.Numerics;
 using Content.Client.UserInterface.Systems.Chat.Widgets;
+using Content.Client.UserInterface.Controls;
+using Content.Client.UserInterface.Systems.Rockhill;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 
@@ -15,4 +17,10 @@ public abstract class InGameScreen : UIScreen
     public abstract ChatBox ChatBox { get; }
 
     public abstract void SetChatSize(Vector2 size);
+
+    protected static void InstallRockhillDock(LayoutContainer host, LayoutContainer world, MainViewport viewport)
+    {
+        var rail = new RockhillRail();
+        rail.DockTo(host, world, viewport.Viewport);
+    }
 }

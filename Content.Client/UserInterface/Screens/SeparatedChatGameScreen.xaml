@@ -15,16 +15,18 @@
     VerticalAlignment="Bottom"
     HorizontalAlignment="Center">
     <SplitContainer Name="ScreenContainer" HorizontalExpand="True" VerticalExpand="True" SplitWidth="0" StretchDirection="TopLeft">
-        <LayoutContainer Name="ViewportContainer" HorizontalExpand="True" VerticalExpand="True">
-            <controls:MainViewport Name="MainViewport"/>
-            <widgets:GhostGui Name="Ghost" Access="Protected" />
-            <inventory:InventoryGui Name="Inventory" Access="Protected"/>
-            <hotbar:HotbarGui Name="Hotbar" Access="Protected"/>
-            <BoxContainer Name="TopLeftContainer" Orientation="Vertical">
-                <actions:ActionsBar Name="Actions" Access="Protected" />
-                <BoxContainer Name="VoteMenu" Access="Public" Orientation="Vertical"/>
-            </BoxContainer>
-            <alerts:AlertsUI Name="Alerts" Access="Protected" />
+        <LayoutContainer Name="WorldAndRail" HorizontalExpand="True" VerticalExpand="True">
+            <LayoutContainer Name="ViewportContainer" HorizontalExpand="True" VerticalExpand="True">
+                <controls:MainViewport Name="MainViewport"/>
+                <widgets:GhostGui Name="Ghost" Access="Protected" />
+                <inventory:InventoryGui Name="Inventory" Access="Protected"/>
+                <hotbar:HotbarGui Name="Hotbar" Access="Protected"/>
+                <BoxContainer Name="TopLeftContainer" Orientation="Vertical">
+                    <actions:ActionsBar Name="Actions" Access="Protected" />
+                    <BoxContainer Name="VoteMenu" Access="Public" Orientation="Vertical"/>
+                </BoxContainer>
+                <alerts:AlertsUI Name="Alerts" Access="Protected" />
+            </LayoutContainer>
         </LayoutContainer>
         <PanelContainer Name="SeparatedChatPanel" MinWidth="300">
             <PanelContainer.PanelOverride>

@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 12/11/2026 11:31:05
-  entityCount: 3696
+  entityCount: 3693
 maps:
 - 23
 grids:
@@ -24900,27 +24900,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 74.5,35.499
-- proto: WeaponSubMachineGunC20r
-  entities:
-  - uid: 2207
-    components:
-    - type: Transform
-      parent: 1
-      pos: 73.5,38
-- proto: WeaponSubMachineGunDrozd
-  entities:
-  - uid: 2173
-    components:
-    - type: Transform
-      parent: 1
-      pos: 67.5,38.5
-- proto: WeaponSubMachineGunWt550
-  entities:
-  - uid: 2208
-    components:
-    - type: Transform
-      parent: 1
-      pos: 73.5,37.5
 - proto: WeaponTaser
   entities:
   - uid: 2165

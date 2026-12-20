@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Backpack state from Azure Peak contributors, port by Kyogon (https://github.com/Azure-Peak/Azure-Peak/pull/394), and Gyrandola / Redmoon-Keep contributors (https://github.com/BlueMoon-Labs/Redmoon-Keep/commit/a2713a0adc9f9e42ac2d300f8ce2f71326dd33b7). Original artist not identified in upstream credits. Source: icons/roguetown/clothing/storage.dmi and onmob/back_l.dmi at Redmoon-Keep cc1361073dafc5056d691c789d35d108d947865f. Converted to RSI; in-hand views adapted for Rockhill14. https://creativecommons.org/licenses/by-sa/3.0/",
+  "states": [
+    {
+      "name": "icon"
+    },
+    {
+      "name": "equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "ground"
+    }
+  ]
+}

@@ -39,6 +39,3 @@ uplink-acolyte-armor-desc = The must have of any self respecting cult leader. An
 
 uplink-saw-advanced-name = Advanced Circular Saw
 uplink-saw-advanced-desc = A bleeding-edge surgical implement designed to cut through flesh and bone alike.
-
-uplink-briefcase-gun-name = Briefcase Gun
-uplink-briefcase-gun-desc = An indistinct briefcase with a highly compact C-20K mounted inside it. Careful not the grip the handle too tight!

@@ -1,0 +1,25 @@
+- type: entity
+  id: ActionRockhillSneak
+  name: Sneak
+  description: Move slowly and fade into shadows. Light and attacks reveal you.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 0.25
+  - type: Sprite
+    sprite: Interface/Actions/jump.rsi
+    layers:
+    - state: icon
+  - type: InstantAction
+    event: !type:RockhillSneakActionEvent
+  - type: Stealth
+    enabled: false
+    innate: false
+    enabledOnDeath: false
+    data:
+      tint: "#333333"
+      examinedDesc: null
+      passiveVisibilityRate: -0.65
+      movementVisibilityRate: 0
+      minVisibility: 0.22
+      distortionMultiplier: 0.25
