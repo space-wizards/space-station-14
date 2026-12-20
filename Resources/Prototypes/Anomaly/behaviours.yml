@@ -236,7 +236,7 @@
     shuffleOnAdd: true
     prob: 1
   - type: AnomalyCriticalInstability
-    allowStabilization: false
+    allowStabilizationParticles: false
     announcementText: anomaly-behavior-critical-instability-announcement
   - type: SecretDataAnomaly
     secret:
