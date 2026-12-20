@@ -74,6 +74,8 @@ public abstract partial class SharedEntityStorageSystem : EntitySystem
             .Register<SharedEntityStorageSystem>();
     }
 
+    #region Subscriptions
+
     protected virtual void OnComponentInit(EntityUid uid, EntityStorageComponent component, ComponentInit args)
     {
         component.Contents = _container.EnsureContainer<Container>(uid, ContainerName);
@@ -205,7 +207,7 @@ public abstract partial class SharedEntityStorageSystem : EntitySystem
         args.Verbs.Add(verb);
     }
 
-    private bool HandleToggleContainerKeybind(ICommonSession? playerSession, EntityCoordinates coordinates)
+    private bool HandleToggleContainerKeybind(ICommonSession? playerSession, EntityCoordinates coordinates, EntityUid _)
     {
         if (playerSession?.AttachedEntity is not { Valid: true } player || !Exists(player))
             return false;
@@ -233,8 +235,9 @@ public abstract partial class SharedEntityStorageSystem : EntitySystem
 
         return false;
     }
+    #endregion
 
-
+    #region API
     public void ToggleOpen(EntityUid user, EntityUid target, EntityStorageComponent? component = null)
     {
         if (!Resolve(target, ref component))
@@ -543,4 +546,6 @@ public abstract partial class SharedEntityStorageSystem : EntitySystem
     protected virtual void TakeGas(EntityUid uid, EntityStorageComponent component) { }
 
     public virtual void ReleaseGas(EntityUid uid, EntityStorageComponent component) { }
+
+    #endregion
 }
