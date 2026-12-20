@@ -222,12 +222,9 @@
   id: OrganSkeletonPersonHead
   components:
   - type: VisualOrgan
-    removeOverlayOnDropped: true
     itemState:
       sprite: Mobs/Species/Skeleton/parts.rsi
       state: skull_icon
-  - type: VisualOrganMarkings
-    removeOverlayOnDropped: true
 
 - type: entity
   parent: [ OrganBaseArmLeft, OrganSkeletonPersonExternal ]
