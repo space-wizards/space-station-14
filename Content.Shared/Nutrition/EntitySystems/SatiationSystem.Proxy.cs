@@ -466,10 +466,7 @@ public abstract partial class SatiationSystem
     {
         thresholds = null;
 
-        if (GetAndResolveSatiationOfType(ent, type) is not var (satiation, _))
-            return false;
-
-        if (!ProtoMan.Resolve(satiation.Prototype, out var proto))
+        if (GetAndResolveSatiationOfType(ent, type) is not var (satiation, proto))
             return false;
 
         thresholds = new();
