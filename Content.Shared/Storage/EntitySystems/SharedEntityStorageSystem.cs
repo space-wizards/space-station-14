@@ -5,8 +5,10 @@ using Content.Shared.Destructible;
 using Content.Shared.Explosion;
 using Content.Shared.Foldable;
 using Content.Shared.Hands.Components;
+using Content.Shared.Input;
 using Content.Shared.Interaction;
 using Content.Shared.Lock;
+using Content.Shared.Maps;
 using Content.Shared.Movement.Events;
 using Content.Shared.Popups;
 using Content.Shared.Storage.Components;
@@ -16,10 +18,12 @@ using Content.Shared.Wall;
 using Content.Shared.Whitelist;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
+using Robust.Shared.Input.Binding;
 using Robust.Shared.Map;
 using Robust.Shared.Network;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Systems;
+using Robust.Shared.Player;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 
@@ -41,6 +45,9 @@ public abstract partial class SharedEntityStorageSystem : EntitySystem
     [Dependency] private WeldableSystem _weldable = default!;
     [Dependency] private EntityWhitelistSystem _whitelistSystem = default!;
     [Dependency] private ActionBlockerSystem _actionBlocker = default!;
+    [Dependency] private TurfSystem _turf = default!;
+
+    [Dependency] protected EntityQuery<EntityStorageComponent> _storageQuery = default!;
 
     public const string ContainerName = "entity_storage";
 
@@ -61,6 +68,10 @@ public abstract partial class SharedEntityStorageSystem : EntitySystem
         SubscribeLocalEvent<EntityStorageComponent, BeforeExplodeEvent>(OnExploded);
 
         SubscribeLocalEvent<InsideEntityStorageComponent, EntGotRemovedFromContainerMessage>(OnRemoved);
+
+        CommandBinds.Builder
+            .Bind(ContentKeyFunctions.ToggleOpenStorage, new PointerInputCmdHandler(HandleToggleContainerKeybind))
+            .Register<SharedEntityStorageSystem>();
     }
 
     protected virtual void OnComponentInit(EntityUid uid, EntityStorageComponent component, ComponentInit args)
@@ -192,6 +203,30 @@ public abstract partial class SharedEntityStorageSystem : EntitySystem
         }
         verb.Act = () => ToggleOpen(args.User, args.Target, component);
         args.Verbs.Add(verb);
+    }
+
+    private bool HandleToggleContainerKeybind(ICommonSession? playerSession, EntityCoordinates coordinates, EntityUid entity)
+    {
+        if (playerSession?.AttachedEntity is not { Valid: true } player || !Exists(player))
+            return false;
+
+        if (!_actionBlocker.CanInteract(player, entity)
+            || !_actionBlocker.CanComplexInteract(player)
+            || !_interaction.InRangeAndAccessible(player, entity))
+            return false;
+
+        var tileUids = _turf.GetEntitiesInTile(coordinates, LookupFlags.Uncontained);
+
+        foreach (var tileUid in tileUids)
+        {
+            if (!_storageQuery.TryComp(tileUid, out var comp))
+                continue;
+
+            ToggleOpen(player, tileUid, comp);
+            return false;
+        }
+
+        return false;
     }
 
 
