@@ -1,5 +1,6 @@
 using Content.Shared.Access.Components;
 using Content.Shared.Access.Systems;
+using Content.Shared.Administration.Logs;
 using Content.Shared.CCVar;
 using Content.Shared.Database;
 using Content.Shared.Examine;
@@ -16,6 +17,7 @@ namespace Content.Shared.Security.Systems;
 
 public abstract partial class SharedGenpopSystem : EntitySystem
 {
+    [Dependency] private ISharedAdminLogManager _adminLogger = default!;
     [Dependency] private IConfigurationManager _cfgManager = default!;
     [Dependency] protected IGameTiming Timing = default!;
     [Dependency] private AccessReaderSystem _accessReader = default!;
@@ -63,6 +65,11 @@ public abstract partial class SharedGenpopSystem : EntitySystem
         _entityStorage.CloseStorage(ent.Owner, args.Actor);
 
         CreateId(ent, args.Name, args.Sentence, args.Crime);
+
+        var sentence = args.Sentence == 0 ? "permanent confinement" : $"{args.Sentence} minutes";
+        _adminLogger.Add(LogType.Action,
+            LogImpact.Medium,
+            $"{args.Actor} arrested '{args.Name}' for the crime of '{args.Crime}' and sentenced them to {sentence}.");
     }
 
     private void OnCloseAttempt(Entity<GenpopLockerComponent> ent, ref StorageCloseAttemptEvent args)
