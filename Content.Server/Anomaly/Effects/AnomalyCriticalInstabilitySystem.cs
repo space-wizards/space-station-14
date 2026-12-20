@@ -23,13 +23,13 @@ public sealed partial class AnomalyCriticalInstabilitySystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnInit(Entity<AnomalyCriticalInstabilityComponent> ent, ref MapInitEvent args)
     {
-        if(!TryComp<AnomalyComponent>(ent, out var anomalyComp))
+        if (!TryComp<AnomalyComponent>(ent, out var anomalyComp))
             return;
 
         _anomaly.ChangeAnomalyStability(ent, ent.Comp.StabilityChangeOnInit);
 
         // make new timer a little more random
-        var proposedNextPulse = TimeSpan.FromSeconds(ent.Comp.SetTimerAfterInitSeconds);
+        var proposedNextPulse = TimeSpan.FromSeconds(ent.Comp.SetNextPulseTo);
         var actualTimeUntilBoom = _anomaly.RefreshPulseTimer(ent, anomalyComp, proposedNextPulse);
         DebugTools.Assert(actualTimeUntilBoom.HasValue);
         _jitter.DoJitter(ent, actualTimeUntilBoom.Value, true);
@@ -52,10 +52,9 @@ public sealed partial class AnomalyCriticalInstabilitySystem : EntitySystem
             return;
 
         RemComp<JitteringComponent>(ent);
+
         if (!HasComp<AnomalySupercriticalComponent>(ent))
-        {
             Stabilize(ent, anomalyComp);
-        }
     }
 
     /// <summary> If component is still on anomaly upon pulse - supercrit the anomaly. </summary>
@@ -69,7 +68,7 @@ public sealed partial class AnomalyCriticalInstabilitySystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnStabilityChange(Entity<AnomalyCriticalInstabilityComponent> ent, ref AnomalyStabilityChangedEvent args)
     {
-        if (!ent.Comp.AllowStabilization)
+        if (!ent.Comp.AllowStabilizationParticles)
             return;
 
         // Stability is ranging from 0 to 1, where 0 is unstable and 1 is stable, so until we lower past middle - we are still in danger.
@@ -85,7 +84,7 @@ public sealed partial class AnomalyCriticalInstabilitySystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnAffectedByParticle(Entity<AnomalyCriticalInstabilityComponent> ent, ref AnomalyAffectedByParticleEvent args)
     {
-        if(!ent.Comp.AllowStabilization)
+        if(!ent.Comp.AllowStabilizationParticles)
             return;
 
         if(!TryComp<AnomalyComponent>(args.Anomaly, out var anomalyComp) || ! TryComp<AnomalousParticleComponent>(args.Particle, out var particleComp))
@@ -93,10 +92,8 @@ public sealed partial class AnomalyCriticalInstabilitySystem : EntitySystem
 
         // force-reset to instable state, it will just hide imminent detonation severity
         if (anomalyComp.DestabilizingParticleType == particleComp.ParticleType)
-        {
             // stability is clamped so it is not 'add', but actually 'set'
             _anomaly.ChangeAnomalyStability(ent, 1, anomalyComp);
-        }
     }
 
     private void SendNotification(Entity<AnomalyCriticalInstabilityComponent> ent, LocId announcementLoc, ProtoId<RadioChannelPrototype> channel)

@@ -22,13 +22,13 @@ public sealed partial class AnomalyCriticalInstabilityComponent : Component
     /// Do we allow stabilization of anomaly using particles?
     /// </summary>
     [DataField]
-    public bool AllowStabilization = true;
+    public bool AllowStabilizationParticles = true;
 
     /// <summary>
-    /// Timer to be set for next pulse.
+    /// Timer to be set for next pulse. Will get some variations applied from <see cref="AnomalyComponent.PulseVariation"/>.
     /// </summary>
     [DataField]
-    public int SetTimerAfterInitSeconds = 120;
+    public int SetNextPulseTo = 120;
 
     /// <summary>
     /// Channel to send announcement (<see cref="AnnouncementText"/>) to.
@@ -39,6 +39,7 @@ public sealed partial class AnomalyCriticalInstabilityComponent : Component
     /// <summary>
     /// Text for announcement of anomaly going into instability state.
     /// Includes name of location for anomaly under 'location' label.
+    /// If null, or if <see cref="AnnouncementChannel"/> is null, no announcement will be sent.
     /// </summary>
     [DataField]
     public LocId? AnnouncementText;
