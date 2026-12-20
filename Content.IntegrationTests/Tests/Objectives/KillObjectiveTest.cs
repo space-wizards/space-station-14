@@ -100,52 +100,53 @@ public sealed class KillObjectiveTest : GameTest
     private static readonly ProtoId<JobPrototype> StationAiJob = "StationAi";
 
     [Test]
-    [RunOnSide(Side.Server)]
     [Description("Tests that the game can properly assign kill objectives")]
     public async Task TestTraitorKillObjectiveTargets()
     {
         await CreateTestMap();
 
-        var tile = TestMap.Tile;
-        var gridUid = tile.GridUid;
-        var (x, y) = tile.GridIndices;
-        var coordinates = new EntityCoordinates(gridUid, x, y);
 
-        var traitor = CreateMind(SSpawnAtPosition(MobHuman, coordinates), PassengerJob);
-        _sRoleSystem.MindAddRole(traitor.Owner, MindRoleTraitor, silent: true);
-
-        var captainBody = SSpawnAtPosition(MobHuman, coordinates);
-        SEntMan.EnsureComponent<CommandStaffComponent>(captainBody);
-        var captain = CreateMind(captainBody, CaptainJob);
-
-        var tider = CreateMind(SSpawnAtPosition(MobHuman, coordinates), PassengerJob);
-
-        var core = SSpawnAtPosition(PlayerStationAiEmpty, coordinates);
-        var brain = SSpawnAtPosition(StationAiBrain, coordinates);
-        var container = _sContainerSystem.GetContainer(core, StationAiHolderComponent.Container);
-        Assume.That(_sContainerSystem.Insert(brain, container), Is.True, "Could not insert the AI into its core.");
-        var ai = CreateMind(brain, StationAiJob);
-
-        Assert.Multiple(() =>
+        await Server.WaitAssertion(() =>
         {
-            //Assign head first because we can always expect that to be captain given the options
-            Assert.That(_sMindSystem.TryAddObjective(traitor.Owner, traitor.Comp, KillRandomHeadObjective), Is.True,
-                $"Could not assign {KillRandomHeadObjective}.");
-            //Tider is only remaining valid target for a kill person objective.
-            Assert.That(_sMindSystem.TryAddObjective(traitor.Owner, traitor.Comp, KillRandomPersonObjective), Is.True,
-                $"Could not assign {KillRandomPersonObjective}.");
-            //Also check AI, comment because it feels weird having them for the other two and not this
-            Assert.That(_sMindSystem.TryAddObjective(traitor.Owner, traitor.Comp, KillStationAiObjective), Is.True,
-                $"Could not assign {KillStationAiObjective}.");
-        });
-        Assert.Multiple(() =>
-        {
-            Assert.That(SComp<TargetObjectiveComponent>(traitor.Comp.Objectives[0]).Target, Is.EqualTo(captain.Owner),
-                $"{KillRandomHeadObjective} selected the wrong target.");
-            Assert.That(SComp<TargetObjectiveComponent>(traitor.Comp.Objectives[1]).Target, Is.EqualTo(tider.Owner),
-                $"{KillRandomPersonObjective} selected the wrong target.");
-            Assert.That(SComp<TargetObjectiveComponent>(traitor.Comp.Objectives[2]).Target, Is.EqualTo(ai.Owner),
-                $"{KillStationAiObjective} selected the wrong target.");
+
+            var coordinates = TestMap.GridCoords;
+
+            var traitor = CreateMind(SSpawnAtPosition(MobHuman, coordinates), PassengerJob);
+            _sRoleSystem.MindAddRole(traitor.Owner, MindRoleTraitor, silent: true);
+
+            var captainBody = SSpawnAtPosition(MobHuman, coordinates);
+            SEntMan.EnsureComponent<CommandStaffComponent>(captainBody);
+            var captain = CreateMind(captainBody, CaptainJob);
+
+            var tider = CreateMind(SSpawnAtPosition(MobHuman, coordinates), PassengerJob);
+
+            var core = SSpawnAtPosition(PlayerStationAiEmpty, coordinates);
+            var brain = SSpawnAtPosition(StationAiBrain, coordinates);
+            var container = _sContainerSystem.GetContainer(core, StationAiHolderComponent.Container);
+            Assume.That(_sContainerSystem.Insert(brain, container), Is.True, "Could not insert the AI into its core.");
+            var ai = CreateMind(brain, StationAiJob);
+
+            Assert.Multiple(() =>
+            {
+                //Assign head first because we can always expect that to be captain given the options
+                Assert.That(_sMindSystem.TryAddObjective(traitor.Owner, traitor.Comp, KillRandomHeadObjective), Is.True,
+                    $"Could not assign {KillRandomHeadObjective}.");
+                //Tider is only remaining valid target for a kill person objective.
+                Assert.That(_sMindSystem.TryAddObjective(traitor.Owner, traitor.Comp, KillRandomPersonObjective), Is.True,
+                    $"Could not assign {KillRandomPersonObjective}.");
+                //Also check AI, comment because it feels weird having them for the other two and not this
+                Assert.That(_sMindSystem.TryAddObjective(traitor.Owner, traitor.Comp, KillStationAiObjective), Is.True,
+                    $"Could not assign {KillStationAiObjective}.");
+            });
+            Assert.Multiple(() =>
+            {
+                Assert.That(SComp<TargetObjectiveComponent>(traitor.Comp.Objectives[0]).Target, Is.EqualTo(captain.Owner),
+                    $"{KillRandomHeadObjective} selected the wrong target.");
+                Assert.That(SComp<TargetObjectiveComponent>(traitor.Comp.Objectives[1]).Target, Is.EqualTo(tider.Owner),
+                    $"{KillRandomPersonObjective} selected the wrong target.");
+                Assert.That(SComp<TargetObjectiveComponent>(traitor.Comp.Objectives[2]).Target, Is.EqualTo(ai.Owner),
+                    $"{KillStationAiObjective} selected the wrong target.");
+            });
         });
     }
 
