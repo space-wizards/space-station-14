@@ -9,7 +9,11 @@ using Content.Client.UserInterface.Systems.Gameplay;
 using Content.Client.UserInterface.Systems.Guidebook;
 using Content.Client.UserInterface.Systems.MenuBar.Widgets;
 using Content.Client.UserInterface.Systems.Sandbox;
+using Content.Shared.Input;
+using Robust.Client.Input;
 using Robust.Client.UserInterface.Controllers;
+using Robust.Shared.Input;
+using Robust.Shared.Player;
 
 namespace Content.Client.UserInterface.Systems.MenuBar;
 
@@ -24,6 +28,7 @@ public sealed partial class GameTopMenuBarUIController : UIController
     [Dependency] private SandboxUIController _sandbox = default!;
     [Dependency] private GuidebookUIController _guidebook = default!;
     [Dependency] private EmotesUIController _emotes = default!;
+    private IInputManager _input = default!;
 
     private GameTopMenuBar? GameTopMenuBar => UIManager.GetActiveUIWidgetOrNull<GameTopMenuBar>();
 
@@ -31,9 +36,12 @@ public sealed partial class GameTopMenuBarUIController : UIController
     {
         base.Initialize();
 
+        _input = IoCManager.Resolve<IInputManager>();
+
         var gameplayStateLoad = UIManager.GetUIController<GameplayStateLoadController>();
         gameplayStateLoad.OnScreenLoad += LoadButtons;
         gameplayStateLoad.OnScreenUnload += UnloadButtons;
+        _input.Contexts.ContextChanged += OnPlayerAttached;
     }
 
     public void UnloadButtons()
@@ -60,5 +68,27 @@ public sealed partial class GameTopMenuBarUIController : UIController
         _action.LoadButton();
         _sandbox.LoadButton();
         _emotes.LoadButton();
+    }
+
+    private void OnPlayerAttached(object? _, ContextChangedEventArgs args)
+    {
+        if (GameTopMenuBar is null)
+            return;
+
+        var context = args.NewContext;
+
+        if (context is null)
+            return;
+
+        GameTopMenuBar.EscapeButton.Visible = context.FunctionExistsHierarchy(ContentKeyFunctions.EscapeContext);
+        GameTopMenuBar.GuidebookButton.Visible = context.FunctionExistsHierarchy(ContentKeyFunctions.OpenGuidebook);
+        GameTopMenuBar.AdminButton.Visible = context.FunctionExistsHierarchy(ContentKeyFunctions.OpenAdminMenu);
+        GameTopMenuBar.CharacterButton.Visible = context.FunctionExistsHierarchy(ContentKeyFunctions.OpenCharacterMenu);
+        GameTopMenuBar.CraftingButton.Visible = context.FunctionExistsHierarchy(ContentKeyFunctions.OpenCraftingMenu);
+        GameTopMenuBar.AHelpButton.Visible = context.FunctionExistsHierarchy(ContentKeyFunctions.OpenAHelp);
+        GameTopMenuBar.ActionButton.Visible = context.FunctionExistsHierarchy(ContentKeyFunctions.OpenActionsMenu);
+        GameTopMenuBar.SandboxButton.Visible = context.FunctionExistsHierarchy(ContentKeyFunctions.OpenSandboxWindow);
+        GameTopMenuBar.EmotesButton.Visible = context.FunctionExistsHierarchy(ContentKeyFunctions.OpenEmotesMenu);
+        GameTopMenuBar.UpdateDraw();
     }
 }
