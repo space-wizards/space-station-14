@@ -40,10 +40,7 @@ public sealed class EntityTableTest : GameTest
     private const string EntityTableTestChainNotRepeating = "EntityTableTestChainNotRepeating";
     private const string EntityTableTestChainTableWithCost = "EntityTableTestChainTableWithCost";
     private const string EntityTableTestGroupWithCostlyNested = "EntityTableTestGroupWithCostlyNested";
-
-    private const string EntityTableTestSkipSelectorWithFailedChildren =
-        "EntityTableTestSkipSelectorWithFailedChildren";
-
+    private const string EntityTableTestSkipSelectorWithFailedChildren = "EntityTableTestSkipSelectorWithFailedChildren";
     private const string EntityTableTestLocalizedChildConditions = "EntityTableTestLocalizedChildConditions";
     private const string EntityTableTestContainerCondition = "EntityTableTestContainerCondition";
     private const string RandomEntitySelectorTestItem = "RandomEntitySelectorTestItem";
@@ -666,12 +663,15 @@ public sealed class EntityTableTest : GameTest
         => new RandomEntitySelector
             {
                 EntityType = type,
-                ExcludeComponents = excludeComponents.ToList(),
-                RequireComponents = requireComponents.ToList(),
+                ExcludeComponents = ToCompNames(excludeComponents),
+                RequireComponents = ToCompNames(requireComponents),
             }
             .ListSpawns(SEntMan, SProtoMan, new EntityTableContext())
             .Select(x => x.spawn)
             .ToArray();
+
+    private HashSet<CompName> ToCompNames(IEnumerable<string> names)
+        => names.Select(x => new CompName(x, SEntMan.ComponentFactory)).ToHashSet();
 
     private EntProtoId[] Run(EntityTablePrototype proto, IRobustRandom rand = null!, EntityTableContext ctx = null!)
         => _sEntityTable.GetSpawns(proto, rand, ctx)

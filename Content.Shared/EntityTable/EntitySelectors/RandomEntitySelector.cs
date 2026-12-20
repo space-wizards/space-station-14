@@ -25,19 +25,21 @@ public sealed partial class RandomEntitySelector : EntityTableSelector
     /// Candidates that contain any of these components are excluded from the selection.
     /// </summary>
     /// <remarks>
-    /// Matched by name because the component types may live in the inaccessible server/client assemblies rather than shared.
+    /// Matched by component name, since the component types may live in the server/client
+    /// assemblies rather than shared.
     /// </remarks>
     [DataField]
-    public List<string> ExcludeComponents = [];
+    public HashSet<CompName> ExcludeComponents = [];
 
     /// <summary>
     /// Candidates that do not contain all of these components are excluded from the selection.
     /// </summary>
     /// <remarks>
-    /// Matched by name because the component types may live in the inaccessible server/client assemblies rather than shared.
+    /// Matched by component name, since the component types may live in the server/client
+    /// assemblies rather than shared.
     /// </remarks>
     [DataField]
-    public List<string> RequireComponents = [];
+    public HashSet<CompName> RequireComponents = [];
 
     protected override IEnumerable<EntProtoId> GetSpawnsImplementation(
         IRobustRandom rand,
@@ -45,10 +47,11 @@ public sealed partial class RandomEntitySelector : EntityTableSelector
         IPrototypeManager proto,
         EntityTableContext ctx)
     {
-        var candidates = entMan.System<RandomEntitySelectorSystem>().GetCandidates(
-            EntityType,
-            ExcludeComponents,
-            RequireComponents);
+        var candidates = entMan.System<RandomEntitySelectorSystem>()
+            .GetCandidates(
+                EntityType,
+                ExcludeComponents,
+                RequireComponents);
         if (candidates.Count == 0)
             yield break;
 
@@ -60,10 +63,11 @@ public sealed partial class RandomEntitySelector : EntityTableSelector
         IPrototypeManager proto,
         EntityTableContext ctx)
     {
-        var candidates = entMan.System<RandomEntitySelectorSystem>().GetCandidates(
-            EntityType,
-            ExcludeComponents,
-            RequireComponents);
+        var candidates = entMan.System<RandomEntitySelectorSystem>()
+            .GetCandidates(
+                EntityType,
+                ExcludeComponents,
+                RequireComponents);
         if (candidates.Count == 0)
             yield break;
 

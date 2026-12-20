@@ -45,21 +45,19 @@ public sealed partial class RandomEntitySelectorSystem : EntitySystem
     /// </summary>
     /// <param name="type">The category to select candidates from.</param>
     /// <param name="excludeComponents">
-    /// Component prototype names contained in candidates to exclude. Null or empty disables exclusion.
+    /// Component prototype names contained in candidates to exclude. Empty disables exclusion.
     /// </param>
     /// <param name="requireComponents">
-    /// Component prototype names that candidates must contain to be included. Null or empty disables the requirement.
+    /// Component prototype names that candidates must contain to be included. Empty disables the requirement.
     /// </param>
     public IReadOnlyList<EntProtoId> GetCandidates(RandomEntitySelectorType type,
-        List<string>? excludeComponents = null,
-        List<string>? requireComponents = null)
+        HashSet<CompName> excludeComponents,
+        HashSet<CompName> requireComponents)
     {
-        if (excludeComponents is not { Count: > 0 } && requireComponents is not { Count: > 0 })
+        if (excludeComponents.Count == 0 && requireComponents.Count == 0)
             return _candidates[type];
 
-        var excludedKey = excludeComponents is null ? "" : string.Join(",", excludeComponents);
-        var requiredKey = requireComponents is null ? "" : string.Join(",", requireComponents);
-        var key = (type, excludedKey, requiredKey);
+        var key = (type, string.Join(",", excludeComponents), string.Join(",", requireComponents));
 
         if (_filteredCache.TryGetValue(key, out var cached))
             return cached;
@@ -80,25 +78,19 @@ public sealed partial class RandomEntitySelectorSystem : EntitySystem
     }
 
     private static bool MatchesFilters(EntityPrototype prototype,
-        List<string>? excludeComponents,
-        List<string>? requireComponents)
+        HashSet<CompName> excludeComponents,
+        HashSet<CompName> requireComponents)
     {
-        if (excludeComponents is { Count: > 0 })
+        foreach (var exclude in excludeComponents)
         {
-            foreach (var exclude in excludeComponents)
-            {
-                if (prototype.Components.ContainsKey(exclude))
-                    return false;
-            }
+            if (prototype.Components.ContainsKey(exclude))
+                return false;
         }
 
-        if (requireComponents is { Count: > 0 })
+        foreach (var require in requireComponents)
         {
-            foreach (var require in requireComponents)
-            {
-                if (!prototype.Components.ContainsKey(require))
-                    return false;
-            }
+            if (!prototype.Components.ContainsKey(require))
+                return false;
         }
 
         return true;
@@ -120,26 +112,24 @@ public sealed partial class RandomEntitySelectorSystem : EntitySystem
             candidates.Clear();
         }
 
-        var mapGridCompName = Factory.GetComponentName<MapGridComponent>();
-        var physicsCompName = Factory.GetComponentName<PhysicsComponent>();
         var tagSystem = EntityManager.System<TagSystem>();
 
         foreach (var prototype in ProtoMan.EnumeratePrototypes<EntityPrototype>())
         {
             if (prototype.Abstract ||
                 prototype.HideSpawnMenu ||
-                prototype.Components.ContainsKey(mapGridCompName) ||
-                !prototype.Components.ContainsKey(physicsCompName))
+                prototype.HasComp<MapGridComponent>(Factory) ||
+                !prototype.HasComp<PhysicsComponent>(Factory))
             {
                 continue;
             }
 
             _candidates[RandomEntitySelectorType.Any].Add(prototype.ID);
 
-            if (prototype.TryComp<ItemComponent>(out _, Factory))
+            if (prototype.HasComp<ItemComponent>(Factory))
                 _candidates[RandomEntitySelectorType.Item].Add(prototype.ID);
 
-            if (prototype.TryComp<MobStateComponent>(out _, Factory))
+            if (prototype.HasComp<MobStateComponent>(Factory))
             {
                 _candidates[RandomEntitySelectorType.Mob].Add(prototype.ID);
 
