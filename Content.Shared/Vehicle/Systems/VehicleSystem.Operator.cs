@@ -60,7 +60,8 @@ public sealed partial class VehicleSystem
     {
         if (args.OldOperator is null &&
             args.NewOperator is { } enteringOperator &&
-            ent.Comp.EntrySuccessSound is { } sound)
+            ent.Comp.EntrySuccessSound is { } sound &&
+            _net.IsServer)
         {
             _audio.PlayEntity(sound, enteringOperator, ent.Owner);
         }
