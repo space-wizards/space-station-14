@@ -183,9 +183,8 @@ public sealed partial class GunSystem
         }
     }
 
-    private sealed partial class ChamberMagazineStatusControl : Control
+    private sealed class ChamberMagazineStatusControl : Control
     {
-        [Dependency] private ILocalizationManager Loc = default!;
         private readonly BulletRender _bulletRender;
         private readonly TextureRect _chamberedBullet;
         private readonly Label _noMagazineLabel;
@@ -193,7 +192,7 @@ public sealed partial class GunSystem
 
         public ChamberMagazineStatusControl()
         {
-            IoCManager.InjectDependencies(this);
+            var loc = IoCManager.Resolve<ILocalizationManager>();
             MinHeight = 15;
             HorizontalExpand = true;
             VerticalAlignment = Control.VAlignment.Center;
@@ -217,7 +216,7 @@ public sealed partial class GunSystem
                             }),
                             (_noMagazineLabel = new Label
                             {
-                                Text = Loc.GetString("gun-magazine-no-magazine"),
+                                Text = loc.GetString("gun-magazine-no-magazine"),
                                 StyleClasses = {StyleClass.ItemStatus},
                             }),
                         },
