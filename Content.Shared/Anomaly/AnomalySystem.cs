@@ -251,9 +251,10 @@ public abstract partial class AnomalySystem : EntitySystem
         var clamped = Math.Clamp(newVal, 0, 1);
         // float magic so comparison requires tolerance
         const float tolerance = 0.001f;
-        if(Math.Abs(component.Stability - clamped) < tolerance)
+        if (Math.Abs(component.Stability - clamped) < tolerance)
             return;
 
+        component.Stability = clamped;
         Dirty(uid, component);
 
         var ev = new AnomalyStabilityChangedEvent(uid, component.Stability, component.Severity);
