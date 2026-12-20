@@ -8,7 +8,6 @@ using Content.Shared.Hands.Components;
 using Content.Shared.Input;
 using Content.Shared.Interaction;
 using Content.Shared.Lock;
-using Content.Shared.Maps;
 using Content.Shared.Movement.Events;
 using Content.Shared.Popups;
 using Content.Shared.Storage.Components;
@@ -45,7 +44,6 @@ public abstract partial class SharedEntityStorageSystem : EntitySystem
     [Dependency] private WeldableSystem _weldable = default!;
     [Dependency] private EntityWhitelistSystem _whitelistSystem = default!;
     [Dependency] private ActionBlockerSystem _actionBlocker = default!;
-    [Dependency] private TurfSystem _turf = default!;
 
     [Dependency] protected EntityQuery<EntityStorageComponent> _storageQuery = default!;
 
