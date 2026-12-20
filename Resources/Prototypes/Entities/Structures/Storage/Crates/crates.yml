@@ -298,6 +298,8 @@
     sprite: Structures/Storage/Crates/weapon.rsi
   - type: Sprite
     sprite: Structures/Storage/Crates/weapon.rsi
+  - type: Damageable
+    damageModifierSet: PlasteelStaticMod
   - type: AccessReader
     access: [["Armory"]]
 
@@ -335,7 +337,7 @@
   - type: Sprite
     sprite: Structures/Storage/Crates/command.rsi
   - type: AccessReader
-    access: [["HeadOfPersonnel"]]
+    access: [["Command"], ["External"]]
 
 - type: entity
   parent: CrateBaseSecure
@@ -355,7 +357,7 @@
   id: CrateLivestock
   name: livestock crate
   components:
-  - type: EntityStorage
+  - type: ContainerAir
     airtight: false
   - type: Sprite
     sprite: Structures/Storage/Crates/livestock.rsi
@@ -447,6 +449,10 @@
     bodyType: Dynamic
   - type: EntityStorage
     capacity: 1
+    whitelist:
+      sizes:
+      - Tiny
+  - type: ContainerAir
     airtight: false
   - type: Fixtures
     fixtures:
@@ -783,7 +789,6 @@
   - type: Grave
   - type: ProRottingContainer
   - type: EntityStorage
-    airtight: true
     isCollidableWhenOpen: false
     closeSound:
       path: /Audio/Items/shovel_dig.ogg
@@ -879,7 +884,7 @@
   suffix: Stealth
   components:
   - type: Stealth
-    shimmerFrequency: 0.05
-  - type: StealthOnMove
-    passiveVisibilityRate: -0.10
-    movementVisibilityRate: 0.10
+    data:
+      shimmerFrequency: 0.05
+      passiveVisibilityRate: -0.10
+      movementVisibilityRate: 0.10
