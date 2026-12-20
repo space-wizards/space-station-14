@@ -1,9 +1,6 @@
-using System.Numerics;
-using Content.Shared.Alert;
 using Content.Shared.FixedPoint;
 using Content.Shared.Nutrition.Prototypes;
 using Content.Shared.Store;
-using Content.Shared.Whitelist;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 
@@ -35,7 +32,6 @@ public sealed partial class RevenantComponent : Component
     // Step 2: After the doafter is completed, the soul is "found" and can be harvested.
     // Step 3: Clicking the entity again begins to harvest the soul, which causes the revenant to become vulnerable
     // Step 4: The second doafter for the harvest completes, killing the target and granting the revenant essence.
-    #region Harvest Ability
     /// <summary>
     /// The duration of the soul search
     /// </summary>
@@ -69,9 +65,6 @@ public sealed partial class RevenantComponent : Component
     [DataField]
     public string CorporealStatus = "Corporeal";
 
-    #endregion
-
-    #region Visualizer
     [DataField]
     public string State = "idle";
     [DataField]
@@ -80,7 +73,6 @@ public sealed partial class RevenantComponent : Component
     public string StunnedState = "stunned";
     [DataField]
     public string HarvestingState = "harvesting";
-    #endregion
 
     /// <summary>
     /// The scaling for passively chilling surroundings.
