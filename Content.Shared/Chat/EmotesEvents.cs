@@ -46,6 +46,10 @@ public record struct BeforeEmoteSoundEvent(EmotePrototype Emote)
     /// If this event has already been "handled" by a previous system.
     /// </summary>
     public bool Handled;
+
+    /// <summary>
+    /// Allows items in any of your inventory slots, except pockets, to change the player entity's emote sounds.
+    /// </summary>
     public SlotFlags TargetSlots => SlotFlags.WITHOUT_POCKET;
 }
 
