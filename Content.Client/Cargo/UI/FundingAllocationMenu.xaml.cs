@@ -145,13 +145,14 @@ public sealed partial class FundingAllocationMenu : FancyWindow
             };
             EntriesContainer.AddChild(balanceLabel);
 
+            var isPrimaryAccount = account == bank.PrimaryAccount;
             var box = new SpinBox
             {
                 HorizontalAlignment = HAlignment.Center,
                 HorizontalExpand = true,
-                Value = (int)(distribution * 100),
+                Value = isPrimaryAccount ? 0 : (int)(distribution * 100),
                 IsValid = val => val is >= 0 and <= 100,
-                Visible = account != bank.PrimaryAccount,
+                Visible = !isPrimaryAccount,
             };
             box.ValueChanged += _ => UpdateButtonDisabled();
             EntriesContainer.AddChild(box);
