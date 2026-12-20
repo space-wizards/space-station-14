@@ -25,18 +25,18 @@ public sealed class NPCRetaliationTest : GameTest
     /// Evil humanoid with no loadout so the test controls its gear.
     /// </summary>
     [TestPrototypes]
-    private static readonly string HostileHumanoidPrototypes = $@"
-- type: entity
-  parent: MobHuman
-  id: {HostileHumanoidProtoId}
-  components:
-  - type: NpcFactionMember
-    factions:
-    - Syndicate
-  - type: HTN
-    rootTask:
-      task: SimpleHumanoidHostileCompound
-";
+    private static readonly string HostileHumanoidPrototypes = $"""
+        - type: entity
+          parent: MobHuman
+          id: {HostileHumanoidProtoId}
+          components:
+          - type: NpcFactionMember
+            factions:
+            - Syndicate
+          - type: HTN
+            rootTask:
+              task: SimpleHumanoidHostileCompound
+        """;
 
     [SidedDependency(Side.Server)] private DamageableSystem _sDamageable = default!;
     [SidedDependency(Side.Server)] private SharedHandsSystem _sHands = default!;
@@ -109,7 +109,6 @@ public sealed class NPCRetaliationTest : GameTest
         {
             var coordinates = TestMap!.GridCoords;
 
-            // The humanoid is Syndicate and the attacker is NanoTrasen, so hostile.
             hostileHumanoid = SSpawnAtPosition(HostileHumanoidProtoId, coordinates);
             attacker = SSpawnAtPosition(AttackerProtoId, new EntityCoordinates(TestMap!.Grid, 1f, 0f));
             crowbar = SSpawnAtPosition("Crowbar", coordinates);
