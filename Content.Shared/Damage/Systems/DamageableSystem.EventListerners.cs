@@ -16,7 +16,7 @@ public sealed partial class DamageableSystem
     /// <summary>
     /// List of all damage models that are registered.
     /// </summary>
-    public ImmutableArray<ProtoId<DamageModelPrototype>> AllDamageModels
+    public ImmutableArray<ProtoId<DamageModelPrototype>> AllDamageModels { get; private set; }
         = ImmutableArray<ProtoId<DamageModelPrototype>>.Empty;
 
     public override void Initialize()
