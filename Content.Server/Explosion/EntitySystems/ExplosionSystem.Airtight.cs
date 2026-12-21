@@ -232,7 +232,8 @@ public sealed partial class ExplosionSystem
 
         if (!_damageableQuery.TryComp(uid, out var damageable)
             || totalDamageTarget == FixedPoint2.MaxValue
-            || _damageableSystem.GetDamageModel(uid).Length == 0)
+            // TODO: De hardcode this. It will require a refactor of destructible to interface with damage models or vise versa.
+            || !_damageableSystem.GetDamageModel(uid).Contains(InjurableSystem.ModelId))
         {
             for (var i = 0; i < explosionTolerance.Length; i++)
             {
