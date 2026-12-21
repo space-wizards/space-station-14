@@ -103,7 +103,7 @@ public sealed partial class HandheldLightSystem : SharedHandheldLightSystem
             if (!_powerCell.TryGetBatteryFromSlotOrEntity(ent.Owner, out var battery))
                 return null;
 
-            charge = _battery.GetCharge(battery.Value.AsNullable());
+            charge = _battery.GetCharge(ent.Owner).Charge;
         }
 
         if (MathHelper.CloseToPercent(charge.Value, 0) || ent.Comp.Wattage > charge)
@@ -204,7 +204,7 @@ public sealed partial class HandheldLightSystem : SharedHandheldLightSystem
             return false;
         }
 
-        if (component.Wattage > _battery.GetCharge(battery.Value.AsNullable()))
+        if (component.Wattage > _battery.GetCharge(battery.Value.Owner).Charge)
         {
             _audio.PlayPvs(_audio.ResolveSound(component.TurnOnFailSound), uid);
             _popup.PopupEntity(Loc.GetString("handheld-light-component-cell-dead-message"), uid, user);
@@ -229,7 +229,7 @@ public sealed partial class HandheldLightSystem : SharedHandheldLightSystem
 
         var appearanceComponent = EntityManager.GetComponentOrNull<AppearanceComponent>(uid);
 
-        var currentCharge = _battery.GetCharge(battery.Value.AsNullable());
+        var currentCharge = _battery.GetCharge(battery.Value.Owner).Charge;
         var chargeFraction = currentCharge / uid.Comp.ChargeAmount;
 
         if (chargeFraction >= 0.30)
