@@ -34,8 +34,8 @@ public sealed partial class PowerToggleableChangeModeBoundUserInterface(EntityUi
             {
                 ToolTip = Loc.GetString("power-state-turn-off"),
                 IconSpecifier = RadialMenuIconSpecifier.With(TogglePowerTexture),
-                BackgroundColor = SelectedModeBackgroundColor,
-                HoverBackgroundColor = SelectedModeHoverBackgroundColor,
+                IsSelected = true,
+                IsDisabled = true
             };
         }
         else

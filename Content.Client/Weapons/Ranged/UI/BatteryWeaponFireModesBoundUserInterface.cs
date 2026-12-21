@@ -1,4 +1,3 @@
-using Content.Client.Stylesheets.Palette;
 using Content.Client.UserInterface.Controls;
 using Content.Shared.Weapons.Ranged.Components;
 using Robust.Client.UserInterface;
@@ -16,9 +15,6 @@ public partial class BatteryWeaponFireModesBoundUserInterface(EntityUid owner, E
     [Dependency] private IPrototypeManager _prototypeManager = default!;
 
     private SimpleRadialMenu? _menu;
-
-    protected static readonly Color SelectedModeBackgroundColor = Palettes.Green.Element.WithAlpha(128);
-    protected static readonly Color SelectedModeHoverBackgroundColor = Palettes.Green.HoveredElement.WithAlpha(128);
 
     /// <inheritdoc />
     protected override void Open()
@@ -51,16 +47,14 @@ public partial class BatteryWeaponFireModesBoundUserInterface(EntityUid owner, E
         {
             var fireMode = fireModes.FireModes[index];
             var entProto = _prototypeManager.Index<EntityPrototype>(fireMode.Prototype);
+            var isSelected = index == fireModes.CurrentFireMode;
             var option = new RadialMenuActionOption<int>(HandleSetFireMode, index)
             {
                 ToolTip = entProto.Name,
-                IconSpecifier = RadialMenuIconSpecifier.With(fireMode.ModeIcon)
+                IconSpecifier = RadialMenuIconSpecifier.With(fireMode.ModeIcon),
+                IsSelected = isSelected,
+                IsDisabled = isSelected
             };
-            if (index == fireModes.CurrentFireMode)
-            {
-                option.BackgroundColor = SelectedModeBackgroundColor;
-                option.HoverBackgroundColor = SelectedModeHoverBackgroundColor;
-            }
 
             list.Add(option);
         }
