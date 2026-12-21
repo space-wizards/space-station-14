@@ -1,4 +1,3 @@
-using Robust.Shared.EntitySerialization;
 using Robust.Shared.Serialization;
 using Robust.Shared.Serialization.Manager;
 using Robust.Shared.Serialization.Markdown;
@@ -21,8 +20,8 @@ public sealed partial class ListingIdTypeSerializer : ITypeSerializer<ListingId,
         if (int.TryParse(node.Value, out var id) && id < 0)
             return new ValidatedValueNode(node); // Custom listing
 
-        if (context is EntitySerializer ctx
-            && ctx.EntMan.System<SharedStoreSystem>().TryGetListing(node.Value, out _))
+        if (_entMan.TrySystem<SharedStoreSystem>(out var system)
+            && system.TryGetListing(node.Value, out _))
             return new ValidatedValueNode(node); // Prototype ID listing
 
         return new ErrorNode(node, $"{nameof(ListingId)} can't be stored in YAML prototypes");
@@ -38,10 +37,10 @@ public sealed partial class ListingIdTypeSerializer : ITypeSerializer<ListingId,
         if (int.TryParse(node.Value, out var id) && id < 0)
             return new ListingId(id); // Custom listing
 
-        if (context is not EntitySerializer ctx)
+        if (!_entMan.TrySystem<SharedStoreSystem>(out var system))
             throw new InvalidMappingException($"{nameof(ListingId)} can't be stored in YAML prototypes");
 
-        return ctx.EntMan.System<SharedStoreSystem>().TryGetListing(node.Value, out var listingId)
+        return system.TryGetListing(node.Value, out var listingId)
             ? listingId.Value // Prototype ID listing
             : throw new InvalidMappingException($"Could not parse {nameof(ListingId)}: {node.Value}");
     }
@@ -55,8 +54,7 @@ public sealed partial class ListingIdTypeSerializer : ITypeSerializer<ListingId,
         if (value.IsCustom)
             return serializationManager.WriteValue(value.Id, alwaysWrite, context);
 
-        var system = _entMan.SystemOrNull<SharedStoreSystem>();
-        if (system == null)
+        if (!_entMan.TrySystem<SharedStoreSystem>(out var system))
             throw new InvalidMappingException($"{nameof(ListingId)} can't be stored in YAML prototypes");
 
         return system.TryGetListing(value, out var listingId)
