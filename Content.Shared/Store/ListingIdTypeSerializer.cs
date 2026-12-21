@@ -11,6 +11,8 @@ namespace Content.Shared.Store;
 [TypeSerializer]
 public sealed partial class ListingIdTypeSerializer : ITypeSerializer<ListingId, ValueDataNode>
 {
+    [Dependency] private IEntityManager _entMan = default!;
+
     public ValidationNode Validate(ISerializationManager serializationManager,
         ValueDataNode node,
         IDependencyCollection dependencies,
@@ -53,10 +55,11 @@ public sealed partial class ListingIdTypeSerializer : ITypeSerializer<ListingId,
         if (value.IsCustom)
             return serializationManager.WriteValue(value.Id, alwaysWrite, context);
 
-        if (context is not EntitySerializer ctx)
+        var system = _entMan.SystemOrNull<SharedStoreSystem>();
+        if (system == null)
             throw new InvalidMappingException($"{nameof(ListingId)} can't be stored in YAML prototypes");
 
-        return ctx.EntMan.System<SharedStoreSystem>().TryGetListing(value, out var listingId)
+        return system.TryGetListing(value, out var listingId)
             ? serializationManager.WriteValue(listingId.ID, alwaysWrite, context, notNullableOverride: false)
             : throw new InvalidMappingException($"Invalid {nameof(ListingId)} stored in an entity: {value.Id}");
     }
