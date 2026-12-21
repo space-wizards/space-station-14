@@ -21,7 +21,7 @@ public sealed partial class GhostKickManager
         _netManager.RegisterNetMessage<MsgGhostKick>();
     }
 
-    public void DoDisconnect(INetChannel channel, string reason)
+    public void DoDisconnect(INetChannel channel, string reason, bool sendBye = false)
     {
         Timer.Spawn(TimeSpan.FromMilliseconds(100), () =>
         {
@@ -38,7 +38,7 @@ public sealed partial class GhostKickManager
                     return;
 
                 // Actually just remove the client entirely.
-                channel.Disconnect(reason, false);
+                channel.Disconnect(reason, sendBye);
             });
         });
     }

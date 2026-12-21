@@ -225,3 +225,68 @@
     - state: station_records
   - type: InstantAction
     event: !type:ToggleIntrinsicUIEvent { key: enum.GeneralStationRecordConsoleKey.Key }
+
+- type: entity
+  parent: BaseAction
+  id: ActionAdminDisappear
+  name: "[color=red]Disappear[/color]"
+  description: Causes you to disappear in a bluespace flash.
+  components:
+  - type: ConfirmableAction
+    popup: suicide-action-popup
+  - type: Action
+    raiseOnAction: true
+    checkCanInteract: false
+    checkConsciousness: false
+    itemIconStyle: BigAction
+  - type: Sprite
+    sprite: Structures/Specific/anomaly.rsi
+    layers:
+    - state: anom4
+  - type: InstantAction
+    event: !type:EntityEffectInstantActionEvent
+  - type: EntityEffectAction
+    targetUser: true
+    effects:
+    - !type:SpawnEntity
+      entity: AdminInstantEffectBluespace
+    - !type:DeleteEntity
+      dropInventory: false
+
+- type: entity
+  parent: BaseAction
+  id: ActionAdminSnap
+  name: "[color=red]Snap[/color]"
+  description: Snap an object, or person, out of existence in a bluespace flash.
+  components:
+  - type: Action
+    useDelay: 10
+    raiseOnAction: true
+    itemIconStyle: BigAction
+  - type: Sprite
+    sprite: Structures/Specific/anomaly.rsi
+    layers:
+    - state: anom4
+  - type: ActionRequirements
+    effects:
+      Performer:
+      - !type:Emote
+        emote: Snap
+  - type: TargetAction
+    interactOnMiss: false
+  - type: EntityTargetAction
+    event: !type:EntityEffectActionEvent
+  - type: EntityEffectAction
+    effects:
+    - !type:SpawnEntity
+      entity: AdminInstantEffectBluespace
+    - !type:DeleteEntity
+      dropInventory: false
+
+- type: entity
+  parent: ActionAdminSnap
+  id: ActionAdminSnapLimited
+  components:
+  - type: LimitedCharges
+    maxCharges: 1
+    deleteWhenEmpty: true

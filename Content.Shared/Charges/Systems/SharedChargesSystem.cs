@@ -152,8 +152,16 @@ public abstract partial class SharedChargesSystem : EntitySystem
         }
 
         action.Comp1.LastCharges = Math.Clamp(action.Comp1.LastCharges + addCharges, 0, action.Comp1.MaxCharges);
-        Dirty(action.Owner, action.Comp1);
-        UpdateChargeVisuals(action);
+
+        if (action.Comp1.DeleteWhenEmpty && action.Comp1.LastCharges == 0)
+        {
+            QueueDel(action);
+        }
+        else
+        {
+            Dirty(action.Owner, action.Comp1);
+            UpdateChargeVisuals(action);
+        }
     }
 
     public bool TryUseCharge(Entity<LimitedChargesComponent?> entity)

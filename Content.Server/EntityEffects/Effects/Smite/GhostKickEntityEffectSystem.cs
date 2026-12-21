@@ -15,6 +15,6 @@ public sealed partial class GhostKickEntityEffectSystem : EntityEffectSystem<Act
 
     protected override void Effect(Entity<ActorComponent> entity, ref EntityEffectEvent<GhostKickEffect> args)
     {
-        _ghostKick.DoDisconnect(entity.Comp.PlayerSession.Channel, Loc.GetString(args.Effect.Reason));
+        _ghostKick.DoDisconnect(entity.Comp.PlayerSession.Channel, Loc.GetString(args.Effect.Reason), args.Effect.SendBye);
     }
 }
