@@ -3,6 +3,7 @@ using Content.Shared.Clothing.EntitySystems;
 using Content.Shared.Examine;
 using Content.Shared.Item;
 using Content.Shared.Light.Components;
+using Content.Shared.Power;
 using Content.Shared.Toggleable;
 using Content.Shared.Verbs;
 using Robust.Shared.Audio.Systems;
@@ -45,6 +46,13 @@ public abstract partial class SharedHandheldLightSystem : EntitySystem
         args.PushMarkup(component.Activated
             ? Loc.GetString("handheld-light-component-on-examine-is-on-message")
             : Loc.GetString("handheld-light-component-on-examine-is-off-message"));
+    }
+
+    [SubscribeLocalEvent]
+    private void OnRefreshChargeRate(Entity<HandheldLightComponent> ent, ref RefreshChargeRateEvent args)
+    {
+        if (ent.Comp.Activated)
+            args.NewChargeRate -= ent.Comp.Wattage;
     }
 
     public void SetActivated(EntityUid uid, bool activated, HandheldLightComponent? component = null, bool makeNoise = true)

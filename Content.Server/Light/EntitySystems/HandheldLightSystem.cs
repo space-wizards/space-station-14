@@ -5,6 +5,8 @@ using Content.Shared.Interaction;
 using Content.Shared.Item;
 using Content.Shared.Light;
 using Content.Shared.Light.Components;
+using Content.Shared.Power;
+using Content.Shared.Power.Components;
 using Content.Shared.Power.EntitySystems;
 using Content.Shared.PowerCell;
 using Content.Shared.Rounding;
@@ -33,6 +35,19 @@ public sealed partial class HandheldLightSystem : SharedHandheldLightSystem
     private TimeSpan _nextUpdate;
 
     private readonly HashSet<Entity<HandheldLightComponent>> _activeLights = new();
+
+    [SubscribeLocalEvent]
+    private void OnBatteryStateChanged(Entity<HandheldLightComponent> ent, ref BatteryStateChangedEvent args)
+    {
+        if (args.NewState == BatteryState.Empty)
+            TurnOff(ent, false);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnPowerCellSlotEmpty(Entity<HandheldLightComponent> ent, ref PowerCellSlotEmptyEvent args)
+    {
+        TurnOff(ent, false);
+    }
 
     [SubscribeLocalEvent]
     private void OnEntInserted(Entity<HandheldLightComponent> ent, ref EntInsertedIntoContainerMessage args)
@@ -140,8 +155,6 @@ public sealed partial class HandheldLightSystem : SharedHandheldLightSystem
         _activeLights.Clear();
     }
 
-    // TODO: Very important: Make this charge rate based instead of instantly removing charge each update step.
-    // See BatteryComponent
     public override void Update(float frameTime)
     {
         if (_timing.CurTime < _nextUpdate)
@@ -212,6 +225,7 @@ public sealed partial class HandheldLightSystem : SharedHandheldLightSystem
         _lights.SetEnabled(uid, true, pointLightComponent);
         SetActivated(uid, true, component, true);
         _activeLights.Add(uid);
+        _battery.RefreshChargeRate(battery.Value.AsNullable());
 
         return true;
     }
