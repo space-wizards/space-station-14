@@ -142,11 +142,11 @@ public sealed partial class DamageableSystem
 
     private void RebuildDamageModelsCache()
     {
-        AllDamageModels =
-        [
-            ..ProtoMan.EnumeratePrototypes<DamageModelPrototype>()
-                      .Select(x => new ProtoId<DamageModelPrototype>(x.ID)),
-        ];
+        var protoIds = ProtoMan.EnumeratePrototypes<DamageModelPrototype>()
+                               .Select(x => new ProtoId<DamageModelPrototype>(x.ID));
+#pragma warning disable IDE0303
+        AllDamageModels = ImmutableArray.CreateRange(protoIds);
+#pragma warning restore IDE0303
     }
 
     private void RebuildContainerCache()
