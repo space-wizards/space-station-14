@@ -45,7 +45,7 @@ public abstract partial class SharedEntityStorageSystem : EntitySystem
     [Dependency] private EntityWhitelistSystem _whitelistSystem = default!;
     [Dependency] private ActionBlockerSystem _actionBlocker = default!;
 
-    [Dependency] protected EntityQuery<EntityStorageComponent> _storageQuery = default!;
+    [Dependency] private EntityQuery<EntityStorageComponent> _storageQuery = default!;
 
     public const string ContainerName = "entity_storage";
 
@@ -213,8 +213,7 @@ public abstract partial class SharedEntityStorageSystem : EntitySystem
         if (!_actionBlocker.CanComplexInteract(player))
             return false;
 
-        var entities = _lookup.GetEntitiesInRange(coordinates,
-            .18f,
+        var entities = _lookup.GetEntitiesIntersecting(coordinates,
             LookupFlags.Approximate | LookupFlags.Dynamic | LookupFlags.Sundries
         );
 
