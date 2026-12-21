@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Linq;
 using Content.Shared.Chemistry;
 using Content.Shared.Damage.Components;
@@ -119,7 +120,7 @@ public sealed partial class DamageableSystem : EntitySystem
         cloneComp.RadiationDamageTypeIDs = new (entity.Comp.RadiationDamageTypeIDs);
         Dirty(clone, cloneComp);
 
-        var ev = new DamageModelCloningEvent(clone);
+        var ev = new DamageModelCloningEvent(clone, ImmutableArray<ProtoId<DamageModelPrototype>>.Empty);
         RaiseLocalEvent(entity, ref ev);
     }
 }

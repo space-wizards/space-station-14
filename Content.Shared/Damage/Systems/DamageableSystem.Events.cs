@@ -3,6 +3,7 @@ using Content.Shared.Damage.Prototypes;
 using Content.Shared.FixedPoint;
 using Content.Shared.Inventory;
 using Robust.Shared.Prototypes;
+using System.Collections.Immutable;
 
 namespace Content.Shared.Damage.Systems;
 
@@ -146,13 +147,13 @@ public sealed class DamageChangedEvent : EntityEventArgs
 }
 
 /// <summary>
-/// Raised by <see cref="DamageableSystem.CanBeDamagedBy"/> when finding if an entity can
-/// be damaged by a specific <see cref="DamageTypePrototype">.
+/// Raised by <see cref="DamageableSystem.CanBeDamagedBy(Robust.Shared.GameObjects.Entity{Content.Shared.Damage.Components.DamageableComponent?},Robust.Shared.Prototypes.ProtoId{Content.Shared.Damage.Prototypes.DamageTypePrototype},System.Collections.Immutable.ImmutableArray{Robust.Shared.Prototypes.ProtoId{Content.Shared.Damage.Systems.DamageModelPrototype}}?)" /> when finding if an entity can
+/// be damaged by a specific <see cref="DamageTypePrototype"/>.
 /// </summary>
 /// <param name="Type"> The type of damage which is checked. </param>
 /// <param name="Model"> The damage models this event should be raised on. </param>
 [ByRefEvent]
-public record struct GetCanBeDamagedByEvent(ProtoId<DamageTypePrototype> Type, DamageModel Model = DamageModel.All)
+public record struct GetCanBeDamagedByEvent(ProtoId<DamageTypePrototype> Type, ImmutableArray<ProtoId<DamageModelPrototype>> Model)
 {
     /// <summary>
     /// If the entity the event was raised on can take damage of the given type.
@@ -161,13 +162,13 @@ public record struct GetCanBeDamagedByEvent(ProtoId<DamageTypePrototype> Type, D
 }
 
 /// <summary>
-/// Raised by <see cref="DamageableSystem.CanBeDamagedBy"/> when finding if an entity can
-/// be damaged by a any given <see cref="DamageContainerPrototype">.
+/// Raised by <see cref="DamageableSystem.CanBeDamagedBy(Robust.Shared.GameObjects.Entity{Content.Shared.Damage.Components.DamageableComponent?},Robust.Shared.Prototypes.ProtoId{Content.Shared.Damage.Prototypes.DamageTypePrototype},System.Collections.Immutable.ImmutableArray{Robust.Shared.Prototypes.ProtoId{Content.Shared.Damage.Systems.DamageModelPrototype}}?)" /> when finding if an entity can
+/// be damaged by any given <see cref="DamageContainerPrototype" />.
 /// </summary>
 /// <param name="Containers"> List of damage containers. If any damage container matches it will return true. </param>
 /// <param name="Model"> The damage models this event should be raised on. </param>
 [ByRefEvent]
-public record struct GetCanBeDamagedByContainerEvent(HashSet<ProtoId<DamageContainerPrototype>> Containers, DamageModel Model = DamageModel.All)
+public record struct GetCanBeDamagedByContainerEvent(HashSet<ProtoId<DamageContainerPrototype>> Containers, ImmutableArray<ProtoId<DamageModelPrototype>> Model)
 {
     /// <summary>
     /// If the entity the event was raised on can take damage from any of the given containers.
@@ -181,21 +182,14 @@ public record struct GetCanBeDamagedByContainerEvent(HashSet<ProtoId<DamageConta
 /// </summary>
 /// <param name="Model"> The damage models this event should be raised on. </param>
 [ByRefEvent]
-public record struct ClearAllDamageEvent(DamageModel Model = DamageModel.All);
+public readonly record struct ClearAllDamageEvent(ImmutableArray<ProtoId<DamageModelPrototype>> Model);
 
 /// <summary>
 /// Raised on an entity from <see cref="DamageableSystem.GetDamageModel"/>.
 /// Returns the damage models used on the entity.
 /// </summary>
 [ByRefEvent]
-public record struct GetDamageModelEvent()
-{
-    /// <summary>
-    /// The damage model/models used on the entity.
-    /// This will often return multiple flags.
-    /// </summary>
-    public DamageModel Model = DamageModel.None;
-}
+public record struct GetDamageModelEvent(ImmutableArray<ProtoId<DamageModelPrototype>> Model);
 
 /// <summary>
 /// Raised on an entity from <see cref="DamageableSystem.CopyComponent"/>.
@@ -205,4 +199,4 @@ public record struct GetDamageModelEvent()
 /// <param name="CloneUid"> The entity to clone the components to. </param>
 /// <param name="Model"> The damage models this event should be raised on. </param>
 [ByRefEvent]
-public record struct DamageModelCloningEvent(EntityUid CloneUid, DamageModel Model = DamageModel.All);
+public record struct DamageModelCloningEvent(EntityUid CloneUid, ImmutableArray<ProtoId<DamageModelPrototype>> Model);

@@ -1,4 +1,5 @@
 using Content.Shared.Damage.Components;
+using Robust.Shared.Prototypes;
 
 namespace Content.Shared.Damage.Systems;
 
@@ -11,7 +12,7 @@ namespace Content.Shared.Damage.Systems;
 /// You can't define access using Access(oftype(IDamageModelSystem<>))
 /// So instead we are giving access using Access(oftype(IDamageModelSystemBase))
 /// </remarks>
-public abstract partial class DamageModelSystemBase : EntitySystem { }
+public abstract partial class DamageModelSystemBase : EntitySystem;
 
 /// <summary>
 /// System to be inherited by damage model systems.
@@ -29,7 +30,7 @@ public abstract partial class DamageModelSystemBase : EntitySystem { }
 public abstract partial class DamageModelSystemBase<T> : DamageModelSystemBase
     where T : DamageModelComponentBase
 {
-    public virtual DamageModel SystemModel => DamageModel.None;
+    public virtual ProtoId<DamageModelPrototype> SystemModel => "None";
 
     [Dependency] protected DamageableSystem Damageable = default!;
 
@@ -84,11 +85,14 @@ public abstract partial class DamageModelSystemBase<T> : DamageModelSystemBase
     /// </summary>
     /// <remarks>
     /// This should generally not be overridden but instead <see cref="SystemModel"/> should be overridden in the system.
-    /// New damage models should be added to <see cref="DamageModel"/>.
+    /// New damage models should be added to <see cref="DamageModelPrototype"/>.
     /// </remarks>
     protected virtual void OnGetDamageModel(Entity<T> ent, ref GetDamageModelEvent args)
     {
-        args = args with { Model = SystemModel | args.Model };
+        if (!args.Model.Contains(SystemModel))
+        {
+            args = new GetDamageModelEvent(args.Model.Add(SystemModel));
+        }
     }
 
     /// <summary>

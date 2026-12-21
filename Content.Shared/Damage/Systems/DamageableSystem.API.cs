@@ -1,8 +1,9 @@
-using System.Linq;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.FixedPoint;
 using Robust.Shared.Prototypes;
+using System.Collections.Immutable;
+using System.Linq;
 
 namespace Content.Shared.Damage.Systems;
 
@@ -376,9 +377,9 @@ public sealed partial class DamageableSystem
         return damage;
     }
 
-    public void ClearAllDamage(Entity<DamageableComponent?> ent, DamageModel model = DamageModel.All)
+    public void ClearAllDamage(Entity<DamageableComponent?> ent, ImmutableArray<ProtoId<DamageModelPrototype>>? model = null)
     {
-        var ev = new ClearAllDamageEvent(model);
+        var ev = new ClearAllDamageEvent(model ?? ImmutableArray<ProtoId<DamageModelPrototype>>.Empty);
         RaiseLocalEvent(ent, ref ev);
     }
 
@@ -461,12 +462,12 @@ public sealed partial class DamageableSystem
     /// <summary>
     /// Returns whether the entity can be damaged by the given type of damage
     /// </summary>
-    public bool CanBeDamagedBy(Entity<DamageableComponent?> ent, ProtoId<DamageTypePrototype> type, DamageModel model = DamageModel.All)
+    public bool CanBeDamagedBy(Entity<DamageableComponent?> ent, ProtoId<DamageTypePrototype> type, ImmutableArray<ProtoId<DamageModelPrototype>>? model = null)
     {
         if (!_damageableQuery.Resolve(ent, ref ent.Comp, false))
             return false;
 
-        var ev = new GetCanBeDamagedByEvent(type, model);
+        var ev = new GetCanBeDamagedByEvent(type, model ?? ImmutableArray<ProtoId<DamageModelPrototype>>.Empty);
         RaiseLocalEvent(ent, ref ev);
 
         return ev.CanDamage;
@@ -475,26 +476,26 @@ public sealed partial class DamageableSystem
     /// <summary>
     /// Returns whether the entity can be damaged by the given type of damage
     /// </summary>
-    public bool CanBeDamagedBy(Entity<DamageableComponent?> ent, HashSet<ProtoId<DamageContainerPrototype>> containers, DamageModel model = DamageModel.All)
+    public bool CanBeDamagedBy(Entity<DamageableComponent?> ent, HashSet<ProtoId<DamageContainerPrototype>> containers, ImmutableArray<ProtoId<DamageModelPrototype>>? model = null)
     {
         if (!_damageableQuery.Resolve(ent, ref ent.Comp, false))
             return false;
 
-        var ev = new GetCanBeDamagedByContainerEvent(containers, model);
+        var ev = new GetCanBeDamagedByContainerEvent(containers, model ?? ImmutableArray<ProtoId<DamageModelPrototype>>.Empty);
         RaiseLocalEvent(ent, ref ev);
 
         return ev.CanDamage;
     }
 
     /// <summary>
-    /// Returns the <see cref="DamageModel"/> an entity is using, <see cref="DamageModel.None"/> if it can't take damage.
+    /// Returns the id for <see cref="DamageModelPrototype"/> that an entity is using, <see langword="null"/> if it can't take damage.
     /// </summary>
-    public DamageModel GetDamageModel(Entity<DamageableComponent?> ent)
+    public ImmutableArray<ProtoId<DamageModelPrototype>> GetDamageModel(Entity<DamageableComponent?> ent)
     {
         if (!_damageableQuery.Resolve(ent, ref ent.Comp, false))
-            return DamageModel.None;
+            return ImmutableArray<ProtoId<DamageModelPrototype>>.Empty;
 
-        var ev = new GetDamageModelEvent();
+        var ev = new GetDamageModelEvent(ImmutableArray<ProtoId<DamageModelPrototype>>.Empty);
         RaiseLocalEvent(ent, ref ev);
 
         return ev.Model;

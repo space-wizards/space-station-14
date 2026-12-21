@@ -1,5 +1,6 @@
 using Content.Shared.Damage.Components;
 using Content.Shared.FixedPoint;
+using Robust.Shared.Prototypes;
 
 namespace Content.Shared.Damage.Systems;
 
@@ -8,8 +9,10 @@ namespace Content.Shared.Damage.Systems;
 /// </summary>
 public sealed partial class InjurableSystem : DamageModelSystemBase<InjurableComponent>
 {
-    public override DamageModel SystemModel => DamageModel.Injurable;
+    /// <inheritdoc/>
+    public override ProtoId<DamageModelPrototype> SystemModel => "Injurable";
 
+    /// <inheritdoc/>
     protected override void OnDamageDealt(Entity<InjurableComponent> ent, ref DamageDealtEvent args)
     {
         var damageDone = new DamageSpecifier();
@@ -36,17 +39,19 @@ public sealed partial class InjurableSystem : DamageModelSystemBase<InjurableCom
             Damageable.OnEntityDamageChanged((ent, damageable), damageDone, args.InterruptsDoAfters, args.Origin);
     }
 
+    /// <inheritdoc/>
     protected override void OnClearAllDamage(Entity<InjurableComponent> ent, ref ClearAllDamageEvent args)
     {
-        if ((args.Model & SystemModel) == 0)
+        if ((args.Model.Contains(SystemModel)))
             return;
 
         Damageable.SetAllDamage(ent.Owner, FixedPoint2.Zero);
     }
 
+    /// <inheritdoc/>
     protected override void CanBeDamagedBy(Entity<InjurableComponent> ent, ref GetCanBeDamagedByEvent args)
     {
-        if ((args.Model & SystemModel) == 0)
+        if (!args.Model.Contains(SystemModel))
             return;
 
         args = args with { CanDamage = args.CanDamage || Damageable.SupportsType(ent.Comp.DamageContainer, args.Type) };
@@ -54,15 +59,16 @@ public sealed partial class InjurableSystem : DamageModelSystemBase<InjurableCom
 
     protected override void CanBeDamagedBy(Entity<InjurableComponent> ent, ref GetCanBeDamagedByContainerEvent args)
     {
-        if ((args.Model & SystemModel) == 0)
+        if (!args.Model.Contains(SystemModel))
             return;
 
         args = args with { CanDamage = args.CanDamage || ent.Comp.DamageContainer != null && args.Containers.Contains(ent.Comp.DamageContainer.Value) };
     }
 
+    /// <inheritdoc/>
     protected override void CopyDamageableComponent(Entity<InjurableComponent> source, ref DamageModelCloningEvent args)
     {
-        if ((args.Model & SystemModel) == 0)
+        if (!args.Model.Contains(SystemModel))
             return;
 
         var cloneComp = EnsureComp<InjurableComponent>(args.CloneUid);

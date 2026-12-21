@@ -232,7 +232,7 @@ public sealed partial class ExplosionSystem
 
         if (!_damageableQuery.TryComp(uid, out var damageable)
             || totalDamageTarget == FixedPoint2.MaxValue
-            || _damageableSystem.GetDamageModel(uid) == DamageModel.None)
+            || _damageableSystem.GetDamageModel(uid).Length == 0)
         {
             for (var i = 0; i < explosionTolerance.Length; i++)
             {
