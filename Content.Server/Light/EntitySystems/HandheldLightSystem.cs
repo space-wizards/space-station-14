@@ -59,9 +59,9 @@ public sealed partial class HandheldLightSystem : SharedHandheldLightSystem
     }
 
     [SubscribeLocalEvent]
-    private void OnGetActions(EntityUid uid, HandheldLightComponent component, GetItemActionsEvent args)
+    private void OnGetActions(Entity<HandheldLightComponent> ent, ref GetItemActionsEvent args)
     {
-        args.AddAction(ref component.ToggleActionEntity, component.ToggleAction);
+        args.AddAction(ref ent.Comp.ToggleActionEntity, ent.Comp.ToggleAction);
     }
 
     [SubscribeLocalEvent]
@@ -95,9 +95,10 @@ public sealed partial class HandheldLightSystem : SharedHandheldLightSystem
     }
 
     [SubscribeLocalEvent]
-    private void OnShutdown(EntityUid uid, HandheldLightComponent component, ref ComponentShutdown args)
+    private void OnShutdown(Entity<HandheldLightComponent> ent, ref ComponentShutdown args)
     {
-        _actions.RemoveAction(component.ToggleActionEntity);
+        TurnOff(ent, false);
+        _actions.RemoveAction(ent.Comp.ToggleActionEntity);
     }
 
     private byte? GetLevel(Entity<HandheldLightComponent> ent, float? charge = null)
@@ -122,7 +123,7 @@ public sealed partial class HandheldLightSystem : SharedHandheldLightSystem
     [SubscribeLocalEvent]
     private void OnRemove(Entity<HandheldLightComponent> ent, ref ComponentRemove args)
     {
-        TurnOff(ent, false);
+        _activeLights.Remove(ent);
     }
 
     [SubscribeLocalEvent]
@@ -190,9 +191,6 @@ public sealed partial class HandheldLightSystem : SharedHandheldLightSystem
         SetActivated(ent, false, ent, makeNoise);
         _activeLights.Remove(ent);
 
-        if (_powerCell.TryGetBatteryFromSlotOrEntity(ent.Owner, out var battery))
-            _battery.RefreshChargeRate(battery.Value.AsNullable());
-
         return true;
     }
 
@@ -221,7 +219,9 @@ public sealed partial class HandheldLightSystem : SharedHandheldLightSystem
         _lights.SetEnabled(uid, true, pointLightComponent);
         SetActivated(uid, true, component, true);
         _activeLights.Add(uid);
-        _battery.RefreshChargeRate(battery.Value.AsNullable());
+
+        // Update light cone immediately
+        TryUpdate(uid);
 
         return true;
     }
@@ -234,6 +234,7 @@ public sealed partial class HandheldLightSystem : SharedHandheldLightSystem
             return;
         }
 
+        // Kick self-recharging cells
         _battery.TrySetChargeCooldown(battery.Value.Owner);
 
         var appearanceComponent = EntityManager.GetComponentOrNull<AppearanceComponent>(uid);
