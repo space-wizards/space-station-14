@@ -379,7 +379,7 @@ public sealed partial class DamageableSystem
 
     public void ClearAllDamage(Entity<DamageableComponent?> ent, ImmutableArray<ProtoId<DamageModelPrototype>>? model = null)
     {
-        var ev = new ClearAllDamageEvent(model ?? ImmutableArray<ProtoId<DamageModelPrototype>>.Empty);
+        var ev = new ClearAllDamageEvent(model ?? AllDamageModels);
         RaiseLocalEvent(ent, ref ev);
     }
 
@@ -467,7 +467,7 @@ public sealed partial class DamageableSystem
         if (!_damageableQuery.Resolve(ent, ref ent.Comp, false))
             return false;
 
-        var ev = new GetCanBeDamagedByEvent(type, model ?? ImmutableArray<ProtoId<DamageModelPrototype>>.Empty);
+        var ev = new GetCanBeDamagedByEvent(type, model ?? AllDamageModels);
         RaiseLocalEvent(ent, ref ev);
 
         return ev.CanDamage;
@@ -481,7 +481,7 @@ public sealed partial class DamageableSystem
         if (!_damageableQuery.Resolve(ent, ref ent.Comp, false))
             return false;
 
-        var ev = new GetCanBeDamagedByContainerEvent(containers, model ?? ImmutableArray<ProtoId<DamageModelPrototype>>.Empty);
+        var ev = new GetCanBeDamagedByContainerEvent(containers, model ?? AllDamageModels);
         RaiseLocalEvent(ent, ref ev);
 
         return ev.CanDamage;

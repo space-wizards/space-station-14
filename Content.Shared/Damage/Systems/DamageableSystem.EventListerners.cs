@@ -1,8 +1,9 @@
+using System.Collections.Immutable;
+using System.Linq;
 using Content.Shared.CCVar;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.FixedPoint;
-using Content.Shared.Inventory;
 using Content.Shared.Radiation.Events;
 using Content.Shared.Rejuvenate;
 using Robust.Shared.GameStates;
@@ -12,8 +13,17 @@ namespace Content.Shared.Damage.Systems;
 
 public sealed partial class DamageableSystem
 {
+    public ImmutableArray<ProtoId<DamageModelPrototype>> AllDamageModels
+        = ImmutableArray<ProtoId<DamageModelPrototype>>.Empty;
+
     public override void Initialize()
     {
+        AllDamageModels =
+        [
+            ..ProtoMan.EnumeratePrototypes<DamageModelPrototype>()
+                      .Select(x => new ProtoId<DamageModelPrototype>(x.ID)),
+        ];
+
         RebuildContainerCache();
 
         SubscribeLocalEvent<PrototypesReloadedEventArgs>(OnPrototypesReloaded);
