@@ -1,7 +1,3 @@
-# default value, implying damage model that does not react to damage at all
-- type: damageModel
-  id: None
-
 # entity uses the InjurableSystem damage model
 # and has the InjurableComponent
 - type: damageModel

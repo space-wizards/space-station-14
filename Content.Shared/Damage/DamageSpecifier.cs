@@ -21,10 +21,11 @@ namespace Content.Shared.Damage
     public sealed partial class DamageSpecifier : IEquatable<DamageSpecifier>, IRobustCloneable<DamageSpecifier>
     {
         /// <summary>
-        ///     Main DamageSpecifier dictionary. Most DamageSpecifier functions exist to somehow modifying this.
+        ///     Main DamageSpecifier dictionary. Most DamageSpecifier functions exist to somehow modify this.
         ///     Depending on the damage model used this may only report the current damage and changing
         ///     this value may not reflect dealing or healing damage.
-        ///     Use <see cref="DamageableSystem.TryChangeDamage"/> to actually change the damage of an entity.
+        ///     Use <see cref="DamageableSystem.TryChangeDamage(Entity{DamageableComponent?},DamageSpecifier,bool,bool,EntityUid?,bool)"/>
+        ///     to actually change the current damage of an entity.
         /// </summary>
         [DataField("types")]
         public Dictionary<ProtoId<DamageTypePrototype>, FixedPoint2> DamageDict { get; set; } = new();
