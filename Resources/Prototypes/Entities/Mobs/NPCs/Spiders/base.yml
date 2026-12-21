@@ -18,7 +18,6 @@
         layer:
         - MobLayer
   - type: ToolRefinable
-    gib: true
     refineResult:
     - id: FoodMeatSpider
       amount: 2

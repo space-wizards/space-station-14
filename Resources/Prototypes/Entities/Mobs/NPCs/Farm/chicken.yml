@@ -57,7 +57,6 @@
       Dead:
         Base: dead-0
   - type: ToolRefinable
-    gib: true
     refineResult:
     - id: FoodMeatChicken
       amount: 1

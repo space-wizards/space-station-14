@@ -271,7 +271,6 @@
       Thirst:
         prototype: NormalSatiationThirst
   - type: ToolRefinable
-    gib: true
     refineResult:
     - id: FoodMeatRat
       amount: 1

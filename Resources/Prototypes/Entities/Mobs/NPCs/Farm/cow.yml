@@ -50,7 +50,6 @@
     emptyMessage: udder-system-dry
     successMessage: udder-system-success
   - type: ToolRefinable
-    gib: true
     refineResult:
     - id: FoodMeat
       amount: 5

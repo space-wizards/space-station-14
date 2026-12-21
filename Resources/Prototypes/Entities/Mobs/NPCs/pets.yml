@@ -56,7 +56,6 @@
       proper: true
       gender: male
   - type: ToolRefinable
-    gib: true
     refineResult:
     - id: FoodMeatCorgi
       amount: 2
@@ -88,7 +87,6 @@
       Dead:
         Base: old_ian_dead
   - type: ToolRefinable
-    gib: true
     refineResult:
     - id: FoodMeatCorgi
       amount: 2
@@ -310,7 +308,6 @@
       Dead:
         Base: bingus_dead
   - type: ToolRefinable
-    gib: true
     refineResult:
     - id: FoodMeat
       amount: 2
@@ -382,7 +379,6 @@
       Dead:
         Base: mcgriff_dead
   - type: ToolRefinable
-    gib: true
     refineResult:
     - id: FoodMeat
       amount: 2
@@ -432,7 +428,6 @@
       Dead:
         Base: paperwork_dead
   - type: ToolRefinable
-    gib: true
     refineResult:
     - id: FoodMeat
       amount: 3
@@ -482,7 +477,6 @@
       Dead:
         Base: walter_dead
   - type: ToolRefinable
-    gib: true
     refineResult:
     - id: FoodMeat
       amount: 3
@@ -636,7 +630,6 @@
     interactSuccessSound:
       collection: Fox
   - type: ToolRefinable
-    gib: true
     refineResult:
     - id: FoodMeat
       amount: 3
@@ -689,7 +682,6 @@
     interactSuccessSound:
       path: /Audio/Animals/fox_squeak.ogg
   - type: ToolRefinable
-    gib: true
     refineResult:
     - id: FoodMeat
       amount: 1
@@ -868,7 +860,6 @@
       Dead:
         Base: rainbow_baby_slime_dead
   - type: ToolRefinable
-    gib: true
     refineResult:
     - id: FoodMeatSlime
       amount: 1
@@ -990,3 +981,4 @@
   - type: Tag
     tags:
     - CannotSuicide
+

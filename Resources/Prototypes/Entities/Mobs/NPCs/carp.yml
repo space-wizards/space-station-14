@@ -237,7 +237,6 @@
       enum.DamageStateVisualLayers.BaseUnshaded:
         mouth: ""
   - type: ToolRefinable
-    gib: true
     refineResult:
     - id: FoodMeatFish
       amount: 4

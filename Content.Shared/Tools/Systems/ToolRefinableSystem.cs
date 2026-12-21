@@ -182,8 +182,8 @@ public sealed partial class ToolRefinableSystem : EntitySystem
 
         if (component.Gib)
             _gib.Gib(uid);
-
-        _destructible.DestroyEntity(uid);
+        else
+            _destructible.DestroyEntity(uid);
     }
 
     private void SpawnRefinement(List<EntitySpawnEntry> spawnList, EntityUid source, IRobustRandom rng)

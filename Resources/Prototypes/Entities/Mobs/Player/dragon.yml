@@ -123,7 +123,6 @@
     metabolizerTypes: [ Dragon ]
     stages: [ Bloodstream, Digestion ]
   - type: ToolRefinable
-    gib: true
     refineResult:
     - id: FoodMeatDragon
       amount: 2
@@ -220,7 +219,6 @@
       200: Dead
   # less meat spawned since it's a lot easier to kill
   - type: ToolRefinable
-    gib: true
     refineResult:
     - id: FoodMeatDragon
   - type: MeleeWeapon

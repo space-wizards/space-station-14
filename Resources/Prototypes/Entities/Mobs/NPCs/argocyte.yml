@@ -74,7 +74,6 @@
       0: Alive
       30: Dead
   - type: ToolRefinable
-    gib: true
     refineResult:
     - id: FoodMeatXeno
       amount: 1
@@ -109,7 +108,6 @@
       0: Alive
       30: Dead
   - type: ToolRefinable
-    gib: true
     refineResult:
     - id: FoodMeatXeno
       amount: 1
@@ -150,7 +148,6 @@
       0: Alive
       30: Dead
   - type: ToolRefinable
-    gib: true
     refineResult:
     - id: FoodMeatXeno
       amount: 1
@@ -191,7 +188,6 @@
       0: Alive
       60: Dead
   - type: ToolRefinable
-    gib: true
     refineResult:
     - id: FoodMeatXeno
       amount: 2
@@ -218,7 +214,6 @@
       0: Alive
       100: Dead
   - type: ToolRefinable
-    gib: true
     refineResult:
     - id: FoodMeatXeno
       amount: 2
@@ -246,7 +241,6 @@
       0: Alive
       100: Dead
   - type: ToolRefinable
-    gib: true
     refineResult:
     - id: FoodMeatXeno
       amount: 2
@@ -276,7 +270,6 @@
       0: Alive
       100: Dead
   - type: ToolRefinable
-    gib: true
     refineResult:
     - id: FoodMeatXeno
       amount: 2
@@ -309,7 +302,6 @@
       0: Alive
       150: Dead
   - type: ToolRefinable
-    gib: true
     refineResult:
     - id: FoodMeatXeno
       amount: 2
@@ -340,7 +332,6 @@
       0: Alive
       150: Dead
   - type: ToolRefinable
-    gib: true
     refineResult:
     - id: FoodMeatXeno
       amount: 2
@@ -373,7 +364,6 @@
       0: Alive
       300: Dead
   - type: ToolRefinable
-    gib: true
     refineResult:
     - id: FoodMeatXeno
       amount: 3

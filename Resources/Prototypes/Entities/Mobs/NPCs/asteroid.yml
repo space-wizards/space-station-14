@@ -87,7 +87,6 @@
     - FootstepSound
   - type: NoSlip
   - type: ToolRefinable
-    gib: true
     refineResult:
     - id: FoodMeatGoliath
       amount: 3

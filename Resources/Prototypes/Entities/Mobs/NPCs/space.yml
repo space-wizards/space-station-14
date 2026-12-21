@@ -96,7 +96,6 @@
       Dead:
         Base: bear_dead
   - type: ToolRefinable
-    gib: true
     refineResult:
     - id: FoodMeatBear
       amount: 3
@@ -167,7 +166,6 @@
   - type: ReplacementAccent
     accent: kangaroo
   - type: ToolRefinable
-    gib: true
     refineResult:
     - id: FoodMeat
       amount: 1
@@ -212,7 +210,6 @@
       Dead:
         Base: spacespider_dead
   - type: ToolRefinable
-    gib: true
     refineResult:
     - id: FoodMeatSpider
       amount: 2

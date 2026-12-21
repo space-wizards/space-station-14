@@ -51,7 +51,6 @@
   - type: Extractable
     grindableSolutionName: food
   - type: ToolRefinable
-    gib: true
     refineResult:
     - id: FoodMeatSlime
   - type: MeleeWeapon

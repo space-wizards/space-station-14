@@ -124,7 +124,6 @@
   - type: Extractable
     grindableSolutionName: food
   - type: ToolRefinable
-    gib: true
     refineResult:
     - id: FoodMeatSlime
       amount: 2
