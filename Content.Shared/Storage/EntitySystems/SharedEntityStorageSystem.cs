@@ -9,6 +9,7 @@ using Content.Shared.Input;
 using Content.Shared.Interaction;
 using Content.Shared.Lock;
 using Content.Shared.Movement.Events;
+using Content.Shared.Players.RateLimiting;
 using Content.Shared.Popups;
 using Content.Shared.Storage.Components;
 using Content.Shared.Tools.Systems;
@@ -44,6 +45,7 @@ public abstract partial class SharedEntityStorageSystem : EntitySystem
     [Dependency] private WeldableSystem _weldable = default!;
     [Dependency] private EntityWhitelistSystem _whitelistSystem = default!;
     [Dependency] private ActionBlockerSystem _actionBlocker = default!;
+    [Dependency] private SharedPlayerRateLimitManager _rateLimit = default!;
 
     [Dependency] private EntityQuery<EntityStorageComponent> _storageQuery = default!;
 
@@ -210,25 +212,56 @@ public abstract partial class SharedEntityStorageSystem : EntitySystem
         if (playerSession?.AttachedEntity is not { Valid: true } player || !Exists(player))
             return false;
 
+        if (!coordinates.IsValid(EntityManager))
+        {
+            Log.Info($"Invalid Coordinates: client={playerSession}, coords={coordinates}");
+            return true;
+        }
+
+        if (_rateLimit.CountAction(playerSession, "Interaction") != RateLimitStatus.Allowed)
+            return true;
+
         if (!_actionBlocker.CanComplexInteract(player))
             return false;
 
-        var entities = _lookup.GetEntitiesIntersecting(coordinates,
-            LookupFlags.Approximate | LookupFlags.Dynamic | LookupFlags.Sundries
+        var entities = _lookup.GetEntitiesInRange(coordinates,
+            .18f,
+            LookupFlags.Uncontained
         );
+
+        EntityUid? toToggle = null;
+        EntityStorageComponent? comp = null;
+        float? toggleDistance = null;
 
         foreach (var uid in entities)
         {
-            if (!_storageQuery.TryComp(uid, out var comp))
+            if (!_storageQuery.TryComp(uid, out var curComp))
                 continue;
 
             if (!_actionBlocker.CanInteract(player, uid)
                 || !_interaction.InRangeAndAccessible(player, uid))
                 continue;
 
-            ToggleOpen(player, uid, comp);
+            if ((!coordinates.TryDistance(EntityManager, Transform(uid).Coordinates, out var curDistance)
+                 || curDistance > toggleDistance)
+                 && toggleDistance != null)
+                continue;
+
+            toggleDistance = curDistance;
+            toToggle = uid;
+            comp =  curComp;
+        }
+
+        if (toToggle is null || comp is null)
+            return false;
+
+        if (IsClientSide(toToggle.Value))
+        {
+            Log.Warning($"Client sent interaction with client-side entity. Session={playerSession}, Uid={toToggle.Value}");
             return false;
         }
+
+        ToggleOpen(player, toToggle.Value, comp);
 
         return false;
     }
