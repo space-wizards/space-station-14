@@ -9,7 +9,7 @@ namespace Content.Shared.Damage.Systems;
 /// </summary>
 public sealed partial class InjurableSystem : DamageModelSystemBase<InjurableComponent>
 {
-    private static readonly ProtoId<DamageModelPrototype> ModelId = "Injurable"; // for validation
+    public static readonly ProtoId<DamageModelPrototype> ModelId = "Injurable"; // for validation
 
     /// <inheritdoc/>
     public override ProtoId<DamageModelPrototype> SystemModel => ModelId;
