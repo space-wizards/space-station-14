@@ -75,6 +75,7 @@ public abstract partial class DamageModelSystemBase<T> : DamageModelSystemBase
     /// </summary>
     /// <remarks>
     /// May be called somewhat frequently, use caching as needed.
+    /// null values should return true.
     /// </remarks>
     protected virtual void CanBeDamagedBy(Entity<T> ent, ref GetCanBeDamagedByEvent args) { }
 
@@ -83,6 +84,7 @@ public abstract partial class DamageModelSystemBase<T> : DamageModelSystemBase
     /// </summary>
     /// <remarks>
     /// May be called somewhat frequently, use caching as needed.
+    /// null lists should return true.
     /// </remarks>
     protected virtual void CanBeDamagedBy(Entity<T> ent, ref GetCanBeDamagedByContainerEvent args) { }
 
