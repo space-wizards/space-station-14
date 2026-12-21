@@ -13,16 +13,15 @@ namespace Content.Shared.Damage.Systems;
 
 public sealed partial class DamageableSystem
 {
+    /// <summary>
+    /// List of all damage models that are registered.
+    /// </summary>
     public ImmutableArray<ProtoId<DamageModelPrototype>> AllDamageModels
         = ImmutableArray<ProtoId<DamageModelPrototype>>.Empty;
 
     public override void Initialize()
     {
-        AllDamageModels =
-        [
-            ..ProtoMan.EnumeratePrototypes<DamageModelPrototype>()
-                      .Select(x => new ProtoId<DamageModelPrototype>(x.ID)),
-        ];
+        RebuildDamageModelsCache();
 
         RebuildContainerCache();
 
@@ -132,10 +131,22 @@ public sealed partial class DamageableSystem
 
     private void OnPrototypesReloaded(PrototypesReloadedEventArgs ev)
     {
+        if (ev.WasModified<DamageModelPrototype>())
+            RebuildDamageModelsCache();
+
         if (!ev.WasModified<DamageContainerPrototype>() && !ev.WasModified<DamageGroupPrototype>())
             return;
 
         RebuildContainerCache();
+    }
+
+    private void RebuildDamageModelsCache()
+    {
+        AllDamageModels =
+        [
+            ..ProtoMan.EnumeratePrototypes<DamageModelPrototype>()
+                      .Select(x => new ProtoId<DamageModelPrototype>(x.ID)),
+        ];
     }
 
     private void RebuildContainerCache()
