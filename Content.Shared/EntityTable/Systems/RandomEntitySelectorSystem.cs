@@ -83,13 +83,13 @@ public sealed partial class RandomEntitySelectorSystem : EntitySystem
     {
         foreach (var exclude in excludeComponents)
         {
-            if (prototype.Components.ContainsKey(exclude))
+            if (prototype.HasComp(exclude))
                 return false;
         }
 
         foreach (var require in requireComponents)
         {
-            if (!prototype.Components.ContainsKey(require))
+            if (prototype.HasComp(require))
                 return false;
         }
 
