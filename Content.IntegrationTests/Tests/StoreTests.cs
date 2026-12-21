@@ -1,6 +1,7 @@
 #nullable enable
 using System.Linq;
 using Content.IntegrationTests.Fixtures;
+using Content.IntegrationTests.Fixtures.Attributes;
 using Content.Server.PDA.Ringer;
 using Content.Server.Traitor.Uplink;
 using Content.Shared.FixedPoint;
@@ -16,6 +17,12 @@ namespace Content.IntegrationTests.Tests;
 
 public sealed class StoreTests : GameTest
 {
+    [SidedDependency(Side.Server)] private readonly SharedStoreSystem _store = default!;
+    [SidedDependency(Side.Server)] private readonly UplinkSystem _uplink = default!;
+    [SidedDependency(Side.Server)] private readonly RingerSystem _ringer = default!;
+    [SidedDependency(Side.Server)] private readonly InventorySystem _inventory = default!;
+    [SidedDependency(Side.Server)] private readonly SharedMindSystem _mind = default!;
+
     [TestPrototypes]
     private const string Prototypes = @"
 - type: entity
@@ -39,41 +46,30 @@ public sealed class StoreTests : GameTest
         var serverRandom = Server.ResolveDependency<IRobustRandom>();
         serverRandom.SetSeed(534);
 
-        var mapSystem = Server.System<SharedMapSystem>();
+        EntityUid human;
+        EntityUid uniform;
+        EntityUid pda;
 
-        Assume.That(mapSystem.IsInitialized(TestMap.MapId));
-
-        EntityUid human = default;
-        EntityUid uniform = default;
-        EntityUid pda = default;
-
-        var uplinkSystem = Server.System<UplinkSystem>();
-        var ringerSystem = Server.System<RingerSystem>();
-
-        var listingPrototypes = SProtoMan.EnumeratePrototypes<ListingPrototype>()
-                                         .ToArray();
-
+        var listingPrototypes = SProtoMan.EnumeratePrototypes<ListingPrototype>().ToArray();
         var coordinates = TestMap.GridCoords;
+
         await Server.WaitAssertion(() =>
         {
-            var invSystem = Server.System<InventorySystem>();
-            var mindSystem = Server.System<SharedMindSystem>();
-
             human = SSpawnAtPosition("MobHuman", coordinates);
             uniform = SSpawnAtPosition("UniformDummy", coordinates);
             pda = SSpawnAtPosition("InventoryPdaDummy", coordinates);
 
-            Assume.That(invSystem.TryEquip(human, uniform, "jumpsuit"));
-            Assume.That(invSystem.TryEquip(human, pda, "id"));
+            Assume.That(_inventory.TryEquip(human, uniform, "jumpsuit"));
+            Assume.That(_inventory.TryEquip(human, pda, "id"));
 
-            var mind = mindSystem.CreateMind(null);
-            mindSystem.TransferTo(mind, human, mind: mind);
+            var mind = _mind.CreateMind(null);
+            _mind.TransferTo(mind, human, mind: mind);
 
             FixedPoint2 originalBalance = 20;
-            uplinkSystem.AddUplink(human, originalBalance, out var notes, pda, true);
+            _uplink.AddUplink(human, originalBalance, out var notes, pda, true);
 
-            Assert.That(notes != null);
-            ringerSystem.TryMatchRingtoneToStore(notes!, out var storeEnt);
+            Assert.That(notes, Is.Not.Null);
+            _ringer.TryMatchRingtoneToStore(notes!, out var storeEnt);
             Assert.That(storeEnt.HasValue);
             var storeComponent = SEntMan.GetComponent<StoreComponent>(storeEnt.Value);
             var discountComponent = SEntMan.GetComponent<StoreDiscountComponent>(storeEnt.Value);
@@ -107,7 +103,7 @@ public sealed class StoreTests : GameTest
             var itemIds = discountedListingItems.Select(x => x.ListingId);
             foreach (var itemId in itemIds)
             {
-                Assert.Multiple(() =>
+                using (Assert.EnterMultipleScope())
                 {
                     storeComponent.RefundAllowed = true;
 
@@ -150,7 +146,7 @@ public sealed class StoreTests : GameTest
                     Assert.That(afterRefundBalance.Value, Is.EqualTo(originalBalance.Value), "Expected refund to return all discounted cost value.");
                     Assert.That(
                         discountComponent.Discounts.First(x => x.ListingId == discountedListingItem.ListingId).Count,
-                        Is.EqualTo(0),
+                        Is.Zero,
                         "Discounted count should still be zero even after refund."
                     );
 
@@ -161,7 +157,7 @@ public sealed class StoreTests : GameTest
                     );
                     var costAfterRefund = discountedListingItem.Cost[UplinkSystem.TelecrystalCurrencyPrototype];
                     Assert.That(costAfterRefund.Value, Is.EqualTo(prototypeCost.Value), "Expected cost after discount refund to be equal to prototype cost.");
-                });
+                }
             }
 
         });
