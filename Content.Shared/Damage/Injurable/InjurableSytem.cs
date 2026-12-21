@@ -62,7 +62,7 @@ public sealed partial class InjurableSystem : DamageModelSystemBase<InjurableCom
         if (!args.Model.Contains(SystemModel))
             return;
 
-        args = args with { CanDamage = args.CanDamage || ent.Comp.DamageContainer != null && args.Containers.Contains(ent.Comp.DamageContainer.Value) };
+        args = args with { CanDamage = args.CanDamage || ent.Comp.DamageContainer == null || args.Containers.Contains(ent.Comp.DamageContainer.Value) };
     }
 
     /// <inheritdoc/>
