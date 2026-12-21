@@ -120,7 +120,7 @@ public sealed partial class DamageableSystem : EntitySystem
         cloneComp.RadiationDamageTypeIDs = new (entity.Comp.RadiationDamageTypeIDs);
         Dirty(clone, cloneComp);
 
-        var ev = new DamageModelCloningEvent(clone, ImmutableArray<ProtoId<DamageModelPrototype>>.Empty);
+        var ev = new DamageModelCloningEvent(clone, AllDamageModels);
         RaiseLocalEvent(entity, ref ev);
     }
 }
