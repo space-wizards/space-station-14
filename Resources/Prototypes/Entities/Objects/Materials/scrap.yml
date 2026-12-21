@@ -68,6 +68,7 @@
           - MachineMask
         layer:
           - MachineLayer
+  - type: Anchorable
 
 - type: entity
   parent: BaseScrap
