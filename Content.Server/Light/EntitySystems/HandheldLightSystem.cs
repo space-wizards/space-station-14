@@ -127,7 +127,7 @@ public sealed partial class HandheldLightSystem : SharedHandheldLightSystem
     [SubscribeLocalEvent]
     private void OnRemove(Entity<HandheldLightComponent> ent, ref ComponentRemove args)
     {
-        _activeLights.Remove(ent);
+        TurnOff(ent);
     }
 
     [SubscribeLocalEvent]
@@ -194,6 +194,10 @@ public sealed partial class HandheldLightSystem : SharedHandheldLightSystem
         _lights.SetEnabled(ent, false, pointLightComponent);
         SetActivated(ent, false, ent, makeNoise);
         _activeLights.Remove(ent);
+
+        if (_powerCell.TryGetBatteryFromSlotOrEntity(ent.Owner, out var battery))
+            _battery.RefreshChargeRate(battery.Value.AsNullable());
+
         return true;
     }
 
@@ -212,9 +216,6 @@ public sealed partial class HandheldLightSystem : SharedHandheldLightSystem
             return false;
         }
 
-        // To prevent having to worry about frame time in here.
-        // Let's just say you need a whole second of charge before you can turn it on.
-        // Simple enough.
         if (component.Wattage > _battery.GetCharge(battery.Value.AsNullable()))
         {
             _audio.PlayPvs(_audio.ResolveSound(component.TurnOnFailSound), uid);
@@ -230,9 +231,8 @@ public sealed partial class HandheldLightSystem : SharedHandheldLightSystem
         return true;
     }
 
-    public void TryUpdate(Entity<HandheldLightComponent> uid)
+    private void TryUpdate(Entity<HandheldLightComponent> uid)
     {
-        var component = uid.Comp;
         if (!_powerCell.TryGetBatteryFromSlotOrEntity(uid.Owner, out var battery))
         {
             TurnOff(uid, false);
@@ -256,9 +256,6 @@ public sealed partial class HandheldLightSystem : SharedHandheldLightSystem
         {
             _appearance.SetData(uid, HandheldLightVisuals.Power, HandheldLightPowerStates.Dying, appearanceComponent);
         }
-
-        //if (component.Activated && !_battery.TryUseCharge(battery.Value.AsNullable(), component.Wattage * frameTime))
-        //    TurnOff(uid, false);
 
         UpdateLevel(uid, currentCharge);
     }

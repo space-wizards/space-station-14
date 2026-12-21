@@ -20,7 +20,6 @@ public abstract partial class SharedHandheldLightSystem : EntitySystem
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
 
-
     [SubscribeLocalEvent]
     private void OnInit(EntityUid uid, HandheldLightComponent component, ComponentInit args)
     {
