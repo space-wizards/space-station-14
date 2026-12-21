@@ -7,7 +7,6 @@ using Content.Shared.FixedPoint;
 using Content.Shared.Mech;
 using Content.Shared.Mech.Components;
 using Content.Shared.Mech.Systems;
-using Content.Shared.Power.EntitySystems;
 using Content.Shared.Repairable;
 using Robust.Server.GameObjects;
 
@@ -18,7 +17,6 @@ public sealed partial class ServerMechSystem : MechSystem
 {
     [Dependency] private ContainerAirSystem _containerAir = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
-    [Dependency] private SharedBatterySystem _battery = default!;
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private DestructibleSystem _destructible = default!;
 
@@ -37,6 +35,9 @@ public sealed partial class ServerMechSystem : MechSystem
             return;
 
         if (!component.EquipmentContainer.ContainedEntities.Contains(equip))
+            return;
+
+        if (!CanServiceMech(uid, args.Actor))
             return;
 
         RemoveEquipment(uid, equip, component);
@@ -67,13 +68,10 @@ public sealed partial class ServerMechSystem : MechSystem
             RaiseLocalEvent(ent, ev);
         }
 
-        var (batteryCharge, batteryMaxCharge) = _battery.GetCharge(uid);
         var integrity = GetMechIntegrity(uid);
-
         var state = new MechBoundUiState
         {
             EquipmentStates = ev.States,
-            Battery = new MechBatteryUiState(batteryCharge, batteryMaxCharge),
             Integrity = integrity
         };
 
