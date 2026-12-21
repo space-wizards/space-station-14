@@ -20,9 +20,10 @@ public sealed partial class PlantHarvestComponent : Component
     public HarvestType HarvestRepeat = HarvestType.NoRepeat;
 
     /// <summary>
-    /// Tools that can optionally be used to harvest the plant
+    /// Tool quality that allows harvesting the plant instead of using bare hands.
     /// </summary>
-    public ProtoId<ToolQualityPrototype> CanHarvestWith = "Slicing";
+    [DataField]
+    public ProtoId<ToolQualityPrototype> HarvestToolQuality = "Slicing";
 }
 
 /// <summary>
