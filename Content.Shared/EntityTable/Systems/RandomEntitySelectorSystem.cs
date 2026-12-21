@@ -89,7 +89,7 @@ public sealed partial class RandomEntitySelectorSystem : EntitySystem
 
         foreach (var require in requireComponents)
         {
-            if (prototype.HasComp(require))
+            if (!prototype.HasComp(require))
                 return false;
         }
 
