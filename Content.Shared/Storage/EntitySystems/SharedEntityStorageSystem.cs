@@ -262,6 +262,7 @@ public abstract partial class SharedEntityStorageSystem : EntitySystem
         }
 
         ToggleOpen(player, toToggle.Value, comp);
+        _interaction.DoContactInteraction(player, toToggle.Value);
 
         return false;
     }
