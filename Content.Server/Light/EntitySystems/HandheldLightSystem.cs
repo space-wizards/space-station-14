@@ -12,7 +12,6 @@ using Content.Shared.PowerCell;
 using Content.Shared.Rounding;
 using Content.Shared.Toggleable;
 using Robust.Shared.Audio.Systems;
-using Robust.Shared.Containers;
 using Robust.Shared.GameStates;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
@@ -44,22 +43,11 @@ public sealed partial class HandheldLightSystem : SharedHandheldLightSystem
     }
 
     [SubscribeLocalEvent]
-    private void OnPowerCellSlotEmpty(Entity<HandheldLightComponent> ent, ref PowerCellSlotEmptyEvent args)
+    private void OnPowerCellChanged(Entity<HandheldLightComponent> ent, ref PowerCellChangedEvent args)
     {
-        TurnOff(ent, false);
-    }
+        if (args.Ejected)
+            TurnOff(ent, false);
 
-    [SubscribeLocalEvent]
-    private void OnEntInserted(Entity<HandheldLightComponent> ent, ref EntInsertedIntoContainerMessage args)
-    {
-        // Not guaranteed to be the correct container for our slot, I don't care.
-        UpdateLevel(ent);
-    }
-
-    [SubscribeLocalEvent]
-    private void OnEntRemoved(Entity<HandheldLightComponent> ent, ref EntRemovedFromContainerMessage args)
-    {
-        // Ditto above
         UpdateLevel(ent);
     }
 
@@ -127,7 +115,7 @@ public sealed partial class HandheldLightSystem : SharedHandheldLightSystem
     [SubscribeLocalEvent]
     private void OnRemove(Entity<HandheldLightComponent> ent, ref ComponentRemove args)
     {
-        TurnOff(ent);
+        TurnOff(ent, false);
     }
 
     [SubscribeLocalEvent]
