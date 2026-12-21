@@ -52,6 +52,13 @@ public sealed partial class HandheldLightSystem : SharedHandheldLightSystem
     }
 
     [SubscribeLocalEvent]
+    private void OnLightToggle(Entity<HandheldLightComponent> ent, ref LightToggleEvent args)
+    {
+        if (_powerCell.TryGetBatteryFromSlotOrEntity(ent.Owner, out var battery))
+            _battery.RefreshChargeRate(battery.Value.AsNullable());
+    }
+
+    [SubscribeLocalEvent]
     private void OnGetActions(EntityUid uid, HandheldLightComponent component, GetItemActionsEvent args)
     {
         args.AddAction(ref component.ToggleActionEntity, component.ToggleAction);
@@ -226,6 +233,8 @@ public sealed partial class HandheldLightSystem : SharedHandheldLightSystem
             TurnOff(uid, false);
             return;
         }
+
+        _battery.TrySetChargeCooldown(battery.Value.Owner);
 
         var appearanceComponent = EntityManager.GetComponentOrNull<AppearanceComponent>(uid);
 
