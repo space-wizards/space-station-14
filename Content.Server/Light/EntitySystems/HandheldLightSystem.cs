@@ -12,6 +12,7 @@ using Content.Shared.Toggleable;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.GameStates;
+using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 
 namespace Content.Server.Light.EntitySystems;
@@ -26,9 +27,11 @@ public sealed partial class HandheldLightSystem : SharedHandheldLightSystem
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedPointLightSystem _lights = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
-    // TODO: Ideally you'd be able to subscribe to power stuff to get events at certain percentages.. or something?
-    // But for now this will be better anyway.
+    private static readonly TimeSpan UpdateInterval = TimeSpan.FromSeconds(1);
+    private TimeSpan _nextUpdate;
+
     private readonly HashSet<Entity<HandheldLightComponent>> _activeLights = new();
 
     [SubscribeLocalEvent]
@@ -141,6 +144,11 @@ public sealed partial class HandheldLightSystem : SharedHandheldLightSystem
     // See BatteryComponent
     public override void Update(float frameTime)
     {
+        if (_timing.CurTime < _nextUpdate)
+            return;
+
+        _nextUpdate = _timing.CurTime + UpdateInterval;
+
         var toRemove = new RemQueue<Entity<HandheldLightComponent>>();
 
         foreach (var handheld in _activeLights)
@@ -154,7 +162,7 @@ public sealed partial class HandheldLightSystem : SharedHandheldLightSystem
             if (Paused(handheld))
                 continue;
 
-            TryUpdate(handheld, frameTime);
+            TryUpdate(handheld);
         }
 
         foreach (var light in toRemove)
@@ -208,7 +216,7 @@ public sealed partial class HandheldLightSystem : SharedHandheldLightSystem
         return true;
     }
 
-    public void TryUpdate(Entity<HandheldLightComponent> uid, float frameTime)
+    public void TryUpdate(Entity<HandheldLightComponent> uid)
     {
         var component = uid.Comp;
         if (!_powerCell.TryGetBatteryFromSlotOrEntity(uid.Owner, out var battery))
@@ -235,8 +243,8 @@ public sealed partial class HandheldLightSystem : SharedHandheldLightSystem
             _appearance.SetData(uid, HandheldLightVisuals.Power, HandheldLightPowerStates.Dying, appearanceComponent);
         }
 
-        if (component.Activated && !_battery.TryUseCharge(battery.Value.AsNullable(), component.Wattage * frameTime))
-            TurnOff(uid, false);
+        //if (component.Activated && !_battery.TryUseCharge(battery.Value.AsNullable(), component.Wattage * frameTime))
+        //    TurnOff(uid, false);
 
         UpdateLevel(uid, currentCharge);
     }
