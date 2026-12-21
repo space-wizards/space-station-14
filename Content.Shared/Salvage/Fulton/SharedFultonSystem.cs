@@ -60,7 +60,7 @@ public abstract partial class SharedFultonSystem : EntitySystem
         private void OnFultonExamine(EntityUid uid, FultonComponent component, ExaminedEvent args)
     {
         if (TryComp<NameIdentifierComponent>(component.Beacon, out var nameIdentifier))
-            args.PushText(Loc.GetString("fulton-stack-examine", ("beacon", nameIdentifier.FullIdentifier)));        
+            args.PushText(Loc.GetString("fulton-stack-examine", ("beacon", nameIdentifier.FullIdentifier)));
     }
 
     private void OnFultonedExamine(EntityUid uid, FultonedComponent component, ExaminedEvent args)
