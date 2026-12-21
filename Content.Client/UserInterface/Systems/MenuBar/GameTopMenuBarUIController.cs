@@ -89,6 +89,5 @@ public sealed partial class GameTopMenuBarUIController : UIController
         GameTopMenuBar.ActionButton.Disabled = !context.FunctionExistsHierarchy(ContentKeyFunctions.OpenActionsMenu);
         GameTopMenuBar.SandboxButton.Disabled = !context.FunctionExistsHierarchy(ContentKeyFunctions.OpenSandboxWindow);
         GameTopMenuBar.EmotesButton.Disabled = !context.FunctionExistsHierarchy(ContentKeyFunctions.OpenEmotesMenu);
-        GameTopMenuBar.UpdateDraw();
     }
 }

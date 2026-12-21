@@ -124,7 +124,8 @@ namespace Content.Client.Input
             ghost.AddFunction(EngineKeyFunctions.MoveLeft);
             ghost.AddFunction(EngineKeyFunctions.MoveRight);
             ghost.AddFunction(EngineKeyFunctions.Walk);
-
+            ghost.AddFunction(ContentKeyFunctions.AltActivateItemInWorld);
+            ghost.AddFunction(ContentKeyFunctions.OpenCharacterMenu);
         }
     }
 }
