@@ -42,7 +42,7 @@ public sealed partial class InjurableSystem : DamageModelSystemBase<InjurableCom
     /// <inheritdoc/>
     protected override void OnClearAllDamage(Entity<InjurableComponent> ent, ref ClearAllDamageEvent args)
     {
-        if ((args.Model.Contains(SystemModel)))
+        if (!args.Model.Contains(SystemModel))
             return;
 
         Damageable.SetAllDamage(ent.Owner, FixedPoint2.Zero);
