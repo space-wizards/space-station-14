@@ -219,6 +219,7 @@
   id: BaseSlicingRefinableButchering
   components:
   - type: ToolRefinable
+    gib: true
     verbText: refined-butchered-verb-name
     tooltipQualityHint: tool-refinable-component-hint-butchering
 
