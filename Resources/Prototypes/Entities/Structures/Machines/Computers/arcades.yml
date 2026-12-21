@@ -46,8 +46,8 @@
     sound:
       collection: ArcadeNoise
       params:
-        volume: -8
-        maxDistance: 10
+        volume: -12
+        maxDistance: 3
         variation: 0.05
 
 - type: entity

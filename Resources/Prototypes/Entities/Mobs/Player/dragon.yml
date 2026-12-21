@@ -10,7 +10,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: Blood
-        Quantity: 650
+        Quantity: 1300
   - type: GhostRole
     allowMovement: true
     allowSpeech: true

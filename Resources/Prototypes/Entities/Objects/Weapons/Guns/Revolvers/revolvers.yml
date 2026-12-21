@@ -30,6 +30,8 @@
     - SemiAuto
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/revolver.ogg
+      params:
+        variation: 0.075
   - type: UseDelay
     delay: 0.66
   - type: ContainerContainer
@@ -67,6 +69,10 @@
       shader: unshaded
   - type: Gun
     fireRate: 2
+    soundGunshot:
+      path: /Audio/Weapons/Guns/Gunshots/revolver.ogg
+      params:
+        variation: 0.075
   - type: RevolverAmmoProvider
     capacity: 5
     chambers: [ True, True, True, True, True ]
@@ -91,6 +97,11 @@
     sprite: Objects/Weapons/Guns/Revolvers/inspector.rsi
   - type: Item
     storedOffset: 0,-2
+  - type: Gun
+    soundGunshot:
+      path: /Audio/Weapons/Guns/Gunshots/revolver.ogg
+      params:
+        variation: 0.075
   - type: RevolverAmmoProvider
     capacity: 6
     chambers: [ True, True, True, True, True, True ]
@@ -115,6 +126,8 @@
     fireRate: 3
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/mateba.ogg
+      params:
+        variation: 0.075
 
 - type: entity
   parent: WeaponRevolverMateba
@@ -144,7 +157,8 @@
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/revolver.ogg
       params:
-        volume: 2.25
+        variation: 0.075
+        volume: 2.25 #99% sure this literally doesnt work but im just gonna leave it for now.
   - type: StaticPrice
     price: 1500 # Botany can shit these out like candy, but let's see how it goes
 
@@ -189,4 +203,3 @@
     capacity: 5
     chambers: [ null, null, null, null, null ]
     ammoSlots: [ null, null, null, null, null ]
-

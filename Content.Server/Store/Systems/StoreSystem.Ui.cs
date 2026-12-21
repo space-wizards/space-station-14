@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Content.Server.Actions;
 using Content.Server.Administration.Logs;
@@ -199,6 +200,18 @@ public sealed partial class StoreSystem
                 return;
             }
 
+            // Make sure any upgrades further in the chain have the correct action entity to upgrade.
+            if (listing.ProductUpgradeId != null)
+            {
+                foreach (var nextUpgrade in component.FullListingsCatalog)
+                {
+                    if (listing.ProductUpgradeId == nextUpgrade.ID && nextUpgrade.ProductActionEntity == null)
+                    {
+                        nextUpgrade.ProductActionEntity = upgradeActionId;
+                    }
+                }
+            }
+
             listing.ProductActionEntity = upgradeActionId;
 
             if (upgradeActionId != null)
@@ -218,20 +231,12 @@ public sealed partial class StoreSystem
             component.RefundAllowed = false;
         }
 
-        //log dat shit.
         var logImpact = LogImpact.Low;
         var logExtraInfo = "";
-        if (component.ExpectedFaction?.Count > 0 && !_npcFaction.IsMemberOfAny(buyer, component.ExpectedFaction))
+        if (GetExtraLogInfo((uid, component), buyer, out var extraInfo, out var extraLogImpact))
         {
-            logImpact = LogImpact.High;
-            logExtraInfo = ", but was not from an expected faction";
-
-            _mindShield.GetMindshieldStatus(buyer, out var isMindshielded, out _);
-            if (isMindshielded)
-            {
-                logImpact = LogImpact.Extreme;
-                logExtraInfo += " while also possessing a mindshield";
-            }
+            logImpact = extraLogImpact.Value;
+            logExtraInfo = extraInfo;
         }
 
         _admin.Add(LogType.StorePurchase,
@@ -292,8 +297,52 @@ public sealed partial class StoreSystem
             amountRemaining -= value * amountToSpawn;
         }
 
+        var logImpact = LogImpact.Low;
+        var logExtraInfo = "";
+
+        if (component.AccountOwner != null && Mind.TryGetMind(buyer, out var buyerMind, out _) && component.AccountOwner != buyerMind)
+        {
+            logImpact = LogImpact.Medium;
+            logExtraInfo += $" belonging to {ToPrettyString(component.AccountOwner):player}";
+        }
+
+        if (GetExtraLogInfo((uid, component), buyer, out var extraInfo, out var extraLogImpact))
+        {
+            logExtraInfo += extraInfo;
+            logImpact = extraLogImpact.Value;
+        }
+
+        _admin.Add(LogType.StoreWithdrawal,
+            logImpact,
+            $"{ToPrettyString(buyer):player} withdrew {msg.Amount} {msg.Currency} from {ToPrettyString(uid)}{logExtraInfo}.");
+
         component.Balance[msg.Currency] -= msg.Amount;
         UpdateUserInterface(buyer, uid, component);
+    }
+
+    private bool GetExtraLogInfo(Entity<StoreComponent> ent,
+        EntityUid buyer,
+        [NotNullWhen(true)] out string? logExtraInfo,
+        [NotNullWhen(true)] out LogImpact? logImpact)
+    {
+        logExtraInfo = null;
+        logImpact = null;
+        if (ent.Comp.ExpectedFaction?.Count > 0 && !_npcFaction.IsMemberOfAny(buyer, ent.Comp.ExpectedFaction))
+        {
+            logImpact = LogImpact.High;
+            logExtraInfo = ", but was not from an expected faction";
+
+            _mindShield.GetMindshieldStatus(buyer, out var isMindshielded, out _);
+            if (isMindshielded)
+            {
+                logImpact = LogImpact.Extreme;
+                logExtraInfo += " while also possessing a mindshield";
+            }
+
+            return true;
+        }
+
+        return false;
     }
 
     private void OnRequestRefund(EntityUid uid, StoreComponent component, StoreRequestRefundMessage args)

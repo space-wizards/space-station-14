@@ -1142,14 +1142,9 @@ namespace Content.Server.Database
 
             var date = DateTime.UtcNow.Subtract(TimeSpan.FromDays(days));
 
-            await foreach (var log in db.DbContext.UploadedResourceLog
-                               .Where(l => date > l.Date)
-                               .AsAsyncEnumerable())
-            {
-                db.DbContext.UploadedResourceLog.Remove(log);
-            }
-
-            await db.DbContext.SaveChangesAsync();
+            await db.DbContext.UploadedResourceLog
+                .Where(x => date > x.Date)
+                .ExecuteDeleteAsync();
         }
 
         #endregion
