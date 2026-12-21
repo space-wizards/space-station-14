@@ -263,19 +263,21 @@ public sealed partial class ActionUIController : UIController, IOnStateChanged<G
 
     private void InsertByPriority(Entity<ActionComponent> action)
     {
-        for (var i = 0; i < _actions.Count; i++)
+        // Players can rearrange the bar, so it isn't necessarily sorted.
+        // Search from the end so we always go after every action of equal or lower priority value.
+        for (var i = _actions.Count - 1; i >= 0; i--)
         {
             if (_actionsSystem?.GetAction(_actions[i], false) is not { } existing)
                 continue;
 
-            if (existing.Comp.Priority <= action.Comp.Priority)
+            if (existing.Comp.Priority > action.Comp.Priority)
                 continue;
 
-            _actions.Insert(i, action);
+            _actions.Insert(i + 1, action);
             return;
         }
 
-        _actions.Add(action);
+        _actions.Insert(0, action);
     }
 
     private void OnActionRemoved(EntityUid actionId)
