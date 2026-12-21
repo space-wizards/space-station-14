@@ -17,6 +17,9 @@ public sealed partial class SolutionItemSlotAppearanceSystem : EntitySystem
     [Dependency] private SharedSolutionContainerSystem _solutionContainer = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
 
+    /// <summary>
+    /// Update appearance of the device on startup.
+    /// </summary>
     [SubscribeLocalEvent]
     private void OnStartup(Entity<SolutionAppearanceComponent> ent, ref ComponentStartup args)
     {
@@ -27,6 +30,9 @@ public sealed partial class SolutionItemSlotAppearanceSystem : EntitySystem
         }
     }
 
+    /// <summary>
+    /// Update appearance of the device after inseartion of new solution into device.
+    /// </summary>
     [SubscribeLocalEvent]
     private void OnEntGotInsertedIntoContainer(Entity<SolutionAppearanceComponent> ent, ref EntGotInsertedIntoContainerMessage args)
     {
@@ -34,6 +40,9 @@ public sealed partial class SolutionItemSlotAppearanceSystem : EntitySystem
         UpdateAppearance(ent);
     }
 
+    /// <summary>
+    /// Update appearance of the device after removal of solution from device.
+    /// </summary>
     [SubscribeLocalEvent]
     private void OnEntGotRemovedFromContainer(Entity<SolutionAppearanceComponent> ent, ref EntGotRemovedFromContainerMessage args)
     {
@@ -45,12 +54,19 @@ public sealed partial class SolutionItemSlotAppearanceSystem : EntitySystem
         _appearance.SetData(args.Container.Owner, SolutionContainerVisuals.FillFraction, 0f);
     }
 
+    /// <summary>
+    /// Update appearance after solution changes inside the device.
+    /// </summary>
     [SubscribeLocalEvent]
-    private void OnSolutionContainerChanged(Entity<SolutionAppearanceComponent> ent, ref SolutionChangedEvent args)
+    private void OnSolutionChanged(Entity<SolutionAppearanceComponent> ent, ref SolutionChangedEvent args)
     {
         UpdateAppearance(ent, args.Solution);
     }
 
+
+    /// <summary>
+    /// Check if the given container ID is valid for relaying solution visuals.
+    /// </summary>
     [SubscribeLocalEvent]
     private void OnIsValidSolutionContainer(Entity<SolutionItemSlotAppearanceComponent> ent, ref IsValidSolutionContainerEvent args)
     {
