@@ -18,13 +18,19 @@ public sealed partial class AnomalyForceBehaviourRuleSystem : StationEventSystem
     {
         base.Started(ent, ref args);
 
+        var behaviourToSet = ent.Comp1.BehaviourToSet;
+
         var anomalies = Station.GetEntitiesWithComponentOnStation<AnomalyComponent>(false);
         var needToPick = ent.Comp1.AnomalyCount;
         while (needToPick > 0 && anomalies.Count > 0)
         {
             var picked = _random.Pick(anomalies);
-            _anomaly.SetBehavior(picked, ent.Comp1.BehaviourToSet);
-            needToPick--;
+            if (picked.Comp.CurrentBehavior != behaviourToSet)
+            {
+                _anomaly.SetBehavior(picked, behaviourToSet);
+                needToPick--;
+            }
+
             anomalies.Remove(picked);
         }
     }
