@@ -29,7 +29,7 @@ public sealed class LatheRecipeCostTest : GameTest
             {
                 if (recipe.IgnoreArbitrage)
                     continue;
-                
+
                 var resultPrice = Math.Round(_price.GetLatheRecipePrice(recipe));
                 var matPrice = 0.0;
                 bool ignoreRecipe = false;

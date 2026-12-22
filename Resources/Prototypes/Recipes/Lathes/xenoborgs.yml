@@ -29,6 +29,7 @@
   result: XenoborgExtractorFlatpack
   materials:
     Steel: 1000
+  ignoreArbitrage: true
 
 # xenoborgs
 
