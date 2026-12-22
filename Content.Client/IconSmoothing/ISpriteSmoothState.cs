@@ -49,7 +49,10 @@ public partial interface ISpriteSmoothState
             entity.Comp.LayerSetShader(LayerKey, Shader);
     }
 
-    IEnumerable<SpriteLayer> EnumerateStates(HashSet<string>?[] layers, Entity<SpriteComponent> entity, SpriteSystem sprite);
+    /// <summary>
+    /// Gets the states our layers should have.
+    /// </summary>
+    IEnumerable<SpriteLayer> EnumerateStates(HashSet<string>?[] layers, Direction facing, Entity<SpriteComponent> entity, SpriteSystem sprite);
 }
 
 /// <summary>

@@ -99,26 +99,26 @@ public sealed partial class IconSmoothSystem : EntitySystem
             || !EnsureComp<IconSmoothGridComponent>(grid, out var iconGrid))
         {
             Array.Clear(_adjacentKeys);
-            ApplyStates((entity, entity.Comp, sprite));
+            ApplyStates((entity, entity.Comp, sprite), xform.LocalRotation.GetCardinalDir());
             return;
         }
 
         var tile = _map.TileIndicesFor(grid, mapGrid, xform.Coordinates);
         PopulateAdjacentKeys((grid, iconGrid, mapGrid), xform.LocalRotation, tile);
-        ApplyStates((entity, entity.Comp, sprite));
+        ApplyStates((entity, entity.Comp, sprite), xform.LocalRotation.GetCardinalDir());
     }
 
-    private void ApplyStates(Entity<IconSmoothComponent, SpriteComponent> entity)
+    private void ApplyStates(Entity<IconSmoothComponent, SpriteComponent> entity, Direction facing)
     {
         foreach (var spriteSmooth in entity.Comp1.States)
         {
-            ApplyState((entity, entity.Comp2), spriteSmooth);
+            ApplyState((entity, entity.Comp2), spriteSmooth, facing);
         }
     }
 
-    private void ApplyState<T>(Entity<SpriteComponent> entity, T smoothState) where T : ISpriteSmoothState
+    private void ApplyState<T>(Entity<SpriteComponent> entity, T smoothState, Direction facing) where T : ISpriteSmoothState
     {
-        foreach (var (key, state) in smoothState.EnumerateStates(_adjacentKeys, entity, _sprite))
+        foreach (var (key, state) in smoothState.EnumerateStates(_adjacentKeys, facing, entity, _sprite))
         {
             _sprite.LayerSetRsiState(entity.AsNullable(), key, state);
         }
@@ -140,7 +140,7 @@ public sealed partial class IconSmoothSystem : EntitySystem
         var xform = Transform(entity);
 
         if (enabled)
-            AddTile((entity, entity.Comp, xform), entity.Comp.Key, update);
+            AddTile((entity, entity.Comp, xform), GetTileKey(entity.Comp, xform), update);
         else
             RemoveTile((entity, entity.Comp, xform), update);
     }
@@ -182,6 +182,25 @@ public sealed partial class IconSmoothSystem : EntitySystem
             return;
 
         UpdateTile((entity, entity.Comp, args.Transform));
+    }
+
+    [SubscribeLocalEvent]
+    private void OnMove(Entity<IconSmoothComponent> entity, ref MoveEvent args)
+    {
+        // Only directional entities care about being rotated while anchored.
+        if (!entity.Comp.Directional || !entity.Comp.Enabled || !args.Component.Anchored)
+            return;
+
+        // Remove the key with our old direction. We may also be on another tile now, as the client
+        // doesn't see us getting unanchored if we were moved and anchored again in a single game state.
+        if (_mapGridQuery.TryComp(args.OldPosition.EntityId, out var oldGrid))
+        {
+            var oldPos = _map.TileIndicesFor(args.OldPosition.EntityId, oldGrid, args.OldPosition);
+            RemoveTileKey((args.OldPosition.EntityId, oldGrid), entity, oldPos);
+            UpdateNeighbors((entity, entity.Comp, args.Component), (args.OldPosition.EntityId, oldGrid), oldPos);
+        }
+
+        UpdateTile((entity, entity.Comp, args.Component));
     }
 
     [SubscribeLocalEvent]
@@ -281,6 +300,24 @@ public sealed partial class IconSmoothSystem : EntitySystem
         return (byte)angle.GetCardinalDir();
     }
 
+    /// <summary>
+    /// Gets the key we store for the tile of a given entity.
+    /// </summary>
+    private static string GetTileKey(IconSmoothComponent component, TransformComponent xform)
+    {
+        return component.Directional
+            ? GetDirectionalKey(component.Key, xform.LocalRotation.GetCardinalDir())
+            : component.Key;
+    }
+
+    /// <summary>
+    /// Gets the key of <see cref="IconSmoothComponent.Directional"/> entities that face a given direction on their grid.
+    /// </summary>
+    public static string GetDirectionalKey(string key, Direction facing)
+    {
+        return key + facing;
+    }
+
     private void UpdateTile(Entity<IconSmoothComponent, TransformComponent> entity)
     {
         // Wasn't attached to a grid, no tile to update :)
@@ -295,7 +332,7 @@ public sealed partial class IconSmoothSystem : EntitySystem
         var pos = _map.TileIndicesFor(grid, entity.Comp2.Coordinates);
 
         if (entity.Comp2.Anchored)
-            AddTileKey(grid, pos, entity.Comp1.Key);
+            AddTileKey(grid, pos, GetTileKey(entity.Comp1, entity.Comp2));
         else
             RemoveTileKey(grid, entity, pos);
 
@@ -394,7 +431,7 @@ public sealed partial class IconSmoothSystem : EntitySystem
             if (uid == removed || !_iconSmoothQuery.TryComp(uid, out var iconSmooth) || !iconSmooth.Enabled)
                 continue;
 
-            _workingKeyRing.Add(iconSmooth.Key);
+            _workingKeyRing.Add(GetTileKey(iconSmooth, Transform(uid.Value)));
         }
 
         if (_workingKeyRing.Count > 0)
