@@ -71,8 +71,8 @@
     enabled: false
     usesApcPower: true
   - type: WallMount
-    visibilityOffset: 0, -1 
-    direction: 180 
+    visibilityOffset: 0, -1
+    direction: 180
   - type: ApcPowerReceiver
   - type: ExtensionCableReceiver
   - type: WiresPanel
@@ -238,5 +238,5 @@
     graph: SurveillanceCamera
     node: assembly
   - type: WallMount
-    visibilityOffset: 0, -1 
-    direction: 180 
+    visibilityOffset: 0, -1
+    direction: 180
