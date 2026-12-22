@@ -55,8 +55,11 @@ public sealed partial class StationCrewSystem : EntitySystem
 
     /// <summary> When player detaches from body for some reason - try to check conditions for evac. </summary>
     [SubscribeLocalEvent]
-    private void OnPlayerDetached(EntityUid uid, StationCrewMindRoleComponent component, PlayerDetachedEvent args)
+    private void OnPlayerDetached(Entity<MindContainerComponent> crew, ref PlayerDetachedEvent args)
     {
+        if (crew.Comp.LastMind == null || !_role.MindHasRole<StationCrewMindRoleComponent>(crew.Comp.LastMind.Value, out _))
+            return;
+
         TryCallDueToMassCasualty();
     }
 
