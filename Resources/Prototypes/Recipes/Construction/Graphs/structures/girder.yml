@@ -381,7 +381,7 @@
       edges:
         - to: reinforcedGirder
           completed:
-            - !type:SpawnPrototype
+            - !type:SpawnEntity
               prototype: SheetPlasteel1
               amount: 2
           steps:
