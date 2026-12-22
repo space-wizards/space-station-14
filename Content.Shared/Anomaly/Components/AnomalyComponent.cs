@@ -302,6 +302,19 @@ public readonly record struct AnomalyShutdownEvent(EntityUid Anomaly, bool Super
 [ByRefEvent]
 public readonly record struct AnomalySeverityChangedEvent(EntityUid Anomaly, float Stability, float Severity);
 
+/// <summary> Attempt to get anomaly stability changed. </summary>
+/// <param name="Anomaly"> Anomaly entity for which we try to change stability. </param>
+/// <param name="StabilityOldValue"> Old stability value. </param>
+/// <param name="StabilityNewValue"> New stability value. </param>
+/// <param name="IsCancelled"> Is attempt failed? </param>
+[ByRefEvent]
+public readonly record struct AnomalyStabilityAttemptChangeEvent(
+    EntityUid Anomaly,
+    float StabilityOldValue,
+    float StabilityNewValue,
+    bool IsCancelled = false
+);
+
 /// <summary>
 /// Event broadcast when an anomaly's stability is changed.
 /// </summary>

@@ -122,6 +122,7 @@ public abstract partial class AnomalySystem : EntitySystem
         var variation = Random.NextFloat(-component.PulseVariation, component.PulseVariation) + 1;
         var nextPulseIn = value.Value * variation;
         component.NextPulseTime = Timing.CurTime + nextPulseIn;
+        Dirty(uid, component);
         return nextPulseIn;
     }
 
@@ -252,6 +253,11 @@ public abstract partial class AnomalySystem : EntitySystem
         // float magic so comparison requires tolerance
         const float tolerance = 0.001f;
         if (Math.Abs(component.Stability - clamped) < tolerance)
+            return;
+
+        var attempt = new AnomalyStabilityAttemptChangeEvent(uid, component.Stability, clamped);
+        RaiseLocalEvent(uid, ref attempt);
+        if(attempt.IsCancelled)
             return;
 
         component.Stability = clamped;

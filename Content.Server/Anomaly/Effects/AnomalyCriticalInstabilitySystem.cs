@@ -82,18 +82,12 @@ public sealed partial class AnomalyCriticalInstabilitySystem : EntitySystem
     /// If stabilization is not allowed and particle stabilizes - force anomaly to instability (effectively cancelling particle effect).
     /// </summary>
     [SubscribeLocalEvent]
-    private void OnAffectedByParticle(Entity<AnomalyCriticalInstabilityComponent> ent, ref AnomalyAffectedByParticleEvent args)
+    private void OnAffectedByParticle(Entity<AnomalyCriticalInstabilityComponent> ent, ref AnomalyStabilityAttemptChangeEvent args)
     {
-        if(!ent.Comp.AllowStabilizationParticles)
+        if(ent.Comp.AllowStabilizationParticles)
             return;
 
-        if(!TryComp<AnomalyComponent>(args.Anomaly, out var anomalyComp) || ! TryComp<AnomalousParticleComponent>(args.Particle, out var particleComp))
-            return;
-
-        // force-reset to instable state, it will just hide imminent detonation severity
-        if (anomalyComp.DestabilizingParticleType == particleComp.ParticleType)
-            // stability is clamped so it is not 'add', but actually 'set'
-            _anomaly.ChangeAnomalyStability(ent, 1, anomalyComp);
+        args = args with { IsCancelled = true };
     }
 
     private void SendNotification(Entity<AnomalyCriticalInstabilityComponent> ent, LocId announcementLoc, ProtoId<RadioChannelPrototype> channel)
@@ -117,9 +111,9 @@ public sealed partial class AnomalyCriticalInstabilitySystem : EntitySystem
 
     private void Stabilize(Entity<AnomalyCriticalInstabilityComponent> ent, AnomalyComponent anomalyComp)
     {
-        // force stability drop. If it was due to ONLY behaviour change - we will force it from max(1) to stable(0.5)
+        // force stability drop. If it was due to ONLY behaviour change - we will force it from max(1) to stable(0.49)
         // and if it was due to particle - we will force it down to 0, which is bad but oh well...
-        _anomaly.SetAnomalyStability(ent, anomalyComp, 0.5f);
+        _anomaly.SetAnomalyStability(ent, anomalyComp, anomalyComp.GrowthThreshold - 0.01f);
         _anomaly.RefreshPulseTimer(ent, anomalyComp);
     }
 }
