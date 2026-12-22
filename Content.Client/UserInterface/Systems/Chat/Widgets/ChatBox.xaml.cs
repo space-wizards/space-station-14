@@ -44,9 +44,26 @@ public partial class ChatBox : UIWidget, IEntityLinkClickHandler
         ChatInput.FilterButton.Popup.OnChannelFilter += OnChannelFilter;
         ChatInput.FilterButton.Popup.OnNewHighlights += OnNewHighlights;
         _controller = UserInterfaceManager.GetUIController<ChatUIController>();
+    }
+
+    protected override void EnteredTree()
+    {
+        base.EnteredTree();
         _controller.MessageAdded += OnMessageAdded;
         _controller.HighlightsUpdated += OnHighlightsUpdated;
         _controller.RegisterChat(this);
+        OnHighlightsUpdated(_controller.Highlights);
+        Repopulate();
+        _controller.ClearUnfilteredUnreads(ChatInput.FilterButton.Popup.GetActive());
+    }
+
+    protected override void ExitedTree()
+    {
+        base.ExitedTree();
+        _controller.MessageAdded -= OnMessageAdded;
+        _controller.HighlightsUpdated -= OnHighlightsUpdated;
+        _controller.UnregisterChat(this);
+        Contents.Clear();
     }
 
     private void OnTextEntered(LineEditEventArgs args)
@@ -65,6 +82,11 @@ public partial class ChatBox : UIWidget, IEntityLinkClickHandler
         if (msg is { Read: false, AudioPath: { } })
             _entManager.System<AudioSystem>().PlayGlobal(msg.AudioPath, Filter.Local(), false, AudioParams.Default.AddVolume(msg.AudioVolume));
 
+        ShowMessage(msg);
+    }
+
+    private void ShowMessage(ChatMessage msg)
+    {
         msg.Read = true;
 
         var color = msg.MessageColorOverride ?? msg.Channel.TextColor();
@@ -86,9 +108,10 @@ public partial class ChatBox : UIWidget, IEntityLinkClickHandler
     {
         Contents.Clear();
 
-        foreach (var message in _controller.History)
+        foreach (var (_, msg) in _controller.History)
         {
-            OnMessageAdded(message.Item2);
+            if (ChatInput.FilterButton.Popup.IsActive(msg.Channel))
+                ShowMessage(msg);
         }
     }
 
@@ -108,6 +131,9 @@ public partial class ChatBox : UIWidget, IEntityLinkClickHandler
 
     private void OnChannelFilter(ChatChannel channel, bool active)
     {
+        if (!IsInsideTree)
+            return;
+
         Contents.Clear();
 
         foreach (var message in _controller.History)
@@ -241,7 +267,6 @@ public partial class ChatBox : UIWidget, IEntityLinkClickHandler
         base.Dispose(disposing);
 
         if (!disposing) return;
-        _controller.UnregisterChat(this);
         ChatInput.Input.OnTextEntered -= OnTextEntered;
         ChatInput.Input.OnKeyBindDown -= OnInputKeyBindDown;
         ChatInput.Input.OnTextChanged -= OnTextChanged;

@@ -30,8 +30,6 @@ public sealed class ChannelFilterButton : ChatPopupButton<ChannelFilterPopup>
             })
         );
 
-        _chatUIController.FilterableChannelsChanged += Popup.SetChannels;
-        _chatUIController.UnreadMessageCountsUpdated += Popup.UpdateUnread;
         Popup.SetChannels(_chatUIController.FilterableChannels);
     }
 
@@ -78,12 +76,23 @@ public sealed class ChannelFilterButton : ChatPopupButton<ChannelFilterPopup>
         UpdateChildColors();
     }
 
-    protected override void Dispose(bool disposing)
+    protected override void EnteredTree()
     {
-        base.Dispose(disposing);
+        base.EnteredTree();
 
-        if (!disposing)
-            return;
+        _chatUIController.FilterableChannelsChanged += Popup.SetChannels;
+        _chatUIController.UnreadMessageCountsUpdated += Popup.UpdateUnread;
+
+        Popup.SetChannels(_chatUIController.FilterableChannels);
+        foreach (var (channel, unread) in _chatUIController.UnreadMessages)
+        {
+            Popup.UpdateUnread(channel, unread);
+        }
+    }
+
+    protected override void ExitedTree()
+    {
+        base.ExitedTree();
 
         _chatUIController.FilterableChannelsChanged -= Popup.SetChannels;
         _chatUIController.UnreadMessageCountsUpdated -= Popup.UpdateUnread;

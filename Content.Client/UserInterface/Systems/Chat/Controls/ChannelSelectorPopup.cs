@@ -36,7 +36,6 @@ public sealed class ChannelSelectorPopup : Popup
         };
 
         _chatUIController = UserInterfaceManager.GetUIController<ChatUIController>();
-        _chatUIController.SelectableChannelsChanged += SetChannels;
         SetChannels(_chatUIController.SelectableChannels);
 
         AddChild(_channelSelectorHBox);
@@ -111,15 +110,5 @@ public sealed class ChannelSelectorPopup : Popup
     private void Select(ChatSelectChannel channel)
     {
         Selected?.Invoke(channel);
-    }
-
-    protected override void Dispose(bool disposing)
-    {
-        base.Dispose(disposing);
-
-        if (!disposing)
-            return;
-
-        _chatUIController.SelectableChannelsChanged -= SetChannels;
     }
 }

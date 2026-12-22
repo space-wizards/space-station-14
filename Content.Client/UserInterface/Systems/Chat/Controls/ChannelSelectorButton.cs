@@ -11,9 +11,12 @@ public sealed class ChannelSelectorButton : ChatPopupButton<ChannelSelectorPopup
 
     private const int SelectorDropdownOffset = 38;
 
+    private readonly ChatUIController _chatUIController;
+
     public ChannelSelectorButton()
     {
         Name = "ChannelSelector";
+        _chatUIController = UserInterfaceManager.GetUIController<ChatUIController>();
 
         Popup.Selected += OnChannelSelected;
 
@@ -21,6 +24,19 @@ public sealed class ChannelSelectorButton : ChatPopupButton<ChannelSelectorPopup
         {
             Select(firstSelector);
         }
+    }
+
+    protected override void EnteredTree()
+    {
+        base.EnteredTree();
+        _chatUIController.SelectableChannelsChanged += Popup.SetChannels;
+        Popup.SetChannels(_chatUIController.SelectableChannels);
+    }
+
+    protected override void ExitedTree()
+    {
+        base.ExitedTree();
+        _chatUIController.SelectableChannelsChanged -= Popup.SetChannels;
     }
 
     protected override UIBox2 GetPopupPosition()
