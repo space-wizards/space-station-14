@@ -22,7 +22,7 @@ public sealed partial class EmptyAllContainersEntityEffectSystem : EntityEffectS
             foreach (var ent in _container.EmptyContainer(container, true, reparent: !args.Effect.Pickup))
             {
                 if (args.Effect.EmptyAtUser && args.User is not null)
-                    _transform.DropNextTo(ent, entity.Owner);
+                    _transform.DropNextTo(ent, args.User.Value);
 
                 if (args.Effect.Pickup)
                     _hands.PickupOrDrop(args.User, ent);
