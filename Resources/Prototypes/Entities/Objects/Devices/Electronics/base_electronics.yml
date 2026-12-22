@@ -1,3 +1,4 @@
+# The base electronics item for boards made out of steel and glass.
 - type: entity
   id: BaseElectronics
   parent: BaseItem
@@ -16,3 +17,17 @@
     chemicalComposition:
       Silicon: 20
   - type: Circuitboard
+
+# Electronics that uses a bit of steel and plastic to make.
+- type: entity
+  id: BaseCheapElectronics
+  parent: BaseItem
+  name: base electronics
+  abstract: true
+  suffix: Electronics
+  components:
+  - type: PhysicalComposition
+    materialComposition:
+      Plastic: 25
+    chemicalComposition:
+      Silicon: 10
