@@ -21,6 +21,8 @@ namespace Content.Client.IconSmoothing.Smoothings;
 /// </remarks>
 public sealed partial class SnakeSpriteSmoothing : ISpriteSmoothState
 {
+    private static readonly Direction[] Sides = [Direction.East, Direction.West];
+
     [DataField(required: true)]
     public string Base { get; set; }
 
@@ -78,7 +80,7 @@ public sealed partial class SnakeSpriteSmoothing : ISpriteSmoothState
     /// </param>
     public static int GetState(Direction?[] neighbors)
     {
-        foreach (var side in (ReadOnlySpan<Direction>) [Direction.East, Direction.West])
+        foreach (var side in Sides)
         {
             if (!CanBeCorner(neighbors[(int)side], neighbors[(int)side.GetOpposite()]))
                 continue;
