@@ -44,7 +44,7 @@ public sealed partial class CommunicationsConsoleSystem : EntitySystem
 
     public override void Initialize()
     {
-        Subs.CVar(_cfg, CCVars.EmergencyShuttleCallUnlock, OnCFGValueChanged, true);
+        Subs.CVar(_cfg, CCVars.EmergencyShuttleCallUnlockTime, OnCFGValueChanged, true);
         SubscribeLocalEvent<RoundEndSystemChangedEvent>(_ => OnGenericBroadcastEvent());
         SubscribeLocalEvent((ref AlertLevelDelayFinishedEvent ev) => OnGenericBroadcastEvent());
     }

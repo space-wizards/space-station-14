@@ -130,7 +130,8 @@ public sealed partial class CCVars
     /// <summary>
     ///     The time in minutes that needs to pass in a round before the shuttle can be called.
     /// </summary>
-    public static readonly CVarDef<float> EmergencyShuttleCallUnlock =
+    [CVarControl(AdminFlags.Admin, min: 0, max: int.MaxValue)]
+    public static readonly CVarDef<float> EmergencyShuttleCallUnlockTime =
         CVarDef.Create("shuttle.emergency_call_unlock", 30f, CVar.SERVER | CVar.REPLICATED);
 
     /// <summary>
@@ -194,12 +195,14 @@ public sealed partial class CCVars
     ///     The time in minutes that needs to pass in a round before getting too many station crew dead will lead to
     ///     automatic call for emergency evacuation shuttle call.
     /// </summary>
+    [CVarControl(AdminFlags.Admin, min: 0, max: int.MaxValue)]
     public static readonly CVarDef<float> EmergencyShuttleAutoCallDueToCrewDeadUnlockTime =
         CVarDef.Create("shuttle.auto_call_due_to_crew_dead_unlock_time", 10f, CVar.SERVER | CVar.REPLICATED);
 
     /// <summary>
     ///     The percentage of crew to have died to automatically call the shuttle.
     /// </summary>
+    [CVarControl(AdminFlags.Admin, min: 0, max: 1)]
     public static readonly CVarDef<float> EmergencyShuttleAutoCallDueToCrewDeadThreshold =
         CVarDef.Create("shuttle.auto_call_due_to_crew_dead_threshold", 0.7f, CVar.SERVERONLY);
 
@@ -207,6 +210,7 @@ public sealed partial class CCVars
     ///     Flag, if default logic of emergency shuttle call
     ///     after specific amount of crew members dead is enabled.
     /// </summary>
+    [CVarControl(AdminFlags.Admin)]
     public static readonly CVarDef<bool> EmergencyShuttleAutoCallDueToCrewDeadEnabled =
         CVarDef.Create("shuttle.auto_call_due_to_crew_dead_enabled", true, CVar.SERVERONLY);
 
