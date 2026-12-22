@@ -268,12 +268,12 @@
     </ColorBox>
     <ColorBox>
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        To fail to comply with a demotion or, as Security or Command, violate Space Law.
+        To fail to comply with a demotion.
       </Box>
     </ColorBox>
     <ColorBox>
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        This charge covers two unique cases. Both the first case – failure by a subordinate to comply with a legal demotion by a commanding authority – and the second case – a catch-all for any violation of Space Law by Security or Command not otherwise covered by this Crime List – should both preferably be met with Demotion, although any Standard Sentence may suffice.
+        Any person with commanding authority over a subordinate may order the demotion of that subordinate if they have failed to follow the obligations of their job or to obey a reasonable command. Since Security and Command are obliged to follow Space Law, demotion is heavily suggested if it is breached by them.
       </Box>
     </ColorBox>
     <ColorBox>
@@ -507,7 +507,7 @@
     </ColorBox>
     <ColorBox>
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        This covers areas such as telecommunications, Security, and Command-restricted areas.
+        This covers Security- and Command-restricted areas, as well as areas containing telecommunications equipment, engine containment, or air distribution supply.
       </Box>
     </ColorBox>
     <ColorBox>
@@ -699,7 +699,7 @@
     </ColorBox>
     <ColorBox>
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        This includes breaking out other people, as an Accessory charge, but does not include breaking out due to threat of life or limb against the detainee.
+        This includes breaking out other people, but does not include breaking out due to threat of life or limb against the detainee.
       </Box>
     </ColorBox>
     <ColorBox>
@@ -740,7 +740,7 @@
     </ColorBox>
     <ColorBox>
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        This covers Attempt to and Intention to Commit Murder.
+        This covers attempt to and intention to commit Murder.
       </Box>
     </ColorBox>
     <ColorBox>
