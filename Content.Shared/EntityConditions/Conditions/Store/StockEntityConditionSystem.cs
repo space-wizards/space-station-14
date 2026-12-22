@@ -21,7 +21,11 @@ public sealed partial class StockEntityConditionSystem : EntityConditionSystem<S
         }
 
         if (!ent.Comp.ModifiedListings.TryGetValue(args.Condition.Id.Value, out var listingId))
+        {
+            // Let the condition pass, because if the listing was never bought, it's not in the dictionary.
+            args.Result = args.Condition.Stock != 0;
             return;
+        }
 
         args.Result = listingId.PurchaseAmount < args.Condition.Stock;
     }
