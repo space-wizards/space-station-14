@@ -16,6 +16,14 @@ public partial class BatteryWeaponFireModesBoundUserInterface(EntityUid owner, E
 
     private SimpleRadialMenu? _menu;
 
+    /// <inheritdoc/>
+    public override void Update()
+    {
+        base.Update();
+
+        UpdateButtons();
+    }
+
     /// <inheritdoc />
     protected override void Open()
     {
@@ -60,6 +68,20 @@ public partial class BatteryWeaponFireModesBoundUserInterface(EntityUid owner, E
         }
 
         return list;
+    }
+
+    private void UpdateButtons()
+    {
+        if (_menu == null || !EntMan.TryGetComponent(Owner, out BatteryWeaponFireModesComponent? fireModes))
+            return;
+
+        var models = CreateButtons(fireModes);
+        if (models.Count <= 1)
+        {
+            Close();
+        }
+
+        _menu.SetButtons(models);
     }
 
     private void HandleSetFireMode(int modeIndex)

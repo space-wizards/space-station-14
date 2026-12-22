@@ -13,7 +13,7 @@ namespace Content.Shared.Power.Components;
 ///
 /// <para>This is also applicable if you would like to add
 /// more complex power behavior that is tied to a generic component.</para></remarks>
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
 [Access(typeof(PowerStateSystem))]
 public sealed partial class PowerStateComponent : Component
 {

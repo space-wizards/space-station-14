@@ -9,6 +9,15 @@ public sealed partial class ClientPowerStateSystem : PowerStateSystem
 {
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private SpriteSystem _sprite = default!;
+    [Dependency] private UserInterfaceSystem _ui = default!;
+
+    /// <summary> Forces update of UI if it is currently open. </summary>
+    [SubscribeLocalEvent]
+    private void OnAfterPowerState(Entity<PowerStateComponent> ent, ref AfterAutoHandleStateEvent args)
+    {
+        if (_ui.TryGetOpenUi(ent.Owner, PowerToggleAndModesUiKey.Key, out var bui))
+            bui.Update();
+    }
 
     /// <summary>
     /// Updates visual appearance according to provided changes.
