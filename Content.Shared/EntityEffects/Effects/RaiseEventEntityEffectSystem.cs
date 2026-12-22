@@ -3,9 +3,9 @@ namespace Content.Shared.EntityEffects.Effects;
 /// <summary>
 /// Raises an event on the entity.
 /// </summary>
-public sealed partial class RaiseEventEntityEffectSystem : EntityEffectSystem<TransformComponent, RaiseEvent>
+public sealed partial class RaiseEventEntityEffectSystem : EntityEffectSystem<TransformComponent, RaiseEventOnEntity>
 {
-    protected override void Effect(Entity<TransformComponent> entity, ref EntityEffectEvent<RaiseEvent> args)
+    protected override void Effect(Entity<TransformComponent> entity, ref EntityEffectEvent<RaiseEventOnEntity> args)
     {
         var directed = args.Effect.Directed;
         var broadcast = args.Effect.Broadcast;
@@ -13,15 +13,15 @@ public sealed partial class RaiseEventEntityEffectSystem : EntityEffectSystem<Tr
         if (!directed && !broadcast)
             return;
 
-        if(directed)
+        if (directed)
             EntityManager.EventBus.RaiseLocalEvent(entity, (object)args.Effect.Event);
 
-        if(broadcast)
+        if (broadcast)
             EntityManager.EventBus.RaiseEvent(EventSource.Local, (object)args.Effect.Event);
     }
 }
 
-public sealed partial class RaiseEvent : EntityEffectBase<RaiseEvent>
+public sealed partial class RaiseEventOnEntity : EntityEffectBase<RaiseEventOnEntity>
 {
     [DataField(required: true)]
     public required EntityEventArgs Event;

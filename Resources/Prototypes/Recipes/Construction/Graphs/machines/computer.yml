@@ -124,7 +124,7 @@
       edges:
         - to: monitorUnsecured
           completed:
-            - !type:RaiseEvent
+            - !type:RaiseEventOnEntity
                 event: !type:MachineDeconstructedEvent
           steps:
             - tool: Prying

@@ -95,7 +95,7 @@
       edges:
         - to: machineFrame
           completed:
-            - !type:RaiseEvent
+            - !type:RaiseEventOnEntity
               event: !type:MachineDeconstructedEvent
               broadcast: false
           conditions:
