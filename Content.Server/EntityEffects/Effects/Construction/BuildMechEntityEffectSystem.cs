@@ -2,61 +2,76 @@ using Content.Server.Construction;
 using Content.Server.Mech.Systems;
 using Content.Shared.EntityEffects;
 using Content.Shared.EntityEffects.Effects.Construction;
-using Content.Shared.Mech.Components;
-using Content.Shared.Power.Components;
+using JetBrains.Annotations;
+using Robust.Server.Containers;
 using Robust.Shared.Containers;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server.EntityEffects.Effects.Construction;
 
 /// <summary>
-/// Builds a mech
+/// Creates the mech entity while transferring all relevant parts inside of it,
+/// for right now, the cell that was used in construction.
 /// </summary>
+[UsedImplicitly, DataDefinition]
 public sealed partial class BuildMechEntityEffectSystem : EntityEffectSystem<TransformComponent, BuildMech>
 {
-    [Dependency] private SharedContainerSystem _container = default!;
-    [Dependency] private MechSystem _mech = default!;
-    [Dependency] private IEntityManager _entMan = default!;
+    [Dependency] private ContainerSystem _container = default!;
+    [Dependency] private ServerMechSystem _mech = default!;
 
-    protected override void Effect(Entity<TransformComponent> entity, ref EntityEffectEvent<BuildMech> args)
+    [DataField(required: true)]
+    public EntProtoId MechPrototype;
+
+    [DataField]
+    public string Container = "battery-container";
+
+    protected override void Effect(Entity<TransformComponent> ent, ref EntityEffectEvent<BuildMech> args)
     {
-        if (!TryComp<ContainerManagerComponent>(entity.Owner, out var containerManager))
+        var sawmill = Logger.GetSawmill("construction.mech");
+
+        if (!TryComp(ent.Owner, out ContainerManagerComponent? containerManager))
         {
-            Log.Warning($"Mech construct entity {ToPrettyString(entity.Owner)} did not have a container manager! Aborting build mech action.");
+            sawmill.Warning($"Mech construct entity {ent.Owner} did not have a container manager! Aborting build mech action.");
             return;
         }
 
-        if (!_container.TryGetContainer(entity.Owner, args.Effect.Container, out var container, containerManager))
+        if (!_container.TryGetContainer(ent.Owner, Container, out var container, containerManager))
         {
-            Log.Warning($"Mech construct entity {ToPrettyString(entity.Owner)} did not have the specified '{args.Effect.Container}' container! Aborting build mech action.");
+            sawmill.Warning($"Mech construct entity {ent.Owner} did not have the specified '{Container}' container! Aborting build mech action.");
             return;
         }
 
         if (container.ContainedEntities.Count != 1)
         {
-            Log.Warning($"Mech construct entity {entity.Owner} did not have exactly one item in the specified '{args.Effect.Container}' container! Aborting build mech action.");
+            sawmill.Warning($"Mech construct entity {ent.Owner} did not have exactly one item in the specified '{Container}' container! Aborting build mech action.");
+            return;
         }
 
         var cell = container.ContainedEntities[0];
 
-        if (!TryComp<BatteryComponent>(cell, out var batteryComponent))
+        if (!_container.Remove(cell, container))
         {
-            Log.Warning($"Mech construct entity {entity.Owner} had an invalid entity in container \"{args.Effect.Container}\"! Aborting build mech action.");
+            sawmill.Warning($"Mech construct entity {ent.Owner} could not remove its power cell from container \"{Container}\". Aborting build mech action.");
             return;
         }
 
-        _container.Remove(cell, container);
+        var transform = Transform(ent.Owner);
+        var mech = SpawnAtPosition(MechPrototype, transform.Coordinates);
 
-        var mech = Spawn(args.Effect.MechPrototype, entity.Comp.Coordinates);
-
-        if (TryComp<MechComponent>(mech, out var mechComp) && mechComp.BatterySlot.ContainedEntity == null)
+        if (!_mech.InsertBattery(mech, cell))
         {
-            _mech.InsertBattery(mech, cell, mechComp, batteryComponent);
-            _container.Insert(cell, mechComp.BatterySlot);
+            sawmill.Warning($"Mech construct entity {ent.Owner} could not transfer its power cell to the new mech.");
+            QueueDel(mech);
+
+            if (!_container.Insert(cell, container))
+                sawmill.Error($"Mech construct entity {ent.Owner} could not return its power cell to container \"{Container}\".");
+
+            return;
         }
 
-        var entChangeEv = new ConstructionChangeEntityEvent(mech, entity.Owner);
-        _entMan.EventBus.RaiseLocalEvent(entity.Owner, entChangeEv);
-        _entMan.EventBus.RaiseLocalEvent(mech, entChangeEv, broadcast: true);
-        _entMan.QueueDeleteEntity(entity.Owner);
+        var entChangeEv = new ConstructionChangeEntityEvent(mech, ent.Owner);
+        RaiseLocalEvent(ent.Owner, entChangeEv);
+        RaiseLocalEvent(mech, entChangeEv, broadcast: true);
+        QueueDel(ent.Owner);
     }
 }
