@@ -223,11 +223,6 @@ public sealed partial class BatteryWeaponFireModesSystem : EntitySystem
             batteryAmmoProviderComponent.Prototype = fireMode.Prototype;
             batteryAmmoProviderComponent.FireCost = fireMode.FireCost;
 
-            var oldFireCost = batteryAmmoProviderComponent.FireCost;
-            float fireCostDiff = fireMode.FireCost / oldFireCost;
-            batteryAmmoProviderComponent.Shots = (int)Math.Round(batteryAmmoProviderComponent.Shots / fireCostDiff);
-            batteryAmmoProviderComponent.Capacity = (int)Math.Round(batteryAmmoProviderComponent.Capacity / fireCostDiff);
-
             Dirty(uid, batteryAmmoProviderComponent);
 
             _gun.UpdateShots((uid, batteryAmmoProviderComponent));

@@ -177,6 +177,11 @@
       enum.PowerToggleAndModesUiKey.Key:
         type: PowerToggleableChangeModeBoundUserInterface
   - type: BatteryWeaponFireModes
+    setTypePorts:
+      SetParticleDelta: AnomalousParticleDelta
+      SetParticleEpsilon: AnomalousParticleEpsilon
+      SetParticleZeta: AnomalousParticleZeta
+      SetParticleSigma: AnomalousParticleSigma
     fireModes:
     - proto: AnomalousParticleDelta
       modeIcon:
@@ -197,7 +202,7 @@
       modeIcon:
         sprite: Objects/Weapons/Guns/Battery/battery_weapon_fire_mode.rsi
         state: sigma-particle
-      fireCost: 100
+      fireCost: 25
   - type: NotifyOnNonFunctioning
     locUnlocked: ape-unlocked-broadcast
     radioChannel: Science
