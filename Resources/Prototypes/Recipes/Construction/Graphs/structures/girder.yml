@@ -382,7 +382,7 @@
         - to: reinforcedGirder
           completed:
             - !type:SpawnEntity
-              prototype: SheetPlasteel1
+              entity: SheetPlasteel1
               amount: 2
           steps:
             - tool: Cutting
