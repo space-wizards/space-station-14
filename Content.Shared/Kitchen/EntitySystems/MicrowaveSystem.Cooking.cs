@@ -252,7 +252,7 @@ public abstract partial class MicrowaveSystem
         var junk = PredictedSpawnAtPosition(entProto, coords);
         Container.Insert(junk, microwave.Comp.Storage);
 
-        PredictedDel(item);
+        Del(item);
     }
 
     /// <summary>

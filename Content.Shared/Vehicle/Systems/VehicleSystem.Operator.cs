@@ -62,7 +62,7 @@ public sealed partial class VehicleSystem
             args.NewOperator is { } enteringOperator &&
             ent.Comp.EntrySuccessSound is { } sound)
         {
-            _audio.PlayPredicted(sound, enteringOperator, enteringOperator);
+            _audio.PlayLocal(sound, ent.Owner, enteringOperator);
         }
     }
 
