@@ -34,7 +34,7 @@ public sealed partial class VisualOrganVisualizer : VisualizerSystem<VisualOrgan
             AppearanceSystem.SetData(uid, VisualOrganKeys.ForceUpdate, false);
 
         var bodyEnt = GetEntity(body);
-        if (bodyEnt == null)
+        if (bodyEnt == null || bodyEnt == EntityUid.Invalid)
             return;
 
         ApplyVisual(bodyEnt.Value, layer, sprite, displacementProto?.Displacement);

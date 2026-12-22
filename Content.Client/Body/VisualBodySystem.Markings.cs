@@ -43,7 +43,7 @@ public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<Vis
             AppearanceSystem.SetData(uid, VisualOrganKeys.ForceUpdate, false);
 
         var bodyEnt = GetEntity(body);
-        if (bodyEnt == null)
+        if (bodyEnt == null || bodyEnt == EntityUid.Invalid)
             return;
 
         RemoveMarkings(uid, bodyEnt.Value, clientComp.AppliedMarkingsByTarget);
