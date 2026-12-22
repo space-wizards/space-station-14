@@ -17,7 +17,6 @@ namespace Content.IntegrationTests.Tests;
 
 public sealed class StoreTests : GameTest
 {
-    [SidedDependency(Side.Server)] private readonly SharedStoreSystem _store = default!;
     [SidedDependency(Side.Server)] private readonly UplinkSystem _uplink = default!;
     [SidedDependency(Side.Server)] private readonly RingerSystem _ringer = default!;
     [SidedDependency(Side.Server)] private readonly InventorySystem _inventory = default!;
