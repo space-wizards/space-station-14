@@ -164,11 +164,13 @@ public sealed partial class WallMountVisibilityOverlay : Overlay
         if (xform.GridUid is not { } gridUid || !_gridQuery.TryGetComponent(gridUid, out var grid))
             return 1f;
 
-        var tile = _map.TileIndicesFor(gridUid, grid, xform.Coordinates);
+        var wallCoords = xform.Coordinates.Offset(xform.LocalRotation.RotateVec(wallmount.VisibilityOffset));
+        var tile = _map.TileIndicesFor(gridUid, grid, wallCoords);
         if (!_visibility.IsTileBlocked((gridUid, grid), tile))
             return 1f;
 
         var (pos, rot) = _xform.GetWorldPositionRotation(xform);
+        pos += rot.RotateVec(wallmount.VisibilityOffset);
         var facingAngle = rot + eye.Rotation + wallmount.Direction;
 
         var entityScreenPos = Vector2.Transform(pos, matrix);
