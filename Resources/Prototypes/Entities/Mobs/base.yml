@@ -21,7 +21,6 @@
         layer:
         - MobLayer
   - type: Clickable
-  - type: InteractionOutline
   - type: Input
     context: "human"
   - type: Actions
@@ -39,13 +38,13 @@
   - type: RequireProjectileTarget
     active: False
 
-# The progenitor. This should only container the most basic components possible.
+# The bare minimum for a moveable entity. Doesn't have any physical properties.
 # Only put things on here if every mob *must* have it. This includes ghosts.
 - type: entity
   abstract: true
   save: false
   parent: BaseControllable
-  id: BaseMob
+  id: BaseMobIncorporeal
   components:
   - type: MobCollision
   - type: Physics
@@ -54,6 +53,16 @@
   - type: MobMover
   - type: MovementSpeedModifier
   - type: LagCompensation
+
+# The progenitor. This should only container the most basic components possible.
+# Only put things on here if every physical mob *must* have it.
+- type: entity
+  abstract: true
+  save: false
+  parent: BaseMobIncorporeal
+  id: BaseMob
+  components:
+  - type: InteractionOutline
 
 - type: entity
   save: false

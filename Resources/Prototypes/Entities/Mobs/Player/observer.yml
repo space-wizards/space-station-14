@@ -1,8 +1,8 @@
+# Mobs without physical bodies
 - type: entity
   id: Incorporeal
   save: false
   abstract: true
-  description: Mobs without physical bodies
   components:
   - type: Sprite
     noRot: true
@@ -32,7 +32,7 @@
 - type: entity
   parent:
   - Incorporeal
-  - BaseMob
+  - BaseMobIncorporeal
   id: MobObserverBase
   abstract: true
   name: observer

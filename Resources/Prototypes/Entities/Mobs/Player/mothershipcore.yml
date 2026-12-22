@@ -9,6 +9,7 @@
     blockInteraction: false
     blockUse: false
   - type: Appearance
+  - type: InteractionOutline
   - type: WiresVisuals
   - type: Fixtures
     fixtures:
