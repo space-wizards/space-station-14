@@ -35,7 +35,6 @@ public sealed partial class PowerToggleableChangeModeBoundUserInterface(EntityUi
                 ToolTip = Loc.GetString("power-state-turn-off"),
                 IconSpecifier = RadialMenuIconSpecifier.With(TogglePowerTexture),
                 IsSelected = true,
-                IsDisabled = true
             };
         }
         else
