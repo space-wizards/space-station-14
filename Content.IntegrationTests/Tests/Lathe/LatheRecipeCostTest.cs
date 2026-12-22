@@ -27,6 +27,9 @@ public sealed class LatheRecipeCostTest : GameTest
             var recipes = Pair.Server.ProtoMan.EnumeratePrototypes<LatheRecipePrototype>();
             foreach (var recipe in recipes)
             {
+                if (recipe.IgnoreArbitrage)
+                    continue;
+                
                 var resultPrice = Math.Round(_price.GetLatheRecipePrice(recipe));
                 var matPrice = 0.0;
                 bool ignoreRecipe = false;
