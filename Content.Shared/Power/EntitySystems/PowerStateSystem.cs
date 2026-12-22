@@ -48,6 +48,7 @@ public abstract partial class PowerStateSystem : EntitySystem
             return;
 
         ent.Comp.IsTurnedOn = isWorking;
+        Dirty(ent);
 
         var powerStateEnt = (ent, ent.Comp);
         var hasPower = SetPowerLoadGetHasPower(powerStateEnt, isWorking);

@@ -20,7 +20,7 @@ public sealed partial class PowerStateComponent : Component
     /// <summary>
     /// Whether the entity is currently turned ON.
     /// </summary>
-    [DataField]
+    [DataField, AutoNetworkedField]
     public bool IsTurnedOn;
 
     /// <summary>
