@@ -455,6 +455,12 @@ namespace Content.Server.Construction
 
             var location = GetCoordinates(ev.Location);
 
+            if (!location.IsValid(EntityManager) || !double.IsFinite(ev.Angle.Theta))
+            {
+                Cleanup();
+                return;
+            }
+
             foreach (var condition in constructionPrototype.Conditions)
             {
                 if (!condition.Condition(user, location, ev.Angle.GetCardinalDir()))
@@ -530,7 +536,7 @@ namespace Content.Server.Construction
                     constructionGraph,
                     edge,
                     targetNode,
-                    GetCoordinates(ev.Location),
+                    location,
                     constructionPrototype.CanRotate ? ev.Angle : Angle.Zero) is not {Valid: true} structure)
             {
                 Cleanup();

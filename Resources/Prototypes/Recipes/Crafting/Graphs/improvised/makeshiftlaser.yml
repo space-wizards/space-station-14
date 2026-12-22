@@ -79,7 +79,9 @@
         sound:
           collection: PlaceElectronics
       steps:
-      - tag: PowerCell
+      - anyTags:
+          - PowerCell
+          - PowerCellSmall
         store: cell_slot
         name: construction-graph-tag-power-cell
         icon:
