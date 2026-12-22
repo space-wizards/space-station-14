@@ -1,5 +1,6 @@
 using Content.Shared.DeviceLinking.Components;
 using Content.Shared.DeviceLinking.Events;
+using Content.Shared.DeviceLinking.Payloads;
 using Content.Shared.Random.Helpers;
 using Content.Shared.UserInterface;
 using Robust.Shared.Timing;
@@ -42,6 +43,13 @@ public sealed partial class RandomGateSystem : EntitySystem
         ent.Comp.LastOutput = output;
         DirtyField(ent.AsNullable(), nameof(RandomGateComponent.LastOutput));
         _deviceLink.SendSignal(ent.Owner, ent.Comp.OutputPort, output);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnSignalReceived(Entity<RandomGateComponent> ent, ref SignalReceivedEvent<LogicStatePayload> args)
+    {
+        SignalReceivedEvent ev = args;
+        OnSignalReceived(ent, ref ev);
     }
 
     private void UpdateUI(Entity<RandomGateComponent> ent)

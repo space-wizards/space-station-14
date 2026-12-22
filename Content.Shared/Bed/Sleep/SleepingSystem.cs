@@ -57,10 +57,11 @@ public sealed partial class SleepingSystem : EntitySystem
         SubscribeLocalEvent<MobStateComponent, WakeActionEvent>(OnWakeAction);
         SubscribeLocalEvent<MobStateComponent, SleepActionEvent>(OnSleepAction);
 
-        SubscribeLocalEvent<SleepingComponent, DamageChangedEvent>(OnDamageChanged);
+        SubscribeLocalEvent<SleepingComponent, DamageDealtEvent>(OnDamageDealt);
         SubscribeLocalEvent<SleepingComponent, EntityZombifiedEvent>(OnZombified);
         SubscribeLocalEvent<SleepingComponent, MobStateChangedEvent>(OnMobStateChanged);
         SubscribeLocalEvent<SleepingComponent, ComponentInit>(OnCompInit);
+        SubscribeLocalEvent<SleepingComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<SleepingComponent, ComponentRemove>(OnComponentRemoved);
         SubscribeLocalEvent<SleepingComponent, RejuvenateEvent>(OnRejuvenate);
         SubscribeLocalEvent<SleepingComponent, SpeakAttemptEvent>(OnSpeakAttempt);
@@ -150,6 +151,10 @@ public sealed partial class SleepingSystem : EntitySystem
         var ev = new SleepStateChangedEvent(true);
         RaiseLocalEvent(ent, ref ev);
         _blindableSystem.UpdateIsBlind(ent.Owner);
+    }
+
+    private void OnMapInit(Entity<SleepingComponent> ent, ref MapInitEvent args)
+    {
         _actionsSystem.AddAction(ent, ref ent.Comp.WakeAction, WakeActionId, ent);
     }
 
@@ -252,12 +257,12 @@ public sealed partial class SleepingSystem : EntitySystem
     /// <summary>
     /// Wake up on taking an instance of damage at least the value of WakeThreshold.
     /// </summary>
-    private void OnDamageChanged(Entity<SleepingComponent> ent, ref DamageChangedEvent args)
+    private void OnDamageDealt(Entity<SleepingComponent> ent, ref DamageDealtEvent args)
     {
-        if (!args.DamageIncreased || args.DamageDelta == null)
+        if (!args.AnyPositive)
             return;
 
-        if (args.DamageDelta.GetTotal() >= ent.Comp.WakeThreshold)
+        if (args.Total >= ent.Comp.WakeThreshold)
             TryWaking((ent, ent.Comp));
     }
 

@@ -2,15 +2,13 @@ using Content.Server.Actions;
 using Content.Server.Popups;
 using Content.Shared.Actions;
 using Content.Shared.Interaction;
+using Content.Shared.Item;
 using Content.Shared.Light;
 using Content.Shared.Light.Components;
 using Content.Shared.Power.EntitySystems;
 using Content.Shared.PowerCell;
 using Content.Shared.Rounding;
 using Content.Shared.Toggleable;
-using JetBrains.Annotations;
-using Robust.Server.GameObjects;
-using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.GameStates;
@@ -91,30 +89,34 @@ namespace Content.Server.Light.EntitySystems
         private void OnMapInit(Entity<HandheldLightComponent> ent, ref MapInitEvent args)
         {
             var component = ent.Comp;
-            _actionContainer.EnsureAction(ent, ref component.ToggleActionEntity, component.ToggleAction);
-            _actions.AddAction(ent, ref component.SelfToggleActionEntity, component.ToggleAction);
+            if (HasComp<ItemComponent>(ent))
+                _actionContainer.EnsureAction(ent, ref component.ToggleActionEntity, component.ToggleAction);
+            else
+                _actions.AddAction(ent, ref component.ToggleActionEntity, component.ToggleAction);
         }
 
         private void OnShutdown(EntityUid uid, HandheldLightComponent component, ref ComponentShutdown args)
         {
-            _actions.RemoveAction(uid, component.ToggleActionEntity);
-            _actions.RemoveAction(uid, component.SelfToggleActionEntity);
+            _actions.RemoveAction(component.ToggleActionEntity);
         }
 
-        private byte? GetLevel(Entity<HandheldLightComponent> ent)
+        private byte? GetLevel(Entity<HandheldLightComponent> ent, float? charge = null)
         {
-            // Curently every single flashlight has the same number of levels for status and that's all it uses the charge for
+            // Currently every single flashlight has the same number of levels for status and that's all it uses the charge for
             // Thus we'll just check if the level changes.
 
-            if (!_powerCell.TryGetBatteryFromSlotOrEntity(ent.Owner, out var battery))
-                return null;
+            if (charge == null)
+            {
+                if (!_powerCell.TryGetBatteryFromSlotOrEntity(ent.Owner, out var battery))
+                    return null;
 
-            var currentCharge = _battery.GetCharge(battery.Value.AsNullable());
+                charge = _battery.GetCharge(battery.Value.AsNullable());
+            }
 
-            if (MathHelper.CloseToPercent(currentCharge, 0) || ent.Comp.Wattage > currentCharge)
+            if (MathHelper.CloseToPercent(charge.Value, 0) || ent.Comp.Wattage > charge)
                 return 0;
 
-            return (byte?)ContentHelpers.RoundToNearestLevels(currentCharge / battery.Value.Comp.MaxCharge * 255, 255, HandheldLightComponent.StatusLevels);
+            return (byte?)ContentHelpers.RoundToNearestLevels(charge.Value / ent.Comp.ChargeAmount * 255, 255, HandheldLightComponent.StatusLevels);
         }
 
         private void OnRemove(Entity<HandheldLightComponent> ent, ref ComponentRemove args)
@@ -228,7 +230,9 @@ namespace Content.Server.Light.EntitySystems
 
             var appearanceComponent = EntityManager.GetComponentOrNull<AppearanceComponent>(uid);
 
-            var chargeFraction = _battery.GetChargeLevel(battery.Value.AsNullable());
+            var currentCharge = _battery.GetCharge(battery.Value.AsNullable());
+            var chargeFraction = currentCharge / uid.Comp.ChargeAmount;
+
             if (chargeFraction >= 0.30)
             {
                 _appearance.SetData(uid, HandheldLightVisuals.Power, HandheldLightPowerStates.FullPower, appearanceComponent);
@@ -245,12 +249,12 @@ namespace Content.Server.Light.EntitySystems
             if (component.Activated && !_battery.TryUseCharge(battery.Value.AsNullable(), component.Wattage * frameTime))
                 TurnOff(uid, false);
 
-            UpdateLevel(uid);
+            UpdateLevel(uid, currentCharge);
         }
 
-        private void UpdateLevel(Entity<HandheldLightComponent> ent)
+        private void UpdateLevel(Entity<HandheldLightComponent> ent, float? charge = null)
         {
-            var level = GetLevel(ent);
+            var level = GetLevel(ent, charge);
 
             if (level == ent.Comp.Level)
                 return;

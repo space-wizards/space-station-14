@@ -217,13 +217,14 @@
       base: brass
 
 - type: entity
-  parent: [ BaseWall, StructureHealthWallWeak ]
+  parent: [ BaseWall, StructureHealthWallWeak, EdibleBase ]
   id: WallMeat
   name: meat wall
   description: Sticky.
   components:
   - type: Tag
     tags:
+    - Meat
     - Structure
   - type: Sprite
     sprite: Structures/Walls/meat.rsi
@@ -247,6 +248,8 @@
       - !type:PlaySoundBehavior
         sound:
           collection: gib
+      - !type:SpillBehavior
+        solution: wallmeat
   - type: IconSmooth
     key: walls-material
     states:
@@ -272,6 +275,24 @@
       - grilles
       - doors
       base: meat
+  - type: Edible
+    solution: wallmeat
+    trash:
+      - Girder
+  - type: BadFood # mice no eat
+  - type: FlavorProfile
+    flavors:
+    - chewy
+  - type: Solution
+    id: wallmeat
+    solution:
+      reagents:
+      - ReagentId: Blood
+        Quantity: 100
+      - ReagentId: UncookedAnimalProteins
+        Quantity: 60
+      - ReagentId: Fat
+        Quantity: 40
 
 - type: entity
   parent: [ BaseWall, BaseStructureHealth ]
@@ -711,6 +732,11 @@
       - *SpawnPlasteel
   - type: RadiationBlocker
     resistance: 5
+  - type: StaticPrice
+    price: 250
+  - type: Construction
+    graph: Girder
+    node: diagonalReinforcedWall
 
 - type: entity
   parent: BaseWall
@@ -883,7 +909,7 @@
   - type: RadiationBlocker
     resistance: 5
   - type: StaticPrice
-    price: 200
+    price: 300
 
 - type: entity
   parent: [ BaseWall, StructureHealthWallStrong ]
@@ -1037,6 +1063,9 @@
       - *ChangeNodeGirder
       - *SoundMetalSlam
       - *SpawnSteel
+  - type: Construction
+    graph: Girder
+    node: diagonalSolidWall
 
 - type: entity
   parent: WallSolid
