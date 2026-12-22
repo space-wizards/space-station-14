@@ -23,6 +23,13 @@ public abstract partial class SharedStationAiSystem
     /// </summary>
     private void OnAirlockBolt(EntityUid ent, DoorBoltComponent component, StationAiBoltEvent args)
     {
+        if (!HasComp<StationAiHeldComponent>(args.User))
+        {
+            _adminLogger.Add(LogType.Action,
+                $"{args.User} attempted to change bolt status on {ent} to [{args.Bolted}] using the Station AI radial without having StationAiHeldComponent.");
+            return;
+        }
+
         if (component.BoltWireCut || !PowerReceiver.IsPowered(ent))
         {
             ShowDeviceNotRespondingPopup(args.User);
@@ -57,6 +64,13 @@ public abstract partial class SharedStationAiSystem
     /// </summary>
     private void OnAirlockEmergencyAccess(EntityUid ent, AirlockComponent component, StationAiEmergencyAccessEvent args)
     {
+        if (!HasComp<StationAiHeldComponent>(args.User))
+        {
+            _adminLogger.Add(LogType.Action,
+                $"{args.User} attempted to change emergency access status on {ent} to [{args.EmergencyAccess}] using the Station AI radial without having StationAiHeldComponent.");
+            return;
+        }
+
         if (!PowerReceiver.IsPowered(ent))
         {
             ShowDeviceNotRespondingPopup(args.User);
@@ -82,6 +96,13 @@ public abstract partial class SharedStationAiSystem
     /// </summary>
     private void OnElectrified(EntityUid ent, ElectrifiedComponent component, StationAiElectrifiedEvent args)
     {
+        if (!HasComp<StationAiHeldComponent>(args.User))
+        {
+            _adminLogger.Add(LogType.Action,
+                $"{args.User} attempted to change electrified status on {ent} to [{args.Electrified}] using the Station AI radial without having StationAiHeldComponent.");
+            return;
+        }
+
         if (component.IsWireCut || !PowerReceiver.IsPowered(ent))
         {
             ShowDeviceNotRespondingPopup(args.User);
