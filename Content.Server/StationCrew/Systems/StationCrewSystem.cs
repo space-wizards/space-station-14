@@ -1,5 +1,7 @@
+using Content.Server.Administration.Logs;
 using Content.Server.RoundEnd;
 using Content.Shared.CCVar;
+using Content.Shared.Database;
 using Content.Shared.GameTicking;
 using Content.Shared.Mind;
 using Content.Shared.Mind.Components;
@@ -22,6 +24,7 @@ public sealed partial class StationCrewSystem : EntitySystem
     [Dependency] private GameTicker _ticker = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SharedRoleSystem _role = default!;
+    [Dependency] private IAdminLogManager _adminLogger = default!;
 
     /// <summary>
     /// This is the percentage of dead crew that would cause a shuttle call.
@@ -92,12 +95,18 @@ public sealed partial class StationCrewSystem : EntitySystem
         var activeCount = countAlive;
 
         float inactiveCount = countTotal - activeCount;
-        if (countTotal == 0 || inactiveCount / countTotal < _massCasualtyPercentageShuttleCall)
+        var deadPercent = inactiveCount / countTotal;
+        if (countTotal == 0 || deadPercent < _massCasualtyPercentageShuttleCall)
             return;
 
         const string announcement = "round-end-system-mass-casualty-announcement";
         const string announcer = "round-end-system-mass-casualty-sender-announcement";
         _roundEnd.RequestRoundEnd(null, null, false, announcement, announcer, true);
+        _adminLogger.Add(
+            LogType.ShuttleCalled,
+            LogImpact.High,
+            $"Shuttle automatically called due to {deadPercent}% ( {countTotal - countAlive} / {countTotal} ) of crew being dead."
+        );
     }
 
     public override void Shutdown()
