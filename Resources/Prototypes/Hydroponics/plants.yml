@@ -83,7 +83,7 @@
   id: MeatWheatPlants
   categories: [HideSpawnMenu]
   name: meatwheat stalk
-  description: Feeding humanoids for a few hundred years through a variety of very questionable meat-alternative snacks. A mutation of wheat.
+  description: Feeding humanoids for a few hundred years through a variety of very questionable meat-alternative snacks.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/meatwheat.rsi
@@ -184,7 +184,7 @@
   id: MimanaPlants
   categories: [HideSpawnMenu]
   name: mimana plant
-  description: The patron-fruit of mimes everywhere. A mutation of bananas.
+  description: The patron-fruit of mimes everywhere. A key ingredient in keeping your enemies quiet.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/mimana.rsi
@@ -257,7 +257,7 @@
   id: LaughinPeaPlants
   categories: [HideSpawnMenu]
   name: laughin' pea
-  description: A mutation of peas, allegedly it evolved the ability to make its consumers laugh as a defensive measure in the wild. But that just seems like a funny story.
+  description: Allegedly it evolved the ability to make its consumers laugh as a defensive measure in the wild. But that just seems like a funny story.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/laughin_pea.rsi
@@ -331,7 +331,7 @@
   id: LemoonPlants
   categories: [HideSpawnMenu]
   name: lemoon tree
-  description: A mutation of lemons, synthesised in NanoTrasen's biotechnical laboritories purely to make the pun of its name a reality.
+  description: Synthesised in NanoTrasen's biotechnical laboratories purely to make the pun of its name a reality.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/lemoon.rsi
@@ -363,7 +363,7 @@
   id: LimePlants
   categories: [HideSpawnMenu]
   name: lime tree
-  description: A member of the citrus family, controversially voted the least interesting of the three at Solgov's 73rd Interplantary Horticulture Convention.
+  description: A member of the citrus family, controversially voted the least interesting of the three at Solgov's 73rd Interplanetary Horticulture Convention.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/lime.rsi
@@ -429,7 +429,7 @@
   id: ExtradimensionalOrangePlants
   categories: [HideSpawnMenu]
   name: extradimensional orange tree
-  description: A mutation of oranges with anomalies properties. Said to interfere with the rumoured third dimension.
+  description: A mutation of oranges with anomalous properties. Said to interfere with the rumoured third dimension.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/extradimensional_orange.rsi
@@ -602,7 +602,7 @@
   id: PapercanePlants
   categories: [HideSpawnMenu]
   name: papercane
-  description: An ill-fated attempt to enforce bureaucracy on the disorder of nature. A mutation of sugarcane.
+  description: An ill-fated attempt to enforce bureaucracy on the disorder of nature.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/papercane.rsi
@@ -658,7 +658,7 @@
   id: SteelcapPlants
   categories: [HideSpawnMenu]
   name: steel cap
-  description: A mutation of towercap, capable of producing industrial-grade steel. One of the keystones of a botanist's path to total self-sufficiency.
+  description: An engineered mutation of towercap capable of producing industrial-grade steel. One of the keystones of a botanist's path to total self-sufficiency.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/steelcap.rsi
@@ -730,7 +730,7 @@
   id: BlueTomatoPlants
   categories: [HideSpawnMenu]
   name: blue tomato plant
-  description: A mutation of tomatos, its original creator is lost to history but considering what's inside they might have been a clown.
+  description: The original creator of this plant is lost to history, but considering what's inside they might have been a clown.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/blue_tomato.rsi
@@ -772,7 +772,7 @@
   id: BloodTomatoPlants
   categories: [HideSpawnMenu]
   name: blood tomato plant
-  description: A mutation of tomatos, enjoyed by the lizardfolk.
+  description: A mutation of the tomato plant, enjoyed by the lizardfolk.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/blood_tomato.rsi
@@ -811,7 +811,7 @@
   id: KillerTomatoPlants
   categories: [HideSpawnMenu]
   name: tomato killer plant
-  description: A mutation of blood tomatos whose produce are aggressive living weapons. Providing the plant a blood sample seems to result in reduced aggression towards the host.
+  description: A mutation of the blood tomato whose produce are aggressive living weapons. Providing the plant a blood sample seems to result in reduced aggression towards the host.
   components:
   - type: NPCImprinted
   - type: Sprite
@@ -853,7 +853,7 @@
   id: EggplantPlants
   categories: [HideSpawnMenu]
   name: eggplant
-  description: A nutrious fruit with a strange colouration and even stranger mutation. Used in some stews.
+  description: A nutrious purple fruit that, suprisingly, does have something to do with eggs. Used in some stews.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/eggplant.rsi
@@ -989,7 +989,7 @@
   id: GoldenApplePlants
   categories: [HideSpawnMenu]
   name: golden apple tree
-  description: A mutation of apples, medically and financially desired by many botanists.
+  description: Medically and financially desired by many botanists.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/golden_apple.rsi
@@ -1183,7 +1183,7 @@
   id: EggyPlants
   categories: [HideSpawnMenu]
   name: egg-plant
-  description: A mutation of Eggplants. Far more convenient to deal with than chickens.
+  description: Far more convenient to deal with than chickens.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/eggy.rsi
@@ -1446,7 +1446,7 @@
   id: ChillyPlants
   categories: [HideSpawnMenu]
   name: chilly pepper
-  description: A mutation of chili peppers. Prized for Frost Oil's ability to solidify some liquid metals.
+  description: While originally grown as the culinary opposite to spice, Frost Oil's ability to solidify liquid metals made it an essential tool of botanical self sufficiency.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/chilly.rsi
@@ -1587,7 +1587,7 @@
   id: AloeIgnisPlants
   categories: [ HideSpawnMenu ]
   name: aloe ignis
-  description: A mutation of aloe, with a potent anti-burn medicine reagent.
+  description: A mutation of aloe, with a potent anti-burn medicine reagent and a proclivity for causing forest fires.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/aloe_ignis.rsi
@@ -1725,7 +1725,7 @@
   id: AmbrosiaDeusPlants
   categories: [HideSpawnMenu]
   name: ambrosia deus
-  description: A mutation of ambrosia vulgaris, and a plant whose discovery is shrouded in mystery. Capable of producing the predecessor chemicals to the mythical drug Omnizine.
+  description: A plant whose discovery is shrouded in mystery. Capable of producing the predecessor chemicals to the mythical drug Omnizine.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/ambrosia_deus.rsi
@@ -2252,7 +2252,7 @@
   id: BungoPlants
   categories: [HideSpawnMenu]
   name: bungo plant
-  description: It's bungo, that should be self explanatory.
+  description: It's bungo, that should be self-explanatory.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/bungo.rsi
@@ -2290,7 +2290,7 @@
   id: PeaPlants
   categories: [HideSpawnMenu]
   name: pea vine
-  description: A side-dish for the chef, and the starting point for several far more interesting mutations.
+  description: A side dish for the chef, and the starting point for several far more interesting mutations.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/pea.rsi
@@ -2326,7 +2326,7 @@
   id: WorldPeaPlants
   categories: [HideSpawnMenu]
   name: world pea vine
-  description: A mutation of Laughin' Peas. The ideal plant for creating peace through force.
+  description: The ideal plant for creating peace through force.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/world_pea.rsi
@@ -2400,7 +2400,7 @@
   id: BluePumpkinPlants
   categories: [HideSpawnMenu]
   name: blue pumpkin
-  description: A mutation of pumpkins, with a horrible odour.
+  description: Unfortunately even a crack team of geneticists were unable to remove the horrible odour.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/blue_pumpkin.rsi
@@ -2438,7 +2438,7 @@
   id: CottonPlants
   categories: [HideSpawnMenu]
   name: cotton plant
-  description: A favoured food of moths for its fiberous taste.
+  description: A favoured food of moths for its fibrous taste.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/cotton.rsi
@@ -2468,7 +2468,7 @@
   id: PyrottonPlants
   categories: [HideSpawnMenu]
   name: pyrotton plant
-  description: An unfavoured food of moths for its ability to set them on fire. A mutation of cotton.
+  description: An unfavoured food of moths for its ability to set them on fire.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/pyrotton.rsi
@@ -2504,7 +2504,7 @@
   id: CherryPlants
   categories: [HideSpawnMenu]
   name: cherry tree
-  description: A mildly nutrious fruit that goes well in pies.
+  description: A mildly nutritious fruit that goes well in pies.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/cherry.rsi
@@ -2616,7 +2616,7 @@
   id: SunflowerPlants
   categories: [HideSpawnMenu]
   name: sunflower
-  description: A modified variant of natural sunflowers to contain synthetic oils, in the abscence of the sun they seem to stare at any nearby light instead.
+  description: A modified variant of natural sunflowers to contain synthetic oils. In the abscence of the sun they seem to stare at any nearby light instead.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/sunflower.rsi
