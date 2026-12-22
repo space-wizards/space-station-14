@@ -66,14 +66,21 @@ public sealed partial class ProjectileSystem : SharedProjectileSystem
                 _color.RaiseEffect(Color.Red, new List<EntityUid> { target }, Filter.Pvs(target, entityManager: EntityManager));
             }
 
-            var shotByString = Exists(component.Shooter)
-                ? $"{ToPrettyString(component.Shooter!.Value):user}"
-                : "a now deleted entity (grenade?)";
-
-            _adminLogger.Add(LogType.BulletHit,
-                LogImpact.Medium,
-                $"Projectile {ToPrettyString(uid):projectile} shot by {shotByString} hit {otherName:target} and dealt {damage:damage} damage");
-
+            if (Exists(component.Shooter))
+            {
+                _adminLogger.Add(LogType.BulletHit,
+                    LogImpact.Medium,
+                    $"Projectile {ToPrettyString(uid):projectile} shot by {ToPrettyString(component.Shooter!.Value):actor} hit {otherName:target} and dealt {damage:damage} damage");
+            }
+            // We can't treat the known and unknown versions of the shooter as the same variable,
+            // because AdminLogManager.GetPlayers() won't find the player session if we input the entity as a string.
+            // And then the search on the admin log GUI won't bring up this log when filtering for the attacker.
+            else
+            {
+                _adminLogger.Add(LogType.BulletHit,
+                    LogImpact.Medium,
+                    $"Projectile {ToPrettyString(uid):projectile} shot by a now deleted entity (grenade?) hit {otherName:target} and dealt {damage:damage} damage");
+            }
 
             component.ProjectileSpent = !TryPenetrate((uid, component), damage, damageRequired);
         }
