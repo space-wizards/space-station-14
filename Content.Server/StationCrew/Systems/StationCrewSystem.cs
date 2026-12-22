@@ -58,6 +58,7 @@ public sealed partial class StationCrewSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnMobStateChanged(Entity<MindContainerComponent> crew, ref MobStateChangedEvent args)
     {
+        // TODO: add delay for check, so round would not end with one specific death but with some delay after that
         if (args.NewMobState != MobState.Dead || crew.Comp.LastMind == null)
             return;
 
