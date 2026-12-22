@@ -4,7 +4,7 @@ meta:
   engineVersion: 299.1.0
   forkId: ""
   forkVersion: ""
-  time: 12/22/2026 00:58:38
+  time: 12/22/2026 01:35:41
   entityCount: 11814
 maps:
 - 27
@@ -217,10 +217,6 @@ entities:
             Nitrogen: 102.419266
         - temperature: 293.15
           volume: 2500
-          moles:
-            Nitrogen: 6666.982
-        - temperature: 293.15
-          volume: 2500
           moles: {}
         - temperature: 293.15
           volume: 2500
@@ -230,6 +226,10 @@ entities:
           volume: 2500
           moles:
             Oxygen: 6666.982
+        - temperature: 293.15
+          volume: 2500
+          moles:
+            Nitrogen: 6666.982
         tiles:
           0,-8:
             0: 65535
@@ -963,7 +963,7 @@ entities:
           -9,3:
             1: 14
             0: 52225
-            3: 4352
+            6: 4352
           -7,1:
             0: 65535
           -7,2:
@@ -1243,7 +1243,8 @@ entities:
           -13,1:
             1: 19592
           -12,2:
-            1: 19679
+            1: 19667
+            0: 12
           -13,2:
             0: 60620
             1: 32
@@ -1261,11 +1262,11 @@ entities:
             0: 65535
           -11,3:
             0: 5
-            4: 4352
+            3: 4352
             1: 10
-            5: 17408
+            4: 17408
           -11,4:
-            5: 4
+            4: 4
             0: 4112
             1: 61312
           -10,1:
@@ -1274,9 +1275,9 @@ entities:
             0: 65535
           -10,3:
             0: 5
-            4: 4352
+            3: 4352
             1: 10
-            6: 17408
+            5: 17408
           13,3:
             1: 53248
           14,3:
@@ -2332,8 +2333,8 @@ entities:
             0: 16
             1: 34
           -1,0:
-            0: 351
-            1: 16000
+            0: 863
+            1: 7296
           0,-2:
             0: 512
           0,-1:
@@ -2349,7 +2350,7 @@ entities:
             0: 51400
           -2,0:
             0: 14
-            1: 35872
+            1: 1056
           -2,-2:
             1: 16384
         chunkSize: 4
@@ -3411,7 +3412,7 @@ entities:
         DoorBoltStatus: False
     - type: Door
       state: Opening
-      secondsUntilStateChange: -13344.768
+      secondsUntilStateChange: -13380.126
   - uid: 6616
     components:
     - type: Transform
@@ -75547,7 +75548,7 @@ entities:
         DoorBoltStatus: False
     - type: Door
       state: Opening
-      secondsUntilStateChange: -92094.16
+      secondsUntilStateChange: -92129.516
   - uid: 7460
     components:
     - type: Transform
