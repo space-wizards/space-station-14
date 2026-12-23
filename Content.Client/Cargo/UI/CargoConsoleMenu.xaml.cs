@@ -272,7 +272,6 @@ namespace Content.Client.Cargo.UI
                     }
                 };
 
-                row.Reject.OnPressed += (args) => { OnOrderCanceled?.Invoke(order); };
                 row.Cancel.OnPressed += (args) => { OnOrderCanceled?.Invoke(order); };
 
                 // TODO: Disable based on access.
