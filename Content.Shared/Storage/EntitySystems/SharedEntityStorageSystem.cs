@@ -1,11 +1,11 @@
 using System.Linq;
 using System.Numerics;
+using Content.Shared.ActionBlocker;
 using Content.Shared.Destructible;
+using Content.Shared.Explosion;
 using Content.Shared.Foldable;
 using Content.Shared.Hands.Components;
-using Content.Shared.Explosion;
 using Content.Shared.Interaction;
-using Content.Shared.Item;
 using Content.Shared.Lock;
 using Content.Shared.Movement.Events;
 using Content.Shared.Popups;
@@ -14,8 +14,6 @@ using Content.Shared.Tools.Systems;
 using Content.Shared.Verbs;
 using Content.Shared.Wall;
 using Content.Shared.Whitelist;
-using Content.Shared.ActionBlocker;
-using Content.Shared.Mobs.Components;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
@@ -327,12 +325,21 @@ public abstract partial class SharedEntityStorageSystem : EntitySystem
         if (!Resolve(container, ref component))
             return false;
 
-        _container.Remove(toRemove, component.Contents);
+        // Get our new parent: either the grid the entity is on, or the
+        var newParent = xform.GridUid ?? xform.MapUid;
+        if (!TryComp(newParent, out TransformComponent? parentXform))
+            return false;
+
+        // Reparent the removed entity to our grid, or the map!
+        var (pos, rot) = TransformSystem.GetWorldPositionRotation(xform);
+        pos += rot.RotateVec(component.EnteringOffset);
+        pos = Vector2.Transform(pos, TransformSystem.GetInvWorldMatrix(parentXform));
+        if (!_container.Remove(toRemove, component.Contents, destination: new(newParent.Value, pos)))
+            return false;
 
         if (_container.IsEntityInContainer(container)
             && _container.TryGetOuterContainer(container, Transform(container), out var outerContainer))
         {
-
             var attemptEvent = new EntityStorageIntoContainerAttemptEvent(outerContainer);
             RaiseLocalEvent(outerContainer.Owner, ref attemptEvent);
             if (!attemptEvent.Cancelled)
@@ -343,9 +350,6 @@ public abstract partial class SharedEntityStorageSystem : EntitySystem
         }
 
         RemComp<InsideEntityStorageComponent>(toRemove);
-
-        var pos = TransformSystem.GetWorldPosition(xform) + TransformSystem.GetWorldRotation(xform).RotateVec(component.EnteringOffset);
-        TransformSystem.SetWorldPosition(toRemove, pos);
         return true;
     }
 
@@ -382,9 +386,9 @@ public abstract partial class SharedEntityStorageSystem : EntitySystem
         return _whitelistSystem.CheckBoth(toInsert, component.Blacklist, component.Whitelist);
     }
 
-    public bool TryOpenStorage(EntityUid user, EntityUid target, bool silent = false)
+    public bool TryOpenStorage(EntityUid user, EntityUid target, bool silent = false, bool requireHandsOverride = false)
     {
-        if (!CanOpen(user, target, silent))
+        if (!CanOpen(user, target, silent, requireHandsOverride: requireHandsOverride))
             return false;
 
         OpenStorage(target, user);
@@ -410,13 +414,14 @@ public abstract partial class SharedEntityStorageSystem : EntitySystem
         return component.Open;
     }
 
-    public bool CanOpen(EntityUid user, EntityUid target, bool silent = false, EntityStorageComponent? component = null)
+    public bool CanOpen(EntityUid user, EntityUid target, bool silent = false, EntityStorageComponent? component = null, bool requireHandsOverride = false)
     {
         if (!Resolve(target, ref component))
             return false;
 
         if (!component.Contents.Contains(user) &&
-            !HasComp<HandsComponent>(user))
+            !HasComp<HandsComponent>(user)
+            && !requireHandsOverride)
             return false;
 
         if (_weldable.IsWelded(target))

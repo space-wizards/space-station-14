@@ -9,7 +9,7 @@ using Content.Shared.Hands.EntitySystems;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
-using Content.Shared.Mech.EntitySystems;
+using Content.Shared.Mech;
 using Content.Shared.Mobs;
 using Content.Shared.Popups;
 using Robust.Shared.Audio.Systems;
@@ -36,40 +36,18 @@ public sealed partial class GuardianSystem : EntitySystem
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
 
-    public override void Initialize()
-    {
-        base.Initialize();
-        SubscribeLocalEvent<GuardianCreatorComponent, UseInHandEvent>(OnCreatorUse);
-        SubscribeLocalEvent<GuardianCreatorComponent, AfterInteractEvent>(OnCreatorInteract);
-        SubscribeLocalEvent<GuardianCreatorComponent, ExaminedEvent>(OnCreatorExamine);
-        SubscribeLocalEvent<GuardianCreatorComponent, GuardianCreatorDoAfterEvent>(OnDoAfter);
+    [Dependency] private EntityQuery<GuardianComponent> _guardianQuery;
+    [Dependency] private EntityQuery<GuardianHostComponent> _guardianHostQuery;
 
-        SubscribeLocalEvent<GuardianComponent, ComponentShutdown>(OnGuardianShutdown);
-        SubscribeLocalEvent<GuardianComponent, MoveEvent>(OnGuardianMove);
-        SubscribeLocalEvent<GuardianComponent, DamageDealtEvent>(OnGuardianDamaged);
-        SubscribeLocalEvent<GuardianComponent, PlayerAttachedEvent>(OnGuardianPlayerAttached);
-        SubscribeLocalEvent<GuardianComponent, PlayerDetachedEvent>(OnGuardianPlayerDetached);
-
-        SubscribeLocalEvent<GuardianHostComponent, ComponentInit>(OnHostInit);
-        SubscribeLocalEvent<GuardianHostComponent, MoveEvent>(OnHostMove);
-        SubscribeLocalEvent<GuardianHostComponent, MobStateChangedEvent>(OnHostStateChange);
-        SubscribeLocalEvent<GuardianHostComponent, ComponentShutdown>(OnHostShutdown);
-
-        SubscribeLocalEvent<GuardianHostComponent, GuardianToggleActionEvent>(OnPerformAction);
-
-        SubscribeLocalEvent<GuardianComponent, AttackAttemptEvent>(OnGuardianAttackAttempt);
-
-        SubscribeLocalEvent<GuardianHostComponent, MechPilotRelayedEvent<GettingAttackedAttemptEvent>>(OnPilotAttackAttempt);
-    }
-
+    [SubscribeLocalEvent]
     private void OnGuardianShutdown(Entity<GuardianComponent> ent, ref ComponentShutdown args)
     {
-        if (!TryComp<GuardianHostComponent>(ent, out var hostComponent))
+        if (!_guardianHostQuery.TryComp(ent, out GuardianHostComponent? hostComponent))
             return;
 
         _container.Remove(ent.Owner, hostComponent.GuardianContainer);
         hostComponent.HostedGuardian = null;
-        PredictedDel(hostComponent.ActionEntity);
+        Del(hostComponent.ActionEntity);
         hostComponent.ActionEntity = null;
         ent.Comp.Host = null;
 
@@ -77,6 +55,7 @@ public sealed partial class GuardianSystem : EntitySystem
         Dirty(ent, hostComponent);
     }
 
+    [SubscribeLocalEvent]
     private void OnPerformAction(Entity<GuardianHostComponent> ent, ref GuardianToggleActionEvent args)
     {
         if (args.Handled)
@@ -94,12 +73,13 @@ public sealed partial class GuardianSystem : EntitySystem
         args.Handled = true;
     }
 
+    [SubscribeLocalEvent]
     private void OnGuardianPlayerDetached(Entity<GuardianComponent> ent, ref PlayerDetachedEvent args)
     {
-        if (!TryComp<GuardianHostComponent>(ent.Comp.Host, out var hostComponent) ||
+        if (!_guardianHostQuery.TryComp(ent.Comp.Host, out GuardianHostComponent? hostComponent) ||
             TerminatingOrDeleted(ent.Owner))
         {
-            PredictedQueueDel(ent.Owner);
+            QueueDel(ent.Owner);
             ent.Comp.Host = null;
             Dirty(ent);
             return;
@@ -108,12 +88,13 @@ public sealed partial class GuardianSystem : EntitySystem
         RetractGuardian((ent.Comp.Host.Value, hostComponent), (ent.Owner, ent.Comp));
     }
 
+    [SubscribeLocalEvent]
     private void OnGuardianPlayerAttached(Entity<GuardianComponent> ent, ref PlayerAttachedEvent args)
     {
         var host = ent.Comp.Host;
-        if (!HasComp<GuardianHostComponent>(host))
+        if (!_guardianHostQuery.HasComp(host))
         {
-            PredictedQueueDel(ent.Owner);
+            QueueDel(ent.Owner);
             ent.Comp.Host = null;
             Dirty(ent);
             return;
@@ -122,12 +103,19 @@ public sealed partial class GuardianSystem : EntitySystem
         _popup.PopupEntity(Loc.GetString("guardian-available"), host.Value, host.Value);
     }
 
+    [SubscribeLocalEvent]
     private void OnHostInit(Entity<GuardianHostComponent> ent, ref ComponentInit args)
     {
         ent.Comp.GuardianContainer = _container.EnsureContainer<ContainerSlot>(ent.Owner, "GuardianContainer");
+    }
+
+    [SubscribeLocalEvent]
+    private void OnHostMapInit(Entity<GuardianHostComponent> ent, ref MapInitEvent args)
+    {
         _action.AddAction(ent.Owner, ref ent.Comp.ActionEntity, ent.Comp.Action);
     }
 
+    [SubscribeLocalEvent]
     private void OnHostShutdown(Entity<GuardianHostComponent> ent, ref ComponentShutdown args)
     {
         if (ent.Comp.HostedGuardian is not { } guardian)
@@ -137,37 +125,53 @@ public sealed partial class GuardianSystem : EntitySystem
         if (HasComp<HandsComponent>(guardian))
             _gibbing.Gib(ent.Comp.HostedGuardian.Value);
 
-        PredictedQueueDel(guardian);
+        QueueDel(guardian);
         ent.Comp.HostedGuardian = null;
-        PredictedDel(ent.Comp.ActionEntity);
+        Del(ent.Comp.ActionEntity);
         ent.Comp.ActionEntity = null;
         Dirty(ent);
     }
 
+    [SubscribeLocalEvent]
     private void OnGuardianAttackAttempt(Entity<GuardianComponent> ent, ref AttackAttemptEvent args)
     {
         if (args.Cancelled || args.Target != ent.Comp.Host)
             return;
 
-        _popup.PopupCursor(Loc.GetString("guardian-attack-host"), ent.Owner, PopupType.LargeCaution);
+        if (_timing.CurTime >= ent.Comp.LastAttackPopupTime + ent.Comp.AttackPopupDelay)
+        {
+            _popup.PopupCursor(Loc.GetString("guardian-attack-host"), ent.Owner, PopupType.LargeCaution);
+        }
+        ent.Comp.LastAttackPopupTime = _timing.CurTime;
+
         args.Cancel();
     }
 
+    [SubscribeLocalEvent]
     private void OnPilotAttackAttempt(Entity<GuardianHostComponent> ent,
         ref MechPilotRelayedEvent<GettingAttackedAttemptEvent> args)
     {
-        if (args.Args.Cancelled)
+        if (args.Args.Cancelled || args.Args.Attacker != ent.Comp.HostedGuardian)
             return;
 
-        _popup.PopupCursor(Loc.GetString("guardian-attack-host"),
-            args.Args.Attacker,
-            PopupType.LargeCaution);
+        if (_guardianQuery.TryComp(args.Args.Attacker, out var guardian))
+        {
+            if (_timing.CurTime >= guardian.LastAttackPopupTime + guardian.AttackPopupDelay)
+            {
+                _popup.PopupCursor(Loc.GetString("guardian-attack-host"),
+                    args.Args.Attacker,
+                    PopupType.LargeCaution);
+            }
+            guardian.LastAttackPopupTime = _timing.CurTime;
+        }
+
         args.Args.Cancelled = true;
     }
 
+    [SubscribeLocalEvent]
     private void ToggleGuardian(Entity<GuardianHostComponent> ent)
     {
-        if (!TryComp<GuardianComponent>(ent.Comp.HostedGuardian, out var guardianComponent))
+        if (!_guardianQuery.TryComp(ent.Comp.HostedGuardian, out var guardianComponent))
             return;
 
         if (guardianComponent.GuardianLoose)
@@ -179,6 +183,7 @@ public sealed partial class GuardianSystem : EntitySystem
     /// <summary>
     /// Adds the guardian host component to the user and spawns the guardian inside said component.
     /// </summary>
+    [SubscribeLocalEvent]
     private void OnCreatorUse(Entity<GuardianCreatorComponent> ent, ref UseInHandEvent args)
     {
         if (args.Handled)
@@ -188,6 +193,7 @@ public sealed partial class GuardianSystem : EntitySystem
         UseCreator(args.User, args.User, ent);
     }
 
+    [SubscribeLocalEvent]
     private void OnCreatorInteract(Entity<GuardianCreatorComponent> ent, ref AfterInteractEvent args)
     {
         if (args.Handled || args.Target == null || !args.CanReach)
@@ -216,7 +222,7 @@ public sealed partial class GuardianSystem : EntitySystem
         }
 
         // If user is already a host don't duplicate.
-        if (HasComp<GuardianHostComponent>(target))
+        if (_guardianHostQuery.HasComp(target))
         {
             _popup.PopupEntity(Loc.GetString("guardian-already-present-invalid-creation"), user, user);
             return;
@@ -236,12 +242,13 @@ public sealed partial class GuardianSystem : EntitySystem
         });
     }
 
+    [SubscribeLocalEvent]
     private void OnDoAfter(Entity<GuardianCreatorComponent> ent, ref GuardianCreatorDoAfterEvent args)
     {
         if (args.Handled || args.Args.Target == null || args.Cancelled || ent.Comp.Deleted || ent.Comp.Used)
             return;
 
-        if (!_hands.IsHolding(args.Args.User, ent.Owner) || HasComp<GuardianHostComponent>(args.Args.Target))
+        if (!_hands.IsHolding(args.Args.User, ent.Owner) || _guardianHostQuery.HasComp(args.Args.Target))
             return;
 
         var hostXform = Transform(args.Args.Target.Value);
@@ -253,9 +260,10 @@ public sealed partial class GuardianSystem : EntitySystem
         _container.Insert(guardian, host.GuardianContainer);
         host.HostedGuardian = guardian;
 
-        if (TryComp<GuardianComponent>(guardian, out var guardianComp))
+        if (_guardianQuery.TryComp(guardian, out GuardianComponent? guardianComp))
         {
             guardianComp.Host = args.Args.Target.Value;
+            Dirty(guardian, guardianComp);
             _audio.PlayPredicted(ent.Comp.UsedSound,
                 ent.Owner,
                 args.Args.Target);
@@ -268,7 +276,7 @@ public sealed partial class GuardianSystem : EntitySystem
         else
         {
             Log.Error($"Tried to spawn a guardian that doesn't have {nameof(GuardianComponent)}");
-            PredictedDel(guardian);
+            Del(guardian);
         }
 
         Dirty(ent);
@@ -278,10 +286,11 @@ public sealed partial class GuardianSystem : EntitySystem
     /// <summary>
     /// Triggers when the host receives damage which puts the host in either critical or killed state.
     /// </summary>
+    [SubscribeLocalEvent]
     private void OnHostStateChange(Entity<GuardianHostComponent> ent, ref MobStateChangedEvent args)
     {
         if (ent.Comp.HostedGuardian == null ||
-            !TryComp<GuardianComponent>(ent.Comp.HostedGuardian, out var guardianComp))
+            !_guardianQuery.TryComp(ent.Comp.HostedGuardian, out GuardianComponent? guardianComp))
             return;
 
         if (args.NewMobState == MobState.Critical)
@@ -301,6 +310,7 @@ public sealed partial class GuardianSystem : EntitySystem
     /// <summary>
     /// Handles guardian receiving damage and splitting it with the host according to his defense percent.
     /// </summary>
+    [SubscribeLocalEvent]
     private void OnGuardianDamaged(Entity<GuardianComponent> ent, ref DamageDealtEvent args)
     {
         if (_timing.ApplyingState)
@@ -321,6 +331,7 @@ public sealed partial class GuardianSystem : EntitySystem
     /// <summary>
     /// Triggers while trying to examine an activator to see if it's used.
     /// </summary>
+    [SubscribeLocalEvent]
     private void OnCreatorExamine(Entity<GuardianCreatorComponent> ent, ref ExaminedEvent args)
     {
         if (!ent.Comp.Used)
@@ -332,9 +343,10 @@ public sealed partial class GuardianSystem : EntitySystem
     /// <summary>
     /// Called every time the host moves, to make sure the host and the guardian are not too far away from each other.
     /// </summary>
+    [SubscribeLocalEvent]
     private void OnHostMove(Entity<GuardianHostComponent> ent, ref MoveEvent args)
     {
-        if (!TryComp<GuardianComponent>(ent.Comp.HostedGuardian, out var guardianComponent) ||
+        if (!_guardianQuery.TryComp(ent.Comp.HostedGuardian, out GuardianComponent? guardianComponent) ||
             !guardianComponent.GuardianLoose)
         {
             return;
@@ -346,6 +358,7 @@ public sealed partial class GuardianSystem : EntitySystem
     /// <summary>
     /// Called every time the guardian moves: makes sure it's not out of it's allowed distance.
     /// </summary>
+    [SubscribeLocalEvent]
     private void OnGuardianMove(Entity<GuardianComponent> ent, ref MoveEvent args)
     {
         if (!ent.Comp.GuardianLoose)

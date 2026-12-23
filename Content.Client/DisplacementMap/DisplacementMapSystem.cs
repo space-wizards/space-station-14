@@ -14,6 +14,7 @@ public sealed partial class DisplacementMapSystem : EntitySystem
 
     //needs to be replaced later: see comment on line 48
     private static readonly ProtoId<ShaderPrototype> UnshadedID = "unshaded";
+    public static readonly ProtoId<ShaderPrototype> DisplacedUnshaded = "DisplacedDrawUnshaded";
 
     private static string? BuildDisplacementLayerKey(object key)
     {
@@ -56,17 +57,6 @@ public sealed partial class DisplacementMapSystem : EntitySystem
                     : data.ShaderOverride);
         }
 
-        //allows you not to write it every time in the YML
-        foreach (var pair in data.SizeMaps)
-        {
-            pair.Value.CopyToShaderParameters ??= new()
-            {
-                LayerKey = "dummy",
-                ParameterTexture = "displacementMap",
-                ParameterUV = "displacementUV",
-            };
-        }
-
         if (!data.SizeMaps.ContainsKey(32))
         {
             Log.Error($"DISPLACEMENT: {displacementKey} don't have 32x32 default displacement map");
@@ -90,7 +80,16 @@ public sealed partial class DisplacementMapSystem : EntitySystem
                 displacementDataLayer = map;
         }
 
+        // Set the defaults on the copy, as the data may be shared with component states and prototypes.
         var displacementLayer = _serialization.CreateCopy(displacementDataLayer, notNullableOverride: true);
+
+        //allows you not to write it every time in the YML
+        displacementLayer.CopyToShaderParameters ??= new()
+        {
+            LayerKey = "dummy",
+            ParameterTexture = "displacementMap",
+            ParameterUV = "displacementUV",
+        };
 
         if (key is Enum)
         {
@@ -126,6 +125,23 @@ public sealed partial class DisplacementMapSystem : EntitySystem
         if (displacementLayerKey is null)
             return false;
 
-        return _sprite.RemoveLayer(sprite.AsNullable(), displacementLayerKey, false);
+        if (_sprite.RemoveLayer(sprite.AsNullable(), displacementLayerKey, false))
+        {
+            //TODO : this is a kinda janky workaround for the fact that the current rendering pipeline does not have
+            //proper support for multiple shaders on a given layer (or an ubershader to handle stacking all of the effects well)
+            //Same reason as where the displacement is added initially
+            var shader = sprite.Comp[key] is SpriteComponent.Layer layer && layer.ShaderPrototype == DisplacedUnshaded
+                ? SpriteSystem.UnshadedId.Id
+                : null;
+
+            if (shader != null)
+                sprite.Comp.LayerSetShader(key, shader);
+            else
+                sprite.Comp.LayerSetShader(key, null, null);
+
+            return true;
+        }
+
+        return false;
     }
 }

@@ -112,7 +112,7 @@ namespace Content.Server.Voting
 
             var voteLogId = await _dbManager.CustomVoteLogAdd(
                 title,
-                GameTicker.GetRoundId(_esm),
+                ServerGameTicker.GetRoundId(_esm),
                 shell.Player?.UserId,
                 [..options.Options.Select(x => x.text)]);
 
@@ -192,6 +192,12 @@ namespace Content.Server.Voting
             if (!_voteManager.TryGetVote(voteId, out var vote))
             {
                 shell.WriteError(Loc.GetString("cmd-vote-on-execute-error-invalid-vote"));
+                return;
+            }
+
+            if (!vote.IsEligible(shell.Player!))
+            {
+                shell.WriteError(Loc.GetString("cmd-vote-on-execute-error-ineligible"));
                 return;
             }
 

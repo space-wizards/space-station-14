@@ -6,7 +6,6 @@ using Content.Shared.Inventory;
 using Content.Shared.Inventory.Events;
 using Content.Shared.Item;
 using Content.Shared.Strip.Components;
-using Robust.Shared.GameStates;
 
 namespace Content.Shared.Clothing.EntitySystems;
 
@@ -16,29 +15,20 @@ public abstract partial class ClothingSystem : EntitySystem
     [Dependency] private InventorySystem _invSystem = default!;
     [Dependency] private SharedHandsSystem _handsSystem = default!;
 
-    public override void Initialize()
-    {
-        base.Initialize();
+    [Dependency] protected EntityQuery<ClothingComponent> ClothingQuery;
+    [Dependency] private EntityQuery<HandsComponent> _handsQuery;
+    [Dependency] protected EntityQuery<InventoryComponent> InventoryQuery;
 
-        SubscribeLocalEvent<ClothingComponent, UseInHandEvent>(OnUseInHand);
-        SubscribeLocalEvent<ClothingComponent, AfterAutoHandleStateEvent>(AfterAutoHandleState);
-        SubscribeLocalEvent<ClothingComponent, GotEquippedEvent>(OnGotEquipped);
-        SubscribeLocalEvent<ClothingComponent, GotUnequippedEvent>(OnGotUnequipped);
-
-        SubscribeLocalEvent<ClothingComponent, ClothingEquipDoAfterEvent>(OnEquipDoAfter);
-        SubscribeLocalEvent<ClothingComponent, ClothingUnequipDoAfterEvent>(OnUnequipDoAfter);
-
-        SubscribeLocalEvent<ClothingComponent, BeforeItemStrippedEvent>(OnItemStripped);
-    }
-
+    #region Event Handlers
+    [SubscribeLocalEvent]
     private void OnUseInHand(Entity<ClothingComponent> ent, ref UseInHandEvent args)
     {
         if (args.Handled || !ent.Comp.QuickEquip)
             return;
 
         var user = args.User;
-        if (!TryComp(user, out InventoryComponent? inv) ||
-            !TryComp(user, out HandsComponent? hands))
+        if (!InventoryQuery.TryComp(user, out InventoryComponent? inv) ||
+            !_handsQuery.TryComp(user, out HandsComponent? hands))
             return;
 
         QuickEquip(ent, (user, inv, hands));
@@ -50,35 +40,43 @@ public abstract partial class ClothingSystem : EntitySystem
         Entity<ClothingComponent> toEquipEnt,
         Entity<InventoryComponent, HandsComponent> userEnt)
     {
+        // First pass: use the first valid empty slot.
+        var altSlots = new List<(SlotDefinition, EntityUid)>(userEnt.Comp1.Slots.Length);
         foreach (var slotDef in userEnt.Comp1.Slots)
         {
-            if (!_invSystem.CanEquip(userEnt, toEquipEnt, slotDef.Name, out _, slotDef, userEnt, toEquipEnt))
+            if (slotDef.SlotFlags.HasFlag(toEquipEnt.Comp.QuickEquipSlotFlagsBlackList))
+                continue;
+
+            if (!_invSystem.CanEquip(userEnt.Owner, toEquipEnt.Owner, slotDef.Name, out _, assumeEmpty: true))
                 continue;
 
             if (_invSystem.TryGetSlotEntity(userEnt, slotDef.Name, out var slotEntity, userEnt))
             {
-                // Item in slot has to be quick equipable as well
-                if (TryComp(slotEntity, out ClothingComponent? item) && !item.QuickEquip)
-                    continue;
-
-                if (!_invSystem.TryUnequip(userEnt, slotDef.Name, true, inventory: userEnt, checkDoafter: true))
-                    continue;
-
-                if (!_invSystem.TryEquip(userEnt, toEquipEnt, slotDef.Name, inventory: userEnt, clothing: toEquipEnt, checkDoafter: true, triggerHandContact: true))
-                    continue;
-
-                _handsSystem.PickupOrDrop(userEnt, slotEntity.Value, handsComp: userEnt);
-            }
-            else
-            {
-                if (!_invSystem.TryEquip(userEnt, toEquipEnt, slotDef.Name, inventory: userEnt, clothing: toEquipEnt, checkDoafter: true, triggerHandContact: true))
-                    continue;
+                altSlots.Add((slotDef, slotEntity.Value));
+                continue;
             }
 
-            break;
+            _invSystem.TryEquip(userEnt, toEquipEnt, slotDef.Name, inventory: userEnt, clothing: toEquipEnt, checkDoafter: true, triggerHandContact: true);
+            return;
+        }
+
+        // Second pass: swap with the first item that can be unequipped quickly.
+        foreach (var (slotDef, slotEntity) in altSlots)
+        {
+            if (ClothingQuery.TryComp(slotEntity, out var existingItem) &&
+                (!existingItem.QuickEquip || existingItem.UnequipDelay > TimeSpan.Zero))
+                continue;
+
+            if (!_invSystem.TryUnequip(userEnt, userEnt, slotDef.Name, silent: true, inventory: userEnt, checkDoafter: true))
+                continue;
+
+            _invSystem.TryEquip(userEnt, toEquipEnt, slotDef.Name, inventory: userEnt, clothing: toEquipEnt, checkDoafter: true, triggerHandContact: true);
+            _handsSystem.PickupOrDrop(userEnt, slotEntity, handsComp: userEnt);
+            return;
         }
     }
 
+    [SubscribeLocalEvent]
     protected virtual void OnGotEquipped(EntityUid uid, ClothingComponent component, GotEquippedEvent args)
     {
         component.InSlot = args.Slot;
@@ -95,6 +93,7 @@ public abstract partial class ClothingSystem : EntitySystem
         RaiseLocalEvent(args.EquipTarget, ref didEquippedEvent);
     }
 
+    [SubscribeLocalEvent]
     protected virtual void OnGotUnequipped(EntityUid uid, ClothingComponent component, GotUnequippedEvent args)
     {
         if ((component.Slots & args.SlotFlags) != SlotFlags.NONE)
@@ -111,11 +110,13 @@ public abstract partial class ClothingSystem : EntitySystem
         Dirty(uid, component);
     }
 
+    [SubscribeLocalEvent]
     private void AfterAutoHandleState(Entity<ClothingComponent> ent, ref AfterAutoHandleStateEvent args)
     {
         _itemSys.VisualsChanged(ent.Owner);
     }
 
+    [SubscribeLocalEvent]
     private void OnEquipDoAfter(Entity<ClothingComponent> ent, ref ClothingEquipDoAfterEvent args)
     {
         if (args.Handled || args.Cancelled || args.Target is not { } target)
@@ -123,6 +124,7 @@ public abstract partial class ClothingSystem : EntitySystem
         args.Handled = _invSystem.TryEquip(args.User, target, ent, args.Slot, clothing: ent.Comp, predicted: true, checkDoafter: false);
     }
 
+    [SubscribeLocalEvent]
     private void OnUnequipDoAfter(Entity<ClothingComponent> ent, ref ClothingUnequipDoAfterEvent args)
     {
         if (args.Handled || args.Cancelled || args.Target is not { } target)
@@ -132,10 +134,12 @@ public abstract partial class ClothingSystem : EntitySystem
             _handsSystem.TryPickup(args.User, ent);
     }
 
+    [SubscribeLocalEvent]
     private void OnItemStripped(Entity<ClothingComponent> ent, ref BeforeItemStrippedEvent args)
     {
         args.Additive += ent.Comp.StripDelay;
     }
+    #endregion Event Handlers
 
     #region Public API
 
@@ -146,6 +150,11 @@ public abstract partial class ClothingSystem : EntitySystem
     public bool IsEquipped(Entity<ClothingComponent?> item)
     {
         if (!Resolve(item, ref item.Comp, false))
+            return false;
+
+        // If the entity is in a user's hand, or not on their body at all,
+        // the flag is null, and the bitwise and below returns null!
+        if (item.Comp.InSlotFlag == null)
             return false;
 
         if ((item.Comp.Slots & item.Comp.InSlotFlag) != SlotFlags.NONE)
@@ -179,7 +188,7 @@ public abstract partial class ClothingSystem : EntitySystem
     /// <summary>
     ///     Copy all clothing specific visuals from another item.
     /// </summary>
-    public void CopyVisuals(EntityUid uid, ClothingComponent otherClothing, ClothingComponent? clothing = null)
+    public void CopyVisuals(EntityUid uid, ClothingComponent otherClothing, ClothingComponent? clothing = null, bool notifyVisualsChanged = true)
     {
         if (!Resolve(uid, ref clothing))
             return;
@@ -188,7 +197,8 @@ public abstract partial class ClothingSystem : EntitySystem
         clothing.EquippedPrefix = otherClothing.EquippedPrefix;
         clothing.RsiPath = otherClothing.RsiPath;
 
-        _itemSys.VisualsChanged(uid);
+        if (notifyVisualsChanged)
+            _itemSys.VisualsChanged(uid);
         Dirty(uid, clothing);
     }
 
@@ -196,23 +206,18 @@ public abstract partial class ClothingSystem : EntitySystem
     {
         foreach (var layer in clothing.ClothingVisuals[slot])
         {
-            if (layer.MapKeys == null)
-                return;
-
-            if (!layer.MapKeys.Contains(mapKey))
+            if (layer.MapKeys == null || !layer.MapKeys.Contains(mapKey))
                 continue;
 
             layer.Color = color;
         }
     }
+
     public void SetLayerState(ClothingComponent clothing, string slot, string mapKey, string state)
     {
         foreach (var layer in clothing.ClothingVisuals[slot])
         {
-            if (layer.MapKeys == null)
-                return;
-
-            if (!layer.MapKeys.Contains(mapKey))
+            if (layer.MapKeys == null || !layer.MapKeys.Contains(mapKey))
                 continue;
 
             layer.State = state;

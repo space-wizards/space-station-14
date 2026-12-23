@@ -97,7 +97,7 @@ public sealed partial class ExplosionSystem
         var tolerance = new FixedPoint2[_explosionTypes.Count];
         var blockedDirections = AtmosDirection.Invalid;
 
-        var anchoredEnumerator = _map.GetAnchoredEntitiesEnumerator(gridId, grid, tile);
+        var anchoredEnumerator = _map.GetAnchoredEntities(gridId, grid, tile);
 
         while (anchoredEnumerator.MoveNext(out var uid))
         {
@@ -201,13 +201,13 @@ public sealed partial class ExplosionSystem
     /// <summary>
     ///     On receiving damage, re-evaluate how much explosion damage is needed to destroy an airtight entity.
     /// </summary>
-    private void OnAirtightDamaged(EntityUid uid, AirtightComponent airtight, DamageChangedEvent args)
+    private void OnAirtightDamaged(Entity<AirtightComponent> ent, ref DamageChangedEvent args)
     {
         // do we need to update our explosion blocking map?
-        if (!airtight.AirBlocked)
+        if (!ent.Comp.AirBlocked)
             return;
 
-        if (!TryComp(uid, out TransformComponent? transform) || !transform.Anchored)
+        if (!TryComp(ent, out TransformComponent? transform) || !transform.Anchored)
             return;
 
         if (!TryComp<MapGridComponent>(transform.GridUid, out var grid))
@@ -279,7 +279,7 @@ public sealed partial class ExplosionSystem
                     if (modifiers.Coefficients.TryGetValue(type, out var armorMod))
                         modifier *= armorMod;
 
-                    if (modifiers.FlatReduction.TryGetValue(type, out var flat))
+                    if (modifiers.FlatReductions.TryGetValue(type, out var flat))
                     {
                         if (flat > 0)
                         {

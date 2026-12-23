@@ -11,7 +11,8 @@ using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Random.Helpers;
-using Content.Shared.Timing;
+using Content.Shared.Timing.Components;
+using Content.Shared.Timing.Systems;
 using Content.Shared.Verbs;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
@@ -55,7 +56,7 @@ public sealed partial class BibleSystem : EntitySystem
 
             // Delete old summoned entity.
             if (Exists(summonableComp.SummonedEntity))
-                PredictedDel(summonableComp.SummonedEntity);
+                Del(summonableComp.SummonedEntity);
 
             summonableComp.CanSummon = true;
             Dirty(uid, summonableComp);
