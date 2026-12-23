@@ -74,6 +74,8 @@
     tags:
       - MagazinePistolSubMachineGun
   - type: BallisticAmmoProvider
+    soundRack:
+      path: /Audio/Weapons/Guns/MagOut/revolver_magout.ogg
     mayTransfer: true
     whitelist:
       tags:
@@ -109,6 +111,8 @@
     tags:
       - MagazinePistolSubMachineGunTopMounted
   - type: BallisticAmmoProvider
+    soundRack:
+      path: /Audio/Weapons/Guns/MagOut/revolver_magout.ogg
     mayTransfer: true
     proto: CartridgePistol
     whitelist:
