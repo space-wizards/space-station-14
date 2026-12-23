@@ -14,8 +14,8 @@ public sealed partial class AudioUIController : UIController
     [Dependency] private IResourceCache _cache = default!;
 
     private float _interfaceGain;
-    private IAudioSource? _clickGain;
-    private IAudioSource? _hoverGain;
+    private IAudioSource? _clickSource;
+    private IAudioSource? _hoverSource;
 
     private const float ClickGain = 0.25f;
     private const float HoverGain = 0.05f;
