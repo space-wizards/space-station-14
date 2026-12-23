@@ -5,10 +5,11 @@ using Content.Shared.CCVar;
 using Content.Shared.GameTicking;
 using Content.Shared.Holiday;
 using Robust.Shared.Configuration;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server.Holiday
 {
-    public sealed partial class HolidaySystem : EntitySystem
+    public sealed partial class HolidaySystem : SharedHolidaySystem
     {
         [Dependency] private IConfigurationManager _configManager = default!;
         [Dependency] private IChatManager _chatManager = default!;
@@ -71,9 +72,9 @@ namespace Content.Server.Holiday
             return _currentHolidays;
         }
 
-        public bool IsCurrentlyHoliday(string holiday)
+        public override bool IsCurrentlyHoliday(ProtoId<HolidayPrototype>? holiday)
         {
-            if (!ProtoMan.TryIndex(holiday, out HolidayPrototype? prototype))
+            if (!ProtoMan.TryIndex(holiday, out var prototype))
                 return false;
 
             return _currentHolidays.Contains(prototype);

@@ -26,7 +26,7 @@ public sealed partial class PlantAtmosphericComponent : Component
     /// Maximum temperature tolerance for plant growth.
     /// </summary>
     [DataField, AutoNetworkedField]
-    public float HighHeatTolerance = 303f; // 30°C
+    public float HighHeatTolerance = 313f; // 40°C
 
     /// <summary>
     /// Damage per unit of pressure tolerance exceeded.

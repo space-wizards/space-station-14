@@ -42,7 +42,8 @@ public sealed partial class ItemSlotsSystem
         ItemSlot slot,
         EntityUid item,
         EntityUid? user,
-        bool swap = false)
+        bool swap = false,
+        bool showPopup = false)
     {
         if (slot.ContainerSlot == null)
             return false;
@@ -56,7 +57,7 @@ public sealed partial class ItemSlotsSystem
         if (slot.Locked)
             return false;
 
-        var ev = new ItemSlotInsertAttemptEvent(uid, item, user, slot);
+        var ev = new ItemSlotInsertAttemptEvent(uid, item, user, slot, ShowPopup: showPopup);
         RaiseLocalEvent(uid, ref ev);
         RaiseLocalEvent(item, ref ev);
         if (ev.Cancelled)
