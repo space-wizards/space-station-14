@@ -94,4 +94,3 @@ public sealed partial class VentriloquistPuppetSystem : SharedVentriloquistPuppe
         RemComp<GhostRoleComponent>(ent);
     }
 }
-
