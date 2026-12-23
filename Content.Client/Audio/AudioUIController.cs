@@ -13,12 +13,12 @@ public sealed partial class AudioUIController : UIController
     [Dependency] private IConfigurationManager _configManager = default!;
     [Dependency] private IResourceCache _cache = default!;
 
-    private float _interfaceVolume;
-    private IAudioSource? _clickSource;
-    private IAudioSource? _hoverSource;
+    private float _interfaceGain;
+    private IAudioSource? _clickGain;
+    private IAudioSource? _hoverGain;
 
-    private const float ClickCoef = 0.25f;
-    private const float HoverCoef = 0.05f;
+    private const float ClickGain = 0.25f;
+    private const float HoverGain = 0.05f;
 
     public override void Initialize()
     {
@@ -37,16 +37,16 @@ public sealed partial class AudioUIController : UIController
 
     private void SetInterfaceVolume(float obj)
     {
-        _interfaceVolume = obj;
+        _interfaceGain = obj;
 
         if (_clickSource != null)
         {
-            _clickSource.Volume = ClickCoef * _interfaceVolume;
+            _clickSource.Volume = SharedAudioSystem.GainToVolume(ClickGain * _interfaceGain);
         }
 
         if (_hoverSource != null)
         {
-            _hoverSource.Volume = HoverCoef * _interfaceVolume;
+            _hoverSource.Volume = SharedAudioSystem.GainToVolume(HoverGain * _interfaceGain);
         }
     }
 
@@ -60,7 +60,7 @@ public sealed partial class AudioUIController : UIController
 
             if (source != null)
             {
-                source.Volume = ClickCoef * _interfaceVolume;
+                source.Volume = SharedAudioSystem.GainToVolume(ClickGain * _interfaceGain);
                 source.Global = true;
             }
 
@@ -83,7 +83,7 @@ public sealed partial class AudioUIController : UIController
 
             if (hoverSource != null)
             {
-                hoverSource.Volume = HoverCoef * _interfaceVolume;
+                hoverSource.Volume = SharedAudioSystem.GainToVolume(HoverGain * _interfaceGain);
                 hoverSource.Global = true;
             }
 
