@@ -75,7 +75,7 @@ public sealed partial class CargoSystem
             || !TryGetOrderDatabase(station, out var orderDatabase))
             return;
 
-        RemoveOrder(station.Value, args.OrderId, orderDatabase);
+        RemoveOrder(ent, station.Value, args.OrderId, args.Actor, orderDatabase);
     }
 
     [SubscribeLocalEvent]
@@ -234,17 +234,25 @@ public sealed partial class CargoSystem
     }
 
     public void RemoveOrder(
+        Entity<CargoOrderConsoleComponent> ent,
         EntityUid dbUid,
         int index,
+        EntityUid actor,
         StationCargoOrderDatabaseComponent orderDb
     )
     {
+        if (actor is not { Valid: true } player)
+            return;
+
         // Every OrderId is unique
         var sequenceIdx = orderDb.Orders.FindIndex(order => order.OrderId == index);
         if (sequenceIdx == -1)
             return;
 
         var order = orderDb.Orders[sequenceIdx];
+
+        if (!ProtoMan.Resolve(order.Account, out var account))
+            return;
 
         // Clear order from assigned entity so it isn't removed and delivered.
         if (order.AssignedEntity is { } entity)
@@ -257,7 +265,24 @@ public sealed partial class CargoSystem
         if (order.Approved && ProtoMan.Resolve(order.Product, out var product) && TryComp<StationBankAccountComponent>(dbUid, out var bank))
         {
             var cost = product.Cost * (order.OrderQuantity - order.NumDispatched);
-            UpdateBankAccount((dbUid, bank), cost, order.Account);
+            UpdateBankAccount((dbUid, bank), cost, account);
+
+            if (!_emag.CheckFlag(ent.Owner, EmagType.Interaction))
+            {
+                var canceler = _identity.GetIdentityShortInfo(player, ent.Owner);
+                var message = Loc.GetString(
+                    "cargo-console-unlock-canceled-order-broadcast",
+                    ("productName", Loc.GetString(product.Name)),
+                    ("orderAmount", order.OrderQuantity),
+                    ("canceler", canceler ?? string.Empty),
+                    ("cost", cost)
+                );
+                if (order.RadioChannel != null)
+                    _radio.SendRadioMessage(ent.Owner, message, order.RadioChannel.Value, ent.Owner, escapeMarkup: false);
+
+                if (account.RadioChannel != null && order.RadioChannel != account.RadioChannel)
+                    _radio.SendRadioMessage(ent.Owner, message, account.RadioChannel.Value, ent.Owner, escapeMarkup: false);
+            }
         }
 
         orderDb.Orders.RemoveAt(sequenceIdx);
