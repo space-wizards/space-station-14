@@ -9,6 +9,7 @@ using JetBrains.Annotations;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 using System.Diagnostics.CodeAnalysis;
+using Content.Shared.Access.Systems;
 
 namespace Content.Shared.Weapons.Ranged.Systems;
 
@@ -18,6 +19,7 @@ public sealed partial class BatteryWeaponFireModesSystem : EntitySystem
     [Dependency] private SharedGunSystem _gun = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private PowerStateSystem _powerState = default!;
+    [Dependency] private AccessReaderSystem _accessReader = default!;
 
     [Dependency] private EntityQuery<BatteryWeaponFireModesComponent> _fireModesQuery;
     [Dependency] private EntityQuery<BatteryAmmoProviderComponent> _batteryAmmoProviderQuery;
@@ -29,6 +31,12 @@ public sealed partial class BatteryWeaponFireModesSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnModeSet(Entity<BatteryWeaponFireModesComponent> ent, ref BatteryWeaponFireModeChangeMessage args)
     {
+        if (!_accessReader.IsAllowed(args.Actor, ent))
+        {
+            _popup.PopupEntity(Loc.GetString("gun-access-locked", ("target", ent)), ent, args.Actor);
+            return;
+        }
+
         TrySetFireMode(ent.AsNullable(), args.ModeIndex, args.Actor);
     }
 
