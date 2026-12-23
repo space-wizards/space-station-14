@@ -36,7 +36,7 @@ namespace Content.Server.Singularity
             while (emitterQuery.MoveNext(out var uid, out _, out var ammoProvider))
             {
                 //FIXME: This turns on ALL emitters, including APEs. It should only turn on the containment field emitters.
-                 _ammoProvider.SwitchOn((uid, ammoProvider));
+                _ammoProvider.SwitchOn((uid, ammoProvider));
             }
 
             // Turn on radiation collectors

@@ -64,6 +64,11 @@ public sealed partial class PowerStateComponent : Component
     [DataField]
     public string? UnderpoweredState = "underpowered";
 
+    /// <summary>
+    /// Allows toggling <see cref="IsTurnedOn"/> by activating entity.
+    /// </summary>
+    [DataField]
+    public bool IsToggleOnActivateAllowed;
 }
 
 [NetSerializable, Serializable]

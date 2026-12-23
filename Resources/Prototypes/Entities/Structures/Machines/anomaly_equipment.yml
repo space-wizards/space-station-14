@@ -132,10 +132,6 @@
       shader: unshaded
       visible: false
       map: ["enum.PowerStateDeviceVisualLayers.Lights"]
-    - state: locked
-      shader: unshaded
-      visible: false
-      map: ["enum.LockVisualLayers.Lock"]
   - type: Transform
     noRot: false
   - type: Fixtures
@@ -161,21 +157,16 @@
     rotateWhileAnchored: true
   - type: Machine
     board: APECircuitboard
-  - type: Lock
-    locked: false
-  - type: LockedWiresPanel
   - type: AccessReader
     access: [[ "Research" ]]
   - type: ActivatableUI
     singleUser: true
-    key: enum.PowerToggleAndModesUiKey.Key
-  - type: UIRequiresLock
-    userInterfaceKeys:
-    - enum.PowerToggleAndModesUiKey.Key
+    onAltVerb: true
+    key: enum.BatteryWeaponFireModesUiKey.Key
   - type: UserInterface
     interfaces:
-      enum.PowerToggleAndModesUiKey.Key:
-        type: PowerToggleableChangeModeBoundUserInterface
+      enum.BatteryWeaponFireModesUiKey.Key:
+        type: BatteryWeaponFireModesBoundUserInterface
   - type: BatteryWeaponFireModes
     setTypePorts:
       SetParticleDelta: AnomalousParticleDelta
@@ -203,10 +194,6 @@
         sprite: Objects/Weapons/Guns/Battery/battery_weapon_fire_mode.rsi
         state: sigma-particle
       fireCost: 100
-  - type: NotifyOnNonFunctioning
-    locUnlocked: ape-unlocked-broadcast
-    radioChannel: Science
-    requirePowered: true
   - type: PowerState
     idlePowerDraw: 5
     workingPowerDraw: 100
@@ -237,8 +224,6 @@
         enum.PowerDeviceVisualLayers.Powered:
           True: { visible: true }
           False: { visible: false }
-  - type: LockVisuals
-  - type: LockedAnchorable
   - type: DeviceNetwork
     deviceNetId: Wireless
     receiveFrequencyId: BasicDevice

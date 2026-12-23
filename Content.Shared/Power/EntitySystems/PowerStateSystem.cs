@@ -199,9 +199,3 @@ public sealed class PowerStateSetIsTurnedOnMessage(bool isTurnedOn) : BoundUserI
 {
     public readonly bool IsTurnedOn = isTurnedOn;
 }
-
-[Serializable, NetSerializable]
-public enum PowerToggleAndModesUiKey
-{
-    Key
-}

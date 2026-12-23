@@ -14,6 +14,8 @@ public partial class BatteryWeaponFireModesBoundUserInterface(EntityUid owner, E
 {
     [Dependency] private IPrototypeManager _prototypeManager = default!;
 
+    [Dependency] private EntityQuery<BatteryWeaponFireModesComponent> _alertLevelQuery;
+
     private SimpleRadialMenu? _menu;
 
     /// <inheritdoc/>
@@ -27,7 +29,7 @@ public partial class BatteryWeaponFireModesBoundUserInterface(EntityUid owner, E
     /// <inheritdoc />
     protected override void Open()
     {
-        if (!EntMan.TryGetComponent(Owner, out BatteryWeaponFireModesComponent? fireModes))
+        if (!_alertLevelQuery.TryComp(Owner, out var fireModes))
             return;
 
         var models = CreateButtons(fireModes);
@@ -54,7 +56,7 @@ public partial class BatteryWeaponFireModesBoundUserInterface(EntityUid owner, E
         for (var index = 0; index < fireModes.FireModes.Count; index++)
         {
             var fireMode = fireModes.FireModes[index];
-            var entProto = _prototypeManager.Index<EntityPrototype>(fireMode.Prototype);
+            var entProto = _prototypeManager.Index(fireMode.Prototype);
             var isSelected = index == fireModes.CurrentFireMode;
             var option = new RadialMenuActionOption<int>(HandleSetFireMode, index)
             {
@@ -72,7 +74,7 @@ public partial class BatteryWeaponFireModesBoundUserInterface(EntityUid owner, E
 
     private void UpdateButtons()
     {
-        if (_menu == null || !EntMan.TryGetComponent(Owner, out BatteryWeaponFireModesComponent? fireModes))
+        if (_menu == null || !_alertLevelQuery.TryComp(Owner, out var fireModes))
             return;
 
         var models = CreateButtons(fireModes);
