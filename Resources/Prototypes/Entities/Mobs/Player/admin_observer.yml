@@ -290,3 +290,47 @@
   - type: LimitedCharges
     maxCharges: 1
     deleteWhenEmpty: true
+
+- type: entity
+  parent: BaseAction
+  id: ActionAdminAsh
+  name: "[color=red]Ash[/color]"
+  description: Ash the object, or person, instantly.
+  components:
+  - type: Action
+    useDelay: 10
+    raiseOnAction: true
+    itemIconStyle: BigAction
+  - type: Sprite
+    sprite: Structures/Specific/Anomalies/pyro_anom.rsi
+    layers:
+    - state: anom
+  - type: ActionRequirements
+    effects:
+      Performer:
+      - !type:Emote
+        emote: Snap
+  - type: TargetAction
+    interactOnMiss: false
+  - type: EntityTargetAction
+    event: !type:EntityEffectActionEvent
+  - type: EntityEffectAction
+    effects:
+    - !type:PopupMessage
+      messages: [ admin-smite-turned-ash-other ]
+      type: Pvs
+      method: PopupCoordinates
+      visualType: LargeCaution
+    - !type:SpawnEntity
+      entity: Ash
+      predicted: false
+    - !type:DeleteEntity
+      dropInventory: false
+
+- type: entity
+  parent: ActionAdminAsh
+  id: ActionAdminAshLimited
+  components:
+  - type: LimitedCharges
+    maxCharges: 1
+    deleteWhenEmpty: true
