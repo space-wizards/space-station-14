@@ -72,4 +72,12 @@ Monkeys, however, (and other humanoids), need to be dragged onto a meatspike to 
 <GuideEntityEmbed Entity="MobMonkey"/>
 <GuideEntityEmbed Entity="FoodMeat"/>
 </Box>
+## Microwave Manual:
+Put all the ingredients into the microwave separately and set the cooking time. 
+<Box>
+<GuideEntityEmbed Entity="KitchenMicrowave"/>
+<GuideEntityEmbed Entity="ReagentContainerSalt"/>
+<GuideEntityEmbed Entity="FoodCarrot"/>
+<GuideEntityEmbed Entity="FoodMealFriesCarrot"/>
+</Box>
 </Document>
