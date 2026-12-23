@@ -250,7 +250,7 @@ public sealed partial class CargoSystem
             var cost = product.Cost * unfulfilledAmount;
             UpdateBankAccount((dbUid, bank), cost, order.Account);
 
-            if (!_emag.CheckFlag(ent.Owner, EmagType.Interaction))
+            if (!_emag.CheckFlag(ent.Owner, EmagType.Interaction) && unfulfilledAmount > 0)
             {
                 var canceler = _identity.GetIdentityShortInfo(player, ent.Owner);
                 var message = Loc.GetString(
