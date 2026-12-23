@@ -4,7 +4,7 @@ using Content.Shared.StatusEffectNew;
 namespace Content.Shared.Eye.Blinding.Systems;
 
 /// <summary>
-///System for applying blurry vision effect based on having status effect.
+/// System for applying blurry vision effect based on having status effect.
 /// <seealso cref="BlurryVisionStatusEffectComponent"/>
 /// </summary>
 public sealed partial class BlurryVisionStatusEffectSystem : EntitySystem
