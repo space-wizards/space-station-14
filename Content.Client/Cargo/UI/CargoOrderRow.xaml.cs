@@ -22,8 +22,8 @@ namespace Content.Client.Cargo.UI
 
         public void SetOrderPending(bool pending)
         {
-            Approve.Text = pending ? Loc.GetString('cargo-console-menu-order-row-button-approved') : Loc.GetString('cargo-console-menu-order-row-button-approve');
-            Cancel.Text = pending ? Loc.GetString('cargo-console-menu-order-row-button-cancel') : Loc.GetString('cargo-console-menu-order-row-button-reject');
+            Approve.Text = pending ? Loc.GetString("cargo-console-menu-order-row-button-approved") : Loc.GetString("cargo-console-menu-order-row-button-approve");
+            Cancel.Text = pending ? Loc.GetString("cargo-console-menu-order-row-button-cancel") : Loc.GetString("cargo-console-menu-order-row-button-reject");
         }
     }
 }
