@@ -35,7 +35,7 @@ public sealed partial class BatteryComponent : Component
     /// The price per one joule. Default is 1 speso for 10kJ.
     /// </summary>
     [DataField]
-    public float PricePerJoule = 0.0001f;
+    public float PricePerJoule = 0.0002f;
 
     /// <summary>
     /// Time stamp of the last networked update.
