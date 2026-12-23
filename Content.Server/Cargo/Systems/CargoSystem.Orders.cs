@@ -264,7 +264,8 @@ public sealed partial class CargoSystem
         // Refund the order if it was canceled after being approved.
         if (order.Approved && ProtoMan.Resolve(order.Product, out var product) && TryComp<StationBankAccountComponent>(dbUid, out var bank))
         {
-            var cost = product.Cost * (order.OrderQuantity - order.NumDispatched);
+            var fulfilledAmount = order.OrderQuantity - order.NumDispatched;
+            var cost = product.Cost * fulfilledAmount;
             UpdateBankAccount((dbUid, bank), cost, account);
 
             if (!_emag.CheckFlag(ent.Owner, EmagType.Interaction))
@@ -273,7 +274,7 @@ public sealed partial class CargoSystem
                 var message = Loc.GetString(
                     "cargo-console-unlock-canceled-order-broadcast",
                     ("productName", Loc.GetString(product.Name)),
-                    ("orderAmount", order.OrderQuantity),
+                    ("orderAmount", fulfilledAmount),
                     ("canceler", canceler ?? string.Empty),
                     ("cost", cost)
                 );
