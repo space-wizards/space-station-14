@@ -152,6 +152,7 @@ public sealed partial class ChatUIController : UIController
     /// unread messages (messages received since the channel has been filtered out).
     /// </summary>
     private readonly Dictionary<ChatChannel, int> _unreadMessages = new();
+
     public IReadOnlyDictionary<ChatChannel, int> UnreadMessages => _unreadMessages;
 
     // TODO add a cap for this for non-replays

@@ -43,6 +43,7 @@ public sealed partial class ChatUIController : IOnSystemChanged<CharacterInfoSys
 
     public event Action<string>? HighlightsUpdated;
 
+    /// <inheritdoc cref="CCVars.ChatHighlights"/>
     public string Highlights => _config.GetCVar(CCVars.ChatHighlights);
 
     private void InitializeHighlights()
