@@ -214,6 +214,13 @@ public sealed partial class CCVars
     public static readonly CVarDef<bool> EmergencyShuttleAutoCallDueToCrewDeadEnabled =
         CVarDef.Create("shuttle.auto_call_due_to_crew_dead_enabled", true, CVar.SERVERONLY);
 
+    /// <summary>
+    /// Time in minutes it takes for the emergency shuttle to arrive during a mass-casualty event.
+    /// </summary>
+    [CVarControl(AdminFlags.Admin)]
+    public static readonly CVarDef<float> EmergencyShuttleAutoCallDueToCrewDeadTime =
+        CVarDef.Create("shuttle.auto_call_due_to_crew_dead_time", 5f, CVar.SERVERONLY);
+
 
     /// <summary>
     ///     Time in minutes after the round was extended (by recalling the shuttle) to call

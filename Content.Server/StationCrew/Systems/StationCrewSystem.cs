@@ -8,8 +8,10 @@ using Content.Shared.Mind.Components;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Roles;
+using Content.Shared.Roles.Components;
 using Content.Shared.StationCrew.Components;
 using Robust.Shared.Configuration;
+using Robust.Shared.Containers;
 
 namespace Content.Server.StationCrew.Systems;
 
@@ -19,10 +21,11 @@ namespace Content.Server.StationCrew.Systems;
 /// </summary>
 public sealed partial class StationCrewSystem : EntitySystem
 {
+    [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private IConfigurationManager _config = default!;
     [Dependency] private RoundEndSystem _roundEnd = default!;
     [Dependency] private GameTicker _ticker = default!;
-    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private SharedMindSystem _mind = default!;
     [Dependency] private SharedRoleSystem _role = default!;
     [Dependency] private IAdminLogManager _adminLogger = default!;
 
@@ -32,6 +35,7 @@ public sealed partial class StationCrewSystem : EntitySystem
     private float _massCasualtyPercentageShuttleCall;
 
     private TimeSpan _emergencyCallEnabledAfter;
+    private TimeSpan _emergencyCallDueToCrewDeadTime;
     private bool _isEmergencyCallDueToDeathTallEnabled;
     private IDisposable? _configSubscriptions;
 
@@ -42,17 +46,8 @@ public sealed partial class StationCrewSystem : EntitySystem
         _configSubscriptions = _config.SubscribeMultiple()
                .OnValueChanged(CCVars.EmergencyShuttleAutoCallDueToCrewDeadEnabled, value => _isEmergencyCallDueToDeathTallEnabled = value, true)
                .OnValueChanged(CCVars.EmergencyShuttleAutoCallDueToCrewDeadUnlockTime, value => _emergencyCallEnabledAfter = TimeSpan.FromMinutes(value), true)
-               .OnValueChanged(CCVars.EmergencyShuttleAutoCallDueToCrewDeadThreshold, value => _massCasualtyPercentageShuttleCall = value, true);
-    }
-
-    /// <summary> When player detaches from body for some reason - try to check conditions for evac. </summary>
-    [SubscribeLocalEvent]
-    private void OnPlayerDetached(Entity<MindContainerComponent> crew, ref MindGotRemovedEvent args)
-    {
-        if (crew.Comp.LastMind == null || !_role.MindHasRole<StationCrewMindRoleComponent>(crew.Comp.LastMind.Value, out _))
-            return;
-
-        TryCallDueToMassCasualty();
+               .OnValueChanged(CCVars.EmergencyShuttleAutoCallDueToCrewDeadThreshold, value => _massCasualtyPercentageShuttleCall = value, true)
+               .OnValueChanged(CCVars.EmergencyShuttleAutoCallDueToCrewDeadTime, value => _emergencyCallDueToCrewDeadTime = TimeSpan.FromMinutes(value), true);
     }
 
     /// <summary>
@@ -81,14 +76,17 @@ public sealed partial class StationCrewSystem : EntitySystem
 
         var countAlive = 0;
         var countTotal = 0;
-        var query = EntityQueryEnumerator<StationCrewMindRoleComponent, MindComponent>();
-        while (query.MoveNext(out _, out var mindComponent))
+        var query = EntityQueryEnumerator<StationCrewMindRoleComponent, MindRoleComponent>();
+        while (query.MoveNext(out var uid, out _, out _))
         {
-            countTotal++;
-            if (mindComponent.CurrentEntity is not { } crewMemberEntity)
+            // We query mindroles, which are contained in a container on the mind.
+            // So we grab the container of the mindrole and check if its a mind.
+            if (!_container.TryGetContainingContainer(uid, out var container) || !TryComp<MindComponent>(container.Owner, out var mindComponent))
                 continue;
 
-            if(_mobState.IsAlive(crewMemberEntity))
+            countTotal++;
+
+            if (!_mind.IsCharacterDeadIc(mindComponent))
                 countAlive++;
         }
 
@@ -99,13 +97,11 @@ public sealed partial class StationCrewSystem : EntitySystem
         if (countTotal == 0 || deadPercent < _massCasualtyPercentageShuttleCall)
             return;
 
-        const string announcement = "round-end-system-mass-casualty-announcement";
-        const string announcer = "round-end-system-mass-casualty-sender-announcement";
-        _roundEnd.RequestRoundEnd(null, null, false, announcement, announcer, true);
+        _roundEnd.RequestRoundEnd(_emergencyCallDueToCrewDeadTime, null, null, false, "round-end-system-mass-casualty-announcement", "round-end-system-mass-casualty-sender-announcement", true);
         _adminLogger.Add(
             LogType.ShuttleCalled,
             LogImpact.High,
-            $"Shuttle automatically called due to {deadPercent}% ( {countTotal - countAlive} / {countTotal} ) of crew being dead."
+            $"Shuttle automatically called due to {deadPercent * 100}% ( {countTotal - countAlive} / {countTotal} ) of crew being dead."
         );
     }
 
