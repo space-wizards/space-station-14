@@ -68,7 +68,20 @@
                         Access="Public"
                         Text="{Loc 'cargo-console-menu-order-row-button-approve'}"
                         StyleClasses="OpenRight"
-                        HorizontalExpand="True"/>
+                        HorizontalExpand="True" />
+
+                <Button Name="Reject"
+                        Access="Public"
+                        Text="{Loc 'cargo-console-menu-order-row-button-reject'}"
+                        StyleClasses="OpenLeft"
+                        HorizontalExpand="True" />
+
+                <Button Name="Approved"
+                        Access="Public"
+                        Text="{Loc 'cargo-console-menu-order-row-button-approved'}"
+                        StyleClasses="OpenRight"
+                        HorizontalExpand="True"
+                        Disabled="True" />
 
                 <Button Name="Cancel"
                         Access="Public"

@@ -272,10 +272,12 @@ namespace Content.Client.Cargo.UI
                     }
                 };
 
+                row.Reject.OnPressed += (args) => { OnOrderCanceled?.Invoke(order); };
                 row.Cancel.OnPressed += (args) => { OnOrderCanceled?.Invoke(order); };
 
                 // TODO: Disable based on access.
-                row.SetApproveVisible((orderConsole.Mode != CargoOrderConsoleMode.SendToPrimary) && !order.Approved);
+                row.SetApproveEnabled((orderConsole.Mode != CargoOrderConsoleMode.SendToPrimary) && !order.Approved);
+                row.SetOrderPending(order.Approved);
                 row.Approve.OnPressed += (args) => { OnOrderApproved?.Invoke(order); };
                 Requests.AddChild(row);
             }

@@ -15,14 +15,17 @@ namespace Content.Client.Cargo.UI
             RobustXamlLoader.Load(this);
         }
 
-        public void SetApproveVisible(bool visible)
+        public void SetApproveEnabled(bool enabled)
         {
-            Approve.Visible = visible;
+            Approve.Disabled = !enabled;
+        }
 
-            if (visible)
-                Cancel.AddStyleClass("OpenLeft");
-            else
-                Cancel.RemoveStyleClass("OpenLeft");
+        public void SetOrderPending(bool pending)
+        {
+            Approve.Visible = !pending;
+            Reject.Visible = !pending;
+            Approved.Visible = pending;
+            Cancel.Visible = pending;
         }
     }
 }
