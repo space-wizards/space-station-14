@@ -65,7 +65,7 @@ public sealed partial class CryoPodComponent : Component
     /// The timestamp for the next UI update.
     /// </summary>
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer))]
-    [AutoNetworkedField, AutoPausedField]
+    [AutoPausedField]
     public TimeSpan NextUiUpdateTime = TimeSpan.Zero;
 
     /// <summary>
@@ -127,24 +127,27 @@ public enum CryoPodUiKey : byte
 [Serializable, NetSerializable]
 public sealed class CryoPodUserMessage : BoundUserInterfaceMessage
 {
-    public GasAnalyzerComponent.GasMixEntry GasMix;
+    public GasMixEntry GasMix;
     public HealthAnalyzerUiState Health;
     public FixedPoint2? BeakerCapacity;
     public List<ReagentQuantity>? Beaker;
     public List<ReagentQuantity>? Injecting;
+    public bool HasDamage;
 
     public CryoPodUserMessage(
-        GasAnalyzerComponent.GasMixEntry gasMix,
+        GasMixEntry gasMix,
         HealthAnalyzerUiState health,
         FixedPoint2? beakerCapacity,
         List<ReagentQuantity>? beaker,
-        List<ReagentQuantity>? injecting)
+        List<ReagentQuantity>? injecting,
+        bool hasDamage)
     {
         GasMix = gasMix;
         Health = health;
         BeakerCapacity = beakerCapacity;
         Beaker = beaker;
         Injecting = injecting;
+        HasDamage = hasDamage;
     }
 }
 

@@ -14,6 +14,7 @@ station-beacon-warden = Warden
 station-beacon-hos = HOS
 station-beacon-armory = Armory
 station-beacon-perma-brig = Perma
+station-beacon-genpop = Genpop
 station-beacon-detective = Detective
 station-beacon-courtroom = Courtroom
 station-beacon-law = Law Office
@@ -28,6 +29,8 @@ station-beacon-morgue = Morgue
 station-beacon-surgery = Surgery
 station-beacon-psychology = Psychology
 station-beacon-clinic = Clinic
+station-beacon-cloning = Cloning
+station-beacon-virology = Virology
 
 station-beacon-science = Science
 station-beacon-research-and-development = Research
@@ -98,3 +101,4 @@ station-beacon-escape-pod-SW = Escape Pod SW
 station-beacon-escape-pod-W = Escape Pod W
 station-beacon-escape-pod-NW = Escape Pod NW
 station-beacon-vox = Vox Break Room
+

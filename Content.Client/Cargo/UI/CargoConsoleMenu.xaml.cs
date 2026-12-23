@@ -10,28 +10,35 @@ using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.XAML;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
+using Robust.Shared.Utility;
 using static Robust.Client.UserInterface.Controls.BaseButton;
 
 namespace Content.Client.Cargo.UI
 {
+    /// <summary>
+    /// A window for placing cargo orders. Shows the console account's balance and the current list of orders.
+    /// </summary>
+    /// <seealso cref="CargoOrderConsoleComponent"/>
+    /// <seealso cref="StationBankAccountComponent"/>
+    /// <seealso cref="CargoProductPrototype"/>
     [GenerateTypedNameReferences]
     public sealed partial class CargoConsoleMenu : FancyWindow
     {
-        [Dependency] private readonly IGameTiming _timing = default!;
+        [Dependency] private IEntityManager _entityManager = default!;
+        [Dependency] private IGameTiming _timing = default!;
+        [Dependency] private IPrototypeManager _protoManager = default!;
 
-        private readonly IEntityManager _entityManager;
-        private readonly IPrototypeManager _protoManager;
         private readonly CargoSystem _cargoSystem;
         private readonly SpriteSystem _spriteSystem;
-        private EntityUid _owner;
+        private EntityUid _console;
         private EntityUid? _station;
 
         private readonly EntityQuery<CargoOrderConsoleComponent> _orderConsoleQuery;
         private readonly EntityQuery<StationBankAccountComponent> _bankQuery;
 
-        public event Action<ButtonEventArgs>? OnItemSelected;
-        public event Action<ButtonEventArgs>? OnOrderApproved;
-        public event Action<ButtonEventArgs>? OnOrderCanceled;
+        public event Action<CargoProductRow?>? OnItemSelected;
+        public event Action<CargoOrderData?>? OnOrderApproved;
+        public event Action<CargoOrderData?>? OnOrderCanceled;
 
         public event Action<ProtoId<CargoAccountPrototype>?, int>? OnAccountAction;
 
@@ -42,32 +49,19 @@ namespace Content.Client.Cargo.UI
 
         public List<ProtoId<CargoProductPrototype>> ProductCatalogue = new();
 
-        public CargoConsoleMenu(EntityUid owner, IEntityManager entMan, IPrototypeManager protoManager, SpriteSystem spriteSystem)
+        /// <inheritdoc cref="CargoConsoleMenu" />
+        public CargoConsoleMenu()
         {
             RobustXamlLoader.Load(this);
             IoCManager.InjectDependencies(this);
-            _entityManager = entMan;
-            _protoManager = protoManager;
-            _cargoSystem = entMan.System<CargoSystem>();
-            _spriteSystem = spriteSystem;
-            _owner = owner;
+            _cargoSystem = _entityManager.System<CargoSystem>();
+            _spriteSystem = _entityManager.System<SpriteSystem>();
 
             _orderConsoleQuery = _entityManager.GetEntityQuery<CargoOrderConsoleComponent>();
             _bankQuery = _entityManager.GetEntityQuery<StationBankAccountComponent>();
 
-            Title = entMan.GetComponent<MetaDataComponent>(owner).EntityName;
-
             SearchBar.OnTextChanged += OnSearchBarTextChanged;
             Categories.OnItemSelected += OnCategoryItemSelected;
-
-            if (entMan.TryGetComponent<CargoOrderConsoleComponent>(owner, out var orderConsole))
-            {
-                var accountProto = _protoManager.Index(orderConsole.Account);
-                AccountNameLabel.Text = Loc.GetString("cargo-console-menu-account-name-format",
-                    ("color", accountProto.Color),
-                    ("name", Loc.GetString(accountProto.Name)),
-                    ("code", Loc.GetString(accountProto.Code)));
-            }
 
             TabContainer.SetTabTitle(0, Loc.GetString("cargo-console-menu-tab-title-orders"));
             TabContainer.SetTabTitle(1, Loc.GetString("cargo-console-menu-tab-title-funds"));
@@ -79,16 +73,16 @@ namespace Content.Client.Cargo.UI
 
             TransferSpinBox.IsValid = val =>
             {
-                if (!_entityManager.TryGetComponent<CargoOrderConsoleComponent>(owner, out var console) ||
+                if (!_entityManager.TryGetComponent<CargoOrderConsoleComponent>(_console, out var console) ||
                     !_entityManager.TryGetComponent<StationBankAccountComponent>(_station, out var bank))
                     return true;
 
-                return val >= 0 && val <= (int) (console.TransferLimit * bank.Accounts[console.Account]);
+                return val >= 0 && val <= (int)(console.TransferLimit * _cargoSystem.GetBalanceFromAccount((_station.Value, bank), console.Account));
             };
 
             AccountActionButton.OnPressed += _ =>
             {
-                var account = (ProtoId<CargoAccountPrototype>?) ActionOptions.SelectedMetadata;
+                var account = (ProtoId<CargoAccountPrototype>?)ActionOptions.SelectedMetadata;
                 OnAccountAction?.Invoke(account, TransferSpinBox.Value);
             };
 
@@ -96,6 +90,23 @@ namespace Content.Client.Cargo.UI
             {
                 OnToggleUnboundedLimit?.Invoke(a);
             };
+        }
+
+        /// <summary>
+        /// Sets the console this window represents.
+        /// </summary>
+        public void SetConsole(EntityUid console)
+        {
+            _console = console;
+
+            if (_orderConsoleQuery.TryGetComponent(_console, out var orderConsole))
+            {
+                var accountProto = _protoManager.Index(orderConsole.Account);
+                AccountNameLabel.Text = Loc.GetString("cargo-console-menu-account-name-format",
+                    ("color", accountProto.Color),
+                    ("name", Loc.GetString(accountProto.Name)),
+                    ("code", Loc.GetString(accountProto.Code)));
+            }
         }
 
         private void OnCategoryItemSelected(OptionButton.ItemSelectedEventArgs args)
@@ -119,7 +130,7 @@ namespace Content.Client.Cargo.UI
         {
             get
             {
-                var allowedGroups = _entityManager.GetComponentOrNull<CargoOrderConsoleComponent>(_owner)?.AllowedGroups;
+                var allowedGroups = _entityManager.GetComponentOrNull<CargoOrderConsoleComponent>(_console)?.AllowedGroups;
 
                 foreach (var cargoPrototypeId in ProductCatalogue)
                 {
@@ -160,11 +171,11 @@ namespace Content.Client.Cargo.UI
                         ProductName = { Text = prototype.Name },
                         MainButton = { ToolTip = prototype.Description },
                         PointCost = { Text = Loc.GetString("cargo-console-menu-points-amount", ("amount", prototype.Cost.ToString())) },
-                        Icon = { Texture = _spriteSystem.Frame0(prototype.Icon) },
+                        Icon = { Texture = _spriteSystem.Frame0(prototype.Icon) }
                     };
                     button.MainButton.OnPressed += args =>
                     {
-                        OnItemSelected?.Invoke(args);
+                        OnItemSelected?.Invoke(button);
                     };
                     Products.AddChild(button);
                 }
@@ -199,49 +210,73 @@ namespace Content.Client.Cargo.UI
         }
 
         /// <summary>
-        ///     Populates the list of orders and requests.
+        /// Populates the list of orders and requests.
         /// </summary>
         public void PopulateOrders(IEnumerable<CargoOrderData> orders)
         {
-            if (!_orderConsoleQuery.TryComp(_owner, out var orderConsole))
+            if (!_orderConsoleQuery.TryComp(_console, out var orderConsole))
                 return;
 
             Requests.RemoveAllChildren();
 
             foreach (var order in orders)
             {
-                if (order.Approved)
+                if (!_protoManager.Resolve(order.Product, out var productProto))
                     continue;
 
-                var product = _protoManager.Index<EntityPrototype>(order.ProductId);
-                var productName = product.Name;
+                var product = _protoManager.Index<EntityPrototype>(productProto.Product);
+                var productName = productProto.Name;
+                var requester = !string.IsNullOrEmpty(order.Requester) ?
+                    FormattedMessage.EscapeText(order.Requester) : Loc.GetString("cargo-console-menu-order-row-alerts-requester-unknown");
                 var account = _protoManager.Index(order.Account);
 
                 var row = new CargoOrderRow
                 {
                     Order = order,
+
+                    Title =
+                    {
+                        Text = Loc.GetString(
+                            "cargo-console-menu-order-row-title",
+                            ("productName", productName),
+                            ("orderAmount", order.OrderQuantity),
+                            ("orderPrice", productProto.Cost))
+                    },
+
+                    Stride =
+                    {
+                        ColorOverride = account.Color
+                    },
+
                     Icon = { Texture = _spriteSystem.Frame0(product) },
+
                     ProductName =
                     {
                         Text = Loc.GetString(
                             "cargo-console-menu-populate-orders-cargo-order-row-product-name-text",
-                            ("productName", productName),
-                            ("orderAmount", order.OrderQuantity),
-                            ("orderRequester", order.Requester),
+                            ("orderRequester", requester),
                             ("accountColor", account.Color),
                             ("account", Loc.GetString(account.Code)))
                     },
+
                     Description =
                     {
-                        Text = Loc.GetString("cargo-console-menu-order-reason-description",
-                                                        ("reason", order.Reason))
+                        Text = !string.IsNullOrEmpty(order.Reason) ?
+                            Loc.GetString(
+                                "cargo-console-menu-order-row-product-description",
+                                ("orderReason", order.Reason))
+                        :
+                            Loc.GetString(
+                                "cargo-console-menu-order-row-product-description",
+                                ("orderReason", Loc.GetString("cargo-console-menu-order-row-alerts-reason-absent")))
                     }
                 };
-                row.Cancel.OnPressed += (args) => { OnOrderCanceled?.Invoke(args); };
+
+                row.Cancel.OnPressed += (args) => { OnOrderCanceled?.Invoke(order); };
 
                 // TODO: Disable based on access.
-                row.SetApproveVisible(orderConsole.Mode != CargoOrderConsoleMode.SendToPrimary);
-                row.Approve.OnPressed += (args) => { OnOrderApproved?.Invoke(args); };
+                row.SetApproveVisible((orderConsole.Mode != CargoOrderConsoleMode.SendToPrimary) && !order.Approved);
+                row.Approve.OnPressed += (args) => { OnOrderApproved?.Invoke(order); };
                 Requests.AddChild(row);
             }
         }
@@ -249,18 +284,21 @@ namespace Content.Client.Cargo.UI
         public void PopulateAccountActions()
         {
             if (!_entityManager.TryGetComponent<StationBankAccountComponent>(_station, out var bank) ||
-                !_entityManager.TryGetComponent<CargoOrderConsoleComponent>(_owner, out var console))
+                !_entityManager.TryGetComponent<CargoOrderConsoleComponent>(_console, out var console))
                 return;
 
             var i = 0;
             ActionOptions.Clear();
             ActionOptions.AddItem(Loc.GetString("cargo-console-menu-account-action-option-withdraw"), i);
             i++;
-            foreach (var account in bank.Accounts.Keys)
+            foreach (var (account, _) in bank.Accounts)
             {
                 if (account == console.Account)
                     continue;
                 var accountProto = _protoManager.Index(account);
+                if (accountProto.IsHidden)
+                    continue;
+
                 ActionOptions.AddItem(Loc.GetString("cargo-console-menu-account-action-option-transfer",
                     ("code", Loc.GetString(accountProto.Code))),
                     i);
@@ -279,7 +317,7 @@ namespace Content.Client.Cargo.UI
             base.FrameUpdate(args);
 
             if (!_bankQuery.TryComp(_station, out var bankAccount) ||
-                !_orderConsoleQuery.TryComp(_owner, out var orderConsole))
+                !_orderConsoleQuery.TryComp(_console, out var orderConsole))
             {
                 return;
             }
@@ -287,15 +325,14 @@ namespace Content.Client.Cargo.UI
             var balance = _cargoSystem.GetBalanceFromAccount((_station.Value, bankAccount), orderConsole.Account);
             PointsLabel.Text = Loc.GetString("cargo-console-menu-points-amount", ("amount", balance));
             TransferLimitLabel.Text = Loc.GetString("cargo-console-menu-account-action-transfer-limit",
-                ("limit", (int) (balance * orderConsole.TransferLimit)));
+                ("limit", (int)(balance * orderConsole.TransferLimit)));
 
             UnlimitedNotifier.Visible = orderConsole.TransferUnbounded;
             AccountActionButton.Disabled = TransferSpinBox.Value <= 0 ||
-                                           TransferSpinBox.Value > bankAccount.Accounts[orderConsole.Account] * orderConsole.TransferLimit ||
+                                           TransferSpinBox.Value > _cargoSystem.GetBalanceFromAccount((_station.Value, bankAccount), orderConsole.Account) * orderConsole.TransferLimit ||
                                            _timing.CurTime < orderConsole.NextAccountActionTime;
 
-            OrdersSpacer.Visible = orderConsole.Mode != CargoOrderConsoleMode.PrintSlip;
-            Orders.Visible = orderConsole.Mode != CargoOrderConsoleMode.PrintSlip;
+            RightPart.Visible = orderConsole.Mode != CargoOrderConsoleMode.PrintSlip;
         }
     }
 }

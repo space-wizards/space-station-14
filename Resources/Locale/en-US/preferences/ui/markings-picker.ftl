@@ -6,12 +6,14 @@ markings-search = Search
 }
 markings-limits = { $required ->
     [true] { $count ->
-        [0] Select at least one marking.
+        [-1] Select at least one marking.
+        [0] You cannot select any markings, but somehow, you have to? This is a bug.
         [one] Select one marking.
        *[other] Select at least one marking and up to {$count} markings. { -markings-selection(selectable: $selectable) }
     }
    *[false] { $count ->
-        [0] Select any number of markings.
+        [-1] Select any number of markings.
+        [0] You cannot select any markings.
         [one] Select up to one marking.
        *[other] Select up to {$count} markings. { -markings-selection(selectable: $selectable) }
     }
@@ -52,6 +54,7 @@ markings-layer-SnoutCover = Snout (Cover)
 markings-layer-HeadSide = Head (Side)
 markings-layer-HeadTop = Head (Top)
 markings-layer-Eyes = Eyes
+markings-layer-OverEyes = Over Eyes
 markings-layer-RArm = Right Arm
 markings-layer-LArm = Left Arm
 markings-layer-RHand = Right Hand
@@ -61,3 +64,5 @@ markings-layer-LLeg = Left Leg
 markings-layer-RFoot = Right Foot
 markings-layer-LFoot = Left Foot
 markings-layer-Overlay = Overlay
+markings-layer-TailOverlay = Overlay
+

@@ -1,4 +1,4 @@
-﻿using Content.Server.Administration;
+using Content.Server.Administration;
 using Content.Shared.Administration;
 using Content.Shared.Mind;
 using Content.Shared.Objectives.Systems;
@@ -8,30 +8,30 @@ using Robust.Shared.Console;
 namespace Content.Server.Objectives.Commands
 {
     [AdminCommand(AdminFlags.Admin)]
-    public sealed class RemoveObjectiveCommand : LocalizedEntityCommands
+    public sealed partial class RemoveObjectiveCommand : LocalizedEntityCommands
     {
-        [Dependency] private readonly IPlayerManager _players = default!;
-        [Dependency] private readonly SharedMindSystem _mind = default!;
-        [Dependency] private readonly SharedObjectivesSystem _objectives = default!;
+        [Dependency] private IPlayerManager _players = default!;
+        [Dependency] private SharedMindSystem _mind = default!;
+        [Dependency] private SharedObjectivesSystem _objectives = default!;
 
         public override string Command => "rmobjective";
         public override void Execute(IConsoleShell shell, string argStr, string[] args)
         {
             if (args.Length != 2)
             {
-                shell.WriteError(Loc.GetString(Loc.GetString("cmd-rmobjective-invalid-args")));
+                shell.WriteError(Loc.GetString("cmd-rmobjective-invalid-args"));
                 return;
             }
 
             if (!_players.TryGetSessionByUsername(args[0], out var session))
             {
-                shell.WriteError(Loc.GetString("cmd-rmojective-player-not-found"));
+                shell.WriteError(Loc.GetString("cmd-rmobjective-player-not-found"));
                 return;
             }
 
             if (!_mind.TryGetMind(session, out var mindId, out var mind))
             {
-                shell.WriteError(Loc.GetString("cmd-rmojective-mind-not-found"));
+                shell.WriteError(Loc.GetString("cmd-rmobjective-mind-not-found"));
                 return;
             }
 

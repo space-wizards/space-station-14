@@ -1,5 +1,4 @@
 using System.Numerics;
-using Content.Shared.Atmos;
 using Content.Shared.Physics;
 using Content.Shared.Whitelist;
 using Robust.Shared.Audio;
@@ -15,7 +14,7 @@ namespace Content.Shared.Storage.Components;
 /// </summary>
 [RegisterComponent, NetworkedComponent]
 [AutoGenerateComponentState, AutoGenerateComponentPause] // TODO: Field deltas
-public sealed partial class EntityStorageComponent : Component, IGasMixtureHolder
+public sealed partial class EntityStorageComponent : Component
 {
     /// <summary>
     /// Maximum width or height of an entity allowed inside the storage.
@@ -103,12 +102,6 @@ public sealed partial class EntityStorageComponent : Component, IGasMixtureHolde
     public bool DeleteContentsOnDestruction;
 
     /// <summary>
-    /// Whether or not the container is sealed and traps air inside of it.
-    /// </summary>
-    [DataField]
-    public bool Airtight = true;
-
-    /// <summary>
     /// Whether or not the entitystorage is open or closed.
     /// </summary>
     [DataField, AutoNetworkedField]
@@ -131,20 +124,27 @@ public sealed partial class EntityStorageComponent : Component, IGasMixtureHolde
     /// standard requirement that the entity must be an item or mob is waived.
     /// </summary>
     [DataField]
-    public EntityWhitelist? Whitelist;
+    public EntityWhitelist? Whitelist = new()
+    {
+        Components =
+        [
+            "MobState",
+            "Item"
+        ]
+    };
+
+    /// <summary>
+    ///     Blacklist for what entities are not allowed to be inserted into this container.
+    ///     Blacklist takes priority over whitelist.
+    /// </summary>
+    [DataField]
+    public EntityWhitelist? Blacklist;
 
     /// <summary>
     /// The contents of the storage.
     /// </summary>
     [ViewVariables]
     public Container Contents = default!;
-
-    /// <summary>
-    /// Gas currently contained in this entity storage.
-    /// None while open. Grabs gas from the atmosphere when closed, and exposes any entities inside to it.
-    /// </summary>
-    [DataField]
-    public GasMixture Air { get; set; } = new(200);
 }
 
 /// <summary>
@@ -170,16 +170,16 @@ public record struct EntityStorageIntoContainerAttemptEvent(BaseContainer Contai
 public record struct StorageOpenAttemptEvent(EntityUid User, bool Silent, bool Cancelled = false);
 
 [ByRefEvent]
-public readonly record struct StorageBeforeOpenEvent;
+public readonly record struct StorageBeforeOpenEvent(EntityUid? User);
 
 [ByRefEvent]
-public readonly record struct StorageAfterOpenEvent;
+public readonly record struct StorageAfterOpenEvent(EntityUid? User);
 
 [ByRefEvent]
 public record struct StorageCloseAttemptEvent(EntityUid? User, bool Cancelled = false);
 
 [ByRefEvent]
-public readonly record struct StorageBeforeCloseEvent(HashSet<EntityUid> Contents, HashSet<EntityUid> BypassChecks);
+public readonly record struct StorageBeforeCloseEvent(EntityUid? User, HashSet<EntityUid> Contents, HashSet<EntityUid> BypassChecks);
 
 [ByRefEvent]
-public readonly record struct StorageAfterCloseEvent;
+public readonly record struct StorageAfterCloseEvent(EntityUid? User);

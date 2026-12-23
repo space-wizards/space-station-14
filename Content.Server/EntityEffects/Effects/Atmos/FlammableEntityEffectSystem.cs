@@ -1,5 +1,5 @@
-﻿using Content.Server.Atmos.EntitySystems;
 using Content.Shared.Atmos.Components;
+using Content.Shared.Atmos.EntitySystems;
 using Content.Shared.EntityEffects;
 using Content.Shared.EntityEffects.Effects.Atmos;
 
@@ -12,7 +12,7 @@ namespace Content.Server.EntityEffects.Effects.Atmos;
 /// <inheritdoc cref="EntityEffectSystem{T,TEffect}"/>
 public sealed partial class FlammableEntityEffectSystem : EntityEffectSystem<FlammableComponent, Flammable>
 {
-    [Dependency] private readonly FlammableSystem _flammable = default!;
+    [Dependency] private FlammableSystem _flammable = default!;
 
     protected override void Effect(Entity<FlammableComponent> entity, ref EntityEffectEvent<Flammable> args)
     {
@@ -20,6 +20,6 @@ public sealed partial class FlammableEntityEffectSystem : EntityEffectSystem<Fla
         // If both of these are true, we use the MultiplierOnExisting value, otherwise we use the standard Multiplier.
         var multiplier = entity.Comp.FireStacks == 0f || args.Effect.MultiplierOnExisting == null ? args.Effect.Multiplier : args.Effect.MultiplierOnExisting.Value;
 
-        _flammable.AdjustFireStacks(entity, args.Scale * multiplier, entity.Comp);
+        _flammable.AdjustFireStacks(entity.AsNullable(), args.Scale * multiplier);
     }
 }

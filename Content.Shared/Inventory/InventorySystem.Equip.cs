@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Numerics;
 using Content.Shared.Armor;
 using Content.Shared.Clothing.Components;
 using Content.Shared.DoAfter;
@@ -13,6 +14,7 @@ using Content.Shared.Movement.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Strip;
 using Content.Shared.Strip.Components;
+using Content.Shared.Throwing;
 using Content.Shared.Whitelist;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
@@ -23,17 +25,18 @@ namespace Content.Shared.Inventory;
 
 public abstract partial class InventorySystem
 {
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly MovementSpeedModifierSystem _movementSpeed = default!;
-    [Dependency] private readonly SharedInteractionSystem _interactionSystem = default!;
-    [Dependency] private readonly SharedItemSystem _item = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly SharedContainerSystem _containerSystem = default!;
-    [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
-    [Dependency] private readonly SharedHandsSystem _handsSystem = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly EntityWhitelistSystem _whitelistSystem = default!;
-    [Dependency] private readonly SharedStrippableSystem _strippable = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private MovementSpeedModifierSystem _movementSpeed = default!;
+    [Dependency] private SharedInteractionSystem _interactionSystem = default!;
+    [Dependency] private SharedItemSystem _item = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private SharedContainerSystem _containerSystem = default!;
+    [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private SharedHandsSystem _handsSystem = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private EntityWhitelistSystem _whitelistSystem = default!;
+    [Dependency] private SharedStrippableSystem _strippable = default!;
+    [Dependency] private ThrowingSystem _throwingSystem = default!;
 
     private static readonly ProtoId<ItemSizePrototype> PocketableItemSize = "Small";
 
@@ -43,9 +46,9 @@ public abstract partial class InventorySystem
         SubscribeLocalEvent<InventoryComponent, EntInsertedIntoContainerMessage>(OnEntInserted);
         SubscribeLocalEvent<InventoryComponent, EntRemovedFromContainerMessage>(OnEntRemoved);
 
-        SubscribeAllEvent<UseSlotNetworkMessage>(OnUseSlot);
-
         SubscribeLocalEvent<InventoryComponent, BeingGibbedEvent>(OnBeingGibbed);
+
+        SubscribeAllEvent<UseSlotNetworkMessage>(OnUseSlot);
     }
 
     private void OnEntRemoved(EntityUid uid, InventoryComponent component, EntRemovedFromContainerMessage args)
@@ -112,7 +115,7 @@ public abstract partial class InventorySystem
         // before we drop the item, check that it can be equipped in the first place.
         if (!CanEquip(actor, held.Value, ev.Slot, out var reason))
         {
-            _popup.PopupCursor(Loc.GetString(reason));
+            _popup.PopupCursor(Loc.GetString(reason), actor);
             return;
         }
 
@@ -133,8 +136,8 @@ public abstract partial class InventorySystem
     {
         if (!Resolve(target, ref inventory, false))
         {
-            if(!silent)
-                _popup.PopupCursor(Loc.GetString("inventory-component-can-equip-cannot"));
+            if (!silent)
+                _popup.PopupCursor(Loc.GetString("inventory-component-can-equip-cannot"), actor);
             return false;
         }
 
@@ -144,23 +147,22 @@ public abstract partial class InventorySystem
 
         if (!TryGetSlotContainer(target, slot, out var slotContainer, out var slotDefinition, inventory))
         {
-            if(!silent)
-                _popup.PopupCursor(Loc.GetString("inventory-component-can-equip-cannot"));
+            if (!silent)
+                _popup.PopupCursor(Loc.GetString("inventory-component-can-equip-cannot"), actor);
             return false;
         }
 
-        if (!force && !CanEquip(actor, target, itemUid, slot, out var reason, slotDefinition, inventory, clothing))
+        if (!force && !CanEquip(actor, target, itemUid, slot, out var reason, slotDefinition, inventory, clothing, containerSlot: slotContainer))
         {
-            if(!silent)
-                _popup.PopupCursor(Loc.GetString(reason));
+            if (!silent)
+                _popup.PopupCursor(Loc.GetString(reason), actor);
             return false;
         }
 
         if (checkDoafter &&
             clothing != null &&
             clothing.EquipDelay > TimeSpan.Zero &&
-            (clothing.Slots & slotDefinition.SlotFlags) != 0 &&
-            _containerSystem.CanInsert(itemUid, slotContainer))
+            (clothing.Slots & slotDefinition.SlotFlags) != 0)
         {
             var args = new DoAfterArgs(
                 EntityManager,
@@ -179,10 +181,18 @@ public abstract partial class InventorySystem
             return false;
         }
 
+        // give other systems a chance to do stuff before equipping
+        var beforeGettingEquippedEvent = new BeforeGettingEquippedEvent(actor, target, itemUid, slotDefinition);
+        var beforeEquipEvent = new BeforeEquipEvent(actor, target, itemUid, slotDefinition);
+
+        RaiseLocalEvent(itemUid, beforeGettingEquippedEvent);
+        RaiseLocalEvent(target, beforeEquipEvent);
+
+        // actually equip the item
         if (!_containerSystem.Insert(itemUid, slotContainer))
         {
-            if(!silent)
-                _popup.PopupCursor(Loc.GetString("inventory-component-can-unequip-cannot"));
+            if (!silent)
+                _popup.PopupCursor(Loc.GetString("inventory-component-can-unequip-cannot"), actor);
             return false;
         }
 
@@ -224,13 +234,42 @@ public abstract partial class InventorySystem
             HasComp<HandsComponent>(actor);
     }
 
+    /// <summary>
+    /// Checks whether the entity can equip the item.
+    /// </summary>
+    /// <param name="uid">The entity equipping the item.</param>
+    /// <param name="itemUid">The item being equipped.</param>
+    /// <param name="slot">The slot into which the item is being equipped.</param>
+    /// <param name="reason">The reason the equipping check failed.</param>
+    /// <param name="slotDefinition">The definition of the slot.</param>
+    /// <param name="inventory">The target's inventory component.</param>
+    /// <param name="clothing">The item's clothing component.</param>
+    /// <param name="item">The item's component.</param>
+    /// <param name="containerSlot">The container for the slot into which the item is being equipped.</param>
+    /// <param name="assumeEmpty">If true, checks whether the entity could be inserted if the container were empty.</param>
+    /// <returns>Whether the item can be equipped.</returns>
     public bool CanEquip(EntityUid uid, EntityUid itemUid, string slot, [NotNullWhen(false)] out string? reason,
         SlotDefinition? slotDefinition = null, InventoryComponent? inventory = null,
-        ClothingComponent? clothing = null, ItemComponent? item = null) =>
-        CanEquip(uid, uid, itemUid, slot, out reason, slotDefinition, inventory, clothing, item);
+        ClothingComponent? clothing = null, ItemComponent? item = null, ContainerSlot? containerSlot = null, bool assumeEmpty = false) =>
+        CanEquip(uid, uid, itemUid, slot, out reason, slotDefinition, inventory, clothing, item, containerSlot, assumeEmpty);
 
+    /// <summary>
+    /// Checks whether the actor can equip an item on the target.
+    /// </summary>
+    /// <param name="actor">The entity equipping the item.</param>
+    /// <param name="target">The entity on which the item is being equipped.</param>
+    /// <param name="itemUid">The item being equipped.</param>
+    /// <param name="slot">The slot into which the item is being equipped.</param>
+    /// <param name="reason">The reason the equipping check failed.</param>
+    /// <param name="slotDefinition">The definition of the slot.</param>
+    /// <param name="inventory">The target's inventory component.</param>
+    /// <param name="clothing">The item's clothing component.</param>
+    /// <param name="item">The item's component.</param>
+    /// <param name="containerSlot">The container for the slot into which the item is being equipped.</param>
+    /// <param name="assumeEmpty">If true, checks whether the entity could be inserted if the container were empty.</param>
+    /// <returns>Whether the item can be equipped.</returns>
     public bool CanEquip(EntityUid actor, EntityUid target, EntityUid itemUid, string slot, [NotNullWhen(false)] out string? reason, SlotDefinition? slotDefinition = null,
-        InventoryComponent? inventory = null, ClothingComponent? clothing = null, ItemComponent? item = null)
+        InventoryComponent? inventory = null, ClothingComponent? clothing = null, ItemComponent? item = null, ContainerSlot? containerSlot = null, bool assumeEmpty = false)
     {
         reason = "inventory-component-can-equip-cannot";
         if (!Resolve(target, ref inventory, false))
@@ -238,7 +277,13 @@ public abstract partial class InventorySystem
 
         Resolve(itemUid, ref clothing, ref item, false);
 
-        if (slotDefinition == null && !TryGetSlot(target, slot, out slotDefinition, inventory: inventory))
+        if ((containerSlot == null || slotDefinition == null) && !TryGetSlotContainer(target, slot, out containerSlot, out slotDefinition, inventory: inventory))
+            return false;
+
+        if (_containerSystem.TryGetContainingContainer(itemUid, out var container) && !_containerSystem.CanRemove(itemUid, container))
+            return false;
+
+        if (!_containerSystem.CanInsert(itemUid, containerSlot, assumeEmpty))
             return false;
 
         DebugTools.Assert(slotDefinition.Name == slot);
@@ -373,9 +418,28 @@ public abstract partial class InventorySystem
         bool checkDoafter = false,
         bool triggerHandContact = false)
     {
+        return TryUnequip(actor, target, slot, out removedItem, out _, silent, force, predicted,
+            inventory, clothing, reparent, checkDoafter, triggerHandContact);
+    }
+
+    public bool TryUnequip(
+        EntityUid actor,
+        EntityUid target,
+        string slot,
+        [NotNullWhen(true)] out EntityUid? removedItem,
+        out bool doAfterStarted,
+        bool silent = false,
+        bool force = false,
+        bool predicted = false,
+        InventoryComponent? inventory = null,
+        ClothingComponent? clothing = null,
+        bool reparent = true,
+        bool checkDoafter = false,
+        bool triggerHandContact = false)
+    {
         var itemsDropped = 0;
-        return TryUnequip(actor, target, slot, out removedItem, ref itemsDropped,
-            silent, force, predicted, inventory, clothing, reparent, checkDoafter);
+        return TryUnequip(actor, target, slot, out removedItem, out doAfterStarted, ref itemsDropped,
+            silent, force, predicted, inventory, clothing, reparent, checkDoafter, triggerHandContact);
     }
 
     private bool TryUnequip(
@@ -383,6 +447,7 @@ public abstract partial class InventorySystem
         EntityUid target,
         string slot,
         [NotNullWhen(true)] out EntityUid? removedItem,
+        out bool doAfterStarted,
         ref int itemsDropped,
         bool silent = false,
         bool force = false,
@@ -394,21 +459,22 @@ public abstract partial class InventorySystem
         bool triggerHandContact = false)
     {
         removedItem = null;
+        doAfterStarted = false;
 
         if (TerminatingOrDeleted(target))
             return false;
 
         if (!Resolve(target, ref inventory, false))
         {
-            if(!silent)
-                _popup.PopupCursor(Loc.GetString("inventory-component-can-unequip-cannot"));
+            if (!silent)
+                _popup.PopupCursor(Loc.GetString("inventory-component-can-unequip-cannot"), actor);
             return false;
         }
 
         if (!TryGetSlotContainer(target, slot, out var slotContainer, out var slotDefinition, inventory))
         {
-            if(!silent)
-                _popup.PopupCursor(Loc.GetString("inventory-component-can-unequip-cannot"));
+            if (!silent)
+                _popup.PopupCursor(Loc.GetString("inventory-component-can-unequip-cannot"), actor);
             return false;
         }
 
@@ -419,8 +485,8 @@ public abstract partial class InventorySystem
 
         if (!force && !CanUnequip(actor, target, slot, out var reason, slotContainer, slotDefinition, inventory))
         {
-            if(!silent)
-                _popup.PopupCursor(Loc.GetString(reason));
+            if (!silent)
+                _popup.PopupCursor(Loc.GetString(reason), actor);
             return false;
         }
 
@@ -446,10 +512,18 @@ public abstract partial class InventorySystem
                 NeedHand = true,
             };
 
-            _doAfter.TryStartDoAfter(args);
+            doAfterStarted = _doAfter.TryStartDoAfter(args);
             return false;
         }
 
+        // give other systems a chance do stuff before unequipping
+        var beforeGettingUnequippedEvent = new BeforeGettingUnequippedEvent(actor, target, removedItem.Value, slotDefinition);
+        var beforeUnequipEvent = new BeforeUnequipEvent(actor, target, removedItem.Value, slotDefinition);
+
+        RaiseLocalEvent(removedItem.Value, beforeGettingUnequippedEvent);
+        RaiseLocalEvent(target, beforeUnequipEvent);
+
+        // actually unequip the item
         if (!_containerSystem.Remove(removedItem.Value, slotContainer, force: force, reparent: reparent))
             return false;
 
@@ -457,12 +531,14 @@ public abstract partial class InventorySystem
         var firstRun = itemsDropped == 0;
         ++itemsDropped;
 
+        // TODO: This is not being checked at the moment if we remove clothing by any other means than TryUnequip, for example when deleting the item or teleporting it away.
+        // But checking this in a EntGotRemovedFromContainerMessage subscription is fundamentally incompatible with the current prediction API for popups and audio since we don't have a user.
         foreach (var slotDef in inventory.Slots)
         {
             if (slotDef != slotDefinition && slotDef.DependsOn == slotDefinition.Name)
             {
                 //this recursive call might be risky
-                TryUnequip(actor, target, slotDef.Name, out _, ref itemsDropped, true, true, predicted, inventory, reparent: reparent);
+                TryUnequip(actor, target, slotDef.Name, out _, out _, ref itemsDropped, true, true, predicted, inventory, reparent: reparent);
             }
         }
 
@@ -470,7 +546,7 @@ public abstract partial class InventorySystem
         // the reason we check for > 1 is because the first item is always the one we are trying to unequip,
         // whereas we only want to notify for extra dropped items.
         if (!silent && firstRun && itemsDropped > 1)
-            _popup.PopupClient(Loc.GetString("inventory-component-dropped-from-unequip", ("items", itemsDropped - 1)), target, target);
+            _popup.PopupEntity(Loc.GetString("inventory-component-dropped-from-unequip", ("items", itemsDropped - 1)), target, target);
 
         // TODO: Inventory needs a hot cleanup hoo boy
         // Check if something else (AKA toggleable) dumped it into a container.
@@ -547,6 +623,73 @@ public abstract partial class InventorySystem
         return true;
     }
 
+    /// <summary>
+    /// Try to unequip all held and worn items.
+    /// </summary>
+    /// <param name="ent">The inventory's owner.</param>
+    /// <param name="forceUnequip">Whether to force unequipping all items, no matter what.</param>
+    /// <returns>Successfully unequipped items. This value attempts to include every single unequipped item.</returns>
+    public HashSet<EntityUid> TryUnequipAll(Entity<InventoryComponent?> ent, bool forceUnequip = true)
+    {
+        var items = new HashSet<EntityUid>(GetHandOrInventoryEntities((ent.Owner, null, ent.Comp)));
+
+        foreach (var item in items)
+        {
+            if (!_containerSystem.TryGetContainingContainer(item, out var container) ||
+                container.Owner != ent.Owner)
+                continue;
+
+            if (TryGetSlot(ent.Owner, container.ID, out _, ent.Comp))
+                TryUnequip(ent.Owner, container.ID, silent: true, force: forceUnequip, inventory: ent.Comp);
+            else if (!_handsSystem.TryDrop(ent.Owner, item, checkActionBlocker: !forceUnequip) && forceUnequip)
+                _containerSystem.Remove(item, container, force: true);
+        }
+
+        items.RemoveWhere(item => TerminatingOrDeleted(item) || _containerSystem.IsEntityInContainer(item));
+        return items;
+    }
+
+    /// <summary>
+    /// Try to unequip all held and worn items, then scatter or throw them around the entity.
+    /// </summary>
+    /// <param name="ent">The entity unequipping the items.</param>
+    /// <param name="scatterItems">Whether to instantly scatter items around <see cref="ent"/>,
+    /// preventing them from being all in the same exact position in the next tick.</param>
+    /// <param name="throwItems">Whether to throw items in random directions close to <see cref="ent"/>.</param>
+    /// <param name="maxThrowForce">If <see cref="throwItems"/> is true, the maximum force applied to thrown items.</param>
+    /// <param name="throwDirection">If <see cref="throwItems"/> is true, The direction in which to throw the
+    /// items.</param>
+    /// <param name="throwCone">If <see cref="throwDirection"/> is defined, the full spread angle of thrown
+    /// items.</param>
+    /// <param name="forceUnequip"> Whether to force unequipping the items no matter what.</param>
+    /// <returns> All successfully unequipped items.</returns>
+    public HashSet<EntityUid> TryUnequipAllAndThrow(Entity<InventoryComponent?, HandsComponent?> ent,
+        bool scatterItems = false,
+        bool throwItems = false,
+        float maxThrowForce = 1f,
+        Vector2? throwDirection = null,
+        Angle throwCone = default,
+        bool forceUnequip = true)
+    {
+        var unequippedItems = TryUnequipAll(ent, forceUnequip);
+
+        maxThrowForce = throwItems ? maxThrowForce : 0.0f;
+
+        _throwingSystem.TryThrowManyRandom(unequippedItems,
+            throwDirection,
+            throwCone,
+            maxThrowForce,
+            scatterItems);
+
+        return unequippedItems;
+    }
+
+    private void OnBeingGibbed(Entity<InventoryComponent> ent, ref BeingGibbedEvent args)
+    {
+        var unequippedInventory = TryUnequipAll(ent.Owner);
+        args.Giblets.UnionWith(unequippedInventory);
+    }
+
     public bool TryGetSlotEntity(EntityUid uid, string slot, [NotNullWhen(true)] out EntityUid? entityUid, InventoryComponent? inventoryComponent = null, ContainerManagerComponent? containerManagerComponent = null)
     {
         entityUid = null;
@@ -563,14 +706,6 @@ public abstract partial class InventorySystem
         foreach (var item in _handsSystem.EnumerateHeld(uid))
         {
             _interactionSystem.DoContactInteraction(uid, item);
-        }
-    }
-
-    private void OnBeingGibbed(Entity<InventoryComponent> ent, ref BeingGibbedEvent args)
-    {
-        foreach (var item in GetHandOrInventoryEntities((ent, null, ent)))
-        {
-            args.Giblets.Add(item);
         }
     }
 }

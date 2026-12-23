@@ -3,7 +3,6 @@ using Content.Server.Construction.Components;
 using Content.Shared.Machines.Components;
 using Content.Shared.Machines.EntitySystems;
 using Content.Shared.Machines.Events;
-using Robust.Server.GameObjects;
 using Robust.Shared.Map.Components;
 
 namespace Content.Server.Machines.EntitySystems;
@@ -13,28 +12,15 @@ namespace Content.Server.Machines.EntitySystems;
 /// When requested, performs scans of the map area around the specified entity
 /// to find and match parts of the machine.
 /// </summary>
-public sealed class MultipartMachineSystem : SharedMultipartMachineSystem
+public sealed partial class MultipartMachineSystem : SharedMultipartMachineSystem
 {
-    [Dependency] private readonly IComponentFactory _factory = default!;
-    [Dependency] private readonly MapSystem _mapSystem = default!;
-    [Dependency] private readonly EntityLookupSystem _lookupSystem = default!;
+    [Dependency] private SharedMapSystem _mapSystem = default!;
+    [Dependency] private EntityLookupSystem _lookupSystem = default!;
 
     // The largest size ANY machine can theoretically have.
     // Used to aid search for machines in range of parts that have been anchored/constructed.
     private const float MaximumRange = 30;
     private readonly HashSet<Entity<MultipartMachineComponent>> _entitiesInRange = [];
-
-    public override void Initialize()
-    {
-        base.Initialize();
-
-        SubscribeLocalEvent<MultipartMachineComponent, ComponentStartup>(OnComponentStartup);
-
-        SubscribeLocalEvent<MultipartMachineComponent, AnchorStateChangedEvent>(OnMachineAnchorChanged);
-
-        SubscribeLocalEvent<MultipartMachinePartComponent, AfterConstructionChangeEntityEvent>(OnPartConstructionNodeChanged);
-        SubscribeLocalEvent<MultipartMachinePartComponent, AnchorStateChangedEvent>(OnPartAnchorChanged);
-    }
 
     /// <summary>
     /// Clears the matched entity from the specified part
@@ -75,7 +61,7 @@ public sealed class MultipartMachineSystem : SharedMultipartMachineSystem
     public bool Rescan(Entity<MultipartMachineComponent> ent, EntityUid? user = null)
     {
         // Get all required transform information to start looking for the other parts based on their offset
-        if (!XformQuery.TryGetComponent(ent.Owner, out var xform) || !xform.Anchored)
+        if (!TryComp(ent.Owner, out TransformComponent? xform) || !xform.Anchored)
             return false;
 
         var gridUid = xform.GridUid;
@@ -99,7 +85,7 @@ public sealed class MultipartMachineSystem : SharedMultipartMachineSystem
             var originalPart = part.Entity;
             part.Entity = null;
 
-            if (!_factory.TryGetRegistration(part.Component, out var registration))
+            if (!Factory.TryGetRegistration(part.Component, out var registration))
                 break;
 
             var query = EntityManager.GetEntityQuery(registration.Type);
@@ -204,14 +190,21 @@ public sealed class MultipartMachineSystem : SharedMultipartMachineSystem
     /// <summary>
     /// Handles any additional setup of the MultipartMachine component.
     /// </summary>
-    /// <param name="ent">Entity/Component that just started.</param>
-    /// <param name="args">Args for the startup.</param>
+    [SubscribeLocalEvent]
     private void OnComponentStartup(Entity<MultipartMachineComponent> ent, ref ComponentStartup args)
     {
         // If anchored, perform a rescan of this machine when the component starts so we can immediately
         // jump to an assembled state if needed.
-        if (XformQuery.TryGetComponent(ent.Owner, out var xform) && xform.Anchored)
+        if (TryComp(ent.Owner, out TransformComponent? xform) && xform.Anchored)
             Rescan(ent);
+    }
+
+    /// <summary> Rescans upon part comp shutdown. </summary>
+    [SubscribeLocalEvent]
+    private void OnPartShutdown(Entity<MultipartMachinePartComponent> ent, ref ComponentShutdown args)
+    {
+        if (TryComp(ent.Comp.Master, out MultipartMachineComponent? comp))
+            Rescan((ent.Comp.Master.Value, comp));
     }
 
     /// <summary>
@@ -219,8 +212,7 @@ public sealed class MultipartMachineSystem : SharedMultipartMachineSystem
     /// Rescanning is then required in order to check whether parts are still in the right places,
     /// and raise a AfterConstructionChangeEntityEvent.
     /// </summary>
-    /// <param name="ent">Machine entity that has been anchored or unanchored.</param>
-    /// <param name="args">Args for this event.</param>
+    [SubscribeLocalEvent]
     private void OnMachineAnchorChanged(Entity<MultipartMachineComponent> ent,
         ref AnchorStateChangedEvent args)
     {
@@ -235,12 +227,11 @@ public sealed class MultipartMachineSystem : SharedMultipartMachineSystem
     /// Rescans all known multipart machines within range that have a part which matches that specific graph
     /// and node IDs.
     /// </summary>
-    /// <param name="ent">Machine part entity that has moved in a graph.</param>
-    /// <param name="args">Args for this event.</param>
+    [SubscribeLocalEvent]
     private void OnPartConstructionNodeChanged(Entity<MultipartMachinePartComponent> ent,
         ref AfterConstructionChangeEntityEvent args)
     {
-        if (!XformQuery.TryGetComponent(ent.Owner, out var constructXform))
+        if (!TryComp(ent.Owner, out TransformComponent? constructXform))
             return;
 
         _lookupSystem.GetEntitiesInRange(constructXform.Coordinates, MaximumRange, _entitiesInRange);
@@ -264,8 +255,7 @@ public sealed class MultipartMachineSystem : SharedMultipartMachineSystem
     /// which machine parts are, will require a rescan of all machines within range as we have no idea
     /// what machine it might be a part of.
     /// </summary>
-    /// <param name="ent">Machine part entity that has been anchored or unanchored.</param>
-    /// <param name="args">Args for this event, notably the anchor status.</param>
+    [SubscribeLocalEvent]
     private void OnPartAnchorChanged(Entity<MultipartMachinePartComponent> ent, ref AnchorStateChangedEvent args)
     {
         if (!args.Anchored)
@@ -283,7 +273,7 @@ public sealed class MultipartMachineSystem : SharedMultipartMachineSystem
 
         // We're anchoring some construction, we have no idea which machine this might be for
         // so we have to just check everyone in range and perform a rescan.
-        if (!XformQuery.TryGetComponent(ent.Owner, out var constructXform))
+        if (!TryComp(ent.Owner, out TransformComponent? constructXform))
             return;
 
         _lookupSystem.GetEntitiesInRange(constructXform.Coordinates, MaximumRange, _entitiesInRange);
@@ -334,9 +324,10 @@ public sealed class MultipartMachineSystem : SharedMultipartMachineSystem
                 continue;
             }
 
-            if (!TryComp<ConstructionComponent>(entity, out var construction) ||
-                construction.Graph != part.Graph ||
-                construction.Node != part.ExpectedNode)
+            if (part is { Graph: not null, ExpectedNode: not null } &&
+                (!TryComp<ConstructionComponent>(entity, out var construction) ||
+                 construction.Graph != part.Graph.Value ||
+                 construction.Node != part.ExpectedNode))
             {
                 // This constructable doesn't match the right graph we expect
                 continue;
