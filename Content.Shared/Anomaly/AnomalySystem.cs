@@ -111,6 +111,7 @@ public abstract partial class AnomalySystem : EntitySystem
 
         var variation = Random.NextFloat(-component.PulseVariation, component.PulseVariation) + 1;
         component.NextPulseTime = Timing.CurTime + GetPulseLength(component) * variation;
+        Dirty(uid, component);
     }
 
     /// <summary>
@@ -330,10 +331,11 @@ public abstract partial class AnomalySystem : EntitySystem
         while (anomalyQuery.MoveNext(out var ent, out var anomaly))
         {
             // if the stability is under the death threshold,
-            // update it every second to start killing it slowly.
-            if (anomaly.Stability < anomaly.DecayThreshold)
+            // update it every decay interval to kill it slowly.
+            if (anomaly.Stability < anomaly.DecayThreshold && Timing.CurTime >= anomaly.NextDecayTime)
             {
-                ChangeAnomalyHealth(ent, anomaly.HealthChangePerSecond * frameTime, anomaly);
+                anomaly.NextDecayTime = Timing.CurTime + anomaly.DecayInterval;
+                ChangeAnomalyHealth(ent, anomaly.DecayHealthChange, anomaly);
             }
 
             var secondsUntilNextPulse = (anomaly.NextPulseTime - Timing.CurTime).TotalSeconds;

@@ -109,6 +109,18 @@ public sealed class AnomalyScannerUserInterfaceState : BoundUserInterfaceState
         Message = message;
         NextPulseTime = nextPulseTime;
     }
+
+    public override bool Equals(object? obj)
+    {
+        return obj is AnomalyScannerUserInterfaceState other
+            && NextPulseTime == other.NextPulseTime
+            && Message.Equals(other.Message);
+    }
+
+    public override int GetHashCode()
+    {
+        return HashCode.Combine(Message, NextPulseTime);
+    }
 }
 
 [Serializable, NetSerializable]

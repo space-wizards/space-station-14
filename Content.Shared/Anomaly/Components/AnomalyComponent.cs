@@ -62,10 +62,22 @@ public sealed partial class AnomalyComponent : Component
     public float DecayThreshold = 0.15f;
 
     /// <summary>
-    /// The amount of health lost when the stability is below the <see cref="DecayThreshold"/>
+    /// The amount of health lost per <see cref="DecayInterval"/> when the stability is below the <see cref="DecayThreshold"/>
     /// </summary>
-    [DataField("healthChangePerSecond"), ViewVariables(VVAccess.ReadWrite)]
-    public float HealthChangePerSecond = -0.01f;
+    [DataField]
+    public float DecayHealthChange = -0.01f;
+
+    /// <summary>
+    /// The time at which the anomaly will next lose health from decay.
+    /// </summary>
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField, AutoPausedField]
+    public TimeSpan NextDecayTime = TimeSpan.Zero;
+
+    /// <summary>
+    /// The interval between health losses from decay.
+    /// </summary>
+    [DataField]
+    public TimeSpan DecayInterval = TimeSpan.FromSeconds(1);
     #endregion
 
     #region Growth
