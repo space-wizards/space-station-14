@@ -30,7 +30,7 @@ public sealed partial class TextLinkTag : IMarkupTagHandler
     [Dependency] private IEntityManager _entity = default!;
     [Dependency] private IUserInterfaceManager _ui = default!;
     [Dependency] private IResourceCache _cache = default!;
-    private SharedChatSystem? _chat;
+    [UISystemDependency] private SharedChatSystem? _chat = default!;
 
     public string Name => "textlink";
     public static Color DefaultLinkColor => Color.CornflowerBlue;
