@@ -87,7 +87,7 @@
     - Banana
 
 - type: entity
-  parent: [SolutionSmall, DrinkBase]
+  parent: [SolutionSmall, DrinkBase, BaseGlueApplicator]
   id: CrazyGlue
   name: crazy glue
   description:  A bottle of crazy glue manufactured by Honk! Co.
@@ -105,8 +105,6 @@
         enum.OpenableVisuals.Layer:
           True: {state: "icon_open"}
           False: {state: "icon"}
-  - type: Glue
-    consumptionUnit: 10
   - type: Item
     sprite: Objects/Fun/glue.rsi
   - type: Solution
@@ -121,7 +119,7 @@
     solution: drink
 
 - type: entity
-  parent: [SolutionSmall, DrinkBase]
+  parent: [SolutionSmall, DrinkBase, BaseLubeApplicator]
   id: CrazyLube
   name: crazy lube
   description: A bottle of super slipery crazy lube manufactured by Honk! Co.
@@ -146,7 +144,6 @@
         enum.OpenableVisuals.Layer:
           True: {state: "icon_open"}
           False: {state: "icon"}
-  - type: Lube
   - type: TrashOnSolutionEmpty
     solution: drink
 

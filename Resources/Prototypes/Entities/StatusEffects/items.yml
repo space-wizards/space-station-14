@@ -1,0 +1,47 @@
+- type: entity
+  abstract: true
+  parent: StatusEffectBase
+  id: ItemStatusEffectBase
+  components:
+  - type: StatusEffect
+    whitelist:
+      components:
+      - Item
+
+- type: entity
+  abstract: true
+  parent: ItemStatusEffectBase
+  id: ItemStatusEffectDebuff
+  components:
+  - type: RejuvenateRemovedStatusEffect
+
+#region Buffs
+
+#endregion
+#region Debuffs
+
+- type: entity
+  parent: ItemStatusEffectDebuff
+  id: GluedStatusEffect
+  name: glued
+  components:
+  - type: PickupStickStatusEffect
+  - type: ModifyNameStatusEffect
+    locId: status-effect-modify-name-glued-prefix
+  - type: ExaminableStatusEffect
+    messageId: status-effect-examine-glued
+
+- type: entity
+  parent: ItemStatusEffectDebuff
+  id: LubedStatusEffect
+  name: lubed
+  components:
+  - type: PickupSlipStatusEffect
+  - type: LimitedCharges
+    maxCharges: 12 # Roughly the middle of previous effect
+  - type: ModifyNameStatusEffect
+    locId: status-effect-modify-name-lubed-prefix
+  - type: ExaminableStatusEffect
+    messageId: status-effect-examine-lubed
+
+#endregion

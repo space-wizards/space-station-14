@@ -40,7 +40,6 @@ public sealed partial class IngestionSystem
     private void OnUnremovableIngestion(Entity<UnremoveableComponent> entity, ref IngestibleEvent args)
     {
         // If we can't remove it we probably shouldn't be able to eat it.
-        // TODO: Separate glue and Unremovable component.
         args.Cancelled = true;
     }
 

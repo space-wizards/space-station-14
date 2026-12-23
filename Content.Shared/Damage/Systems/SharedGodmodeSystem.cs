@@ -1,8 +1,7 @@
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Events;
 using Content.Shared.Destructible;
-using Content.Shared.Glue;
-using Content.Shared.Lube;
+using Content.Shared.Hands.Components;
 using Content.Shared.Nutrition;
 using Content.Shared.Rejuvenate;
 using Content.Shared.Slippery;
@@ -72,7 +71,7 @@ public abstract partial class SharedGodmodeSystem : EntitySystem
     }
 
     [SubscribeLocalEvent]
-    private void OnGluedEffectAttemptEvent(Entity<GodmodeComponent> entity, ref LubedEffectAttemptEvent args)
+    private void OnLubedEffectAttemptEvent(Entity<GodmodeComponent> entity, ref LubedEffectAttemptEvent args)
     {
         args.Cancelled = true;
     }
