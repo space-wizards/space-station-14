@@ -272,7 +272,7 @@ public sealed partial class RevenantSystem
             _tile.PryTile(value);
         }
 
-        var lookup = _lookup.GetEntitiesInRange(args.Performer, ent.Comp.DefileRadius, LookupFlags.Approximate | LookupFlags.Static);
+        var lookup = _lookup.GetEntitiesInRange(args.Performer, ent.Comp.DefileRadius, LookupFlags.Approximate | LookupFlags.Static | LookupFlags.Dynamic);
         foreach (var entity in lookup)
         {
             //break windows
@@ -288,7 +288,7 @@ public sealed partial class RevenantSystem
                 continue;
 
             //randomly opens some lockers and such.
-            _entityStorage.OpenStorage(entity, args.Performer);
+            _entityStorage.TryOpenStorage(args.Performer, entity, requireHandsOverride: true);
 
             //chucks shit
             if (_itemQuery.HasComp(entity) &&

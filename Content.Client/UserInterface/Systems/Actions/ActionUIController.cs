@@ -124,7 +124,11 @@ public sealed partial class ActionUIController : UIController, IOnStateChanged<G
                 if (args.State != BoundKeyState.Down)
                     return false;
 
-                TriggerAction(boundId);
+                //Try the actions on the first row if the second row fails,
+                //so we aren't hijacking shift when we don't need it
+                if (!TriggerAction(boundId) && _actions.Count < 11)
+                    TriggerAction(boundId - 10);
+
                 return true;
             }, false, true));
         }
@@ -230,12 +234,12 @@ public sealed partial class ActionUIController : UIController, IOnStateChanged<G
         CommandBinds.Unregister<ActionUIController>();
     }
 
-    private void TriggerAction(int index)
+    private bool TriggerAction(int index)
     {
         if (!_actions.TryGetValue(index, out var actionId) ||
             _actionsSystem?.GetAction(actionId) is not {} action)
         {
-            return;
+            return false;
         }
 
         // TODO: probably should have a clientside event raised for flexibility
@@ -243,6 +247,8 @@ public sealed partial class ActionUIController : UIController, IOnStateChanged<G
             ToggleTargeting((action, action, target));
         else
             _actionsSystem?.TriggerAction(action);
+
+        return true;
     }
 
     private void OnActionAdded(EntityUid actionId)
@@ -258,7 +264,26 @@ public sealed partial class ActionUIController : UIController, IOnStateChanged<G
         if (_actions.Contains(action))
             return;
 
-        _actions.Add(action);
+        InsertByPriority(action);
+    }
+
+    private void InsertByPriority(Entity<ActionComponent> action)
+    {
+        // Players can rearrange the bar, so it isn't necessarily sorted.
+        // Search from the end so we always go after every action of equal or lower priority value.
+        for (var i = _actions.Count - 1; i >= 0; i--)
+        {
+            if (_actionsSystem?.GetAction(_actions[i], false) is not { } existing)
+                continue;
+
+            if (existing.Comp.Priority > action.Comp.Priority)
+                continue;
+
+            _actions.Insert(i + 1, action);
+            return;
+        }
+
+        _actions.Insert(0, action);
     }
 
     private void OnActionRemoved(EntityUid actionId)

@@ -124,7 +124,6 @@ public abstract partial class SatiationSystem
 
         var isAboveBottom = valueAbove is null || currentValue > valueAbove;
         var isAtOrBelowTop = valueAtOrBelow is null || currentValue < valueAtOrBelow;
-        ;
 
         return isAboveBottom && isAtOrBelowTop;
     }
@@ -161,7 +160,7 @@ public abstract partial class SatiationSystem
     )
     {
         if (GetValueOrNull(entity, type) is not { } currentValue ||
-            GetAndResolveSatiationOfType(entity, type) is not var (satiation, proto))
+            GetAndResolveSatiationOfType(entity, type) is not var (satiation, _))
         {
             result = default;
             nextHigherThreshold = null;
@@ -256,11 +255,11 @@ public abstract partial class SatiationSystem
     #region Commands
 
     /// <summary>
-    /// Returns the all of the <see cref="SatiationPrototype.Thresholds">key strings</see> of the given
+    /// Returns all of the <see cref="SatiationPrototype.Thresholds"/> key strings of the given
     /// <paramref name="type"/> for <paramref name="entity"/>, or empty if no such type exists.
     /// </summary>
     /// <remarks>
-    /// It is expected that <paramref name="type"/> is validated with before calling this. If it fails to resolve, an
+    /// It is expected that <paramref name="type"/> is validated before calling this. If it fails to resolve, an
     /// error will be logged.
     /// </remarks>
     public IEnumerable<string> GetKeysForType(
@@ -273,7 +272,7 @@ public abstract partial class SatiationSystem
     /// <paramref name="entity"/>, or null if no such type exists.
     /// </summary>
     /// <remarks>
-    /// It is expected that <paramref name="type"/> is validated with before calling this. If it fails to resolve, an
+    /// It is expected that <paramref name="type"/> is validated before calling this. If it fails to resolve, an
     /// error will be logged.
     /// </remarks>
     public int? GetMaximumValue(
@@ -329,11 +328,11 @@ public abstract partial class SatiationSystem
     }
 
     /// <summary>
-    /// Sets the <see cref="Satiation.OverrideThresholds"> which will override the prototype thresholds.
+    /// Sets the <see cref="Satiation.OverrideThresholds"/> which will override the prototype thresholds.
     /// </summary>
     /// <param name="entity">The entity to change the override for.</param>
     /// <param name="type">The type of satiation to change.</param>
-    /// <param name="key">The threshold to change, <see cref="SatiationValue.Key"> must not be null.</param>
+    /// <param name="key">The threshold to change, <see cref="SatiationValue.Key"/> must not be null.</param>
     /// <param name="value">The value to change the threshold to.</param>
     /// <param name="preventReordering">If true will prevent the order of thresholds from changing by
     /// capping the current change at 1 below or above the next threshold.</param>
@@ -351,33 +350,22 @@ public abstract partial class SatiationSystem
         if (GetAndResolveSatiationOfType(entity, type) is not var (satiation, proto))
             return;
 
-        if (preventReordering
-            && TryGetThresholds(entity, type, out var thresholds)
-            && GetThresholdValueOrNull(satiation, key.Key) is { } currentValue)
-        {
-            thresholds.Remove(key);
-            if (TryGetNearestThresholds(entity, type, currentValue, out var nextHigherThreshold, out var nextLowerThreshold, thresholds))
-            {
-                if (nextHigherThreshold != null && value > nextHigherThreshold)
-                {
-                    value = nextHigherThreshold.Value - 1;
-                }
-                else if (nextLowerThreshold != null && value < nextLowerThreshold)
-                {
-                    value = nextLowerThreshold.Value + 1;
-                }
-            }
-        }
+        if (GetThresholdValueOrNull(satiation, key) is null)
+            return;
+
+        if (preventReordering)
+            value = ClampThresholdForReordering(entity, type, satiation, key, value);
 
         SetOverrideThreshold(entity, satiation, proto, key.Key, value);
     }
 
     /// <summary>
-    /// Changes the <see cref="Satiation.OverrideThresholds"> by an offset which will override the prototype thresholds.
+    /// Changes the <see cref="Satiation.OverrideThresholds"/> entry for a specific key by an offset, which will
+    /// override the prototype threshold of that key.
     /// </summary>
     /// <param name="entity">The entity to change the override for.</param>
     /// <param name="type">The type of satiation to change.</param>
-    /// <param name="key">The threshold to change, <see cref="SatiationValue.Key"> must not be null.</param>
+    /// <param name="key">The threshold to change, <see cref="SatiationValue.Key"/> must not be null.</param>
     /// <param name="amount">The amount to offset the threshold by.</param>
     /// <param name="preventReordering">If true will prevent the order of thresholds from changing by
     /// capping the current change at 1 below or above the next threshold.</param>
@@ -395,37 +383,23 @@ public abstract partial class SatiationSystem
         if (GetAndResolveSatiationOfType(entity, type) is not var (satiation, proto))
             return;
 
-        if (GetThresholdValueOrNull(satiation, key.Key) is not { } currentValue)
+        if (GetThresholdValueOrNull(satiation, key) is not { } currentValue)
             return;
 
         var value = currentValue + amount;
 
-        if (preventReordering
-            && TryGetThresholds(entity, type, out var thresholds))
-        {
-            thresholds.Remove(key);
-            if (TryGetNearestThresholds(entity, type, currentValue, out var nextHigherThreshold, out var nextLowerThreshold, thresholds))
-            {
-                if (nextHigherThreshold != null && value > nextHigherThreshold)
-                {
-                    value = nextHigherThreshold.Value - 1;
-                }
-                else if (nextLowerThreshold != null && value < nextLowerThreshold)
-                {
-                    value = nextLowerThreshold.Value + 1;
-                }
-            }
-        }
+        if (preventReordering)
+            value = ClampThresholdForReordering(entity, type, satiation, key, value);
 
         SetOverrideThreshold(entity, satiation, proto, key.Key, value);
     }
 
     /// <summary>
-    /// Clears the <see cref="Satiation.OverrideThresholds"> for a specific key.
+    /// Clears the <see cref="Satiation.OverrideThresholds"/> entry for a specific key.
     /// </summary>
     /// <param name="entity">The entity to clear the override for.</param>
     /// <param name="type">The type of satiation.</param>
-    /// <param name="key">The threshold to clear, <see cref="SatiationValue.Key"> must not be null.</param>
+    /// <param name="key">The threshold to clear, <see cref="SatiationValue.Key"/> must not be null.</param>
     public void ClearOverrideThreshold(
         Entity<SatiationComponent> entity,
         [ForbidLiteral] ProtoId<SatiationTypePrototype> type,
@@ -438,14 +412,14 @@ public abstract partial class SatiationSystem
         if (GetAndResolveSatiationOfType(entity, type) is not var (satiation, proto))
             return;
 
-        if (GetThresholdValueOrNull(satiation, key) is { } currentValue)
-        {
-            ClearOverrideThreshold(entity, satiation, key.Key);
-        }
+        if (GetThresholdValueOrNull(satiation, key) is null)
+            return;
+
+        ClearOverrideThreshold(entity, satiation, proto, key.Key);
     }
 
     /// <summary>
-    /// Clears all of the <see cref="Satiation.OverrideThresholds">.
+    /// Clears all of the <see cref="Satiation.OverrideThresholds"/> entries.
     /// </summary>
     /// <param name="entity">The entity to clear the overrides for.</param>
     /// <param name="type">The type of satiation.</param>
@@ -457,18 +431,22 @@ public abstract partial class SatiationSystem
         if (GetAndResolveSatiationOfType(entity, type) is not var (satiation, proto))
             return;
 
-        ClearAllOverrideThreshold(entity, satiation);
+        ClearAllOverrideThreshold(entity, satiation, proto);
     }
 
     /// <summary>
     /// Attempts to get an integer value from the given <paramref name="satiationValue"/>. If
     /// <paramref name="satiationValue"/> is an immediate value, use its contained integer value. If it is a key,
-    /// attempts to look up the integer value of that key in <see cref="SatiationPrototype.Thresholds"/>; in the case that a key not
-    /// present in this proto type is requested, returns null.
+    /// attempts to look up the integer value of that key in <see cref="SatiationPrototype.Thresholds"/>; in the case
+    /// that a key not present in this proto type is requested, returns null.
     /// The function differs from <see cref="SatiationPrototype.GetValueOrNull"/> in that
-    /// <see cref="Satiation.OverrideThresholds"> will overwrite the threshold values.
+    /// <see cref="Satiation.OverrideThresholds"/> will overwrite the threshold values.
     /// </summary>
-    public int? GetThresholdValueOrNull(Entity<SatiationComponent> ent, [ForbidLiteral] ProtoId<SatiationTypePrototype> type, SatiationValue satiationValue)
+    public int? GetThresholdValueOrNull(
+        Entity<SatiationComponent> ent,
+        [ForbidLiteral] ProtoId<SatiationTypePrototype> type,
+        SatiationValue satiationValue
+    )
     {
         if (GetAndResolveSatiationOfType(ent, type) is not var (satiation, _))
             return null;
@@ -478,16 +456,17 @@ public abstract partial class SatiationSystem
 
     /// <summary>
     /// Gets the threshold values and their keys of a given satiation. These thresholds are from the prototype and
-    /// overwritten by <see cref="Satiation.OverrideThresholds">.
+    /// overwritten by <see cref="Satiation.OverrideThresholds"/>.
     /// </summary>
-    public bool TryGetThresholds(Entity<SatiationComponent> ent, [ForbidLiteral] ProtoId<SatiationTypePrototype> type, [NotNullWhen(true)] out Dictionary<SatiationValue, int>? thresholds)
+    public bool TryGetThresholds(
+        Entity<SatiationComponent> ent,
+        [ForbidLiteral] ProtoId<SatiationTypePrototype> type,
+        [NotNullWhen(true)] out Dictionary<SatiationValue, int>? thresholds
+    )
     {
         thresholds = null;
 
-        if (GetAndResolveSatiationOfType(ent, type) is not var (satiation, _))
-            return false;
-
-        if (!ProtoMan.Resolve(satiation.Prototype, out var proto))
+        if (GetAndResolveSatiationOfType(ent, type) is not var (satiation, proto))
             return false;
 
         thresholds = new();

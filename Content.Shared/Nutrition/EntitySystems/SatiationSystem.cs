@@ -277,21 +277,28 @@ public abstract partial class SatiationSystem : EntitySystem
     private void ClearOverrideThreshold(
         Entity<SatiationComponent> entity,
         Satiation satiation,
+        SatiationPrototype proto,
         string key
     )
     {
         satiation.OverrideThresholds.Remove(key);
+
+        SetAuthoritativeValue(entity, satiation, proto, CalculateCurrentValue(satiation, proto));
     }
 
     private void ClearAllOverrideThreshold(
         Entity<SatiationComponent> entity,
-        Satiation satiation
+        Satiation satiation,
+        SatiationPrototype proto
     )
     {
         satiation.OverrideThresholds.Clear();
+
+        SetAuthoritativeValue(entity, satiation, proto, CalculateCurrentValue(satiation, proto));
     }
 
-    private bool TryGetNearestThresholds(Entity<SatiationComponent> ent,
+    private bool TryGetNearestThresholds(
+        Entity<SatiationComponent> ent,
         [ForbidLiteral] ProtoId<SatiationTypePrototype> type,
         float value,
         out int? nextHigherThreshold,
@@ -304,7 +311,7 @@ public abstract partial class SatiationSystem : EntitySystem
         if (thresholds == null && !TryGetThresholds(ent, type, out thresholds))
             return false;
 
-        var valuesByDescendingThreshold = thresholds
+        using var valuesByDescendingThreshold = thresholds
             .OrderByDescending(it => it.Value)
             .GetEnumerator();
         if (!valuesByDescendingThreshold.MoveNext())
@@ -334,6 +341,36 @@ public abstract partial class SatiationSystem : EntitySystem
         nextHigherThreshold = nextHigher.Value;
         nextLowerThreshold = null;
         return true;
+    }
+
+    private int ClampThresholdForReordering(
+        Entity<SatiationComponent> entity,
+        [ForbidLiteral] ProtoId<SatiationTypePrototype> type,
+        Satiation satiation,
+        SatiationValue key,
+        int value
+    )
+    {
+        if (!TryGetThresholds(entity, type, out var thresholds)
+            || GetThresholdValueOrNull(satiation, key) is not { } currentValue)
+        {
+            return value;
+        }
+
+        thresholds.Remove(key);
+        if (TryGetNearestThresholds(entity, type, currentValue, out var nextHigherThreshold, out var nextLowerThreshold, thresholds))
+        {
+            if (nextHigherThreshold != null && value > nextHigherThreshold)
+            {
+                value = nextHigherThreshold.Value - 1;
+            }
+            else if (nextLowerThreshold != null && value < nextLowerThreshold)
+            {
+                value = nextLowerThreshold.Value + 1;
+            }
+        }
+
+        return Math.Max(value, 0);
     }
 }
 
