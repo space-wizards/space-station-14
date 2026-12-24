@@ -1,0 +1,249 @@
+# Base
+- type: entity
+  abstract: true
+  parent: BaseAction
+  id: BaseActionChangelingSting
+  components:
+  - type: TargetAction
+    interactOnMiss: false
+  - type: EntityTargetAction
+    whitelist:
+      components:
+      - Bloodstream
+    event: !type:EntityEffectActionEvent
+  - type: ActionRequirements
+    failPopup: changeling-not-enough-chemicals
+    failPopupType: SmallCaution
+    requirements:
+      Performer:
+      - condition: !type:SatiationCondition
+          satiationType: Chemicals
+          min: 30
+    effects:
+      Performer:
+      - !type:Satiate
+        satiationType: Chemicals
+        factor: -30
+  - type: PopupOnAction
+    popupType: Medium
+    selfMessage: changeling-sting-success
+
+# Extract DNA
+- type: entity
+  parent: BaseAction
+  id: ActionChangelingStingDna
+  name: Extract DNA
+  description: "Sneakily absorb the identity of unsuspecting victims. Does not grant DNA to your store or objective progress. \n\nRequires 50 Chemicals."
+  components:
+  - type: Action
+    itemIconStyle: BigAction
+    priority: 1
+    useDelay: 20
+    raiseOnUser: true
+  - type: Sprite
+    sprite: Interface/Actions/changeling2.rsi
+    layers:
+    - state: "extract_dna_off"
+      map: ["enum.ActionVisuals.Icon"]
+    - state: "extract_dna_on"
+      map: ["enum.ActionVisuals.IconToggled"]
+      visible: false
+  - type: ActionRequirements
+    failPopup: changeling-not-enough-chemicals
+    failPopupType: SmallCaution
+    requirements:
+      Performer:
+      - condition: !type:SatiationCondition
+          satiationType: Chemicals
+          min: 50
+    effects:
+      Performer:
+      - !type:Satiate
+        satiationType: Chemicals
+        factor: -50
+  - type: TargetAction
+  - type: EntityTargetAction
+    canTargetSelf: false
+    whitelist:
+      components:
+      - HumanoidProfile
+    event: !type:ChangelingStingDnaEvent
+  - type: PopupOnAction
+    popupType: Medium
+    selfMessage: changeling-sting-success
+
+# Blind Sting
+- type: entity
+  parent: BaseActionChangelingSting
+  id: ActionChangelingStingBlind
+  name: Blind Sting
+  description: "Silently sting a target and worsen their sight for a short duration. \n\nRequires 30 Chemicals."
+  components:
+  - type: Action
+    useDelay: 10
+    raiseOnAction: true
+    itemIconStyle: BigAction
+  - type: Sprite
+    sprite: Interface/Actions/changeling2.rsi
+    layers:
+    - state: blind_sting
+  - type: EntityEffectAction
+    effects:
+    - !type:EyeDamage
+      amount: 1
+    - !type:PopupMessage
+      type: Local
+      messages:
+      - norepinephricacid-effect-vision-fail
+    - !type:ModifyStatusEffect
+      effectProto: StatusEffectBlindness
+      type: Update
+      time: 20
+
+# Cryo sting
+- type: entity
+  parent: BaseActionChangelingSting
+  id: ActionChangelingStingCryogenic
+  name: Cryogenic Sting
+  description: "Silently sting a target and slow down their movement drastically. \n\nRequires 30 Chemicals."
+  components:
+  - type: Action
+    useDelay: 10
+    raiseOnAction: true
+    itemIconStyle: BigAction
+  - type: Sprite
+    sprite: Interface/Actions/changeling2.rsi
+    layers:
+    - state: cryogenic_sting
+  - type: EntityEffectAction
+    effects:
+    - !type:AddReagentToBloodstream
+      reagent: Fresium
+      quantity: 10 # About 20 seconds of slowdown.
+
+# Lethal sting
+- type: entity
+  parent: BaseActionChangelingSting
+  id: ActionChangelingStingLead
+  name: Lethal Sting
+  description: "Silently sting a target and inject them with a lethal dose of a slow acting poison. \n\nRequires 50 Chemicals."
+  components:
+  - type: Action
+    useDelay: 10
+    raiseOnAction: true
+    itemIconStyle: BigAction
+  - type: Sprite
+    sprite: Interface/Actions/changeling2.rsi
+    layers:
+    - state: lethal_sting
+  - type: ActionRequirements
+    requirements:
+      Performer:
+      - condition: !type:SatiationCondition
+          satiationType: Chemicals
+          min: 50
+    effects:
+      Performer:
+      - !type:Satiate
+        satiationType: Chemicals
+        factor: -50
+  - type: EntityEffectAction
+    effects:
+    - !type:AddReagentToBloodstream
+      reagent: Lead
+      quantity: 7.5 # Exactly 100 poison damage over 3 minutes. 150 at 4.5min
+
+# Mute sting
+- type: entity
+  parent: BaseActionChangelingSting
+  id: ActionChangelingStingMute
+  name: Mute Sting
+  description: "Silently sting a target and inject them with chemicals that prevent them from speaking. \n\nRequires 30 Chemicals."
+  components:
+  - type: Action
+    useDelay: 10
+    raiseOnAction: true
+    itemIconStyle: BigAction
+  - type: Sprite
+    sprite: Interface/Actions/changeling2.rsi
+    layers:
+    - state: mute_sting
+  - type: EntityEffectAction
+    effects:
+    - !type:ModifyStatusEffect
+      effectProto: StatusEffectChangelingMuted
+      type: Update
+      time: 50
+
+# Armblade sting
+- type: entity
+  parent: BaseActionChangelingSting
+  id: ActionChangelingStingArmblade
+  name: Armblade Sting
+  description: "Silently sting a target and cause them to grow a dull armblade after a lengthy delay. \n\nRequires 50 Chemicals."
+  components:
+  - type: Action
+    useDelay: 10
+    raiseOnAction: true
+    itemIconStyle: BigAction
+  - type: Sprite
+    sprite: Interface/Actions/changeling2.rsi
+    layers:
+    - state: armblade_sting
+  - type: ActionRequirements
+    requirements:
+      Performer:
+      - condition: !type:SatiationCondition
+          satiationType: Chemicals
+          min: 50
+    effects:
+      Performer:
+      - !type:Satiate
+        satiationType: Chemicals
+        factor: -50
+  - type: EntityEffectAction
+    effects:
+    - !type:ModifyStatusEffect
+      conditions:
+      - !type:MobStateCondition # Only do the delay on living targets
+        mobstate: Alive
+      effectProto: StatusEffectForcedItemArmblade
+      type: Update
+      time: 90 # Takes 100s to regain the chemicals, so spam-use is a nat negative.
+      delay: 30 # No using it for easy combat!
+    - !type:ModifyStatusEffect
+      conditions:
+      - !type:MobStateCondition
+        mobstate: Alive
+        inverted: true # Not alive!
+      effectProto: StatusEffectForcedItemArmblade
+      type: Update
+      time: 120 # On dead/crit, transfer the 30s to the duration instead. Means you can also maintain it "permanently" on corpses as long as youre around + want to spend fuck ton of chemicals.
+
+# Hemotox sting
+- type: entity
+  parent: BaseActionChangelingSting
+  id: ActionChangelingStingHemotoxin
+  name: Hemotoxin Sting
+  description: "Sting a target and inject them with a dangerous dose of various toxins, causing extensive bleeding. \n\nRequires 30 Chemicals."
+  components:
+  - type: Action
+    useDelay: 10
+    raiseOnAction: true
+    itemIconStyle: BigAction
+  - type: Sprite
+    sprite: Interface/Actions/changeling2.rsi
+    layers:
+    - state: hemotoxin_sting
+  - type: PopupOnAction
+    popupType: Medium
+    selfMessage: changeling-sting-success
+  - type: EntityEffectAction
+    effects:
+    - !type:PopupMessage
+      visualType: LargeCaution
+      messages: [ "changeling-sting-hemotoxin" ]
+      type: Local
+    - !type:AddReagentToBloodstream
+      reagent: Hemorrhinol
+      quantity: 10 # Bloodloss is very weak, this will likely need tweaks once its more interesting.
