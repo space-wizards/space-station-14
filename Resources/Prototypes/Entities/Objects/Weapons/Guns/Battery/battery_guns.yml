@@ -875,7 +875,7 @@
       params:
         variation: 0.075
   - type: BatteryAmmoProvider
-    proto: AnomalousParticleDeltaStrong
+    proto: AnomalousParticleDelta
     fireCost: 100
   - type: BatteryWeaponFireModes
     fireModes:
