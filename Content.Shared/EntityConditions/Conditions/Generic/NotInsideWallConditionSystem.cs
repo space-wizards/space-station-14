@@ -31,5 +31,3 @@ public sealed partial class NotInsideWallCondition : EntityConditionBase<NotInsi
 {
     public override string EntityConditionGuidebookText(IPrototypeManager prototype) => String.Empty;
 }
-
-
