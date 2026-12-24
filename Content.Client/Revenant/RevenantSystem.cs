@@ -12,6 +12,7 @@ public sealed partial class RevenantSystem : VisualizerSystem<RevenantComponent>
         if (args.Sprite == null)
             return;
 
+        // TODO: fix this when rev is moved to shared.
         if (args.TryGetData<bool>(RevenantVisuals.Harvesting, out var harvesting) && harvesting)
         {
             SpriteSystem.LayerSetRsiState((uid, args.Sprite), 0, component.HarvestingState);

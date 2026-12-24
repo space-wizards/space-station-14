@@ -31,7 +31,7 @@ public sealed partial class RevenantSystem : EntitySystem
     [Dependency] private PhysicsSystem _physics = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private SharedEyeSystem _eye = default!;
-    [Dependency] private StatusEffectsSystem _statusEffects = default!;
+    [Dependency] private StatusEffectsSystem _statusEffects = default!; // Migrate to new status effects when corporeal is moved.
     [Dependency] private SharedInteractionSystem _interact = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedStunSystem _stun = default!;
@@ -110,19 +110,17 @@ public sealed partial class RevenantSystem : EntitySystem
 
     private void OnDamage(Entity<RevenantComponent> ent, ref DamageDealtEvent args)
     {
-        if (!HasComp<CorporealComponent>(ent))
+        if (!HasComp<CorporealComponent>(ent) || !TryComp<SatiationComponent>(ent.Owner, out var satiationComp))
             return;
 
-        var essenceDamage = args.DamageDelta.GetTotal().Float() * ent.Comp.DamageToEssenceCoefficient * -1;
-        if (!TryComp<SatiationComponent>(ent.Owner, out var satiationComp))
-            return;
+        var essenceDamage = args.Total.Float() * ent.Comp.DamageToEssenceCoefficient * -1;
 
         _satiation.ModifyValue((ent.Owner, satiationComp), ent.Comp.EssenceSatiationPrototype, (float)essenceDamage);
 
-        if (_satiation.IsValueInRange((uid, satiationComp), component.EssenceSatiationPrototype, below: component.MinEssenceThreshold))
+        if (_satiation.IsValueInRange((ent.Owner, satiationComp), ent.Comp.EssenceSatiationPrototype, below: ent.Comp.MinEssenceThreshold))
         {
-            Spawn(component.SpawnOnDeathPrototype, Transform(uid).Coordinates);
-            QueueDel(uid);
+            SpawnAtPosition(ent.Comp.SpawnOnDeathPrototype, Transform(ent.Owner).Coordinates);
+            QueueDel(ent.Owner);
         }
     }
 

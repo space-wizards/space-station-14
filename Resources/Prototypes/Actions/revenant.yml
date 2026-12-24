@@ -21,13 +21,13 @@
     failPopupType: SmallCaution
     requirements:
       Performer:
-      - condition: !type:InSpaceCondition
-          inverted: true
-        failPopup: revenant-not-in-space
       - condition: !type:SatiationCondition
           satiationType: Essence
           min: 30
         failPopup: revenant-not-enough-essence
+      - condition: !type:InSpaceCondition
+          inverted: true
+        failPopup: revenant-not-in-space
       - condition: !type:NotInsideWallCondition
         failPopup: revenant-in-solid
     effects:

@@ -7,9 +7,15 @@ namespace Content.Shared.Revenant.Components;
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class RevenantDefileActionComponent : Component
 {
+    /// <summary>
+    /// Time the user is stunned for on use.
+    /// </summary>
     [DataField, AutoNetworkedField]
     public float StunDuration = 1f;
 
+    /// <summary>
+    /// Time the user is made corporeal for.
+    /// </summary>
     [DataField, AutoNetworkedField]
     public float CorporealDuration = 4f;
 

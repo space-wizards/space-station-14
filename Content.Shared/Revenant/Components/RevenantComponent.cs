@@ -9,9 +9,15 @@ namespace Content.Shared.Revenant.Components;
 [RegisterComponent, NetworkedComponent]
 public sealed partial class RevenantComponent : Component
 {
+    /// <summary>
+    /// Prototype of currency gained on harvest.
+    /// </summary>
     [DataField]
     public ProtoId<CurrencyPrototype> StolenEssenceCurrencyPrototype = "StolenEssence";
 
+    /// <summary>
+    /// Prototype of satiation gained on harvest and lost on damage.
+    /// </summary>
     [DataField]
     public ProtoId<SatiationTypePrototype> EssenceSatiationPrototype = "Essence";
 
@@ -22,7 +28,7 @@ public sealed partial class RevenantComponent : Component
     public EntProtoId SpawnOnDeathPrototype = "Ectoplasm";
 
     /// <summary>
-    /// The coefficient of damage taken to actual health lost.
+    /// The coefficient of damage taken to <see cref="EssenceSatiationPrototype"/> lost.
     /// </summary>
     [DataField]
     public float DamageToEssenceCoefficient = 0.75f;
@@ -46,6 +52,9 @@ public sealed partial class RevenantComponent : Component
     [DataField]
     public int HarvestStunDuration = 5;
 
+    /// <summary>
+    /// Time the revenant is made corporeal for on harvest.
+    /// </summary>
     [DataField]
     public int HarvestCorporalDuration = 5;
 
@@ -56,15 +65,23 @@ public sealed partial class RevenantComponent : Component
     [DataField]
     public int MaxEssenceUpgradeAmount = 10;
 
+    /// <summary>
+    /// <see cref="EssenceSatiationPrototype"/> threshold, below which the revenant will die.
+    /// </summary>
     [DataField]
     public SatiationValue MinEssenceThreshold = "Empty";
 
+
+    /// <summary>
+    /// <see cref="EssenceSatiationPrototype"/> threshold which essence will regenerate to.
+    /// </summary>
     [DataField]
     public SatiationValue MaxRegenThreshold = "MaxRegen";
 
+    // TODO: wtf is this.
+    // Fix this when rev is moved to shared.
     [DataField]
     public string CorporealStatus = "Corporeal";
-
     [DataField]
     public string State = "idle";
     [DataField]
