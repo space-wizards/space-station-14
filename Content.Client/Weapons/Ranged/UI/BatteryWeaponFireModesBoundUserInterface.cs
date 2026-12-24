@@ -14,7 +14,7 @@ public partial class BatteryWeaponFireModesBoundUserInterface(EntityUid owner, E
 {
     [Dependency] private IPrototypeManager _prototypeManager = default!;
 
-    [Dependency] private EntityQuery<BatteryWeaponFireModesComponent> _alertLevelQuery;
+    [Dependency] private EntityQuery<BatteryWeaponFireModesComponent> _fireModesQuery;
 
     private SimpleRadialMenu? _menu;
 
@@ -29,14 +29,13 @@ public partial class BatteryWeaponFireModesBoundUserInterface(EntityUid owner, E
     /// <inheritdoc />
     protected override void Open()
     {
-        if (!_alertLevelQuery.TryComp(Owner, out var fireModes))
+
+        if (!_fireModesQuery.TryComp(Owner, out var fireModes))
             return;
 
         var models = CreateButtons(fireModes);
         if (models.Count <= 1)
-        {
             return;
-        }
 
         base.Open();
 
@@ -74,7 +73,7 @@ public partial class BatteryWeaponFireModesBoundUserInterface(EntityUid owner, E
 
     private void UpdateButtons()
     {
-        if (_menu == null || !_alertLevelQuery.TryComp(Owner, out var fireModes))
+        if (_menu == null || !_fireModesQuery.TryComp(Owner, out var fireModes))
             return;
 
         var models = CreateButtons(fireModes);

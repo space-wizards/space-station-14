@@ -20,6 +20,7 @@ public sealed partial class BatteryWeaponFireModesSystem : EntitySystem
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private PowerStateSystem _powerState = default!;
     [Dependency] private AccessReaderSystem _accessReader = default!;
+    [Dependency] private SharedUserInterfaceSystem _ui = default!;
 
     [Dependency] private EntityQuery<BatteryWeaponFireModesComponent> _fireModesQuery;
     [Dependency] private EntityQuery<BatteryAmmoProviderComponent> _batteryAmmoProviderQuery;
@@ -70,6 +71,13 @@ public sealed partial class BatteryWeaponFireModesSystem : EntitySystem
         OnSignalReceived(ent, ref ev);
     }
 
+    /// <summary> Refreshes open selection menu after fire mode gets updated. </summary>
+    [SubscribeLocalEvent]
+    private void OnAfterAutoHandleState(Entity<BatteryWeaponFireModesComponent> ent, ref AfterAutoHandleStateEvent args)
+    {
+        UpdateUi(ent);
+    }
+
     /// <summary>
     /// Sets fire mode to next one by index.
     /// </summary>
@@ -100,9 +108,12 @@ public sealed partial class BatteryWeaponFireModesSystem : EntitySystem
         if (!_fireModesQuery.Resolve(ent.Owner, ref ent.Comp))
             return false;
 
-        SetFireMode((ent, ent.Comp), index, user);
+        if (index < 0 || index >= ent.Comp.FireModes.Count)
+            return false;
 
-        return true;
+        var fireMode = ent.Comp.FireModes[index];
+
+        return TrySetFireMode((ent, ent.Comp), fireMode, user);
     }
 
     /// <summary>
@@ -127,10 +138,7 @@ public sealed partial class BatteryWeaponFireModesSystem : EntitySystem
         foreach (var mode in ent.Comp.FireModes)
         {
             if (mode.Prototype == protoId)
-            {
-                SetFireMode((ent, ent.Comp), mode, user);
-                return true;
-            }
+                return TrySetFireMode((ent, ent.Comp), mode, user);
         }
 
         return false;
@@ -166,20 +174,19 @@ public sealed partial class BatteryWeaponFireModesSystem : EntitySystem
         return true;
     }
 
-    private void SetFireMode(Entity<BatteryWeaponFireModesComponent> ent, int index, EntityUid? user = null)
-    {
-        var fireMode = ent.Comp.FireModes[index];
-
-        SetFireMode(ent, fireMode, user);
-    }
-
-    private void SetFireMode(Entity<BatteryWeaponFireModesComponent> ent, BatteryWeaponFireMode fireMode, EntityUid? user = null)
+    private bool TrySetFireMode(Entity<BatteryWeaponFireModesComponent> ent, BatteryWeaponFireMode fireMode, EntityUid? user = null)
     {
         var component = ent.Comp;
         var uid = ent.Owner;
 
-        component.CurrentFireMode = component.FireModes.IndexOf(fireMode);
+        var selectedFireMode = component.FireModes.IndexOf(fireMode);
+        if(component.CurrentFireMode == selectedFireMode)
+            return false;
+
+        component.CurrentFireMode = selectedFireMode;
         Dirty(uid, component);
+
+        UpdateUi(ent);
 
         if (ProtoMan.TryIndex<EntityPrototype>(fireMode.Prototype, out var prototype))
         {
@@ -211,6 +218,14 @@ public sealed partial class BatteryWeaponFireModesSystem : EntitySystem
         {
             _powerState.SetWorkingPowerDraw((uid, powerStateComponent), fireMode.FireCost);
         }
+
+        return true;
+    }
+
+    private void UpdateUi(Entity<BatteryWeaponFireModesComponent> ent)
+    {
+        if (_ui.TryGetOpenUi(ent.Owner, BatteryWeaponFireModesUiKey.Key, out var bui))
+            bui.Update();
     }
 }
 

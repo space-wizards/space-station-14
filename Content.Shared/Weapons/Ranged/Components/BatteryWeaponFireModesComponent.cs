@@ -13,7 +13,7 @@ namespace Content.Shared.Weapons.Ranged.Components;
 /// </summary>
 [RegisterComponent, NetworkedComponent]
 [Access(typeof(BatteryWeaponFireModesSystem))]
-[AutoGenerateComponentState]
+[AutoGenerateComponentState(raiseAfterAutoHandleState: true)]
 public sealed partial class BatteryWeaponFireModesComponent : Component
 {
     /// <summary>
