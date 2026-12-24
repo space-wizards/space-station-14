@@ -10,6 +10,7 @@ public sealed partial class EntityEffectOnRemoveStatusEffectSystem : EntitySyste
 {
     [Dependency] private SharedEntityEffectsSystem _effects = default!;
 
+    /// <summary> Applies list of entity effects. </summary>
     [SubscribeLocalEvent]
     private void OnStatusEffectRemoved(Entity<EntityEffectOnRemoveStatusEffectComponent> ent, ref StatusEffectRemovedEvent args)
     {

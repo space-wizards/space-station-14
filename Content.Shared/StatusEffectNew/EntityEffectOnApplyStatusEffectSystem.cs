@@ -10,6 +10,7 @@ public sealed partial class EntityEffectOnApplyStatusEffectSystem : EntitySystem
 {
     [Dependency] private SharedEntityEffectsSystem _effects = default!;
 
+    /// <summary> Applies list of entity effects. </summary>
     [SubscribeLocalEvent]
     private void OnStatusEffectApplied(Entity<EntityEffectOnApplyStatusEffectComponent> ent, ref StatusEffectAppliedEvent args)
     {
