@@ -72,7 +72,7 @@ public partial class BaseShuttleControl : MapGridControl
         handle.DrawString(Font,
             new Vector2(coordsMargins, PixelHeight) - new Vector2(0f, coordsDimensions.Y + coordsMargins),
             text,
-            Color.FromSrgb(IFFComponent.SelfColor));
+            IFFComponent.SelfColor);
     }
 
     protected void DrawCircles(DrawingHandleScreen handle)
@@ -99,7 +99,7 @@ public partial class BaseShuttleControl : MapGridControl
             var text = $"{radius:0}m";
             var textDimensions = handle.GetDimensions(Font, text, UIScale);
 
-            handle.DrawCircle(origin, scaledRadius, color, false);
+            handle.DrawCircle(origin, scaledRadius, gridLines.WithAlpha(0.05f), false);
             handle.DrawString(Font, ScalePosition(new Vector2(0f, -radius)) - new Vector2(0f, textDimensions.Y), text, UIScale, color);
         }
 

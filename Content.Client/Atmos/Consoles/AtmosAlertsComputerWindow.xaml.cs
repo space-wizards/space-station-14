@@ -46,7 +46,7 @@ public sealed partial class AtmosAlertsComputerWindow : FancyWindow
 
     // Colors
     private Color _wallColor = new Color(64, 64, 64);
-    private Color _tileColor = new Color(28, 28, 28);
+    private Color _tileColor = new Color(3, 3, 3);
     private Color _monitorBlipColor = Color.Cyan;
     private Color _untrackedEntColor = Color.DimGray;
     private Color _regionBaseColor = new Color(154, 154, 154);
