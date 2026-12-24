@@ -57,17 +57,21 @@ public sealed partial class BlurryVisionSystem : EntitySystem
     }
 }
 
-public sealed class GetBlurEvent : EntityEventArgs, IInventoryRelayEvent
+/// <summary> Collects changes to eye blur. </summary>
+/// <param name="blur"> Starting eye blur. Provided by eye damage, most likely. </param>
+public sealed class GetBlurEvent(float blur) : EntityEventArgs, IInventoryRelayEvent
 {
-    public readonly float BaseBlur;
-    public float Blur;
+    /// <summary> Value of starting eye blur. </summary>
+    public readonly float BaseBlur = blur;
+
+    /// <summary> Current value of eye blur. </summary>
+    public float Blur = blur;
+
+    /// <summary>
+    /// Current value of correction power. This is an exponent that controls the magnitude of the blur effect.
+    /// </summary>
     public float CorrectionPower = BlurryVisionComponent.DefaultCorrectionPower;
 
-    public GetBlurEvent(float blur)
-    {
-        Blur = blur;
-        BaseBlur = blur;
-    }
-
+    /// <inheritdoc/>
     public SlotFlags TargetSlots => SlotFlags.HEAD | SlotFlags.MASK | SlotFlags.EYES;
 }

@@ -28,6 +28,7 @@
     numberOfRows: 3
   - type: AmmoCounter
   - type: Gun
+    projectileSpeed: 35
     fireRate: 4
     maxAngle: 15
     minAngle: 1

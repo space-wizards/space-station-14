@@ -1,97 +1,29 @@
 using System.Linq;
 using Content.Server.Atmos.EntitySystems;
-using Content.Server.Body.Systems;
-using Content.Server.Mech.Components;
-using Content.Shared.Atmos;
-using Content.Shared.DoAfter;
+using Content.Server.Destructible;
+using Content.Shared.Damage.Components;
+using Content.Shared.Damage.Systems;
 using Content.Shared.FixedPoint;
-using Content.Shared.Interaction;
 using Content.Shared.Mech;
 using Content.Shared.Mech.Components;
 using Content.Shared.Mech.Systems;
-using Content.Shared.Power.Components;
-using Content.Shared.Power.EntitySystems;
-using Content.Shared.Tools;
-using Content.Shared.Tools.Components;
-using Content.Shared.Tools.Systems;
-using Content.Shared.Vehicle.Components;
-using Content.Shared.Wires;
-using Robust.Server.Containers;
+using Content.Shared.Repairable;
 using Robust.Server.GameObjects;
-using Robust.Shared.Containers;
-using Robust.Shared.Prototypes;
 
 namespace Content.Server.Mech.Systems;
 
 /// <inheritdoc/>
 public sealed partial class ServerMechSystem : MechSystem
 {
-    [Dependency] private AtmosphereSystem _atmosphere = default!;
-    [Dependency] private SharedBatterySystem _battery = default!;
-    [Dependency] private ContainerSystem _container = default!;
-    [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private ContainerAirSystem _containerAir = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
-    [Dependency] private SharedToolSystem _toolSystem = default!;
-
-    private static readonly ProtoId<ToolQualityPrototype> PryingQuality = "Prying";
-
-    [SubscribeLocalEvent]
-    private void OnInteractUsing(EntityUid uid, MechComponent component, InteractUsingEvent args)
-    {
-        if (TryComp<WiresPanelComponent>(uid, out var panel) && !panel.Open)
-            return;
-
-        if (component.BatterySlot.ContainedEntity == null && TryComp<BatteryComponent>(args.Used, out var battery))
-        {
-            InsertBattery(uid, args.Used, component, battery);
-            return;
-        }
-
-        if (!_toolSystem.HasQuality(args.Used, PryingQuality) || component.BatterySlot.ContainedEntity == null)
-            return;
-
-        var doAfterEventArgs = new DoAfterArgs(EntityManager, args.User, component.BatteryRemovalDelay,
-            new RemoveBatteryEvent(), uid, target: uid, used: args.Used)
-        {
-            BreakOnMove = true
-        };
-
-        _doAfter.TryStartDoAfter(doAfterEventArgs);
-    }
-
-    [SubscribeLocalEvent]
-    private void OnInsertBattery(EntityUid uid, MechComponent component, EntInsertedIntoContainerMessage args)
-    {
-        if (args.Container != component.BatterySlot || !TryComp<BatteryComponent>(args.Entity, out var battery))
-            return;
-
-        component.Energy = _battery.GetCharge(args.Entity).Charge;
-        component.MaxEnergy = battery.MaxCharge;
-
-        Dirty(uid, component);
-        Vehicle.RefreshCanRun(uid);
-    }
-
-    [SubscribeLocalEvent]
-    private void OnRemoveBattery(EntityUid uid, MechComponent component, RemoveBatteryEvent args)
-    {
-        if (args.Cancelled || args.Handled)
-            return;
-
-        RemoveBattery(uid, component);
-
-        args.Handled = true;
-    }
+    [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private DestructibleSystem _destructible = default!;
 
     [SubscribeLocalEvent]
     private void OnMapInit(EntityUid uid, MechComponent component, MapInitEvent args)
     {
-        // TODO: this should just be damage and battery
-        component.Integrity = component.MaxIntegrity;
-        component.Energy = component.MaxEnergy;
-
         Vehicle.RefreshCanRun(uid);
-        Dirty(uid, component);
     }
 
     [SubscribeLocalEvent]
@@ -105,26 +37,22 @@ public sealed partial class ServerMechSystem : MechSystem
         if (!component.EquipmentContainer.ContainedEntities.Contains(equip))
             return;
 
+        if (!CanServiceMech(uid, args.Actor))
+            return;
+
         RemoveEquipment(uid, equip, component);
     }
 
     [SubscribeLocalEvent]
-    private void OnToolUseAttempt(Entity<VehicleOperatorComponent> ent, ref ToolUserAttemptUseEvent args)
+    private void RelayGrabberUiMessage(Entity<MechComponent> ent, ref MechGrabberEjectMessage args)
     {
-        if (ent.Comp.Vehicle is { } vehicle && args.Target == vehicle)
-            args.Cancelled = true;
+        ReceiveEquipmentUiMessages(ent.Comp, args);
     }
 
     [SubscribeLocalEvent]
-    private void RelayGrabberUiMessage(EntityUid uid, MechComponent component, ref MechGrabberEjectMessage args)
+    private void RelaySoundboardUiMessage(Entity<MechComponent> ent, ref MechSoundboardPlayMessage args)
     {
-        ReceiveEquipmentUiMessages(component, args);
-    }
-
-    [SubscribeLocalEvent]
-    private void RelaySoundboardUiMessage(EntityUid uid, MechComponent component, ref MechSoundboardPlayMessage args)
-    {
-        ReceiveEquipmentUiMessages(component, args);
+        ReceiveEquipmentUiMessages(ent.Comp, args);
     }
 
     public override void UpdateUserInterface(EntityUid uid, MechComponent? component = null)
@@ -140,11 +68,25 @@ public sealed partial class ServerMechSystem : MechSystem
             RaiseLocalEvent(ent, ev);
         }
 
+        var integrity = GetMechIntegrity(uid);
         var state = new MechBoundUiState
         {
-            EquipmentStates = ev.States
+            EquipmentStates = ev.States,
+            Integrity = integrity
         };
+
         _ui.SetUiState(uid, MechUiKey.Key, state);
+    }
+
+    private float GetMechIntegrity(EntityUid uid)
+    {
+        if (!TryComp<DamageableComponent>(uid, out var damageable) ||
+            !_destructible.TryGetDestroyedAt(uid, out var destroyedAt) ||
+            destroyedAt.Value <= FixedPoint2.Zero)
+            return 1f;
+
+        var damage = _damageable.GetTotalDamage((uid, damageable));
+        return Math.Clamp(1f - (damage / destroyedAt.Value).Float(), 0f, 1f);
     }
 
     public override void BreakMech(EntityUid uid, MechComponent? component = null)
@@ -152,130 +94,24 @@ public sealed partial class ServerMechSystem : MechSystem
         base.BreakMech(uid, component);
 
         _ui.CloseUi(uid, MechUiKey.Key);
-        Vehicle.RefreshCanRun(uid);
-    }
-
-    public override bool TryChangeEnergy(EntityUid uid, FixedPoint2 delta, MechComponent? component = null)
-    {
-        if (!Resolve(uid, ref component))
-            return false;
-
-        if (!base.TryChangeEnergy(uid, delta, component))
-            return false;
-
-        var battery = component.BatterySlot.ContainedEntity;
-        if (battery == null)
-            return false;
-
-        if (!TryComp<BatteryComponent>(battery, out var batteryComp))
-            return false;
-
-        _battery.SetCharge((battery.Value, batteryComp), _battery.GetCharge(battery.Value).Charge + delta.Float());
-        // TODO: Power cells are predicted now, so no need to duplicate the charge level
-        var charge = _battery.GetCharge(battery.Value).Charge;
-        if (charge != component.Energy) //if there's a discrepency, we have to resync them
-        {
-            Log.Debug($"Battery charge was not equal to mech charge. Battery {charge}. Mech {component.Energy}");
-            component.Energy = charge;
-            Dirty(uid, component);
-        }
-        Vehicle.RefreshCanRun(uid);
-        return true;
-    }
-
-    public void InsertBattery(EntityUid uid, EntityUid toInsert, MechComponent? component = null, BatteryComponent? battery = null)
-    {
-        if (!Resolve(uid, ref component, false))
-            return;
-
-        if (!Resolve(toInsert, ref battery, false))
-            return;
-
-        _container.Insert(toInsert, component.BatterySlot);
-        component.Energy = _battery.GetCharge(toInsert).Charge;
-        component.MaxEnergy = battery.MaxCharge;
-
-        Vehicle.RefreshCanRun(uid);
-
-        Dirty(uid, component);
-        UpdateUserInterface(uid, component);
-    }
-
-    public void RemoveBattery(EntityUid uid, MechComponent? component = null)
-    {
-        if (!Resolve(uid, ref component))
-            return;
-
-        _container.EmptyContainer(component.BatterySlot);
-        component.Energy = 0;
-        component.MaxEnergy = 0;
-
-        Vehicle.RefreshCanRun(uid);
-
-        Dirty(uid, component);
-        UpdateUserInterface(uid, component);
-    }
-
-    #region Atmos Handling
-    [SubscribeLocalEvent]
-    private void OnInhale(Entity<VehicleOperatorComponent> ent, ref InhaleLocationEvent args)
-    {
-        if (ent.Comp.Vehicle is not { } vehicle ||
-            !TryComp<MechComponent>(vehicle, out var mech) ||
-            !TryComp<MechAirComponent>(vehicle, out var mechAir))
-        {
-            return;
-        }
-
-        if (mech.Airtight)
-            args.Gas = mechAir.Air;
+        _ui.CloseUi(uid, MechUiKey.EquipmentRadial);
     }
 
     [SubscribeLocalEvent]
-    private void OnExhale(Entity<VehicleOperatorComponent> ent, ref ExhaleLocationEvent args)
+    private void OnRepaired(Entity<MechComponent> ent, ref RepairedEvent args)
     {
-        if (ent.Comp.Vehicle is not { } vehicle ||
-            !TryComp<MechComponent>(vehicle, out var mech) ||
-            !TryComp<MechAirComponent>(vehicle, out var mechAir))
-        {
+        if (TryComp<DestructibleComponent>(ent.Owner, out var destructible) && destructible.IsBroken)
             return;
-        }
 
-        if (mech.Airtight)
-            args.Gas = mechAir.Air;
+        SetMechState(ent, MechState.Normal);
     }
 
     [SubscribeLocalEvent]
-    private void OnExpose(Entity<VehicleOperatorComponent> ent, ref AtmosExposedGetAirEvent args)
+    private void OnGetFilterAir(Entity<MechComponent> ent, ref GetFilterAirEvent args)
     {
-        if (args.Handled || ent.Comp.Vehicle is not { } vehicle)
+        if (args.Air != null || !_containerAir.TryGetAirtightAir(ent.Owner, out var air))
             return;
 
-        if (!TryComp(vehicle, out MechComponent? mech))
-            return;
-
-        if (mech.Airtight && TryComp(vehicle, out MechAirComponent? air))
-        {
-            args.Handled = true;
-            args.Gas = air.Air;
-            return;
-        }
-
-        args.Gas = _atmosphere.GetContainingMixture(vehicle, excite: args.Excite);
-        args.Handled = true;
+        args.Air = air;
     }
-
-    [SubscribeLocalEvent]
-    private void OnGetFilterAir(EntityUid uid, MechAirComponent comp, ref GetFilterAirEvent args)
-    {
-        if (args.Air != null)
-            return;
-
-        // only airtight mechs get internal air
-        if (!TryComp<MechComponent>(uid, out var mech) || !mech.Airtight)
-            return;
-
-        args.Air = comp.Air;
-    }
-    #endregion
 }

@@ -8,7 +8,11 @@ using Content.Server.Power.Components;
 using Content.Server.Stack;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Construction;
+using Content.Shared.Construction.Components;
 using Content.Shared.Database;
+using Content.Shared.Interaction;
+using Content.Shared.Lathe;
+using Content.Shared.Materials.OreSilo;
 using JetBrains.Annotations;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Map;
@@ -26,6 +30,8 @@ public sealed partial class MaterialStorageSystem : SharedMaterialStorageSystem
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private StackSystem _stackSystem = default!;
+    [Dependency] private SharedInteractionSystem _interactionSystem = default!;
+    [Dependency] private SharedUserInterfaceSystem _ui = default!;
 
     public override void Initialize()
     {
@@ -51,18 +57,46 @@ public sealed partial class MaterialStorageSystem : SharedMaterialStorageSystem
         if (args.SenderSession.AttachedEntity is not { } player)
             return;
 
-        var uid = GetEntity(msg.Entity);
-
-        if (!TryComp<MaterialStorageComponent>(uid, out var component))
+        if (!TryGetEntity(msg.Entity, out var uid) || uid == null)
             return;
 
-        if (!Exists(uid))
+        if (!TryComp<MaterialStorageComponent>(uid.Value, out var component))
             return;
 
-        if (!_actionBlocker.CanInteract(player, uid))
+        if (!_actionBlocker.CanInteract(player, uid.Value))
             return;
+
+        Enum? uiKey = null;
+
+        if (_ui.IsUiOpen(uid.Value, LatheUiKey.Key, player))
+            uiKey = LatheUiKey.Key;
+        else if (_ui.IsUiOpen(uid.Value, OreSiloUiKey.Key, player))
+            uiKey = OreSiloUiKey.Key;
+        else if (_ui.IsUiOpen(uid.Value, FlatpackCreatorUIKey.Key, player))
+            uiKey = FlatpackCreatorUIKey.Key;
+
+        if (uiKey == null)
+            return;
+
+        var uiRange = _ui.GetUiRange(uid.Value, uiKey);
+
+        if (uiRange > 0)
+        {
+            if (!_interactionSystem.InRangeAndAccessible(player, uid.Value, uiRange)
+                && !HasComp<IgnoreUIRangeComponent>(player))
+            {
+                return;
+            }
+        }
+        else if (!_interactionSystem.IsAccessible(player, uid.Value))
+        {
+            return;
+        }
 
         if (!component.CanEjectStoredMaterials || !ProtoMan.TryIndex<MaterialPrototype>(msg.Material, out var material))
+            return;
+
+        if (msg.SheetsToExtract <= 0)
             return;
 
         var volume = 0;
@@ -78,10 +112,10 @@ public sealed partial class MaterialStorageSystem : SharedMaterialStorageSystem
             volume = sheetsToExtract * volumePerSheet;
         }
 
-        if (volume <= 0 || !TryChangeMaterialAmount(uid, msg.Material, -volume))
+        if (volume <= 0 || !TryChangeMaterialAmount(uid.Value, msg.Material, -volume))
             return;
 
-        var mats = SpawnMultipleFromMaterial(volume, material, Transform(uid).Coordinates, out _);
+        var mats = SpawnMultipleFromMaterial(volume, material, Transform(uid.Value).Coordinates, out _);
         foreach (var mat in mats.Where(mat => !TerminatingOrDeleted(mat)))
         {
             _stackSystem.TryMergeToContacts(mat);

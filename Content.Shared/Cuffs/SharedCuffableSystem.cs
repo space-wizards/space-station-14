@@ -5,8 +5,11 @@ using Content.Shared.Alert;
 using Content.Shared.Buckle.Components;
 using Content.Shared.CombatMode;
 using Content.Shared.Cuffs.Components;
+using Content.Shared.Damage.Systems;
 using Content.Shared.Database;
 using Content.Shared.DoAfter;
+using Content.Shared.Execution;
+using Content.Shared.FixedPoint;
 using Content.Shared.Hands;
 using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
@@ -42,6 +45,7 @@ namespace Content.Shared.Cuffs;
 
 public abstract partial class SharedCuffableSystem : EntitySystem
 {
+    [Dependency] private IGameTiming _timing = default!;
     [Dependency] private ISharedAdminLogManager _adminLog = default!;
     [Dependency] private INetManager _net = default!;
     [Dependency] private ActionBlockerSystem _actionBlocker = default!;
@@ -60,6 +64,7 @@ public abstract partial class SharedCuffableSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        InitializeRelay();
 
         SubscribeLocalEvent<CuffableComponent, DropAttemptEvent>(CheckAct);
         SubscribeLocalEvent<CuffableComponent, PickupAttemptEvent>(CheckAct);
@@ -142,6 +147,10 @@ public abstract partial class SharedCuffableSystem : EntitySystem
             return;
 
         _virtualItem.DeleteInHandsMatching(ent, args.Entity);
+
+        var evCuffs = new CuffsRemovedEvent(ent.Owner);
+        RaiseLocalEvent(args.Entity, ref evCuffs);
+
         UpdateCuffState(ent);
     }
 
@@ -318,6 +327,64 @@ public abstract partial class SharedCuffableSystem : EntitySystem
     }
 
     [SubscribeLocalEvent]
+    private void OnDamage(Entity<CuffableComponent> ent, ref DamageDealtEvent args)
+    {
+        if (_timing.ApplyingState)
+            return;
+
+        var damageValue = args.Total;
+
+        if (!args.AnyPositive || !IsCuffed(ent.AsNullable()))
+            return;
+
+        var destroyableCuffs = new List<Entity<HandcuffComponent>>();
+
+        foreach (var cuffsEnt in GetAllCuffs((ent, ent)))
+        {
+            if (!TryComp<HandcuffComponent>(cuffsEnt, out var handcuff) || handcuff.BreakOnDamageThreshold == null)
+                continue;
+
+            handcuff.DamageWhileWorn += damageValue;
+
+            if (handcuff.DamageWhileWorn >= handcuff.BreakOnDamageThreshold)
+                destroyableCuffs.Add((cuffsEnt, handcuff));
+        }
+
+        if (destroyableCuffs.Count == 0)
+            return;
+
+        foreach (var cuffsEnt in destroyableCuffs)
+        {
+            Uncuff(ent.AsNullable(), args.Origin, cuffsEnt.AsNullable(), false);
+        }
+
+        _popup.PopupEntity(Loc.GetString("handcuff-component-cuffs-broke"), ent, PopupType.MediumCaution);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnExecutionStarted(Entity<CuffableComponent> ent, ref AttemptExecutionStartEvent args)
+    {
+        var foundDestroyedCuffs = false;
+        foreach (var cuffsEnt in GetAllCuffs(ent.AsNullable()))
+        {
+            if (!TryComp<HandcuffComponent>(cuffsEnt, out var handcuff))
+                continue;
+
+            if (handcuff.BreakOnDamageThreshold != null)
+            {
+                Uncuff(ent.AsNullable(), args.Attacker, (cuffsEnt, handcuff), false);
+                foundDestroyedCuffs = true;
+            }
+        }
+
+        if(!foundDestroyedCuffs)
+            return;
+
+        args.Cancelled = true;
+        args.CancelledMessage = Loc.GetString("handcuff-component-cuffs-broke");
+    }
+
+    [SubscribeLocalEvent]
     private void OnCuffMeleeHit(Entity<HandcuffComponent> cuff, ref MeleeHitEvent args)
     {
         if (!args.HitEntities.Any())
@@ -489,7 +556,12 @@ public abstract partial class SharedCuffableSystem : EntitySystem
         var ev = new TargetHandcuffedEvent(user);
         RaiseLocalEvent(target, ref ev);
 
+        var evCuffs = new CuffsAppliedEvent(target);
+        RaiseLocalEvent(handcuff, ref evCuffs);
+
         UpdateHeldItems(target, handcuff, component);
+
+        cuff.DamageWhileWorn = FixedPoint2.Zero;
 
         return true;
     }
@@ -695,8 +767,9 @@ public abstract partial class SharedCuffableSystem : EntitySystem
     /// <param name="target">The target to uncuff.</param>
     /// <param name="user">The user who is uncuffing the target.</param>
     /// <param name="cuffsToRemove">The cuffs that are being removed from the target.</param>
+    /// <param name="allowDisarm">If true, the uncuff is able to disarm the target, should the user be in harm mode.</param>
     [PublicAPI]
-    public void Uncuff(Entity<CuffableComponent?> target, EntityUid? user, Entity<HandcuffComponent?> cuffsToRemove)
+    public void Uncuff(Entity<CuffableComponent?> target, EntityUid? user, Entity<HandcuffComponent?> cuffsToRemove, bool allowDisarm = true)
     {
         if (!Resolve(target, ref target.Comp) || !Resolve(cuffsToRemove, ref cuffsToRemove.Comp))
             return;
@@ -720,13 +793,9 @@ public abstract partial class SharedCuffableSystem : EntitySystem
 
         if (cuffsToRemove.Comp.BreakOnRemove)
         {
-            // Interacting with the client-side spawned entity, such as making them spark upon uncuffing could cause mispredicts.
-            if (_net.IsServer)
-            {
-                QueueDel(cuffsToRemove);
-                var trash = SpawnAtPosition(cuffsToRemove.Comp.BrokenPrototype, Transform(cuffsToRemove).Coordinates);
-                _hands.PickupOrDrop(user, trash);
-            }
+            QueueDel(cuffsToRemove);
+            var trash = PredictedSpawnAtPosition(cuffsToRemove.Comp.BrokenPrototype, Transform(cuffsToRemove).Coordinates);
+            _hands.PickupOrDrop(user, trash);
         }
         else
         {
@@ -735,7 +804,7 @@ public abstract partial class SharedCuffableSystem : EntitySystem
 
         var shoved = false;
         // if combat mode is on, shove the person.
-        if (_combatMode.IsInCombatMode(user) && target != user && user != null)
+        if (allowDisarm && _combatMode.IsInCombatMode(user) && target != user && user != null)
         {
             var eventArgs = new DisarmedEvent(target, user.Value, 1f);
             RaiseLocalEvent(target, ref eventArgs);
@@ -834,13 +903,13 @@ public abstract partial class SharedCuffableSystem : EntitySystem
     }
 
     /// <summary>
-    /// Tries to get a list of all the handcuffs stored in a entity's <see cref="CuffableComponent"/>.
+    /// Tries to get a list of all the handcuffs stored in an entity's <see cref="CuffableComponent"/>.
     /// </summary>
     /// <param name="entity">The cuffable entity in question.</param>
-    /// <returns>A list of cuffs if it exists, or null if there are no cuffs.</returns>
+    /// <returns>A list of cuffs if it exists, or an empty list if there are no cuffs/no component.</returns>
     public IReadOnlyList<EntityUid> GetAllCuffs(Entity<CuffableComponent?> entity)
     {
-        if (!Resolve(entity, ref entity.Comp))
+        if (!Resolve(entity, ref entity.Comp, false))
             return [];
 
         return entity.Comp.Container.ContainedEntities;
@@ -912,3 +981,14 @@ public record struct TargetHandcuffedEvent(EntityUid User) : IInventoryRelayEven
 [ByRefEvent]
 public record struct CheckIncapacitatedCuffEvent(bool Incapacitated);
 
+/// <summary>
+/// Raised on the cuffs when they are applied.
+/// </summary>
+[ByRefEvent]
+public record struct CuffsAppliedEvent(EntityUid Target);
+
+/// <summary>
+/// Raised on the cuffs when they are removed.
+/// </summary>
+[ByRefEvent]
+public record struct CuffsRemovedEvent(EntityUid Target);

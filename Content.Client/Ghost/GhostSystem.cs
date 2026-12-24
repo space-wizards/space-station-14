@@ -1,5 +1,6 @@
 using Content.Client.Movement.Systems;
 using Content.Shared.Actions;
+using Content.Shared.Chat;
 using Content.Shared.Ghost.Components;
 using Content.Shared.Ghost.Systems;
 using Content.Shared.NightVision;
@@ -34,6 +35,7 @@ namespace Content.Client.Ghost
         public event Action<GhostComponent>? PlayerAttached;
         public event Action? PlayerDetached;
         public event Action<GhostWarpsResponseEvent>? GhostWarpsResponse;
+        public event Action<GhostnadoResponseEvent>? GhostnadoResponse;
         public event Action<GhostUpdateGhostRoleCountEvent>? GhostRoleCountUpdated;
 
         [SubscribeLocalEvent]
@@ -142,6 +144,19 @@ namespace Content.Client.Ghost
             PlayerDetached?.Invoke();
         }
 
+        [SubscribeLocalEvent]
+        private void OnGhostClickMessageSenderAttempt(Entity<GhostComponent> ent, ref ClickEntityLinkEvent args)
+        {
+            if (args.Handled)
+                return;
+
+            if (CheckCanChatWarp(ent, args.Target)) //tag is used on any ghost that shouldn't be teleported to
+                args.Handled = true;
+
+            if (!args.Pure)
+                RaiseNetworkEvent(new GhostChatWarpRequest(GetNetEntity(args.Target)));
+        }
+
         [SubscribeNetworkEvent]
         private void OnGhostWarpsResponse(GhostWarpsResponseEvent msg)
         {
@@ -151,6 +166,17 @@ namespace Content.Client.Ghost
             }
 
             GhostWarpsResponse?.Invoke(msg);
+        }
+
+        [SubscribeNetworkEvent]
+        private void OnGhostnadoResponse(GhostnadoResponseEvent msg)
+        {
+            if (!IsGhost)
+            {
+                return;
+            }
+
+            GhostnadoResponse?.Invoke(msg);
         }
 
         [SubscribeNetworkEvent]
