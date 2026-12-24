@@ -30,7 +30,7 @@ public sealed partial class ActivatableUISystem
     [SubscribeLocalEvent]
     private void GetAltVerb(Entity<ActivatableUIComponent> ent, ref GetVerbsEvent<AlternativeVerb> args)
     {
-        if (!ent.Comp.OnAltVerb)
+        if (!ent.Comp.OnAltVerb || ent.Comp.VerbOnly || !ShouldAddVerb(ent, args))
             return;
 
         var user = args.User;
