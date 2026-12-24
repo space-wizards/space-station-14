@@ -188,6 +188,5 @@
     - type: Cartridge
       programName: order-log-program-name
       icon:
-        sprite: Interface/Misc/job_icons.rsi
-        state: CargoTechnician
+        entity: ComputerCargoOrders
     - type: OrderLogCartridge

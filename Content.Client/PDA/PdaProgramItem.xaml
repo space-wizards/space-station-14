@@ -5,6 +5,7 @@
     <BoxContainer Orientation="Horizontal" HorizontalExpand="True" VerticalExpand="True">
         <BoxContainer Orientation="Vertical" VerticalExpand="True" MinWidth="60">
             <AnimatedTextureRect HorizontalAlignment="Center" VerticalAlignment="Center" VerticalExpand="True" Name="Icon" />
+            <EntityPrototypeView HorizontalAlignment="Center" VerticalAlignment="Center" VerticalExpand="True" Name="EntityViewIcon" />
         </BoxContainer>
         <BoxContainer Orientation="Vertical" VerticalExpand="True" HorizontalExpand="True">
             <Label Name="ProgramName" VerticalExpand="True" />
