@@ -81,6 +81,7 @@ public partial class BatteryWeaponFireModesBoundUserInterface(EntityUid owner, E
         if (models.Count <= 1)
         {
             Close();
+            return;
         }
 
         _menu.SetButtons(models);
