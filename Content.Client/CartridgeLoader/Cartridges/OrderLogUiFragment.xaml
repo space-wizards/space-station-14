@@ -1,4 +1,4 @@
-﻿<cartridges:OrderLogUiFragment xmlns:cartridges="clr-namespace:Content.Client.CartridgeLoader.Cartridges"
+<cartridges:OrderLogUiFragment xmlns:cartridges="clr-namespace:Content.Client.CartridgeLoader.Cartridges"
                                xmlns:ui="clr-namespace:Content.Client.Cargo.UI"
                                xmlns="https://spacestation14.io"
                                Orientation="Vertical"

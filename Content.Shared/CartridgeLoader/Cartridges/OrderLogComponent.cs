@@ -8,4 +8,3 @@ public sealed partial class OrderLogCartridgeComponent : Component
     [DataField]
     public bool NotificationOn = true;
 }
-
