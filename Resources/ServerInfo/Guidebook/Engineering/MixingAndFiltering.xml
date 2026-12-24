@@ -10,6 +10,8 @@
   Gas mixers are used to combine gasses in specific ratios within a [textlink="pipe network." link="PipeNetworks"]
   They are essential for creating controlled gas mixtures for various applications.
 
+  Gas mixers have a built-in [textlink="pressure pump" link="Pumps"] meaning their input pressures can be lower.
+
   Gas mixers have 3 connections: 2 inputs and 1 output, as shown below:
   <Box>
     <GuideEntityEmbed Entity="GasPipeStraight" Caption="Primary" Rotation="90"/>
@@ -37,6 +39,8 @@
 
   ## Gas Filter
   Gas filters are used to separate gasses from a mixture within a [textlink="pipe network." link="PipeNetworks"]
+
+  Gas filters have a built-in [textlink="volumetric pump" link="Pumps"] meaning you do not need a pump before or after.
 
   <Box>
     <GuideEntityEmbed Entity="GasPipeStraight" Caption="Input" Rotation="90"/>
