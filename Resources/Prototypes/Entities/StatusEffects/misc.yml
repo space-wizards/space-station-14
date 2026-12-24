@@ -241,19 +241,3 @@
   - type: PointLight
     radius: 6.0
     color: "#fffb00"
-
-- type: entity
-  parent: StatusEffectBase
-  id: StatusEffectPopup
-  name: Popup
-  components:
-  - type: EntityEffectOnApplyStatusEffect
-    effects:
-    - !type:PopupMessage
-      type: Local
-      messages: [ "Scary effect applied!" ]
-  - type: EntityEffectOnRemoveStatusEffect
-    effects:
-    - !type:PopupMessage
-      type: Local
-      messages: [ "Scary effect removed!" ]
