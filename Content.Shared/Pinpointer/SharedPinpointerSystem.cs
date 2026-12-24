@@ -4,12 +4,14 @@ using Content.Shared.Emag.Systems;
 using Content.Shared.Examine;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Interaction;
+using Content.Shared.Popups;
 
 namespace Content.Shared.Pinpointer;
 
 public abstract partial class SharedPinpointerSystem : EntitySystem
 {
     [Dependency] private ISharedAdminLogManager _adminLogger = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private EmagSystem _emag = default!;
 
     public override void Initialize()
@@ -34,6 +36,7 @@ public abstract partial class SharedPinpointerSystem : EntitySystem
         // TODO add doafter once the freeze is lifted
         args.Handled = true;
         ent.Comp.Target = args.Target;
+        _popup.PopupEntity(Loc.GetString("pinpointer-target-updated"), ent, args.User);
         _adminLogger.Add(LogType.Action, LogImpact.Low, $"{ToPrettyString(args.User):player} set target of {ToPrettyString(ent):pinpointer} to {ToPrettyString(ent.Comp.Target.Value):target}");
         if (ent.Comp.UpdateTargetName)
             ent.Comp.TargetName = ent.Comp.Target == null ? null : Identity.Name(ent.Comp.Target.Value, EntityManager);
