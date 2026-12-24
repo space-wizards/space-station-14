@@ -3,7 +3,7 @@
   baseChangeRate: 0.5
   maximumValue: Full
   thresholds:
-    Full: 200
+    Full: 500
     MaxRegen: 75
     Empty: 0
   startingValueMinimum: MaxRegen
