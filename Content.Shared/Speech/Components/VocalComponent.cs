@@ -33,7 +33,7 @@ public sealed partial class VocalComponent : Component
     /// </summary>
     [DataField]
     [AutoNetworkedField]
-    public float SpecialScreamProbability = 0.0002f; //This is about 1/5000 probability
+    public float SpecialScreamProbability = 0.0002f; // This is about 1/5000 probability
 
     /// <summary>
     /// Default Emote Action to grant
