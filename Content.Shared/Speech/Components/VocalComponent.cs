@@ -26,7 +26,7 @@ public sealed partial class VocalComponent : Component
     /// </summary>
     [DataField]
     [AutoNetworkedField]
-    public SoundSpecifier SpecialScream = new SoundPathSpecifier("/Audio/Voice/Human/wilhelm_scream.ogg"); //This is used as a default since everything that has this component has a rare chance to do the scream. Unique easter eggs can be specified.
+    public SoundSpecifier SpecialScream = new SoundPathSpecifier("/Audio/Voice/Human/wilhelm_scream.ogg"); // This is used as a default since everything that has this component has a rare chance to do the scream. Unique easter eggs can be specified
 
     /// <summary>
     /// Odds that screaming will be a Wilhelm scream
