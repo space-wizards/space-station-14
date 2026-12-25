@@ -50,6 +50,7 @@
           map: ["foldedLayer"]
     - type: NameIdentifier
       group: FultonBeacons
+
 - type: entity
   parent: [ BaseItem, BaseItemDestructible ]
   id: Fulton
