@@ -65,6 +65,6 @@ public sealed partial class SpaceLightSystem : EntitySystem
         if (!Color.TryFromHex(value, out var color))
             color = Color.FromHex(CCVars.DefaultSpaceLightColor);
 
-        return Color.FromSrgb(color);
+        return color;
     }
 }
