@@ -41,7 +41,11 @@
         - ItemMask
         restitution: 0.3
         friction: 0.2
-  - type: PaperSigner
+  - type: Stamp
+    signature: true
+    stampState: paper_signature
+    stampedColor: "#000000"
+    lockLevel: null # it doesn't change lock level; you can keep on writing after signing
 
 - type: entity
   parent: Pen
@@ -94,8 +98,9 @@
     - Screwing
     useSound:
       collection: Screwdriver
-  - type: PaperSigner
+  - type: Stamp
     customize: true
+    stampedName: "" # clear so loc string isn't printed by default
   - type: ActivatableUI
     key: enum.SignatureUiKey.Key
     inHandsOnly: true
@@ -170,7 +175,7 @@
   components:
   - type: Sprite
     state: forger_pen
-  - type: PaperSigner
+  - type: Stamp
     customize: true
     doAfterLength: 15
     doAfterPopupSelf: signature-forge-popup-self
@@ -182,3 +187,7 @@
   - type: Construction
     graph: ForgerPen
     node: forgerpen
+  - type: MeleeWeapon
+    damage:
+      types:
+        Shock: 1 # no 15 piercing damage melee weapon for you

@@ -55,34 +55,34 @@ public abstract partial class PaperSystem : EntitySystem
     }
 
     [SubscribeLocalEvent]
-    private void OnGetState(Entity<PaperSignerComponent> ent, ref ComponentGetState args)
+    private void OnGetState(Entity<StampComponent> ent, ref ComponentGetState args)
     {
-        args.State = new PaperSignerComponentState(ent.Comp.Signature);
+        args.State = new StampComponentState(ent.Comp.StampedName);
     }
 
     [SubscribeLocalEvent]
-    private void OnHandleState(Entity<PaperSignerComponent> ent, ref ComponentHandleState args)
+    private void OnHandleState(Entity<StampComponent> ent, ref ComponentHandleState args)
     {
-        if (args.Current is not PaperSignerComponentState state)
+        if (args.Current is not StampComponentState state)
             return;
 
-        if (ent.Comp.Signature == state.Signature)
+        if (ent.Comp.StampedName == state.Name)
             return;
 
-        ent.Comp.Signature = state.Signature;
+        ent.Comp.StampedName = state.Name;
         SignatureUpdateUI(ent);
     }
 
-    protected virtual void SignatureUpdateUI(Entity<PaperSignerComponent> ent)
+    protected virtual void SignatureUpdateUI(Entity<StampComponent> ent)
     {
         // implemented on the client
     }
 
     [SubscribeLocalEvent]
-    private void OnSignatureChanged(EntityUid uid, PaperSignerComponent signer, SignatureChangedMessage args)
+    private void OnSignatureChanged(EntityUid uid, StampComponent signer, SignatureChangedMessage args)
     {
         var signature = args.Signature.Trim();
-        signer.Signature = signature[..Math.Min(signer.MaxSignatureLength, signature.Length)];
+        signer.StampedName = signature[..Math.Min(signer.MaxNameLength, signature.Length)];
         SignatureUpdateUI((uid, signer));
         Dirty(uid, signer);
 
@@ -92,8 +92,11 @@ public abstract partial class PaperSystem : EntitySystem
     }
 
     [SubscribeLocalEvent]
-    private void OnGetUtilityVerb(Entity<PaperSignerComponent> ent, ref GetVerbsEvent<UtilityVerb> args)
+    private void OnGetUtilityVerb(Entity<StampComponent> ent, ref GetVerbsEvent<UtilityVerb> args)
     {
+        if (!ent.Comp.Signature)
+            return;
+
         var user = args.User;
         var target = args.Target;
 
@@ -147,9 +150,9 @@ public abstract partial class PaperSystem : EntitySystem
 
     }
 
-    private void TrySign(Entity<PaperSignerComponent> ent, EntityUid target, EntityUid user)
+    private void TrySign(Entity<StampComponent> ent, EntityUid target, EntityUid user)
     {
-        if (!TryComp<PaperComponent>(target, out var paperComp))
+        if (!TryComp<PaperComponent>(target, out var paperComp) || !ent.Comp.Signature)
             return;
 
         // do the deed
@@ -161,13 +164,13 @@ public abstract partial class PaperSystem : EntitySystem
 
         fake |= ev.Signature != text;
         text = ev.Signature;
-        if (ent.Comp.Customize && !ent.Comp.Signature.IsWhiteSpace() && ent.Comp.Signature != "")
+        if (ent.Comp.Customize && !ent.Comp.StampedName.IsWhiteSpace() && ent.Comp.StampedName != "")
         {
-            fake |= text != ent.Comp.Signature;
-            text = ent.Comp.Signature;
+            fake |= text != ent.Comp.StampedName;
+            text = ent.Comp.StampedName;
         }
 
-        if (TryStamp((target, paperComp), GetStampInfo(ent.Comp, text, fake), ent.Comp.SignState))
+        if (TryStamp((target, paperComp), GetStampInfo(ent.Comp, text, fake), ent.Comp.StampState), ent.Comp.LockLevel)
         {
             var signPaperOtherMessage = Loc.GetString("paper-component-action-sign-paper-other",
                 ("user", user),
@@ -183,7 +186,7 @@ public abstract partial class PaperSystem : EntitySystem
     }
 
     [SubscribeLocalEvent]
-    private void OnDoAfter(Entity<PaperSignerComponent> entity, ref SignDoAfterEvent args)
+    private void OnDoAfter(Entity<StampComponent> entity, ref SignDoAfterEvent args)
     {
         if (args.Handled || args.Cancelled || args.Args.Target == null)
             return;
@@ -264,12 +267,12 @@ public abstract partial class PaperSystem : EntitySystem
     private void OnInteractUsing(Entity<PaperComponent> entity, ref InteractUsingEvent args)
     {
         // only allow editing if there are no stamps or when using a cyberpen
-        var editable = entity.Comp.StampedBy.Count == 0 || _tagSystem.HasTag(args.Used, WriteIgnoreStampsTag);
+        var editable = entity.Comp.LockStatus != PaperLockStatus.Protected;
         if (_tagSystem.HasTag(args.Used, WriteTag))
         {
             if (editable)
             {
-                if (entity.Comp.EditingDisabled)
+                if (entity.Comp.LockStatus ==  PaperLockStatus.Locked)
                 {
                     var paperEditingDisabledMessage = Loc.GetString("paper-tamper-proof-modified-message");
                     _popupSystem.PopupEntity(paperEditingDisabledMessage, entity, args.User);
@@ -304,7 +307,7 @@ public abstract partial class PaperSystem : EntitySystem
         }
 
         // If a stamp, attempt to stamp paper
-        if (TryComp<StampComponent>(args.Used, out var stampComp) && TryStamp(entity, GetStampInfo(stampComp), stampComp.StampState))
+        if (TryComp<StampComponent>(args.Used, out var stampComp) && !stampComp.Signature && TryStamp(entity, GetStampInfo(stampComp), stampComp.StampState, entity.Comp.LockLevel))
         {
             // successfully stamped, play popup
             var stampPaperOtherMessage = Loc.GetString("paper-component-action-stamp-paper-other",
@@ -331,13 +334,13 @@ public abstract partial class PaperSystem : EntitySystem
         };
     }
 
-    private static StampDisplayInfo GetStampInfo(PaperSignerComponent pen, string signature, bool faked)
+    private static StampDisplayInfo GetStampInfo(StampComponent pen, string signature, bool faked)
     {
         // this is the signature one so its a bit different
         return new StampDisplayInfo
         {
             StampedName = signature,
-            StampedColor = pen.SignatureColor,
+            StampedColor = pen.StampedColor,
             Signature = true,
             Border = false,
             Fake = faked
@@ -406,10 +409,15 @@ public abstract partial class PaperSystem : EntitySystem
     /// <summary>
     ///     Accepts the name and state to be stamped onto the paper, returns true if successful.
     /// </summary>
-    public bool TryStamp(Entity<PaperComponent> entity, StampDisplayInfo stampInfo, string spriteStampState)
+    public bool TryStamp(Entity<PaperComponent> entity, StampDisplayInfo stampInfo, string spriteStampState, PaperLockStatus? lockStatus = null)
     {
         if (!entity.Comp.StampedBy.Contains(stampInfo))
         {
+            // set lock status
+            if (lockStatus != null)
+                if (entity.Comp.LockStatus < PaperLockStatus)
+                    entity.Comp.LockStatus = lockStatus;
+
             entity.Comp.StampedBy.Add(stampInfo);
             Dirty(entity);
             if (entity.Comp.StampState == null && TryComp<AppearanceComponent>(entity, out var appearance))
@@ -510,4 +518,17 @@ public record struct GetSignatureEvent(EntityUid User, string Signature) : IInve
 [Serializable, NetSerializable]
 public sealed partial class SignDoAfterEvent : SimpleDoAfterEvent
 {
+}
+
+
+[Serializable, NetSerializable]
+public enum SignatureUiKey
+{
+    Key,
+}
+
+[Serializable, NetSerializable]
+public sealed class SignatureChangedMessage(string signature) : BoundUserInterfaceMessage
+{
+    public string Signature { get; } = signature;
 }
