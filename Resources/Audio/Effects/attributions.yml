@@ -10,7 +10,7 @@
 
 - files: ["teleport_arrival.ogg", "teleport_departure.ogg"]
   license: "CC-BY-SA-3.0"
-  copyright: "tgstation"
+  copyright: "Taken from tgstation, Modified by Carrionamita"
   source: "https://github.com/tgstation/tgstation/commit/906fb0682bab6a0975b45036001c54f021f58ae7"
 
 - files: ["sadtrombone.ogg"]
