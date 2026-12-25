@@ -6,6 +6,10 @@ uplink-gatfruit-seeds-desc = And who says guns don't grow on trees?
 uplink-holy-hand-grenade-name = Holy Hand Grenade
 uplink-holy-hand-grenade-desc = O Lord, bless this thy hand grenade, that with it thou mayst blow thine enemies to tiny bits, in thy mercy.
 
+uplink-holy-honk-grenade-name = Holy Honk Grenade
+uplink-holy-honk-grenade-desc = The Honkmother's magnum opus...
+    This explodes 50% of the time.
+
 uplink-revolver-cap-gun-fake-name = Fake Cap Gun
 uplink-revolver-cap-gun-fake-desc = Fool your enemy! It can use both cap and magnum bullets. Comes loaded with magnum bullets.
 

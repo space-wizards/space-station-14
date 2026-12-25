@@ -452,3 +452,34 @@
         volume: 12
   - type: StaticPrice
     price: 50
+
+- type: entity
+  name: holy honk grenade
+  description: "The Honkmother's magnum opus...\nThis grenade explodes 50% of the time."
+  parent: HolyHandGrenade
+  id: ClownHolyHandGrenade
+  components:
+  - type: RandomTriggerOnTrigger
+    keysIn:
+    - timer
+    randomKeyOut: HolyHonkOutcomeWeights
+  - type: ExplodeOnTrigger
+    keysIn:
+    - explode
+  - type: EmitSoundOnTrigger
+    keysIn:
+    - honk
+    sound:
+      collection: BikeHorn
+      params:
+        variation: 0.125
+    positional: true
+  - type: DeleteOnTrigger
+    keysIn:
+    - honk
+
+- type: weightedRandom
+  id: HolyHonkOutcomeWeights
+  weights:
+    explode: 1
+    honk: 1
