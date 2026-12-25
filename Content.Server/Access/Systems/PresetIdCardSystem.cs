@@ -79,7 +79,10 @@ public sealed partial class PresetIdCardSystem : EntitySystem
         if (ProtoMan.Resolve(job.Icon, out var jobIcon))
             _card.TryChangeJobIcon(ent, jobIcon);
 
-        if(TryComp<IdCardComponent>(ent, out var idCard))
+        if (TryComp<IdCardComponent>(ent, out var idCard))
+        {
             idCard.JobPrototype = job;
+            Dirty(ent, idCard)
+        }
     }
 }
