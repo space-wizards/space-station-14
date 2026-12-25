@@ -266,21 +266,21 @@ public abstract partial class PaperSystem : EntitySystem
 
     private void OnInteractUsing(Entity<PaperComponent> entity, ref InteractUsingEvent args)
     {
-        // only allow editing if there are no stamps or when using a cyberpen
-        var editable = entity.Comp.LockStatus != PaperLockStatus.Protected;
+        // only allow editing if the paper isn't protected or when using a cyberpen
+        var editable = entity.Comp.LockStatus == PaperLockStatus.Editable || _tagSystem.HasTag(args.Used, WriteIgnoreStampsTag) && entity.Comp.LockStatus == PaperLockStatus.Protected;
         if (_tagSystem.HasTag(args.Used, WriteTag))
         {
+            if (entity.Comp.LockStatus == PaperLockStatus.Locked)
+            {
+                var paperEditingDisabledMessage = Loc.GetString("paper-tamper-proof-modified-message");
+                _popupSystem.PopupEntity(paperEditingDisabledMessage, entity, args.User);
+
+                args.Handled = true;
+                return;
+            }
+
             if (editable)
             {
-                if (entity.Comp.LockStatus ==  PaperLockStatus.Locked)
-                {
-                    var paperEditingDisabledMessage = Loc.GetString("paper-tamper-proof-modified-message");
-                    _popupSystem.PopupEntity(paperEditingDisabledMessage, entity, args.User);
-
-                    args.Handled = true;
-                    return;
-                }
-
                 var ev = new PaperWriteAttemptEvent(entity.Owner);
                 RaiseLocalEvent(args.User, ref ev);
                 if (ev.Cancelled)
@@ -301,7 +301,13 @@ public abstract partial class PaperSystem : EntitySystem
                 entity.Comp.Mode = PaperAction.Write;
                 _uiSystem.OpenUi(entity.Owner, PaperUiKey.Key, args.User);
                 UpdateUserInterface(entity);
+
+                args.Handled = true;
+                return;
             }
+
+            var paperEditingProtectedMessage = Loc.GetString("paper-protected-modified-message");
+            _popupSystem.PopupEntity(paperEditingProtectedMessage, entity, args.User);
             args.Handled = true;
             return;
         }
