@@ -2,6 +2,7 @@ using System.Text;
 using Content.Shared.EntityEffects.Effects;
 using Robust.Shared.Serialization;
 using Robust.Shared.Serialization.Manager;
+using Robust.Shared.Serialization.Markdown;
 using Robust.Shared.Serialization.Markdown.Mapping;
 using Robust.Shared.Serialization.Markdown.Sequence;
 using Robust.Shared.Serialization.Markdown.Validation;
@@ -27,9 +28,8 @@ public sealed class SequenceEffectTypeSerializer : ITypeReader<SequenceEffect, M
 
         StringBuilder? errorBuilder = null;
 
-        for (var i = 0; i < nodeSequence.Count; i++)
+        foreach (var listNode in nodeSequence)
         {
-            var listNode = nodeSequence[i];
             var effectNode = serializationManager.ValidateNode<EntityEffect>(listNode, context);
             validatedEffects.Add(effectNode);
             if (!effectNode.Valid)
