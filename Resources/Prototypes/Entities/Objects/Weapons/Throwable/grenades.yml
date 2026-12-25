@@ -455,7 +455,7 @@
 
 - type: entity
   name: holy honk grenade
-  description: "The Honkmother's magnum opus.\nThis grenade explodes 50% of the time."
+  description: "The Honkmother's magnum opus...\nThis grenade explodes 50% of the time."
   parent: HolyHandGrenade
   id: ClownHolyHandGrenade
   components:
