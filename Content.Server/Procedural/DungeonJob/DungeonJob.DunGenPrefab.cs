@@ -66,6 +66,10 @@ public sealed partial class DungeonJob
         {
             roomA.Sort((x, y) =>
                 string.Compare(x.ID, y.ID, StringComparison.Ordinal));
+            foreach (var room in roomA)
+            {
+                _ = _dungeon.GetAtlasAsync(room.AtlasPath);
+            }
         }
 
         var tiles = new List<(Vector2i, Tile)>();
@@ -227,6 +231,8 @@ public sealed partial class DungeonJob
 
                 matty = Matrix3x2.Multiply(roomTransform, packTransform);
                 var dungeonMatty = Matrix3x2.Multiply(matty, dungeonTransform);
+
+                await WaitForAtlas(room);
 
                 // The expensive bit yippy.
                 _dungeon.SpawnRoom(_gridUid, _grid, dungeonMatty, room, reservedTiles);

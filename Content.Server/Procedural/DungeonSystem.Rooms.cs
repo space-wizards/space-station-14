@@ -96,6 +96,14 @@ public sealed partial class DungeonSystem
         SpawnRoom(gridUid, grid, finalTransform, room, reservedTiles, clearExisting);
     }
 
+    public static bool IsInRoom(DungeonRoomPrototype room, Vector2 position)
+    {
+        return position.X >= room.Offset.X &&
+               position.Y >= room.Offset.Y &&
+               position.X < room.Offset.X + room.Size.X &&
+               position.Y < room.Offset.Y + room.Size.Y;
+    }
+
     public Angle GetRoomRotation(DungeonRoomPrototype room, IRobustRandom random)
     {
         var roomRotation = Angle.Zero;
@@ -121,10 +129,8 @@ public sealed partial class DungeonSystem
         HashSet<Vector2i>? reservedTiles = null,
         bool clearExisting = false)
     {
-        // Ensure the underlying template exists.
-        var roomMap = GetOrCreateTemplate(room);
-        var templateMapUid = _maps.GetMapOrInvalid(roomMap);
-        var templateGrid = Comp<MapGridComponent>(templateMapUid);
+        var atlas = GetAtlas(room);
+        var atlasRoom = atlas.GetRoom(room);
         var roomDimensions = room.Size;
 
         var finalRoomRotation = roomTransform.Rotation();
@@ -139,7 +145,7 @@ public sealed partial class DungeonSystem
             for (var y = 0; y < roomDimensions.Y; y++)
             {
                 var indices = new Vector2i(x + room.Offset.X, y + room.Offset.Y);
-                var tileRef = _maps.GetTileRef(templateMapUid, templateGrid, indices);
+                var tile = atlas.Tiles.GetValueOrDefault(indices);
 
                 var tilePos = Vector2.Transform(indices + tileOffset, roomTransform);
                 var rounded = tilePos.Floored();
@@ -149,11 +155,11 @@ public sealed partial class DungeonSystem
 
                 if (room.IgnoreTile is not null)
                 {
-                    if (_maps.TryGetTileDef(templateGrid, indices, out var tileDef) && room.IgnoreTile == tileDef.ID)
+                    if (room.IgnoreTile == _tileDefManager[tile.TypeId].ID)
                         continue;
                 }
 
-                _tiles.Add((rounded, tileRef.Tile));
+                _tiles.Add((rounded, tile));
 
                 if (clearExisting)
                 {
@@ -166,29 +172,23 @@ public sealed partial class DungeonSystem
             }
         }
 
-        var bounds = new Box2(room.Offset, room.Offset + room.Size);
-
         _maps.SetTiles(gridUid, grid, _tiles);
 
         // Load entities
-        // TODO: I don't think engine supports full entity copying so we do this piece of shit.
-
-        foreach (var templateEnt in _lookup.GetEntitiesIntersecting(templateMapUid, bounds, LookupFlags.Uncontained))
+        foreach (var templateEnt in atlasRoom.Entities)
         {
-            var templateXform = _xformQuery.GetComponent(templateEnt);
-            var childPos = Vector2.Transform(templateXform.LocalPosition - roomCenter, roomTransform);
+            var childPos = Vector2.Transform(templateEnt.LocalPosition - roomCenter, roomTransform);
 
             if (!clearExisting && reservedTiles?.Contains(childPos.Floored()) == true)
                 continue;
 
-            var childRot = templateXform.LocalRotation + finalRoomRotation;
-            var protoId = _metaQuery.GetComponent(templateEnt).EntityPrototype?.ID;
+            var childRot = templateEnt.LocalRotation + finalRoomRotation;
 
-            // TODO: Copy the templated entity as is with serv
-            var ent = Spawn(protoId, new EntityCoordinates(gridUid, childPos));
+            // TODO: Copy the templated entity's component data too, we only have the prototype.
+            var ent = Spawn(templateEnt.Prototype, new EntityCoordinates(gridUid, childPos));
 
             var childXform = _xformQuery.GetComponent(ent);
-            var anchored = templateXform.Anchored;
+            var anchored = templateEnt.Anchored;
             _transform.SetLocalRotation(ent, childRot, childXform);
 
             // If the templated entity was anchored then anchor us too.
@@ -199,7 +199,7 @@ public sealed partial class DungeonSystem
         }
 
         // Load decals
-        foreach (var (_, decal) in _decals.GetDecalsIntersecting(templateMapUid, bounds))
+        foreach (var decal in atlasRoom.Decals)
         {
             // Offset by 0.5 because decals are offset from bot-left corner
             // So we convert it to center of tile then convert it back again after transform.

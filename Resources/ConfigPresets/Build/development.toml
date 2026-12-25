@@ -18,9 +18,6 @@ quick_lottery = true
 [movement]
 mob_pushing = true
 
-[procgen]
-preload = false
-
 [salvage]
 expedition_cooldown = 30.0
 
