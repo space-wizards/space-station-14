@@ -58,15 +58,17 @@ public sealed partial class LungSystem : EntitySystem
         if (!_solutionContainerSystem.ResolveSolution(uid, lung.SolutionName, ref lung.Solution, out var solution))
             return;
 
-        GasToReagent(lung.Air, solution);
-        _solutionContainerSystem.UpdateChemicals(lung.Solution.Value);
+        if (GasToReagent(lung.Air, solution))
+            _solutionContainerSystem.UpdateChemicals(lung.Solution.Value);
     }
 
     /* This should really be moved to somewhere in the atmos system and modernized,
      so that other systems, like CondenserSystem, can use it.
      */
-    private void GasToReagent(GasMixture gas, Solution solution)
+    /// <returns>True if any reagent was added.</returns>
+    private bool GasToReagent(GasMixture gas, Solution solution)
     {
+        var added = false;
         foreach (var gasId in Enum.GetValues<Gas>())
         {
             var i = (int) gasId;
@@ -80,7 +82,10 @@ public sealed partial class LungSystem : EntitySystem
 
             var amount = moles * Atmospherics.BreathMolesToReagentMultiplier;
             solution.AddReagent(reagent, amount);
+            added = true;
         }
+
+        return added;
     }
 
     public Solution GasToReagent(GasMixture gas)
