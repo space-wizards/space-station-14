@@ -94,16 +94,19 @@ public abstract partial class PowerStateSystem : EntitySystem
     /// <summary>
     /// Sets power drain for 'working' state.
     /// </summary>
-    public void SetWorkingPowerDraw(Entity<PowerStateComponent> ent, float workingPowerDrain)
+    public void SetWorkingPowerDraw(Entity<PowerStateComponent?> ent, float workingPowerDrain)
     {
+        if (!_powerStateQuery.Resolve(ent, ref ent.Comp))
+            return;
+
         ent.Comp.WorkingPowerDraw = workingPowerDrain;
         Dirty(ent);
 
         if (!ent.Comp.IsTurnedOn)
             return;
 
-        var hasPower = SetPowerLoadGetHasPower(ent, true);
-        SetIsPoweredState(ent, hasPower);
+        var hasPower = SetPowerLoadGetHasPower((ent.Owner, ent.Comp), true);
+        SetIsPoweredState((ent.Owner, ent.Comp), hasPower);
     }
 
     /// <summary>

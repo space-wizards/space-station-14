@@ -9,7 +9,6 @@ public sealed partial class ClientPowerStateSystem : PowerStateSystem
 {
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private SpriteSystem _sprite = default!;
-    [Dependency] private UserInterfaceSystem _ui = default!;
 
     /// <summary>
     /// Updates visual appearance according to provided changes.

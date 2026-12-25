@@ -917,6 +917,8 @@
   id: WeaponPistolCHIMPUpgraded
   suffix: Syndicate
   components:
+  - type: BatteryAmmoProvider
+    proto: AnomalousParticleDeltaStrong
   - type: BatteryWeaponFireModes
     fireModes:
     - proto: AnomalousParticleDeltaStrong
@@ -1004,6 +1006,8 @@
   id: WeaponPistolCHIMPSyndicateUpgraded
   suffix: Syndicate
   components:
+  - type: BatteryAmmoProvider
+    proto: AnomalousParticleDeltaStrong
   - type: BatteryWeaponFireModes
     fireModes:
     - proto: AnomalousParticleDeltaStrong

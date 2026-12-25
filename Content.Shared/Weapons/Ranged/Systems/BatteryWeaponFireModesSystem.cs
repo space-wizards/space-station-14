@@ -180,13 +180,11 @@ public sealed partial class BatteryWeaponFireModesSystem : EntitySystem
         var uid = ent.Owner;
 
         var selectedFireMode = component.FireModes.IndexOf(fireMode);
-        if(component.CurrentFireMode == selectedFireMode)
+        if (component.CurrentFireMode == selectedFireMode)
             return false;
 
         component.CurrentFireMode = selectedFireMode;
         Dirty(uid, component);
-
-        UpdateUi(ent);
 
         if (ProtoMan.TryIndex<EntityPrototype>(fireMode.Prototype, out var prototype))
         {
@@ -214,10 +212,7 @@ public sealed partial class BatteryWeaponFireModesSystem : EntitySystem
             Dirty(uid, networkAmmoProviderComponent);
         }
 
-        if (_powerStateQuery.TryComp(uid, out var powerStateComponent))
-        {
-            _powerState.SetWorkingPowerDraw((uid, powerStateComponent), fireMode.FireCost);
-        }
+        _powerState.SetWorkingPowerDraw(uid, fireMode.FireCost);
 
         return true;
     }
