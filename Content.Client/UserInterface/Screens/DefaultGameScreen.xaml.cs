@@ -33,7 +33,11 @@ public sealed partial class DefaultGameScreen : InGameScreen
     private void ResizeActionContainer()
     {
         float indent = Inventory.Size.Y + TopBar.Size.Y + 40;
-        Actions.ActionsContainer.MaxGridHeight = MainViewport.Size.Y - indent;
+        var height = MainViewport.Size.Y - indent;
+        if (height <= 0)
+            return;
+
+        Actions.ActionsContainer.MaxGridHeight = height;
     }
 
     private void ChatOnResizeFinish(Vector2 _)
