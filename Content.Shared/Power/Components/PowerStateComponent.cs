@@ -13,14 +13,14 @@ namespace Content.Shared.Power.Components;
 ///
 /// <para>This is also applicable if you would like to add
 /// more complex power behavior that is tied to a generic component.</para></remarks>
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
 [Access(typeof(PowerStateSystem))]
 public sealed partial class PowerStateComponent : Component
 {
     /// <summary>
     /// Whether the entity is currently turned ON.
     /// </summary>
-    [DataField]
+    [DataField, AutoNetworkedField]
     public bool IsTurnedOn;
 
     /// <summary>
@@ -64,6 +64,11 @@ public sealed partial class PowerStateComponent : Component
     [DataField]
     public string? UnderpoweredState = "underpowered";
 
+    /// <summary>
+    /// Allows toggling <see cref="IsTurnedOn"/> by activating entity.
+    /// </summary>
+    [DataField]
+    public bool IsToggleOnActivateAllowed;
 }
 
 [NetSerializable, Serializable]
