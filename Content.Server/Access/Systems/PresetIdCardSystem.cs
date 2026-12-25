@@ -82,7 +82,7 @@ public sealed partial class PresetIdCardSystem : EntitySystem
         if (TryComp<IdCardComponent>(ent, out var idCard))
         {
             idCard.JobPrototype = job;
-            Dirty(ent, idCard)
+            Dirty(ent, idCard);
         }
     }
 }
