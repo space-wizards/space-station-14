@@ -94,7 +94,7 @@ public sealed partial class PaperComponent : Component
 [Serializable, NetSerializable]
 public enum PaperLockStatus : byte
 {
-    Editable, // Can be freely edited
-    Protected, // Can only be edited by things with a specific tag
-    Locked // Can NEVER be edited
+    Editable = 0, // Can be freely edited
+    Protected = 1, // Can only be edited by things with a specific tag
+    Locked = 2 // Can NEVER be edited
 }

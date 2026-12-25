@@ -30,9 +30,9 @@ namespace Content.Client.Paper.UI
             _window = this.CreateWindow<TextPromptWindow>();
             _window.UpdateLabels("signature-ui-header", "signature-ui-reset-label-text", "signature-ui-clear-label-text", "signature-ui-current-text-label");
 
-            if (_entManager.TryGetComponent(Owner, out PaperSignerComponent? signer))
+            if (_entManager.TryGetComponent(Owner, out StampComponent? signer))
             {
-                _window.SetMaxLabelLength(signer!.MaxSignatureLength);
+                _window.SetMaxLabelLength(signer!.MaxNameLength);
             }
 
             _window.OnLabelChanged += OnSignatureChanged;
@@ -43,8 +43,8 @@ namespace Content.Client.Paper.UI
         private void OnSignatureChanged(string newSignature)
         {
             // Focus moment
-            if (_entManager.TryGetComponent(Owner, out PaperSignerComponent? signer) &&
-                signer.Signature.Equals(newSignature))
+            if (_entManager.TryGetComponent(Owner, out StampComponent? signer) &&
+                signer.StampedName.Equals(newSignature))
                 return;
 
             SendPredictedMessage(new SignatureChangedMessage(newSignature));
@@ -52,10 +52,10 @@ namespace Content.Client.Paper.UI
 
         public void Reload()
         {
-            if (_window == null || !_entManager.TryGetComponent(Owner, out PaperSignerComponent? component))
+            if (_window == null || !_entManager.TryGetComponent(Owner, out StampComponent? component))
                 return;
 
-            _window.SetCurrentLabel(component.Signature);
+            _window.SetCurrentLabel(component.StampedName);
         }
     }
 }

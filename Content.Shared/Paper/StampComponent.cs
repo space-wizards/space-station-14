@@ -43,12 +43,6 @@ public partial struct StampDisplayInfo
     /// </summary>
     [DataField]
     public bool Fake = false;
-
-    /// <summary>
-    /// Protection level to set the paper to upon stamping / signing.
-    /// </summary>
-    [DataField]
-    public PaperLockStatus? LockLevel = PaperLockStatus.Protected;
 };
 
 [RegisterComponent, NetworkedComponent]
@@ -119,6 +113,12 @@ public sealed partial class StampComponent : Component
     /// </summary>
     [DataField]
     public LocId? DoAfterPopupOthers;
+
+    /// <summary>
+    /// Protection level to set the paper to upon stamping / signing.
+    /// </summary>
+    [DataField]
+    public PaperLockStatus LockLevel = PaperLockStatus.Protected;
 }
 
 [Serializable, NetSerializable]

@@ -173,7 +173,7 @@ public sealed partial class FaxPrintout
     public List<StampDisplayInfo> StampedBy { get; private set; } = new();
 
     [DataField]
-    public bool Locked { get; private set; }
+    public PaperLockStatus LockStatus { get; private set; }
 
     [DataField]
     public string? SenderFaxName { get; private set; } = default!;
@@ -182,7 +182,7 @@ public sealed partial class FaxPrintout
     {
     }
 
-    public FaxPrintout(string content, string name, string? label = null, string? prototypeId = null, string? stampState = null, List<StampDisplayInfo>? stampedBy = null, bool locked = false, string? senderFaxName = null)
+    public FaxPrintout(string content, string name, string? label = null, string? prototypeId = null, string? stampState = null, List<StampDisplayInfo>? stampedBy = null, PaperLockStatus lockStatus = PaperLockStatus.Editable, string? senderFaxName = null)
     {
         Content = content;
         Name = name;
@@ -190,7 +190,7 @@ public sealed partial class FaxPrintout
         PrototypeId = prototypeId ?? "";
         StampState = stampState;
         StampedBy = stampedBy ?? new List<StampDisplayInfo>();
-        Locked = locked;
+        LockStatus = lockStatus;
         SenderFaxName = senderFaxName;
     }
 }

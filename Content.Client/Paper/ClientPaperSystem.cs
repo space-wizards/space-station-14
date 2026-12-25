@@ -7,7 +7,7 @@ namespace Content.Client.Paper;
 public sealed partial class ClientPaperSystem : PaperSystem
 {
     [Dependency] private UserInterfaceSystem _ui = default!;
-    protected override void SignatureUpdateUI(Entity<PaperSignerComponent> ent)
+    protected override void SignatureUpdateUI(Entity<StampComponent> ent)
     {
         if (_ui.TryGetOpenUi(ent.Owner, SignatureUiKey.Key, out var bui)
             && bui is SignatureBoundUserInterface cBui)

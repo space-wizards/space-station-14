@@ -45,7 +45,7 @@
     signature: true
     stampState: paper_signature
     stampedColor: "#000000"
-    lockLevel: null # it doesn't change lock level; you can keep on writing after signing
+    lockLevel: Editable # it doesn't change lock level; you can keep on writing after signing
 
 - type: entity
   parent: Pen

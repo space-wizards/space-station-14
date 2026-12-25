@@ -170,7 +170,7 @@ public abstract partial class PaperSystem : EntitySystem
             text = ent.Comp.StampedName;
         }
 
-        if (TryStamp((target, paperComp), GetStampInfo(ent.Comp, text, fake), ent.Comp.StampState), ent.Comp.LockLevel)
+        if (TryStamp((target, paperComp), GetStampInfo(ent.Comp, text, fake), ent.Comp.StampState, ent.Comp.LockLevel))
         {
             var signPaperOtherMessage = Loc.GetString("paper-component-action-sign-paper-other",
                 ("user", user),
@@ -307,7 +307,7 @@ public abstract partial class PaperSystem : EntitySystem
         }
 
         // If a stamp, attempt to stamp paper
-        if (TryComp<StampComponent>(args.Used, out var stampComp) && !stampComp.Signature && TryStamp(entity, GetStampInfo(stampComp), stampComp.StampState, entity.Comp.LockLevel))
+        if (TryComp<StampComponent>(args.Used, out var stampComp) && !stampComp.Signature && TryStamp(entity, GetStampInfo(stampComp), stampComp.StampState, stampComp.LockLevel))
         {
             // successfully stamped, play popup
             var stampPaperOtherMessage = Loc.GetString("paper-component-action-stamp-paper-other",
@@ -409,14 +409,13 @@ public abstract partial class PaperSystem : EntitySystem
     /// <summary>
     ///     Accepts the name and state to be stamped onto the paper, returns true if successful.
     /// </summary>
-    public bool TryStamp(Entity<PaperComponent> entity, StampDisplayInfo stampInfo, string spriteStampState, PaperLockStatus? lockStatus = null)
+    public bool TryStamp(Entity<PaperComponent> entity, StampDisplayInfo stampInfo, string spriteStampState, PaperLockStatus lockStatus = PaperLockStatus.Editable)
     {
         if (!entity.Comp.StampedBy.Contains(stampInfo))
         {
             // set lock status
-            if (lockStatus != null)
-                if (entity.Comp.LockStatus < PaperLockStatus)
-                    entity.Comp.LockStatus = lockStatus;
+            if (entity.Comp.LockStatus < lockStatus)
+                entity.Comp.LockStatus = lockStatus;
 
             entity.Comp.StampedBy.Add(stampInfo);
             Dirty(entity);
