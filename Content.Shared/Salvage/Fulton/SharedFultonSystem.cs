@@ -137,13 +137,13 @@ public abstract partial class SharedFultonSystem : EntitySystem
 
         if (!CanApplyFulton(args.Target.Value, component))
         {
-            _popup.PopupEntity(Loc.GetString("fulton-invalid"), uid, uid);
+            _popup.PopupEntity(Loc.GetString("fulton-invalid"), uid, args.User);
             return;
         }
 
         if (HasComp<FultonedComponent>(args.Target))
         {
-            _popup.PopupEntity(Loc.GetString("fulton-fultoned"), uid, uid);
+            _popup.PopupEntity(Loc.GetString("fulton-fultoned"), uid, args.User);
             return;
         }
 
