@@ -87,7 +87,7 @@ public sealed partial class AnomalyCriticalInstabilitySystem : EntitySystem
         if(ent.Comp.AllowStabilizationParticles)
             return;
 
-        args = args with { IsCancelled = true };
+        args = args with { Cancelled = true };
     }
 
     private void SendNotification(Entity<AnomalyCriticalInstabilityComponent> ent, LocId announcementLoc, ProtoId<RadioChannelPrototype> channel)

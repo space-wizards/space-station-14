@@ -257,7 +257,7 @@ public abstract partial class AnomalySystem : EntitySystem
 
         var attempt = new AnomalyStabilityAttemptChangeEvent(uid, component.Stability, clamped);
         RaiseLocalEvent(uid, ref attempt);
-        if(attempt.IsCancelled)
+        if(attempt.Cancelled)
             return;
 
         component.Stability = clamped;
