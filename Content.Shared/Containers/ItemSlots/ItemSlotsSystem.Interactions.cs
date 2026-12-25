@@ -76,7 +76,7 @@ public sealed partial class ItemSlotsSystem
             if (!slot.InsertOnInteract)
                 continue;
 
-            if (CanInsert(ent, slot, args.Used, args.User, slot.Swap))
+            if (CanInsert(ent, slot, args.Used, args.User, slot.Swap, showPopup: true))
             {
                 slots.Add(slot);
             }

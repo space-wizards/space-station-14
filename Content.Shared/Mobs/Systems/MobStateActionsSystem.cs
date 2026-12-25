@@ -11,24 +11,19 @@ public sealed partial class MobStateActionsSystem : EntitySystem
 {
     [Dependency] private SharedActionsSystem _actions = default!;
 
-    /// <inheritdoc/>
-    public override void Initialize()
+    [SubscribeLocalEvent]
+    private void OnMobStateChanged(Entity<MobStateActionsComponent> ent, ref MobStateChangedEvent args)
     {
-        SubscribeLocalEvent<MobStateActionsComponent, MobStateChangedEvent>(OnMobStateChanged);
-        SubscribeLocalEvent<MobStateComponent, ComponentInit>(OnMobStateComponentInit);
+        ComposeActions(ent, ent, args.NewMobState);
     }
 
-    private void OnMobStateChanged(EntityUid uid, MobStateActionsComponent component, MobStateChangedEvent args)
+    [SubscribeLocalEvent]
+    private void OnMapInit(Entity<MobStateActionsComponent> ent, ref MapInitEvent args)
     {
-        ComposeActions(uid, component, args.NewMobState);
-    }
-
-    private void OnMobStateComponentInit(EntityUid uid, MobStateComponent component, ComponentInit args)
-    {
-        if (!TryComp<MobStateActionsComponent>(uid, out var mobStateActionsComp))
+        if (!TryComp<MobStateComponent>(ent, out var mobState))
             return;
 
-        ComposeActions(uid, mobStateActionsComp, component.CurrentState);
+        ComposeActions(ent, ent.Comp, mobState.CurrentState);
     }
 
     /// <summary>

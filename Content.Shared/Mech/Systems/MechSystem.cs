@@ -1,3 +1,4 @@
+using System.Linq;
 using Content.Shared.Actions;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Damage.Systems;
@@ -6,6 +7,8 @@ using Content.Shared.DoAfter;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Components;
 using Content.Shared.Mech.Components;
+using Content.Shared.Movement.Components;
+using Content.Shared.Movement.Events;
 using Content.Shared.Popups;
 using Content.Shared.Power;
 using Content.Shared.Power.EntitySystems;
@@ -22,6 +25,7 @@ using Content.Shared.Verbs;
 using Content.Shared.Weapons.Melee;
 using Content.Shared.Whitelist;
 using Content.Shared.Wires;
+using Robust.Shared.Audio.Systems;
 using Robust.Shared.Collections;
 using Robust.Shared.Containers;
 using Robust.Shared.Network;
@@ -40,11 +44,11 @@ public abstract partial class MechSystem : EntitySystem
     [Dependency] private SharedActionsSystem _actions = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private SharedContainerSystem _container = default!;
-    [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedUserInterfaceSystem _userInterface = default!;
     [Dependency] private SharedBatterySystem _battery = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private ItemSlotsSystem _itemSlots = default!;
     [Dependency] private PowerCellSystem _powerCell = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
@@ -57,57 +61,72 @@ public abstract partial class MechSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnMechCanMoveEvent(Entity<MechComponent> ent, ref VehicleCanRunEvent args)
     {
-        if (ent.Comp.Broken || ent.Comp.Integrity <= 0 || _battery.GetCharge(ent.Owner).Charge <= 0)
+        if (ent.Comp.State == MechState.Broken || _battery.GetCharge(ent.Owner).Charge <= 0)
             args.CanRun = false;
+    }
+
+    [SubscribeLocalEvent]
+    private void OnMechMoveInput(Entity<MechComponent> ent, ref MoveInputEvent args)
+    {
+        UpdateMovementPowerDraw(ent);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnMechCanMoveUpdated(Entity<MechComponent> ent, ref CanMoveUpdatedEvent args)
+    {
+        UpdateMovementPowerDraw(ent);
     }
 
     [SubscribeLocalEvent]
     private void OnPowerCellChanged(Entity<MechComponent> ent, ref PowerCellChangedEvent args)
     {
-        UpdateMechBatteryState(ent.Owner, ent.Comp);
+        Vehicle.RefreshCanRun(ent.Owner);
     }
 
     [SubscribeLocalEvent]
     private void OnBatteryStateChanged(Entity<MechComponent> ent, ref BatteryStateChangedEvent args)
     {
-        UpdateMechBatteryState(ent.Owner, ent.Comp);
+        Vehicle.RefreshCanRun(ent.Owner);
     }
 
-    [SubscribeLocalEvent]
-    private void OnBatteryChargeChanged(Entity<PowerCellSlotComponent> ent, ref ChargeChangedEvent args)
+    protected internal bool CanServiceMech(EntityUid uid, EntityUid user, bool showPopup = true)
     {
-        if (!TryComp<MechComponent>(ent.Owner, out var mech))
-            return;
+        if (!Vehicle.HasOperator(uid))
+            return true;
 
-        UpdateMechBatteryState(ent.Owner, mech);
+        if (showPopup)
+            _popup.PopupEntity(Loc.GetString("mech-cannot-modify-closed-popup"), uid, user);
+
+        return false;
+    }
+
+    private bool CanAccessMechBattery(Entity<MechComponent> mech, EntityUid user, bool showPopup = true)
+    {
+        return (!TryComp<WiresPanelComponent>(mech, out var panel) || panel.Open) &&
+               CanServiceMech(mech.Owner, user, showPopup);
     }
 
     [SubscribeLocalEvent]
     private void OnItemSlotInsertAttempt(Entity<MechComponent> mech, ref ItemSlotInsertAttemptEvent args)
     {
-        if (args.Cancelled)
+        if (args.Cancelled || args.User is not { } user)
             return;
 
         if (!TryComp<PowerCellSlotComponent>(mech, out var cellSlotComp) ||
-            !TryComp<WiresPanelComponent>(mech, out var panelComp))
+            !_itemSlots.TryGetSlot(mech.Owner, cellSlotComp.CellSlotId, out var cellSlot) ||
+            cellSlot != args.Slot)
             return;
 
-        if (!_itemSlots.TryGetSlot(mech.Owner, cellSlotComp.CellSlotId, out var cellSlot) || cellSlot != args.Slot)
-            return;
-
-        if (args.User == mech.Owner || args.User != null && !panelComp.Open)
-            args.Cancelled = true;
+        args.Cancelled = user == mech.Owner || !CanAccessMechBattery(mech, user, args.ShowPopup);
     }
 
     [SubscribeLocalEvent]
     private void OnInteractUsing(Entity<MechComponent> mech, ref InteractUsingEvent args)
     {
-        if (TryComp<WiresPanelComponent>(mech, out var panel) && !panel.Open)
-            return;
-
         if (!_toolSystem.HasQuality(args.Used, PryingQuality) ||
             !TryComp<PowerCellSlotComponent>(mech, out var cellSlotComp) ||
-            !_powerCell.HasBattery((mech.Owner, cellSlotComp)))
+            !_powerCell.HasBattery((mech.Owner, cellSlotComp)) ||
+            !CanAccessMechBattery(mech, args.User))
             return;
 
         var doAfterEventArgs = new DoAfterArgs(EntityManager, args.User, mech.Comp.BatteryRemovalDelay,
@@ -125,13 +144,8 @@ public abstract partial class MechSystem : EntitySystem
         if (args.Cancelled || args.Handled)
             return;
 
-        args.Handled = RemoveBattery(mech);
-    }
-
-    private void UpdateMechBatteryState(EntityUid uid, MechComponent mech)
-    {
-        Vehicle.RefreshCanRun(uid);
-        UpdateUserInterface(uid, mech);
+        args.Handled = CanAccessMechBattery(mech, args.User) &&
+                       RemoveBattery(mech.Owner);
     }
 
     [SubscribeLocalEvent]
@@ -142,19 +156,9 @@ public abstract partial class MechSystem : EntitySystem
     }
 
     [SubscribeLocalEvent]
-    private void OnDamageChanged(EntityUid uid, MechComponent component, DamageChangedEvent args)
+    private void OnDamageChanged(Entity<MechComponent> ent, ref DamageChangedEvent args)
     {
-        var integrity = component.MaxIntegrity - _damageable.GetTotalDamage((uid, args.Damageable));
-        SetIntegrity(uid, integrity, component);
-    }
-
-    [SubscribeLocalEvent]
-    private void OnToggleEquipmentAction(EntityUid uid, MechComponent component, MechToggleEquipmentEvent args)
-    {
-        if (args.Handled)
-            return;
-        args.Handled = true;
-        CycleEquipment(uid);
+        UpdateUserInterface(ent.Owner, ent.Comp);
     }
 
     [SubscribeLocalEvent]
@@ -178,7 +182,7 @@ public abstract partial class MechSystem : EntitySystem
     {
         if (!args.CanAccess ||
             !args.CanInteract ||
-            component.Broken ||
+            component.State == MechState.Broken ||
             Vehicle.HasOperator(uid))
             return;
 
@@ -215,9 +219,41 @@ public abstract partial class MechSystem : EntitySystem
     }
 
     [SubscribeLocalEvent]
-    private void OnDestruction(EntityUid uid, MechComponent component, DestructionEventArgs args)
+    private void OnBreakage(Entity<MechComponent> ent, ref BreakageEventArgs args)
     {
-        BreakMech(uid, component);
+        BreakMech(ent.Owner, ent.Comp);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnDestruction(Entity<MechComponent> ent, ref DestructionEventArgs args)
+    {
+        if (ent.Comp.State != MechState.Broken)
+            BreakMech(ent.Owner, ent.Comp);
+        else
+            EjectMechContents(ent);
+    }
+
+    private void EjectMechContents(Entity<MechComponent> ent)
+    {
+        Vehicle.TryExit(ent.Owner);
+        RemoveBattery(ent.Owner);
+        var equipment = new List<EntityUid>(ent.Comp.EquipmentContainer.ContainedEntities);
+        foreach (var equipmentEntity in equipment)
+        {
+            RemoveEquipment(ent.Owner, equipmentEntity, ent.Comp, forced: true);
+        }
+    }
+
+    protected void SetMechState(Entity<MechComponent> ent, MechState state)
+    {
+        if (ent.Comp.State == state)
+            return;
+
+        ent.Comp.State = state;
+
+        Dirty(ent);
+        UpdateAppearance(ent.Owner, ent.Comp);
+        Vehicle.RefreshCanRun(ent.Owner);
     }
 
     [SubscribeLocalEvent]
@@ -301,20 +337,20 @@ public abstract partial class MechSystem : EntitySystem
             return;
 
         _appearance.SetData(uid, MechVisuals.Open, !Vehicle.HasOperator(uid), appearance);
-        _appearance.SetData(uid, MechVisuals.Broken, component.Broken, appearance);
+        _appearance.SetData(uid, MechVisuals.Broken, component.State == MechState.Broken, appearance);
     }
 
     [SubscribeLocalEvent]
     private void OnMechEntryAttempt(Entity<MechComponent> ent, ref ContainerVehicleEntryAttemptEvent args)
     {
-        if (ent.Comp.Broken)
+        if (ent.Comp.State == MechState.Broken)
             args.Cancelled = true;
     }
 
     [SubscribeLocalEvent]
     private void OnMechExitAttempt(Entity<MechComponent> ent, ref ContainerVehicleExitAttemptEvent args)
     {
-        if (ent.Comp.Broken)
+        if (ent.Comp.State == MechState.Broken)
             args.Cancelled = true;
     }
 
@@ -333,8 +369,58 @@ public abstract partial class MechSystem : EntitySystem
 
         UpdateAppearance(ent);
         UpdateUserInterface(ent, ent);
+        UpdateMovementPowerDraw(ent);
 
-        if (args.NewOperator is null && args.OldOperator is not null)
-            _userInterface.CloseUi(ent.Owner, MechUiKey.Key);
+        if (args.NewOperator is not null || args.OldOperator is null)
+            return;
+
+        _userInterface.CloseUi(ent.Owner, MechUiKey.Key);
+        _userInterface.CloseUi(ent.Owner, MechUiKey.EquipmentRadial);
+    }
+
+    private void UpdateMovementPowerDraw(Entity<MechComponent> ent)
+    {
+        if (!TryComp<PowerCellDrawComponent>(ent, out var draw))
+            return;
+
+        var enabled = TryComp<InputMoverComponent>(ent, out var mover) &&
+                      mover is { HasDirectionalMovement: true, CanMove: true } &&
+                      Vehicle.GetOperatorOrNull(ent.Owner) is { } operatorUid &&
+                      TryComp<InputMoverComponent>(operatorUid, out var operatorMover) &&
+                      operatorMover.CanMove;
+
+        if (draw.Enabled == enabled)
+            return;
+
+        _powerCell.SetDrawEnabled(ent.Owner, enabled);
+    }
+
+    /// <summary>
+    /// Handles an equipment selection request from the operator.
+    /// </summary>
+    [SubscribeLocalEvent]
+    private void OnRequestMechEquipmentSelect(Entity<MechComponent> ent, ref RequestMechEquipmentSelectMessage args)
+    {
+        if (Vehicle.GetOperatorOrNull(ent.Owner) != args.Actor)
+            return;
+
+        EntityUid? equipment = null;
+        if (args.Equipment is { } netEquipment)
+        {
+            var selectedEquipment = GetEntity(netEquipment);
+            if (!Exists(selectedEquipment) || !ent.Comp.EquipmentContainer.ContainedEntities.Contains(selectedEquipment))
+                return;
+
+            equipment = selectedEquipment;
+        }
+
+        ent.Comp.CurrentSelectedEquipment = equipment;
+        Dirty(ent);
+
+        var popupString = equipment != null
+            ? Loc.GetString("mech-equipment-select-popup", ("item", equipment))
+            : Loc.GetString("mech-equipment-select-none-popup");
+
+        _popup.PopupEntity(popupString, ent.Owner, args.Actor);
     }
 }

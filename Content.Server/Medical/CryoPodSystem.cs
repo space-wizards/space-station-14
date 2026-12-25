@@ -34,7 +34,6 @@ public sealed partial class CryoPodSystem : SharedCryoPodSystem
                 continue;
 
             cryoPod.NextUiUpdateTime += cryoPod.UiUpdateInterval;
-            Dirty(uid, cryoPod);
             UpdateUi((uid, cryoPod));
         }
     }

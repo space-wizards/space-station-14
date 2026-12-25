@@ -469,16 +469,16 @@ public sealed partial class CargoSystem
                 ("unit", product.Cost),
                 ("amount", args.Amount),
                 ("cost", product.Cost * args.Amount),
-                ("orderer", args.Requester),
-                ("reason", args.Reason)
+                ("orderer", FormattedMessage.EscapeText(args.Requester ?? string.Empty)),
+                ("reason", FormattedMessage.EscapeText(args.Reason ?? string.Empty))
             )
         );
         _paperSystem.SetContent((label, paper), msg.ToMarkup());
 
         var slip = EnsureComp<CargoSlipComponent>(label);
         slip.Product = product.ID;
-        slip.Requester = args.Requester;
-        slip.Reason = args.Reason;
+        slip.Requester = args.Requester ?? string.Empty;
+        slip.Reason = args.Reason ?? string.Empty;
         slip.OrderQuantity = args.Amount;
         slip.Account = ent.Comp.Account;
         slip.AnnouncementChannel = ent.Comp.AnnouncementChannel;
@@ -578,12 +578,12 @@ public sealed partial class CargoSystem
                 ("orderNumber", order.OrderId),
                 ("itemName", product.Name),
                 ("orderQuantity", order.OrderQuantity),
-                ("requester", order.Requester),
+                ("requester", FormattedMessage.EscapeText(order.Requester ?? string.Empty)),
                 (
                     "reason",
                     string.IsNullOrWhiteSpace(order.Reason)
                         ? Loc.GetString("cargo-console-paper-reason-default")
-                        : order.Reason
+                        : FormattedMessage.EscapeText(order.Reason)
                 ),
                 ("account", Loc.GetString(accountProto.Name)),
                 ("accountcode", Loc.GetString(accountProto.Code)),
@@ -591,7 +591,7 @@ public sealed partial class CargoSystem
                     "approver",
                     string.IsNullOrWhiteSpace(order.Approver)
                         ? Loc.GetString("cargo-console-paper-approver-default")
-                        : order.Approver
+                        : FormattedMessage.EscapeText(order.Approver)
                 )
             )
         );

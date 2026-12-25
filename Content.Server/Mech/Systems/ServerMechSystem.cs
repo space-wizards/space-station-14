@@ -1,9 +1,13 @@
 using System.Linq;
 using Content.Server.Atmos.EntitySystems;
+using Content.Server.Destructible;
+using Content.Shared.Damage.Components;
+using Content.Shared.Damage.Systems;
+using Content.Shared.FixedPoint;
 using Content.Shared.Mech;
 using Content.Shared.Mech.Components;
 using Content.Shared.Mech.Systems;
-using Content.Shared.Power.EntitySystems;
+using Content.Shared.Repairable;
 using Robust.Server.GameObjects;
 
 namespace Content.Server.Mech.Systems;
@@ -13,15 +17,13 @@ public sealed partial class ServerMechSystem : MechSystem
 {
     [Dependency] private ContainerAirSystem _containerAir = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
-    [Dependency] private SharedBatterySystem _battery = default!;
+    [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private DestructibleSystem _destructible = default!;
 
     [SubscribeLocalEvent]
     private void OnMapInit(EntityUid uid, MechComponent component, MapInitEvent args)
     {
-        component.Integrity = component.MaxIntegrity;
-
         Vehicle.RefreshCanRun(uid);
-        Dirty(uid, component);
     }
 
     [SubscribeLocalEvent]
@@ -33,6 +35,9 @@ public sealed partial class ServerMechSystem : MechSystem
             return;
 
         if (!component.EquipmentContainer.ContainedEntities.Contains(equip))
+            return;
+
+        if (!CanServiceMech(uid, args.Actor))
             return;
 
         RemoveEquipment(uid, equip, component);
@@ -63,14 +68,25 @@ public sealed partial class ServerMechSystem : MechSystem
             RaiseLocalEvent(ent, ev);
         }
 
-        var (batteryCharge, batteryMaxCharge) = _battery.GetCharge(uid);
+        var integrity = GetMechIntegrity(uid);
         var state = new MechBoundUiState
         {
             EquipmentStates = ev.States,
-            Battery = new MechBatteryUiState(batteryCharge, batteryMaxCharge)
+            Integrity = integrity
         };
 
         _ui.SetUiState(uid, MechUiKey.Key, state);
+    }
+
+    private float GetMechIntegrity(EntityUid uid)
+    {
+        if (!TryComp<DamageableComponent>(uid, out var damageable) ||
+            !_destructible.TryGetDestroyedAt(uid, out var destroyedAt) ||
+            destroyedAt.Value <= FixedPoint2.Zero)
+            return 1f;
+
+        var damage = _damageable.GetTotalDamage((uid, damageable));
+        return Math.Clamp(1f - (damage / destroyedAt.Value).Float(), 0f, 1f);
     }
 
     public override void BreakMech(EntityUid uid, MechComponent? component = null)
@@ -78,7 +94,16 @@ public sealed partial class ServerMechSystem : MechSystem
         base.BreakMech(uid, component);
 
         _ui.CloseUi(uid, MechUiKey.Key);
-        Vehicle.RefreshCanRun(uid);
+        _ui.CloseUi(uid, MechUiKey.EquipmentRadial);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnRepaired(Entity<MechComponent> ent, ref RepairedEvent args)
+    {
+        if (TryComp<DestructibleComponent>(ent.Owner, out var destructible) && destructible.IsBroken)
+            return;
+
+        SetMechState(ent, MechState.Normal);
     }
 
     [SubscribeLocalEvent]

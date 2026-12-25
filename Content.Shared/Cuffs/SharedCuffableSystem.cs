@@ -332,11 +332,9 @@ public abstract partial class SharedCuffableSystem : EntitySystem
         if (_timing.ApplyingState)
             return;
 
-        var dmgSpecifier = args.Damage;
-        dmgSpecifier.ClampMin(0f);
-        var damageValue = dmgSpecifier.GetTotal();
+        var damageValue = args.Total;
 
-        if (damageValue <= 0f || !IsCuffed(ent.AsNullable()))
+        if (!args.AnyPositive || !IsCuffed(ent.AsNullable()))
             return;
 
         var destroyableCuffs = new List<Entity<HandcuffComponent>>();

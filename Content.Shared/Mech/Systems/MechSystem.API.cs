@@ -1,5 +1,4 @@
 using System.Linq;
-using Content.Shared.FixedPoint;
 using Content.Shared.Mech.Components;
 using Content.Shared.Mech.Equipment.Components;
 using Content.Shared.PowerCell.Components;
@@ -10,25 +9,19 @@ namespace Content.Shared.Mech.Systems;
 public abstract partial class MechSystem
 {
     /// <summary>
-    /// Destroys the mech, removing the user and ejecting anything contained.
+    /// Breaks the mech, removing the user and ejecting its equipment and battery.
     /// </summary>
     /// <param name="uid">The mech itself.</param>
     /// <param name="component"></param>
     [PublicAPI]
     public virtual void BreakMech(EntityUid uid, MechComponent? component = null)
     {
-        if (!Resolve(uid, ref component))
+        if (!Resolve(uid, ref component) || component.State == MechState.Broken)
             return;
 
-        Vehicle.TryExit(uid);
-        var equipment = new List<EntityUid>(component.EquipmentContainer.ContainedEntities);
-        foreach (var ent in equipment)
-        {
-            RemoveEquipment(uid, ent, component, forced: true);
-        }
-
-        component.Broken = true;
-        UpdateAppearance(uid, component);
+        EjectMechContents((uid, component));
+        SetMechState((uid, component), MechState.Broken);
+        _audio.PlayPredicted(component.BrokenSound, uid, uid);
     }
 
     /// <summary>
@@ -74,26 +67,24 @@ public abstract partial class MechSystem
     /// <param name="component"></param>
     /// <param name="equipmentComponent"></param>
     [PublicAPI]
-    public void InsertEquipment(EntityUid uid, EntityUid toInsert, MechComponent? component = null,
+    public bool TryInsertEquipment(EntityUid uid, EntityUid toInsert, MechComponent? component = null,
         MechEquipmentComponent? equipmentComponent = null)
     {
-        if (!Resolve(uid, ref component))
-            return;
+        if (!Resolve(uid, ref component) || !Resolve(toInsert, ref equipmentComponent))
+            return false;
 
-        if (!Resolve(toInsert, ref equipmentComponent))
-            return;
+        if (component.EquipmentContainer.ContainedEntities.Count >= component.MaxEquipmentAmount ||
+            _whitelistSystem.IsWhitelistFail(component.EquipmentWhitelist, toInsert))
+            return false;
 
-        if (component.EquipmentContainer.ContainedEntities.Count >= component.MaxEquipmentAmount)
-            return;
-
-        if (_whitelistSystem.IsWhitelistFail(component.EquipmentWhitelist, toInsert))
-            return;
+        if (!_container.Insert(toInsert, component.EquipmentContainer))
+            return false;
 
         equipmentComponent.EquipmentOwner = uid;
-        _container.Insert(toInsert, component.EquipmentContainer);
         var ev = new MechEquipmentInsertedEvent(uid);
         RaiseLocalEvent(toInsert, ref ev);
         UpdateUserInterface(uid, component);
+        return true;
     }
 
     /// <summary>
@@ -190,34 +181,6 @@ public abstract partial class MechSystem
     public bool CanUseEnergy(EntityUid uid, float amount)
     {
         return HasComp<MechComponent>(uid) && _powerCell.HasCharge(uid, amount);
-    }
-
-    /// <summary>
-    /// Sets the integrity of the mech.
-    /// </summary>
-    /// <param name="uid">The mech itself.</param>
-    /// <param name="value">The value the integrity will be set at.</param>
-    /// <param name="component"></param>
-    [PublicAPI]
-    public void SetIntegrity(EntityUid uid, FixedPoint2 value, MechComponent? component = null)
-    {
-        if (!Resolve(uid, ref component))
-            return;
-
-        component.Integrity = FixedPoint2.Clamp(value, 0, component.MaxIntegrity);
-
-        if (component.Integrity <= 0)
-        {
-            BreakMech(uid, component);
-        }
-        else if (component.Broken)
-        {
-            component.Broken = false;
-            UpdateAppearance(uid, component);
-        }
-
-        Dirty(uid, component);
-        UpdateUserInterface(uid, component);
     }
 
     /// <summary>
