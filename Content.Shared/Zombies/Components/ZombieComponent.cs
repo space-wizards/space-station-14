@@ -17,8 +17,6 @@ namespace Content.Shared.Zombies.Components;
 [RegisterComponent, NetworkedComponent]
 public sealed partial class ZombieComponent : Component
 {
-
-
     /// <summary>
     /// The baseline infection chance you have if you have no protective gear
     /// </summary>
