@@ -19,7 +19,7 @@ public struct ExtinguishEvent : IInventoryRelayEvent
     /// </summary>
     public float FireStacksAdjustment;
 
-    SlotFlags IInventoryRelayEvent.TargetSlots => SlotFlags.WITHOUT_POCKET;
+    public SlotFlags TargetSlots => SlotFlags.WITHOUT_POCKET;
 }
 
 /// <summary>
