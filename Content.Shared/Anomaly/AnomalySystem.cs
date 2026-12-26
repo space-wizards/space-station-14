@@ -255,11 +255,6 @@ public abstract partial class AnomalySystem : EntitySystem
         if (Math.Abs(component.Stability - clamped) < tolerance)
             return;
 
-        var attempt = new AnomalyStabilityAttemptChangeEvent(uid, component.Stability, clamped);
-        RaiseLocalEvent(uid, ref attempt);
-        if(attempt.Cancelled)
-            return;
-
         component.Stability = clamped;
         Dirty(uid, component);
 
@@ -496,7 +491,7 @@ public abstract partial class AnomalySystem : EntitySystem
         {
             visual = AnomalyStabilityVisuals.Decaying;
         }
-        else if (ent.Comp.Stability >= ent.Comp.GrowthThreshold)
+        else if (ent.Comp.Stability > ent.Comp.GrowthThreshold)
         {
             visual = AnomalyStabilityVisuals.Growing;
         }

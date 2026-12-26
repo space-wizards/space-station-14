@@ -302,16 +302,16 @@ public readonly record struct AnomalyShutdownEvent(EntityUid Anomaly, bool Super
 [ByRefEvent]
 public readonly record struct AnomalySeverityChangedEvent(EntityUid Anomaly, float Stability, float Severity);
 
-/// <summary> Attempt to get anomaly stability changed. </summary>
+/// <summary> Attempt to get anomaly affected by particle. </summary>
 /// <param name="Anomaly"> Anomaly entity for which we try to change stability. </param>
-/// <param name="StabilityOldValue"> Old stability value. </param>
-/// <param name="StabilityNewValue"> New stability value. </param>
+/// <param name="Particle"> Particle entity that tries to interact. </param>
+/// <param name="ParticleType"> Type of particles that were used. </param>
 /// <param name="Cancelled"> Has attempt failed? </param>
 [ByRefEvent]
-public readonly record struct AnomalyStabilityAttemptChangeEvent(
+public readonly record struct AnomalyParticleAffectAttemptEvent(
     EntityUid Anomaly,
-    float StabilityOldValue,
-    float StabilityNewValue,
+    EntityUid Particle,
+    AnomalousParticleType ParticleType,
     bool Cancelled = false
 );
 

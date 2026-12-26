@@ -86,6 +86,11 @@ public sealed partial class ServerAnomalySystem : AnomalySystem
         if (args.OtherFixtureId != particle.FixtureId)
             return;
 
+        var attempt = new AnomalyParticleAffectAttemptEvent(anomaly, args.OtherEntity, particle.ParticleType);
+        RaiseLocalEvent(anomaly, ref attempt);
+        if (attempt.Cancelled)
+            return;
+
         var behaviorMod = 1f;
         if (anomaly.Comp.CurrentBehavior != null)
         {

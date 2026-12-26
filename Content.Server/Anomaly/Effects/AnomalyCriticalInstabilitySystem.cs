@@ -78,14 +78,17 @@ public sealed partial class AnomalyCriticalInstabilitySystem : EntitySystem
         _anomaly.SetBehavior((ent, anomalyComp), null);
     }
 
-    /// <summary>
-    /// If stabilization is not allowed and particle stabilizes - force anomaly to instability (effectively cancelling particle effect).
-    /// </summary>
+    /// <summary> If stabilization is not allowed and particle stabilizes - cancel particle effect. </summary>
     [SubscribeLocalEvent]
-    private void OnAffectedByParticle(Entity<AnomalyCriticalInstabilityComponent> ent, ref AnomalyStabilityAttemptChangeEvent args)
+    private void OnAffectedByParticleAttempt(Entity<AnomalyCriticalInstabilityComponent> ent, ref AnomalyParticleAffectAttemptEvent args)
     {
-        if(ent.Comp.AllowStabilizationParticles)
+        if (ent.Comp.AllowStabilizationParticles
+            || TryComp(args.Particle, out AnomalousParticleComponent? particle)
+            && !(particle.DestabilzingOverride || TryComp(args.Anomaly, out AnomalyComponent? anomaly)
+                && particle.ParticleType == anomaly.DestabilizingParticleType))
+        {
             return;
+        }
 
         args = args with { Cancelled = true };
     }
@@ -111,9 +114,9 @@ public sealed partial class AnomalyCriticalInstabilitySystem : EntitySystem
 
     private void Stabilize(Entity<AnomalyCriticalInstabilityComponent> ent, AnomalyComponent anomalyComp)
     {
-        // force stability drop. If it was due to ONLY behaviour change - we will force it from max(1) to stable(0.49)
+        // force stability drop. If it was due to ONLY behaviour change - we will force it from max(1) to stable(0.5)
         // and if it was due to particle - we will force it down to 0, which is bad but oh well...
-        _anomaly.SetAnomalyStability(ent, anomalyComp, anomalyComp.GrowthThreshold - 0.01f);
+        _anomaly.SetAnomalyStability(ent, anomalyComp, anomalyComp.GrowthThreshold);
         _anomaly.RefreshPulseTimer(ent, anomalyComp);
     }
 }
