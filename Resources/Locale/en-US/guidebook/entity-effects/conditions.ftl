@@ -112,3 +112,10 @@ entity-condition-guidebook-on-fire-condition =
                     [true] not on fire
                     *[false] on fire
                    }
+
+entity-condition-guidebook-changeling-count-condition = the mob is a changeling who { $requireDevour ->
+                                                                                [true] devoured
+                                                                                *[false] stole
+                                                                               } { $count } identities
+
+entity-condition-guidebook-stock-condition = the { $name } listing was bought less than { $count } times from the store

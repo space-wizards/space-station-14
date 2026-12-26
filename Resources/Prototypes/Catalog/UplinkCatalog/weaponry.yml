@@ -131,10 +131,12 @@
   categories:
   - UplinkWeaponry
   conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - NukeOpsUplink
+  - check:
+      !type:WhitelistCondition
+      whitelist:
+        tags:
+        - NukeOpsUplink
+    target: Store
 
 - type: listing
   id: UplinkRiggedBoxingGloves
@@ -192,10 +194,12 @@
   categories:
   - UplinkWeaponry
   conditions:
-  - !type:StoreWhitelistCondition
-    blacklist:
-      tags:
-      - NukeOpsUplink
+  - check:
+      !type:WhitelistCondition
+      blacklist:
+        tags:
+        - NukeOpsUplink
+    target: Store
 
 - type: listing
   id: UplinkC20RBundle
@@ -211,10 +215,12 @@
   categories:
   - UplinkWeaponry
   conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - NukeOpsUplink
+  - check:
+      !type:WhitelistCondition
+      whitelist:
+        tags:
+        - NukeOpsUplink
+    target: Store
 
 - type: listing
   id: UplinkBulldog
@@ -230,10 +236,12 @@
   categories:
   - UplinkWeaponry
   conditions:
-  - !type:StoreWhitelistCondition
-    blacklist:
-      tags:
-      - NukeOpsUplink
+  - check:
+      !type:WhitelistCondition
+      blacklist:
+        tags:
+        - NukeOpsUplink
+    target: Store
 
 - type: listing
   id: UplinkBulldogBundle
@@ -249,10 +257,12 @@
   categories:
   - UplinkWeaponry
   conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - NukeOpsUplink
+  - check:
+      !type:WhitelistCondition
+      whitelist:
+        tags:
+        - NukeOpsUplink
+    target: Store
 
 - type: listing
   id: UplinkEstocBundle
@@ -268,10 +278,12 @@
   categories:
   - UplinkWeaponry
   conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - NukeOpsUplink
+  - check:
+      !type:WhitelistCondition
+      whitelist:
+        tags:
+        - NukeOpsUplink
+    target: Store
 
 - type: listing
   id: UplinkGrenadeLauncher
@@ -284,10 +296,12 @@
   categories:
   - UplinkWeaponry
   conditions:
-  - !type:StoreWhitelistCondition
-    blacklist:
-      tags:
-      - NukeOpsUplink
+  - check:
+      !type:WhitelistCondition
+      blacklist:
+        tags:
+        - NukeOpsUplink
+    target: Store
 
 - type: listing
   id: UplinkGrenadeLauncherBundle
@@ -303,10 +317,12 @@
   categories:
   - UplinkWeaponry
   conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - NukeOpsUplink
+  - check:
+      !type:WhitelistCondition
+      whitelist:
+        tags:
+        - NukeOpsUplink
+    target: Store
 
 - type: listing
   id: UplinkL6SawBundle

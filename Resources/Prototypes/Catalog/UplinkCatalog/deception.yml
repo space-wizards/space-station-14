@@ -131,10 +131,12 @@
   - UplinkDeception
   restockTime: 1800
   conditions:
-  - !type:StoreWhitelistCondition
-    blacklist:
-      tags:
-      - NukeOpsUplink
+  - check:
+      !type:WhitelistCondition
+      blacklist:
+        tags:
+        - NukeOpsUplink
+    target: Store
 
 - type: listing
   id: UplinkSyndicateBombFakeNukie
@@ -149,10 +151,12 @@
   categories:
   - UplinkDeception
   conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - NukeOpsUplink
+  - check:
+      !type:WhitelistCondition
+      whitelist:
+        tags:
+        - NukeOpsUplink
+    target: Store
 
 - type: listing
   id: UplinkTravelCamera
