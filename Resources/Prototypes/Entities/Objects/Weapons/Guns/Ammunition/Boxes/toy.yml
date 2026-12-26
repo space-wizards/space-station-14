@@ -5,6 +5,8 @@
   name: toy ammunition box
   components:
   - type: BallisticAmmoProvider
+    soundRack:
+      path: /Audio/Weapons/Guns/MagOut/revolver_magout.ogg
     mayTransfer: true
     capacity: 30
   - type: Sprite

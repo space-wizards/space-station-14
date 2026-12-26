@@ -4,6 +4,8 @@
   id: BaseMagazineBoxRifle
   components:
   - type: BallisticAmmoProvider
+    soundRack:
+      path: /Audio/Weapons/Guns/MagOut/revolver_magout.ogg
     mayTransfer: true
     whitelist:
       tags:
@@ -107,4 +109,3 @@
     - state: mag-1
       map: ["enum.GunVisualLayers.Mag"]
     - state: uranium
-
