@@ -396,12 +396,10 @@ public sealed partial class ShuttleMapControl : BaseShuttleControl
 
         foreach (var (color, sendStrings) in _strings)
         {
-            var adjustedColor = Color.FromSrgb(color);
-
             foreach (var (gridUiPos, iffText) in sendStrings)
             {
                 var textWidth = handle.GetDimensions(_font, iffText, 1f);
-                handle.DrawString(_font, gridUiPos + textWidth with { X = -textWidth.X / 2f, Y = textWidth.Y * UIScale }, iffText, adjustedColor);
+                handle.DrawString(_font, gridUiPos + textWidth with { X = -textWidth.X / 2f, Y = textWidth.Y * UIScale }, iffText, color);
             }
         }
 

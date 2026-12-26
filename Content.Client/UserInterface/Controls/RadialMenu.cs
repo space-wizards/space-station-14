@@ -451,14 +451,10 @@ public class RadialMenuButtonWithSector : RadialMenuButton, IRadialMenuItemWithS
     public const string StylePropertySeparatorColor = "radial-menu-separator-color";
 
     private Color ActualBackgroundColor =>
-        Color.ToSrgb(
-            StylePropertyDefault(StylePropertyBackgroundColor, new Color())
-        );
+        StylePropertyDefault(StylePropertyBackgroundColor, new Color());
 
     private Color ActualBorderColor =>
-        Color.ToSrgb(
-            StylePropertyDefault(StylePropertyBorderColor, new Color())
-        );
+        StylePropertyDefault(StylePropertyBorderColor, new Color());
 
     /// <summary>
     /// Color for separator lines between radial button segments (<see cref="ActualBackgroundColor"/>

@@ -16,8 +16,8 @@ public sealed partial class CrewMonitoringNavMapControl : NavMapControl
     public CrewMonitoringNavMapControl() : base()
     {
         WallColor = new Color(192, 122, 196);
-        TileColor = new(71, 42, 72);
-        BackgroundColor = Color.FromSrgb(TileColor.WithAlpha(BackgroundOpacity));
+        TileColor = new(16, 6, 17);
+        BackgroundColor = TileColor.WithAlpha(BackgroundOpacity);
 
         _trackedEntityLabel = new Label
         {
