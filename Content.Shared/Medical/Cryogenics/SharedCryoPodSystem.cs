@@ -194,6 +194,7 @@ public abstract partial class SharedCryoPodSystem : EntitySystem
         {
             EnsureComp<ActiveCryoPodComponent>(ent);
             ent.Comp.NextInjectionTime = Timing.CurTime + ent.Comp.BeakerTransferTime;
+            ent.Comp.NextUiUpdateTime = Timing.CurTime + ent.Comp.UiUpdateInterval;
             Dirty(ent);
         }
         else

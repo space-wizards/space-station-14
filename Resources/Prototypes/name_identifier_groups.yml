@@ -63,6 +63,12 @@
   maxValue: 999
 
 - type: nameIdentifierGroup
+  id: FultonBeacons
+  format: name-identifier-format-fulton-beacon
+  minValue: 0
+  maxValue: 999
+
+- type: nameIdentifierGroup
   id: AdjectivePrefix
   identifierDataset: Adjectives
   prefix: true

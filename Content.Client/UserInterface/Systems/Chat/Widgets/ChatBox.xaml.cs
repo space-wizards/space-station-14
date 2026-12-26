@@ -187,6 +187,7 @@ public partial class ChatBox : UIWidget, IEntityLinkClickHandler
         {
             ChatInput.Input.ReleaseKeyboardFocus();
             ChatInput.Input.Clear();
+            _controller.UpdateSelectedChannel(this);
             args.Handle();
             return;
         }
@@ -212,18 +213,27 @@ public partial class ChatBox : UIWidget, IEntityLinkClickHandler
 
         // Warn typing indicator about change
         _controller.NotifyChatTextChange();
+
+        // Update the typing preview speech bubble above character's head.
+        _controller.UpdateTypingPreview(this);
     }
 
     private void OnFocusEnter(LineEditEventArgs args)
     {
         // Warn typing indicator about focus
         _controller.NotifyChatFocus(true);
+
+        // Update the typing preview speech bubble above character's head.
+        _controller.UpdateTypingPreview(this);
     }
 
     private void OnFocusExit(LineEditEventArgs args)
     {
         // Warn typing indicator about focus
         _controller.NotifyChatFocus(false);
+
+        // Remove the typing preview when the chat box loses focus
+        _controller.ClearTypingPreview();
     }
 
     protected override void Dispose(bool disposing)

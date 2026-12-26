@@ -96,7 +96,7 @@
     deviceNetId: Wireless
     receiveFrequencyId: Mothership
     transmitFrequencyId: Mothership
-  - type: WirelessNetworkConnection
+  - type: WirelessNetwork
     range: 10000 # mothership can see them from very far
   - type: WiresPanel
   - type: ActivatableUI
@@ -134,7 +134,7 @@
     - Laugh
   - type: Vocal
     emoteSounds: UnisexSiliconXenoborg
-    wilhelmProbability: 0
+    specialScreamProbability: 0
   - type: IntrinsicRadioReceiver
   - type: IntrinsicRadioTransmitter
     channels:
