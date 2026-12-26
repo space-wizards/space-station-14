@@ -47,7 +47,7 @@
                 </PanelContainer>
                 <Button Name="ChamberEjectButton" Text="{Loc grinder-menu-chamber-content-box-button}" StyleClasses="negative" />
             </BoxContainer>
-            <controls:Separator Orientation="Vertical" Margin="0 5" />
+            <TextureRect Name="FlowArrow" TexturePath="/Textures/Interface/Default/filled_right_arrow.svg.192dpi.png" SetSize="16 16" VerticalAlignment="Center" Stretch="KeepAspectCentered" />
             <BoxContainer Orientation="Vertical" HorizontalExpand="True" Margin="8 3 8 8" SizeFlagsStretchRatio="2">
                 <controls:StripeBack>
                     <Label Text="{Loc grinder-menu-beaker-content-box-label}" StyleClasses="LabelHeading" HorizontalAlignment="Center" Margin="10 0" />
