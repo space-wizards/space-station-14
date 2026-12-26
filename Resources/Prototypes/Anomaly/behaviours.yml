@@ -237,9 +237,18 @@
     prob: 1
   - type: AnomalyCriticalInstability
     announcementText: anomaly-behavior-critical-instability-announcement
+    setNextPulseTo: 2m
   - type: SecretDataAnomaly
     secret:
     - ParticleTransformation
     - ParticleContainment
     - ParticleUnstable
     - ParticleDanger
+
+  - type: anomalyBehaviour
+    id: CritifcalInstabilityForNew
+    parent: CritifcalInstability
+    components:
+    - type: AnomalyCriticalInstability
+      announcementText: anomaly-behavior-critical-instability-announcement
+      setNextPulseTo: 4m

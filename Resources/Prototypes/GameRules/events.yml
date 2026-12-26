@@ -24,6 +24,7 @@
     - id: SpiderSpawnHorde
     - id: VendorMalfunction
     - id: VentClog
+    - id: AnomalyCriticalDestabilization
 
 - type: entityTable
   id: BasicAntagEventsTable
@@ -687,7 +688,9 @@
     cost: 75
   - type: AnomalyForceBehaviourRule
     anomalyCount: 1
-    behaviourToSet: CritifcalInstability
+    behaviourToSetForExistingAnomalies: CritifcalInstability
+    behaviourToSetForNewAnomalies: CritifcalInstabilityForNew
+
 
 - type: entity
   id: GreytideVirus

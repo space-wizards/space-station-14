@@ -36,6 +36,41 @@
     offset: 0.15 # not to put it higher. The anomaly sychnronizer looks for anomalies within this radius, and if the radius is higher, the anomaly can be attracted from a neighboring tile.
 
 - type: entity
+  id: RandomAnomalyWithoutInjectorSpawner
+  name: random anomaly spawner that excludes anomaly infections
+  parent: MarkerBase
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: Structures/Specific/anomaly.rsi
+      state: anom1
+  - type: EntityTableSpawner
+    table: !type:GroupSelector
+      children:
+      - !type:GroupSelector
+        weight: 7
+        children:
+        - id: AnomalyPyroclastic
+        - id: AnomalyGravity
+        - id: AnomalyElectricity
+        - id: AnomalyFlesh
+        - id: AnomalyBluespace
+        - id: AnomalyIce
+        - !type:NestedSelector
+          tableId: RandomRockAnomalyTable
+        - id: AnomalyLiquid
+        - id: AnomalyFlora
+        - id: AnomalyShadow
+        - id: AnomalyTech
+        - id: AnomalySanta
+          conditions:
+          - !type:HolidayCondition
+            holiday: FestiveSeason
+    offset: 0.15 # not to put it higher. The anomaly sychnronizer looks for anomalies within this radius, and if the radius is higher, the anomaly can be attracted from a neighboring tile.
+
+
+- type: entity
   id: RandomRockAnomalySpawner
   name: random rock anomaly spawner
   parent: MarkerBase

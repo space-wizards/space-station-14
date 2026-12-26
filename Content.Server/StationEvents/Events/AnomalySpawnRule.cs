@@ -56,7 +56,7 @@ public sealed partial class AnomalySpawnRule : StationEventSystem<AnomalySpawnRu
         var list = new List<EntityUid>();
         for (var i = 0; i < amountToSpawn; i++)
         {
-            var result = _anomaly.SpawnOnRandomGridLocation(grid.Value, prototype);
+            var result = _anomaly.SpawnOnRandomGridLocation(grid.Value, prototype); // TODO: need to spawn not entity by proto, use EntityTable stuff!
             if (result.HasValue)
                 list.Add(result.Value);
         }

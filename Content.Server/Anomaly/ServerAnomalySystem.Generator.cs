@@ -84,10 +84,10 @@ public sealed partial class ServerAnomalySystem
         UpdateGeneratorUi((uid, component));
     }
 
-    public void SpawnOnRandomGridLocation(EntityUid grid, string toSpawn)
+    public EntityUid? SpawnOnRandomGridLocation(EntityUid grid, string toSpawn)
     {
         if (!TryComp<MapGridComponent>(grid, out var gridComp))
-            return;
+            return null;
 
         var xform = Transform(grid);
 
@@ -152,7 +152,7 @@ public sealed partial class ServerAnomalySystem
             break;
         }
 
-        Spawn(toSpawn, targetCoords);
+        return Spawn(toSpawn, targetCoords);
     }
 
     [SubscribeLocalEvent]
