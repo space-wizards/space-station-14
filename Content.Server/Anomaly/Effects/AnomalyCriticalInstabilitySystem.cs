@@ -19,11 +19,14 @@ public sealed partial class AnomalyCriticalInstabilitySystem : EntitySystem
     [Dependency] private NavMapSystem _navMap = default!;
     [Dependency] private SharedJitteringSystem _jitter = default!;
 
+    [Dependency] private EntityQuery<AnomalyComponent> _anomalyQuery;
+    [Dependency] private EntityQuery<AnomalousParticleComponent> _anomalyParticleQuery;
+
     /// <summary> Resets pulse time, adds jittering, sends notification through comms </summary>
     [SubscribeLocalEvent]
     private void OnInit(Entity<AnomalyCriticalInstabilityComponent> ent, ref MapInitEvent args)
     {
-        if (!TryComp<AnomalyComponent>(ent, out var anomalyComp))
+        if (!_anomalyQuery.TryComp(ent, out var anomalyComp))
             return;
 
         _anomaly.ChangeAnomalyStability(ent, ent.Comp.StabilityChangeOnInit);
@@ -48,7 +51,7 @@ public sealed partial class AnomalyCriticalInstabilitySystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnShutdown(Entity<AnomalyCriticalInstabilityComponent> ent, ref ComponentShutdown args)
     {
-        if (!TryComp<AnomalyComponent>(ent, out var anomalyComp))
+        if (!_anomalyQuery.TryComp(ent, out var anomalyComp))
             return;
 
         RemComp<JitteringComponent>(ent);
@@ -64,33 +67,42 @@ public sealed partial class AnomalyCriticalInstabilitySystem : EntitySystem
         _anomaly.StartSupercriticalEvent(ent.Owner);
     }
 
-    /// <summary> If stabilization allowed - remove this behaviour. </summary>
+    /// <summary> If stabilized - remove behaviour. </summary>
     [SubscribeLocalEvent]
     private void OnStabilityChange(Entity<AnomalyCriticalInstabilityComponent> ent, ref AnomalyStabilityChangedEvent args)
     {
-        if (!ent.Comp.AllowStabilizationParticles)
+        // if we already marked as removed - do nothing
+        if (ent.Comp.LifeStage != ComponentLifeStage.Running)
             return;
 
         // Stability is ranging from 0 to 1, where 0 is unstable and 1 is stable, so until we lower past middle - we are still in danger.
-        if (!TryComp<AnomalyComponent>(args.Anomaly, out var anomalyComp) || args.Stability > 0.5)
+        if (!_anomalyQuery.TryComp(args.Anomaly, out var anomalyComp) || args.Stability > anomalyComp.GrowthThreshold)
             return;
 
-        _anomaly.SetBehavior((ent, anomalyComp), null);
+        _anomaly.SetRandomBehaviour((ent, anomalyComp));
     }
 
-    /// <summary> If stabilization is not allowed and particle stabilizes - cancel particle effect. </summary>
+    /// <summary> If particle transforms - increment transformation possibility. </summary>
     [SubscribeLocalEvent]
-    private void OnAffectedByParticleAttempt(Entity<AnomalyCriticalInstabilityComponent> ent, ref AnomalyParticleAffectAttemptEvent args)
+    private void OnBeforeAffectedByParticle(Entity<AnomalyCriticalInstabilityComponent> ent, ref BeforeAnomalyParticleAffectEvent args)
     {
-        if (ent.Comp.AllowStabilizationParticles
-            || TryComp(args.Particle, out AnomalousParticleComponent? particle)
-            && !(particle.DestabilzingOverride || TryComp(args.Anomaly, out AnomalyComponent? anomaly)
-                && particle.ParticleType == anomaly.DestabilizingParticleType))
+        if (!_anomalyParticleQuery.TryComp(args.Particle, out var particle)
+            || !_anomalyQuery.TryComp(args.Anomaly, out var anomaly))
         {
             return;
         }
 
-        args = args with { Cancelled = true };
+        if (_anomaly.IsTransformationParticle((ent, anomaly), particle))
+        {
+            ent.Comp.CurrentTransformationHits++;
+            if (anomaly.Continuity < 1f)
+            {
+                var additionalContinuityPerHit
+                    = (1f - anomaly.InitialContinuity) / ent.Comp.HitsRequiredToGuaranteedTransformation;
+                var newValue = anomaly.InitialContinuity + additionalContinuityPerHit * ent.Comp.CurrentTransformationHits;
+                _anomaly.SetContinuity(ent, anomaly, newValue);
+            }
+        }
     }
 
     private void SendNotification(Entity<AnomalyCriticalInstabilityComponent> ent, LocId announcementLoc, ProtoId<RadioChannelPrototype> channel)
@@ -118,5 +130,6 @@ public sealed partial class AnomalyCriticalInstabilitySystem : EntitySystem
         // and if it was due to particle - we will force it down to 0, which is bad but oh well...
         _anomaly.SetAnomalyStability(ent, anomalyComp, anomalyComp.GrowthThreshold);
         _anomaly.RefreshPulseTimer(ent, anomalyComp);
+        _anomaly.ResetContinuity(ent, anomalyComp);
     }
 }

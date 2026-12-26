@@ -11,6 +11,7 @@ using Content.Shared.Anomaly.Prototypes;
 using Content.Shared.Random;
 using Content.Shared.Random.Helpers;
 using Content.Shared.Station.Systems;
+using JetBrains.Annotations;
 using Robust.Server.GameObjects;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Configuration;
@@ -52,7 +53,8 @@ public sealed partial class ServerAnomalySystem : AnomalySystem
         ChangeAnomalySeverity(anomaly, Random.NextFloat(anomaly.Comp.InitialSeverityRange.Item1, anomaly.Comp.InitialSeverityRange.Item2), anomaly.Comp);
 
         ShuffleParticlesEffect(anomaly);
-        anomaly.Comp.Continuity = _random.NextFloat(anomaly.Comp.MinContituty, anomaly.Comp.MaxContituty);
+        anomaly.Comp.Continuity = _random.NextFloat(anomaly.Comp.MinContinuity, anomaly.Comp.MaxContinuity);
+        anomaly.Comp.InitialContinuity = anomaly.Comp.Continuity;
         SetBehavior(anomaly, GetRandomBehavior());
     }
 
@@ -86,7 +88,7 @@ public sealed partial class ServerAnomalySystem : AnomalySystem
         if (args.OtherFixtureId != particle.FixtureId)
             return;
 
-        var attempt = new AnomalyParticleAffectAttemptEvent(anomaly, args.OtherEntity, particle.ParticleType);
+        var attempt = new BeforeAnomalyParticleAffectEvent(anomaly, args.OtherEntity, particle.ParticleType);
         RaiseLocalEvent(anomaly, ref attempt);
         if (attempt.Cancelled)
             return;
@@ -100,24 +102,24 @@ public sealed partial class ServerAnomalySystem : AnomalySystem
         // small function to randomize because it's easier to read like this
         float VaryValue(float v) => v * behaviorMod * Random.NextFloat(MinParticleVariation, MaxParticleVariation);
 
-        if (particle.ParticleType == anomaly.Comp.DestabilizingParticleType || particle.DestabilzingOverride)
+        if (IsDestabilizationParticle(anomaly, particle))
         {
             ChangeAnomalyStability(anomaly, VaryValue(particle.StabilityPerDestabilizingHit), anomaly.Comp);
         }
-        if (particle.ParticleType == anomaly.Comp.SeverityParticleType || particle.SeverityOverride)
+        if (IsSeverityParticle(anomaly, particle))
         {
             ChangeAnomalySeverity(anomaly, VaryValue(particle.SeverityPerSeverityHit), anomaly.Comp);
         }
-        if (particle.ParticleType == anomaly.Comp.WeakeningParticleType || particle.WeakeningOverride)
+        if (IsWeakeningParticle(anomaly, particle))
         {
             ChangeAnomalyHealth(anomaly, VaryValue(particle.HealthPerWeakeningeHit), anomaly.Comp);
             ChangeAnomalyStability(anomaly, VaryValue(particle.StabilityPerWeakeningeHit), anomaly.Comp);
         }
-        if (particle.ParticleType == anomaly.Comp.TransformationParticleType || particle.TransmutationOverride)
+        if (IsTransformationParticle(anomaly, particle))
         {
             ChangeAnomalySeverity(anomaly, VaryValue(particle.SeverityPerSeverityHit), anomaly.Comp);
             if (_random.Prob(anomaly.Comp.Continuity))
-                SetBehavior(anomaly, GetRandomBehavior());
+                SetRandomBehaviour(anomaly);
         }
 
         var ev = new AnomalyAffectedByParticleEvent(anomaly, args.OtherEntity);
@@ -125,10 +127,59 @@ public sealed partial class ServerAnomalySystem : AnomalySystem
     }
 
     /// <summary>
+    /// Sets <see cref="AnomalyComponent.CurrentBehavior"/> to random behaviour.
+    /// </summary>
+    [PublicAPI]
+    public void SetRandomBehaviour(Entity<AnomalyComponent> anomaly)
+    {
+        SetBehavior(anomaly, GetRandomBehavior());
+    }
+
+    /// <summary> Checks if provided particle should provide transformation effect on artifact. </summary>
+    [PublicAPI]
+    public bool IsTransformationParticle(Entity<AnomalyComponent> anomaly, AnomalousParticleComponent particle)
+    {
+        return particle.ParticleType == anomaly.Comp.TransformationParticleType || particle.TransmutationOverride;
+    }
+
+    /// <summary> Checks if provided particle should provide weakening effect on artifact. </summary>
+    [PublicAPI]
+    public bool IsWeakeningParticle(Entity<AnomalyComponent> anomaly, AnomalousParticleComponent particle)
+    {
+        return particle.ParticleType == anomaly.Comp.WeakeningParticleType || particle.WeakeningOverride;
+    }
+
+    /// <summary> Checks if provided particle should provide severity increasing effect on artifact. </summary>
+    [PublicAPI]
+    public bool IsSeverityParticle(Entity<AnomalyComponent> anomaly, AnomalousParticleComponent particle)
+    {
+        return particle.ParticleType == anomaly.Comp.SeverityParticleType || particle.SeverityOverride;
+    }
+
+    /// <summary> Checks if provided particle should provide destabilization effect on artifact. </summary>
+    [PublicAPI]
+    public bool IsDestabilizationParticle(Entity<AnomalyComponent> anomaly, AnomalousParticleComponent particle)
+    {
+        return particle.ParticleType == anomaly.Comp.DestabilizingParticleType || particle.DestabilzingOverride;
+    }
+
+    /// <summary>
+    /// Sets continuity to provided value (clamped between min and max values that anomaly allows). </summary>
+    public void SetContinuity(EntityUid ent, AnomalyComponent anomalyComp, float continuity)
+    {
+        anomalyComp.Continuity =
+            MathHelper.Clamp(continuity, anomalyComp.MinContinuity, anomalyComp.MaxContinuity);
+    }
+
+    /// <summary> Resets the continuity value of the specified anomaly to its initial state. </summary>
+    public void ResetContinuity(EntityUid ent, AnomalyComponent anomalyComp)
+    {
+        anomalyComp.Continuity = anomalyComp.InitialContinuity;
+    }
+
+    /// <summary>
     /// Gets the amount of research points generated per second for an anomaly.
     /// </summary>
-    /// <param name="anomaly"></param>
-    /// <param name="component"></param>
     /// <returns>The amount of points</returns>
     public int GetAnomalyPointValue(EntityUid anomaly, AnomalyComponent? component = null)
     {

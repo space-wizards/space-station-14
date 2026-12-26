@@ -239,16 +239,21 @@ public sealed partial class AnomalyComponent : Component
     public float Continuity = 0f;
 
     /// <summary>
-    /// Minimum contituty probability chance, that can be selected by anomaly on MapInit
+    /// <see cref="Continuity"/> value that gets set on anomaly init. Used to reset it to base value if needed.
     /// </summary>
-    [DataField]
-    public float MinContituty = 0.1f;
+    public float InitialContinuity;
 
     /// <summary>
-    /// Maximum contituty probability chance, that can be selected by anomaly on MapInit
+    /// Minimum <see cref="Continuity"/>  probability chance, that can be selected by anomaly on MapInit
     /// </summary>
     [DataField]
-    public float MaxContituty = 1.0f;
+    public float MinContinuity = 0.1f;
+
+    /// <summary>
+    /// Maximum <see cref="Continuity"/> probability chance, that can be selected by anomaly on MapInit.
+    /// </summary>
+    [DataField]
+    public float MaxContinuity = 1.0f;
 
     #endregion
 
@@ -302,13 +307,13 @@ public readonly record struct AnomalyShutdownEvent(EntityUid Anomaly, bool Super
 [ByRefEvent]
 public readonly record struct AnomalySeverityChangedEvent(EntityUid Anomaly, float Stability, float Severity);
 
-/// <summary> Attempt to get anomaly affected by particle. </summary>
+/// <summary> Raised before anomaly affected by particle can cancel interaction. </summary>
 /// <param name="Anomaly"> Anomaly entity for which we try to change stability. </param>
 /// <param name="Particle"> Particle entity that tries to interact. </param>
 /// <param name="ParticleType"> Type of particles that were used. </param>
 /// <param name="Cancelled"> Has attempt failed? </param>
 [ByRefEvent]
-public readonly record struct AnomalyParticleAffectAttemptEvent(
+public readonly record struct BeforeAnomalyParticleAffectEvent(
     EntityUid Anomaly,
     EntityUid Particle,
     AnomalousParticleType ParticleType,
