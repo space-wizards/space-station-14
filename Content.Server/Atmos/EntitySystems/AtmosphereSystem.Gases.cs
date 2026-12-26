@@ -10,7 +10,7 @@ namespace Content.Server.Atmos.EntitySystems
 {
     public sealed partial class AtmosphereSystem
     {
-        [Robust.Shared.IoC.DependencyAttribute] private readonly GenericGasReactionSystem _reaction = default!;
+        [Robust.Shared.IoC.DependencyAttribute] private GenericGasReactionSystem _reaction = default!;
 
         private GasReactionPrototype[] _gasReactions = [];
 

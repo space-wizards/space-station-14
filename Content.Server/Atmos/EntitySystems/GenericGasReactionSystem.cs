@@ -6,7 +6,7 @@ using Content.Shared.Atmos;
 
 namespace Content.Server.Atmos.EntitySystems;
 
-public sealed class GenericGasReactionSystem : EntitySystem
+public sealed partial class GenericGasReactionSystem : EntitySystem
 {
     // Extremely high temperatures cause numerical instability with exp(-Ea/RT), so cap it.
     const float MaxTemperature = 1500f;
@@ -15,7 +15,7 @@ public sealed class GenericGasReactionSystem : EntitySystem
     // that don't conserve reltol * TotalMoles mass and fall back to the backup solver.
     const float reltol = 1e-1f;
 
-    [Dependency] private readonly AtmosphereSystem _atmosphere = default!;
+    [Dependency] private AtmosphereSystem _atmosphere = default!;
 
     private float LimExp(float x)
     {
