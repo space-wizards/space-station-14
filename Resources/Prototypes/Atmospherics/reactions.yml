@@ -12,7 +12,7 @@
   id: TritiumFire
   priority: -2
   minimumTemperature: 373.149 # Same as Atmospherics.FireMinimumTemperatureToExist
-  enthalpy: 284000
+  enthalpy: 100000
   reactants:
     Tritium: 2
     Oxygen: 1
