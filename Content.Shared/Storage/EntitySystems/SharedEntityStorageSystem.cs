@@ -416,7 +416,7 @@ public abstract partial class SharedEntityStorageSystem : EntitySystem
 
     public bool CanOpen(EntityUid user, EntityUid target, bool silent = false, EntityStorageComponent? component = null, bool requireHandsOverride = false)
     {
-        if (!Resolve(target, ref component))
+        if (!Resolve(target, ref component, logMissing: false))
             return false;
 
         if (!component.Contents.Contains(user) &&

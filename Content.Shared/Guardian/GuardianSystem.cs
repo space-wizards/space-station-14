@@ -47,7 +47,7 @@ public sealed partial class GuardianSystem : EntitySystem
 
         _container.Remove(ent.Owner, hostComponent.GuardianContainer);
         hostComponent.HostedGuardian = null;
-        PredictedDel(hostComponent.ActionEntity);
+        Del(hostComponent.ActionEntity);
         hostComponent.ActionEntity = null;
         ent.Comp.Host = null;
 
@@ -107,6 +107,11 @@ public sealed partial class GuardianSystem : EntitySystem
     private void OnHostInit(Entity<GuardianHostComponent> ent, ref ComponentInit args)
     {
         ent.Comp.GuardianContainer = _container.EnsureContainer<ContainerSlot>(ent.Owner, "GuardianContainer");
+    }
+
+    [SubscribeLocalEvent]
+    private void OnHostMapInit(Entity<GuardianHostComponent> ent, ref MapInitEvent args)
+    {
         _action.AddAction(ent.Owner, ref ent.Comp.ActionEntity, ent.Comp.Action);
     }
 
@@ -122,7 +127,7 @@ public sealed partial class GuardianSystem : EntitySystem
 
         QueueDel(guardian);
         ent.Comp.HostedGuardian = null;
-        PredictedDel(ent.Comp.ActionEntity);
+        Del(ent.Comp.ActionEntity);
         ent.Comp.ActionEntity = null;
         Dirty(ent);
     }
@@ -271,7 +276,7 @@ public sealed partial class GuardianSystem : EntitySystem
         else
         {
             Log.Error($"Tried to spawn a guardian that doesn't have {nameof(GuardianComponent)}");
-            PredictedDel(guardian);
+            Del(guardian);
         }
 
         Dirty(ent);

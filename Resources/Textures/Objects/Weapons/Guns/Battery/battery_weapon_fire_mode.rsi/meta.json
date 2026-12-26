@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "license": "CC0-1.0",
+  "copyright": "sprites done by @ketufaispikinut (sword-cat)",
+  "size": {
+    "x": 32,
+    "y": 32
+	},
+	"states": [
+		{
+			"name": "delta-particle"
+		},
+        {
+			"name": "sigma-particle"
+		},
+        {
+			"name": "zeta-particle"
+		},
+        {
+			"name": "epsilon-particle"
+		},
+        {
+			"name": "omega-particle"
+		}
+	]
+}

@@ -1,7 +1,9 @@
+using Content.Shared.DeviceLinking;
 using Content.Shared.Weapons.Ranged.Systems;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
+using Robust.Shared.Utility;
 
 namespace Content.Shared.Weapons.Ranged.Components;
 
@@ -10,22 +12,27 @@ namespace Content.Shared.Weapons.Ranged.Components;
 /// </summary>
 [RegisterComponent, NetworkedComponent]
 [Access(typeof(BatteryWeaponFireModesSystem))]
-[AutoGenerateComponentState]
+[AutoGenerateComponentState(raiseAfterAutoHandleState: true)]
 public sealed partial class BatteryWeaponFireModesComponent : Component
 {
     /// <summary>
     /// A list of the different firing modes the weapon can switch between
     /// </summary>
     [DataField(required: true)]
-    [AutoNetworkedField]
     public List<BatteryWeaponFireMode> FireModes = new();
 
     /// <summary>
-    /// The currently selected firing mode
+    /// The currently selected firing mode (index in <see cref="FireModes"/>).
     /// </summary>
     [DataField]
     [AutoNetworkedField]
     public int CurrentFireMode;
+
+    /// <summary>
+    /// Map of signal ports to entity prototype IDs of the entity that will be fired.
+    /// </summary>
+    [DataField]
+    public Dictionary<ProtoId<SinkPortPrototype>, EntProtoId> SetTypePorts = new();
 }
 
 [DataDefinition, Serializable, NetSerializable]
@@ -36,6 +43,12 @@ public sealed partial class BatteryWeaponFireMode
     /// </summary>
     [DataField("proto", required: true)]
     public EntProtoId Prototype = default!;
+
+    /// <summary>
+    /// Icon that can represent mode in UI.
+    /// </summary>
+    [DataField]
+    public SpriteSpecifier ModeIcon;
 
     /// <summary>
     /// The battery cost to fire the projectile associated with this firing mode
@@ -54,4 +67,14 @@ public sealed partial class BatteryWeaponFireMode
 public enum BatteryWeaponFireModeVisuals : byte
 {
     State
+}
+
+/// <summary>
+/// Message for changing battery weapon fire mode.
+/// Uses index of mode in <see cref="BatteryWeaponFireModesComponent.FireModes"/>.
+/// </summary>
+[Serializable, NetSerializable]
+public sealed class BatteryWeaponFireModeChangeMessage : BoundUserInterfaceMessage
+{
+    public int ModeIndex { get; set; }
 }
