@@ -236,7 +236,9 @@ public sealed partial class ServerAnomalySystem : AnomalySystem
         msg.PushNewline();
 
         //Stability
-        if (secret != null && secret.Secret.Contains(AnomalySecretData.Stability) && !component.IgnoreSecret)
+        if (HasComp<AnomalySabotagedComponent>(anomaly) && !component.IgnoreSecret)
+            msg.AddMarkupOrThrow(Loc.GetString("anomaly-scanner-stability-medium"));
+        else if (secret != null && secret.Secret.Contains(AnomalySecretData.Stability) && !component.IgnoreSecret)
             msg.AddMarkupOrThrow(Loc.GetString("anomaly-scanner-stability-unknown"));
         else
         {
@@ -249,8 +251,12 @@ public sealed partial class ServerAnomalySystem : AnomalySystem
                 stateLoc = Loc.GetString("anomaly-scanner-stability-medium");
 
             if (secret != null && secret.Secret.Contains(AnomalySecretData.Stability))
+            {
                 stateLoc += " " + Loc.GetString("anomaly-secret-admin");
-
+            } else if (HasComp<AnomalySabotagedComponent>(anomaly))
+            {
+                stateLoc += " " + Loc.GetString("anomaly-sabotage-admin");
+            }
             msg.AddMarkupOrThrow(stateLoc);
         }
         msg.PushNewline();

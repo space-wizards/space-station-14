@@ -96,3 +96,4 @@ anomaly-behavior-fast = [color=crimson]The pulsation frequency is strongly incre
 anomaly-behavior-strenght = [color=crimson]The pulsation power is significantly increased.[/color]
 anomaly-behavior-moving = [color=crimson]Coordinate instability was detected.[/color]
 anomaly-secret-admin = [color=red](ERROR)[/color]
+anomaly-sabotage-admin = [color=forestgreen](Stable)[/color]
