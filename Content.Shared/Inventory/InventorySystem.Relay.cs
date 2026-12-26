@@ -38,7 +38,7 @@ using Content.Shared.VoiceMask;
 using Content.Shared.Waypointer.Events;
 using Content.Shared.Weapons.Ranged.Events;
 using Content.Shared.Wieldable;
-using Content.Shared.Zombies;
+using Content.Shared.Zombies.Components;
 
 namespace Content.Shared.Inventory;
 

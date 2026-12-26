@@ -12,7 +12,7 @@ using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
-namespace Content.Shared.Zombies;
+namespace Content.Shared.Zombies.Components;
 
 [RegisterComponent, NetworkedComponent]
 public sealed partial class ZombieComponent : Component

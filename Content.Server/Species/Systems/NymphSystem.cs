@@ -1,9 +1,10 @@
 using Content.Server.Mind;
 using Content.Server.Zombies;
+using Content.Server.Zombies.Systems;
 using Content.Shared.Body;
 using Content.Shared.Species.Components;
 using Content.Shared.Whitelist;
-using Content.Shared.Zombies;
+using Content.Shared.Zombies.Components;
 using Robust.Shared.Prototypes;
 
 namespace Content.Server.Species.Systems;

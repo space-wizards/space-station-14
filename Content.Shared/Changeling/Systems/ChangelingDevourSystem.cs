@@ -17,7 +17,7 @@ using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Store.Components;
 using Content.Shared.Whitelist;
-using Content.Shared.Zombies;
+using Content.Shared.Zombies.Components;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Network;
 

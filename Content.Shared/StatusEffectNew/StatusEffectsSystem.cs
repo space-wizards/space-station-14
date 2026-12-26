@@ -18,21 +18,21 @@ public sealed partial class StatusEffectsSystem : EntitySystem
     [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private EntityWhitelistSystem _whitelist = default!;
 
-    [Dependency] private EntityQuery<StatusEffectContainerComponent> _containerQuery = default!;
-    [Dependency] private EntityQuery<StatusEffectComponent> _effectQuery = default!;
+    [Dependency] private EntityQuery<StatusEffectContainerComponent> _containerQuery;
+    [Dependency] private EntityQuery<StatusEffectComponent> _effectQuery;
+
+    /// <summary>
+    /// A list of status effects to add in the update loop.
+    /// This prevents illegally modifying an enumeration for example,
+    /// when an update loop iterates through status effects and adds one.
+    /// </summary>
+    private List<DeferredStatusEffectData> _deferredAdditions = [];
 
     public override void Initialize()
     {
         base.Initialize();
 
         InitializeRelay();
-
-        SubscribeLocalEvent<StatusEffectContainerComponent, ComponentInit>(OnStatusContainerInit);
-        SubscribeLocalEvent<StatusEffectContainerComponent, ComponentShutdown>(OnStatusContainerShutdown);
-        SubscribeLocalEvent<StatusEffectContainerComponent, EntInsertedIntoContainerMessage>(OnEntityInserted);
-        SubscribeLocalEvent<StatusEffectContainerComponent, EntRemovedFromContainerMessage>(OnEntityRemoved);
-
-        SubscribeLocalEvent<RejuvenateRemovedStatusEffectComponent, StatusEffectRelayedEvent<RejuvenateEvent>>(OnRejuvenate);
     }
 
     public override void Update(float frameTime)
@@ -55,8 +55,19 @@ public sealed partial class StatusEffectsSystem : EntitySystem
 
             QueueDel(ent);
         }
+
+        foreach (var effectToAdd in _deferredAdditions)
+        {
+            TrySetStatusEffectDuration(effectToAdd.Target,
+                effectToAdd.Data.StatusEffect,
+                effectToAdd.Data.Duration,
+                effectToAdd.Data.Delay);
+        }
+
+        _deferredAdditions.Clear();
     }
 
+    [SubscribeLocalEvent]
     private void OnStatusContainerInit(Entity<StatusEffectContainerComponent> ent, ref ComponentInit args)
     {
         ent.Comp.ActiveStatusEffects =
@@ -66,12 +77,14 @@ public sealed partial class StatusEffectsSystem : EntitySystem
         ent.Comp.ActiveStatusEffects.OccludesLight = false;
     }
 
+    [SubscribeLocalEvent]
     private void OnStatusContainerShutdown(Entity<StatusEffectContainerComponent> ent, ref ComponentShutdown args)
     {
         if (ent.Comp.ActiveStatusEffects is { } container)
             _container.ShutdownContainer(container);
     }
 
+    [SubscribeLocalEvent]
     private void OnEntityInserted(Entity<StatusEffectContainerComponent> ent, ref EntInsertedIntoContainerMessage args)
     {
         if (_timing.ApplyingState)
@@ -91,6 +104,7 @@ public sealed partial class StatusEffectsSystem : EntitySystem
         }
     }
 
+    [SubscribeLocalEvent]
     private void OnEntityRemoved(Entity<StatusEffectContainerComponent> ent, ref EntRemovedFromContainerMessage args)
     {
         if (args.Container.ID != StatusEffectContainerComponent.ContainerId)
@@ -113,6 +127,7 @@ public sealed partial class StatusEffectsSystem : EntitySystem
         Dirty(args.Entity, statusComp);
     }
 
+    [SubscribeLocalEvent]
     private void OnRejuvenate(Entity<RejuvenateRemovedStatusEffectComponent> ent,
         ref StatusEffectRelayedEvent<RejuvenateEvent> args)
     {
@@ -360,3 +375,18 @@ public record struct StatusEffectEndTimeUpdatedEvent(EntityUid Target, TimeSpan?
 /// <param name="StartTime">The new start time of the status effect, included for convenience.</param>
 [ByRefEvent]
 public record struct StatusEffectStartTimeUpdatedEvent(EntityUid Target, TimeSpan? StartTime);
+
+/// <summary>
+/// A struct storing the data of a status effect.
+/// </summary>
+/// <param name="StatusEffect"> The prototype of the status effect. </param>
+/// <param name="Duration"> The duration of the status effect. If null, it's permanent. </param>
+/// <param name="Delay"> The delay before the status effect starts to work. If null, it immediately starts on application. </param>
+[DataRecord]
+public partial record struct StatusEffectData(EntProtoId StatusEffect, TimeSpan? Duration, TimeSpan? Delay);
+
+/// <summary>
+/// A struct that stores the data for deferred additions of status effects to avoid modifying active enumerations.
+/// </summary>
+/// <param name="Target"> The entity who is gaining the status effect. </param>
+public record struct DeferredStatusEffectData(EntityUid Target, StatusEffectData Data);

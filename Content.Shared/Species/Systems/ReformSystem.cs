@@ -5,7 +5,7 @@ using Content.Shared.Mind;
 using Content.Shared.Popups;
 using Content.Shared.Species.Components;
 using Content.Shared.Stunnable;
-using Content.Shared.Zombies;
+using Content.Shared.Zombies.Events;
 using Robust.Shared.Network;
 using Robust.Shared.Serialization;
 using Robust.Shared.Timing;

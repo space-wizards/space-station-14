@@ -13,6 +13,7 @@ using Content.Server.NPC.Components;
 using Content.Server.NPC.HTN;
 using Content.Server.NPC.Systems;
 using Content.Server.StationEvents.Components;
+using Content.Server.Zombies.Components;
 using Content.Shared.Body;
 using Content.Shared.Body.Components;
 using Content.Shared.CombatMode;
@@ -43,26 +44,28 @@ using Content.Shared.Tag;
 using Content.Shared.Temperature.Components;
 using Content.Shared.Traits.Assorted;
 using Content.Shared.Weapons.Melee;
-using Content.Shared.Zombies;
+using Content.Shared.Zombies.Components;
+using Content.Shared.Zombies.Events;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 
-namespace Content.Server.Zombies;
+namespace Content.Server.Zombies.Systems;
 
 /// <summary>
-///     Handles zombie propagation and inherent zombie traits
+/// Handles zombie propagation and inherent zombie traits
 /// </summary>
 /// <remarks>
-///     Don't Shitcode Open Inside
+/// Don't Shitcode Open Inside
 /// </remarks>
 public sealed partial class ZombieSystem
 {
-    [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private IBanManager _ban = default!;
     [Dependency] private IChatManager _chatMan = default!;
+    [Dependency] private ISharedPlayerManager _player = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedCombatModeSystem _combat = default!;
     [Dependency] private NpcFactionSystem _faction = default!;
     [Dependency] private GhostSystem _ghost = default!;
@@ -76,29 +79,32 @@ public sealed partial class ZombieSystem
     [Dependency] private ReplacementAccentSystem _replacementAccent = default!;
     [Dependency] private NPCSystem _npc = default!;
     [Dependency] private TagSystem _tag = default!;
-    [Dependency] private ISharedPlayerManager _player = default!;
     [Dependency] private BodySystem _body = default!;
     [Dependency] private SharedContainerSystem _containerSystem = default!;
     [Dependency] private StatusEffectsSystem _statusEffects = default!;
     [Dependency] private SharedCuffableSystem _cuffable = default!;
+
+    [Dependency] private EntityQuery<StatusEffectComponent> _statusEffectQuery;
 
     private static readonly ProtoId<TagPrototype> InvalidForGlobalSpawnSpellTag = "InvalidForGlobalSpawnSpell";
     private static readonly ProtoId<TagPrototype> CannotSuicideTag = "CannotSuicide";
     private static readonly ProtoId<NpcFactionPrototype> ZombieFaction = "Zombie";
     private static readonly string MindRoleZombie = "MindRoleZombie";
     private static readonly List<ProtoId<AntagPrototype>> BannableZombiePrototypes = ["Zombie"];
-    private static readonly EntProtoId<StatusEffectComponent> ClumsyZombieStatus = "StatusEffectClumsyZombie";
     internal static readonly HashSet<HumanoidVisualLayers> AdditionalZombieLayers = [HumanoidVisualLayers.Tail, HumanoidVisualLayers.HeadSide, HumanoidVisualLayers.HeadTop, HumanoidVisualLayers.Snout];
 
     /// <summary>
     /// Handles an entity turning into a zombie when they die or go into crit
     /// </summary>
-    private void OnDamageChanged(EntityUid uid, ZombifyOnDeathComponent component, MobStateChangedEvent args)
+    [SubscribeLocalEvent(after: [typeof(HTNSystem)])]
+    private void OnDamageChanged(Entity<ZombifyOnDeathComponent> statusEffect, ref StatusEffectRelayedEvent<MobStateChangedEvent> args)
     {
-        if (args.NewMobState == MobState.Dead)
-        {
-            ZombifyEntity(uid, args.Component);
-        }
+        if (!_statusEffectQuery.TryComp(statusEffect, out var statusEffectComp)
+            || statusEffectComp.AppliedTo is not { } infected
+            || args.Args.NewMobState != MobState.Dead)
+            return;
+
+        ZombifyEntity(infected, args.Args.Component);
     }
 
     /// <summary>
@@ -116,7 +122,7 @@ public sealed partial class ZombieSystem
     /// </remarks>
     public void ZombifyEntity(EntityUid target, MobStateComponent? mobState = null)
     {
-        //Don't zombfiy zombies
+        //Don't zombify zombies
         if (HasComp<ZombieComponent>(target) || HasComp<ZombieImmuneComponent>(target))
             return;
 
@@ -354,16 +360,12 @@ public sealed partial class ZombieSystem
                 _containerSystem.EmptyContainer(handContainer, true);
         }
 
-        // the zombie is now clumsy. it will drop anything handed to it.
-        _statusEffects.TrySetStatusEffectDuration(target, ClumsyZombieStatus);
+        // Add the zombified effect - This also makes them clumsy.
+        _statusEffects.TrySetStatusEffectDurationDeferred(target, ZombifiedStatusEffect);
 
         // Sloth: What the fuck?
         // How long until compregistry lmao.
         RemComp<PullerComponent>(target);
-
-        // No longer waiting to become a zombie:
-        // Requires deferral because this is (probably) the event which called ZombifyEntity in the first place.
-        RemCompDeferred<PendingZombieComponent>(target);
 
         //zombie gamemode stuff
         var ev = new EntityZombifiedEvent(target);
