@@ -5,6 +5,7 @@ namespace Content.Server.NPC.HTN.Preconditions;
 
 /// <summary>
 /// Returns true if the active hand entity has the specified components.
+/// When inverted, returns true if the active hand is empty or the held entity is missing any of the components.
 /// </summary>
 public sealed partial class ActiveHandComponentPrecondition : HTNPrecondition
 {
@@ -28,17 +29,17 @@ public sealed partial class ActiveHandComponentPrecondition : HTNPrecondition
         if (!_handsSystem.TryGetHeldItem(owner, hand, out var entity))
             return Invert;
 
+        var hasAll = true;
+
         foreach (var comp in Components)
         {
-            var hasComp = _entManager.HasComponent(entity, comp.Value.Component.GetType());
-
-            if (!hasComp ||
-                Invert && hasComp)
+            if (!_entManager.HasComponent(entity, comp.Value.Component.GetType()))
             {
-                return false;
+                hasAll = false;
+                break;
             }
         }
 
-        return true;
+        return Invert ? !hasAll : hasAll;
     }
 }
