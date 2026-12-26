@@ -3,6 +3,7 @@ revenant-max-essence-increased = Your max essence has increased!
 
 revenant-not-enough-essence = Not enough essence!
 revenant-in-solid = You cannot use this ability while within a solid object.
+revenant-not-in-space = You cannot use this ability while in space.
 
 revenant-soul-too-powerful = This soul is too strong to harvest!
 revenant-soul-harvested = This soul has already been harvested!
