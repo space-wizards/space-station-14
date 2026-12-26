@@ -91,7 +91,7 @@ public sealed class MicrowaveRecipeTest : InteractionTest
         var server = Pair.Server;
 
         // Spawn the microwave we will use for our recipes.
-        
+
         var targetCoords = SEntMan.GetCoordinates(TargetCoords);
         var microwave = await SpawnAtPosition(MicrowavePrototype, targetCoords);//await SpawnAtPosition(MicrowavePrototype, targetCoords);
         var microwaveString = SEntMan.ToPrettyString(microwave);

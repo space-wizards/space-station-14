@@ -61,6 +61,7 @@ device-address-examine-message = The device's address is {$address}.
 
 # Device net ID names
 device-net-id-private = Private
+device-net-id-global = Global
 device-net-id-wired = Wired
 device-net-id-wireless = Wireless
 device-net-id-apc = Apc

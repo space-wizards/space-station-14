@@ -38,7 +38,8 @@ entities:
       name: NT Evac "spring"
     - type: DeviceNetwork
       transmitFrequencyId: ShuttleTimer
-      deviceNetId: Wireless
+      deviceNets:
+      - Wireless
       deviceLists: [ ]
       configurators: [ ]
     - type: Transform
