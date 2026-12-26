@@ -10,6 +10,7 @@ public sealed partial class CryostorageEntryControl : BoxContainer
 {
     public event Action<string>? SlotRemoveButtonPressed;
     public event Action<string>? HandRemoveButtonPressed;
+    public event Action<string>? StorageRemoveButtonPressed;
 
     public NetEntity Entity;
     public bool LastOpenState;
@@ -25,7 +26,7 @@ public sealed partial class CryostorageEntryControl : BoxContainer
     {
         LastOpenState = Collapsible.BodyVisible;
         Heading.Title = data.PlayerName;
-        Body.Visible = data.ItemSlots.Count != 0 && data.HeldItems.Count != 0;
+        Body.Visible = data.ItemSlots.Count != 0 && data.HeldItems.Count != 0 && data.StoredItems.Count != 0;
 
         ItemsContainer.Children.Clear();
         foreach (var (slotId, slotName, itemName) in data.ItemSlots)
@@ -39,6 +40,13 @@ public sealed partial class CryostorageEntryControl : BoxContainer
         {
             var control = new CryostorageSlotControl(Loc.GetString("cryostorage-ui-filler-hand"), held);
             control.Button.OnPressed += _ => HandRemoveButtonPressed?.Invoke(name);
+            ItemsContainer.AddChild(control);
+        }
+
+        foreach (var name in data.StoredItems)
+        {
+            var control = new CryostorageSlotControl(Loc.GetString("cryostorage-ui-filler-storage"), name);
+            control.Button.OnPressed += _ => StorageRemoveButtonPressed?.Invoke(name);
             ItemsContainer.AddChild(control);
         }
         Collapsible.BodyVisible = LastOpenState;

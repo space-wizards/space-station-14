@@ -5,6 +5,7 @@ cryostorage-ui-window-title = Cryogenic Sleep Unit
 cryostorage-ui-label-slot-name = [bold]{CAPITALIZE($slot)}:[/bold]
 cryostorage-ui-button-remove = Remove
 cryostorage-ui-filler-hand = inhand
+cryostorage-ui-filler-storage = storage
 cryostorage-ui-label-no-bodies = No bodies in cryostorage
 
 cryostorage-popup-access-denied = Access denied!
