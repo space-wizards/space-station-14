@@ -204,6 +204,8 @@
     guides:
     - APE
   - type: Gun
+    minAngle: 0
+    maxAngle: 0
     projectileSpeed: 10
     burstCooldown: 1.4
     burstFireRate: 0.5
