@@ -87,20 +87,21 @@ public sealed partial class FlatpackCreatorMenu : FancyWindow
             return;
         }
 
-        if (_flatpack.TryGetFlatpackResultPrototype(_currentBoard.Value, out var prototype) &&
-            _flatpack.TryGetFlatpackCreationCost(flatpackerEnt, _currentBoard.Value, out var cost))
+        if (!_flatpack.TryGetFlatpackResultPrototype(_currentBoard.Value, out var prototype))
+            return;
+
+        var proto = _prototypeManager.Index<EntityPrototype>(prototype);
+        MachineSprite.SetPrototype(prototype);
+        MachineNameLabel.SetMessage(proto.Name);
+
+        if (_flatpack.TryGetFlatpackCreationCost(flatpackerEnt, _currentBoard.Value, out var cost))
         {
-            var proto = _prototypeManager.Index<EntityPrototype>(prototype);
-            MachineSprite.SetPrototype(prototype);
-            MachineNameLabel.SetMessage(proto.Name);
             CostLabel.SetMarkup(GetCostString(cost));
             CostHeaderLabel.Visible = true;
         }
         else
         {
-            MachineSprite.SetPrototype(NoBoardEffectId);
             CostLabel.SetMarkup(Loc.GetString("flatpacker-ui-board-invalid-label"));
-            MachineNameLabel.SetMessage(string.Empty);
             PackButton.Disabled = true;
         }
     }
