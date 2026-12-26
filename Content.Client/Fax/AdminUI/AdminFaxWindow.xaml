@@ -14,6 +14,9 @@
         <Control MinHeight="5" />
         <LineEdit Name="FromEdit" HorizontalExpand="True" PlaceHolder="{Loc admin-fax-from-placeholder}"></LineEdit>
         <Control MinHeight="5" />
+        <LineEdit Name="PrototypeEdit" HorizontalExpand="True" PlaceHolder="{Loc admin-fax-prototype-placeholder}" ToolTip="{Loc admin-fax-prototype-tooltip}"></LineEdit>
+        <Label Name="PrototypeError" Text="{Loc admin-fax-prototype-invalid}" FontColorOverride="#DD3333" Visible="False" />
+        <Control MinHeight="5" />
         <TextEdit Name="MessageEdit" HorizontalExpand="True" MinHeight="200"></TextEdit>
         <Control MinHeight="5" />
         <BoxContainer Orientation="Horizontal">
