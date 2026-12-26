@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Client.DisplacementMap;
+using Content.Client.Sprite;
 using Content.Shared.Body;
 using Content.Shared.CCVar;
 using Content.Shared.DisplacementMap;
@@ -19,6 +20,7 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
     [Dependency] private DisplacementMapSystem _displacement = default!;
     [Dependency] private MarkingManager _marking = default!;
     [Dependency] private SpriteSystem _sprite = default!;
+    [Dependency] private SpriteDirectionLayeringSystem _spriteDirection = default!;
 
     public override void Initialize()
     {
@@ -246,6 +248,8 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
                 ref numDisplacements,
                 displacement);
         }
+
+        _spriteDirection.DirtyCachedOverrides(target.Owner);
     }
 
     /// <summary>
@@ -280,6 +284,7 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
             markingProto,
             layerData,
             newLayerIndex: spriteLayerIndex + numDisplacements,
+            baseLayerIndex: baseLayerIndex,
             visible: baseLayer.Visible);
 
         UpdateLayerColor(target, markingConfig, markingLayer, spriteLayer);
@@ -319,12 +324,14 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
     /// <param name="markingProto">The marking prototype.</param>
     /// <param name="layerData">The data associated with this layer.</param>
     /// <param name="newLayerIndex">The index that this layer should be found in.</param>
+    /// <param name="baseLayerIndex">The sprite layer index of the base layer to apply the marking to.</param>
     /// <param name="visible">Whether or not this layer should be visible.</param>
     /// <returns>The index of the sprite layer associated with this marking layer.</returns>
     private int EnsureTargetLayer(Entity<SpriteComponent?> target,
         MarkingPrototype markingProto,
         MarkingLayerData layerData,
         int newLayerIndex,
+        int baseLayerIndex,
         bool visible)
     {
         var layerId = layerData.GetLayerID(markingProto.ID);
@@ -332,7 +339,7 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
 
         if (!_sprite.LayerMapTryGet(target, layerId, out var spriteLayer, false))
         {
-            spriteLayer = _sprite.AddLayer(target, sprite, newLayerIndex);
+            spriteLayer = _sprite.AddLayer(target, sprite, newLayerIndex, baseLayerIndex);
             _sprite.LayerMapSet(target, layerId, spriteLayer);
             _sprite.LayerSetSprite(target, layerId, sprite);
             _sprite.LayerSetVisible(target, spriteLayer, visible);
@@ -377,6 +384,8 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
 
             RemoveMarkingSpriteLayers(target, proto);
         }
+
+        _spriteDirection.DirtyCachedOverrides(target.Owner);
     }
 
     /// <summary>
