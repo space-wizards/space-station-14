@@ -3,7 +3,6 @@ using Content.Shared.Traits.Assorted;
 using Robust.Shared.Random;
 using Robust.Client.Player;
 using Robust.Shared.Player;
-using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Timing;
 
@@ -15,6 +14,7 @@ public sealed partial class ParacusiaSystem : SharedParacusiaSystem
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private EntityRelationsSystem _relations = default!;
 
     public override void Initialize()
     {
@@ -43,7 +43,7 @@ public sealed partial class ParacusiaSystem : SharedParacusiaSystem
 
     private void OnPlayerDetach(EntityUid uid, ParacusiaComponent component, LocalPlayerDetachedEvent args)
     {
-        component.Stream = _audio.Stop(component.Stream);
+        _audio.Stop(component.Stream);
     }
 
     private void PlayParacusiaSounds(EntityUid uid)
@@ -60,8 +60,7 @@ public sealed partial class ParacusiaSystem : SharedParacusiaSystem
 
         // Offset position where the sound is played
         var randomOffset =
-            new Vector2
-            (
+            new Vector2(
                 _random.NextFloat(-paracusia.MaxSoundDistance, paracusia.MaxSoundDistance),
                 _random.NextFloat(-paracusia.MaxSoundDistance, paracusia.MaxSoundDistance)
             );
@@ -69,7 +68,6 @@ public sealed partial class ParacusiaSystem : SharedParacusiaSystem
         var newCoords = Transform(uid).Coordinates.Offset(randomOffset);
 
         // Play the sound
-        paracusia.Stream = _audio.PlayStatic(paracusia.Sounds, uid, newCoords)?.Entity;
+        _relations.SetRelation(uid, ref paracusia.Stream, _audio.PlayStatic(paracusia.Sounds, uid, newCoords)?.Entity);
     }
-
 }

@@ -198,6 +198,8 @@ public abstract partial class AnomalySystem : EntitySystem
 
         var ev = new AnomalyShutdownEvent(uid, supercritical);
         RaiseLocalEvent(uid, ref ev, true);
+        if (component.ConnectedVessel != null)
+            RaiseLocalEvent(component.ConnectedVessel.Value, ref ev);
 
         if (Terminating(uid) || _net.IsClient)
             return;
@@ -232,6 +234,8 @@ public abstract partial class AnomalySystem : EntitySystem
 
         var ev = new AnomalyStabilityChangedEvent(uid, component.Stability, component.Severity);
         RaiseLocalEvent(uid, ref ev, true);
+        if (component.ConnectedVessel != null)
+            RaiseLocalEvent(component.ConnectedVessel.Value, ref ev);
     }
 
     /// <summary>

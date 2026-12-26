@@ -26,6 +26,7 @@ public sealed partial class FatExtractorSystem : EntitySystem
     [Dependency] private SatiationSystem _satiation = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private EntityRelationsSystem _relations = default!;
 
     /// <inheritdoc/>
     public override void Initialize()
@@ -79,7 +80,7 @@ public sealed partial class FatExtractorSystem : EntitySystem
 
         component.Processing = true;
         _appearance.SetData(uid, FatExtractorVisuals.Processing, true);
-        component.Stream = _audio.PlayPvs(component.ProcessSound, uid)?.Entity;
+        _relations.SetRelation(uid, ref component.Stream, _audio.PlayPvs(component.ProcessSound, uid)?.Entity);
         component.NextUpdate = _timing.CurTime + component.UpdateTime;
     }
 
@@ -93,7 +94,7 @@ public sealed partial class FatExtractorSystem : EntitySystem
 
         component.Processing = false;
         _appearance.SetData(uid, FatExtractorVisuals.Processing, false);
-        component.Stream = _audio.Stop(component.Stream);
+        _audio.Stop(component.Stream);
     }
 
     public bool TryGetValidOccupant(EntityUid uid,
