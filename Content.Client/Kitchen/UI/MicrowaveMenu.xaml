@@ -35,9 +35,8 @@
                     </PanelContainer.PanelOverride>
                     <controls:SegmentDisplay
                         Name="TimerDisplay"
-                        DigitCount="4"
-                        ShowDecimalPoint="True"
-                        DecimalPosition="2"
+                        InactiveText="88:88"
+                        Text="00:00"
                         MaxHeight="54"
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center"

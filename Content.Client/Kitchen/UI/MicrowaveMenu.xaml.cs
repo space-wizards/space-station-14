@@ -114,7 +114,7 @@ public sealed partial class MicrowaveMenu : FancyWindow
         _lastSecondsUpdate = seconds;
         var minutes = seconds / 60;
         var secs = seconds % 60;
-        TimerDisplay.Value = (int) (minutes * 100 + secs);
+        TimerDisplay.Text = $"{minutes:D2}:{secs:D2}";
     }
 
     protected override void FrameUpdate(FrameEventArgs args)
