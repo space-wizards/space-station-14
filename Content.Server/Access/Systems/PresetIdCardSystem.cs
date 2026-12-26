@@ -1,5 +1,6 @@
 using Content.Server.Access.Components;
 using Content.Server.Station.Systems;
+using Content.Shared.Access.Components
 using Content.Shared.Access.Systems;
 using Content.Shared.GameTicking;
 using Content.Shared.Station.Components;
@@ -77,5 +78,11 @@ public sealed partial class PresetIdCardSystem : EntitySystem
 
         if (ProtoMan.Resolve(job.Icon, out var jobIcon))
             _card.TryChangeJobIcon(ent, jobIcon);
+
+        if (TryComp<IdCardComponent>(ent, out var idCard))
+        {
+            idCard.JobPrototype = job;
+            Dirty(ent, idCard);
+        }
     }
 }
