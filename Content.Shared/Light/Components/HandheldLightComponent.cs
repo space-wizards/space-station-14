@@ -14,7 +14,7 @@ public sealed partial class HandheldLightComponent : Component
     public bool Activated;
 
     /// <summary>
-    /// How much joules will be drained from the powercell slot entity every update
+    /// Power drawn from the battery while the light is on, in watts
     /// </summary>
     [DataField]
     public float Wattage = .8f;
