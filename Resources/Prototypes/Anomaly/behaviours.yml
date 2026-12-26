@@ -114,7 +114,7 @@
   id: Strenght
   pulsePowerModifier: 1.5
   earnPointModifier: 1.4
-  description: anomaly-behavior-strenght
+  description: anomaly-behavior-strength
 
 - type: anomalyBehavior
   id: Inconstancy
