@@ -1,4 +1,5 @@
 using Content.Shared.Armor;
+using Content.Shared.Interaction;
 using Content.Shared.Inventory;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Movement.Systems;
@@ -36,6 +37,15 @@ public abstract partial class SharedZombieSystem : EntitySystem
 
         args.Msg.PushNewline();
         args.Msg.AddMarkupOrThrow(Loc.GetString(ent.Comp.Examine, ("value", value)));
+    }
+
+    [SubscribeLocalEvent]
+    private void OnCombatModeShouldHandInteractUser(Entity<ZombieComponent> entity, ref CombatModeShouldHandInteractUserEvent args)
+    {
+        // Disallow empty-hand-interacting in combat mode.
+        // Zombies can't interact anyways.
+        // This also allows for attacking mobs which are items, e.g. mice
+        args.Cancelled = true;
     }
 
     [SubscribeLocalEvent]
