@@ -66,14 +66,12 @@ public sealed partial class ZombieSystem : SharedZombieSystem
     }
 
     [SubscribeLocalEvent]
-    private void OnZombifyDeathMapInit(Entity<ZombifyOnDeathComponent> effect, ref MapInitEvent args)
+    private void OnZombifyDeathApplied(Entity<ZombifyOnDeathComponent> effect, ref StatusEffectAppliedEvent args)
     {
-        if (!_statusEffectQuery.TryComp(effect, out var statusEffect)
-            || statusEffect.AppliedTo is not { } infected
-            || !_mobState.IsDead(infected))
+        if (!_mobState.IsDead(args.Target))
             return;
 
-        ZombifyEntity(infected);
+        ZombifyEntity(args.Target);
     }
 
     [SubscribeLocalEvent]
