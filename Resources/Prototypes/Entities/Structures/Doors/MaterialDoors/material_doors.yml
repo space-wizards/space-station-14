@@ -56,6 +56,10 @@
     key: walls
   - type: StructureAligner
   - type: StructureAlignerPylon
+  - type: Tag
+    tags:
+    - Structure
+    - ForceNoFixRotations # Doors are now directional after Respiting, remove this if doors are not directional, use Align command to fix rotation of doors
 
 - type: entity
   abstract: true
