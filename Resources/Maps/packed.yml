@@ -78943,7 +78943,7 @@ entities:
       stampedBy:
       - stampedName: stamp-component-stamped-name-warden
         stampedColor: '#5B0000FF'
-      editingDisabled: True
+      lockStatus: Locked
       content: >-
         I own an Enforcer for Brig Defense, since thats what Central Command intended.
 
@@ -78968,7 +78968,7 @@ entities:
       rot: 3.141592653589793 rad
       pos: 53.561028,42.489468
     - type: Paper
-      editingDisabled: True
+      lockStatus: Locked
       content: >2-
 
         [head=1] YOUR DAYS ARE NUMBERED FRANK, YOU AIN'T EVER SERVING ANOTHER MOTH BURGER
@@ -78983,7 +78983,7 @@ entities:
       parent: 2
       pos: 61.634254,-0.53476226
     - type: Paper
-      editingDisabled: True
+      lockStatus: Locked
       content: >
         [head=2][bold]Cryogenic Tube User Manual[/bold][/head]
 
@@ -79087,7 +79087,7 @@ entities:
       parent: 2
       pos: 28.323992,-40.41831
     - type: Paper
-      editingDisabled: True
+      lockStatus: Locked
       content: >-
         I don't know if you're trained already, so I hope this'll help.
 
@@ -79117,7 +79117,7 @@ entities:
       parent: 2
       pos: 54.89237,17.73153
     - type: Paper
-      editingDisabled: True
+      lockStatus: Locked
       content: >-
         Hey John, wasn't able to finish the hyper-convection lathe cooling system, so I've left instructions on how to finish it.
 

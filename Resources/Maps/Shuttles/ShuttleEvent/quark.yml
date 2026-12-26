@@ -1466,7 +1466,7 @@ entities:
       stampedBy:
       - stampedName: Central Traffic Control
         stampedColor: '#329632FF'
-      editingDisabled: True
+      lockStatus: Locked
       content: >-
         [bold]=====================================================[/bold]
 
