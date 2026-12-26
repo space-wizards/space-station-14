@@ -22,8 +22,8 @@
 - type: gasReaction
   id: FrezonCoolant
   priority: 1
-  minimumTemperature: 23.15
-  enthalpy: -600000
+  minimumTemperature: 233 # frezon cools to this temperature
+  enthalpy: -60000
   reactants:
     Frezon: 1
     Nitrogen: 5
