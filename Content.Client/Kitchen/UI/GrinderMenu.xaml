@@ -5,22 +5,17 @@
     <BoxContainer Orientation="Vertical">
         <BoxContainer Orientation="Horizontal" VerticalExpand="True">
             <BoxContainer Orientation="Vertical" Margin="8 3 8 8" MinWidth="130">
-                <BoxContainer Orientation="Vertical">
-                    <controls:StripeBack MinHeight="32" Margin="0 0 0 8">
-                        <Label Text="{Loc grinder-menu-auto-label}" StyleClasses="LabelHeading"
-                               HorizontalAlignment="Center" VerticalAlignment="Center" Margin="10 0" />
-                    </controls:StripeBack>
-                    <Button Name="AutoModeButton" Text="{Loc grinder-menu-auto-button-off}" MinSize="64 48" />
-                </BoxContainer>
-                <BoxContainer Orientation="Vertical" Margin="0 8 0 0">
-                    <controls:StripeBack MinHeight="32" Margin="0 0 0 8">
-                        <Label Text="{Loc grinder-menu-manual-label}" StyleClasses="LabelHeading"
-                               HorizontalAlignment="Center" VerticalAlignment="Center" Margin="10 0" />
-                    </controls:StripeBack>
-                    <Button Name="GrindButton" Text="{Loc grinder-menu-grind-button}" MinSize="64 48" Margin="0 0 0 8" />
-                    <Button Name="JuiceButton" Text="{Loc grinder-menu-juice-button}" MinSize="64 48" />
-                </BoxContainer>
-                <Control VerticalExpand="True" />
+                <controls:StripeBack MinHeight="32" Margin="0 0 0 8">
+                    <Label Text="{Loc grinder-menu-auto-label}" StyleClasses="LabelHeading"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" Margin="10 0" />
+                </controls:StripeBack>
+                <Button Name="AutoModeButton" Text="{Loc grinder-menu-auto-button-off}" MinSize="64 48" />
+                <controls:StripeBack MinHeight="32" Margin="0 8">
+                    <Label Text="{Loc grinder-menu-manual-label}" StyleClasses="LabelHeading"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" Margin="10 0" />
+                </controls:StripeBack>
+                <Button Name="GrindButton" Text="{Loc grinder-menu-grind-button}" MinSize="64 48" Margin="0 0 0 8" />
+                <Button Name="JuiceButton" Text="{Loc grinder-menu-juice-button}" MinSize="64 48" />
             </BoxContainer>
             <controls:Separator Orientation="Vertical" Margin="0 5" />
             <BoxContainer Orientation="Vertical" HorizontalExpand="True" Margin="8 3 8 8">

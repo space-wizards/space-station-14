@@ -1,6 +1,7 @@
 using System.Linq;
 using Content.Client.Chemistry.UI;
 using Content.Client.UserInterface.Controls;
+using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Kitchen;
@@ -98,7 +99,7 @@ public sealed partial class GrinderMenu : FancyWindow
             chamberEntities,
             entity => OnEjectChamber?.Invoke(entity));
 
-        ChamberEmptyLabel.Visible = ChamberGrid.ChildCount == 0;
+        ChamberEmptyLabel.Visible = !hasInput;
 
         UpdateBeaker(beaker);
     }
@@ -106,34 +107,23 @@ public sealed partial class GrinderMenu : FancyWindow
     private void UpdateBeaker(EntityUid? beaker)
     {
         BeakerSprite.SetEntity(beaker);
+        BeakerNameLabel.Text = beaker is { } uid
+            ? _entityManager.GetComponent<MetaDataComponent>(uid).EntityName
+            : Loc.GetString("grinder-menu-no-beaker");
+        BeakerVolumeLabel.Text = string.Empty;
 
-        if (beaker is not { } beakerEnt)
+        Solution? solution = null;
+        if (beaker is { } ent && _solutionContainer.TryGetFitsInDispenser(ent, out _, out solution))
         {
-            BeakerNameLabel.Text = Loc.GetString("grinder-menu-no-beaker");
-            BeakerVolumeLabel.Text = string.Empty;
-
-            SetBeakerPlaceholder(Loc.GetString("grinder-menu-no-beaker"));
-            return;
+            BeakerVolumeLabel.Text = Loc.GetString("grinder-menu-beaker-volume",
+                ("volume", solution.Volume),
+                ("maxVolume", solution.MaxVolume));
         }
 
-        BeakerNameLabel.Text = _entityManager.GetComponent<MetaDataComponent>(beakerEnt).EntityName;
-
-        if (!_solutionContainer.TryGetFitsInDispenser(beakerEnt, out _, out var solution))
-        {
-            BeakerVolumeLabel.Text = string.Empty;
-            SetBeakerPlaceholder(Loc.GetString("grinder-menu-beaker-empty"));
-            return;
-        }
-
-        BeakerVolumeLabel.Text = $"{solution.Volume}/{solution.MaxVolume}";
-
-        if (solution.Contents.Count == 0)
-        {
-            SetBeakerPlaceholder(Loc.GetString("grinder-menu-beaker-empty"));
-            return;
-        }
-
-        ReagentListHelper.PopulateReagentList(BeakerContents, solution.Contents, _prototypeManager);
+        if (solution is { Contents.Count: > 0 })
+            ReagentListHelper.PopulateReagentList(BeakerContents, solution.Contents, _prototypeManager);
+        else
+            SetBeakerPlaceholder(Loc.GetString(beaker == null ? "grinder-menu-no-beaker" : "grinder-menu-beaker-empty"));
     }
 
     private void SetBeakerPlaceholder(string text)

@@ -10,6 +10,7 @@ grinder-menu-auto-button-off = Off
 grinder-menu-manual-label = MANUAL MODE
 grinder-menu-no-beaker = No beaker inserted
 grinder-menu-beaker-empty = Beaker empty
+grinder-menu-beaker-volume = { $volume }/{ $maxVolume }u
 grinder-menu-chamber-empty = No ingredients
 grinder-menu-chamber-content-box-label = CHAMBER
 grinder-menu-chamber-content-box-button = Eject Contents

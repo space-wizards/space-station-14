@@ -1,7 +1,5 @@
 using System.Numerics;
 using Content.Client.Stylesheets;
-using Robust.Client.GameObjects;
-using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 
 namespace Content.Client.Kitchen.UI;
@@ -37,48 +35,23 @@ public static class IngredientGridHelper
 
     private static Button BuildIngredientButton(IEntityManager entMan, EntityUid entity)
     {
-        var entityName = entMan.GetComponent<MetaDataComponent>(entity).EntityName;
-        var visual = BuildIngredientVisual(entMan, entity, entityName);
+        var sprite = new SpriteView
+        {
+            Stretch = SpriteView.StretchMode.Fill
+        };
+
+        sprite.SetEntity(entity);
+
         var button = new Button
         {
             SetSize = IngredientButtonSize,
             RectClipContent = true,
             StyleClasses = { StyleClass.ButtonOpenBoth },
-            ToolTip = entityName,
+            ToolTip = entMan.GetComponent<MetaDataComponent>(entity).EntityName,
             Modulate = Color.White.WithAlpha(0.5f)
         };
 
-        button.AddChild(visual);
+        button.AddChild(sprite);
         return button;
-    }
-
-    private static Control BuildIngredientVisual(IEntityManager entMan, EntityUid entity, string entityName)
-    {
-        if (entMan.HasComponent<SpriteComponent>(entity))
-        {
-            var spriteView = new SpriteView
-            {
-                Stretch = SpriteView.StretchMode.Fill
-            };
-            spriteView.SetEntity(entity);
-            return spriteView;
-        }
-
-        if (entMan.TryGetComponent<IconComponent>(entity, out var icon))
-        {
-            return new TextureRect
-            {
-                Texture = entMan.System<SpriteSystem>().GetIcon(icon),
-                Stretch = TextureRect.StretchMode.KeepAspectCentered
-            };
-        }
-
-        return new Label
-        {
-            Text = entityName,
-            ClipText = true,
-            Align = Label.AlignMode.Center,
-            Margin = new Thickness(4, 0)
-        };
     }
 }
