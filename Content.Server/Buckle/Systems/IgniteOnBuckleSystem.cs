@@ -10,16 +10,7 @@ public sealed partial class IgniteOnBuckleSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private FlammableSystem _flammable = default!;
 
-    public override void Initialize()
-    {
-        base.Initialize();
-
-        SubscribeLocalEvent<IgniteOnBuckleComponent, StrappedEvent>(OnStrapped);
-        SubscribeLocalEvent<IgniteOnBuckleComponent, UnstrappedEvent>(OnUnstrapped);
-
-        SubscribeLocalEvent<ActiveIgniteOnBuckleComponent, MapInitEvent>(ActiveOnInit);
-    }
-
+    [SubscribeLocalEvent]
     private void OnStrapped(Entity<IgniteOnBuckleComponent> ent, ref StrappedEvent args)
     {
         // We cache the values here to the other component.
@@ -30,6 +21,22 @@ public sealed partial class IgniteOnBuckleSystem : EntitySystem
         comp.IgniteTime = ent.Comp.IgniteTime;
     }
 
+    [SubscribeLocalEvent]
+    private void OnInit(Entity<IgniteOnBuckleComponent> ent, ref MapInitEvent args)
+    {
+        if (!TryComp<StrapComponent>(ent, out var strap))
+            return;
+
+        foreach (var buckled in strap.BuckledEntities)
+        {
+            var comp = EnsureComp<ActiveIgniteOnBuckleComponent>(buckled);
+            comp.FireStacks = ent.Comp.FireStacks;
+            comp.MaxFireStacks = ent.Comp.MaxFireStacks;
+            comp.IgniteTime = ent.Comp.IgniteTime;
+        }
+    }
+
+    [SubscribeLocalEvent]
     private void ActiveOnInit(Entity<ActiveIgniteOnBuckleComponent> ent, ref MapInitEvent args)
     {
         // Handle this via a separate MapInit so the component can be added by itself if need be.
@@ -37,9 +44,20 @@ public sealed partial class IgniteOnBuckleSystem : EntitySystem
         Dirty(ent);
     }
 
+    [SubscribeLocalEvent]
     private void OnUnstrapped(Entity<IgniteOnBuckleComponent> ent, ref UnstrappedEvent args)
     {
         RemCompDeferred<ActiveIgniteOnBuckleComponent>(args.Buckle);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnShutdown(Entity<IgniteOnBuckleComponent> ent, ref ComponentShutdown args)
+    {
+        if (!TryComp<StrapComponent>(ent, out var strap))
+            return;
+
+        foreach (var buckled in strap.BuckledEntities)
+            RemCompDeferred<ActiveIgniteOnBuckleComponent>(buckled);
     }
 
     public override void Update(float frameTime)
