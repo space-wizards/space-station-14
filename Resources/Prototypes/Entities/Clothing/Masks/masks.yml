@@ -32,6 +32,9 @@
     sprite: Clothing/Mask/gassecurity.rsi
   - type: Clothing
     sprite: Clothing/Mask/gassecurity.rsi
+  - type: EmoteModifier
+    modifiesEmotes:
+      DefaultDeathgasp: SecDeath
   - type: Armor
     modifiers:
       coefficients:
@@ -392,6 +395,9 @@
     - HeadTop
     - HeadSide
     hideOnToggle: true
+  - type: EmoteModifier
+    modifiesEmotes:
+      DefaultDeathgasp: SecDeath
   - type: Armor
     modifiers:
       coefficients:
