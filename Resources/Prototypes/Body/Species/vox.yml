@@ -206,7 +206,7 @@
         Blunt: -0.05
         Piercing: -0.05
         Slash: -0.05
-        Poison: -0.2 # needs to be less than the PendingZombieComponent does or they never become zombies by the disease.
+        Poison: -0.2 # needs to be less than the StatusEffectRomerolInfection does or they never become zombies by the disease.
   - type: DamageVisuals
     damageOverlayGroups:
       Brute:

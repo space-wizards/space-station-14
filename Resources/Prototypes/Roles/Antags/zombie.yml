@@ -26,11 +26,9 @@
     color: Plum
     sound: "/Audio/Ambience/Antag/zombie_start.ogg"
   components:
-  - type: PendingZombie #less time to prepare than normal
-    minInitialInfectedGrace: 300
-    maxInitialInfectedGrace: 450
-  - type: ZombifyOnDeath
-  - type: IncurableZombie
+  - type: PermanentStatusEffects #less time to prepare than normal
+    statusEffects:
+    - StatusEffectIncurableRomerolInfection
   - type: InitialInfected
   mindRoles:
   - MindRoleInitialInfected

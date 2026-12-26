@@ -12,11 +12,13 @@ using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
-namespace Content.Shared.Zombies;
+namespace Content.Shared.Zombies.Components;
 
 [RegisterComponent, NetworkedComponent]
 public sealed partial class ZombieComponent : Component
 {
+
+
     /// <summary>
     /// The baseline infection chance you have if you have no protective gear
     /// </summary>

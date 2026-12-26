@@ -4,7 +4,7 @@ using Content.IntegrationTests.Fixtures.Attributes;
 using Content.IntegrationTests.Tests.Interaction;
 using Content.Server.Zombies;
 using Content.Shared.Body;
-using Content.Shared.Zombies;
+using Content.Shared.Zombies.Components;
 using Robust.Shared.GameObjects;
 
 namespace Content.IntegrationTests.Tests.Zombie;
