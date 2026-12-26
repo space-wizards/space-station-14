@@ -32,8 +32,7 @@ public sealed partial class AnomalyCriticalInstabilitySystem : EntitySystem
         _anomaly.ChangeAnomalyStability(ent, ent.Comp.StabilityChangeOnInit);
 
         // make new timer a little more random
-        var proposedNextPulse = TimeSpan.FromSeconds(ent.Comp.SetNextPulseTo);
-        var actualTimeUntilBoom = _anomaly.RefreshPulseTimer(ent, anomalyComp, proposedNextPulse);
+        var actualTimeUntilBoom = _anomaly.RefreshPulseTimer(ent, anomalyComp, ent.Comp.SetNextPulseTo);
         DebugTools.Assert(actualTimeUntilBoom.HasValue);
         _jitter.DoJitter(ent, actualTimeUntilBoom.Value, true);
 

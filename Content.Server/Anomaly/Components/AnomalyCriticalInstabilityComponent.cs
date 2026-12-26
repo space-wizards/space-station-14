@@ -23,7 +23,7 @@ public sealed partial class AnomalyCriticalInstabilityComponent : Component
     /// Timer to be set for next pulse. Will get some variations applied from <see cref="AnomalyComponent.PulseVariation"/>.
     /// </summary>
     [DataField]
-    public int SetNextPulseTo = 120;
+    public TimeSpan SetNextPulseTo = TimeSpan.FromMinutes(2);
 
     /// <summary>
     /// Channel to send announcement (<see cref="AnnouncementText"/>) to.
