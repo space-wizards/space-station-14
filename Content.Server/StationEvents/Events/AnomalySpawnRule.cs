@@ -4,6 +4,7 @@ using Content.Shared.GameTicking.Components;
 using Content.Shared.Station.Components;
 using Content.Shared.StationEvents.Components;
 using Content.Shared.StationEvents.Events;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server.StationEvents.Events;
 
@@ -31,21 +32,35 @@ public sealed partial class AnomalySpawnRule : StationEventSystem<AnomalySpawnRu
     {
         base.Started(ent, ref args);
 
+        var spawnRule = ent.Comp1;
+        var amountToSpawn = spawnRule.AmountToSpawn.Next(RobustRandom);
+        SpawnRandomAnomalies(amountToSpawn, spawnRule.AnomalySpawnerPrototype);
+    }
+
+    /// <summary>
+    /// Tries to spawn provided amount of prototypes on a random tiles of station maps biggest chunk available.
+    /// </summary>
+    public IReadOnlyList<EntityUid> SpawnRandomAnomalies(int amountToSpawn, EntProtoId prototype)
+    {
         if (!Station.TryGetRandomStation<StationEventEligibleComponent>(out var chosenStation))
-            return;
+            return [];
 
         if (!TryComp<StationDataComponent>(chosenStation, out var stationData))
-            return;
+            return [];
 
         var grid = Station.GetLargestGrid((chosenStation.Value, stationData));
 
         if (grid is null)
-            return;
+            return [];
 
-        var amountToSpawn = ent.Comp1.AmountToSpawn.Next(RobustRandom);
+        var list = new List<EntityUid>();
         for (var i = 0; i < amountToSpawn; i++)
         {
-            _anomaly.SpawnOnRandomGridLocation(grid.Value, ent.Comp1.AnomalySpawnerPrototype);
+            var result = _anomaly.SpawnOnRandomGridLocation(grid.Value, prototype);
+            if (result.HasValue)
+                list.Add(result.Value);
         }
+
+        return list;
     }
 }
