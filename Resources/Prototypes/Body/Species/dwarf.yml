@@ -182,41 +182,13 @@
   components:
   - type: VisualOrganMarkings
     markingsDisplacement:
-      Chest:
-        sizeMaps:
-          32:
-            sprite: Mobs/Species/Human/displacement.rsi
-            state: dwarfism
-      Tail:
-        sizeMaps:
-          32:
-            sprite: Mobs/Species/Human/displacement.rsi
-            state: dwarfism
-      Overlay:
-        sizeMaps:
-          32:
-            sprite: Mobs/Species/Human/displacement.rsi
-            state: dwarfism
-      TailOverlay:
-        sizeMaps:
-          32:
-            sprite: Mobs/Species/Human/displacement.rsi
-            state: dwarfism
-      UndergarmentTop:
-        sizeMaps:
-          32:
-            sprite: Mobs/Species/Human/displacement.rsi
-            state: dwarfism
-      UndergarmentBottom:
-        sizeMaps:
-          32:
-            sprite: Mobs/Species/Human/displacement.rsi
-            state: dwarfism
-      Special:
-        sizeMaps:
-          32:
-            sprite: Mobs/Species/Human/displacement.rsi
-            state: dwarfism
+      Chest: Dwarfism
+      Tail: Dwarfism
+      Overlay: Dwarfism
+      TailOverlay: Dwarfism
+      UndergarmentTop: Dwarfism
+      UndergarmentBottom: Dwarfism
+      Special: Dwarfism
 
 - type: entity
   parent: [ OrganHumanHead, OrganDwarfAppearance ]
@@ -224,41 +196,13 @@
   components:
   - type: VisualOrganMarkings
     markingsDisplacement:
-      Head:
-        sizeMaps:
-          32:
-            sprite: Mobs/Species/Human/displacement.rsi
-            state: dwarfism
-      Hair:
-        sizeMaps:
-          32:
-            sprite: Mobs/Species/Human/displacement.rsi
-            state: dwarfism
-      FacialHair:
-        sizeMaps:
-          32:
-            sprite: Mobs/Species/Human/displacement.rsi
-            state: dwarfism
-      Snout:
-        sizeMaps:
-          32:
-            sprite: Mobs/Species/Human/displacement.rsi
-            state: dwarfism
-      SnoutCover:
-        sizeMaps:
-          32:
-            sprite: Mobs/Species/Human/displacement.rsi
-            state: dwarfism
-      HeadSide:
-        sizeMaps:
-          32:
-            sprite: Mobs/Species/Human/displacement.rsi
-            state: dwarfism
-      HeadTop:
-        sizeMaps:
-          32:
-            sprite: Mobs/Species/Human/displacement.rsi
-            state: dwarfism
+      Head: Dwarfism
+      Hair: Dwarfism
+      FacialHair: Dwarfism
+      Snout: Dwarfism
+      SnoutCover: Dwarfism
+      HeadSide: Dwarfism
+      HeadTop: Dwarfism
 
 - type: entity
   parent: [ OrganHumanArmLeft, OrganDwarfAppearance ]
@@ -266,11 +210,7 @@
   components:
   - type: VisualOrganMarkings
     markingsDisplacement:
-      LArm:
-        sizeMaps:
-          32:
-            sprite: Mobs/Species/Human/displacement.rsi
-            state: dwarfism
+      LArm: Dwarfism
 
 - type: entity
   parent: [ OrganHumanArmRight, OrganDwarfAppearance ]
@@ -278,11 +218,7 @@
   components:
   - type: VisualOrganMarkings
     markingsDisplacement:
-      RArm:
-        sizeMaps:
-          32:
-            sprite: Mobs/Species/Human/displacement.rsi
-            state: dwarfism
+      RArm: Dwarfism
 
 - type: entity
   parent: [ OrganHumanHandRight, OrganDwarfAppearance ]
@@ -290,11 +226,7 @@
   components:
   - type: VisualOrganMarkings
     markingsDisplacement:
-      RHand:
-        sizeMaps:
-          32:
-            sprite: Mobs/Species/Human/displacement.rsi
-            state: dwarfism
+      RHand: Dwarfism
 
 - type: entity
   parent: [ OrganHumanHandLeft, OrganDwarfAppearance ]
@@ -302,11 +234,7 @@
   components:
   - type: VisualOrganMarkings
     markingsDisplacement:
-      LHand:
-        sizeMaps:
-          32:
-            sprite: Mobs/Species/Human/displacement.rsi
-            state: dwarfism
+      LHand: Dwarfism
 
 - type: entity
   parent: [ OrganHumanLegLeft, OrganDwarfAppearance ]
@@ -314,11 +242,7 @@
   components:
   - type: VisualOrganMarkings
     markingsDisplacement:
-      LLeg:
-        sizeMaps:
-          32:
-            sprite: Mobs/Species/Human/displacement.rsi
-            state: dwarfism
+      LLeg: Dwarfism
 
 - type: entity
   parent: [ OrganHumanLegRight, OrganDwarfAppearance ]
@@ -326,11 +250,7 @@
   components:
   - type: VisualOrganMarkings
     markingsDisplacement:
-      RLeg:
-        sizeMaps:
-          32:
-            sprite: Mobs/Species/Human/displacement.rsi
-            state: dwarfism
+      RLeg: Dwarfism
 
 - type: entity
   parent: [ OrganHumanFootLeft, OrganDwarfAppearance ]
@@ -338,11 +258,7 @@
   components:
   - type: VisualOrganMarkings
     markingsDisplacement:
-      LFoot:
-        sizeMaps:
-          32:
-            sprite: Mobs/Species/Human/displacement.rsi
-            state: dwarfism
+      LFoot: Dwarfism
 
 - type: entity
   parent: [ OrganHumanFootRight, OrganDwarfAppearance ]
@@ -350,11 +266,7 @@
   components:
   - type: VisualOrganMarkings
     markingsDisplacement:
-      RFoot:
-        sizeMaps:
-          32:
-            sprite: Mobs/Species/Human/displacement.rsi
-            state: dwarfism
+      RFoot: Dwarfism
 
 - type: entity
   parent: [ OrganHumanEyes, OrganDwarfAppearance ]
@@ -366,16 +278,8 @@
     displacement: Dwarfism
   - type: VisualOrganMarkings
     markingsDisplacement:
-      Eyes:
-        sizeMaps:
-          32:
-            sprite: Mobs/Species/Human/displacement.rsi
-            state: dwarfism
-      OverEyes:
-        sizeMaps:
-          32:
-            sprite: Mobs/Species/Human/displacement.rsi
-            state: dwarfism
+      Eyes: Dwarfism
+      OverEyes: Dwarfism
 
 - type: entity
   parent: [ OrganDwarfMetabolizer, OrganHumanStomach ]

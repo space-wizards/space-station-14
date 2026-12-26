@@ -21,6 +21,7 @@
   parent: BaseItem
   components:
   - type: Organ
+  - type: Appearance
 
 - type: entity
   id: OrganBaseOrganic
@@ -91,7 +92,7 @@
       state: head
   - type: VisualOrganMarkings
     hideableLayers:
-    - enum.HumanoidVisualLayers.Hair
+    - Hair
     markingData:
       layers:
       - Head
