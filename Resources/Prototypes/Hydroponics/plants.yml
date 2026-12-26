@@ -2608,8 +2608,8 @@
         potencyDivisor: 30
       Stimulants: # Hyperzine
         min: 2
-        max: 5
-        potencyDivisor: 30
+        max: 4
+        potencyDivisor: 50
         pollinationProtected: true
 
 - type: entity
@@ -2642,7 +2642,7 @@
       Lexorin:
         min: 2
         max: 4
-        potencyDivisor: 40
+        potencyDivisor: 50
         pollinationProtected: true
 
 - type: entity
@@ -2675,7 +2675,7 @@
         max: 10
         potencyDivisor: 20
       Vestine:
-        min: 2
+        min: 3
         max: 5
-        potencyDivisor: 30
+        potencyDivisor: 50
         pollinationProtected: true
