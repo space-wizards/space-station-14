@@ -23,6 +23,12 @@ public sealed partial class LimitedChargesComponent : Component
     [DataField]
     public PopupType OnFailPopupType = PopupType.SmallCaution;
 
+    /// <summary>
+    /// Whether to delete the entity with this component when it runs out of charges.
+    /// </summary>
+    [DataField]
+    public bool DeleteWhenEmpty;
+
     [DataField, AutoNetworkedField]
     public int LastCharges;
 
