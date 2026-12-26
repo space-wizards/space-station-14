@@ -333,6 +333,9 @@
     access: [["Command"], ["Research"]]
   - type: ShowJobIcons
   - type: ShowCrewIcons
+  - type: ShowHealthBars
+    damageContainers:
+    - Silicon
   - type: InteractionPopup
     interactSuccessSound:
       path: /Audio/Ambience/Objects/periodic_beep.ogg
@@ -363,6 +366,9 @@
     - Binary
     - Syndicate
   - type: ShowSyndicateIcons
+  - type: ShowHealthBars
+    damageContainers:
+    - Silicon
   - type: MovementAlwaysTouching
   - type: Speech
     speechSounds: SyndieBorg
@@ -399,6 +405,9 @@
     chance: 1
   - type: ShowJobIcons
   - type: ShowCrewIcons
+  - type: ShowHealthBars
+    damageContainers:
+    - Silicon
 
 - type: entity
   id: BaseBorgChassisSyndicateDerelict #For assault borg and maybe others in time
@@ -418,6 +427,9 @@
     chance: 1
   - type: ShowJobIcons
   - type: ShowCrewIcons
+  - type: ShowHealthBars
+    damageContainers:
+    - Silicon
   - type: NpcFactionMember # They're still syndicate even if they can't listen to the radio or see icons
     factions:
     - Syndicate
@@ -525,6 +537,9 @@
     access: [["Xenoborg"]]
   - type: ShowJobIcons # not sure if it is needed
   - type: ShowCrewIcons
+  - type: ShowHealthBars
+    damageContainers:
+    - Silicon
   - type: InteractionPopup
     interactSuccessSound:
       path: /Audio/Ambience/Objects/periodic_beep.ogg
