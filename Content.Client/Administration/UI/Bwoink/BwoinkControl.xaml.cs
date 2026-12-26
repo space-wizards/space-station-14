@@ -26,7 +26,10 @@ namespace Content.Client.Administration.UI.Bwoink
         [Dependency] private IClientConsoleHost _console = default!;
         [Dependency] private IUserInterfaceManager _ui = default!;
         [Dependency] private IConfigurationManager _cfg = default!;
+        [Dependency] private ILogManager _log = default!;
         public AdminAHelpUIHandler AHelpHelper = default!;
+
+        private readonly ISawmill _sawmill;
 
         private PlayerInfo? _currentPlayer;
 
@@ -34,6 +37,7 @@ namespace Content.Client.Administration.UI.Bwoink
         {
             RobustXamlLoader.Load(this);
             IoCManager.InjectDependencies(this);
+            _sawmill = _log.GetSawmill("admin.bwoink");
 
             var newPlayerThreshold = 0;
             _cfg.OnValueChanged(CCVars.NewPlayerThreshold, (val) => { newPlayerThreshold = val; }, true);
@@ -44,7 +48,6 @@ namespace Content.Client.Administration.UI.Bwoink
 
             AHelpHelper = helper;
 
-            _adminManager.AdminStatusUpdated += UpdateButtons;
             UpdateButtons();
 
             AdminOnly.OnToggled += args => PlaySound.Disabled = args.Pressed;
@@ -199,6 +202,21 @@ namespace Content.Client.Administration.UI.Bwoink
             };
         }
 
+        protected override void EnteredTree()
+        {
+            base.EnteredTree();
+
+            _adminManager.AdminStatusUpdated += UpdateButtons;
+            UpdateButtons();
+        }
+
+        protected override void ExitedTree()
+        {
+            base.ExitedTree();
+
+            _adminManager.AdminStatusUpdated -= UpdateButtons;
+        }
+
         public void OnBwoink(NetUserId channel)
         {
             ChannelSelector.PopulateList();
@@ -207,9 +225,14 @@ namespace Content.Client.Administration.UI.Bwoink
 
         public void SelectChannel(NetUserId channel)
         {
+            ChannelSelector.PopulateList();
+
             if (!ChannelSelector.PlayerInfo.TryFirstOrDefault(
                 i => i.SessionId == channel, out var info))
+            {
+                _sawmill.Warning($"Tried to open ahelp channel for {channel}, but they are not in the player list.");
                 return;
+            }
 
             // clear filter if we're trying to select a channel for a player that isn't currently filtered
             // i.e. through the message verb.
@@ -217,9 +240,9 @@ namespace Content.Client.Administration.UI.Bwoink
             if (!ChannelSelector.PlayerListContainer.Data.Contains(data))
             {
                 ChannelSelector.StopFiltering();
+                ChannelSelector.PopulateList();
             }
 
-            ChannelSelector.PopulateList();
             ChannelSelector.PlayerListContainer.Select(data);
         }
 

@@ -111,6 +111,10 @@ public sealed partial class AHelpUIController: UIController, IOnSystemChanged<Bw
         DebugTools.Assert(_bwoinkSystem != null);
         _bwoinkSystem!.OnBwoinkTextMessageRecieved -= ReceivedBwoink;
         _bwoinkSystem = null;
+
+        // Dump it because it has system requirements that get dropped until reconnecting.
+        if (UIHelper is AdminAHelpUIHandler helper)
+            helper.ReleaseControl();
     }
 
     private void SetAHelpPressed(bool pressed)
@@ -447,6 +451,24 @@ public sealed class AdminAHelpUIHandler : IAHelpUIHandler
             }
             panel.Visible = false;
         }
+    }
+
+    public void ReleaseControl()
+    {
+        if (IsOpen)
+            Close();
+
+        // Keep the message history still.
+        foreach (var panel in _activePanelMap.Values)
+        {
+            panel.Orphan();
+        }
+
+        Window = null;
+        WindowRoot = null;
+        ClydeWindow = null;
+        Control = null;
+        EverOpened = false;
     }
 
     public void HideAllPanels()

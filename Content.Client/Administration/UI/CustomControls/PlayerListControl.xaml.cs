@@ -43,8 +43,23 @@ public sealed partial class PlayerListControl : BoxContainer
         PlayerListContainer.NoItemSelected += PlayerListNoItemSelected;
         PopulateList(_adminSystem.PlayerList);
         FilterLineEdit.OnTextChanged += _ => FilterList();
-        _adminSystem.PlayerListChanged += PopulateList;
         BackgroundPanel.PanelOverride = new StyleBoxFlat { BackgroundColor = new Color(32, 32, 40) };
+    }
+
+    protected override void EnteredTree()
+    {
+        base.EnteredTree();
+
+        _adminSystem.PlayerListChanged += PopulateList;
+        // Catch up on anything that changed while we weren't subscribed.
+        PopulateList();
+    }
+
+    protected override void ExitedTree()
+    {
+        base.ExitedTree();
+
+        _adminSystem.PlayerListChanged -= PopulateList;
     }
 
     public IReadOnlyList<PlayerInfo> PlayerInfo => _playerList;
