@@ -1,0 +1,353 @@
+- type: entity
+  name: floppy disk
+  parent: BaseItem
+  id: BaseDiskComputerVirus
+  abstract: true
+  description: A floppy disc containing data – despite its dated appearance, its storage capacity is truly impressive, and it is built to last a century.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/module.rsi
+    layers:
+    - state: datadisk_icon
+  - type: TriggerOnGotInsertedIntoContainer
+    containerId: floppy_slot
+  - type: PoweredTriggerCondition
+    targetUser: true
+  - type: WhitelistTriggerCondition
+    userWhitelist:
+      tags:
+      - UnprotectedFromViruses
+  - type: PhysicalComposition
+    materialComposition:
+      Plastic: 20
+  - type: Tag
+    tags:
+      - ComputerFloppyDisk
+
+- type: entity
+  parent: BaseDiskComputerVirus
+  id: BaseDiskComputerConsumable
+  abstract: true
+  components:
+  - type: DeleteOnTrigger
+
+- type: entity
+  parent: BaseDiskComputerVirus
+  id: BaseDiskComputerVirusSyndicate
+  abstract: true
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/module.rsi
+    layers:
+    - state: datadisk_syndi_icon
+  - type: OnStationTriggerCondition
+    targetUser: true
+  - type: DeleteOnTrigger
+
+# Empty
+- type: entity
+  name: floppy disk
+  parent: BaseItem
+  id: DiskComputerEmpty
+  description: A floppy disc containing data – despite its dated appearance, its storage capacity is truly impressive, and it is built to last a century.
+  suffix: Empty
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/module.rsi
+    layers:
+    - state: datadisk_icon
+  - type: PhysicalComposition
+    materialComposition:
+      Plastic: 20
+  - type: Tag
+    tags:
+      - ComputerFloppyDisk
+
+- type: entity
+  parent: DiskComputerEmpty
+  id: DiskComputerEmptySyndicate
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/module.rsi
+    layers:
+    - state: datadisk_syndi_icon
+
+# Antivirus protection
+- type: entity
+  name: antivirus floppy disk # A visual or text message is required to confirm that the antivirus software is installed on the computer
+  parent: BaseDiskComputerConsumable
+  id: DiskComputerAntivirusProtection
+  description: A floppy disc containing NT Corporation’s patented universal anti-virus software. Antivirus software does not remove viruses that are already present.
+  suffix: Antivirus, Protection
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/module.rsi
+    layers:
+    - state: datadisk_nt_icon
+  - type: RemoveTagsOnTrigger
+    targetUser: true
+    tags:
+    - UnprotectedFromViruses
+  - type: Label
+    localizedLabel: disk-label-antivirus-avi
+
+# Events
+- type: entity
+  parent: BaseDiskComputerVirusSyndicate
+  id: DiskComputerVirusBreakerFlip
+  suffix: Virus, BreakerFlip
+  components:
+  - type: WhitelistTriggerCondition
+    userWhitelist:
+      requireAll: true
+      components:
+      - PowerMonitoringConsole
+      tags:
+      - UnprotectedFromViruses
+  - type: AddGameRuleOnTrigger
+    gameRule: VirusBreakerFlip
+  - type: Label
+    localizedLabel: disk-label-breaker-flip
+
+- type: entity
+  parent: BaseDiskComputerVirusSyndicate
+  id: DiskComputerVirusClericalError
+  suffix: Virus, ClericalError
+  components:
+  - type: WhitelistTriggerCondition
+    userWhitelist:
+      requireAll: true
+      components:
+      - GeneralStationRecordConsole
+      tags:
+      - UnprotectedFromViruses
+  - type: AddGameRuleOnTrigger
+    gameRule: VirusClericalError
+  - type: Label
+    localizedLabel: disk-label-clerical-error
+
+- type: entity
+  parent: BaseDiskComputerVirusSyndicate
+  id: DiskComputerVirusGasLeak
+  suffix: Virus, GasLeak
+  components:
+  - type: WhitelistTriggerCondition
+    userWhitelist:
+      requireAll: true
+      components:
+      - AtmosMonitoringConsole
+      tags:
+      - UnprotectedFromViruses
+  - type: AddGameRuleOnTrigger
+    gameRule: VirusGasLeak
+  - type: Label
+    localizedLabel: disk-label-gas-leak
+
+- type: entity
+  parent: BaseDiskComputerVirusSyndicate
+  id: DiskComputerVirusPowerGridCheck
+  suffix: Virus, PowerGridCheck
+  components:
+  - type: WhitelistTriggerCondition
+    userWhitelist:
+      requireAll: true
+      components:
+      - PowerMonitoringConsole
+      tags:
+      - UnprotectedFromViruses
+  - type: AddGameRuleOnTrigger
+    gameRule: VirusPowerGridCheck
+  - type: Label
+    localizedLabel: disk-label-power-check
+
+- type: entity
+  parent: BaseDiskComputerVirusSyndicate
+  id: DiskComputerVirusVentClog
+  suffix: Virus, VentClog
+  components:
+  - type: WhitelistTriggerCondition
+    userWhitelist:
+      requireAll: true
+      components:
+      - AtmosMonitoringConsole
+      tags:
+      - UnprotectedFromViruses
+  - type: AddGameRuleOnTrigger
+    gameRule: VirusVentClog
+  - type: Label
+    localizedLabel: disk-label-vent-clog
+
+- type: entity
+  parent: BaseDiskComputerVirusSyndicate
+  id: DiskComputerVirusGreytideVirusLow
+  suffix: Virus, GreytideVirusLow
+  components:
+  - type: WhitelistTriggerCondition
+    userWhitelist:
+      requireAll: true
+      components:
+      - AtmosAlertsComputer
+      tags:
+      - UnprotectedFromViruses
+  - type: AddGameRuleOnTrigger
+    gameRule: VirusGreytideVirusLow
+  - type: Label
+    localizedLabel: disk-label-greytide-1
+
+- type: entity
+  parent: BaseDiskComputerVirusSyndicate
+  id: DiskComputerVirusGreytideVirusMedium
+  suffix: Virus, GreytideVirusMedium
+  components:
+  - type: WhitelistTriggerCondition
+    userWhitelist:
+      requireAll: true
+      components:
+      - AtmosAlertsComputer
+      tags:
+      - UnprotectedFromViruses
+  - type: AddGameRuleOnTrigger
+    gameRule: VirusGreytideVirusMedium
+  - type: Label
+    localizedLabel: disk-label-greytide-2
+
+- type: entity
+  parent: BaseDiskComputerVirusSyndicate
+  id: DiskComputerVirusGreytideVirusHigh
+  suffix: Virus, GreytideVirusHigh
+  components:
+  - type: WhitelistTriggerCondition
+    userWhitelist:
+      requireAll: true
+      components:
+      - AtmosAlertsComputer
+      tags:
+      - UnprotectedFromViruses
+  - type: AddGameRuleOnTrigger
+    gameRule: VirusGreytideVirusHigh
+  - type: Label
+    localizedLabel: disk-label-greytide-3
+
+- type: entity
+  parent: BaseDiskComputerVirusSyndicate
+  id: DiskComputerVirusGreytideVirusNukeOps
+  suffix: Virus, GreytideVirusNukeOps
+  components:
+  - type: WhitelistTriggerCondition
+    userWhitelist:
+      requireAll: true
+      components:
+      - AtmosAlertsComputer
+      tags:
+      - UnprotectedFromViruses
+  - type: AddGameRuleOnTrigger
+    gameRule: VirusGreytideVirusNukeOps
+  - type: Label
+    localizedLabel: disk-label-nuketide
+
+- type: entity
+  parent: BaseDiskComputerVirusSyndicate
+  id: DiskComputerVirusClownAlert
+  suffix: Virus, ClownAlert
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/module.rsi
+    layers:
+    - state: datadisk_icon
+  - type: WhitelistTriggerCondition
+    userWhitelist:
+      requireAll: true
+      components:
+      - CommunicationsConsole
+      tags:
+      - UnprotectedFromViruses
+  - type: AlertLevelChangeOnTrigger
+    level: Honk
+    playSound: true
+    announce: true
+    force: true
+  - type: Label
+    localizedLabel: disk-label-honk-alert
+
+# Local
+- type: entity
+  parent: BaseDiskComputerConsumable
+  id: DiskComputerVirusElectrify
+  suffix: Virus, Electrify
+  components:
+  - type: AddComponentsOnTrigger
+    targetUser: true
+    removeExisting: true
+    components:
+    - type: Electrified
+      enabled: true
+      usesApcPower: true
+      onActivateInWorld: true
+      shockDamage: 15
+      shockTime: 3
+  - type: Label
+    localizedLabel: disk-label-electrify
+
+- type: entity
+  parent: BaseDiskComputerVirus
+  id: DiskComputerVirusClownKeyboardSpecial
+  suffix: Virus, ClownKeyboard, Reusable
+  components:
+  - type: AddComponentsOnTrigger
+    targetUser: true
+    removeExisting: true
+    components:
+    - type: EmitSoundOnUIOpen
+      sound:
+        collection: ClownKeyboard
+        params:
+          volume: -5
+          variation: 0.15
+  - type: Label
+    localizedLabel: disk-label-clown-keyboard-sys
+
+- type: entity
+  name: clown keyboard floppy disk
+  parent: DiskComputerVirusClownKeyboardSpecial
+  id: DiskComputerVirusClownKeyboard
+  suffix: Virus, ClownKeyboard
+  components:
+  - type: DeleteOnTrigger
+  - type: Label
+    localizedLabel: disk-label-clown-keyboard
+
+- type: entity
+  name: disco floppy disk
+  parent: BaseDiskComputerConsumable
+  id: DiskComputerVirusDisco
+  suffix: Virus, Disco
+  components:
+  - type: AddComponentsOnTrigger
+    targetUser: true
+    removeExisting: true
+    components:
+    - type: RgbLightController
+      cycleRate: 0.5
+  - type: Label
+    localizedLabel: disk-label-disco
+
+- type: entity
+  name: sentient floppy disk
+  parent: BaseDiskComputerConsumable
+  id: DiskComputerVirusSentient
+  suffix: Virus, Sentient
+  components:
+  - type: AddComponentsOnTrigger
+    targetUser: true
+    removeExisting: true
+    components:
+    - type: Speech
+      speechVerb: Robotic
+    - type: Vocalizer
+      minVocalizeInterval: 20
+      maxVocalizeInterval: 60
+      hideChat: false
+    - type: DatasetVocalizer
+      dataset: ComputerVirusQuotes
+  - type: Label
+    localizedLabel: disk-label-sentient

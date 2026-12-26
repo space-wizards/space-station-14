@@ -38,3 +38,6 @@ uplink-smuggler-satchel-desc = A handy, suspicious looking satchel. Just flat en
 
 uplink-weighted-coin-name = Weighted Coin
 uplink-weighted-coin-desc = A special coin that always lands on tails, designed to look like the heads and tails coins found in nanotrasen stations.
+
+uplink-floppy-box-name = Syndicate Box Floppy Discs
+uplink-floppy-box-desc = A box of blank floppy discs in the original Syndicate style. All rights reserved.

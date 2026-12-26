@@ -5,3 +5,11 @@
   - /Audio/Machines/Keyboard/keyboard2.ogg
   - /Audio/Machines/Keyboard/keyboard3.ogg
   - /Audio/Machines/Keyboard/keyboard4.ogg
+
+- type: soundCollection
+  id: ClownKeyboard
+  files:
+  - /Audio/Machines/Keyboard/clown_keyboard1.ogg
+  - /Audio/Machines/Keyboard/clown_keyboard2.ogg
+  - /Audio/Machines/Keyboard/clown_keyboard3.ogg
+  - /Audio/Machines/Keyboard/clown_keyboard4.ogg

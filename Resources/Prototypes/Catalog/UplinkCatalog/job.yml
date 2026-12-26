@@ -254,3 +254,21 @@
   - !type:BuyerJobCondition
     whitelist:
     - Lawyer
+
+- type: listing
+  id: UplinkVirusClownAlert
+  name: uplink-virus-clown-alert-name
+  description: uplink-virus-clown-alert-desc
+  icon: { sprite: /Textures/Objects/Misc/module.rsi, state: datadisk_icon }
+  productEntity: DiskComputerVirusClownAlert
+  discountCategory: rareDiscounts
+  discountDownTo:
+    Telecrystal: 1
+  cost:
+    Telecrystal: 2
+  categories:
+  - UplinkJob
+  conditions:
+  - !type:BuyerJobCondition
+    whitelist:
+    - Clown

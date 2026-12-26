@@ -92,3 +92,8 @@
   license: "CC-BY-4.0"
   copyright: "Taken from freesound, edited by ketufaispikinut(GitHub)"
   source: "https://freesound.org/people/thecheeseman/sounds/51360/"
+
+- files: ["honkalert.ogg"]
+  license: "CC-BY-4.0"
+  copyright: "Taken from freesound, edited by Nimfar11(GitHub)"
+  source: "https://freesound.org/people/designerschoice/sounds/807210/"
