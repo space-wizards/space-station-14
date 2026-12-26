@@ -105,6 +105,8 @@ public sealed partial class GrinderMenu : FancyWindow
 
     private void UpdateBeaker(EntityUid? beaker)
     {
+        BeakerSprite.SetEntity(beaker);
+
         if (beaker is not { } beakerEnt)
         {
             BeakerNameLabel.Text = Loc.GetString("grinder-menu-no-beaker");
@@ -114,7 +116,10 @@ public sealed partial class GrinderMenu : FancyWindow
             return;
         }
 
-        BeakerNameLabel.Text = _entityManager.GetComponent<MetaDataComponent>(beakerEnt).EntityName;
+        var metadata = _entityManager.GetComponent<MetaDataComponent>(beakerEnt);
+        BeakerNameLabel.Text = string.IsNullOrWhiteSpace(metadata.EntityName)
+            ? metadata.EntityPrototype?.Name ?? string.Empty
+            : metadata.EntityName;
 
         if (!_solutionContainer.TryGetFitsInDispenser(beakerEnt, out _, out var solution))
         {

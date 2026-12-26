@@ -8,13 +8,12 @@ grinder-menu-juice-button = Juice
 grinder-menu-auto-label = AUTO MODE
 grinder-menu-auto-button-off = Off
 grinder-menu-manual-label = MANUAL MODE
-grinder-menu-solution = SOLUTION
 grinder-menu-no-beaker = No beaker inserted
 grinder-menu-beaker-empty = Beaker empty
 grinder-menu-chamber-empty = No ingredients
 grinder-menu-chamber-content-box-label = CHAMBER
 grinder-menu-chamber-content-box-button = Eject Contents
-grinder-menu-beaker-content-box-label = BEAKER
+grinder-menu-solution = SOLUTION
 grinder-menu-beaker-content-box-button = Eject Beaker
 
 grinder-menu-footer-flavor-left = Do not insert hands or other body parts.
