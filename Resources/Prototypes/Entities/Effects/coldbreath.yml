@@ -1,0 +1,14 @@
+- type: entity
+  id: EffectColdBreath
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    layers:
+    - sprite: Effects/cold_breath.rsi
+      state: breath
+  - type: EffectVisuals
+  - type: Tag
+    tags:
+    - HideContextMenu
+  - type: AnimationPlayer
