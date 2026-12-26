@@ -1,15 +1,17 @@
-using System.Linq;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.FixedPoint;
 using Robust.Shared.Prototypes;
+using System.Collections.Immutable;
+using System.Linq;
 
 namespace Content.Shared.Damage.Systems;
 
 public sealed partial class DamageableSystem
 {
     /// <returns>If the damage container can take the given damage type</returns>
-    private bool SupportsType(ProtoId<DamageContainerPrototype>? container, ProtoId<DamageTypePrototype> type)
+    [Access(typeof(DamageModelSystemBase), Other = AccessPermissions.None)]
+    public bool SupportsType(ProtoId<DamageContainerPrototype>? container, ProtoId<DamageTypePrototype> type)
     {
         if (container is null)
             return true;
@@ -35,6 +37,7 @@ public sealed partial class DamageableSystem
     ///     Useful for some unfriendly folk. Also ensures that cached values are updated and that a damage changed
     ///     event is raised.
     /// </remarks>
+    [Obsolete("Don't rely on this to set an entities damage. Depending on the damage model the changed field may be a report only.")]
     public void SetDamage(Entity<DamageableComponent?> ent, DamageSpecifier damage)
     {
         if (!_damageableQuery.Resolve(ent, ref ent.Comp, false))
@@ -281,6 +284,7 @@ public sealed partial class DamageableSystem
     /// <param name="damage">Damage specifier we're returning with</param>
     /// <param name="group">An optional group, note that if it fails to index it will just use all damage.</param>
     /// <returns>True if the total damage is greater than the specified amount</returns>
+    [Obsolete("Do not rely on the ability to determine a numerically quantifiable amount of damage")]
     public bool TryGetDamageGreaterThan(Entity<DamageableComponent> ent,
         FixedPoint2 amount,
         out DamageSpecifier damage,
@@ -299,6 +303,7 @@ public sealed partial class DamageableSystem
     /// <param name="ent">entity with damage</param>
     /// <param name="group">group of damage to get values from</param>
     /// <returns></returns>
+    [Obsolete("Do not rely on the ability to determine a numerically quantifiable amount of damage")]
     public DamageSpecifier GetPositiveDamage(Entity<DamageableComponent> ent, ProtoId<DamageGroupPrototype> group)
     {
         // No damage if no group exists...
@@ -324,6 +329,7 @@ public sealed partial class DamageableSystem
     /// </summary>
     /// <param name="ent">entity with damage</param>
     /// <returns></returns>
+    [Obsolete("Do not rely on the ability to determine a numerically quantifiable amount of damage")]
     public DamageSpecifier GetPositiveDamage(Entity<DamageableComponent> ent)
     {
         var damage = new DamageSpecifier();
@@ -371,9 +377,10 @@ public sealed partial class DamageableSystem
         return damage;
     }
 
-    public void ClearAllDamage(Entity<DamageableComponent?> ent)
+    public void ClearAllDamage(Entity<DamageableComponent?> ent, ImmutableArray<ProtoId<DamageModelPrototype>>? model = null)
     {
-        SetAllDamage(ent, FixedPoint2.Zero);
+        var ev = new ClearAllDamageEvent(model ?? AllDamageModels);
+        RaiseLocalEvent(ent, ref ev);
     }
 
     /// <summary>
@@ -382,6 +389,7 @@ public sealed partial class DamageableSystem
     /// <remarks>
     ///     Does nothing If the given damage value is negative.
     /// </remarks>
+    [Obsolete("Don't rely on this to set an entities damage. Depending on the damage model the changed field may be a report only.")]
     public void SetAllDamage(Entity<DamageableComponent?> ent, FixedPoint2 newValue)
     {
         if (!_damageableQuery.Resolve(ent, ref ent.Comp, false))
@@ -454,12 +462,42 @@ public sealed partial class DamageableSystem
     /// <summary>
     /// Returns whether the entity can be damaged by the given type of damage
     /// </summary>
-    [Obsolete("Do not rely on the ability to determine if an entity will be able to be damaged by something")]
-    public bool CanBeDamagedBy(Entity<InjurableComponent?> ent, ProtoId<DamageTypePrototype> type)
+    public bool CanBeDamagedBy(Entity<DamageableComponent?> ent, ProtoId<DamageTypePrototype> type, ImmutableArray<ProtoId<DamageModelPrototype>>? model = null)
     {
-        if (!_injurableQuery.Resolve(ent, ref ent.Comp, false))
+        if (!_damageableQuery.Resolve(ent, ref ent.Comp, false))
             return false;
 
-        return SupportsType(ent.Comp.DamageContainer, type);
+        var ev = new GetCanBeDamagedByEvent(type, model ?? AllDamageModels);
+        RaiseLocalEvent(ent, ref ev);
+
+        return ev.CanDamage;
+    }
+
+    /// <summary>
+    /// Returns whether the entity can be damaged by the given type of damage
+    /// </summary>
+    public bool CanBeDamagedBy(Entity<DamageableComponent?> ent, HashSet<ProtoId<DamageContainerPrototype>> containers, ImmutableArray<ProtoId<DamageModelPrototype>>? model = null)
+    {
+        if (!_damageableQuery.Resolve(ent, ref ent.Comp, false))
+            return false;
+
+        var ev = new GetCanBeDamagedByContainerEvent(containers, model ?? AllDamageModels);
+        RaiseLocalEvent(ent, ref ev);
+
+        return ev.CanDamage;
+    }
+
+    /// <summary>
+    /// Returns the id for <see cref="DamageModelPrototype"/> that an entity is using, <see langword="null"/> if it can't take damage.
+    /// </summary>
+    public ImmutableArray<ProtoId<DamageModelPrototype>> GetDamageModel(Entity<DamageableComponent?> ent)
+    {
+        if (!_damageableQuery.Resolve(ent, ref ent.Comp, false))
+            return ImmutableArray<ProtoId<DamageModelPrototype>>.Empty;
+
+        var ev = new GetDamageModelEvent(ImmutableArray<ProtoId<DamageModelPrototype>>.Empty);
+        RaiseLocalEvent(ent, ref ev);
+
+        return ev.Model;
     }
 }

@@ -1,249 +1,11 @@
-using Content.Shared.CCVar;
-using Content.Shared.Cloning.Events;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.FixedPoint;
 using Content.Shared.Inventory;
-using Content.Shared.Radiation.Events;
-using Content.Shared.Rejuvenate;
-using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
+using System.Collections.Immutable;
 
 namespace Content.Shared.Damage.Systems;
-
-public sealed partial class DamageableSystem
-{
-    public override void Initialize()
-    {
-        RebuildContainerCache();
-
-        SubscribeLocalEvent<PrototypesReloadedEventArgs>(OnPrototypesReloaded);
-        SubscribeLocalEvent<DamageableComponent, ComponentInit>(DamageableInit);
-        SubscribeLocalEvent<DamageableComponent, OnIrradiatedEvent>(OnIrradiated);
-        SubscribeLocalEvent<DamageableComponent, RejuvenateEvent>(OnRejuvenate);
-        SubscribeLocalEvent<DamageableComponent, ComponentHandleState>(DamageableHandleState);
-        SubscribeLocalEvent<DamageableComponent, ComponentGetState>(DamageableGetState);
-        SubscribeLocalEvent<InjurableComponent, DamageDealtEvent>(OnDamageDealt);
-
-        // Damage modifier CVars are updated and stored here to be queried in other systems.
-        // Note that certain modifiers requires reloading the guidebook.
-        Subs.CVar(
-            _config,
-            CCVars.PlaytestAllDamageModifier,
-            value =>
-            {
-                UniversalAllDamageModifier = value;
-                _chemistryGuideData.ReloadAllReagentPrototypes();
-                _explosion.ReloadMap();
-            },
-            true
-        );
-        Subs.CVar(
-            _config,
-            CCVars.PlaytestAllHealModifier,
-            value =>
-            {
-                UniversalAllHealModifier = value;
-                _chemistryGuideData.ReloadAllReagentPrototypes();
-            },
-            true
-        );
-        Subs.CVar(
-            _config,
-            CCVars.PlaytestProjectileDamageModifier,
-            value => UniversalProjectileDamageModifier = value,
-            true
-        );
-        Subs.CVar(
-            _config,
-            CCVars.PlaytestMeleeDamageModifier,
-            value => UniversalMeleeDamageModifier = value,
-            true
-        );
-        Subs.CVar(
-            _config,
-            CCVars.PlaytestProjectileDamageModifier,
-            value => UniversalProjectileDamageModifier = value,
-            true
-        );
-        Subs.CVar(
-            _config,
-            CCVars.PlaytestHitscanDamageModifier,
-            value => UniversalHitscanDamageModifier = value,
-            true
-        );
-        Subs.CVar(
-            _config,
-            CCVars.PlaytestReagentDamageModifier,
-            value =>
-            {
-                UniversalReagentDamageModifier = value;
-                _chemistryGuideData.ReloadAllReagentPrototypes();
-            },
-            true
-        );
-        Subs.CVar(
-            _config,
-            CCVars.PlaytestReagentHealModifier,
-            value =>
-            {
-                UniversalReagentHealModifier = value;
-                _chemistryGuideData.ReloadAllReagentPrototypes();
-            },
-            true
-        );
-        Subs.CVar(
-            _config,
-            CCVars.PlaytestExplosionDamageModifier,
-            value =>
-            {
-                UniversalExplosionDamageModifier = value;
-                _explosion.ReloadMap();
-            },
-            true
-        );
-        Subs.CVar(
-            _config,
-            CCVars.PlaytestThrownDamageModifier,
-            value => UniversalThrownDamageModifier = value,
-            true
-        );
-        Subs.CVar(
-            _config,
-            CCVars.PlaytestTopicalsHealModifier,
-            value => UniversalTopicalsHealModifier = value,
-            true
-        );
-        Subs.CVar(
-            _config,
-            CCVars.PlaytestMobDamageModifier,
-            value => UniversalMobDamageModifier = value,
-            true
-        );
-    }
-
-    private void OnPrototypesReloaded(PrototypesReloadedEventArgs ev)
-    {
-        if (!ev.WasModified<DamageContainerPrototype>() && !ev.WasModified<DamageGroupPrototype>())
-            return;
-
-        RebuildContainerCache();
-    }
-
-    private void RebuildContainerCache()
-    {
-        _supportedTypesByContainer.Clear();
-
-        foreach (var proto in ProtoMan.EnumeratePrototypes<DamageContainerPrototype>())
-        {
-            var set = new HashSet<ProtoId<DamageTypePrototype>>();
-            _supportedTypesByContainer[proto.ID] = set;
-
-            foreach (var type in proto.SupportedTypes)
-            {
-                set.Add(type);
-            }
-
-            foreach (var groupId in proto.SupportedGroups)
-            {
-                var group = ProtoMan.Index(groupId);
-                foreach (var type in group.DamageTypes)
-                {
-                    set.Add(type);
-                }
-            }
-        }
-    }
-
-    /// <summary>
-    ///     Initialize a damageable component
-    /// </summary>
-    private void DamageableInit(Entity<DamageableComponent> ent, ref ComponentInit _)
-    {
-        ent.Comp.Damage.GetDamagePerGroup(ProtoMan, ent.Comp.DamagePerGroup);
-        ent.Comp.TotalDamage = ent.Comp.Damage.GetTotal();
-    }
-
-    private void OnIrradiated(Entity<DamageableComponent> ent, ref OnIrradiatedEvent args)
-    {
-        var damageValue = FixedPoint2.New(args.TotalRads);
-
-        // Radiation should really just be a damage group instead of a list of types.
-        DamageSpecifier damage = new();
-        foreach (var typeId in ent.Comp.RadiationDamageTypeIDs)
-        {
-            damage.DamageDict.Add(typeId, damageValue);
-        }
-
-        ChangeDamage(ent.Owner, damage, interruptsDoAfters: false, origin: args.Origin);
-    }
-
-    private void OnRejuvenate(Entity<DamageableComponent> ent, ref RejuvenateEvent args)
-    {
-        // Do this so that the state changes when we set the damage
-        _mobThreshold.SetAllowRevives(ent, true);
-        ClearAllDamage(ent.AsNullable());
-        _mobThreshold.SetAllowRevives(ent, false);
-    }
-
-    private void DamageableGetState(Entity<DamageableComponent> ent, ref ComponentGetState args)
-    {
-        args.State = new DamageableComponentState(
-            _netMan.IsServer ? ent.Comp.Damage : ent.Comp.Damage.Clone(),
-            ent.Comp.DamageModifierSetId,
-            ent.Comp.Displacement
-        );
-    }
-
-    private void DamageableHandleState(Entity<DamageableComponent> ent, ref ComponentHandleState args)
-    {
-        if (args.Current is not DamageableComponentState state)
-            return;
-
-        ent.Comp.DamageModifierSetId = state.ModifierSetId;
-        ent.Comp.Displacement = state.Displacement;
-
-        // Has the damage actually changed?
-        var newDamage = state.Damage.Clone();
-        var delta = newDamage - ent.Comp.Damage;
-        delta.TrimZeros();
-
-        if (delta.Empty)
-            return;
-
-        ent.Comp.Damage = newDamage;
-
-        OnEntityDamageChanged(ent, delta);
-    }
-
-    private void OnDamageDealt(Entity<InjurableComponent> ent, ref DamageDealtEvent args)
-    {
-        if (!_damageableQuery.TryGetComponent(ent, out var damageable))
-            return;
-
-        var damageDone = new DamageSpecifier();
-
-        damageDone.DamageDict.EnsureCapacity(args.Damage.DamageDict.Count);
-
-        var dict = damageable.Damage.DamageDict;
-        foreach (var (type, value) in args.Damage.DamageDict)
-        {
-            if (!SupportsType(ent.Comp.DamageContainer, type))
-                continue;
-
-            var oldValue = dict.GetValueOrDefault(type);
-            var newValue = FixedPoint2.Max(FixedPoint2.Zero, oldValue + value);
-            if (newValue == oldValue)
-                continue;
-
-            dict[type] = newValue;
-            damageDone.DamageDict[type] = newValue - oldValue;
-        }
-
-        if (!damageDone.Empty)
-            OnEntityDamageChanged((ent, damageable), damageDone, args.InterruptsDoAfters, args.Origin);
-    }
-}
 
 /// <summary>
 ///     Raised before damage is done, so stuff can cancel it if necessary.
@@ -285,25 +47,41 @@ public sealed class DamageModifyEvent(DamageSpecifier damage, EntityUid? origin 
 }
 
 /// <summary>
-/// Event raised when an entity with <see cref="DamageableComponent" /> has taken some amount of damage.
+/// Event raised when an entity with <see cref="DamageableComponent"/> has taken some amount of damage.
 /// </summary>
 /// <param name="Damage">The amount of damage the entity is being subject to.</param>
 /// <param name="Origin">The originator of the damage</param>
 /// <param name="InterruptsDoAfters">If the damage being dealt will interrupt do-afters</param>
 [ByRefEvent]
-public readonly record struct DamageDealtEvent(DamageSpecifier Damage, EntityUid? Origin, bool InterruptsDoAfters)
+public record struct DamageDealtEvent(DamageSpecifier Damage, EntityUid? Origin, bool InterruptsDoAfters)
 {
+    private bool? _anyPositive;
+    private bool? _anyNegative;
+    private FixedPoint2? _total;
+
     /// <summary>
     /// A cached version of <see cref="DamageSpecifier.AnyPositive"/> for <see cref="Damage"/>.
     /// </summary>
-    public readonly bool AnyPositive = Damage.AnyPositive();
+    public bool AnyPositive => _anyPositive ??= Damage.AnyPositive();
+
+    /// <summary>
+    /// A cached version of <see cref="DamageSpecifier.AnyNegative"/> for <see cref="Damage"/>.
+    /// </summary>
+    public bool AnyNegative => _anyNegative ??= Damage.AnyNegative();
 
     /// <summary>
     /// A cached value of <see cref="DamageSpecifier.GetTotal"/> for <see cref="Damage"/>.
     /// </summary>
-    public readonly FixedPoint2 Total = Damage.GetTotal();
+    public FixedPoint2 Total => _total ??= Damage.GetTotal();
 }
 
+/// <summary>
+/// Event raised when an entity with <see cref="DamageableComponent"/> has taken some amount of damage.
+/// It is called after <see cref="DamageDealtEvent"/> has already been handled by the damage model.
+/// </summary>
+/// <remarks>
+/// It would be more accurate to think of this as a PostDamageChangedEvent.
+/// </remarks>
 [Obsolete("Will be replaced with damage-model specific events; general 'took damage' can be served by DamageDealtEvent")]
 public sealed class DamageChangedEvent : EntityEventArgs
 {
@@ -367,3 +145,58 @@ public sealed class DamageChangedEvent : EntityEventArgs
         InterruptsDoAfters = interruptsDoAfters && DamageIncreased;
     }
 }
+
+/// <summary>
+/// Raised by <see cref="DamageableSystem.CanBeDamagedBy(Robust.Shared.GameObjects.Entity{Content.Shared.Damage.Components.DamageableComponent?},Robust.Shared.Prototypes.ProtoId{Content.Shared.Damage.Prototypes.DamageTypePrototype},System.Collections.Immutable.ImmutableArray{Robust.Shared.Prototypes.ProtoId{Content.Shared.Damage.Systems.DamageModelPrototype}}?)" /> when finding if an entity can
+/// be damaged by a specific <see cref="DamageTypePrototype"/>.
+/// </summary>
+/// <param name="Type"> The type of damage which is checked. </param>
+/// <param name="Model"> The damage models this event should be raised on. </param>
+[ByRefEvent]
+public record struct GetCanBeDamagedByEvent(ProtoId<DamageTypePrototype> Type, ImmutableArray<ProtoId<DamageModelPrototype>> Model)
+{
+    /// <summary>
+    /// If the entity the event was raised on can take damage of the given type.
+    /// </summary>
+    public bool CanDamage = false;
+}
+
+/// <summary>
+/// Raised by <see cref="DamageableSystem.CanBeDamagedBy(Robust.Shared.GameObjects.Entity{Content.Shared.Damage.Components.DamageableComponent?},Robust.Shared.Prototypes.ProtoId{Content.Shared.Damage.Prototypes.DamageTypePrototype},System.Collections.Immutable.ImmutableArray{Robust.Shared.Prototypes.ProtoId{Content.Shared.Damage.Systems.DamageModelPrototype}}?)" /> when finding if an entity can
+/// be damaged by any given <see cref="DamageContainerPrototype" />.
+/// </summary>
+/// <param name="Containers"> List of damage containers. If any damage container matches it will return true. </param>
+/// <param name="Model"> The damage models this event should be raised on. </param>
+[ByRefEvent]
+public record struct GetCanBeDamagedByContainerEvent(HashSet<ProtoId<DamageContainerPrototype>> Containers, ImmutableArray<ProtoId<DamageModelPrototype>> Model)
+{
+    /// <summary>
+    /// If the entity the event was raised on can take damage from any of the given containers.
+    /// </summary>
+    public bool CanDamage = false;
+}
+
+/// <summary>
+/// Raised on an entity from <see cref="DamageableSystem.ClearAllDamage"/>.
+/// Clears all the damage on the entity.
+/// </summary>
+/// <param name="Model"> The damage models this event should be raised on. </param>
+[ByRefEvent]
+public readonly record struct ClearAllDamageEvent(ImmutableArray<ProtoId<DamageModelPrototype>> Model);
+
+/// <summary>
+/// Raised on an entity from <see cref="DamageableSystem.GetDamageModel"/>.
+/// Returns the damage models used on the entity.
+/// </summary>
+[ByRefEvent]
+public record struct GetDamageModelEvent(ImmutableArray<ProtoId<DamageModelPrototype>> Model);
+
+/// <summary>
+/// Raised on an entity from <see cref="DamageableSystem.CopyComponent"/>.
+/// Used to copy the damage model components from one entity to another.
+/// This is raised on the source of the components.
+/// </summary>
+/// <param name="CloneUid"> The entity to clone the components to. </param>
+/// <param name="Model"> The damage models this event should be raised on. </param>
+[ByRefEvent]
+public record struct DamageModelCloningEvent(EntityUid CloneUid, ImmutableArray<ProtoId<DamageModelPrototype>> Model);

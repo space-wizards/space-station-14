@@ -233,11 +233,10 @@ public sealed partial class ExplosionSystem
             totalDamageTarget = _destructibleSystem.DestroyedAt(uid, destructible);
         }
 
-        // We are assuming airtight entities don't need to relay since they shouldn't have inventories.
-        var modifiers = _damageableSystem.GetDamageModifierSet(uid);
-        var explosionComp = _explosionResistanceQuery.CompOrNull(uid);
-
-        if (totalDamageTarget == FixedPoint2.MaxValue || !_injurableQuery.TryComp(uid, out var injurable))
+        if (!_damageableQuery.TryComp(uid, out var damageable)
+            || totalDamageTarget == FixedPoint2.MaxValue
+            // TODO: De hardcode this. It will require a refactor of destructible to interface with damage models or vise versa.
+            || !_damageableSystem.GetDamageModel(uid).Contains(InjurableSystem.ModelId))
         {
             for (var i = 0; i < explosionTolerance.Length; i++)
             {
@@ -246,6 +245,10 @@ public sealed partial class ExplosionSystem
 
             return;
         }
+
+        // We are assuming airtight entities don't need to relay since they shouldn't have inventories.
+        var modifiers = _damageableSystem.GetDamageModifierSet((uid, damageable));
+        var explosionComp = _explosionResistanceQuery.CompOrNull(uid);
 
         // What multiple of each explosion type damage set will result in the damage exceeding the required amount? This
         // does not support entities dynamically changing explosive resistances (e.g. via clothing). But these probably
@@ -266,7 +269,7 @@ public sealed partial class ExplosionSystem
             _damageThresholds.Clear();
             foreach (var (type, value) in explosionType.DamagePerIntensity.DamageDict)
             {
-                if (!_damageableSystem.CanBeDamagedBy((uid, injurable), type))
+                if (!_damageableSystem.CanBeDamagedBy((uid, damageable), type))
                     continue;
 
                 var modifier = mod;
