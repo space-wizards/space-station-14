@@ -153,6 +153,8 @@ public sealed partial class ChatUIController : UIController
     /// </summary>
     private readonly Dictionary<ChatChannel, int> _unreadMessages = new();
 
+    public IReadOnlyDictionary<ChatChannel, int> UnreadMessages => _unreadMessages;
+
     // TODO add a cap for this for non-replays
     public readonly List<(GameTick Tick, ChatMessage Msg)> History = new();
 
