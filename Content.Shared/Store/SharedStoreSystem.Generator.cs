@@ -1,4 +1,4 @@
-﻿using Content.Shared.Examine;
+using Content.Shared.Examine;
 using Content.Shared.FixedPoint;
 using Content.Shared.Interaction;
 using Content.Shared.Store.Components;
@@ -68,18 +68,19 @@ public abstract partial class SharedStoreSystem
         while (query.MoveNext(out var uid, out var generator))
         {
             if (generator.NextGenerationTime > curTime)
-                return;
+                continue;
 
             generator.NextGenerationTime += generator.GenerationDelay;
             DirtyField(uid, generator, nameof(StoreCurrencyGeneratorComponent.NextGenerationTime));
 
             if (!generator.Enabled)
-                return;
+                continue;
 
             if (generator.Amount >= generator.MaxAmount)
-                return;
+                continue;
 
-            generator.Amount += generator.GeneratedAmount;
+            generator.Amount = FixedPoint2.Clamp(generator.Amount + generator.GeneratedAmount, 0, generator.MaxAmount);
+
             DirtyField(uid, generator, nameof(StoreCurrencyGeneratorComponent.Amount));
         }
     }

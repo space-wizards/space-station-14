@@ -65,7 +65,7 @@ public sealed partial class CryoPodComponent : Component
     /// The timestamp for the next UI update.
     /// </summary>
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer))]
-    [AutoNetworkedField, AutoPausedField]
+    [AutoPausedField]
     public TimeSpan NextUiUpdateTime = TimeSpan.Zero;
 
     /// <summary>

@@ -114,7 +114,7 @@ public sealed partial class WantedListUiFragment : BoxContainer
         // Set reason
         WantedReason.SetMessage(GetLoc(
             "wanted-list-reason-label",
-            ("reason", record.Reason ?? Loc.GetString("wanted-list-unknown-reason-label"))
+            ("reason", FormattedMessage.EscapeText(record.Reason ?? Loc.GetString("wanted-list-unknown-reason-label")))
         ));
 
         // Set status
@@ -126,7 +126,7 @@ public sealed partial class WantedListUiFragment : BoxContainer
         // Set initiator
         InitiatorName.SetMessage(GetLoc(
             "wanted-list-initiator-label",
-            ("initiator", record.Initiator ?? Loc.GetString("wanted-list-unknown-initiator-label"))
+            ("initiator", FormattedMessage.EscapeText(record.Initiator ?? Loc.GetString("wanted-list-unknown-initiator-label")))
         ));
 
         // History table
@@ -167,21 +167,25 @@ public sealed partial class WantedListUiFragment : BoxContainer
                     VerticalAlignment = VAlignment.Top,
                 });
 
-                HistoryTable.AddChild(new RichTextLabel()
+                var crimeLabel = new RichTextLabel()
                 {
-                    Text = $"[color=white]{history.Crime}[/color]",
                     HorizontalExpand = true,
                     VerticalAlignment = VAlignment.Top,
                     StyleClasses = { "LabelSubText" },
                     Margin = new(10f, 0f),
-                });
+                };
+                crimeLabel.SetMessage(FormattedMessage.FromMarkupPermissive(
+                    $"[color=white]{FormattedMessage.EscapeText(history.Crime)}[/color]"));
+                HistoryTable.AddChild(crimeLabel);
 
-                HistoryTable.AddChild(new RichTextLabel()
+                var initiatorLabel = new RichTextLabel()
                 {
-                    Text = $"[color=white]{history.InitiatorName}[/color]",
                     StyleClasses = { "LabelSubText" },
                     VerticalAlignment = VAlignment.Top,
-                });
+                };
+                initiatorLabel.SetMessage(FormattedMessage.FromMarkupPermissive(
+                    $"[color=white]{FormattedMessage.EscapeText(history.InitiatorName ?? string.Empty)}[/color]"));
+                HistoryTable.AddChild(initiatorLabel);
             }
         }
 

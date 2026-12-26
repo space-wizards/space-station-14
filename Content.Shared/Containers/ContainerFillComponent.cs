@@ -6,9 +6,8 @@ namespace Content.Shared.Containers;
 ///     Component for spawning entity prototypes into containers on map init.
 /// </summary>
 /// <remarks>
-///     Unlike <see cref="StorageFillComponent"/> this is deterministic and supports arbitrary containers. While this
-///     could maybe be merged with that component, it would require significant changes to <see
-///     cref="EntitySpawnCollection.GetSpawns"/>, which is also used by several other systems.
+///     Simpler and slightly faster with selection than <see cref="EntityTableContainerFillComponent"/>, though lacks the versatility.
+///     Should only be used for containers that both expect no duplicates and don't gain a benefit from randomised selection.
 /// </remarks>
 [RegisterComponent]
 public sealed partial class ContainerFillComponent : Component

@@ -51,6 +51,11 @@ entities:
     - type: Transform
       parent: invalid
       pos: -0.59375,0.0785262
+    - type: DeviceNetwork
+      transmitFrequencyId: ShuttleTimer
+      deviceNetId: Wireless
+      deviceLists: []
+      configurators: []
     - type: MapGrid
       chunks:
         0,0:

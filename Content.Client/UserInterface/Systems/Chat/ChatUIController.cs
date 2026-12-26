@@ -845,8 +845,6 @@ public sealed partial class ChatUIController : UIController
             msg.WrappedMessage = filter.Replace(msg.WrappedMessage, match => new string(filterSymbol, match.Length));
         }
 
-        // Color any codewords for minds that have roles that use them
-        if (_player.LocalUser != null && _mindSystem != null && _roleCodewordSystem != null)
         // In case we get messages outside of systems being init.
         if (_codeword != null)
         {
@@ -896,7 +894,7 @@ public sealed partial class ChatUIController : UIController
                 if (_ghost is not { IsGhost: true})
                     break;
 
-                if (_ghost.GhostVisibility)
+                if (_ghost.GhostVisibility == GhostVisibilityMode.ShowAllGhosts)
                     AddSpeechBubble(msg, SpeechBubble.SpeechType.Say);
                 break;
 

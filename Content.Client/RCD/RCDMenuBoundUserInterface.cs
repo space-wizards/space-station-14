@@ -13,7 +13,7 @@ using Robust.Shared.Utility;
 namespace Content.Client.RCD;
 
 [UsedImplicitly]
-public sealed partial class RCDMenuBoundUserInterface : BoundUserInterface
+public sealed partial class RCDMenuBoundUserInterface(EntityUid owner, Enum uiKey) : BoundUserInterface(owner, uiKey)
 {
     [Dependency] private IPrototypeManager _prototypeManager = default!;
     [Dependency] private ISharedPlayerManager _playerManager = default!;
@@ -34,10 +34,6 @@ public sealed partial class RCDMenuBoundUserInterface : BoundUserInterface
 
     private SimpleRadialMenu? _menu;
 
-    public RCDMenuBoundUserInterface(EntityUid owner, Enum uiKey) : base(owner, uiKey)
-    {
-    }
-
     protected override void Open()
     {
         base.Open();
@@ -47,14 +43,18 @@ public sealed partial class RCDMenuBoundUserInterface : BoundUserInterface
 
         _menu = this.CreateWindow<SimpleRadialMenu>();
         _menu.Track(Owner);
-        var models = ConvertToButtons(rcd.AvailablePrototypes);
+        var models = ConvertToButtons(rcd.ProtoId, rcd.AvailablePrototypes);
         _menu.SetButtons(models);
 
         _menu.OpenOverMouseScreenPosition();
     }
 
-    private IEnumerable<RadialMenuOptionBase> ConvertToButtons(HashSet<ProtoId<RCDPrototype>> prototypes)
+    private IEnumerable<RadialMenuOptionBase> ConvertToButtons(
+        ProtoId<RCDPrototype>? selectedProtoId,
+        HashSet<ProtoId<RCDPrototype>> prototypes
+    )
     {
+        var selectedId = selectedProtoId?.Id;
         Dictionary<string, List<RadialMenuOptionBase>> buttonsByCategory = new();
         ValueList<RadialMenuOptionBase> topLevelActions = new();
         foreach (var protoId in prototypes)
@@ -81,11 +81,14 @@ public sealed partial class RCDMenuBoundUserInterface : BoundUserInterface
                 buttonsByCategory.Add(prototype.Category, list);
             }
 
+            var isSelected = selectedId == prototype.ID;
             var actionOption = new RadialMenuActionOption<RCDPrototype>(HandleMenuOptionClick, prototype)
             {
                 IconSpecifier = RadialMenuIconSpecifier.With(prototype.Sprite),
                 ToolTip = GetTooltip(prototype),
                 Order = prototype.MenuOrder,
+                IsDisabled = isSelected,
+                IsSelected = isSelected
             };
             list.Add(actionOption);
         }

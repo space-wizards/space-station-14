@@ -103,9 +103,9 @@ public sealed partial class CCVars
     /// <summary>
     /// A string containing the mask symbol.
     /// </summary>
-    public static readonly CVarDef<string> ChatWordFiltersSymbol = 
+    public static readonly CVarDef<string> ChatWordFiltersSymbol =
         CVarDef.Create("chat.word_filters_symbol", "*", CVar.CLIENTONLY | CVar.ARCHIVE, "The symbol used to mask words in the chat.");
-    
+
     /// <summary>
     /// If true will allow TextLinkTags to make interactable chat labels in place of sender names.
     /// </summary>

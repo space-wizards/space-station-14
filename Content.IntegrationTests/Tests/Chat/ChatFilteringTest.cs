@@ -47,6 +47,8 @@ public sealed class ChatFilteringTest : GameTest
         Assert.That(patterns[0], Does.Contain("(?<!\\w)syndicate(?!\\w)"));
         Assert.That(patterns[1], Does.Contain("ling"));
         Assert.That(patterns[2], Does.Contain("rev"));
+
+        chatController.UpdateWordFilters(string.Empty);
     }
 
     [Test]
@@ -54,6 +56,10 @@ public sealed class ChatFilteringTest : GameTest
     public async Task TestWordFilteringMasksMessage()
     {
         var chatController = _uiManager.GetUIController<ChatUIController>();
+
+        // Clear highlights from other tests on the same pooled client
+        _configManager.SetCVar(CCVars.ChatAutoFillHighlights, false);
+        chatController.UpdateHighlights(string.Empty);
 
         // 1. Set custom word filters: "ling", exact word "rev", and "Captain"
         var customFilters = "ling\n\"rev\"\nCaptain";
@@ -77,6 +83,8 @@ public sealed class ChatFilteringTest : GameTest
         // - "ling" (4 chars) -> "****"
         // - "revolution" must NOT be masked because "rev" is quoted as whole word
         Assert.That(msg.WrappedMessage, Is.EqualTo("The ******* saw a **** and revolution!"));
+
+        chatController.UpdateWordFilters(string.Empty);
     }
 
     [Test]
@@ -84,6 +92,9 @@ public sealed class ChatFilteringTest : GameTest
     public async Task TestWordFilteringPreservesTagsAndCustomSymbol()
     {
         var chatController = _uiManager.GetUIController<ChatUIController>();
+
+        _configManager.SetCVar(CCVars.ChatAutoFillHighlights, false);
+        chatController.UpdateHighlights(string.Empty);
 
         // 1. Set custom filter symbol to '#'
         _configManager.SetCVar(CCVars.ChatWordFiltersSymbol, "#");
@@ -110,7 +121,8 @@ public sealed class ChatFilteringTest : GameTest
         // - "fool" inside text -> "####"
         Assert.That(msg.WrappedMessage, Is.EqualTo("[color=red]You ### ####![/color]"));
 
-        // Reset filter symbol back to default
+        // Reset filter symbol and filters back to default
         _configManager.SetCVar(CCVars.ChatWordFiltersSymbol, "*");
+        chatController.UpdateWordFilters(string.Empty);
     }
 }

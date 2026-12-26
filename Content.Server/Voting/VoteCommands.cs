@@ -195,6 +195,12 @@ namespace Content.Server.Voting
                 return;
             }
 
+            if (!vote.IsEligible(shell.Player!))
+            {
+                shell.WriteError(Loc.GetString("cmd-vote-on-execute-error-ineligible"));
+                return;
+            }
+
             int? optionN;
             if (voteOption == -1)
             {

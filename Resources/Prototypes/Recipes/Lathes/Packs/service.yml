@@ -5,6 +5,7 @@
   recipes:
   - Bucket
   - Ashtray
+  - DrinkBottlePlasticSmall
   - DrinkMug
   - DrinkMugMetal
   - DrinkGlass
@@ -38,6 +39,16 @@
   - BoozeDispenserMachineCircuitboard
   - SodaDispenserMachineCircuitboard
   - SmartFridgeCircuitboard
+
+- type: latheRecipePack
+  id: HydroponicsStatic
+  recipes:
+  - HydroponicsToolMiniHoe
+  - HydroponicsToolScythe
+  - HydroponicsToolHatchet
+  - HydroponicsToolSpade
+  - HydroponicsToolClippers
+  - PlantAnalyzer
 
 ## Dynamic
 
