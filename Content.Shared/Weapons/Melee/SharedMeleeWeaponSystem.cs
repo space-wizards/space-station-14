@@ -148,19 +148,21 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
 
         var damageSpec = GetDamage(uid, args.User, component);
 
-        float? stamina = null;
+        float stamina = 0;
         if (TryComp<StaminaDamageOnHitComponent>(uid, out var comp))
         {
             var attempt = new StaminaDamageOnHitAttemptEvent();
             RaiseLocalEvent(uid, ref attempt);
             if (!attempt.Cancelled)
-                stamina = comp.Damage;
+                stamina += comp.Damage;
         }
+        if (component.Damage.DamageDict.TryGetValue("Blunt", out var bluntDamage))
+            stamina += (float)(bluntDamage * component.BluntStaminaDamageFactor);
 
         if (damageSpec.Empty)
             return;
 
-        _damageExamine.AddDamageExamine(args.Message, Damageable.ApplyUniversalAllModifiers(damageSpec), Loc.GetString("damage-melee"), stamina);
+        _damageExamine.AddDamageExamine(args.Message, Damageable.ApplyUniversalAllModifiers(damageSpec), Loc.GetString("damage-melee"), stamina == 0 ? null : stamina);
     }
     private void OnMeleeSelected(EntityUid uid, MeleeWeaponComponent component, HandSelectedEvent args)
     {
