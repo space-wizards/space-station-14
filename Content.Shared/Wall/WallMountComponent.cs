@@ -1,3 +1,4 @@
+using System.Numerics;
 using Robust.Shared.ComponentTrees;
 using Robust.Shared.GameStates;
 using Robust.Shared.Physics;
@@ -31,6 +32,12 @@ public sealed partial class WallMountComponent : Component, IComponentTreeEntry<
     /// </summary>
     [DataField, AutoNetworkedField]
     public bool DirectionalVisibility = true;
+
+    /// <summary>
+    /// Local offset from the entity's position used for visibility checks.
+    /// </summary>
+    [DataField]
+    public Vector2 VisibilityOffset;
 
     /// <inheritdoc/>
     [ViewVariables]
