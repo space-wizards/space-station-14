@@ -42,7 +42,7 @@ public sealed class GasReactionTest : AtmosTest
     {
         GasMixture last;
         for (int i = 0; i < 100; i++) {
-            TestContext.WriteLine($"Step: {i}, {mix.ToPrettyString()}");
+            TestContext.Out.WriteLine($"Step: {i}, {mix.ToPrettyString()}");
             last = mix.Clone();
             SAtmos.React(mix, null);
 
