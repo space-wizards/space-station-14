@@ -10,7 +10,7 @@ namespace Content.Shared.StatusEffectNew.Components;
 public sealed partial class PeriodicEntityEffectStatusEffectComponent : Component
 {
     /// <summary>
-    /// List of entity effects to apply to the target when this action is performed.
+    /// List of entity effects to apply to the target when the interval has passed.
     /// </summary>
     [DataField(required: true)]
     public EntityEffect[]? Effects;
