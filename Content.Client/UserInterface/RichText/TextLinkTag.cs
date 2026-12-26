@@ -32,12 +32,13 @@ public sealed partial class TextLinkTag : IMarkupTagHandler
     [Dependency] private IResourceCache _cache = default!;
     private SharedChatSystem? _chat;
 
-    public string Name => "textlink";
+    public const string TagName = "textlink";
+    public string Name => TagName;
     public static Color DefaultLinkColor => Color.CornflowerBlue;
+    public const string ColorOverrideAttributeName = "color"; // DefaultLinkColor override
+    public const string UseEntityNameColorAttributeName = "entitynamecolor"; // entity links only: opt into per-entity name coloring
     private const string EntityAttributeName = "entity";
     private const string LinkAttributeName = "link";
-    private const string ColorOverrideAttributeName = "color"; // DefaultLinkColor override
-    private const string UseEntityNameColorAttributeName = "entitynamecolor"; // entity links only: opt into per-entity name coloring
 
     private delegate bool TryResolveLink(MarkupNode node, out LinkData data);
     private readonly (string AttributeName, TryResolveLink Resolver)[] _resolvers; // for parsing link to correct resolver

@@ -10,6 +10,7 @@ using Content.Client.Examine;
 using Content.Client.Gameplay;
 using Content.Client.Ghost;
 using Content.Client.Mind;
+using Content.Client.UserInterface.RichText;
 using Content.Client.UserInterface.Screens;
 using Content.Client.UserInterface.Systems.Chat.Widgets;
 using Content.Client.UserInterface.Systems.Gameplay;
@@ -68,7 +69,8 @@ public sealed partial class ChatUIController : UIController
     private static readonly ProtoId<ColorPalettePrototype> ChatNamePalette = "ChatNames";
     private string[] _chatNameColors = default!;
     private bool _chatNameColorsEnabled;
-    public bool ChatNameColorsEnabled { get; private set; }
+    private bool _chatNameColorsMoreChannelsEnabled;
+    public bool ChatNameColorsEnabled => _chatNameColorsEnabled;
 
     private ISawmill _sawmill = default!;
 
@@ -189,8 +191,9 @@ public sealed partial class ChatUIController : UIController
         _net.RegisterNetMessage<MsgDeleteChatMessagesBy>(OnDeleteChatMessagesBy);
         SubscribeNetworkEvent<DamageForceSayEvent>(OnDamageForceSay);
         _config.OnValueChanged(CCVars.ChatEnableColorName, (value) => { _chatNameColorsEnabled = value; });
+        _config.OnValueChanged(CCVars.ChatEnableColorNameMoreChannels, (value) => { _chatNameColorsMoreChannelsEnabled = value; });
         _chatNameColorsEnabled = _config.GetCVar(CCVars.ChatEnableColorName);
-        ChatNameColorsEnabled = _chatNameColorsEnabled;
+        _chatNameColorsMoreChannelsEnabled = _config.GetCVar(CCVars.ChatEnableColorNameMoreChannels);
         _speechBubbleRoot = new LayoutContainer();
 
         UpdateChannelPermissions();
@@ -825,11 +828,18 @@ public sealed partial class ChatUIController : UIController
     public void ProcessChatMessage(ChatMessage msg, bool speechBubble = true)
     {
         // color the name unless it's something like "the old man"
-        if ((msg.Channel == ChatChannel.Local || msg.Channel == ChatChannel.Whisper) && _chatNameColorsEnabled)
+        var colorName = msg.Channel is ChatChannel.Local or ChatChannel.Whisper
+                        || (_chatNameColorsMoreChannelsEnabled
+                            && (msg.Channel & ChatChannel.ChatNameColoringWhitelist) != 0);
+        if (colorName && _chatNameColorsEnabled)
         {
             var grammar = _ent.GetComponentOrNull<GrammarComponent>(_ent.GetEntity(msg.SenderEntity));
-            if (grammar != null && grammar.ProperNoun == true)
-                msg.WrappedMessage = SharedChatSystem.InjectTagInsideTag(msg, "Name", "color", GetNameColor(SharedChatSystem.GetStringInsideTag(msg, "Name")));
+            if (grammar is { ProperNoun: true }
+                || (msg.Channel & ChatChannel.CorporealSpeech) == 0
+                || msg.Channel is ChatChannel.Radio)
+            {
+                ColorChatName(msg);
+            }
         }
 
         // Color any words chosen by the client.
@@ -1013,6 +1023,76 @@ public sealed partial class ChatUIController : UIController
         {
             chat.UpdateTextLinkLabelProperties(_sharedChatSys);
         }
+    }
+
+    /// <summary>
+    /// Colors the sender name inside the message's <c>[Name]</c> tag, handling both plain text
+    /// and interactive <c>[textlink]</c> names.
+    /// </summary>
+    private void ColorChatName(ChatMessage msg)
+    {
+        var nameMarkup = SharedChatSystem.GetStringInsideTag(msg, "Name");
+        if (string.IsNullOrEmpty(nameMarkup))
+            return;
+
+        if (!FormattedMessage.TryFromMarkup(nameMarkup, out var nameMessage))
+        {
+            InjectChatNameColor(msg, GetNameColor(nameMarkup));
+            return;
+        }
+
+        var nameColor = GetNameColor(GetNameFromMarkup(nameMessage));
+
+        var hasTextLink = false;
+        var changedTextLink = false;
+        foreach (var node in nameMessage.Nodes)
+        {
+            if (node.Name != TextLinkTag.TagName)
+                continue;
+
+            hasTextLink = true;
+
+            // Entity links using entitynamecolor are already colored by TextLinkTag's resolver.
+            if (UsesEntityNameColor(node))
+                continue;
+
+            node.Attributes[TextLinkTag.ColorOverrideAttributeName] = new MarkupParameter(nameColor);
+            changedTextLink = true;
+        }
+
+        if (!hasTextLink)
+        {
+            InjectChatNameColor(msg, nameColor);
+            return;
+        }
+
+        if (changedTextLink)
+            msg.WrappedMessage = SharedChatSystem.ReplaceStringInsideTag(msg, "Name", nameMessage.ToMarkup());
+    }
+
+    private static void InjectChatNameColor(ChatMessage msg, string nameColor)
+    {
+        var color = new MarkupParameter(Color.FromHex(nameColor));
+        msg.WrappedMessage = SharedChatSystem.InjectTagInsideTag(msg, "Name", "color", color);
+    }
+
+    private static string GetNameFromMarkup(FormattedMessage nameMarkup)
+    {
+        foreach (var node in nameMarkup.Nodes)
+        {
+            if (node.Name == TextLinkTag.TagName && node.Value.TryGetString(out var linkName))
+                return linkName;
+        }
+
+        return nameMarkup.ToString();
+    }
+
+    private static bool UsesEntityNameColor(MarkupNode node)
+    {
+        return node.Attributes.TryGetValue(TextLinkTag.UseEntityNameColorAttributeName, out var param)
+               && param.TryGetString(out var value)
+               && bool.TryParse(value, out var useNameColor)
+               && useNameColor;
     }
 
     /// <summary>
