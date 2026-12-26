@@ -515,7 +515,7 @@
     - type: Sprite
       state: cpu_service
     - type: StaticPrice
-      price: 150
+      price: 90
     - type: ComputerBoard
       prototype: ComputerMassMedia
 
