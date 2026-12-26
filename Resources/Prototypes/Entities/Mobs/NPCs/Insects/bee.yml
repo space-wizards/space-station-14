@@ -26,7 +26,7 @@
       fix1:
         shape: !type:PhysShapeCircle
           radius: 0.1
-        density: 30
+        density: 5
         mask:
         - FlyingMobMask
         layer:
