@@ -1,10 +1,11 @@
-using JetBrains.Annotations;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Botany.Components;
 using Content.Shared.Botany.Events;
 using Content.Shared.Database;
 using Content.Shared.Interaction;
 using Content.Shared.Popups;
+using Content.Shared.Tools.Systems;
+using JetBrains.Annotations;
 
 namespace Content.Shared.Botany.Systems;
 
@@ -19,28 +20,11 @@ public sealed partial class PlantHarvestSystem : EntitySystem
     [Dependency] private PlantSystem _plant = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private PlantHolderSystem _plantHolder = default!;
-    [Dependency] private PlantTraySystem _plantTray = default!;
+    [Dependency] private SharedToolSystem _tool = default!;
 
-    [Dependency] private EntityQuery<PlantHolderComponent> _holderQuery = default!;
-    [Dependency] private EntityQuery<PlantHarvestComponent> _harvestQuery = default!;
-    [Dependency] private EntityQuery<PlantComponent> _plantQuery = default!;
-    [Dependency] private EntityQuery<PlantDataComponent> _dataQuery = default!;
-
-    [SubscribeLocalEvent]
-    private void OnInteractHand(Entity<PlantTrayComponent> ent, ref InteractHandEvent args)
-    {
-        if (args.Handled)
-            return;
-
-        if (!_plantTray.TryGetPlant(ent.AsNullable(), out var plantUid)
-            || !_holderQuery.TryComp(plantUid, out var holder)
-            || !holder.ReadyForHarvest)
-            return;
-
-        // TODO: Remove this once trays have a proper UI.
-        TryHandleHarvest(plantUid.Value, args.User);
-        args.Handled = true;
-    }
+    [Dependency] private EntityQuery<PlantHarvestComponent> _harvestQuery;
+    [Dependency] private EntityQuery<PlantComponent> _plantQuery;
+    [Dependency] private EntityQuery<PlantDataComponent> _dataQuery;
 
     [SubscribeLocalEvent]
     private void OnPlantGrow(Entity<PlantHolderComponent> ent, ref PlantGrowEvent args)
@@ -72,28 +56,16 @@ public sealed partial class PlantHarvestSystem : EntitySystem
         if (args.Handled)
             return;
 
-        if (_plantHolder.IsDead(ent.Owner))
-        {
-            args.Handled = true;
-            _plant.RemovePlant(ent.Owner);
-            return;
-        }
-
-        if (!ent.Comp.ReadyForHarvest)
-            return;
-
-        var ev = new DoHarvestEvent(args.User, ent.Owner);
-        RaiseLocalEvent(ent.Owner, ref ev);
-        args.Handled = true;
+        args.Handled = TryRemoveOrHarvest(ent, args.User);
     }
 
     [SubscribeLocalEvent]
-    private void OnHandledDoHarvest(Entity<PlantHolderComponent> ent, ref DoHarvestEvent args)
+    private void OnInteractUsing(Entity<PlantHarvestComponent> ent, ref InteractUsingEvent args)
     {
-        if (args.Cancelled)
+        if (args.Handled || !_tool.HasQuality(args.Used, ent.Comp.HarvestToolQuality))
             return;
 
-        TryHandleHarvest(ent, args.User);
+        args.Handled = TryRemoveOrHarvest(ent, args.User, args.Used);
     }
 
     private void TryAutoHarvest(Entity<PlantHarvestComponent> ent, EntityUid user)
@@ -102,21 +74,45 @@ public sealed partial class PlantHarvestSystem : EntitySystem
             return;
 
         if (_dataQuery.TryComp(ent.Owner, out var plantData) && plantData.HarvestLogImpact != null)
-            _adminLogger.Add(LogType.Botany, plantData.HarvestLogImpact.Value, $"Auto-harvested {Loc.GetString(plantData.Name):seed} at Pos:{Transform(ent.Owner).Coordinates}.");
+            _adminLogger.Add(LogType.Botany, plantData.HarvestLogImpact.Value, $"Auto-harvested {Loc.GetString(plantData.Name):seed} at Pos:{Transform(ent).Coordinates}.");
 
         DoHarvest(ent.Owner, user);
     }
 
     /// <summary>
-    /// Handles harvesting a plant for the specified user.
+    /// Removes a dead plant or attempts to harvest a living one.
     /// </summary>
+    /// <returns>True if the plant was dead or the harvest was handled, even if cancelled.</returns>
     [PublicAPI]
-    public void TryHandleHarvest(EntityUid plant, EntityUid user)
+    public bool TryRemoveOrHarvest(EntityUid plant, EntityUid user, EntityUid? used = null)
     {
-        if (_dataQuery.TryComp(plant, out var plantData) && plantData.HarvestLogImpact != null)
-            _adminLogger.Add(LogType.Botany, plantData.HarvestLogImpact.Value, $"Auto-harvested {Loc.GetString(plantData.Name):seed} at Pos:{Transform(plant).Coordinates}.");
+        if (!_plantHolder.IsDead(plant))
+            return TryHandleHarvest(plant, user, used);
 
-        DoHarvest(plant, user);
+        _plant.RemovePlant(plant);
+        return true;
+    }
+
+    /// <summary>
+    /// Attempts to harvest the plant, raising <see cref="PlantHarvestAttemptEvent"/> and harvesting if not cancelled.
+    /// </summary>
+    /// <returns>True if the harvest was handled, even if cancelled.</returns>
+    [PublicAPI]
+    public bool TryHandleHarvest(Entity<PlantHolderComponent?> ent, EntityUid user, EntityUid? used = null)
+    {
+        if (!Resolve(ent, ref ent.Comp, false) || !ent.Comp.ReadyForHarvest)
+            return false;
+
+        var ev = new PlantHarvestAttemptEvent(user, ent, used);
+        RaiseLocalEvent(ent, ref ev);
+        if (ev.Cancelled)
+            return true;
+
+        if (_dataQuery.TryComp(ent, out var plantData) && plantData.HarvestLogImpact != null)
+            _adminLogger.Add(LogType.Botany, plantData.HarvestLogImpact.Value, $"{ToPrettyString(user):player} harvested {Loc.GetString(plantData.Name):seed} at Pos:{Transform(ent).Coordinates}.");
+
+        DoHarvest(ent, user);
+        return true;
     }
 
     /// <summary>
@@ -156,8 +152,21 @@ public sealed partial class PlantHarvestSystem : EntitySystem
         if (harvest.HarvestRepeat == HarvestType.NoRepeat)
             _plant.RemovePlant(ent.Owner);
 
-        var ev = new AfterDoHarvestEvent(user, ent.Owner);
+        var ev = new PlantHarvestedEvent(user, ent.Owner);
         RaiseLocalEvent(ent.Owner, ref ev);
+    }
+
+    /// <summary>
+    /// Resets harvest progress to the plant's current age.
+    /// </summary>
+    [PublicAPI]
+    public void ResetHarvestProgress(Entity<PlantHolderComponent?> ent)
+    {
+        if (!Resolve(ent.Owner, ref ent.Comp, false))
+            return;
+
+        ent.Comp.LastHarvest = ent.Comp.Age;
+        DirtyField(ent, nameof(ent.Comp.LastHarvest));
     }
 
     /// <summary>

@@ -24,6 +24,7 @@ public sealed partial class MovementModStatusSystem : EntitySystem
     public static readonly EntProtoId TaserSlowdown = "TaserSlowdownStatusEffect";
     public static readonly EntProtoId FlashSlowdown = "FlashSlowdownStatusEffect";
     public static readonly EntProtoId StatusEffectFriction = "StatusEffectFriction";
+    public static readonly EntProtoId StatusEffectWeakened = "StatusEffectWeakenedEffect";
 
     [Dependency] private MovementSpeedModifierSystem _movementSpeedModifier = default!;
     [Dependency] private StatusEffectsSystem _status = default!;
@@ -108,16 +109,17 @@ public sealed partial class MovementModStatusSystem : EntitySystem
     /// <param name="duration">Duration of speed modifying effect.</param>
     /// <param name="walkSpeedModifier">Multiplier by which walking speed should be modified.</param>
     /// <param name="sprintSpeedModifier">Multiplier by which sprinting speed should be modified.</param>
+    /// <param name="delay">How long should this effect be delayed?</param>
     /// <returns>True if entity have slowdown effect applied now or previously and duration was modified.</returns>
     public bool TryAddMovementSpeedModDuration(
         EntityUid uid,
         EntProtoId effectProtoId,
         TimeSpan duration,
         float walkSpeedModifier,
-        float sprintSpeedModifier
-    )
+        float sprintSpeedModifier,
+        TimeSpan? delay = null)
     {
-        return _status.TryAddStatusEffectDuration(uid, effectProtoId, out var status, duration)
+        return _status.TryAddStatusEffectDuration(uid, effectProtoId, out var status, duration, delay)
                && TryUpdateMovementStatus(uid, status!.Value, walkSpeedModifier, sprintSpeedModifier);
     }
 
@@ -129,13 +131,14 @@ public sealed partial class MovementModStatusSystem : EntitySystem
     /// <param name="effectProtoId">Slowdown effect to be used.</param>
     /// <param name="duration">Duration of speed modifying effect.</param>
     /// <param name="speedModifier">Multiplier by which walking/sprinting speed should be modified.</param>
+    /// <param name="delay">How long should this effect be delayed?</param>
     /// <returns>True if entity have slowdown effect applied now or previously and duration was modified.</returns>
     public bool TryUpdateMovementSpeedModDuration(
         EntityUid uid,
         EntProtoId effectProtoId,
         TimeSpan duration,
-        float speedModifier
-    )
+        float speedModifier,
+        TimeSpan? delay = null)
     {
         return TryUpdateMovementSpeedModDuration(uid, effectProtoId, duration, speedModifier, speedModifier);
     }
@@ -149,14 +152,15 @@ public sealed partial class MovementModStatusSystem : EntitySystem
     /// <param name="duration">Duration of speed modifying effect.</param>
     /// <param name="walkSpeedModifier">Multiplier by which walking speed should be modified.</param>
     /// <param name="sprintSpeedModifier">Multiplier by which sprinting speed should be modified.</param>
+    /// <param name="delay">How long should this effect be delayed?</param>
     /// <returns>True if entity have slowdown effect applied now or previously and duration was modified.</returns>
     public bool TryUpdateMovementSpeedModDuration(
         EntityUid uid,
         EntProtoId effectProtoId,
         TimeSpan? duration,
         float walkSpeedModifier,
-        float sprintSpeedModifier
-    )
+        float sprintSpeedModifier,
+        TimeSpan? delay = null)
     {
         return _status.TryUpdateStatusEffectDuration(uid, effectProtoId, out var status, duration)
                && TryUpdateMovementStatus(uid, status!.Value, walkSpeedModifier, sprintSpeedModifier);
@@ -170,11 +174,12 @@ public sealed partial class MovementModStatusSystem : EntitySystem
     /// <param name="status">Status effect entity whose modifiers we are updating</param>
     /// <param name="walkSpeedModifier">New walkSpeedModifer we're applying</param>
     /// <param name="sprintSpeedModifier">New sprintSpeedModifier we're applying</param>
+    /// <param name="delay">How long should this effect be delayed?</param>
     public bool TryUpdateMovementStatus(EntityUid uid,
         Entity<MovementModStatusEffectComponent?> status,
         float walkSpeedModifier,
-        float sprintSpeedModifier
-    )
+        float sprintSpeedModifier,
+        TimeSpan? delay = null)
     {
         if (!Resolve(status, ref status.Comp))
             return false;

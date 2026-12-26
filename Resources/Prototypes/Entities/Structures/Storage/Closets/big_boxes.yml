@@ -1,13 +1,13 @@
-﻿- type: entity
-  abstract: true
+- type: entity
   parent: StructureHealthContainerFlimsy
-  id: BaseBigBox
+  id: BigBox
   name: cardboard box #it's still just a box
   description: Huh? Just a box...
   components:
     - type: Transform
       noRot: true
     - type: Clickable
+    - type: InteractionOutline
     - type: Physics
       bodyType: KinematicController
     - type: Fixtures
@@ -32,8 +32,12 @@
     - type: EntityStorage
       isCollidableWhenOpen: false
       openOnMove: false
-      airtight: false
       capacity: 5 #5 entity capacity to fit all of your friends (or teammates on your nuclear operation without reinforcements).
+    - type: ContainerAir
+      airVolume: 200
+      air:
+        volume: 200
+      airtight: false
     - type: ContainerContainer
       containers:
         entity_storage: !type:Container
@@ -81,9 +85,9 @@
       frictionNoInput: 6
 
 - type: entity
+  parent: BigBox
   id: StealthBox
   suffix: stealth
-  parent: BaseBigBox
   description: Kept ya waiting, huh?
   components:
     - type: Damageable
@@ -91,17 +95,10 @@
     - type: CardboardBox
       quiet: true
     - type: Stealth
-      hadOutline: true
-      shimmerFrequency: 0.05
-    - type: StealthOnMove
-      passiveVisibilityRate: -1 # very useful for going around the station concealed, if you start jitterstrafing you get seen
-      movementVisibilityRate: 0.20
-
-- type: entity
-  id: BigBox
-  parent: BaseBigBox
-  components:
-  - type: InteractionOutline
+      data:
+        shimmerFrequency: 0.05
+        passiveVisibilityRate: -1 # very useful for going around the station concealed, if you start jitterstrafing you get seen
+        movementVisibilityRate: 0.20
 
 #For admin spawning only
 - type: entity
@@ -125,4 +122,3 @@
     - type: EntityStorage
       isCollidableWhenOpen: false
       openOnMove: false
-      airtight: false

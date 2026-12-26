@@ -79,8 +79,14 @@
   - type: BatteryWeaponFireModes
     fireModes:
     - proto: BulletEnergyTurretDisabler
+      modeIcon:
+        sprite: Objects/Weapons/Guns/Projectiles/projectiles_tg.rsi
+        state: omnilaser
       fireCost: 100
     - proto: BulletEnergyTurretLaser
+      modeIcon:
+        sprite: Objects/Weapons/Guns/Projectiles/projectiles_tg.rsi
+        state: heavylaser
       fireCost: 100
   - type: DeployableTurret
     retractedDamageModifierSetId: PlasteelMod
@@ -116,7 +122,7 @@
     prefix: device-address-prefix-turret
     examinableAddress: true
   - type: DeviceNetworkRequiresPower
-  - type: WiredNetworkConnection
+  - type: WiredNetwork
   - type: UserInterface
     interfaces:
       enum.WiresUiKey.Key:

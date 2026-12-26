@@ -674,6 +674,8 @@
   - type: Sprite
     layers:
     - state: cotton-slice
+  - type: Edible
+    requiresSpecialDigestion: true
   - type: Item
     heldPrefix: cotton-slice
   - type: Tag

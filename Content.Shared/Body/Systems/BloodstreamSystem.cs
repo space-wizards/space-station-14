@@ -41,6 +41,7 @@ public sealed partial class BloodstreamSystem : EntitySystem
     [Dependency] private MobStateSystem _mobStateSystem = default!;
     [Dependency] private DamageableSystem _damageableSystem = default!;
     [Dependency] private MetabolizerSystem _metabolizer = default!;
+    [Dependency] private HealthSeveritySystem _severity = default!;
 
     public override void Update(float frameTime)
     {
@@ -190,18 +191,16 @@ public sealed partial class BloodstreamSystem : EntitySystem
     }
 
     [SubscribeLocalEvent]
-    private void OnDamageChanged(Entity<BloodstreamComponent> ent, ref DamageChangedEvent args)
+    private void OnDamageDealt(Entity<BloodstreamComponent> ent, ref DamageDealtEvent args)
     {
-        // The incoming state from the server raises a DamageChangedEvent as well.
+        // The incoming state from the server raises a DamageDealtEvent as well.
         // But the changes to the bloodstream have also been dirtied,
         // so we prevent applying them twice.
         if (_timing.ApplyingState)
             return;
 
-        if (args.DamageDelta is null || !args.DamageIncreased)
-        {
+        if (!args.AnyPositive)
             return;
-        }
 
         // TODO probably cache this or something. humans get hurt a lot
         if (!ProtoMan.Resolve(ent.Comp.DamageBleedModifiers, out var modifiers))
@@ -209,7 +208,7 @@ public sealed partial class BloodstreamSystem : EntitySystem
 
         // some reagents may deal and heal different damage types in the same tick, which means DamageIncreased will be true
         // but we only want to consider the dealt damage when causing bleeding
-        var damage = DamageSpecifier.GetPositive(args.DamageDelta);
+        var damage = DamageSpecifier.GetPositive(args.Damage);
         var bloodloss = DamageSpecifier.ApplyModifierSet(damage, modifiers);
 
         if (bloodloss.Empty)
@@ -433,6 +432,9 @@ public sealed partial class BloodstreamSystem : EntitySystem
             || amount == 0)
             return false;
 
+        if (!ent.Comp.BloodIncreaseEnabled && amount > 0)
+            return false;
+
         // TODO: Either make this percentage based regeneration and pre-pass the percentage.
         // TODO: Solution regulation API that doesn't result in very minor FixedPoint2 errors (Currently gingerbreadman only regenerates 0.99u instead of 1.00u)
         referenceFactor = Math.Clamp(referenceFactor, 0f, ent.Comp.MaxVolumeModifier);
@@ -524,7 +526,9 @@ public sealed partial class BloodstreamSystem : EntitySystem
             _alertsSystem.ClearAlert(ent.Owner, ent.Comp.BleedingAlert);
         else
         {
-            var severity = (short)Math.Clamp(Math.Round(ent.Comp.BleedAmount, MidpointRounding.ToZero), 0, 10);
+            var severity = (short)(_severity.GetBleedSeverity(ent.Owner,
+                _alertsSystem.GetSeverityRange(ent.Comp.BleedingAlert))
+                + _alertsSystem.GetMinSeverity(ent.Comp.BleedingAlert));
             _alertsSystem.ShowAlert(ent.Owner, ent.Comp.BleedingAlert, severity);
         }
 
@@ -591,7 +595,12 @@ public sealed partial class BloodstreamSystem : EntitySystem
             currentVolume += bloodSolution.RemoveReagent(reagent.Reagent, quantity: bloodSolution.Volume, ignoreReagentData: true);
         }
 
-        ent.Comp.BloodReferenceSolution = reagents.Clone();
+        // Scale the solution to the volume of the blood.
+        var newReagentsSolution = reagents.Clone();
+        newReagentsSolution.ScaleTo(ent.Comp.BloodReferenceSolution.MaxVolume);
+
+        // Set the scaled solution as the new blood reference.
+        ent.Comp.BloodReferenceSolution = newReagentsSolution;
         DirtyField(ent, ent.Comp, nameof(BloodstreamComponent.BloodReferenceSolution));
 
         if (currentVolume == FixedPoint2.Zero)
@@ -600,6 +609,34 @@ public sealed partial class BloodstreamSystem : EntitySystem
         var solution = ent.Comp.BloodReferenceSolution.Clone();
         solution.ScaleSolution(currentVolume / solution.Volume);
         _solutionContainer.AddSolution(ent.Comp.BloodSolution.Value, solution);
+    }
+
+    /// <summary>
+    /// Change how much blood is recovered in a bloodstream.
+    /// </summary>
+    public void ChangeBloodRefreshAmount(Entity<BloodstreamComponent?> ent, FixedPoint2 amount)
+    {
+        if(!Resolve(ent, ref ent.Comp, logMissing: false))
+        {
+            return;
+        }
+        if(amount < 0f)
+        {
+            amount = 0f;
+        }
+        ent.Comp.BloodRefreshAmount = amount;
+        DirtyField(ent, ent.Comp, nameof(BloodstreamComponent.BloodRefreshAmount));
+    }
+
+    /// <summary>
+    /// Change whether or not blood can be increased in a bloodstream.
+    /// </summary>
+    public void ChangeBloodIncreaseEnabled(Entity<BloodstreamComponent?> ent, bool status = true)
+    {
+        if (!Resolve(ent, ref ent.Comp, logMissing: false))
+            return;
+        ent.Comp.BloodIncreaseEnabled = status;
+        DirtyField(ent, ent.Comp, nameof(BloodstreamComponent.BloodIncreaseEnabled));
     }
 
     /// <summary>

@@ -91,6 +91,6 @@ public sealed partial class VentriloquistPuppetSystem : SharedVentriloquistPuppe
         _statusEffects.TrySetStatusEffectDuration(ent, MutedEffect);
         RemComp<CombatModeComponent>(ent);
         RemComp<GhostTakeoverAvailableComponent>(ent);
+        RemComp<GhostRoleComponent>(ent);
     }
 }
-

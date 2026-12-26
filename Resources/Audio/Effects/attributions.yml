@@ -10,7 +10,7 @@
 
 - files: ["teleport_arrival.ogg", "teleport_departure.ogg"]
   license: "CC-BY-SA-3.0"
-  copyright: "tgstation"
+  copyright: "Taken from tgstation, Modified by Carrionamita"
   source: "https://github.com/tgstation/tgstation/commit/906fb0682bab6a0975b45036001c54f021f58ae7"
 
 - files: ["sadtrombone.ogg"]
@@ -276,3 +276,13 @@
   copyright: "by petercornell (Freesound), sampled and sped up to 400% by whatston3 (GitHub)"
   license: "CC0-1.0"
   source: https://freesound.org/people/petercornell/sounds/837240/
+
+- files: ["grind.ogg"]
+  copyright: 'modified by SlamBamActionman (Github) from "01-1 Angle Grinder.wav" by domiscz of Freesound.org'
+  license: "CC-BY-SA-3.0"
+  source: https://freesound.org/people/domiscz/sounds/461728/
+
+- files: ["deltaalarm.ogg"]
+  copyright: "Original sound taken from Paradise Station, volume amplified"
+  license: "CC-BY-SA-3.0"
+  source: https://github.com/S34NW/Paradise/blob/5931fb5642f2266f47516f5eaae627febd498afa/sound/effects/deltaalarm.ogg

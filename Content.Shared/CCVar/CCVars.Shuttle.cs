@@ -1,4 +1,4 @@
-﻿using Content.Shared.Administration;
+using Content.Shared.Administration;
 using Content.Shared.CCVar.CVarAccess;
 using Robust.Shared.Configuration;
 
@@ -31,7 +31,7 @@ public sealed partial class CCVars
     ///     Whether the arrivals shuttle is enabled.
     /// </summary>
     public static readonly CVarDef<bool> ArrivalsShuttles =
-        CVarDef.Create("shuttle.arrivals", true, CVar.SERVERONLY);
+        CVarDef.Create("shuttle.arrivals", true);
 
     /// <summary>
     ///     The map to use for the arrivals station.
@@ -55,7 +55,7 @@ public sealed partial class CCVars
     ///     Should all players who spawn at arrivals have godmode until they leave the map?
     /// </summary>
     public static readonly CVarDef<bool> GodmodeArrivals =
-        CVarDef.Create("shuttle.godmode_arrivals", false, CVar.SERVERONLY);
+        CVarDef.Create("shuttle.godmode_arrivals", false);
 
     /// <summary>
     ///     If a grid is split then hide any smaller ones under this mass (kg) from the map.
@@ -128,6 +128,13 @@ public sealed partial class CCVars
         CVarDef.Create("shuttle.emergency_early_launch_allowed", false, CVar.SERVER | CVar.REPLICATED);
 
     /// <summary>
+    ///     The time in minutes that needs to pass in a round before the shuttle can be called.
+    /// </summary>
+    [CVarControl(AdminFlags.Admin, min: 0, max: int.MaxValue)]
+    public static readonly CVarDef<float> EmergencyShuttleCallUnlockTime =
+        CVarDef.Create("shuttle.emergency_call_unlock", 30f, CVar.SERVER | CVar.REPLICATED);
+
+    /// <summary>
     ///     How long the emergency shuttle remains docked with the station, in seconds.
     /// </summary>
     public static readonly CVarDef<float> EmergencyShuttleDockTime =
@@ -182,7 +189,38 @@ public sealed partial class CCVars
     /// </summary>
     [CVarControl(AdminFlags.Server | AdminFlags.Mapping, min: 0, max: int.MaxValue)]
     public static readonly CVarDef<int> EmergencyShuttleAutoCallTime =
-        CVarDef.Create("shuttle.auto_call_time", 90, CVar.SERVERONLY);
+        CVarDef.Create("shuttle.auto_call_time", 120, CVar.SERVERONLY);
+
+    /// <summary>
+    ///     The time in minutes that needs to pass in a round before getting too many station crew dead will lead to
+    ///     automatic call for emergency evacuation shuttle call.
+    /// </summary>
+    [CVarControl(AdminFlags.Admin, min: 0, max: int.MaxValue)]
+    public static readonly CVarDef<float> EmergencyShuttleAutoCallDueToCrewDeadUnlockTime =
+        CVarDef.Create("shuttle.auto_call_due_to_crew_dead_unlock_time", 10f, CVar.SERVER | CVar.REPLICATED);
+
+    /// <summary>
+    ///     The percentage of crew to have died to automatically call the shuttle.
+    /// </summary>
+    [CVarControl(AdminFlags.Admin, min: 0, max: 1)]
+    public static readonly CVarDef<float> EmergencyShuttleAutoCallDueToCrewDeadThreshold =
+        CVarDef.Create("shuttle.auto_call_due_to_crew_dead_threshold", 0.7f, CVar.SERVERONLY);
+
+    /// <summary>
+    ///     Flag, if default logic of emergency shuttle call
+    ///     after specific amount of crew members dead is enabled.
+    /// </summary>
+    [CVarControl(AdminFlags.Admin)]
+    public static readonly CVarDef<bool> EmergencyShuttleAutoCallDueToCrewDeadEnabled =
+        CVarDef.Create("shuttle.auto_call_due_to_crew_dead_enabled", true, CVar.SERVERONLY);
+
+    /// <summary>
+    /// Time in minutes it takes for the emergency shuttle to arrive during a mass-casualty event.
+    /// </summary>
+    [CVarControl(AdminFlags.Admin)]
+    public static readonly CVarDef<float> EmergencyShuttleAutoCallDueToCrewDeadTime =
+        CVarDef.Create("shuttle.auto_call_due_to_crew_dead_time", 5f, CVar.SERVERONLY);
+
 
     /// <summary>
     ///     Time in minutes after the round was extended (by recalling the shuttle) to call
