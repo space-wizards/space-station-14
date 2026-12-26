@@ -86,6 +86,11 @@ public sealed partial class ServerAnomalySystem : AnomalySystem
         if (args.OtherFixtureId != particle.FixtureId)
             return;
 
+        var attempt = new AnomalyParticleAffectAttemptEvent(anomaly, args.OtherEntity, particle.ParticleType);
+        RaiseLocalEvent(anomaly, ref attempt);
+        if (attempt.Cancelled)
+            return;
+
         var behaviorMod = 1f;
         if (anomaly.Comp.CurrentBehavior != null)
         {
@@ -181,7 +186,12 @@ public sealed partial class ServerAnomalySystem : AnomalySystem
         return weightList.Pick(_random);
     }
 
-    private void SetBehavior(Entity<AnomalyComponent> anomaly, ProtoId<AnomalyBehaviorPrototype> behaviorProto)
+    /// <summary>
+    /// Sets anomaly behaviour.
+    /// </summary>
+    /// <param name="anomaly"> Anomaly entity. </param>
+    /// <param name="behaviorProto"> Prototype of behaviour to be set. </param>
+    public void SetBehavior(Entity<AnomalyComponent> anomaly, ProtoId<AnomalyBehaviorPrototype>? behaviorProto)
     {
         if (anomaly.Comp.CurrentBehavior == behaviorProto)
             return;
@@ -190,6 +200,10 @@ public sealed partial class ServerAnomalySystem : AnomalySystem
             RemoveBehavior(anomaly, anomaly.Comp.CurrentBehavior.Value);
 
         anomaly.Comp.CurrentBehavior = behaviorProto;
+
+        if (!behaviorProto.HasValue)
+            return;
+
         var behavior = ProtoMan.Index(behaviorProto);
         EntityManager.AddComponents(anomaly, behavior.Components);
 

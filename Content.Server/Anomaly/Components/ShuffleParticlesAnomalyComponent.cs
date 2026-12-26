@@ -21,6 +21,12 @@ public sealed partial class ShuffleParticlesAnomalyComponent : Component
     public bool ShuffleOnParticleHit = false;
 
     /// <summary>
+    /// Should the anomaly shuffle particles on this comp init?
+    /// </summary>
+    [DataField]
+    public bool ShuffleOnAdd = false;
+
+    /// <summary>
     /// Chance to random particles
     /// </summary>
     [DataField]
