@@ -1,4 +1,4 @@
-using Content.Client.Stylesheets.Palette;
+using Content.Client.Stylesheets;
 using Content.Client.UserInterface.Controls;
 using Content.Shared.Remotes.Components;
 using Content.Shared.Remotes.EntitySystems;
@@ -11,9 +11,6 @@ namespace Content.Client.Remotes.UI;
 public sealed partial class DoorRemoteBoundUserInterface(EntityUid owner, Enum uiKey) : BoundUserInterface(owner, uiKey)
 {
     [Dependency] private IConfigurationManager _cfg = default!;
-
-    private static readonly Color SelectedOptionColor = Palettes.Green.Element.WithAlpha(128);
-    private static readonly Color SelectedOptionHoverColor = Palettes.Green.HoveredElement.WithAlpha(128);
 
     private SimpleRadialMenu? _menu;
 
@@ -40,20 +37,13 @@ public sealed partial class DoorRemoteBoundUserInterface(EntityUid owner, Enum u
         {
             var modeOption = modeOptions[i];
 
-            Color? optionCustomColor = null;
-            Color? optionHoverCustomColor = null;
-            if (modeOption.Mode == selectedMode)
-            {
-                optionCustomColor = SelectedOptionColor;
-                optionHoverCustomColor = SelectedOptionHoverColor;
-            }
-
+            var isSelected = modeOption.Mode == selectedMode;
             var option = new RadialMenuActionOption<OperatingMode>(HandleRadialMenuClick, modeOption.Mode)
             {
                 IconSpecifier = RadialMenuIconSpecifier.With(modeOption.Icon),
                 ToolTip = Loc.GetString(modeOption.Tooltip),
-                BackgroundColor = optionCustomColor,
-                HoverBackgroundColor = optionHoverCustomColor,
+                IsSelected = isSelected,
+                IsDisabled = isSelected,
                 Order = i
             };
             options.Add(option);

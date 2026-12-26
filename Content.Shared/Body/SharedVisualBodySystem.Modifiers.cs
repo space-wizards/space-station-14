@@ -128,6 +128,9 @@ public abstract partial class SharedVisualBodySystem
 
     private void OnSetModifiers(Entity<VisualBodyComponent> ent, ref HumanoidMarkingModifierMarkingSetMessage args)
     {
+        if (!_admin.HasAdminFlag(args.Actor, AdminFlags.Fun))
+            return;
+
         var markingsEvt = new ApplyOrganMarkingsEvent(args.Markings);
         RaiseLocalEvent(ent, ref markingsEvt);
     }

@@ -1,14 +1,11 @@
 name: "Labels: PR"
 
-on:
-- pull_request_target
+on: [ pull_request_target ]
 
 jobs:
-  labeler:
-    if: github.actor != 'PJBot'
-    permissions:
-      contents: read
-      pull-requests: write
+  label:
     runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
     steps:
-    - uses: actions/labeler@v5
+      - uses: actions/labeler@v5

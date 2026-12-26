@@ -51,10 +51,17 @@
     sprite: Structures/Machines/grinder.rsi
     drawdepth: LargeObjects
     snapCardinals: true
-    offset: "0.0,0.4"
+    offset: "0.0,0.1"
     layers:
     - map: [ "grinder" ]
       state: "grinder_empty"
+    - map: [ "enum.SolutionContainerLayers.Fill" ]
+      state: beakerSlot1
+  - type: SolutionContainerVisuals
+    maxFillLevels: 5
+    fillBaseName: beakerSlot
+  - type: SolutionItemSlotAppearance
+    containerID: beakerSlot
   - type: ApcPowerReceiver
     powerLoad: 5
   - type: PowerState
