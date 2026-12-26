@@ -1,6 +1,7 @@
 using Content.Shared.Cargo.Components;
 using Content.Shared.Cargo.Prototypes;
 using Content.Shared.HijackBeacon;
+// using Content.Server.Station.Systems;
 using JetBrains.Annotations;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
@@ -12,6 +13,13 @@ namespace Content.Shared.Cargo;
 public abstract partial class SharedCargoSystem : EntitySystem
 {
     [Dependency] protected IGameTiming Timing = default!;
+    // [Dependency] private ServerStationSystem _station = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
+
+    private const float UpdateTime = 1.0f;
+
+    // Note: this data does not need to be saved
+    private float _updateTimer = 1.0f;
 
     public override void Initialize()
     {
@@ -222,6 +230,29 @@ public abstract partial class SharedCargoSystem : EntitySystem
             return;
 
         Dirty(ent);
+    }
+
+    public override void Update(float frameTime)
+    {
+        base.Update(frameTime);
+
+        _updateTimer += frameTime;
+
+        if (_updateTimer >= UpdateTime)
+        {
+            _updateTimer -= UpdateTime;
+
+            var query = AllEntityQuery<CargoOrderConsoleComponent, TransformComponent>();
+            while (query.MoveNext(out var ent, out var entConsole, out var entXform))
+            {
+                // var station = _station.GetOwningStation(ent.Owner);
+                // if (TryGetOrderDatabase(station, out var orderDatabase))
+                //     Logger.GetSawmill("orders").Debug(orderDatabase.Orders.Count().ToString());
+
+                if (HasComp<AppearanceComponent>(ent) && Name(ent) == "cargo request computer")
+                    _appearance.SetData(ent, CargoRequestComputerVisuals.ComputerLayerScreen, true);
+            }
+        }
     }
 }
 

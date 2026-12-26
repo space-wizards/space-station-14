@@ -193,3 +193,9 @@ public sealed class CargoConsoleWithdrawFundsMessage : BoundUserInterfaceMessage
 /// </summary>
 [Serializable, NetSerializable]
 public sealed class CargoConsoleToggleLimitMessage : BoundUserInterfaceMessage;
+
+[NetSerializable, Serializable]
+public enum CargoRequestComputerVisuals
+{
+    ComputerLayerScreen,
+}
