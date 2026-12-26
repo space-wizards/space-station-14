@@ -83,6 +83,24 @@ public sealed partial class HumanoidCharacterAppearance : IEquatable<HumanoidCha
         Color.Black
     ];
 
+    /// <summary> Temporary mapping to mitigate simplification of body structure. </summary>
+    private static readonly Dictionary<ProtoId<OrganCategoryPrototype>, ProtoId<OrganCategoryPrototype>> OldCategoryMap = new()
+    {
+        ["HandLeft"] = "ArmLeft",
+        ["HandRight"] = "ArmRight",
+        ["FootLeft"] = "LegLeft",
+        ["FootRight"] = "LegRight",
+    };
+
+    /// <summary> Temporary mapping to mitigate simplification of body structure. </summary>
+    private static readonly Dictionary<HumanoidVisualLayers, HumanoidVisualLayers> LayerMap = new()
+    {
+        [HumanoidVisualLayers.LHand] = HumanoidVisualLayers.LArm,
+        [HumanoidVisualLayers.RHand] = HumanoidVisualLayers.RArm,
+        [HumanoidVisualLayers.LFoot] = HumanoidVisualLayers.LLeg,
+        [HumanoidVisualLayers.RFoot] = HumanoidVisualLayers.RLeg,
+    };
+
     /// <summary>
     /// Picks a random eye color.
     /// </summary>
@@ -179,7 +197,26 @@ public sealed partial class HumanoidCharacterAppearance : IEquatable<HumanoidCha
             var organs = markingManager.GetOrgans(species);
             skinColor = coloration.Strategy.EnsureVerified(skinColor);
 
-            foreach (var (organ, _) in appearance.Markings)
+            // Migrate old split hand/foot categories to unified arm/leg categories
+            foreach (var (oldCategory, newCategory) in OldCategoryMap)
+            {
+                if (!validatedMarkings.Remove(oldCategory, out var oldMarkings))
+                    continue;
+
+                if (!validatedMarkings.TryGetValue(newCategory, out var newMarkings))
+                {
+                    newMarkings = new();
+                    validatedMarkings[newCategory] = newMarkings;
+                }
+
+                foreach (var (layer, markings) in oldMarkings)
+                {
+                    var targetLayer = LayerMap.GetValueOrDefault(layer, layer);
+                    newMarkings[targetLayer] = markings;
+                }
+            }
+
+            foreach (var organ in new List<ProtoId<OrganCategoryPrototype>>(validatedMarkings.Keys))
             {
                 if (!organs.ContainsKey(organ))
                     validatedMarkings.Remove(organ);
