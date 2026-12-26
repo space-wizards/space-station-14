@@ -1,0 +1,118 @@
+name: "CodeQL Advanced"
+
+on:
+  push:
+    branches: [ "master" ]
+  pull_request:
+    branches: [ "master" ]
+  schedule:
+    - cron: '42 15 * * 3'
+
+permissions:
+  # required for all workflows
+  security-events: write
+
+  # required to fetch internal or private CodeQL packs
+  packages: read
+
+  # only required for workflows in private repositories
+  actions: read
+  contents: read
+
+jobs:
+  client-and-server:
+    name: Analyze (${{ matrix.project }})
+    runs-on: 'ubuntu-latest'
+
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [Content.Client, Content.Server]
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v7
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v5
+      with:
+        dotnet-version: 10.0.x
+
+    # Initializes the CodeQL tools for scanning.
+    - name: Initialize CodeQL
+      uses: github/codeql-action/init@v4
+      with:
+        languages: csharp
+        build-mode: manual
+        queries: security-and-quality
+        config: |
+          query-filters:
+          - exclude:
+              id:
+              - cs/call-to-obsolete-method
+
+    - name: Setup Submodule
+      run: |
+        git submodule update --init --recursive
+
+    - name: Update Engine Submodules
+      run: |
+        cd RobustToolbox/
+        git submodule update --init --recursive
+
+    - name: Build Project
+      run: dotnet build ${{ matrix.project }} --configuration Release
+
+    - name: Perform CodeQL Analysis
+      uses: github/codeql-action/analyze@v4
+      with:
+        category: "/language:csharp/project:${{ matrix.project }}"
+        output: sarif-results
+        upload: failure-only
+
+    - name: Filter SARIF
+      uses: advanced-security/filter-sarif@v1.1
+      with:
+        patterns: |
+          +**/*.cs
+          -**/RobustToolbox/**/*.cs
+          -**/*.g.cs
+        severity: error,warning
+        input: sarif-results/csharp.sarif
+        output: sarif-results/csharp.sarif
+
+    - name: Upload SARIF
+      uses: github/codeql-action/upload-sarif@v4
+      with:
+        sarif_file: sarif-results/csharp.sarif
+
+  everything-else:
+      name: Analyze (${{ matrix.language }})
+      runs-on: 'ubuntu-latest'
+
+      strategy:
+        fail-fast: false
+        matrix:
+          include:
+          - language: actions
+            build-mode: none
+          - language: go
+            build-mode: autobuild
+          - language: javascript-typescript
+            build-mode: none
+          - language: python
+            build-mode: none
+      steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
+          queries: security-and-quality
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v4
+        with:
+          category: "/language:${{matrix.language}}"
