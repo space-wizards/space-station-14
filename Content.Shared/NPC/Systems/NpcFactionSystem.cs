@@ -174,7 +174,14 @@ public sealed partial class NpcFactionSystem : EntitySystem
             RefreshFactions((ent, ent.Comp));
     }
 
-    public IEnumerable<EntityUid> GetNearbyHostiles(Entity<NpcFactionMemberComponent?, FactionExceptionComponent?> ent, float range)
+    /// <summary>
+    /// Finds nearby entities which this entity should treat as 'hostile'
+    /// </summary>
+    /// <param name="ent">Entity we want to find the enemies of</param>
+    /// <param name="range">Radius of the search area around <paramref name="ent"/></param>
+    /// <param name="noExceptions">If true, we will *not* ignore entities in <paramref name="ent"/>'s <see cref="Content.Shared.NPC.Components.FactionExceptionComponent.Ignored"/> ;ist</param>
+    /// <returns>A collection of EntityUids of entities which <paramref name="ent"/> should treat as hostile. Returns an empty collection if no hostiles could be found.</returns>
+    public IEnumerable<EntityUid> GetNearbyHostiles(Entity<NpcFactionMemberComponent?, FactionExceptionComponent?> ent, float range, bool noExceptions = false)
     {
         if (!Resolve(ent, ref ent.Comp1, false))
             return Array.Empty<EntityUid>();
@@ -186,8 +193,13 @@ public sealed partial class NpcFactionSystem : EntitySystem
         if (!Resolve(ent, ref ent.Comp2, false))
             return hostiles;
 
-        // ignore anything from enemy faction that we are explicitly friendly towards
+        // ignore anything from enemy faction that we are explicitly friendly towards,
+        // but add anything we're specifically hostile to
         var faction = (ent.Owner, ent.Comp2);
+        if (noExceptions)
+        {
+            return hostiles.Union(GetHostiles(faction)); // ignore friendlies if "noExceptions" is true
+        }
         return hostiles
             .Union(GetHostiles(faction))
             .Where(target => !IsIgnored(faction, target));
