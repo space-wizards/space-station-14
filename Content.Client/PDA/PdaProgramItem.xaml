@@ -1,10 +1,11 @@
-﻿<ContainerButton HorizontalExpand="True" MinHeight="60" Margin="4"
+<ContainerButton HorizontalExpand="True" MinHeight="60" Margin="4"
                  xmlns:pda="clr-namespace:Content.Client.PDA"
                  xmlns="https://spacestation14.io">
     <PanelContainer Name="Panel"/>
     <BoxContainer Orientation="Horizontal" HorizontalExpand="True" VerticalExpand="True">
         <BoxContainer Orientation="Vertical" VerticalExpand="True" MinWidth="60">
             <AnimatedTextureRect HorizontalAlignment="Center" VerticalAlignment="Center" VerticalExpand="True" Name="Icon" />
+            <EntityPrototypeView HorizontalAlignment="Center" VerticalAlignment="Center" VerticalExpand="True" Name="EntityViewIcon" />
         </BoxContainer>
         <BoxContainer Orientation="Vertical" VerticalExpand="True" HorizontalExpand="True">
             <Label Name="ProgramName" VerticalExpand="True" />
