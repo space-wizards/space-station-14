@@ -4,7 +4,7 @@ using Content.Shared.Inventory;
 
 namespace Content.Shared.Eye.Blinding.Systems;
 
-public sealed class BlurryVisionSystem : EntitySystem
+public sealed partial class BlurryVisionSystem : EntitySystem
 {
     public override void Initialize()
     {
@@ -21,6 +21,10 @@ public sealed class BlurryVisionSystem : EntitySystem
         args.Args.CorrectionPower *= glasses.Comp.CorrectionPower;
     }
 
+    /// <summary>
+    /// Update a blurry vision component according to a blindable component.
+    /// </summary>
+    /// <param name="ent">The entity with the component to update.</param>
     public void UpdateBlurMagnitude(Entity<BlindableComponent?> ent)
     {
         if (!Resolve(ent.Owner, ref ent.Comp, false))
@@ -44,26 +48,30 @@ public sealed class BlurryVisionSystem : EntitySystem
 
     private void OnGlassesEquipped(Entity<VisionCorrectionComponent> glasses, ref GotEquippedEvent args)
     {
-        UpdateBlurMagnitude(args.Equipee);
+        UpdateBlurMagnitude(args.EquipTarget);
     }
 
     private void OnGlassesUnequipped(Entity<VisionCorrectionComponent> glasses, ref GotUnequippedEvent args)
     {
-        UpdateBlurMagnitude(args.Equipee);
+        UpdateBlurMagnitude(args.EquipTarget);
     }
 }
 
-public sealed class GetBlurEvent : EntityEventArgs, IInventoryRelayEvent
+/// <summary> Collects changes to eye blur. </summary>
+/// <param name="blur"> Starting eye blur. Provided by eye damage, most likely. </param>
+public sealed class GetBlurEvent(float blur) : EntityEventArgs, IInventoryRelayEvent
 {
-    public readonly float BaseBlur;
-    public float Blur;
+    /// <summary> Value of starting eye blur. </summary>
+    public readonly float BaseBlur = blur;
+
+    /// <summary> Current value of eye blur. </summary>
+    public float Blur = blur;
+
+    /// <summary>
+    /// Current value of correction power. This is an exponent that controls the magnitude of the blur effect.
+    /// </summary>
     public float CorrectionPower = BlurryVisionComponent.DefaultCorrectionPower;
 
-    public GetBlurEvent(float blur)
-    {
-        Blur = blur;
-        BaseBlur = blur;
-    }
-
+    /// <inheritdoc/>
     public SlotFlags TargetSlots => SlotFlags.HEAD | SlotFlags.MASK | SlotFlags.EYES;
 }

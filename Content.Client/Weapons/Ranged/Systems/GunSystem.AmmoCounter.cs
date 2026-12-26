@@ -14,6 +14,7 @@ namespace Content.Client.Weapons.Ranged.Systems;
 
 public sealed partial class GunSystem
 {
+    [SubscribeLocalEvent]
     private void OnAmmoCounterCollect(Entity<AmmoCounterComponent> ent, ref ItemStatusCollectMessage args)
     {
         RefreshControl(ent);
@@ -29,7 +30,7 @@ public sealed partial class GunSystem
     /// <param name="component"></param>
     private void RefreshControl(Entity<AmmoCounterComponent> ent)
     {
-        ent.Comp.Control?.Dispose();
+        ent.Comp.Control?.Orphan();
         ent.Comp.Control = null;
 
         var ev = new AmmoCounterControlEvent();
@@ -158,6 +159,30 @@ public sealed partial class GunSystem
         }
     }
 
+    public sealed class CustomIconStatusControl : Control
+    {
+        private readonly CustomBulletRenderer _customBulletRenderer;
+
+        public CustomIconStatusControl(Texture loadedSprite, Texture spentTexture, int numberOfRows)
+        {
+            MinHeight = 15;
+            HorizontalExpand = true;
+            VerticalAlignment = VAlignment.Center;
+
+            AddChild(_customBulletRenderer = new CustomBulletRenderer(loadedSprite, spentTexture, numberOfRows)
+            {
+                HorizontalAlignment = HAlignment.Right,
+                VerticalAlignment = VAlignment.Bottom,
+            });
+        }
+
+        public void Update(int count, int capacity)
+        {
+            _customBulletRenderer.Capacity = capacity;
+            _customBulletRenderer.Count = count;
+        }
+    }
+
     private sealed class ChamberMagazineStatusControl : Control
     {
         private readonly BulletRender _bulletRender;
@@ -167,6 +192,7 @@ public sealed partial class GunSystem
 
         public ChamberMagazineStatusControl()
         {
+            var loc = IoCManager.Resolve<ILocalizationManager>();
             MinHeight = 15;
             HorizontalExpand = true;
             VerticalAlignment = Control.VAlignment.Center;
@@ -190,10 +216,10 @@ public sealed partial class GunSystem
                             }),
                             (_noMagazineLabel = new Label
                             {
-                                Text = "No Magazine!",
-                                StyleClasses = {StyleClass.ItemStatus}
-                            })
-                        }
+                                Text = loc.GetString("gun-magazine-no-magazine"),
+                                StyleClasses = {StyleClass.ItemStatus},
+                            }),
+                        },
                     },
                     new BoxContainer
                     {

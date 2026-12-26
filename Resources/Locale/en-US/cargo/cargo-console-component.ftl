@@ -13,6 +13,7 @@ cargo-console-menu-points-amount = ${$amount}
 cargo-console-menu-shuttle-status-label = Shuttle status:{" "}
 cargo-console-menu-shuttle-status-away-text = Away
 cargo-console-menu-order-capacity-label = Order capacity:{" "}
+cargo-console-menu-order-capacity-number = {$count}/{$capacity}
 cargo-console-menu-call-shuttle-button = Activate telepad
 cargo-console-menu-permissions-button = Permissions
 cargo-console-menu-categories-label = Categories:{" "}
@@ -43,26 +44,23 @@ cargo-console-order-not-allowed = Access not allowed
 cargo-console-station-not-found = No available station
 cargo-console-invalid-product = Invalid product ID
 cargo-console-too-many = Too many approved orders
-cargo-console-snip-snip = Order trimmed to capacity
-cargo-console-insufficient-funds = Insufficient funds (require {$cost})
-cargo-console-unfulfilled = No room to fulfill order
-cargo-console-trade-station = Sent to {$destination}
+cargo-console-insufficient-funds = Insufficient funds (short by ${$missing} of ${$cost})
 cargo-console-unlock-approved-order-broadcast = [bold]{$productName} x{$orderAmount}[/bold], which cost [bold]{$cost}[/bold], was approved by [bold]{$approver}[/bold]
 cargo-console-fund-withdraw-broadcast = [bold]{$name} withdrew {$amount} spesos from {$name1} \[{$code1}\]
 cargo-console-fund-transfer-broadcast = [bold]{$name} transferred {$amount} spesos from {$name1} \[{$code1}\] to {$name2} \[{$code2}\][/bold]
 cargo-console-fund-transfer-user-unknown = Unknown
 
 cargo-console-paper-reason-default = None
-cargo-console-paper-approver-default = Self
+cargo-console-paper-approver-default = Unknown
 cargo-console-paper-print-name = Order #{$orderNumber}
 cargo-console-paper-print-text = [head=2]Order #{$orderNumber}[/head]
     {"[bold]Item:[/bold]"} {$itemName} (x{$orderQuantity})
     {"[bold]Requested by:[/bold]"} {$requester}
+    {"[bold]Reason:[/bold]"} {$reason}
 
     {"[head=3]Order Information[/head]"}
     {"[bold]Payer[/bold]:"} {$account} [font="Monospace"]\[{$accountcode}\][/font]
     {"[bold]Approved by:[/bold]"} {$approver}
-    {"[bold]Reason:[/bold]"} {$reason}
 
 # Cargo shuttle console
 cargo-shuttle-console-menu-title = Cargo shuttle console

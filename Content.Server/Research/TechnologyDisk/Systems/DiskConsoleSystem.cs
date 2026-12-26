@@ -3,18 +3,19 @@ using Content.Server.Research.TechnologyDisk.Components;
 using Content.Shared.UserInterface;
 using Content.Shared.Research;
 using Content.Shared.Research.Components;
+using Content.Shared.Verbs;
 using Robust.Server.Audio;
 using Robust.Server.GameObjects;
 using Robust.Shared.Timing;
 
 namespace Content.Server.Research.TechnologyDisk.Systems;
 
-public sealed class DiskConsoleSystem : EntitySystem
+public sealed partial class DiskConsoleSystem : EntitySystem
 {
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly AudioSystem _audio = default!;
-    [Dependency] private readonly ResearchSystem _research = default!;
-    [Dependency] private readonly UserInterfaceSystem _ui = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private AudioSystem _audio = default!;
+    [Dependency] private ResearchSystem _research = default!;
+    [Dependency] private UserInterfaceSystem _ui = default!;
 
     /// <inheritdoc/>
     public override void Initialize()
@@ -23,6 +24,7 @@ public sealed class DiskConsoleSystem : EntitySystem
         SubscribeLocalEvent<DiskConsoleComponent, ResearchServerPointsChangedEvent>(OnPointsChanged);
         SubscribeLocalEvent<DiskConsoleComponent, ResearchRegistrationChangedEvent>(OnRegistrationChanged);
         SubscribeLocalEvent<DiskConsoleComponent, BeforeActivatableUIOpenEvent>(OnBeforeUiOpen);
+        SubscribeLocalEvent<DiskConsoleComponent, GetVerbsEvent<AlternativeVerb>>(GetAlternativeVerb);
 
         SubscribeLocalEvent<DiskConsolePrintingComponent, ComponentShutdown>(OnShutdown);
     }
@@ -42,7 +44,28 @@ public sealed class DiskConsoleSystem : EntitySystem
         }
     }
 
+    private void GetAlternativeVerb(EntityUid uid, DiskConsoleComponent component, GetVerbsEvent<AlternativeVerb> args)
+    {
+        if (!args.CanInteract || !args.CanComplexInteract)
+            return;
+
+        AlternativeVerb verb = new()
+        {
+            Act = () =>
+            {
+                DoPrintDisk(uid, component);
+            },
+            Text = Loc.GetString("tech-disk-verb-print-disk"),
+        };
+        args.Verbs.Add(verb);
+    }
+
     private void OnPrintDisk(EntityUid uid, DiskConsoleComponent component, DiskConsolePrintDiskMessage args)
+    {
+        DoPrintDisk(uid, component);
+    }
+
+    private void DoPrintDisk(EntityUid uid, DiskConsoleComponent component)
     {
         if (HasComp<DiskConsolePrintingComponent>(uid))
             return;
@@ -94,7 +117,7 @@ public sealed class DiskConsoleSystem : EntitySystem
         _ui.SetUiState(uid, DiskConsoleUiKey.Key, state);
     }
 
-    private void OnShutdown(EntityUid uid, DiskConsolePrintingComponent component, ComponentShutdown args)
+    private void OnShutdown(EntityUid uid, DiskConsolePrintingComponent component, ref ComponentShutdown args)
     {
         UpdateUserInterface(uid);
     }

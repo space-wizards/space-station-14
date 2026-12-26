@@ -3,11 +3,11 @@ using Content.Shared.Administration.Logs;
 using Content.Shared.Camera;
 using Content.Shared.CCVar;
 using Content.Shared.Construction.Components;
-using Content.Shared.Construction.EntitySystems;
 using Content.Shared.Database;
-using Content.Shared.Friction;
 using Content.Shared.Projectiles;
+using Content.Shared.Random.Helpers;
 using Robust.Shared.Configuration;
+using Robust.Shared.Containers;
 using Robust.Shared.Map;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
@@ -17,7 +17,7 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared.Throwing;
 
-public sealed class ThrowingSystem : EntitySystem
+public sealed partial class ThrowingSystem : EntitySystem
 {
     public const float ThrowAngularImpulse = 5f;
 
@@ -30,17 +30,21 @@ public sealed class ThrowingSystem : EntitySystem
     private float _frictionModifier;
     private float _airDamping;
 
-    [Dependency] private readonly IGameTiming _gameTiming = default!;
-    [Dependency] private readonly SharedPhysicsSystem _physics = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly ThrownItemSystem _thrownSystem = default!;
-    [Dependency] private readonly SharedCameraRecoilSystem _recoil = default!;
-    [Dependency] private readonly ISharedAdminLogManager _adminLogger = default!;
-    [Dependency] private readonly IConfigurationManager _configManager = default!;
+    private readonly (float, float) _throwSpeedRange = (0.2f, 1.0f);
+    private readonly (float, float) _throwVariationRange = (1.0f, 2.0f);
 
-    [Dependency] private readonly EntityQuery<AnchorableComponent> _anchorableQuery = default!;
-    [Dependency] private readonly EntityQuery<PhysicsComponent> _physicsQuery = default!;
-    [Dependency] private readonly EntityQuery<ProjectileComponent> _projectileQuery = default!;
+    [Dependency] private IGameTiming _gameTiming = default!;
+    [Dependency] private SharedPhysicsSystem _physics = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private ThrownItemSystem _thrownSystem = default!;
+    [Dependency] private SharedCameraRecoilSystem _recoil = default!;
+    [Dependency] private ISharedAdminLogManager _adminLogger = default!;
+    [Dependency] private IConfigurationManager _configManager = default!;
+    [Dependency] private SharedContainerSystem _containers = default!;
+
+    [Dependency] private EntityQuery<AnchorableComponent> _anchorableQuery = default!;
+    [Dependency] private EntityQuery<PhysicsComponent> _physicsQuery = default!;
+    [Dependency] private EntityQuery<ProjectileComponent> _projectileQuery = default!;
 
     public override void Initialize()
     {
@@ -50,7 +54,7 @@ public sealed class ThrowingSystem : EntitySystem
         Subs.CVar(_configManager, CCVars.AirFriction, value => _airDamping = value, true);
     }
 
-    public void TryThrow(
+    public bool TryThrow(
         EntityUid uid,
         EntityCoordinates coordinates,
         float baseThrowSpeed = 10.0f,
@@ -68,9 +72,9 @@ public sealed class ThrowingSystem : EntitySystem
         var mapPos = _transform.ToMapCoordinates(coordinates);
 
         if (mapPos.MapId != thrownPos.MapId)
-            return;
+            return false;
 
-        TryThrow(uid, mapPos.Position - thrownPos.Position, baseThrowSpeed, user, pushbackRatio, friction, compensateFriction: compensateFriction, recoil: recoil, animated: animated, playSound: playSound, doSpin: doSpin, unanchor: unanchor);
+        return TryThrow(uid, mapPos.Position - thrownPos.Position, baseThrowSpeed, user, pushbackRatio, friction, compensateFriction: compensateFriction, recoil: recoil, animated: animated, playSound: playSound, doSpin: doSpin, unanchor: unanchor);
     }
 
     /// <summary>
@@ -84,7 +88,7 @@ public sealed class ThrowingSystem : EntitySystem
     /// <param name="compensateFriction">True will adjust the throw so the item stops at the target coordinates. False means it will land at the target and keep sliding.</param>
     /// <param name="doSpin">Whether spin will be applied to the thrown entity.</param>
     /// <param name="unanchor">If set to Unanchorable, if the entity has <see cref="AnchorableComponent"/> and is unanchorable, it will unanchor the thrown entity. If set to All, it will unanchor the entity regardless.</param>
-    public void TryThrow(EntityUid uid,
+    public bool TryThrow(EntityUid uid,
         Vector2 direction,
         float baseThrowSpeed = 10.0f,
         EntityUid? user = null,
@@ -98,9 +102,9 @@ public sealed class ThrowingSystem : EntitySystem
         ThrowingUnanchorStrength unanchor = ThrowingUnanchorStrength.None)
     {
         if (!_physicsQuery.TryComp(uid, out var physics))
-            return;
+            return false;
 
-        TryThrow(
+        return TryThrow(
             uid,
             direction,
             physics,
@@ -122,7 +126,7 @@ public sealed class ThrowingSystem : EntitySystem
     /// <param name="compensateFriction">True will adjust the throw so the item stops at the target coordinates. False means it will land at the target and keep sliding.</param>
     /// <param name="doSpin">Whether spin will be applied to the thrown entity.</param>
     /// <param name="unanchor">If set to Unanchorable, if the entity has <see cref="AnchorableComponent"/> and is unanchorable, it will unanchor the thrown entity. If set to All, it will unanchor the entity regardless.</param>
-    public void TryThrow(EntityUid uid,
+    public bool TryThrow(EntityUid uid,
         Vector2 direction,
         PhysicsComponent physics,
         TransformComponent transform,
@@ -138,7 +142,7 @@ public sealed class ThrowingSystem : EntitySystem
         ThrowingUnanchorStrength unanchor = ThrowingUnanchorStrength.None)
     {
         if (baseThrowSpeed <= 0 || direction == Vector2Helpers.Infinity || direction == Vector2Helpers.NaN || direction == Vector2.Zero || friction < 0)
-            return;
+            return false;
 
         // Unanchor the entity if applicable
         if (unanchor == ThrowingUnanchorStrength.All ||
@@ -148,11 +152,11 @@ public sealed class ThrowingSystem : EntitySystem
             _transform.Unanchor(uid);
 
         if ((physics.BodyType & (BodyType.Dynamic | BodyType.KinematicController)) == 0x0)
-            return;
+            return false;
 
         // Allow throwing if this projectile only acts as a projectile when shot, otherwise disallow
         if (_projectileQuery.TryComp(uid, out var proj) && !proj.OnlyCollideWhenShot)
-            return;
+            return false;
 
         var comp = new ThrownItemComponent
         {
@@ -225,7 +229,7 @@ public sealed class ThrowingSystem : EntitySystem
         }
 
         if (user == null)
-            return;
+            return true;
 
         if (recoil)
             _recoil.KickCamera(user.Value, -direction * 0.04f);
@@ -234,12 +238,12 @@ public sealed class ThrowingSystem : EntitySystem
         if (pushbackRatio == 0.0f ||
             physics.Mass == 0f ||
             !TryComp(user.Value, out PhysicsComponent? userPhysics))
-            return;
+            return true;
         var msg = new ThrowPushbackAttemptEvent();
         RaiseLocalEvent(uid, msg);
 
         if (msg.Cancelled)
-            return;
+            return true;
 
         var pushEv = new ThrowerImpulseEvent();
         RaiseLocalEvent(user.Value, ref pushEv);
@@ -247,9 +251,64 @@ public sealed class ThrowingSystem : EntitySystem
 
         if (pushEv.Push)
             _physics.ApplyLinearImpulse(user.Value, -impulseVector / physics.Mass * pushbackRatio * MathF.Min(massLimit, physics.Mass), body: userPhysics);
+
+        return true;
     }
 
+    /// <summary>
+    ///    Tries to throw all items in the given set, with random force and either random or defined direction cone.
+    /// </summary>
+    /// <param name="items">The items to throw.</param>
+    /// <param name="throwDirection">The direction in which to throw the items in a cone.</param>
+    /// <param name="throwCone"> The full spread angle of thrown items. Defaults to 360 degrees if
+    /// <see cref="throwDirection"/> is not defined, else 0 degrees.</param>
+    /// <param name="maxThrowForce">The maximum force each item can be thrown with. Every item is thrown with a
+    /// random fraction of this force.</param>
+    /// <param name="scatterItems">Whether to scatter the items near their original position.</param>
+    public void TryThrowManyRandom(
+        HashSet<EntityUid> items,
+        Vector2? throwDirection = null,
+        Angle throwCone = default,
+        float maxThrowForce = 1f,
+        bool scatterItems = false)
+    {
+        if (items.Count == 0)
+            return;
 
+        foreach (var item in items)
+        {
+            if (TerminatingOrDeleted(item) || _containers.IsEntityOrParentInContainer(item))
+                continue;
+
+            var rand = SharedRandomExtensions.PredictedRandom(_gameTiming, GetNetEntity(item));
+
+            if (maxThrowForce > 0.0f)
+            {
+                Vector2 currentDir;
+                if (throwDirection is not null)
+                {
+                    var currentAngle = throwDirection.Value.ToAngle();
+                    currentAngle += rand.NextAngle((-throwCone / 2.0f), (throwCone / 2.0f));
+                    currentDir = currentAngle.ToVec();
+                }
+                else
+                {
+                    currentDir = rand.NextAngle().ToVec();
+                }
+
+                var throwSpeed = rand.NextFloat(_throwSpeedRange.Item1, _throwSpeedRange.Item2) * maxThrowForce;
+                var airTimeVariance = rand.NextFloat(_throwVariationRange.Item1, _throwVariationRange.Item2);
+                TryThrow(item, currentDir * throwSpeed, throwSpeed * airTimeVariance);
+            }
+
+            if (!scatterItems)
+                continue;
+
+            var positionDifference = new Angle(rand.NextFloat() * MathF.Tau);
+            var position = _transform.GetWorldPosition(item) + positionDifference.ToVec() * rand.NextFloat(0, 0.5f);
+            _transform.SetWorldPosition(item, position);
+        }
+    }
 }
 
 /// <summary>

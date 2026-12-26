@@ -1,8 +1,10 @@
+using System.Linq;
 using Content.Server.GameTicking;
 using Content.Shared.Access;
 using Content.Shared.Access.Components;
 using Content.Shared.Access.Systems;
 using Content.Shared.Containers.ItemSlots;
+using Content.Shared.GameTicking;
 using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Inventory;
@@ -10,26 +12,25 @@ using Content.Shared.Overlays;
 using Content.Shared.PDA;
 using Content.Shared.Sandbox;
 using Robust.Server.Console;
-using Robust.Server.Placement;
 using Robust.Server.Player;
+using Robust.Shared.Analyzers;
 using Robust.Shared.Enums;
+using Robust.Shared.Placement;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
-using System.Linq;
 
 namespace Content.Server.Sandbox
 {
-    public sealed class SandboxSystem : SharedSandboxSystem
+    public sealed partial class SandboxSystem : SharedSandboxSystem
     {
-        [Dependency] private readonly IPlayerManager _playerManager = default!;
-        [Dependency] private readonly IPlacementManager _placementManager = default!;
-        [Dependency] private readonly IConGroupController _conGroupController = default!;
-        [Dependency] private readonly IServerConsoleHost _host = default!;
-        [Dependency] private readonly SharedAccessSystem _access = default!;
-        [Dependency] private readonly InventorySystem _inventory = default!;
-        [Dependency] private readonly ItemSlotsSystem _slots = default!;
-        [Dependency] private readonly GameTicker _ticker = default!;
-        [Dependency] private readonly SharedHandsSystem _handsSystem = default!;
+        [Dependency] private IPlayerManager _playerManager = default!;
+        [Dependency] private IConGroupController _conGroupController = default!;
+        [Dependency] private IServerConsoleHost _host = default!;
+        [Dependency] private SharedAccessSystem _access = default!;
+        [Dependency] private InventorySystem _inventory = default!;
+        [Dependency] private ItemSlotsSystem _slots = default!;
+        [Dependency] private ServerGameTicker _ticker = default!;
+        [Dependency] private SharedHandsSystem _handsSystem = default!;
 
         private bool _isSandboxEnabled;
 
@@ -56,30 +57,20 @@ namespace Content.Server.Sandbox
             SubscribeLocalEvent<GameRunLevelChangedEvent>(GameTickerOnOnRunLevelChanged);
 
             _playerManager.PlayerStatusChanged += OnPlayerStatusChanged;
+        }
 
-            _placementManager.AllowPlacementFunc = placement =>
-            {
-                if (IsSandboxEnabled)
-                {
-                    return true;
-                }
+        [SubscribeLocalEvent]
+        private void OnPlacementAttempt(ref PlacementRequestAttemptEvent args)
+        {
+            if (IsSandboxEnabled || _conGroupController.CanAdminPlace(args.Session))
+                return;
 
-                var channel = placement.MsgChannel;
-                var player = _playerManager.GetSessionByChannel(channel);
-
-                if (_conGroupController.CanAdminPlace(player))
-                {
-                    return true;
-                }
-
-                return false;
-            };
+            args.Cancelled = true;
         }
 
         public override void Shutdown()
         {
             base.Shutdown();
-            _placementManager.AllowPlacementFunc = null;
             _playerManager.PlayerStatusChanged -= OnPlayerStatusChanged;
         }
 
@@ -122,7 +113,7 @@ namespace Content.Server.Sandbox
                 return;
             }
 
-            var allAccess = PrototypeManager
+            var allAccess = ProtoMan
                 .EnumeratePrototypes<AccessLevelPrototype>()
                 .Select(p => new ProtoId<AccessLevelPrototype>(p.ID)).ToList();
 

@@ -1,27 +1,30 @@
-using Robust.Client.GameObjects;
 using Content.Shared.Speech.Components;
 using Robust.Client.UserInterface;
 
 namespace Content.Client.Weapons.Melee.UI;
 
 /// <summary>
-/// Initializes a <see cref="MeleeSpeechWindow"/> and updates it when new server messages are received.
+/// A BUI to set the battlecry for an entity.  Wraps a <see cref="MeleeSpeechWindow"/>.
 /// </summary>
-public sealed class MeleeSpeechBoundUserInterface : BoundUserInterface
+/// <seealso cref="MeleeSpeechComponent"/>
+public sealed partial class MeleeSpeechBoundUserInterface(EntityUid owner, Enum uiKey) : BoundUserInterface(owner, uiKey)
 {
     [ViewVariables]
     private MeleeSpeechWindow? _window;
-
-    public MeleeSpeechBoundUserInterface(EntityUid owner, Enum uiKey) : base(owner, uiKey)
-    {
-    }
 
     protected override void Open()
     {
         base.Open();
 
         _window = this.CreateWindow<MeleeSpeechWindow>();
-        _window.OnBattlecryEntered += OnBattlecryChanged;
+
+        if (EntMan.TryGetComponent(Owner, out MeleeSpeechComponent? speech))
+        {
+            _window.SetInitialBattlecry(speech!.Battlecry);
+            _window.SetMaxBattlecryLength(speech!.MaxBattlecryLength);
+        }
+
+        _window.OnBattlecryChanged += OnBattlecryChanged;
     }
 
     private void OnBattlecryChanged(string newBattlecry)
@@ -40,14 +43,5 @@ public sealed class MeleeSpeechBoundUserInterface : BoundUserInterface
             return;
 
         _window.SetCurrentBattlecry(cast.CurrentBattlecry);
-    }
-
-    protected override void Dispose(bool disposing)
-    {
-        base.Dispose(disposing);
-        if (!disposing)
-            return;
-
-        _window?.Dispose();
     }
 }

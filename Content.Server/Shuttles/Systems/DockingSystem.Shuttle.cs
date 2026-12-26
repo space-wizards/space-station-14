@@ -37,10 +37,10 @@ public sealed partial class DockingSystem
     /// Checks if 2 docks can be connected by moving the shuttle directly onto docks.
     /// </summary>
     private bool CanDock(
+        EntityUid shuttleDockUid,
         DockingComponent shuttleDock,
-        TransformComponent shuttleDockXform,
+        EntityUid gridDockUid,
         DockingComponent gridDock,
-        TransformComponent gridDockXform,
         Box2 shuttleAABB,
         Angle targetGridRotation,
         FixturesComponent shuttleFixtures,
@@ -53,6 +53,9 @@ public sealed partial class DockingSystem
         shuttleDockedAABB = Box2.UnitCentered;
         gridRotation = Angle.Zero;
         matty = Matrix3x2.Identity;
+
+        var shuttleDockXform = Transform(shuttleDockUid);
+        var gridDockXform = Transform(gridDockUid);
 
         if (shuttleDock.Docked ||
             gridDock.Docked ||
@@ -164,115 +167,120 @@ public sealed partial class DockingSystem
             return validDockConfigs;
 
         var targetGridGrid = _gridQuery.GetComponent(targetGrid);
-        var targetGridXform = _xformQuery.GetComponent(targetGrid);
+        var targetGridXform = Transform(targetGrid);
         var targetGridAngle = _transform.GetWorldRotation(targetGridXform).Reduced();
         var shuttleFixturesComp = Comp<FixturesComponent>(shuttleUid);
         var shuttleAABB = _gridQuery.GetComponent(shuttleUid).LocalAABB;
 
         var isMap = HasComp<MapComponent>(targetGrid);
 
-        var grids = new List<Entity<MapGridComponent>>();
-        if (shuttleDocks.Count > 0)
+        if (shuttleDocks.Count <= 0)
+            return validDockConfigs;
+
+        var pairs = new DockPairResult[shuttleDocks.Count, gridDocks.Count];
+
+        for (var i = 0; i < shuttleDocks.Count; i++)
         {
-            // We'll try all combinations of shuttle docks and see which one is most suitable
-            foreach (var (dockUid, shuttleDock) in shuttleDocks)
+            var (dockUid, shuttleDock) = shuttleDocks[i];
+
+            for (var j = 0; j < gridDocks.Count; j++)
             {
-                var shuttleDockXform = _xformQuery.GetComponent(dockUid);
+                var (gridDockUid, gridDock) = gridDocks[j];
 
-                foreach (var (gridDockUid, gridDock) in gridDocks)
+                pairs[i, j].Valid = CanDock(
+                    dockUid,
+                    shuttleDock,
+                    gridDockUid,
+                    gridDock,
+                    shuttleAABB,
+                    targetGridAngle,
+                    shuttleFixturesComp,
+                    (targetGrid, targetGridGrid),
+                    isMap,
+                    out pairs[i, j].Matrix,
+                    out pairs[i, j].DockedAABB,
+                    out pairs[i, j].Angle);
+            }
+        }
+
+        var grids = new List<Entity<MapGridComponent>>();
+
+        // We'll try all combinations of shuttle docks and see which one is most suitable
+        for (var i = 0; i < shuttleDocks.Count; i++)
+        {
+            var (dockUid, shuttleDock) = shuttleDocks[i];
+
+            for (var j = 0; j < gridDocks.Count; j++)
+            {
+                ref var pair = ref pairs[i, j];
+                if (!pair.Valid)
+                    continue;
+
+                var (gridDockUid, gridDock) = gridDocks[j];
+                var matty = pair.Matrix;
+                var targetAngle = pair.Angle;
+
+                // Can't just use the AABB as we want to get bounds as tight as possible.
+                var gridPosition = new EntityCoordinates(targetGrid, Vector2.Transform(Vector2.Zero, matty));
+                var spawnPosition = new EntityCoordinates(targetGridXform.MapUid!.Value, _transform.ToMapCoordinates(gridPosition).Position);
+
+                // TODO: use tight bounds
+                var targetWorldAngle = (targetGridAngle + targetAngle).Reduced();
+                var dockedBounds = new Box2Rotated(shuttleAABB.Translated(spawnPosition.Position), targetWorldAngle, spawnPosition.Position);
+
+                // Check if there's no intersecting grids (AKA oh god it's docking at cargo).
+                grids.Clear();
+                _mapSystem.FindGridsIntersecting(targetGridXform.MapID, dockedBounds, ref grids, includeMap: false);
+                if (grids.Any(o => o.Owner != targetGrid && o.Owner != targetGridXform.MapUid))
                 {
-                    var gridXform = _xformQuery.GetComponent(gridDockUid);
+                    continue;
+                }
 
-                    if (!CanDock(
-                            shuttleDock, shuttleDockXform,
-                            gridDock, gridXform,
-                            shuttleAABB,
-                            targetGridAngle,
-                            shuttleFixturesComp,
-                            (targetGrid, targetGridGrid),
-                            isMap,
-                            out var matty,
-                            out var dockedAABB,
-                            out var targetAngle))
-                    {
+                // Alright well the spawn is valid now to check how many we can connect
+                // Get the matrix for each shuttle dock and test it against the grid docks to see
+                // if the connected position / direction matches.
+
+                var dockedPorts = new List<(EntityUid DockAUid, EntityUid DockBUid, DockingComponent DockA, DockingComponent DockB)>()
+               {
+                   (dockUid, gridDockUid, shuttleDock, gridDock),
+               };
+
+                var dockedAABB = pair.DockedAABB.Rounded(DockRoundingDigits);
+
+                for (var k = 0; k < shuttleDocks.Count; k++)
+                {
+                    var (otherUid, other) = shuttleDocks[k];
+                    if (other == shuttleDock)
                         continue;
-                    }
 
-                    // Can't just use the AABB as we want to get bounds as tight as possible.
-                    var gridPosition = new EntityCoordinates(targetGrid, Vector2.Transform(Vector2.Zero, matty));
-                    var spawnPosition = new EntityCoordinates(targetGridXform.MapUid!.Value, _transform.ToMapCoordinates(gridPosition).Position);
-
-                    // TODO: use tight bounds
-                    var targetWorldAngle = (targetGridAngle + targetAngle).Reduced();
-                    var dockedBounds = new Box2Rotated(shuttleAABB.Translated(spawnPosition.Position), targetWorldAngle, spawnPosition.Position);
-
-                    // Check if there's no intersecting grids (AKA oh god it's docking at cargo).
-                    grids.Clear();
-                    _mapManager.FindGridsIntersecting(targetGridXform.MapID, dockedBounds, ref grids, includeMap: false);
-                    if (grids.Any(o => o.Owner != targetGrid && o.Owner != targetGridXform.MapUid))
+                    for (var l = 0; l < gridDocks.Count; l++)
                     {
-                        continue;
-                    }
-
-                    // Alright well the spawn is valid now to check how many we can connect
-                    // Get the matrix for each shuttle dock and test it against the grid docks to see
-                    // if the connected position / direction matches.
-
-                    var dockedPorts = new List<(EntityUid DockAUid, EntityUid DockBUid, DockingComponent DockA, DockingComponent DockB)>()
-                   {
-                       (dockUid, gridDockUid, shuttleDock, gridDock),
-                   };
-
-                    dockedAABB = dockedAABB.Rounded(DockRoundingDigits);
-
-                    foreach (var (otherUid, other) in shuttleDocks)
-                    {
-                        if (other == shuttleDock)
+                        var (otherGridUid, otherGrid) = gridDocks[l];
+                        if (otherGrid == gridDock)
                             continue;
 
-                        foreach (var (otherGridUid, otherGrid) in gridDocks)
+                        ref var otherPair = ref pairs[k, l];
+                        if (!otherPair.Valid)
+                            continue;
+
+                        // Different setup.
+                        if (!targetAngle.Equals(otherPair.Angle) ||
+                            !dockedAABB.Equals(otherPair.DockedAABB.Rounded(DockRoundingDigits)))
                         {
-                            if (otherGrid == gridDock)
-                                continue;
-
-                            if (!CanDock(
-                                    other,
-                                    _xformQuery.GetComponent(otherUid),
-                                    otherGrid,
-                                    _xformQuery.GetComponent(otherGridUid),
-                                    shuttleAABB,
-                                    targetGridAngle,
-                                    shuttleFixturesComp,
-                                    (targetGrid, targetGridGrid),
-                                    isMap,
-                                    out _,
-                                    out var otherdockedAABB,
-                                    out var otherTargetAngle))
-                            {
-                                continue;
-                            }
-
-                            otherdockedAABB = otherdockedAABB.Rounded(DockRoundingDigits);
-
-                            // Different setup.
-                            if (!targetAngle.Equals(otherTargetAngle) ||
-                                !dockedAABB.Equals(otherdockedAABB))
-                            {
-                                continue;
-                            }
-
-                            dockedPorts.Add((otherUid, otherGridUid, other, otherGrid));
+                            continue;
                         }
-                    }
 
-                    validDockConfigs.Add(new DockingConfig()
-                    {
-                        Docks = dockedPorts,
-                        Coordinates = gridPosition,
-                        Area = dockedAABB,
-                        Angle = targetAngle,
-                    });
+                        dockedPorts.Add((otherUid, otherGridUid, other, otherGrid));
+                    }
                 }
+
+                validDockConfigs.Add(new DockingConfig()
+                {
+                    Docks = dockedPorts,
+                    Coordinates = gridPosition,
+                    Area = dockedAABB,
+                    Angle = targetAngle,
+                });
             }
         }
 
@@ -330,11 +338,11 @@ public sealed partial class DockingSystem
             // If it's a map check no hard collidable anchored entities overlap
             if (isMap)
             {
-                var localTiles = _mapSystem.GetLocalTilesEnumerator(gridEntity.Owner, gridEntity.Comp, aabb);
+                var localTiles = _mapSystem.GetLocalTilesIntersecting(gridEntity.Owner, gridEntity.Comp, aabb);
 
                 while (localTiles.MoveNext(out var tile))
                 {
-                    var anchoredEnumerator = _mapSystem.GetAnchoredEntitiesEnumerator(gridEntity.Owner, gridEntity.Comp, tile.GridIndices);
+                    var anchoredEnumerator = _mapSystem.GetAnchoredEntities(gridEntity.Owner, gridEntity.Comp, tile.GridIndices);
 
                     while (anchoredEnumerator.MoveNext(out var anc))
                     {
@@ -358,6 +366,17 @@ public sealed partial class DockingSystem
         }
 
         return true;
+    }
+
+    /// <summary>
+    /// Result of <see cref="CanDock"/> for one shuttle dock and grid dock pair.
+    /// </summary>
+    private struct DockPairResult
+    {
+        public bool Valid;
+        public Matrix3x2 Matrix;
+        public Box2 DockedAABB;
+        public Angle Angle;
     }
 
     public List<Entity<DockingComponent>> GetDocks(EntityUid uid)

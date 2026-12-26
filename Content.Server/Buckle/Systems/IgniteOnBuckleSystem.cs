@@ -1,14 +1,14 @@
-using Content.Server.Atmos.EntitySystems;
 using Content.Shared.Atmos.Components;
+using Content.Shared.Atmos.EntitySystems;
 using Content.Shared.Buckle.Components;
 using Robust.Shared.Timing;
 
 namespace Content.Server.Buckle.Systems;
 
-public sealed class IgniteOnBuckleSystem : EntitySystem
+public sealed partial class IgniteOnBuckleSystem : EntitySystem
 {
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly FlammableSystem _flammable = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private FlammableSystem _flammable = default!;
 
     public override void Initialize()
     {
@@ -64,7 +64,7 @@ public sealed class IgniteOnBuckleSystem : EntitySystem
             if (igniteComponent.MaxFireStacks.HasValue)
                 stacks = Math.Min(stacks, igniteComponent.MaxFireStacks.Value);
 
-            _flammable.SetFireStacks(uid, stacks, flammableComponent, true);
+            _flammable.SetFireStacks((uid, flammableComponent), stacks, true);
         }
     }
 }
