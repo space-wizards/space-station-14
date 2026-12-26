@@ -13,7 +13,7 @@ public readonly record struct GasMixtureStringRepresentation(float TotalMoles, f
         }
         var result = stringBuilder.ToString();
 
-        return $"{Temperature} K, {Pressure} kPa, {result}Total Moles: {TotalMoles}";
+        return $"T: {Temperature}, P: {Pressure}, {result}Total Moles: {TotalMoles}";
     }
 
     public string ToString(string? format, IFormatProvider? formatProvider)
