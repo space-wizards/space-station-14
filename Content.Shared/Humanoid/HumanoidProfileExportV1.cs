@@ -82,6 +82,8 @@ public sealed partial class HumanoidCharacterProfileV1
 
     public HumanoidCharacterProfile ToV2()
     {
+        if (!IoCManager.Resolve<IPrototypeManager>().HasIndex(Species))
+        Species = HumanoidCharacterProfile.DefaultSpecies;
         return new(Name, FlavorText, Species, Age, Sex, GetDefaultVoice(Species, Sex), Gender, Appearance.ToV2(Species), SpawnPriority, JobPriorities, PreferenceUnavailable, AntagPreferences, TraitPreferences, Loadouts);
     }
 
