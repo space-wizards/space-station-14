@@ -1,5 +1,6 @@
 using Content.Server.Mind;
 using Content.Server.Zombies;
+using Content.Server.Zombies.Systems;
 using Content.Shared.Body;
 using Content.Shared.Species.Components;
 using Content.Shared.Whitelist;

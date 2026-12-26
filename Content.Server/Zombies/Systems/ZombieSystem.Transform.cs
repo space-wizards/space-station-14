@@ -13,6 +13,7 @@ using Content.Server.NPC.Components;
 using Content.Server.NPC.HTN;
 using Content.Server.NPC.Systems;
 using Content.Server.StationEvents.Components;
+using Content.Server.Zombies.Components;
 using Content.Shared.Body;
 using Content.Shared.Body.Components;
 using Content.Shared.CombatMode;
@@ -51,7 +52,7 @@ using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 
-namespace Content.Server.Zombies;
+namespace Content.Server.Zombies.Systems;
 
 /// <summary>
 /// Handles zombie propagation and inherent zombie traits

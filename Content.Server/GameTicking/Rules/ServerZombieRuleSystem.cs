@@ -1,7 +1,7 @@
 using Content.Server.Chat.Systems;
 using Content.Server.Popups;
 using Content.Server.RoundEnd;
-using Content.Server.Zombies;
+using Content.Server.Zombies.Systems;
 using Content.Shared.GameTicking.Components;
 using Content.Shared.GameTicking.Rules;
 using Content.Shared.GameTicking.Rules.Components;

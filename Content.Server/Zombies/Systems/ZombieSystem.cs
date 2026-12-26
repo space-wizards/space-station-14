@@ -1,34 +1,35 @@
-using Content.Shared.NPC.Prototypes;
 using Content.Server.Actions;
 using Content.Server.Chat;
 using Content.Server.Chat.Systems;
 using Content.Server.Emoting.Systems;
+using Content.Server.Ghost.Roles.Components;
 using Content.Server.NPC.HTN;
-using Content.Shared.Speech.EntitySystems;
+using Content.Server.Zombies.Components;
 using Content.Shared.Armor;
 using Content.Shared.Bed.Sleep;
 using Content.Shared.Body.Systems;
-using Content.Shared.Cloning.Events;
 using Content.Shared.Chat;
+using Content.Shared.Cloning.Events;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Inventory;
 using Content.Shared.Mind;
 using Content.Shared.Mind.Components;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.NPC.Prototypes;
 using Content.Shared.Popups;
 using Content.Shared.Revolutionary;
 using Content.Shared.Roles;
 using Content.Shared.Roles.Components;
-using Content.Shared.Weapons.Melee.Events;
-using Robust.Shared.Prototypes;
-using Robust.Shared.Random;
-using Content.Server.Ghost.Roles.Components;
+using Content.Shared.Speech.EntitySystems;
 using Content.Shared.StatusEffectNew;
+using Content.Shared.Weapons.Melee.Events;
 using Content.Shared.Zombies.Components;
 using Content.Shared.Zombies.Systems;
+using Robust.Shared.Prototypes;
+using Robust.Shared.Random;
 
-namespace Content.Server.Zombies;
+namespace Content.Server.Zombies.Systems;
 
 public sealed partial class ZombieSystem : SharedZombieSystem
 {
