@@ -44,7 +44,7 @@
                 </PanelContainer>
                 <PanelContainer StyleClasses="PanelInsetDark" Margin="0 0 0 5">
                     <BoxContainer Orientation="Vertical" Margin="10 5">
-                        <Button Name="InstantCookButton" Text="{Loc 'microwave-menu-instant-button'}" StyleClasses="OpenLeft" ToggleMode="True" Margin="0 0 2 0" />
+                        <Button Name="InstantCookButton" Text="{Loc 'microwave-menu-instant-button'}" StyleClasses="OpenLeft" ToggleMode="True" />
                         <GridContainer Name="CookTimeButtonGrid" HSeparationOverride="1" VSeparationOverride="1" Columns="3">
                             <!-- Cook time buttons are added here by code -->
                         </GridContainer>
