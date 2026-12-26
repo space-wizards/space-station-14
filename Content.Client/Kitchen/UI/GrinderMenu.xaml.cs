@@ -116,10 +116,7 @@ public sealed partial class GrinderMenu : FancyWindow
             return;
         }
 
-        var metadata = _entityManager.GetComponent<MetaDataComponent>(beakerEnt);
-        BeakerNameLabel.Text = string.IsNullOrWhiteSpace(metadata.EntityName)
-            ? metadata.EntityPrototype?.Name ?? string.Empty
-            : metadata.EntityName;
+        BeakerNameLabel.Text = _entityManager.GetComponent<MetaDataComponent>(beakerEnt).EntityName;
 
         if (!_solutionContainer.TryGetFitsInDispenser(beakerEnt, out _, out var solution))
         {

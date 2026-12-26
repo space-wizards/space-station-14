@@ -1,19 +1,21 @@
 <controls:FancyWindow xmlns="https://spacestation14.io"
-    xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
-    xmlns:gfx="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
-    Title="{Loc grinder-menu-title}" MinSize="768 320" Resizable="False">
+                      xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
+                      xmlns:gfx="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
+                      Title="{Loc grinder-menu-title}" MinSize="768 320" Resizable="False">
     <BoxContainer Orientation="Vertical">
         <BoxContainer Orientation="Horizontal" VerticalExpand="True">
             <BoxContainer Orientation="Vertical" Margin="8 3 8 8" MinWidth="130">
                 <BoxContainer Orientation="Vertical">
                     <controls:StripeBack MinHeight="32" Margin="0 0 0 8">
-                        <Label Text="{Loc grinder-menu-auto-label}" StyleClasses="LabelHeading" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="10 0" />
+                        <Label Text="{Loc grinder-menu-auto-label}" StyleClasses="LabelHeading"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" Margin="10 0" />
                     </controls:StripeBack>
                     <Button Name="AutoModeButton" Text="{Loc grinder-menu-auto-button-off}" MinSize="64 48" />
                 </BoxContainer>
                 <BoxContainer Orientation="Vertical" Margin="0 8 0 0">
                     <controls:StripeBack MinHeight="32" Margin="0 0 0 8">
-                        <Label Text="{Loc grinder-menu-manual-label}" StyleClasses="LabelHeading" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="10 0" />
+                        <Label Text="{Loc grinder-menu-manual-label}" StyleClasses="LabelHeading"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" Margin="10 0" />
                     </controls:StripeBack>
                     <Button Name="GrindButton" Text="{Loc grinder-menu-grind-button}" MinSize="64 48" Margin="0 0 0 8" />
                     <Button Name="JuiceButton" Text="{Loc grinder-menu-juice-button}" MinSize="64 48" />
@@ -23,23 +25,29 @@
             <controls:Separator Orientation="Vertical" Margin="0 5" />
             <BoxContainer Orientation="Vertical" HorizontalExpand="True" Margin="8 3 8 8">
                 <controls:StripeBack>
-                    <Label Text="{Loc grinder-menu-chamber-content-box-label}" StyleClasses="LabelHeading" HorizontalAlignment="Center" Margin="10 0" />
+                    <Label Text="{Loc grinder-menu-chamber-content-box-label}" StyleClasses="LabelHeading"
+                           HorizontalAlignment="Center" Margin="10 0" />
                 </controls:StripeBack>
                 <PanelContainer StyleClasses="PanelInsetDeep" Margin="0 0 0 4" VerticalExpand="True" MinWidth="255">
-                    <GridContainer Name="ChamberGrid" Columns="3" HSeparationOverride="4" VSeparationOverride="4" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="6" />
-                    <Label Name="ChamberEmptyLabel" Text="{Loc grinder-menu-chamber-empty}" StyleClasses="LabelWeak" HorizontalAlignment="Center" VerticalAlignment="Center" Visible="False" />
+                    <GridContainer Name="ChamberGrid" Columns="3" HSeparationOverride="4" VSeparationOverride="4"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" Margin="6" />
+                    <Label Name="ChamberEmptyLabel" Text="{Loc grinder-menu-chamber-empty}" StyleClasses="LabelWeak"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" Visible="False" />
                     <PanelContainer Name="ChamberDisabledOverlay" Visible="False" MouseFilter="Stop">
                         <PanelContainer.PanelOverride>
                             <gfx:StyleBoxFlat BackgroundColor="#1B1B1E66" />
                         </PanelContainer.PanelOverride>
                     </PanelContainer>
                 </PanelContainer>
-                <Button Name="ChamberEjectButton" Text="{Loc grinder-menu-chamber-content-box-button}" StyleClasses="negative" />
+                <Button Name="ChamberEjectButton" Text="{Loc grinder-menu-chamber-content-box-button}"
+                        StyleClasses="negative" />
             </BoxContainer>
-            <TextureRect Name="FlowArrow" TexturePath="/Textures/Interface/Default/filled_right_arrow.svg.192dpi.png" SetSize="16 16" VerticalAlignment="Center" Stretch="KeepAspectCentered" />
+            <TextureRect TexturePath="/Textures/Interface/Default/filled_right_arrow.svg.192dpi.png"
+                         SetSize="16 16" VerticalAlignment="Center" Stretch="KeepAspectCentered" />
             <BoxContainer Orientation="Vertical" HorizontalExpand="True" Margin="8 3 8 8" SizeFlagsStretchRatio="2">
                 <controls:StripeBack>
-                    <Label Text="{Loc grinder-menu-solution}" StyleClasses="LabelHeading" HorizontalAlignment="Center" Margin="10 0" />
+                    <Label Text="{Loc grinder-menu-solution}" StyleClasses="LabelHeading" HorizontalAlignment="Center"
+                           Margin="10 0" />
                 </controls:StripeBack>
                 <PanelContainer StyleClasses="PanelInsetDeep" Margin="0 0 0 4" VerticalExpand="True">
                     <BoxContainer Orientation="Vertical" Margin="4">
@@ -50,20 +58,25 @@
                         <BoxContainer Orientation="Horizontal" MinHeight="24" VerticalAlignment="Center">
                             <SpriteView Name="BeakerSprite" SetSize="32 32" OverrideDirection="South" />
                             <Label Name="BeakerNameLabel" HorizontalExpand="True" ClipText="True" Margin="4 0" />
-                            <Label Name="BeakerVolumeLabel" StyleClasses="LabelWeak" HorizontalAlignment="Right" MinWidth="52" />
+                            <Label Name="BeakerVolumeLabel" StyleClasses="LabelWeak" HorizontalAlignment="Right"
+                                   MinWidth="52" />
                         </BoxContainer>
                     </BoxContainer>
                 </PanelContainer>
-                <Button Name="BeakerEjectButton" Text="{Loc grinder-menu-beaker-content-box-button}" StyleClasses="negative" />
+                <Button Name="BeakerEjectButton" Text="{Loc grinder-menu-beaker-content-box-button}"
+                        StyleClasses="negative" />
             </BoxContainer>
         </BoxContainer>
         <!-- Footer -->
         <BoxContainer Orientation="Vertical">
             <controls:Separator StyleClasses="LowDivider" Margin="0 5 0 0" />
             <BoxContainer Orientation="Horizontal" Margin="10 2 5 0">
-                <Label Text="{Loc grinder-menu-footer-flavor-left}" StyleClasses="WindowFooterText" FontColorOverride="#FF5555" />
-                <Label Text="{Loc grinder-menu-footer-flavor-right}" StyleClasses="WindowFooterText" HorizontalAlignment="Right" HorizontalExpand="True" Margin="0 0 5 0" />
-                <TextureRect StyleClasses="NTLogoDark" Stretch="KeepAspectCentered" VerticalAlignment="Center" SetSize="19 19" />
+                <Label Text="{Loc grinder-menu-footer-flavor-left}" StyleClasses="WindowFooterText"
+                       FontColorOverride="#FF5555" />
+                <Label Text="{Loc grinder-menu-footer-flavor-right}" StyleClasses="WindowFooterText"
+                       HorizontalAlignment="Right" HorizontalExpand="True" Margin="0 0 5 0" />
+                <TextureRect StyleClasses="NTLogoDark" Stretch="KeepAspectCentered" VerticalAlignment="Center"
+                             SetSize="19 19" />
             </BoxContainer>
         </BoxContainer>
     </BoxContainer>
