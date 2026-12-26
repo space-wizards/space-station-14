@@ -136,10 +136,12 @@
   categories:
   - UplinkWearables
   conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - NukeOpsUplink
+  - check:
+      !type:WhitelistCondition
+      whitelist:
+        tags:
+        - NukeOpsUplink
+    target: Store
 
 - type: listing
   id: UplinkHardsuitSyndieElite
@@ -152,10 +154,12 @@
   categories:
   - UplinkWearables
   conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - NukeOpsUplink
+  - check:
+      !type:WhitelistCondition
+      whitelist:
+        tags:
+        - NukeOpsUplink
+    target: Store
 
 - type: listing
   id: UplinkClothingOuterHardsuitJuggernaut
@@ -168,10 +172,12 @@
   categories:
   - UplinkWearables
   conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - NukeOpsUplink
+  - check:
+      !type:WhitelistCondition
+      whitelist:
+        tags:
+        - NukeOpsUplink
+    target: Store
 
 - type: listing
   id: UplinkClothingEyesHudSyndicate
@@ -183,10 +189,12 @@
   categories:
     - UplinkWearables
   conditions:
-    - !type:StoreWhitelistCondition
-      whitelist:
-        tags:
-          - NukeOpsUplink
+    - check:
+        !type:WhitelistCondition
+        whitelist:
+          tags:
+            - NukeOpsUplink
+      target: Store
 
 - type: listing
   id: UplinkBackpackSyndicate

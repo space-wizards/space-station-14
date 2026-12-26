@@ -1,4 +1,3 @@
-using System.Linq;
 using Content.Shared.FixedPoint;
 using Content.Shared.PDA.Ringer;
 using Content.Shared.Store.Components;
@@ -7,11 +6,10 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Shared.Store;
 
-/// <summary>
-/// This handles...
-/// </summary>
 public abstract partial class SharedStoreSystem
 {
+
+
     /// <summary>
     /// Toggles the store Ui open and closed
     /// </summary>
@@ -59,12 +57,6 @@ public abstract partial class SharedStoreSystem
         if (!Resolve(store, ref component))
             return;
 
-        //this is the person who will be passed into logic for all listing filtering.
-        if (user != null) //if we have no "buyer" for this update, then don't update the listings
-        {
-            component.LastAvailableListings = GetAvailableListings(component.AccountOwner ?? user.Value, store, component).ToHashSet();
-        }
-
         //dictionary for all currencies, including 0 values for currencies on the whitelist
         Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2> allCurrency = new();
         foreach (var supported in component.CurrencyWhitelist)
@@ -81,7 +73,14 @@ public abstract partial class SharedStoreSystem
         // only tell operatives to lock their uplink if it can be locked
         var showFooter = HasComp<RingerUplinkComponent>(store);
 
-        var state = new StoreUpdateState(component.LastAvailableListings, allCurrency, showFooter, component.RefundAllowed);
+        _cache.Clear();
+        GetAvailableListings(component.AccountOwner ?? user, (store, component), _cache);
+
+        var state = new StoreUpdateState(_cache,
+            allCurrency,
+            showFooter,
+            component.RefundAllowed);
+
         UpdateRemoteStores(store, state);
         UI.SetUiState(store, StoreUiKey.Key, state);
     }

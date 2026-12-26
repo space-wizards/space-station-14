@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using Content.Shared.EntityConditions;
 using Content.Shared.FixedPoint;
 using Content.Shared.Implants;
 using Content.Shared.Interaction;
@@ -8,6 +9,7 @@ using Content.Shared.Popups;
 using Content.Shared.Stacks;
 using Content.Shared.Store.Components;
 using Content.Shared.Store.Events;
+using Robust.Shared.Collections;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared.Store;
@@ -22,9 +24,12 @@ public abstract partial class SharedStoreSystem : EntitySystem
     [Dependency] protected SharedPopupSystem Popup = default!;
     [Dependency] protected SharedStackSystem Stack = default!;
     [Dependency] protected SharedUserInterfaceSystem UI = default!;
+    [Dependency] private SharedEntityConditionsSystem _conditions = default!;
 
     [Dependency] protected EntityQuery<StoreComponent> StoreQuery = default!;
     [Dependency] protected EntityQuery<RemoteStoreComponent> RemoteStoreQuery = default!;
+
+    private readonly List<StoreListing> _cache = new();
 
     public override void Initialize()
     {
@@ -40,6 +45,17 @@ public abstract partial class SharedStoreSystem : EntitySystem
         });
         SubscribeLocalEvent<RemoteStoreComponent, ImplantRelayEvent<CurrencyInsertAttemptEvent>>(OnImplantInsertAttempt);
         SubscribeLocalEvent<StoreComponent, IntrinsicStoreActionEvent>(OnIntrinsicStoreAction);
+
+        RegisterListings();
+    }
+
+    [SubscribeLocalEvent]
+    private void OnPrototypesReloaded(PrototypesReloadedEventArgs args)
+    {
+        if (!args.WasModified<ListingPrototype>())
+            return;
+
+        PreserveTileIds();
     }
 
     private void OnGetStore(Entity<RemoteStoreComponent> entity, ref GetStoreEvent args)
@@ -241,6 +257,122 @@ public abstract partial class SharedStoreSystem : EntitySystem
         base.Update(frameTime);
 
         UpdateGenerator(frameTime);
+    }
+
+    private readonly Dictionary<ListingId, string> _listings = new();
+
+    private readonly Dictionary<string, ListingId> _reverseListings = new();
+
+    private void RegisterListings()
+    {
+        if (_listings.Count > 0)
+            return;
+
+        var prototypeList = new ValueList<ListingPrototype>();
+        foreach (var tileDef in ProtoMan.EnumeratePrototypes<ListingPrototype>())
+        {
+            prototypeList.Add(tileDef);
+        }
+
+        // Sort ordinal to ensure tile IDs are deterministic and match between client and server.
+        prototypeList.Sort((a, b) => string.Compare(a.ID, b.ID, StringComparison.Ordinal));
+
+        for (var i = 1; i < prototypeList.Count; i++)
+        {
+            var tileDef = prototypeList[i];
+            _listings.Add(new ListingId(i), tileDef.ID);
+            _reverseListings.Add(tileDef.ID, new ListingId(i));
+            tileDef.AssignId(i);
+        }
+    }
+
+    private void PreserveTileIds()
+    {
+        // TileDefinitionManager does not re-register definitions on prototype reload. Preserve the IDs assigned during
+        // initial registration so reloaded tile prototypes continue to match map chunk tile IDs.
+        foreach (var def in ProtoMan.EnumeratePrototypes<ListingPrototype>())
+        {
+            if (TryGetListing(def.ID, out var registered))
+                def.AssignId(registered.Value.Id);
+        }
+    }
+
+    public bool TryGetListing(ProtoId<ListingPrototype> id, [NotNullWhen(true)] out ListingId? listingId)
+    {
+        var result = _reverseListings.TryGetValue(id, out var castId);
+        listingId = castId;
+        return result;
+    }
+
+    public bool TryGetListing(ListingId listingId, [NotNullWhen(true)] out ListingPrototype? proto)
+    {
+        if (_listings.TryGetValue(listingId, out var castId))
+        {
+            proto = ProtoMan.Index<ListingPrototype>(castId);
+            return true;
+        }
+
+        proto = null;
+        return false;
+    }
+
+    /// <summary>
+    /// Ensures that a listing is allocated in <see cref="StoreComponent"/>.
+    /// Used for proper buying pipeline setup.
+    /// </summary>
+    public bool TryEnsureListing(
+        Entity<StoreComponent> ent,
+        ListingId listingId,
+        [NotNullWhen(true)] out StoreListing? listing)
+    {
+        listing = null;
+        if (ent.Comp.ModifiedListings.TryGetValue(listingId, out var foundListing))
+        {
+            listing = foundListing;
+            return true;
+        }
+
+        if (!TryGetListing(listingId, out var proto))
+            return false; // Custom listings can't be created, only added manually
+
+        listing = new StoreListing(proto);
+        ent.Comp.ModifiedListings.Add(listingId, listing.Value);
+        return true;
+    }
+
+    /// <summary>
+    /// Ensures that a listing is allocated in <see cref="StoreComponent"/>.
+    /// Call this if you want to modify a listing,
+    /// and then set it back to the store dictionary after you're done.
+    /// </summary>
+    public bool TryEnsureListing(
+        Entity<StoreComponent> ent,
+        ProtoId<ListingPrototype> listingId,
+        [NotNullWhen(true)] out StoreListing? listing)
+    {
+        return TryEnsureListing(ent, ProtoMan.Index(listingId).ListingId, out listing);
+    }
+
+    /// <summary>
+    ///     Disables refunds for this store.
+    /// </summary>
+    public void DisableRefund(EntityUid store, StoreComponent? component = null)
+    {
+        if (!Resolve(store, ref component))
+            return;
+
+        component.RefundAllowed = false;
+    }
+
+    /// <summary>
+    ///     Sets the refund ability for this store.
+    /// </summary>
+    public void SetRefund(Entity<StoreComponent?> store, bool value)
+    {
+        if (!Resolve(store.Owner, ref store.Comp))
+            return;
+
+        store.Comp.RefundAllowed = value;
     }
 }
 

@@ -10,8 +10,10 @@
   categories:
   - SpellbookOffensive
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store
 
 - type: listing
   id: SpellbookRodForm
@@ -23,8 +25,10 @@
   categories:
   - SpellbookOffensive
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store
 
 - type: listing
   id: SpellbookSmite
@@ -36,8 +40,10 @@
   categories:
   - SpellbookOffensive
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store
 
 - type: listing
   id: SpellbookCluwne
@@ -49,8 +55,10 @@
   categories:
   - SpellbookOffensive
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store
 
 - type: listing
   id: SpellbookSlip
@@ -62,8 +70,10 @@
   categories:
   - SpellbookOffensive
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store
 
 - type: listing
   id: SpellbookGuardianDeck
@@ -75,9 +85,13 @@
   categories:
   - SpellbookOffensive
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
-  disableRefund: true
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store
+  effects:
+  - effect: !type:DisableRefund
+    target: Store
 
 # Defensive
 - type: listing
@@ -90,8 +104,10 @@
   categories:
   - SpellbookDefensive
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store
 
 - type: listing
   id: SpellbookRepulse
@@ -103,8 +119,10 @@
   categories:
   - SpellbookDefensive
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store
 
 - type: listing
   id: SpellbookSmoke
@@ -116,8 +134,10 @@
   categories:
   - SpellbookDefensive
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store
 
 # Utility
 - type: listing
@@ -130,8 +150,10 @@
   categories:
   - SpellbookUtility
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store
 
 - type: listing
   id: SpellbookBlink
@@ -143,8 +165,10 @@
   categories:
   - SpellbookUtility
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store
 
 # Taking an Eldritch spell, good proof of concept and a way to celebrate everything magic.
 - type: listing
@@ -157,8 +181,10 @@
   categories:
   - SpellbookUtility
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store
 
 - type: listing
   id: SpellbookKnock
@@ -170,8 +196,10 @@
   categories:
   - SpellbookUtility
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store
 
 - type: listing
   id: SpellbookCharge
@@ -183,8 +211,10 @@
   categories:
   - SpellbookUtility
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store
 
 - type: listing
   id: SpellbookJaunt
@@ -197,8 +227,10 @@
   categories:
   - SpellbookUtility
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store
 
 - type: listing
   id: SpellbookMindSwap
@@ -210,8 +242,10 @@
   categories:
   - SpellbookUtility
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store
 
 # Equipment
 - type: listing
@@ -224,8 +258,10 @@
   categories:
   - SpellbookEquipment
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store
 
 - type: listing
   id: SpellbookWandPolymorphCarp
@@ -237,8 +273,10 @@
   categories:
   - SpellbookEquipment
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store
 
 - type: listing
   id: SpellbookWandLocker
@@ -250,8 +288,10 @@
   categories:
   - SpellbookEquipment
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store
 
 - type: listing
   id: SpellbookHammerMjollnir
@@ -263,8 +303,10 @@
   categories:
   - SpellbookEquipment
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store
 
 - type: listing
   id: SpellbookHammerSingularity
@@ -276,8 +318,10 @@
   categories:
   - SpellbookEquipment
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store
 
 - type: listing
   id: SpellbookStaffAnimation
@@ -289,8 +333,10 @@
   categories:
   - SpellbookEquipment
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store
 
 # Event
 - type: listing
@@ -303,8 +349,10 @@
   categories:
   - SpellbookEvents
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store
 
 - type: listing
   id: SpellbookEventSummonGuns
@@ -316,9 +364,13 @@
   categories:
   - SpellbookEvents
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
-  disableRefund: true
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store
+  effects:
+  - effect: !type:DisableRefund
+    target: Store
 
 - type: listing
   id: SpellbookEventSummonMagic
@@ -330,9 +382,13 @@
   categories:
   - SpellbookEvents
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
-  disableRefund: true
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store
+  effects:
+  - effect: !type:DisableRefund
+    target: Store
 
 # Upgrades
 - type: listing
@@ -348,12 +404,16 @@
   categories:
   - SpellbookOffensive
   conditions:
-  - !type:BuyBeforeCondition
-    whitelist:
+  - check:
+      !type:BuyBeforeCondition
+      whitelist:
       - SpellbookFireball
-  # manual for now
-  - !type:ListingLimitedStockCondition
-    stock: 2
+    # manual for now
+    target: Store
+  - check:
+      !type:StockCondition
+      stock: 2
+    target: Store
 
 - type: listing
   id: SpellbookJauntUpgrade
@@ -368,11 +428,15 @@
   categories:
   - SpellbookUtility
   conditions:
-  - !type:BuyBeforeCondition
-    whitelist:
-    - SpellbookJaunt
-  - !type:ListingLimitedStockCondition
-    stock: 2
+  - check:
+      !type:BuyBeforeCondition
+      whitelist:
+      - SpellbookJaunt
+    target: Store
+  - check:
+      !type:StockCondition
+      stock: 2
+    target: Store
 
 - type: listing
   id: SpellbookItemRecallSwap
@@ -384,5 +448,7 @@
   categories:
   - SpellbookUtility
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store

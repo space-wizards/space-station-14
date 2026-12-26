@@ -3,6 +3,7 @@ using System.Linq;
 using Content.Server.Store.Systems;
 using Content.Shared.FixedPoint;
 using Content.Shared.Store;
+using Content.Shared.Store.Components;
 using Content.Shared.StoreDiscount.Components;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
@@ -14,30 +15,24 @@ namespace Content.Server.StoreDiscount.Systems;
 /// </summary>
 public sealed partial class StoreDiscountSystem : EntitySystem
 {
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private SharedStoreSystem _store = default!;
+
+    private readonly List<StoreListing> _listingCache = new();
+
     private static readonly ProtoId<StoreCategoryPrototype> DiscountedStoreCategoryPrototypeKey = "DiscountedItems";
 
-    [Dependency] private IRobustRandom _random = default!;
-
-    /// <inheritdoc />
-    public override void Initialize()
-    {
-        base.Initialize();
-
-        SubscribeLocalEvent<StoreInitializedEvent>(OnStoreInitialized);
-        SubscribeLocalEvent<StoreBuyFinishedEvent>(OnBuyFinished);
-    }
-
     /// <summary> Decrements discounted item count, removes discount modifier and category, if counter reaches zero. </summary>
+    [SubscribeLocalEvent]
     private void OnBuyFinished(ref StoreBuyFinishedEvent ev)
     {
-        var (storeId, purchasedItem) = ev;
-        if (!TryComp<StoreDiscountComponent>(storeId, out var discountsComponent))
+        if (!TryComp<StoreDiscountComponent>(ev.StoreUid, out var discountsComponent))
         {
             return;
         }
 
         // find and decrement discount count for item, if there is one.
-        if (!TryGetDiscountData(discountsComponent.Discounts, purchasedItem, out var discountData) || discountData.Count == 0)
+        if (!TryGetDiscountData(discountsComponent.Discounts, ev.PurchasedItem, out var discountData) || discountData.Count == 0)
         {
             return;
         }
@@ -49,11 +44,12 @@ public sealed partial class StoreDiscountSystem : EntitySystem
         }
 
         // if there were discounts, but they are all bought up now - restore state: remove modifier and remove store category
-        purchasedItem.RemoveCostModifier(discountData.DiscountCategory);
-        purchasedItem.Categories.Remove(DiscountedStoreCategoryPrototypeKey);
+        ev.PurchasedItem.RemoveCostModifier(discountData.DiscountCategory);
+        ev.PurchasedItem.TryRemoveCategory(DiscountedStoreCategoryPrototypeKey);
     }
 
     /// <summary> Initialized discounts if required. </summary>
+    [SubscribeLocalEvent]
     private void OnStoreInitialized(ref StoreInitializedEvent ev)
     {
         if (!ev.UseDiscounts)
@@ -62,13 +58,17 @@ public sealed partial class StoreDiscountSystem : EntitySystem
         }
 
         var discountComponent = EnsureComp<StoreDiscountComponent>(ev.Store);
-        var discounts = InitializeDiscounts(ev.Listings);
-        ApplyDiscounts(ev.Listings, discounts);
+        _listingCache.Clear();
+        _store.GetAvailableListings(ev.TargetUser, ev.Store, _listingCache);
+        var discounts = new List<StoreDiscountData>();
+        InitializeDiscounts(_listingCache, discounts);
+        ApplyDiscounts(ev.Store, discounts);
         discountComponent.Discounts = discounts;
     }
 
-    private IReadOnlyList<StoreDiscountData> InitializeDiscounts(
-        IReadOnlyCollection<ListingDataWithCostModifiers> listings,
+    private void InitializeDiscounts(
+        List<StoreListing> listings,
+        List<StoreDiscountData> discounts,
         int totalAvailableDiscounts = 6
     )
     {
@@ -83,7 +83,7 @@ public sealed partial class StoreDiscountSystem : EntitySystem
         var categoriesWithCumulativeWeight = new CategoriesWithCumulativeWeightMap(prototypes);
         var uniqueListingItemCountByCategory = PickCategoriesToRoll(totalAvailableDiscounts, categoriesWithCumulativeWeight);
 
-        return RollItems(listings, uniqueListingItemCountByCategory);
+        RollItems(listings, discounts, uniqueListingItemCountByCategory);
     }
 
     /// <summary>
@@ -144,9 +144,10 @@ public sealed partial class StoreDiscountSystem : EntitySystem
     /// Rolls list of exact <see cref="ListingData"/> items to be discounted, and amount of currency to be discounted.
     /// </summary>
     /// <param name="listings">List of all available listing items from which discounted ones could be selected.</param>
+    /// <param name="discounts"></param>
     /// <param name="chosenDiscounts"></param>
     /// <returns>Collection of containers with rolled discount data.</returns>
-    private IReadOnlyList<StoreDiscountData> RollItems(IEnumerable<ListingDataWithCostModifiers> listings, Dictionary<ProtoId<DiscountCategoryPrototype>, int> chosenDiscounts)
+    private void RollItems(IEnumerable<StoreListing> listings, List<StoreDiscountData> discounts, Dictionary<ProtoId<DiscountCategoryPrototype>, int> chosenDiscounts)
     {
         // To roll for discounts on items we: pick listing items that have values inside 'DiscountDownTo'.
         // then we iterate over discount categories that were chosen on previous step and pick unique set
@@ -154,8 +155,6 @@ public sealed partial class StoreDiscountSystem : EntitySystem
         // cost could be anything between DiscountDownTo value and actual item cost.
 
         var listingsByDiscountCategory = GroupDiscountableListingsByDiscountCategory(listings);
-
-        var list = new List<StoreDiscountData>();
         foreach (var (discountCategory, itemsCount) in chosenDiscounts)
         {
             if (!listingsByDiscountCategory.TryGetValue(discountCategory, out var itemsForDiscount))
@@ -166,21 +165,19 @@ public sealed partial class StoreDiscountSystem : EntitySystem
             var chosen = _random.GetItems(itemsForDiscount, itemsCount, allowDuplicates: false);
             foreach (var listingData in chosen)
             {
-                var cost = listingData.OriginalCost;
+                var cost = listingData.Data.Cost;
                 var discountAmountByCurrencyId = RollItemCost(cost, listingData);
 
                 var discountData = new StoreDiscountData
                 {
-                    ListingId = listingData.ID,
+                    ListingId = listingData.ListingId,
                     Count = 1,
-                    DiscountCategory = listingData.DiscountCategory!.Value,
+                    DiscountCategory = listingData.Data.DiscountCategory!.Value,
                     DiscountAmountByCurrency = discountAmountByCurrencyId
                 };
-                list.Add(discountData);
+                discounts.Add(discountData);
             }
         }
-
-        return list;
     }
 
     /// <summary> Roll amount of each currency by which item cost should be reduced. </summary>
@@ -189,13 +186,13 @@ public sealed partial class StoreDiscountSystem : EntitySystem
     /// </remarks>
     private Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2> RollItemCost(
         IReadOnlyDictionary<ProtoId<CurrencyPrototype>, FixedPoint2> originalCost,
-        ListingDataWithCostModifiers listingData
+        StoreListing storeListingData
     )
     {
         var discountAmountByCurrencyId = new Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2>(originalCost.Count);
         foreach (var (currency, amount) in originalCost)
         {
-            if (!listingData.DiscountDownTo.TryGetValue(currency, out var discountUntilValue))
+            if (!storeListingData.Data.DiscountDownTo.TryGetValue(currency, out var discountUntilValue))
             {
                 continue;
             }
@@ -210,7 +207,9 @@ public sealed partial class StoreDiscountSystem : EntitySystem
         return discountAmountByCurrencyId;
     }
 
-    private void ApplyDiscounts(IReadOnlyList<ListingDataWithCostModifiers> listings, IReadOnlyCollection<StoreDiscountData> discounts)
+    private void ApplyDiscounts(
+        Entity<StoreComponent> store,
+        List<StoreDiscountData> discounts)
     {
         foreach (var discountData in discounts)
         {
@@ -219,44 +218,33 @@ public sealed partial class StoreDiscountSystem : EntitySystem
                 continue;
             }
 
-            ListingDataWithCostModifiers? found = null;
-            for (var i = 0; i < listings.Count; i++)
-            {
-                var current = listings[i];
-                if (current.ID == discountData.ListingId)
-                {
-                    found = current;
-                    break;
-                }
-            }
-
-            if (found == null)
+            if (!_store.TryEnsureListing(store, discountData.ListingId, out var listing))
             {
                 Log.Warning($"Attempted to apply discount to listing item with {discountData.ListingId}, but found no such listing item.");
                 return;
             }
 
-            found.AddCostModifier(discountData.DiscountCategory, discountData.DiscountAmountByCurrency);
-            found.Categories.Add(DiscountedStoreCategoryPrototypeKey);
+            listing.Value.AddCostModifier(discountData.DiscountCategory, discountData.DiscountAmountByCurrency);
+            listing.Value.TryAddCategory(DiscountedStoreCategoryPrototypeKey);
         }
     }
 
-    private static Dictionary<ProtoId<DiscountCategoryPrototype>, List<ListingDataWithCostModifiers>> GroupDiscountableListingsByDiscountCategory(
-        IEnumerable<ListingDataWithCostModifiers> listings
+    private static Dictionary<ProtoId<DiscountCategoryPrototype>, List<StoreListing>> GroupDiscountableListingsByDiscountCategory(
+        IEnumerable<StoreListing> listings
     )
     {
-        var listingsByDiscountCategory = new Dictionary<ProtoId<DiscountCategoryPrototype>, List<ListingDataWithCostModifiers>>();
+        var listingsByDiscountCategory = new Dictionary<ProtoId<DiscountCategoryPrototype>, List<StoreListing>>();
         foreach (var listing in listings)
         {
-            var category = listing.DiscountCategory;
-            if (category == null || listing.DiscountDownTo.Count == 0)
+            var category = listing.Data.DiscountCategory;
+            if (category == null || listing.Data.DiscountDownTo.Count == 0)
             {
                 continue;
             }
 
             if (!listingsByDiscountCategory.TryGetValue(category.Value, out var list))
             {
-                list = new List<ListingDataWithCostModifiers>();
+                list = new List<StoreListing>();
                 listingsByDiscountCategory[category.Value] = list;
             }
 
@@ -268,14 +256,14 @@ public sealed partial class StoreDiscountSystem : EntitySystem
 
     private static bool TryGetDiscountData(
         IReadOnlyList<StoreDiscountData> discounts,
-        ListingDataWithCostModifiers purchasedItem,
+        StoreListing purchasedItem,
         [MaybeNullWhen(false)] out StoreDiscountData discountData
     )
     {
         for (var i = 0; i < discounts.Count; i++)
         {
             var current = discounts[i];
-            if (current.ListingId == purchasedItem.ID)
+            if (current.ListingId == purchasedItem.ListingId)
             {
                 discountData = current;
                 return true;
@@ -385,11 +373,9 @@ public sealed partial class StoreDiscountSystem : EntitySystem
 /// <param name="TargetUser">EntityUid of store entity owner.</param>
 /// <param name="Store">EntityUid of store entity.</param>
 /// <param name="UseDiscounts">Marker, if store should have discounts.</param>
-/// <param name="Listings">List of available listings items.</param>
 [ByRefEvent]
 public record struct StoreInitializedEvent(
     EntityUid TargetUser,
-    EntityUid Store,
-    bool UseDiscounts,
-    IReadOnlyList<ListingDataWithCostModifiers> Listings
+    Entity<StoreComponent> Store,
+    bool UseDiscounts
 );
