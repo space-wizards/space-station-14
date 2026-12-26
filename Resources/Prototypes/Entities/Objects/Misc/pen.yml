@@ -119,7 +119,7 @@
 
 - type: entity
   name: captain's fountain pen
-  parent: PenEmbeddable
+  parent: [PenEmbeddable, BaseCommandContraband]
   id: PenCap
   description: A luxurious fountain pen for the captain of the station.
   components:
@@ -127,8 +127,8 @@
     state: pen_cap
 
 - type: entity
-  name: HoP's fountain pen
-  parent: PenEmbeddable
+  name: hop's fountain pen
+  parent: [PenEmbeddable, BaseCommandContraband]
   id: PenHop
   description: A luxurious fountain pen for the HoP of the station.
   components:
