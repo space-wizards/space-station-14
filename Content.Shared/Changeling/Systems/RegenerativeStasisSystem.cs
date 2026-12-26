@@ -127,8 +127,8 @@ public sealed partial class RegenerativeStasisSystem : EntitySystem
         // Heal bloodloss and stop bleeding.
         if (TryComp<BloodstreamComponent>(target, out var bloodstream))
         {
-            _bloodstream.TryRegulateBloodLevel((target, bloodstream), bloodstream.BloodReferenceSolution.MaxVolume);
-            _bloodstream.TryModifyBleedAmount((target, bloodstream), -bloodstream.BleedAmount);
+            _bloodstream.RejuvenateBloodstreamLevels((target, bloodstream));
+            _bloodstream.ClearBleeding((target, bloodstream));
         }
 
         // Revive.

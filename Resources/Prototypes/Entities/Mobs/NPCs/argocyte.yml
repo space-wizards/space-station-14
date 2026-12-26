@@ -21,6 +21,7 @@
       reagents:
       - ReagentId: FerrochromicAcid
         Quantity: 150 #we don't want the map to become pools of blood
+  - type: BleedOnDamage
     bloodlossDamage:
       types:
         Bloodloss:
