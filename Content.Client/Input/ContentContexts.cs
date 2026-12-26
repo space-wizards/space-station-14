@@ -101,13 +101,14 @@ namespace Content.Client.Input
                 ContentKeyFunctions.RotateObjectClockwise,
                 ContentKeyFunctions.RotateObjectCounterclockwise,
                 ContentKeyFunctions.FlipObject,
+                ContentKeyFunctions.ToggleOpenStorage,
                 ContentKeyFunctions.ArcadeUp,
                 ContentKeyFunctions.ArcadeDown,
                 ContentKeyFunctions.ArcadeLeft,
                 ContentKeyFunctions.ArcadeRight,
                 ContentKeyFunctions.Arcade1,
                 ContentKeyFunctions.Arcade2,
-                ContentKeyFunctions.Arcade3
+                ContentKeyFunctions.Arcade3,
             ];
 
             foreach (var keyFunction in sharedKeyFunctions)

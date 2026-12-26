@@ -5,9 +5,11 @@ using Content.Shared.Destructible;
 using Content.Shared.Explosion;
 using Content.Shared.Foldable;
 using Content.Shared.Hands.Components;
+using Content.Shared.Input;
 using Content.Shared.Interaction;
 using Content.Shared.Lock;
 using Content.Shared.Movement.Events;
+using Content.Shared.Players.RateLimiting;
 using Content.Shared.Popups;
 using Content.Shared.Storage.Components;
 using Content.Shared.Tools.Systems;
@@ -16,10 +18,12 @@ using Content.Shared.Wall;
 using Content.Shared.Whitelist;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
+using Robust.Shared.Input.Binding;
 using Robust.Shared.Map;
 using Robust.Shared.Network;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Systems;
+using Robust.Shared.Player;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 
@@ -41,6 +45,9 @@ public abstract partial class SharedEntityStorageSystem : EntitySystem
     [Dependency] private WeldableSystem _weldable = default!;
     [Dependency] private EntityWhitelistSystem _whitelistSystem = default!;
     [Dependency] private ActionBlockerSystem _actionBlocker = default!;
+    [Dependency] private SharedPlayerRateLimitManager _rateLimit = default!;
+
+    [Dependency] private EntityQuery<EntityStorageComponent> _storageQuery = default!;
 
     public const string ContainerName = "entity_storage";
 
@@ -61,7 +68,13 @@ public abstract partial class SharedEntityStorageSystem : EntitySystem
         SubscribeLocalEvent<EntityStorageComponent, BeforeExplodeEvent>(OnExploded);
 
         SubscribeLocalEvent<InsideEntityStorageComponent, EntGotRemovedFromContainerMessage>(OnRemoved);
+
+        CommandBinds.Builder
+            .Bind(ContentKeyFunctions.ToggleOpenStorage, new PointerInputCmdHandler(HandleToggleContainerKeybind))
+            .Register<SharedEntityStorageSystem>();
     }
+
+    #region Subscriptions
 
     protected virtual void OnComponentInit(EntityUid uid, EntityStorageComponent component, ComponentInit args)
     {
@@ -194,7 +207,68 @@ public abstract partial class SharedEntityStorageSystem : EntitySystem
         args.Verbs.Add(verb);
     }
 
+    private bool HandleToggleContainerKeybind(ICommonSession? playerSession, EntityCoordinates coordinates, EntityUid _)
+    {
+        if (playerSession?.AttachedEntity is not { Valid: true } player || !Exists(player))
+            return false;
 
+        if (!coordinates.IsValid(EntityManager))
+        {
+            Log.Info($"Invalid Coordinates: client={playerSession}, coords={coordinates}");
+            return true;
+        }
+
+        if (_rateLimit.CountAction(playerSession, "Interaction") != RateLimitStatus.Allowed)
+            return true;
+
+        if (!_actionBlocker.CanComplexInteract(player))
+            return false;
+
+        var entities = _lookup.GetEntitiesInRange(coordinates,
+            .18f,
+            LookupFlags.Uncontained
+        );
+
+        EntityUid? toToggle = null;
+        EntityStorageComponent? comp = null;
+        float? toggleDistance = null;
+
+        foreach (var uid in entities)
+        {
+            if (!_storageQuery.TryComp(uid, out var curComp))
+                continue;
+
+            if (!_actionBlocker.CanInteract(player, uid)
+                || !_interaction.InRangeAndAccessible(player, uid))
+                continue;
+
+            if ((!coordinates.TryDistance(EntityManager, Transform(uid).Coordinates, out var curDistance)
+                 || curDistance > toggleDistance)
+                 && toggleDistance != null)
+                continue;
+
+            toggleDistance = curDistance;
+            toToggle = uid;
+            comp =  curComp;
+        }
+
+        if (toToggle is null || comp is null)
+            return false;
+
+        if (IsClientSide(toToggle.Value))
+        {
+            Log.Warning($"Client sent interaction with client-side entity. Session={playerSession}, Uid={toToggle.Value}");
+            return false;
+        }
+
+        ToggleOpen(player, toToggle.Value, comp);
+        _interaction.DoContactInteraction(player, toToggle.Value);
+
+        return false;
+    }
+    #endregion
+
+    #region API
     public void ToggleOpen(EntityUid user, EntityUid target, EntityStorageComponent? component = null)
     {
         if (!Resolve(target, ref component))
@@ -504,4 +578,6 @@ public abstract partial class SharedEntityStorageSystem : EntitySystem
     protected virtual void TakeGas(EntityUid uid, EntityStorageComponent component) { }
 
     public virtual void ReleaseGas(EntityUid uid, EntityStorageComponent component) { }
+
+    #endregion
 }
