@@ -1,11 +1,13 @@
+using System.Diagnostics.CodeAnalysis;
 using Content.Shared.Actions.Events;
 using Content.Shared.IdentityManagement;
+using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Popups;
+using Content.Shared.Remotes.Components;
 using Content.Shared.Verbs;
 using Robust.Shared.Serialization;
 using Robust.Shared.Utility;
-using System.Diagnostics.CodeAnalysis;
 
 namespace Content.Shared.Silicons.StationAi;
 
@@ -44,6 +46,15 @@ public abstract partial class SharedStationAiSystem
             return;
 
         _xforms.DropNextTo(core.Comp.RemoteEntity.Value, core.Owner);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnBeforeInteractHand(Entity<StationAiHeldComponent> ent, ref BeforeInteractHandEvent args)
+    {
+        if (args.Handled)
+            return;
+
+        args.Handled = _doorRemote.TryUseRemote(ent.Owner, ent.Owner, args.Target);
     }
 
     /// <summary>

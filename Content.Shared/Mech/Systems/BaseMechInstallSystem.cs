@@ -26,7 +26,7 @@ public abstract partial class BaseMechInstallSystem : EntitySystem
     protected bool TryPrepareInstall(EntityUid user, EntityUid target, [NotNullWhen(true)] out MechComponent? mechComp)
     {
         return _mechQuery.TryComp(target, out mechComp) &&
-               !mechComp.Broken &&
+               mechComp.State == MechState.Normal &&
                user != _vehicle.GetOperatorOrNull(target);
     }
 

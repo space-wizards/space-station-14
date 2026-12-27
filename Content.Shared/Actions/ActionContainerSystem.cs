@@ -116,6 +116,14 @@ public sealed partial class ActionContainerSystem : EntitySystem
         if (_netMan.IsClient && !IsClientSide(uid))
             return false;
 
+        // Actions should be added on MapInitEvent instead.
+        // I hate the metadata cost but stops callers doing bad things with inadequate tests.
+        if (MetaData(uid).EntityLifeStage < EntityLifeStage.MapInitialized)
+        {
+            Log.Error($"Tried to spawn action {actionPrototypeId} for {ToPrettyString(uid)} before it was map-initialized. Add actions on {nameof(MapInitEvent)} instead.");
+            return false;
+        }
+
         actionId = Spawn(actionPrototypeId);
         if (!_query.TryComp(actionId, out action))
         {

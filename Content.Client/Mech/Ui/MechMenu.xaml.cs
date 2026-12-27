@@ -26,17 +26,16 @@ public sealed partial class MechMenu : FancyWindow
     {
         MechView.SetEntity(uid);
         _mech = uid;
-        UpdateMechStats();
     }
 
-    public void UpdateMechStats()
+    public void UpdateMechStats(float integrity)
     {
         if (!_ent.TryGetComponent<MechComponent>(_mech, out var mechComp))
             return;
 
-        var integrityPercent = mechComp.Integrity / mechComp.MaxIntegrity;
-        IntegrityDisplayBar.Value = integrityPercent.Float();
-        IntegrityDisplay.Text = Loc.GetString("mech-integrity-display", ("amount", (integrityPercent*100).Int()));
+        integrity = Math.Clamp(integrity, 0f, 1f);
+        IntegrityDisplayBar.Value = integrity;
+        IntegrityDisplay.Text = Loc.GetString("mech-integrity-display", ("amount", (int) MathF.Round(integrity * 100)));
         SlotDisplay.Text = Loc.GetString("mech-slot-display",
             ("amount", mechComp.MaxEquipmentAmount - mechComp.EquipmentContainer.ContainedEntities.Count));
     }
@@ -45,7 +44,7 @@ public sealed partial class MechMenu : FancyWindow
     {
         if (battery.MaxCharge > 0f)
         {
-            var energyPercent = battery.Charge / battery.MaxCharge;
+            var energyPercent = Math.Clamp(battery.Charge / battery.MaxCharge, 0f, 1f);
             EnergyDisplayBar.Value = energyPercent;
             EnergyDisplay.Text = Loc.GetString("mech-energy-display", ("amount", (int) MathF.Round(energyPercent * 100)));
         }

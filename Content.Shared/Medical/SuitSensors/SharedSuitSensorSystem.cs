@@ -376,7 +376,7 @@ public abstract partial class SharedSuitSensorSystem : EntitySystem
         var userJobDepartments = new List<string>();
         string? userJobProto = null;
 
-        if (_idCardSystem.TryFindIdCard(sensor.User.Value, out var card))
+        if (_idCardSystem.TryGetIdCardFromInventorySlot(sensor.User.Value, out var card))
         {
             if (card.Value.Comp.FullName != null)
                 userName = card.Value.Comp.FullName;
