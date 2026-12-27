@@ -27,6 +27,7 @@ public abstract partial class AnomalyScannerSystem : EntitySystem
                 continue;
 
             // Anomaly over, reset all the data
+            component.ScannedAnomaly = null;
             component.Data = null;
             Dirty(uid, component);
 

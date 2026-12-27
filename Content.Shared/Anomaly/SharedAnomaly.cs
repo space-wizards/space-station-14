@@ -99,7 +99,7 @@ public enum AnomalyScannerVisualLayers : byte
 }
 
 /// <summary>
-/// Scanner readout of an anomaly. Null reading means data is hidden by <see cref="SecretDataAnomalySystem"/>
+/// Scanner readout of an anomaly. Null reading means data is hidden by <c>SecretDataAnomalySystem</c>.
 /// </summary>
 [Serializable, NetSerializable]
 public record struct AnomalyScannerData
