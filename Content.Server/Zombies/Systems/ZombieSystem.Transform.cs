@@ -123,7 +123,7 @@ public sealed partial class ZombieSystem
     public void ZombifyEntity(EntityUid target, MobStateComponent? mobState = null)
     {
         //Don't zombify zombies
-        if (HasComp<ZombieComponent>(target) || HasComp<ZombieImmuneComponent>(target))
+        if (IsImmune(target))
             return;
 
         if (!Resolve(target, ref mobState, logMissing: false))

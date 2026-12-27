@@ -25,6 +25,13 @@ public abstract partial class SharedZombieSystem
     }
 
     [SubscribeLocalEvent]
+    private void OnInfectionAttempt(Entity<ZombieComponent> effect, ref RomerolInfectionAttemptEvent args)
+    {
+        // Already a zombie.
+        args.CanBeInfected = false;
+    }
+
+    [SubscribeLocalEvent]
     private void OnCureAttempt(Entity<IncurableZombieComponent> effect, ref StatusEffectRelayedEvent<RomerolCureAttemptEvent> args)
     {
         // Cannot be cured.
@@ -36,6 +43,19 @@ public abstract partial class SharedZombieSystem
     {
         // Already a zombie.
         args.CanBeCured = false;
+    }
+
+    [SubscribeLocalEvent]
+    private void OnImmunityCheck(Entity<ZombieImmuneComponent> effect, ref StatusEffectRelayedEvent<RomerolImmunityCheckEvent> args)
+    {
+        args.Args.IsImmune = true;
+    }
+
+    [SubscribeLocalEvent]
+    private void OnImmunityCheck(Entity<ZombieComponent> effect, ref RomerolImmunityCheckEvent args)
+    {
+        // Already a zombie.
+        args.IsImmune = true;
     }
 
     [SubscribeLocalEvent]
