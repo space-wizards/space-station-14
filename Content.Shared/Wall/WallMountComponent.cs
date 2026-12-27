@@ -34,9 +34,12 @@ public sealed partial class WallMountComponent : Component, IComponentTreeEntry<
     public bool DirectionalVisibility = true;
 
     /// <summary>
-    /// Local offset from the entity's position used for visibility checks.
+    /// Local-space offset (rotated by the entity's rotation) used by the directional visibility
+    /// overlay to sample the wall tile and calculate the viewing angle.
+    /// Required for wall-mounted entities that are anchored on the open tile in front of a wall
+    /// (e.g. lights and cameras), whose own tile is not the wall tile.
     /// </summary>
-    [DataField]
+    [DataField, AutoNetworkedField]
     public Vector2 VisibilityOffset;
 
     /// <inheritdoc/>
