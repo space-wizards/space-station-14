@@ -20,7 +20,7 @@
                                           BorderThickness="2" />
                     </PanelContainer.PanelOverride>
                     <controls:SegmentDisplay Name="TemperatureVfd"
-                                             DigitCount="5"
+                                             MinSize="170 60"
                                              MaxHeight="60"
                                              HorizontalAlignment="Center"
                                              VerticalAlignment="Center"
@@ -39,7 +39,7 @@
                                           BorderThickness="2" />
                     </PanelContainer.PanelOverride>
                     <controls:SegmentDisplay Name="SolutionTemperatureVfd"
-                                             DigitCount="5"
+                                             MinSize="170 60"
                                              MaxHeight="60"
                                              HorizontalAlignment="Center"
                                              VerticalAlignment="Center"
@@ -58,7 +58,7 @@
                                           BorderThickness="2" />
                     </PanelContainer.PanelOverride>
                     <controls:SegmentDisplay Name="SetpointVfd"
-                                             DigitCount="5"
+                                             MinSize="170 60"
                                              MaxHeight="60"
                                              HorizontalAlignment="Center"
                                              VerticalAlignment="Center"

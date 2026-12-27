@@ -1,3 +1,4 @@
+using System.Globalization;
 using Content.Client.UserInterface.Controls;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Temperature.Components;
@@ -11,6 +12,8 @@ namespace Content.Client.Chemistry.UI.Thermobath;
 [GenerateTypedNameReferences]
 public sealed partial class ThermobathMenu : FancyWindow
 {
+    private const string TemperatureDisplayInactiveText = "8888.8";
+
     private static readonly Color PowerOnColor = Color.FromHex("#00FF00");
     private static readonly Color HeatingColor = Color.FromHex("#FF6A00");
     private static readonly Color CoolingColor = Color.FromHex("#00AAFF");
@@ -155,20 +158,18 @@ public sealed partial class ThermobathMenu : FancyWindow
         if (temperature is not null)
         {
             SetTemperatureDisplay(SolutionTemperatureVfd, temperature.Value);
-            SolutionTemperatureVfd.ClearAllBitmaskOverrides();
         }
         else
         {
-            SolutionTemperatureVfd.SetGlobalBitmaskOverride(0b1000000);
-            SolutionTemperatureVfd.ShowDecimalPoint = false;
+            SolutionTemperatureVfd.Text = "-----";
+            SolutionTemperatureVfd.InactiveText = string.Empty;
         }
     }
 
     private static void SetTemperatureDisplay(SegmentDisplay display, float temperature)
     {
-        display.Value = (int) MathF.Round(temperature * 10);
-        display.ShowDecimalPoint = true;
-        display.DecimalPosition = 1;
+        display.Text = (MathF.Round(temperature * 10) / 10).ToString("F1", CultureInfo.InvariantCulture);
+        display.InactiveText = TemperatureDisplayInactiveText;
     }
 
     private void UpdateStatusIndicators()
