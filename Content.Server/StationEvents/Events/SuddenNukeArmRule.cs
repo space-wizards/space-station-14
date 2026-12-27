@@ -36,8 +36,14 @@ public sealed partial class SuddenNukeArmRule : StationEventSystem<SuddenNukeArm
             rule.Comp1.PickedNuke = nuke.Owner;
             return;
         }
+    }
 
-        ForceEndSelf((rule.Owner, rule.Comp2));
+    protected override void ActiveTick(EntityUid uid, SuddenNukeArmRuleComponent component, GameRuleComponent gameRule, float frameTime)
+    {
+        base.ActiveTick(uid, component, gameRule, frameTime);
+
+        if (component.PickedNuke is null)
+            ForceEndSelf((uid, gameRule));
     }
 
     [SubscribeLocalEvent]
