@@ -115,7 +115,7 @@ public sealed partial class SandboxUIController : UIController, IOnStateChanged<
             }
         };
 
-        _window.OnClose += () => 
+        _window.OnClose += () =>
         {
             if (SandboxButton != null)
             {
