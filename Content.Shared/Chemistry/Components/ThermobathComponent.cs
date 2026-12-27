@@ -14,6 +14,9 @@ public sealed partial class ThermobathComponent : Component
 {
     public const string BeakerSlotId = "beakerSlot";
 
+    /// <summary>
+    /// Selects whether the thermobath heats, cools, or chooses automatically based on the target temperature.
+    /// </summary>
     [DataField, AutoNetworkedField]
     public ThermobathMode Mode = ThermobathMode.Auto;
 

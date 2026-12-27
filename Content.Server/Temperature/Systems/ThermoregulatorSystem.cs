@@ -128,9 +128,15 @@ public sealed partial class ThermoregulatorSystem : EntitySystem
     }
 }
 
+/// <summary>
+/// Raised before the thermoregulator applies heat during an update.
+/// </summary>
 [ByRefEvent]
 public readonly record struct ThermoregulatorUpdatedEvent(ThermoregulatorComponent Thermoregulator);
 
+/// <summary>
+/// Raised when the thermoregulator's active mode changes: heating, cooling, or idle.
+/// </summary>
 [ByRefEvent]
 public readonly record struct ThermoregulatorActiveModeChangedEvent(ThermoregulatorComponent Thermoregulator);
 

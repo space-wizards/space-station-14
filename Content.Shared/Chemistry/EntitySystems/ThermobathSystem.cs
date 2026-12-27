@@ -20,6 +20,9 @@ public abstract partial class ThermobathSystem : EntitySystem
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] protected SharedPowerReceiverSystem _power = default!;
 
+    /// <summary>
+    /// Sets the target temperature, clamped to the thermobath's configured limits.
+    /// </summary>
     [PublicAPI]
     public void SetSetpoint(Entity<ThermobathComponent?> ent, float setpoint)
     {
@@ -36,6 +39,9 @@ public abstract partial class ThermobathSystem : EntitySystem
         OnControlChanged((ent.Owner, bath));
     }
 
+    /// <summary>
+    /// Sets the thermobath's operating mode.
+    /// </summary>
     [PublicAPI]
     public void SetMode(Entity<ThermobathComponent?> ent, ThermobathMode mode)
     {
