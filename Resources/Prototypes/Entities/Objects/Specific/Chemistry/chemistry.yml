@@ -616,6 +616,7 @@
     ignoreReagents: []
   - type: ExplosionResistance
     damageCoefficient: 0.025 # survives conventional explosives but not minibombs and nukes
+    worn: false
   - type: Damageable
   - type: Injurable
     damageContainer: Inorganic

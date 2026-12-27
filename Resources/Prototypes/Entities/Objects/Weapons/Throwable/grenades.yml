@@ -86,6 +86,7 @@
     sprite: Objects/Weapons/Grenades/syndgrenade.rsi
   - type: ExplosionResistance
     damageCoefficient: 0.1
+    worn: false
   - type: TimerTrigger
     delay: 5
   - type: ExplodeOnTrigger
