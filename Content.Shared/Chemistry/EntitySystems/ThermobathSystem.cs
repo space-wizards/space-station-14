@@ -35,7 +35,7 @@ public abstract partial class ThermobathSystem : EntitySystem
             return;
 
         bath.Setpoint = clampedSetpoint;
-        DirtyField(ent, nameof(ThermobathComponent.Setpoint));
+        Dirty(ent.Owner, ent.Comp);
         OnControlChanged((ent.Owner, bath));
     }
 
@@ -52,7 +52,7 @@ public abstract partial class ThermobathSystem : EntitySystem
             return;
 
         ent.Comp.Mode = mode;
-        DirtyField(ent, nameof(ThermobathComponent.Mode));
+        Dirty(ent.Owner, ent.Comp);
         OnControlChanged((ent.Owner, ent.Comp));
     }
 

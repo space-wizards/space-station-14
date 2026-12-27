@@ -47,7 +47,7 @@ public sealed partial class ThermoregulatorSystem : EntitySystem
         ent.Comp.NextUpdate += ent.Comp.UpdateInterval;
 
         if (!MathHelper.CloseTo(originalTemperature, ent.Comp.Temperature))
-            DirtyField(ent.AsNullable(), nameof(ThermoregulatorComponent.Temperature));
+            Dirty(ent);
     }
 
     private static ThermoregulatorActiveMode GetActiveMode(
@@ -56,19 +56,13 @@ public sealed partial class ThermoregulatorSystem : EntitySystem
         ThermoregulatorActiveMode previousMode)
     {
         var difference = control.TargetTemperature - comp.Temperature;
-        var canHeat = control.MaxEnergy > 0f;
-        var canCool = control.MinEnergy < 0f;
+        var heatingThreshold = previousMode == ThermoregulatorActiveMode.Heating ? 0f : comp.TemperatureTolerance;
+        var coolingThreshold = previousMode == ThermoregulatorActiveMode.Cooling ? 0f : comp.TemperatureTolerance;
 
-        if (previousMode == ThermoregulatorActiveMode.Heating && canHeat && difference > 0f)
+        if (control.MaxEnergy > 0f && difference > heatingThreshold)
             return ThermoregulatorActiveMode.Heating;
 
-        if (previousMode == ThermoregulatorActiveMode.Cooling && canCool && difference < 0f)
-            return ThermoregulatorActiveMode.Cooling;
-
-        if (canHeat && difference > comp.TemperatureTolerance)
-            return ThermoregulatorActiveMode.Heating;
-
-        if (canCool && difference < -comp.TemperatureTolerance)
+        if (control.MinEnergy < 0f && -difference > coolingThreshold)
             return ThermoregulatorActiveMode.Cooling;
 
         return ThermoregulatorActiveMode.Idle;
@@ -80,7 +74,7 @@ public sealed partial class ThermoregulatorSystem : EntitySystem
             return;
 
         ent.Comp.ActiveMode = mode;
-        DirtyField(ent.AsNullable(), nameof(ThermoregulatorComponent.ActiveMode));
+        Dirty(ent);
 
         var ev = new ThermoregulatorActiveModeChangedEvent(ent.Comp);
         RaiseLocalEvent(ent, ref ev);

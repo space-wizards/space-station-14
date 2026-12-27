@@ -10,7 +10,7 @@ namespace Content.Shared.Temperature.Components;
 /// Generic heat container that regulates its temperature using device-provided limits and target.
 /// </summary>
 [RegisterComponent, NetworkedComponent]
-[AutoGenerateComponentState(true, fieldDeltas: true), AutoGenerateComponentPause]
+[AutoGenerateComponentState(true), AutoGenerateComponentPause]
 public sealed partial class ThermoregulatorComponent : Component, IHeatContainer
 {
     /// <summary>

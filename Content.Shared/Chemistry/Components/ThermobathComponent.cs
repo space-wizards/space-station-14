@@ -9,7 +9,7 @@ namespace Content.Shared.Chemistry.Components;
 /// Marks a device that heats or cools solutions in an inserted container.
 /// </summary>
 [RegisterComponent, NetworkedComponent, Access(typeof(ThermobathSystem))]
-[AutoGenerateComponentState(true, fieldDeltas: true)]
+[AutoGenerateComponentState(true)]
 public sealed partial class ThermobathComponent : Component
 {
     public const string BeakerSlotId = "beakerSlot";

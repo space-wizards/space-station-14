@@ -20,15 +20,11 @@ public sealed partial class ThermobathMenu : FancyWindow
     private static readonly Color CoolingColor = Color.FromHex("#00AAFF");
     private static readonly Color DisabledColor = Color.FromHex("#444444");
 
-    private readonly StyleBoxFlat _powerIndicatorStyle;
-    private readonly StyleBoxFlat _heatingIndicatorStyle;
-    private readonly StyleBoxFlat _coolingIndicatorStyle;
     private readonly FloatSpinBox _setpointInput;
 
     private bool _powered;
     private float _minTemperature;
     private float _maxTemperature;
-    private float _currentTemperature;
     private float _setpoint;
     private ThermoregulatorActiveMode _activeMode;
 
@@ -47,24 +43,6 @@ public sealed partial class ThermobathMenu : FancyWindow
         };
         SetpointInputContainer.AddChild(_setpointInput);
 
-        _powerIndicatorStyle = new StyleBoxFlat
-        {
-            BackgroundColor = DisabledColor
-        };
-        PowerIndicator.PanelOverride = _powerIndicatorStyle;
-
-        _heatingIndicatorStyle = new StyleBoxFlat
-        {
-            BackgroundColor = DisabledColor
-        };
-        HeatingIndicator.PanelOverride = _heatingIndicatorStyle;
-
-        _coolingIndicatorStyle = new StyleBoxFlat
-        {
-            BackgroundColor = DisabledColor
-        };
-        CoolingIndicator.PanelOverride = _coolingIndicatorStyle;
-
         PowerButton.OnToggled += args => OnPowerChanged?.Invoke(args.Pressed);
 
         _setpointInput.IsValid = float.IsFinite;
@@ -76,9 +54,8 @@ public sealed partial class ThermobathMenu : FancyWindow
         SolutionTemperatureDisplay.InactiveText = TemperatureDisplayInactiveText;
         SetpointDisplay.InactiveText = TemperatureDisplayInactiveText;
 
-        UpdateTemperatureDisplay();
         UpdateSetpointDisplay();
-        UpdateSolutionTemperatureDisplay(null);
+        SetSolutionTemperature(null);
         UpdateStatusIndicators();
     }
 
@@ -99,16 +76,15 @@ public sealed partial class ThermobathMenu : FancyWindow
         _maxTemperature = MathF.Floor(max * 10) / 10;
     }
 
-    public void SetSolutionTemperature(float? temperature) => UpdateSolutionTemperatureDisplay(temperature);
-
-    public void SetCurrentTemperature(float temperature)
+    public void SetSolutionTemperature(float? temperature)
     {
-        if (MathHelper.CloseTo(_currentTemperature, temperature))
-            return;
-
-        _currentTemperature = temperature;
-        UpdateTemperatureDisplay();
+        if (temperature is { } value)
+            SetTemperatureDisplay(SolutionTemperatureDisplay, value);
+        else
+            SolutionTemperatureDisplay.Text = NoTemperatureText;
     }
+
+    public void SetCurrentTemperature(float temperature) => SetTemperatureDisplay(TemperatureDisplay, temperature);
 
     public void SetSetpoint(float setpoint)
     {
@@ -155,24 +131,10 @@ public sealed partial class ThermobathMenu : FancyWindow
         OnSetpointChanged?.Invoke(setpoint);
     }
 
-    private void UpdateTemperatureDisplay() => SetTemperatureDisplay(TemperatureDisplay, _currentTemperature);
-
     private void UpdateSetpointDisplay()
     {
         SetTemperatureDisplay(SetpointDisplay, _setpoint);
         _setpointInput.Value = _setpoint;
-    }
-
-    private void UpdateSolutionTemperatureDisplay(float? temperature)
-    {
-        if (temperature is not null)
-        {
-            SetTemperatureDisplay(SolutionTemperatureDisplay, temperature.Value);
-        }
-        else
-        {
-            SolutionTemperatureDisplay.Text = NoTemperatureText;
-        }
     }
 
     private static void SetTemperatureDisplay(SegmentDisplay display, float temperature)
@@ -183,12 +145,13 @@ public sealed partial class ThermobathMenu : FancyWindow
 
     private void UpdateStatusIndicators()
     {
-        _powerIndicatorStyle.BackgroundColor = _powered ? PowerOnColor : DisabledColor;
-        _coolingIndicatorStyle.BackgroundColor = _powered && _activeMode == ThermoregulatorActiveMode.Cooling
-            ? CoolingColor
-            : DisabledColor;
-        _heatingIndicatorStyle.BackgroundColor = _powered && _activeMode == ThermoregulatorActiveMode.Heating
-            ? HeatingColor
-            : DisabledColor;
+        SetIndicator(PowerIndicator, _powered, PowerOnColor);
+        SetIndicator(CoolingIndicator, _powered && _activeMode == ThermoregulatorActiveMode.Cooling, CoolingColor);
+        SetIndicator(HeatingIndicator, _powered && _activeMode == ThermoregulatorActiveMode.Heating, HeatingColor);
+    }
+
+    private static void SetIndicator(PanelContainer indicator, bool active, Color color)
+    {
+        ((StyleBoxFlat) indicator.PanelOverride!).BackgroundColor = active ? color : DisabledColor;
     }
 }

@@ -7,7 +7,10 @@ namespace Content.Client.Chemistry.Visualizers;
 
 public sealed partial class ThermobathVisualizerSystem : VisualizerSystem<ThermobathComponent>
 {
-    protected override void OnAppearanceChange(EntityUid uid, ThermobathComponent component, ref AppearanceChangeEvent args)
+    protected override void OnAppearanceChange(
+        EntityUid uid,
+        ThermobathComponent component,
+        ref AppearanceChangeEvent args)
     {
         if (args.Sprite == null)
             return;
@@ -18,21 +21,17 @@ public sealed partial class ThermobathVisualizerSystem : VisualizerSystem<Thermo
 
         var heating = powered && activeMode == ThermoregulatorActiveMode.Heating;
         var cooling = powered && activeMode == ThermoregulatorActiveMode.Cooling;
+        var idle = activeMode == ThermoregulatorActiveMode.Idle;
 
-        SetVisible(uid, args.Sprite, ThermobathVisualLayers.PowerOn, powered);
-        SetVisible(uid, args.Sprite, ThermobathVisualLayers.PowerOff, !powered);
-        SetVisible(uid, args.Sprite, ThermobathVisualLayers.Heating, heating);
-        SetVisible(uid, args.Sprite, ThermobathVisualLayers.Cooling, cooling);
-        SetVisible(uid, args.Sprite, ThermobathVisualLayers.Open, !hasBeaker);
-        SetVisible(uid, args.Sprite, ThermobathVisualLayers.Beaker, hasBeaker);
-        SetVisible(uid, args.Sprite, ThermobathVisualLayers.LidIdle, hasBeaker && activeMode == ThermoregulatorActiveMode.Idle);
-        SetVisible(uid, args.Sprite, ThermobathVisualLayers.LidCooling, hasBeaker && cooling);
-        SetVisible(uid, args.Sprite, ThermobathVisualLayers.LidHeating, hasBeaker && heating);
-    }
-
-    private void SetVisible(EntityUid uid, SpriteComponent sprite, ThermobathVisualLayers layer, bool visible)
-    {
-        if (SpriteSystem.LayerMapTryGet((uid, sprite), layer, out var index, false))
-            SpriteSystem.LayerSetVisible((uid, sprite), index, visible);
+        var sprite = (uid, args.Sprite);
+        SpriteSystem.LayerSetVisible(sprite, ThermobathVisualLayers.PowerOn, powered);
+        SpriteSystem.LayerSetVisible(sprite, ThermobathVisualLayers.PowerOff, !powered);
+        SpriteSystem.LayerSetVisible(sprite, ThermobathVisualLayers.Heating, heating);
+        SpriteSystem.LayerSetVisible(sprite, ThermobathVisualLayers.Cooling, cooling);
+        SpriteSystem.LayerSetVisible(sprite, ThermobathVisualLayers.Open, !hasBeaker);
+        SpriteSystem.LayerSetVisible(sprite, ThermobathVisualLayers.Beaker, hasBeaker);
+        SpriteSystem.LayerSetVisible(sprite, ThermobathVisualLayers.LidIdle, hasBeaker && idle);
+        SpriteSystem.LayerSetVisible(sprite, ThermobathVisualLayers.LidCooling, hasBeaker && cooling);
+        SpriteSystem.LayerSetVisible(sprite, ThermobathVisualLayers.LidHeating, hasBeaker && heating);
     }
 }
