@@ -19,6 +19,7 @@ public sealed partial class AdminFaxEui : BaseEui
 {
     [Dependency] private IEntityManager _entityManager = default!;
     [Dependency] private IAdminManager _adminManager = default!;
+    [Dependency] private IAdminLogManager _adminLogger = default!;
     [Dependency] private IPrototypeManager _prototypeManager = default!;
     private readonly FaxSystem _faxSystem;
     private readonly FollowerSystem _followerSystem;
@@ -81,6 +82,14 @@ public sealed partial class AdminFaxEui : BaseEui
                         new() { new StampDisplayInfo { StampedName = sendData.From, StampedColor = sendData.StampColor } },
                         locked: sendData.Locked);
                 _faxSystem.Receive(target, printout);
+
+                if (prototypeId != null && _entityManager.TryGetComponent<FaxMachineComponent>(target, out var fax))
+                {
+                    _adminLogger.Add(LogType.EntitySpawn,
+                        LogImpact.High,
+                        $"{Player:actor} sent admin fax with entity prototype {prototypeId} to \"{fax.FaxName}\" {_entityManager.ToPrettyString(target):tool}");
+                }
+
                 break;
             }
         }
