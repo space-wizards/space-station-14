@@ -1,8 +1,10 @@
-﻿- type: entity
-  id: BaseElectronics
-  parent: BaseItem
-  name: base electronics
+# The base electronics item for boards,
+# not made out of any material in particular.
+- type: entity
   abstract: true
+  parent: BaseItem
+  id: BaseElectronicsBoard
+  name: base electronics
   suffix: Electronics
   components:
   - type: Item
@@ -10,9 +12,26 @@
   - type: Sprite
     sprite: Objects/Misc/module.rsi
     state: generic
+  - type: Circuitboard
+
+# Boards made out of steel and glass.
+- type: entity
+  parent: BaseElectronicsBoard
+  id: BaseElectronics
+  components:
   - type: PhysicalComposition
     materialComposition:
       Glass: 200
     chemicalComposition:
       Silicon: 20
-  - type: Circuitboard
+
+# Boards made out of a small amount of steel and plastic.
+- type: entity
+  parent: BaseElectronicsBoard
+  id: BaseCheapElectronics
+  components:
+  - type: PhysicalComposition
+    materialComposition:
+      Plastic: 25
+    chemicalComposition:
+      Silicon: 10

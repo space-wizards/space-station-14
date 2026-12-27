@@ -5,6 +5,9 @@
   setPreference: false
   objective: roles-antag-space-ninja-objective
   guides: [ SpaceNinja ]
+  tags:
+  - OffStation
+  - Midround
 
 - type: antagSpecifier
   parent: RestrictedAntag
@@ -31,6 +34,11 @@
     - NamesNinjaTitle
     - NamesNinja
     nameFormat: name-format-ninja
+  - type: GibOnRoundEnd
+    preventGibbingObjectives:
+    - NinjaKillLimitObjective
+    spawnProto: Acidifier
+    deleteItems: true
   mindRoles:
   - MindRoleNinja
 

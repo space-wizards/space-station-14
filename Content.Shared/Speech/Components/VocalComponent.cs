@@ -1,5 +1,5 @@
 using Content.Shared.Chat.Prototypes;
-using Content.Shared.Humanoid;
+using Content.Shared.Speech.EntitySystems;
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
@@ -9,31 +9,31 @@ namespace Content.Shared.Speech.Components;
 /// <summary>
 ///     Component required for entities to be able to do vocal emotions.
 /// </summary>
-[RegisterComponent, NetworkedComponent]
-[AutoGenerateComponentState]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[Access(typeof(VocalSystem))]
 public sealed partial class VocalComponent : Component
 {
     //TODO: Wilhelm scream logic needs to be more generic
     /// <summary>
-    /// Emote ID for screaming (for whilhelm scream)
+    /// Emote ID for screaming (for special scream)
     /// </summary>
     [DataField]
     [AutoNetworkedField]
     public ProtoId<EmotePrototype> ScreamId = "Scream";
 
     /// <summary>
-    /// Sound specifier for Wilhelm scream
+    /// Sound specifier for Special scream sounds
     /// </summary>
     [DataField]
     [AutoNetworkedField]
-    public SoundSpecifier Wilhelm = new SoundPathSpecifier("/Audio/Voice/Human/wilhelm_scream.ogg");
+    public SoundSpecifier SpecialScream = new SoundPathSpecifier("/Audio/Voice/Human/wilhelm_scream.ogg"); // This is used as a default since everything that has this component has a rare chance to do the scream. Unique easter eggs can be specified
 
     /// <summary>
     /// Odds that screaming will be a Wilhelm scream
     /// </summary>
     [DataField]
     [AutoNetworkedField]
-    public float WilhelmProbability = 0.0002f;
+    public float SpecialScreamProbability = 0.0002f; // This is about 1/5000 probability
 
     /// <summary>
     /// Default Emote Action to grant
@@ -53,5 +53,5 @@ public sealed partial class VocalComponent : Component
     /// </summary>
     [DataField]
     [AutoNetworkedField]
-    public ProtoId<EmoteSoundsPrototype>? EmoteSounds = null;
+    public ProtoId<EmoteSoundsPrototype>? EmoteSounds;
 }

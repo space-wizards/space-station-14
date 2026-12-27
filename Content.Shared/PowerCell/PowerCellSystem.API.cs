@@ -133,15 +133,15 @@ public sealed partial class PowerCellSystem
     [PublicAPI]
     public bool HasCharge(Entity<PowerCellSlotComponent?> ent, float charge, EntityUid? user = null, bool predicted = false)
     {
+        if (!float.IsFinite(charge) || charge < 0f)
+            return false;
+
         if (!TryGetBatteryFromSlot(ent, out var battery))
         {
             if (user == null)
                 return false;
 
-            if (predicted)
-                _popup.PopupClient(Loc.GetString("power-cell-no-battery"), ent.Owner, user.Value);
-            else
-                _popup.PopupEntity(Loc.GetString("power-cell-no-battery"), ent.Owner, user.Value);
+            _popup.PopupEntity(Loc.GetString("power-cell-no-battery"), ent.Owner, user.Value);
 
             return false;
         }
@@ -151,10 +151,7 @@ public sealed partial class PowerCellSystem
             if (user == null)
                 return false;
 
-            if (predicted)
-                _popup.PopupClient(Loc.GetString("power-cell-insufficient"), ent.Owner, user.Value);
-            else
-                _popup.PopupEntity(Loc.GetString("power-cell-insufficient"), ent.Owner, user.Value);
+            _popup.PopupEntity(Loc.GetString("power-cell-insufficient"), ent.Owner, user.Value);
 
             return false;
         }
@@ -172,15 +169,15 @@ public sealed partial class PowerCellSystem
     [PublicAPI]
     public bool TryUseCharge(Entity<PowerCellSlotComponent?> ent, float charge, EntityUid? user = null, bool predicted = false)
     {
+        if (!float.IsFinite(charge) || charge < 0f)
+            return false;
+
         if (!TryGetBatteryFromSlot(ent, out var battery))
         {
             if (user == null)
                 return false;
 
-            if (predicted)
-                _popup.PopupClient(Loc.GetString("power-cell-no-battery"), ent.Owner, user.Value);
-            else
-                _popup.PopupEntity(Loc.GetString("power-cell-no-battery"), ent.Owner, user.Value);
+            _popup.PopupEntity(Loc.GetString("power-cell-no-battery"), ent.Owner, user.Value);
 
             return false;
         }
@@ -190,10 +187,7 @@ public sealed partial class PowerCellSystem
             if (user == null)
                 return false;
 
-            if (predicted)
-                _popup.PopupClient(Loc.GetString("power-cell-insufficient"), ent.Owner, user.Value);
-            else
-                _popup.PopupEntity(Loc.GetString("power-cell-insufficient"), ent.Owner, user.Value);
+            _popup.PopupEntity(Loc.GetString("power-cell-insufficient"), ent.Owner, user.Value);
 
             return false;
         }

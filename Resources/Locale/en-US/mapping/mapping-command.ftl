@@ -2,6 +2,7 @@ cmd-mapping-desc = Create or load a map and teleports you to it.
 cmd-mapping-help = Usage: mapping [MapID] [Path] [Grid]
 cmd-mapping-server = Only players can use this command.
 cmd-mapping-error = An error occurred when creating the new map.
+cmd-mapping-tools = Type in `mappingclientsidesetup` for basic mapping tools.
 cmd-mapping-try-grid = Failed to load the file as a map. Attempting to load the file as a grid...
 cmd-mapping-success-load = Created uninitialized map from file {$path} with id {$mapId}.
 cmd-mapping-success-load-grid = Loaded uninitialized grid from file {$path} onto a new map with id {$mapId}.

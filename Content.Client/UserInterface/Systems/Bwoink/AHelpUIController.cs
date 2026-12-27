@@ -115,17 +115,8 @@ public sealed partial class AHelpUIController: UIController, IOnSystemChanged<Bw
 
     private void SetAHelpPressed(bool pressed)
     {
-        if (GameAHelpButton != null)
-        {
-            GameAHelpButton.Pressed = pressed;
-        }
-
-        if (LobbyAHelpButton != null)
-        {
-            LobbyAHelpButton.Pressed = pressed;
-        }
-
-        UIManager.ClickSound();
+        GameAHelpButton?.SetClickPressed(pressed);
+        LobbyAHelpButton?.SetClickPressed(pressed);
         UnreadAHelpRead();
     }
 
@@ -172,6 +163,7 @@ public sealed partial class AHelpUIController: UIController, IOnSystemChanged<Bw
         if (UIHelper != null && UIHelper.IsAdmin == isAdmin)
             return;
 
+        var wasOpen = UIHelper is { IsOpen: true };
         UIHelper?.Dispose();
         var ownerUserId = _playerManager.LocalUser!.Value;
         UIHelper = isAdmin ? new AdminAHelpUIHandler(ownerUserId) : new UserAHelpUIHandler(ownerUserId);
@@ -181,7 +173,11 @@ public sealed partial class AHelpUIController: UIController, IOnSystemChanged<Bw
         UIHelper.InputTextChanged += (channel, text) => _bwoinkSystem?.SendInputTextUpdated(channel, text.Length > 0);
         UIHelper.OnClose += () => { SetAHelpPressed(false); };
         UIHelper.OnOpen +=  () => { SetAHelpPressed(true); };
-        SetAHelpPressed(UIHelper.IsOpen);
+
+        if (wasOpen)
+            SetAHelpPressed(false);
+        else
+            UnreadAHelpRead();
     }
 
     public void Open()
@@ -518,14 +514,14 @@ public sealed class UserAHelpUIHandler : IAHelpUIHandler
 
     public void ToggleWindow()
     {
-        EnsureInit(_discordRelayActive);
-        if (_window!.IsOpen)
+        var createdWindow = EnsureInit(_discordRelayActive);
+        if (!createdWindow && _window!.IsOpen)
         {
             _window.Close();
         }
         else
         {
-            _window.OpenCentered();
+            _window!.OpenCentered();
         }
     }
 
@@ -559,10 +555,14 @@ public sealed class UserAHelpUIHandler : IAHelpUIHandler
         _window!.OpenCentered();
     }
 
-    private void EnsureInit(bool relayActive)
+    /// <summary>
+    /// Create new ahelp window or return existing window
+    /// </summary>
+    /// <returns>True if new window was created</returns>
+    private bool EnsureInit(bool relayActive)
     {
         if (_window is { Disposed: false })
-            return;
+            return false;
         _chatPanel = new BwoinkPanel(text => SendMessageAction?.Invoke(_ownerId, text, true, false));
         _chatPanel.InputTextChanged += text => InputTextChanged?.Invoke(_ownerId, text);
         _chatPanel.RelayedToDiscordLabel.Visible = relayActive;
@@ -580,6 +580,7 @@ public sealed class UserAHelpUIHandler : IAHelpUIHandler
         var introText = Loc.GetString("bwoink-system-introductory-message");
         var introMessage = new SharedBwoinkSystem.BwoinkTextMessage( _ownerId, SharedBwoinkSystem.SystemUserId, introText);
         Receive(introMessage);
+        return true;
     }
 
     public void Dispose()

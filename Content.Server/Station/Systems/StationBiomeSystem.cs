@@ -1,13 +1,13 @@
 using Content.Server.Parallax;
 using Content.Server.Station.Components;
-using Content.Server.Station.Events;
+using Content.Shared.Station.Events;
 
 namespace Content.Server.Station.Systems;
 
 public sealed partial class StationBiomeSystem : EntitySystem
 {
     [Dependency] private BiomeSystem _biome = default!;
-    [Dependency] private StationSystem _station = default!;
+    [Dependency] private ServerStationSystem _station = default!;
     [Dependency] private SharedMapSystem _map = default!;
 
     public override void Initialize()

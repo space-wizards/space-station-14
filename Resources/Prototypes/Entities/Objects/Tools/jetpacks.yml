@@ -1,24 +1,4 @@
 - type: entity
-  id: JetpackEffect
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: TimedDespawn
-    lifetime: 2
-  - type: Sprite
-    drawdepth: SmallMobs
-    noRot: true
-    layers:
-    - shader: unshaded
-      map: ["enum.EffectLayers.Unshaded"]
-      sprite: Effects/atmospherics.rsi
-      state: frezon_old
-  - type: EffectVisuals
-  - type: Tag
-    tags:
-      - HideContextMenu
-  - type: AnimationPlayer
-
-- type: entity
   parent: GasTankBase
   abstract: true
   id: BaseJetpack
@@ -53,6 +33,8 @@
       temperature: 293.15
   - type: Jetpack
     moleUsage: 0.00085
+  - type: ParticleEmitter
+    effectPrototype: SparklesEffectBlue
   - type: Appearance
   - type: GenericVisualizer
     visuals:
@@ -70,13 +52,15 @@
   description: Toggles the jetpack, giving you movement outside the station.
   components:
   - type: Action
-    icon:
-      sprite: Objects/Tanks/Jetpacks/blue.rsi
-      state: icon
-    iconOn:
-      sprite: Objects/Tanks/Jetpacks/blue.rsi
-      state: icon-on
     useDelay: 1.0
+  - type: Sprite
+    sprite: Objects/Tanks/Jetpacks/blue.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+    - state: icon-on
+      map: ["enum.ActionVisuals.IconToggled"]
+      visible: false
   - type: InstantAction
     event: !type:ToggleJetpackEvent
 
@@ -92,7 +76,7 @@
   - type: Clothing
     sprite: Objects/Tanks/Jetpacks/blue.rsi
     slots:
-      - Back
+    - Back
 
 # Filled blue
 - type: entity
@@ -125,7 +109,7 @@
   - type: Clothing
     sprite: Objects/Tanks/Jetpacks/black.rsi
     slots:
-      - Back
+    - Back
   - type: StaticPrice
     price: 1000
 
@@ -158,8 +142,8 @@
   - type: Clothing
     sprite: Objects/Tanks/Jetpacks/captain.rsi
     slots:
-      - Back
-      - SuitStorage
+    - Back
+    - SuitStorage
   - type: Item
     sprite: Objects/Tanks/Jetpacks/captain.rsi
     size: Normal
@@ -167,7 +151,8 @@
     tags:
     - HighRiskItem
   - type: StealTarget
-    stealGroup: JetpackCaptainFilled
+    stealGroup:
+    - JetpackCaptainFilled
 
 # Filled captain
 - type: entity
@@ -194,21 +179,21 @@
   description: It's a jetpack. It can hold 1.5 L of gas.
   suffix: Empty
   components:
-    - type: Item
-      sprite: Objects/Tanks/Jetpacks/mini.rsi
-    - type: Sprite
-      sprite: Objects/Tanks/Jetpacks/mini.rsi
-    - type: Clothing
-      sprite: Objects/Tanks/Jetpacks/mini.rsi
-      slots:
-        - Back
-        - suitStorage
-        - Belt
-    - type: GasTank
-      overpressure: 1519.875 # Poorly manufactured, they also lose pressure quickly so this makes exploding them easier, at the cost of the explosion being tiny.
-      releasePressure: 42.6
-      air:
-        volume: 1.5
+  - type: Item
+    sprite: Objects/Tanks/Jetpacks/mini.rsi
+  - type: Sprite
+    sprite: Objects/Tanks/Jetpacks/mini.rsi
+  - type: Clothing
+    sprite: Objects/Tanks/Jetpacks/mini.rsi
+    slots:
+    - Back
+    - suitStorage
+    - Belt
+  - type: GasTank
+    overpressure: 1519.875 # Poorly manufactured, they also lose pressure quickly so this makes exploding them easier, at the cost of the explosion being tiny.
+    releasePressure: 42.6
+    air:
+      volume: 1.5
 
 # Filled mini
 - type: entity
@@ -273,9 +258,9 @@
   - type: Clothing
     sprite: Objects/Tanks/Jetpacks/void.rsi
     slots:
-      - Back
-      - suitStorage
-      - Belt
+    - Back
+    - suitStorage
+    - Belt
 
 # Filled void
 - type: entity

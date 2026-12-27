@@ -1,4 +1,4 @@
-﻿using Robust.Shared.Configuration;
+using Robust.Shared.Configuration;
 
 namespace Content.Shared.CCVar;
 
@@ -39,6 +39,12 @@ public sealed partial class CCVars
     /// </summary>
     public static readonly CVarDef<bool> VoteMapEnabled =
         CVarDef.Create("vote.map_enabled", false, CVar.SERVERONLY);
+
+    /// <summary>
+    ///     Amount of maps to select for a vote. Ignored if zero or less.
+    /// </summary>
+    public static readonly CVarDef<int> VoteMapChoices =
+        CVarDef.Create("vote.map_choices", 0, CVar.SERVERONLY);
 
     /// <summary>
     ///     The required ratio of the server that must agree for a restart round vote to go through.
