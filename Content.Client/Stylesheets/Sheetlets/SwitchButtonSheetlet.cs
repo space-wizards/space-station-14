@@ -126,12 +126,12 @@ public sealed class SwitchButtonSheetlet<T> : Sheetlet<T> where T : PalettedStyl
                 .PseudoDisabled()
                 .Class(StyleClass.Highlight)
                 .ParentOf(E<Label>().Class(SwitchButton.StyleClassMainLabel))
-                .FontColor(sheet.HighlightPalette.Text),
+                .FontColor(sheet.HighlightPalette.TextDark),
 
             E<SwitchButton>()
                 .Class(StyleClass.Highlight)
                 .ParentOf(E<Label>().Class(SwitchButton.StyleClassMainLabel))
-                .FontColor(sheet.HighlightPalette.TextDark),
+                .FontColor(sheet.HighlightPalette.Text),
 
             // SwitchButton.StyleClassColorStateLabels
             E<SwitchButton>()

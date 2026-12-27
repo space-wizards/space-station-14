@@ -27,22 +27,8 @@ public sealed partial class IFFConsoleWindow : FancyWindow,
 
     public void UpdateState(IFFConsoleBoundUserInterfaceState state)
     {
-        if ((state.AllowedFlags & IFFFlags.HideLabel) != 0x0 || (state.AllowedFlags & IFFFlags.Hide) != 0x0)
-        {
-            ShowIFFSwitch.Disabled = false;
-
-            if ((state.Flags & IFFFlags.HideLabel) != 0x0 || (state.Flags & IFFFlags.Hide) != 0x0)
-            {
-                ShowIFFSwitch.Pressed = false;
-            }
-            else
-            {
-                ShowIFFSwitch.Pressed = true;
-            }
-        }
-        else
-        {
-            ShowIFFSwitch.Disabled = true;
-        }
+        const IFFFlags hideFlags = IFFFlags.HideLabel | IFFFlags.Hide;
+        ShowIFFSwitch.Disabled = (state.AllowedFlags & hideFlags) == 0;
+        ShowIFFSwitch.Pressed = (state.Flags & hideFlags) == 0;
     }
 }
