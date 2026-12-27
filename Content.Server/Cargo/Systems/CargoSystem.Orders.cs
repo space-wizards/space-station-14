@@ -200,7 +200,7 @@ public sealed partial class CargoSystem
                 "cargo-console-unlock-approved-order-broadcast",
                 ("productName", Loc.GetString(product.Name)),
                 ("orderAmount", order.OrderQuantity),
-                ("approver", order.Approver ?? string.Empty),
+                ("approver", FormattedMessage.EscapeText(order.Approver ?? string.Empty)),
                 ("cost", cost)
             );
             SendOrderRadioMessage(ent.Owner, message, order);
@@ -257,7 +257,7 @@ public sealed partial class CargoSystem
                     "cargo-console-unlock-canceled-order-broadcast",
                     ("productName", Loc.GetString(product.Name)),
                     ("orderAmount", order.GetUnfulfilledAmount()),
-                    ("canceler", canceler ?? string.Empty),
+                    ("canceler", FormattedMessage.EscapeText(canceler ?? string.Empty)),
                     ("cost", cost)
                 );
                 SendOrderRadioMessage(ent.Owner, message, order);
