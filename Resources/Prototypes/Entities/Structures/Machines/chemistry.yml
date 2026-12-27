@@ -37,6 +37,16 @@
     coolingPower: 400
   - type: Thermoregulator
     heatCapacity: 100
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 100
+      behaviors:
+      - !type:EmptyContainersBehaviour
+        containers:
+        - beakerSlot
+      - !type:ChangeConstructionNodeBehavior
+        node: machineFrame
   - type: ApcPowerReceiver
     powerLoad: 1200
     powerDisabled: true

@@ -57,8 +57,11 @@ public sealed class ThermobathBoundUserInterface : BoundUserInterface, IBuiPreTi
 
     void IBuiPreTickUpdate.PreTickUpdate()
     {
-        if (_window != null)
-            UpdatePower(_window);
+        if (_window == null)
+            return;
+
+        UpdatePower(_window);
+        UpdateThermobath(_window);
     }
 
     private void UpdateWindow()

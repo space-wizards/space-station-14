@@ -13,6 +13,7 @@ namespace Content.Client.Chemistry.UI.Thermobath;
 public sealed partial class ThermobathMenu : FancyWindow
 {
     private const string TemperatureDisplayInactiveText = "8888.8";
+    private const string NoTemperatureText = "----.-";
 
     private static readonly Color PowerOnColor = Color.FromHex("#00FF00");
     private static readonly Color HeatingColor = Color.FromHex("#FF6A00");
@@ -70,6 +71,10 @@ public sealed partial class ThermobathMenu : FancyWindow
         _setpointInput.OnValueChanged += OnSetpointInputChanged;
 
         ModeSlider.OnValueChanged += value => OnModeChanged?.Invoke((ThermobathMode) value.Value);
+
+        TemperatureDisplay.InactiveText = TemperatureDisplayInactiveText;
+        SolutionTemperatureDisplay.InactiveText = TemperatureDisplayInactiveText;
+        SetpointDisplay.InactiveText = TemperatureDisplayInactiveText;
 
         UpdateTemperatureDisplay();
         UpdateSetpointDisplay();
@@ -144,11 +149,11 @@ public sealed partial class ThermobathMenu : FancyWindow
         OnSetpointChanged?.Invoke(setpoint);
     }
 
-    private void UpdateTemperatureDisplay() => SetTemperatureDisplay(TemperatureVfd, _currentTemperature);
+    private void UpdateTemperatureDisplay() => SetTemperatureDisplay(TemperatureDisplay, _currentTemperature);
 
     private void UpdateSetpointDisplay()
     {
-        SetTemperatureDisplay(SetpointVfd, _setpoint);
+        SetTemperatureDisplay(SetpointDisplay, _setpoint);
         if (!_setpointInput.HasKeyboardFocus())
             _setpointInput.Value = _setpoint;
     }
@@ -157,19 +162,18 @@ public sealed partial class ThermobathMenu : FancyWindow
     {
         if (temperature is not null)
         {
-            SetTemperatureDisplay(SolutionTemperatureVfd, temperature.Value);
+            SetTemperatureDisplay(SolutionTemperatureDisplay, temperature.Value);
         }
         else
         {
-            SolutionTemperatureVfd.Text = "-----";
-            SolutionTemperatureVfd.InactiveText = string.Empty;
+            SolutionTemperatureDisplay.Text = NoTemperatureText;
         }
     }
 
     private static void SetTemperatureDisplay(SegmentDisplay display, float temperature)
     {
-        display.Text = (MathF.Round(temperature * 10) / 10).ToString("F1", CultureInfo.InvariantCulture);
-        display.InactiveText = TemperatureDisplayInactiveText;
+        display.Text = temperature.ToString("F1", CultureInfo.InvariantCulture)
+            .PadLeft(TemperatureDisplayInactiveText.Length, '!');
     }
 
     private void UpdateStatusIndicators()
