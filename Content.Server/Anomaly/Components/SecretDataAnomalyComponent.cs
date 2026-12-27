@@ -1,5 +1,4 @@
 using Content.Server.Anomaly.Effects;
-using Content.Shared.Anomaly;
 
 namespace Content.Server.Anomaly.Components;
 
@@ -28,3 +27,16 @@ public sealed partial class SecretDataAnomalyComponent : Component
     public List<AnomalySecretData> Secret = new();
 }
 
+[Serializable]
+public enum AnomalySecretData : byte
+{
+    Severity,
+    Stability,
+    OutputPoint,
+    ParticleDanger,
+    ParticleUnstable,
+    ParticleContainment,
+    ParticleTransformation,
+    Behavior,
+    Default
+}

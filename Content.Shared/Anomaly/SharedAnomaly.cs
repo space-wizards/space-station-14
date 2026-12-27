@@ -1,7 +1,6 @@
 using Content.Shared.Anomaly.Prototypes;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
-using Robust.Shared.Utility;
 
 namespace Content.Shared.Anomaly;
 
@@ -99,20 +98,9 @@ public enum AnomalyScannerVisualLayers : byte
     Supercritical,
 }
 
-[Serializable, NetSerializable]
-public enum AnomalySecretData : byte
-{
-    Severity,
-    Stability,
-    OutputPoint,
-    ParticleDanger,
-    ParticleUnstable,
-    ParticleContainment,
-    ParticleTransformation,
-    Behavior,
-    Default
-}
-
+/// <summary>
+/// Scanner readout of an anomaly. Null reading means data is hidden by <see cref="SecretDataAnomalySystem"/>
+/// </summary>
 [Serializable, NetSerializable]
 public record struct AnomalyScannerData
 {
@@ -125,8 +113,6 @@ public record struct AnomalyScannerData
     public AnomalousParticleType? TransformationParticle;
     public ProtoId<AnomalyBehaviorPrototype>? Behavior;
     public TimeSpan NextPulseTime;
-    public ushort SecretMask;
-
 }
 
 [Serializable, NetSerializable]

@@ -9,14 +9,10 @@ public sealed partial class SecretDataAnomalySystem : EntitySystem
 
     private readonly List<AnomalySecretData> _deita = new();
 
-    public override void Initialize()
-    {
-        SubscribeLocalEvent<SecretDataAnomalyComponent, MapInitEvent>(OnMapInit);
-    }
-
+    [SubscribeLocalEvent]
     private void OnMapInit(EntityUid uid, SecretDataAnomalyComponent anomaly, MapInitEvent args)
     {
-        RandomizeSecret(uid,_random.Next(anomaly.RandomStartSecretMin, anomaly.RandomStartSecretMax), anomaly);
+        RandomizeSecret(uid, _random.Next(anomaly.RandomStartSecretMin, anomaly.RandomStartSecretMax), anomaly);
     }
 
     public void RandomizeSecret(EntityUid uid, int count, SecretDataAnomalyComponent? component = null)
@@ -31,7 +27,7 @@ public sealed partial class SecretDataAnomalySystem : EntitySystem
         _deita.AddRange(Enum.GetValues<AnomalySecretData>());
         var actualCount = Math.Min(count, _deita.Count);
 
-        for (int i = 0; i < actualCount; i++)
+        for (var i = 0; i < actualCount; i++)
         {
             component.Secret.Add(_random.PickAndTake(_deita));
         }
