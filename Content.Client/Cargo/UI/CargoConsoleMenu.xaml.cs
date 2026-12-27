@@ -275,8 +275,7 @@ namespace Content.Client.Cargo.UI
                 row.Cancel.OnPressed += (args) => { OnOrderCanceled?.Invoke(order); };
 
                 // TODO: Disable based on access.
-                row.SetApproveEnabled((orderConsole.Mode != CargoOrderConsoleMode.SendToPrimary) && !order.Approved);
-                row.SetOrderPending(order.Approved);
+                row.UpdateActions(order.Approved, orderConsole.Mode == CargoOrderConsoleMode.DirectOrder);
                 row.Approve.OnPressed += (args) => { OnOrderApproved?.Invoke(order); };
                 Requests.AddChild(row);
             }

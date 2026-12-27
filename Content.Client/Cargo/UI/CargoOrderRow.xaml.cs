@@ -15,15 +15,15 @@ namespace Content.Client.Cargo.UI
             RobustXamlLoader.Load(this);
         }
 
-        public void SetApproveEnabled(bool enabled)
+        public void UpdateActions(bool approved, bool canApprove)
         {
-            Approve.Disabled = !enabled;
-        }
-
-        public void SetOrderPending(bool pending)
-        {
-            Approve.Text = pending ? Loc.GetString("cargo-console-menu-order-row-button-approved") : Loc.GetString("cargo-console-menu-order-row-button-approve");
-            Cancel.Text = pending ? Loc.GetString("cargo-console-menu-order-row-button-cancel") : Loc.GetString("cargo-console-menu-order-row-button-reject");
+            Approve.Disabled = approved || !canApprove;
+            Approve.Text = Loc.GetString(approved
+                ? "cargo-console-menu-order-row-button-approved"
+                : "cargo-console-menu-order-row-button-approve");
+            Cancel.Text = Loc.GetString(approved
+                ? "cargo-console-menu-order-row-button-cancel"
+                : "cargo-console-menu-order-row-button-reject");
         }
     }
 }
