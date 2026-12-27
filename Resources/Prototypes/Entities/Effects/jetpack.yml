@@ -8,8 +8,8 @@
     layers:
     - shader: unshaded
       map: [ "enum.EffectLayers.Unshaded" ]
-      sprite: Effects/jetpack.rsi
-      state: blue_sparkles
+      sprite: Effects/sparkles.rsi
+      state: blue
   - type: TimedDespawn
     lifetime: 2
   - type: EffectVisuals
@@ -29,8 +29,8 @@
     layers:
     - shader: unshaded
       map: [ "enum.EffectLayers.Unshaded" ]
-      sprite: Effects/jetpack.rsi
-      state: green_sparkles
+      sprite: Effects/sparkles.rsi
+      state: green
 
 - type: entity
   id: JetpackEffectOrange
@@ -43,8 +43,8 @@
     layers:
     - shader: unshaded
       map: [ "enum.EffectLayers.Unshaded" ]
-      sprite: Effects/jetpack.rsi
-      state: orange_sparkles
+      sprite: Effects/sparkles.rsi
+      state: orange
 
 - type: entity
   id: JetpackEffectPurple
@@ -57,8 +57,8 @@
     layers:
     - shader: unshaded
       map: [ "enum.EffectLayers.Unshaded" ]
-      sprite: Effects/jetpack.rsi
-      state: purple_sparkles
+      sprite: Effects/sparkles.rsi
+      state: purple
 
 - type: entity
   id: JetpackEffectRed
@@ -71,5 +71,5 @@
     layers:
     - shader: unshaded
       map: [ "enum.EffectLayers.Unshaded" ]
-      sprite: Effects/jetpack.rsi
-      state: red_sparkles
+      sprite: Effects/sparkles.rsi
+      state: red
