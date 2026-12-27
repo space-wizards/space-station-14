@@ -45,7 +45,7 @@ public sealed partial class GenericGasReactionSystem : EntitySystem
         // Gas reactions have a MinimumEnergyRequirement which is in spirit activation energy (Ea),
         // but no reactions define it. So we have to calculate one to use. One way is to assume an
         // Ea that puts the 'knee' of the exponential at the MinTemperature.
-        const float KneeRate = 1e-11f;
+        const float KneeRate = 1e-4f;
         float TScaleFactor = -MathF.Log(KneeRate);
         var Ea = TScaleFactor * Atmospherics.R * reaction.MinimumTemperatureRequirement + dE;
 
