@@ -44,17 +44,6 @@ public sealed partial class AnomalyScannerMenu : FancyWindow
 
     }
 
-    private static string GetParticleLocale(AnomalousParticleType type)
-    {
-        return type switch
-        {
-            AnomalousParticleType.Delta => Loc.GetString("anomaly-particles-delta"),
-            AnomalousParticleType.Epsilon => Loc.GetString("anomaly-particles-epsilon"),
-            AnomalousParticleType.Zeta => Loc.GetString("anomaly-particles-zeta"),
-            AnomalousParticleType.Sigma => Loc.GetString("anomaly-particles-sigma"),
-            _ => throw new ArgumentOutOfRangeException(),
-        };
-    }
 
     /// <summary>
     /// Get a formatted message with a summary of all anomaly information for putting on a UI.
@@ -199,6 +188,17 @@ public sealed partial class AnomalyScannerMenu : FancyWindow
         return msg;
     }
 
+    private static string GetParticleLocale(AnomalousParticleType type)
+    {
+        return type switch
+        {
+            AnomalousParticleType.Delta => Loc.GetString("anomaly-particles-delta"),
+            AnomalousParticleType.Epsilon => Loc.GetString("anomaly-particles-epsilon"),
+            AnomalousParticleType.Zeta => Loc.GetString("anomaly-particles-zeta"),
+            AnomalousParticleType.Sigma => Loc.GetString("anomaly-particles-sigma"),
+            _ => throw new ArgumentOutOfRangeException(),
+        };
+    }
     protected override void FrameUpdate(FrameEventArgs args)
     {
         base.FrameUpdate(args);

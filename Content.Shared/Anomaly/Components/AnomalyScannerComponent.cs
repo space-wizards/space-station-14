@@ -8,7 +8,7 @@ namespace Content.Shared.Anomaly.Components;
 /// displaying information about them in the ui
 /// </summary>
 [RegisterComponent, Access(typeof(AnomalyScannerSystem))]
-[NetworkedComponent]
+[NetworkedComponent, AutoGenerateComponentState(true)]
 public sealed partial class AnomalyScannerComponent : Component
 {
     /// <summary>
@@ -16,6 +16,12 @@ public sealed partial class AnomalyScannerComponent : Component
     /// </summary>
     [ViewVariables]
     public EntityUid? ScannedAnomaly;
+
+    /// <summary>
+    /// Last known state of the scanned anomaly.
+    /// </summary>
+    [ViewVariables, AutoNetworkedField]
+    public AnomalyScannerData? Data;
 
     /// <summary>
     /// How long the scan takes

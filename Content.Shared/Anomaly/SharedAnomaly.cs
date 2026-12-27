@@ -1,3 +1,5 @@
+using Content.Shared.Anomaly.Prototypes;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 using Robust.Shared.Utility;
 
@@ -98,17 +100,33 @@ public enum AnomalyScannerVisualLayers : byte
 }
 
 [Serializable, NetSerializable]
-public sealed class AnomalyScannerUserInterfaceState : BoundUserInterfaceState
+public enum AnomalySecretData : byte
 {
-    public FormattedMessage Message;
+    Severity,
+    Stability,
+    OutputPoint,
+    ParticleDanger,
+    ParticleUnstable,
+    ParticleContainment,
+    ParticleTransformation,
+    Behavior,
+    Default
+}
 
-    public TimeSpan? NextPulseTime;
+[Serializable, NetSerializable]
+public record struct AnomalyScannerData
+{
+    public float? Severity;
+    public AnomalyStabilityVisuals? Stability;
+    public int? PointOutput;
+    public AnomalousParticleType? SeverityParticle;
+    public AnomalousParticleType? DestabilizingParticle;
+    public AnomalousParticleType? WeakeningParticle;
+    public AnomalousParticleType? TransformationParticle;
+    public ProtoId<AnomalyBehaviorPrototype>? Behavior;
+    public TimeSpan NextPulseTime;
+    public ushort SecretMask;
 
-    public AnomalyScannerUserInterfaceState(FormattedMessage message, TimeSpan? nextPulseTime)
-    {
-        Message = message;
-        NextPulseTime = nextPulseTime;
-    }
 }
 
 [Serializable, NetSerializable]
