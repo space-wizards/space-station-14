@@ -81,6 +81,7 @@ public sealed partial class SharedEntityEffectsSystem : EntitySystem, IEntityEff
     public bool TryApplyEffects(EntityUid target, EntityEffect[] effects, float scale = 1f, EntityUid? user = null)
     {
         var success = false;
+
         // do all effects, if conditions apply
         foreach (var effect in effects)
         {
