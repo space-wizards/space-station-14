@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Content.Client.DisplacementMap;
 using Content.Client.Inventory;
+using Content.Client.Sprite;
 using Content.Shared.Clothing;
 using Content.Shared.Clothing.Components;
 using Content.Shared.Clothing.EntitySystems;
@@ -52,6 +53,7 @@ public sealed partial class ClientClothingSystem : ClothingSystem
     [Dependency] private DisplacementMapSystem _displacement = default!;
     [Dependency] private InventorySystem _inventorySystem = default!;
     [Dependency] private SpriteSystem _sprite = default!;
+    [Dependency] private SpriteDirectionLayeringSystem _spriteDirection = default!;
 
     [Dependency] private EntityQuery<InventorySlotsComponent> _inventorySlotsQuery;
     [Dependency] private EntityQuery<SpriteComponent> _spriteQuery;
@@ -157,6 +159,7 @@ public sealed partial class ClientClothingSystem : ClothingSystem
         {
             _sprite.RemoveLayer(entity.AsNullable(), layer);
         }
+        _spriteDirection.DirtyCachedOverrides((entity, null));
         revealedLayers.Clear();
     }
     #endregion Entity Handlers
@@ -357,7 +360,7 @@ public sealed partial class ClientClothingSystem : ClothingSystem
             {
                 index++;
                 // note that every insertion requires reshuffling & remapping all the existing layers.
-                _sprite.AddBlankLayer((equipee, sprite), index);
+                _sprite.AddBlankLayer((equipee, sprite), index, index - 1);
                 _sprite.LayerMapSet((equipee, sprite), key, index);
 
                 if (layerData.Color != null)
@@ -397,6 +400,7 @@ public sealed partial class ClientClothingSystem : ClothingSystem
             }
         }
 
+        _spriteDirection.DirtyCachedOverrides(equipee);
         RaiseLocalEvent(equipment, new EquipmentVisualsUpdatedEvent(equipee, slot, revealedLayers), true);
     }
     #endregion Internal

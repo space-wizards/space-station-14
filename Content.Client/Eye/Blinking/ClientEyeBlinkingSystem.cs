@@ -303,7 +303,7 @@ public sealed partial class ClientEyeBlinkingSystem : EyeBlinkingSystem
             var layerId = $"{LayerPrefix}-{i}";
             if (!_sprite.LayerMapTryGet((body, comp), layerId, out var layerIndex, false))
             {
-                layerIndex = _sprite.AddLayer((body, comp), specifier, eyelidsLayer + i + 1);
+                layerIndex = _sprite.AddLayer((body, comp), specifier, eyelidsLayer + i + 1, eyelidsLayer);
                 _sprite.LayerMapSet((body, comp), layerId, layerIndex);
             }
             _sprite.LayerSetSprite((body, comp), layerIndex, specifier);
