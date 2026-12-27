@@ -12,12 +12,13 @@ public sealed partial class XenoArtifactSystem : SharedXenoArtifactSystem
     {
         base.Initialize();
 
-        SubscribeLocalEvent<XenoArtifactComponent, MapInitEvent>(OnArtifactMapInit);
         SubscribeLocalEvent<XenoArtifactComponent, PriceCalculationEvent>(OnCalculatePrice);
     }
 
-    private void OnArtifactMapInit(Entity<XenoArtifactComponent> ent, ref MapInitEvent args)
+    protected override void OnMapInit(Entity<XenoArtifactComponent> ent, ref MapInitEvent args)
     {
+        base.OnMapInit(ent, ref args);
+
         if (ent.Comp.IsGenerationRequired)
             GenerateArtifactStructure(ent);
     }

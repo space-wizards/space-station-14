@@ -46,6 +46,12 @@ public sealed partial class ToolRefinableComponent : Component
     public SoundSpecifier? Sound;
 
     /// <summary>
+    /// Whether or not we should gib the entity being refined.
+    /// </summary>
+    [DataField]
+    public bool Gib;
+
+    /// <summary>
     /// Refine verb text. If there is no text, verb will not be added.
     /// </summary>
     [DataField]

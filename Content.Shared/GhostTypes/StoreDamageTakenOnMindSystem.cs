@@ -1,9 +1,7 @@
 using Content.Shared.Damage.Components;
-using Content.Shared.Damage.Prototypes;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Destructible;
 using Content.Shared.Explosion;
-using Content.Shared.FixedPoint;
 using Content.Shared.Mind;
 using Content.Shared.Mind.Components;
 using Content.Shared.Mobs;
@@ -58,15 +56,6 @@ public sealed partial class StoreDamageTakenOnMindSystem : EntitySystem
 
         EnsureComp<LastBodyDamageComponent>(mindContainer.Mind.Value, out var storedDamage);
 
-        var protoDict = new Dictionary<ProtoId<DamageGroupPrototype>, FixedPoint2>();
-        foreach (var stringDict in _damageable.GetDamagePerGroup((ent, damageable)))  // Translates the strings into ProtoId's before saving the Dictionary
-        {
-            if (!ProtoMan.TryIndex(stringDict.Key, out DamageGroupPrototype? proto))
-                continue;
-            protoDict.TryAdd(proto, stringDict.Value);
-        }
-
-        storedDamage.DamagePerGroup = protoDict;
         storedDamage.Damage = _damageable.GetAllDamage((ent, damageable));
         Dirty(mindContainer.Mind.Value, storedDamage);
     }

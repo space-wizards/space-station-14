@@ -12,3 +12,16 @@
   id: ChangelingTransformAttempt
   files:
   - /Audio/Effects/Changeling/changeling_transform.ogg
+
+- type: soundCollection
+  id: armblade
+  files:
+    - /Audio/Effects/Changeling/armblade1.ogg
+    - /Audio/Effects/Changeling/armblade2.ogg
+    - /Audio/Effects/Changeling/armblade3.ogg
+
+- type: soundCollection
+  id: RapidRecovery
+  files:
+    - /Audio/Effects/Changeling/recovery1.ogg
+    - /Audio/Effects/Changeling/recovery2.ogg
