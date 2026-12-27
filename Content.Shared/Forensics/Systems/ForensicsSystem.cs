@@ -48,14 +48,8 @@ public sealed partial class ForensicsSystem : EntitySystem
             return;
 
         var comp = EnsureComp<ForensicsComponent>(ent.Owner);
-        var changed = false;
-        foreach (var dna in soln)
-        {
-            changed |= comp.DNAs.Add(dna);
-        }
-
-        if (changed)
-            Dirty(ent.Owner, comp);
+        if (TryAddRange(comp.DNAs, soln))
+            DirtyField(ent.Owner, comp, nameof(ForensicsComponent.DNAs));
     }
 
     [SubscribeLocalEvent]
@@ -118,7 +112,7 @@ public sealed partial class ForensicsSystem : EntitySystem
         }
 
         if (changed)
-            Dirty(weapon);
+            DirtyField(weapon.Owner, weapon.Comp, nameof(ForensicsComponent.DNAs));
     }
 
     [SubscribeLocalEvent]
@@ -137,29 +131,28 @@ public sealed partial class ForensicsSystem : EntitySystem
             return;
 
         var targetComp = EnsureComp<ForensicsComponent>(target);
-        var changed = false;
-        foreach (var dna in src.Comp.DNAs)
-        {
-            changed |= targetComp.DNAs.Add(dna);
-        }
+        if (TryAddRange(targetComp.DNAs, src.Comp.DNAs))
+            DirtyField(target, targetComp, nameof(ForensicsComponent.DNAs));
 
-        foreach (var fiber in src.Comp.Fibers)
-        {
-            changed |= targetComp.Fibers.Add(fiber);
-        }
+        if (TryAddRange(targetComp.Fibers, src.Comp.Fibers))
+            DirtyField(target, targetComp, nameof(ForensicsComponent.Fibers));
 
-        foreach (var print in src.Comp.Fingerprints)
-        {
-            changed |= targetComp.Fingerprints.Add(print);
-        }
+        if (TryAddRange(targetComp.Fingerprints, src.Comp.Fingerprints))
+            DirtyField(target, targetComp, nameof(ForensicsComponent.Fingerprints));
 
-        foreach (var residue in src.Comp.Residues)
-        {
-            changed |= targetComp.Residues.Add(residue);
-        }
+        if (TryAddRange(targetComp.Residues, src.Comp.Residues))
+            DirtyField(target, targetComp, nameof(ForensicsComponent.Residues));
+    }
 
-        if (changed)
-            Dirty(target, targetComp);
+    /// <summary>
+    /// Returns True if any new <paramref name="values"/> were added to <paramref name="set"/>.
+    /// </summary>
+
+    private static bool TryAddRange(HashSet<string> set, IEnumerable<string> values)
+    {
+        var count = set.Count;
+        set.UnionWith(values);
+        return set.Count != count;
     }
 
     public List<string> GetSolutionsDNA(EntityUid uid)
@@ -329,18 +322,22 @@ public sealed partial class ForensicsSystem : EntitySystem
             return;
 
         var component = EnsureComp<ForensicsComponent>(target);
-        var changed = false;
         if (_inventory.TryGetSlotEntity(user, "gloves", out var gloves))
         {
             if (_fiberQuery.TryComp(gloves, out var fiber) && !string.IsNullOrEmpty(fiber.FiberMaterial))
-                changed |= component.Fibers.Add(GetFiberText(fiber));
+            {
+                if (component.Fibers.Add(GetFiberText(fiber)))
+                    DirtyField(target, component, nameof(ForensicsComponent.Fibers));
+            }
         }
 
-        if (_fingerprintQuery.TryComp(user, out var fingerprint) && CanAccessFingerprint(user, out _))
-            changed |= component.Fingerprints.Add(fingerprint.Fingerprint ?? "");
-
-        if (changed)
-            Dirty(target, component);
+        if (_fingerprintQuery.TryComp(user, out var fingerprint)
+            && fingerprint.Fingerprint is not null
+            && CanAccessFingerprint(user, out _))
+        {
+            if (component.Fingerprints.Add(fingerprint.Fingerprint))
+                DirtyField(target, component, nameof(ForensicsComponent.Fingerprints));
+        }
     }
 
     #region PublicAPI
@@ -381,7 +378,7 @@ public sealed partial class ForensicsSystem : EntitySystem
         recipientComp.CanDnaBeCleaned = canDnaBeCleaned;
 
         if (recipientComp.DNAs.Add(donorComp.DNA))
-            Dirty(recipient, recipientComp);
+            DirtyField(recipient, recipientComp, nameof(ForensicsComponent.DNAs));
     }
 
     /// <summary>
