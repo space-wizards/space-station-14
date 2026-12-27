@@ -8,7 +8,7 @@ using Content.Shared.Anomaly.Effects.Components;
 namespace Content.Server.Anomaly.Effects;
 
 /// <summary>
-/// This handles logic and events relating to <see cref="GravityAnomalyComponent"/> and <seealso cref="AnomalySystem"/>
+/// This handles logic and events relating to <see cref="GravityAnomalyComponent"/> and <seealso cref="ServerAnomalySystem"/>
 /// </summary>
 public sealed partial class GravityAnomalySystem : SharedGravityAnomalySystem
 {

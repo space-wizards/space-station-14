@@ -23,9 +23,9 @@
   id: PairedChopsticks
   description: You should probably separate them.
   components:
-  - type: SpawnItemsOnUse
-    items:
-      - id: ChopSticks
+  - type: SpawnTableOnUse
+    table:
+      id: ChopSticks
     sound:
       path: /Audio/Effects/chopstickbreak.ogg
   - type: Sprite

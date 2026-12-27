@@ -1,6 +1,7 @@
 using System.Linq;
 using Content.Shared.Atmos;
 using Content.Shared.Botany.Components;
+using Content.Shared.Botany.Events;
 using Content.Shared.Botany.Traits.Components;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.EntityEffects;
@@ -48,16 +49,45 @@ public sealed partial class PlantMutationSystem : EntitySystem
                 var odds = mutation.BaseOdds * severity - triggers;
                 triggers++;
                 if (Random(Math.Min(odds, 1.0f)))
-                {
-                    if (mutation.AppliesToPlant)
-                        _entityEffects.TryApplyEffect(ent, mutation.Effect);
-
-                    // Stat adjustments do not persist by being an attached effect, they just change the stat.
-                    if (mutation.Persists && ent.Comp.Mutations.All(m => m.Name != mutation.Name))
-                        ent.Comp.Mutations.Add(mutation);
-                }
+                    TryAddMutation(ent, mutation, false);
             }
         }
+
+        var ev = new PlantMutationsChangedEvent(ent.Owner);
+        RaiseLocalEvent(ref ev);
+    }
+
+    /// <summary>
+    /// Adds a specific mutation to a plant, applying its immediate plant effect and preventing duplicates.
+    /// </summary>
+    /// <returns>True if the mutation was applied.</returns>
+    [PublicAPI]
+    public bool TryAddMutation(Entity<PlantComponent?> ent, RandomPlantMutation mutation, bool raiseMutationChangedEvent = true)
+    {
+        if (!Resolve(ent, ref ent.Comp, false))
+            return false;
+
+        // If we already have the mutation don't apply it twice
+        if (mutation.Persists && ent.Comp.Mutations.Any(existingMutation => existingMutation.Name == mutation.Name))
+            return false;
+
+        ApplyMutation((ent, ent.Comp), mutation);
+        if (raiseMutationChangedEvent)
+        {
+            var ev = new PlantMutationsChangedEvent(ent.Owner);
+            RaiseLocalEvent(ref ev);
+        }
+        return true;
+    }
+
+    private void ApplyMutation(Entity<PlantComponent> ent, RandomPlantMutation mutation)
+    {
+        if (mutation.AppliesToPlant)
+            _entityEffects.TryApplyEffect(ent, mutation.Effect);
+
+        // Stat adjustments do not persist by being an attached effect, they just change the stat.
+        if (mutation.Persists)
+            ent.Comp.Mutations.Add(mutation);
     }
 
     /// <summary>
@@ -86,6 +116,7 @@ public sealed partial class PlantMutationSystem : EntitySystem
         _botany.DeletePlantSnapshot(snapshot);
 
         ChemicalsSpeciesChange(newPlantUid, newPlantProto);
+        PlantSpeciesChange(newPlantUid, newPlantProto);
 
         if (_plant.TryGetTray(oldPlant.Owner, out var trayEnt))
             _plantTray.PlantingPlantInTray(trayEnt.AsNullable(), newPlantUid);
@@ -93,6 +124,8 @@ public sealed partial class PlantMutationSystem : EntitySystem
             _plant.PlantingPlant(newPlantUid);
 
         _plant.ForceUpdate(newPlantUid);
+        var ev = new PlantSpeciesChangedEvent(oldPlant.Owner, newPlantUid, newPlantProto);
+        RaiseLocalEvent(ref ev);
         QueueDel(oldPlant);
     }
 
@@ -122,6 +155,23 @@ public sealed partial class PlantMutationSystem : EntitySystem
     }
 
     /// <summary>
+    /// Copies information from the PlantComponent on a prototype over to a given plant.
+    /// </summary>
+    /// <remarks>
+    /// <see cref="PlantComponent.GrowthStages"/> must stay true for the given plant.
+    /// TODO: better support excluding fields depending on clone context.
+    /// </remarks>
+    private void PlantSpeciesChange(EntityUid plantUid, EntProtoId plantProto)
+    {
+        if (!_botany.TryGetPlantComponent<PlantComponent>(null, plantProto, out var newSpecies)
+            || !_plantQuery.TryComp(plantUid, out var plant))
+            return;
+
+        plant.GrowthStages = newSpecies.GrowthStages;
+        DirtyField(plantUid, plant, nameof(PlantComponent.GrowthStages));
+    }
+
+    /// <summary>
     /// Combines mutations from the pollen and target plants.
     /// </summary>
     [PublicAPI]
@@ -135,15 +185,6 @@ public sealed partial class PlantMutationSystem : EntitySystem
         // For the list of mutation effects on both plants, use a 50% chance to pick each one.
         // Union all of the chosen mutations into one list, and pick ones with a Distinct (unique) name.
         targetCore.Mutations = targetCore.Mutations.Where(_ => Random(0.5f)).Union(pollenCore.Mutations.Where(_ => Random(0.5f))).DistinctBy(m => m.Name).ToList();
-
-        // Hybrids have a high chance of being seedless. Balances very
-        // effective hybrid crossings.
-        if (pollenProtoId != null
-            && pollenProtoId != MetaData(targetPlant).EntityPrototype?.ID
-            && Random(0.7f))
-        {
-            EnsureComp<PlantTraitSeedlessComponent>(targetPlant);
-        }
     }
 
     /// <summary>
@@ -257,9 +298,21 @@ public sealed partial class PlantMutationSystem : EntitySystem
     [PublicAPI]
     public void CrossTrait(EntityUid val, EntityUid pollenData)
     {
-        foreach (var component in AllComps(pollenData))
+        foreach (var component in AllComps<PlantTraitsComponent>(val))
         {
-            if (component is not PlantTraitsComponent)
+            if (component.PollinationProtected)
+                continue;
+
+            if (HasComp(pollenData, component.GetType()))
+                continue;
+
+            if (Random(0.5f))
+                RemComp(val, component);
+        }
+
+        foreach (var component in AllComps<PlantTraitsComponent>(pollenData))
+        {
+            if (component.PollinationProtected)
                 continue;
 
             if (HasComp(val, component.GetType()))
