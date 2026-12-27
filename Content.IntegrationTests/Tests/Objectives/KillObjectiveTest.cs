@@ -103,7 +103,6 @@ public sealed class KillObjectiveTest : GameTest
     {
         await CreateTestMap();
 
-
         await Server.WaitAssertion(() =>
         {
 
