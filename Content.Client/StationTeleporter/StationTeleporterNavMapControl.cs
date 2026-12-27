@@ -17,8 +17,8 @@ public sealed partial class StationTeleporterNavMapControl : NavMapControl
         MaxSelectableDistance = 30f;
 
         WallColor = new Color(32, 96, 128);
-        TileColor = new Color(12, 50, 69);
-        BackgroundColor = Color.FromSrgb(TileColor.WithAlpha(BackgroundOpacity));
+        TileColor = new Color(1, 8, 15);
+        BackgroundColor = TileColor.WithAlpha(BackgroundOpacity);
 
         PostWallDrawingAction += DrawAllTeleporterLinks;
     }

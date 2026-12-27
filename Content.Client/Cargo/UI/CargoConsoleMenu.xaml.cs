@@ -239,7 +239,7 @@ namespace Content.Client.Cargo.UI
                         Text = Loc.GetString(
                             "cargo-console-menu-order-row-title",
                             ("productName", productName),
-                            ("orderAmount", order.OrderQuantity),
+                            ("orderAmount", order.GetUnfulfilledAmount()),
                             ("orderPrice", productProto.Cost))
                     },
 
