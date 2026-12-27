@@ -257,9 +257,9 @@
   - type: Sprite
     sprite: Objects/Storage/penbox.rsi
     state: e_dagger
-  - type: SpawnItemsOnUse
-    items:
-    - id: EnergyDagger
+  - type: SpawnTableOnUse
+    table:
+      id: EnergyDagger
     sound:
       path: /Audio/Effects/unwrap.ogg
 

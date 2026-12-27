@@ -75,5 +75,23 @@ public sealed partial class ShuttleComponent : Component
     /// </summary>
     [DataField]
     public TimeSpan? FTLCooldownOverride = null;
-}
 
+    /// <summary>
+    /// If true, the shuttle wont damage other grids during collisions
+    /// </summary>
+    [DataField]
+    public bool Harmless = false;
+
+    /// <summary>
+    /// If true, the shuttle is immune to grid collisions
+    /// </summary>
+    [DataField]
+    public bool Invulnerable = false;
+
+
+    /// <summary>
+    /// On grid collisions (even those rendered harmless by Harmless/Invulnerable), past certain speeds, entities will be pushed by the deceleration's strength. Higher is stronger, 0f makes shoves never happen.
+    /// </summary>
+    [DataField]
+    public float CollisionShoveFactor = 1f;
+}

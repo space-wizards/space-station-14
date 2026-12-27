@@ -63,6 +63,10 @@
     damage:
       types:
         Blunt: 0
+  - type: ExaminableSolution
+    solution: food
+    examinableWhileClosed: false
+    heldOnly: true
   - type: Tag
     tags:
     - Ingredient
@@ -325,6 +329,10 @@
         Quantity: 50
   - type: Edible
     edible: Drink # slurping sounds!
+  - type: Openable
+    sound:
+      collection: pop
+    closeable: true
 
 - type: entity
   parent: ReagentPacketBase # TODO Move to condiments.yml and parent off of BaseFoodCondimentBottle
@@ -349,6 +357,10 @@
       reagents:
       - ReagentId: Mayo
         Quantity: 50
+  - type: Openable
+    closeable: true
+  - type: FitsInDispenser # chemistry joke. Using plastic mayo or peanut butter jars is a common and hilarious thing in rl chemistry because some acids eat glass but not plastic.
+    solution: food
   - type: Tag
     tags:
     - Ingredient
@@ -551,6 +563,8 @@
     - cotton
   - type: Sprite
     state: cotton-dough
+  - type: Edible
+    requiresSpecialDigestion: true
   - type: ToolRefinable
     refineResult:
     - id: FoodDoughCottonSlice
@@ -582,6 +596,8 @@
     - cotton
   - type: Sprite
     state: cotton-dough-slice
+  - type: Edible
+    requiresSpecialDigestion: true
   - type: Tag
     tags:
     - ClothMade
@@ -610,6 +626,8 @@
     - cotton
   - type: Sprite
     state: cotton-dough-rope
+  - type: Edible
+    requiresSpecialDigestion: true
   - type: Construction
     graph: DoughRopeCotton
     node: rolled
@@ -682,6 +700,8 @@
     - 0,0,2,1
   - type: Sprite
     state: cotton-dough-flat
+  - type: Edible
+    requiresSpecialDigestion: true
   - type: Construction
     graph: CottonPizza
     node: flat
@@ -962,6 +982,10 @@
     tags:
     - Ingredient
     - Slice
+  - type: FoodSequenceElement
+    entries:
+      Burger: TofuBurger
+      Taco: Tofu
 
 - type: entity
   name: burned mess
@@ -1049,6 +1073,8 @@
     - 0,0,1,0
     - 0,1,0,1
     storedOffset: -2,-4
+  - type: Edible
+    requiresSpecialDigestion: true
   - type: FlavorProfile
     flavors:
     - dough

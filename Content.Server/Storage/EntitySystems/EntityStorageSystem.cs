@@ -1,8 +1,6 @@
 using Content.Server.Atmos.EntitySystems;
-using Content.Server.Body.Systems;
 using Content.Server.Construction;
 using Content.Server.Construction.Components;
-using Content.Shared.Atmos;
 using Content.Shared.Storage.Components;
 using Content.Shared.Storage.EntitySystems;
 using Robust.Server.GameObjects;
@@ -14,22 +12,13 @@ public sealed partial class EntityStorageSystem : SharedEntityStorageSystem
 {
     [Dependency] private ConstructionSystem _construction = default!;
     [Dependency] private AtmosphereSystem _atmos = default!;
+    [Dependency] private ContainerAirSystem _containerAir = default!;
     [Dependency] private MapSystem _mapSystem = default!;
 
-    public override void Initialize()
-    {
-        base.Initialize();
-
-        SubscribeLocalEvent<EntityStorageComponent, MapInitEvent>(OnMapInit);
-
-        SubscribeLocalEvent<InsideEntityStorageComponent, InhaleLocationEvent>(OnInsideInhale);
-        SubscribeLocalEvent<InsideEntityStorageComponent, ExhaleLocationEvent>(OnInsideExhale);
-        SubscribeLocalEvent<InsideEntityStorageComponent, AtmosExposedGetAirEvent>(OnInsideExposed);
-    }
-
+    [SubscribeLocalEvent]
     private void OnMapInit(EntityUid uid, EntityStorageComponent component, MapInitEvent args)
     {
-        if (!component.Open && component.Air.TotalMoles == 0)
+        if (!component.Open && _containerAir.TryGetAir(uid, out var air) && air.TotalMoles == 0)
         {
             // If we're closed on spawn and have no air already saved, we need to pull some air into our environment from where we spawned,
             // so that we have -something-. For example, if you bought an animal crate or something.
@@ -47,28 +36,28 @@ public sealed partial class EntityStorageSystem : SharedEntityStorageSystem
 
     protected override void TakeGas(EntityUid uid, EntityStorageComponent component)
     {
-        if (!component.Airtight)
+        if (!_containerAir.TryGetAirtightAir(uid, out var air))
             return;
 
         var tile = GetOffsetTileRef(uid, component);
 
         if (tile != null && _atmos.GetTileMixture(tile.Value.GridUid, null, tile.Value.GridIndices, true) is { } environment)
         {
-            _atmos.Merge(component.Air, environment.RemoveVolume(component.Air.Volume));
+            _atmos.Merge(air, environment.RemoveVolume(air.Volume));
         }
     }
 
     public override void ReleaseGas(EntityUid uid, EntityStorageComponent component)
     {
-        if (!component.Airtight)
+        if (!_containerAir.TryGetAirtightAir(uid, out var air))
             return;
 
         var tile = GetOffsetTileRef(uid, component);
 
         if (tile != null && _atmos.GetTileMixture(tile.Value.GridUid, null, tile.Value.GridIndices, true) is { } environment)
         {
-            _atmos.Merge(environment, component.Air);
-            component.Air.Clear();
+            _atmos.Merge(environment, air);
+            air.Clear();
         }
     }
 
@@ -83,40 +72,4 @@ public sealed partial class EntityStorageSystem : SharedEntityStorageSystem
 
         return null;
     }
-
-    #region Gas mix event handlers
-
-    private void OnInsideInhale(EntityUid uid, InsideEntityStorageComponent component, InhaleLocationEvent args)
-    {
-        if (TryComp<EntityStorageComponent>(component.Storage, out var storage) && storage.Airtight)
-        {
-            args.Gas = storage.Air;
-        }
-    }
-
-    private void OnInsideExhale(EntityUid uid, InsideEntityStorageComponent component, ExhaleLocationEvent args)
-    {
-        if (TryComp<EntityStorageComponent>(component.Storage, out var storage) && storage.Airtight)
-        {
-            args.Gas = storage.Air;
-        }
-    }
-
-    private void OnInsideExposed(EntityUid uid, InsideEntityStorageComponent component, ref AtmosExposedGetAirEvent args)
-    {
-        if (args.Handled)
-            return;
-
-        if (TryComp<EntityStorageComponent>(component.Storage, out var storage))
-        {
-            if (!storage.Airtight)
-                return;
-
-            args.Gas = storage.Air;
-        }
-
-        args.Handled = true;
-    }
-
-    #endregion
 }

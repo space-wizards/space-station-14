@@ -81,12 +81,23 @@
           key: "enum.MechAssemblyVisuals.State"
           data: 8
 
-      - tool: Honking
+      - tag: LightBulb
+        name: construction-graph-tag-light-bulb
+        icon:
+          sprite: Objects/Power/light_bulb.rsi
+          state: normal
         doAfter: 1
         completed:
         - !type:VisualizerDataInt
           key: "enum.MechAssemblyVisuals.State"
           data: 9
+
+      - tool: Honking
+        doAfter: 1
+        completed:
+        - !type:VisualizerDataInt
+          key: "enum.MechAssemblyVisuals.State"
+          data: 10
 
       - tag: ClownMask
         icon:
@@ -97,7 +108,7 @@
         completed:
         - !type:VisualizerDataInt
           key: "enum.MechAssemblyVisuals.State"
-          data: 10
+          data: 11
 
       - tag: ClownShoes
         icon:
@@ -108,7 +119,7 @@
         completed:
         - !type:VisualizerDataInt
           key: "enum.MechAssemblyVisuals.State"
-          data: 11
+          data: 12
 
       - tool: Honking
         doAfter: 1

@@ -3,6 +3,7 @@ using Content.Shared.DoAfter;
 using Content.Shared.Examine;
 using Content.Shared.Foldable;
 using Content.Shared.Interaction;
+using Content.Shared.NameIdentifier;
 using Content.Shared.Popups;
 using Content.Shared.Stacks;
 using Content.Shared.Verbs;
@@ -47,13 +48,19 @@ public abstract partial class SharedFultonSystem : EntitySystem
         SubscribeLocalEvent<FultonedComponent, EntGotInsertedIntoContainerMessage>(OnFultonContainerInserted);
 
         SubscribeLocalEvent<FultonComponent, AfterInteractEvent>(OnFultonInteract);
-
+        SubscribeLocalEvent<FultonComponent, ExaminedEvent>(OnFultonExamine);
         SubscribeLocalEvent<FultonComponent, StackSplitEvent>(OnFultonSplit);
     }
 
     private void OnFultonContainerInserted(EntityUid uid, FultonedComponent component, EntGotInsertedIntoContainerMessage args)
     {
         RemCompDeferred<FultonedComponent>(uid);
+    }
+
+        private void OnFultonExamine(EntityUid uid, FultonComponent component, ExaminedEvent args)
+    {
+        if (TryComp<NameIdentifierComponent>(component.Beacon, out var nameIdentifier))
+            args.PushText(Loc.GetString("fulton-stack-examine", ("beacon", nameIdentifier.FullIdentifier)));
     }
 
     private void OnFultonedExamine(EntityUid uid, FultonedComponent component, ExaminedEvent args)
@@ -137,13 +144,13 @@ public abstract partial class SharedFultonSystem : EntitySystem
 
         if (!CanApplyFulton(args.Target.Value, component))
         {
-            _popup.PopupEntity(Loc.GetString("fulton-invalid"), uid, uid);
+            _popup.PopupEntity(Loc.GetString("fulton-invalid"), uid, args.User);
             return;
         }
 
         if (HasComp<FultonedComponent>(args.Target))
         {
-            _popup.PopupEntity(Loc.GetString("fulton-fultoned"), uid, uid);
+            _popup.PopupEntity(Loc.GetString("fulton-fultoned"), uid, args.User);
             return;
         }
 

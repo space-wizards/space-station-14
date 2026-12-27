@@ -123,7 +123,7 @@
     projectileSpeed: 15
     fireRate: 1.5
     soundGunshot:
-      path: /Audio/Weapons/Guns/Gunshots/taser2.ogg
+      path: /Audio/Weapons/Guns/Gunshots/laser.ogg
   - type: BatteryAmmoProvider
     proto: BulletEnergyTurretLaser
     fireCost: 100

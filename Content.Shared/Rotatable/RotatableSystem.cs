@@ -121,7 +121,7 @@ public sealed partial class RotatableSystem : EntitySystem
         var newTransform = Comp<TransformComponent>(entity);
         _transform.SetLocalRotation(entity, oldTransform.LocalRotation);
         _transform.Unanchor(entity, newTransform);
-        PredictedDel(uid);
+        Del(uid);
     }
 
     private bool HandleRotateObjectClockwise(ICommonSession? playerSession, EntityCoordinates coordinates, EntityUid entity)

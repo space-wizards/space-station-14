@@ -1,0 +1,133 @@
+# Biodegrade
+- type: listing
+  id: ChangelingBiodegrade
+  name: changeling-catalog-biodegrade-name
+  description: changeling-catalog-biodegrade-desc
+  icon: { sprite: /Textures/Interface/Actions/changeling2.rsi, state: biodegrade }
+  applyToMob: true
+  cost:
+    ChangelingDNA: 10
+  categories:
+  - ChangelingStoreUtility
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+  productAction: ActionChangelingBiodegrade
+
+# Last Resort
+- type: listing
+  id: ChangelingLastResort
+  name: changeling-catalog-last-resort-name
+  description: changeling-catalog-last-resort-desc
+  applyToMob: true
+  cost:
+    ChangelingDNA: 20
+  categories:
+  - ChangelingStoreUtility
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+  - !type:BuyerChangelingIdentityCountCondition
+    requireDevour: true
+    count: 1
+    lock: true
+  productAction: ActionChangelingLastResort
+
+# Night Vision
+- type: listing
+  id: ChangelingNightVision
+  name: changeling-catalog-night-vision-name
+  description: changeling-catalog-night-vision-desc
+  icon: { sprite: /Textures/Interface/Actions/changeling2.rsi, state: nv_on }
+  applyToMob: true
+  cost:
+    ChangelingDNA: 5
+  categories:
+  - ChangelingStoreUtility
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+  productComponents: ChangelingNightVisionDummy
+
+# Fleshtomb
+- type: listing
+  id: ChangelingFleshtomb
+  name: changeling-catalog-fleshtomb-name
+  description: changeling-catalog-fleshtomb-desc
+  applyToMob: true
+  cost:
+    ChangelingDNA: 5
+  categories:
+  - ChangelingStoreUtility
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+  productAction: ActionChangelingFleshtomb
+
+# Rapid Recovery
+- type: listing
+  id: ChangelingRapidRecovery
+  name: changeling-catalog-rapid-recovery-name
+  description: changeling-catalog-rapid-recovery-desc
+  applyToMob: true
+  cost:
+    ChangelingDNA: 10
+  categories:
+  - ChangelingStoreUtility
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+  productAction: ActionChangelingRapidRecovery
+  productUpgradeId: ChangelingRapidRecoveryII
+
+- type: listing
+  id: ChangelingRapidRecoveryII
+  name: changeling-catalog-rapid-recovery-tier-2-name
+  description: changeling-catalog-rapid-recovery-tier-2-desc
+  icon: { sprite: /Textures/Interface/Actions/changeling2.rsi, state: fleshmend }
+  applyToMob: true
+  cost:
+    ChangelingDNA: 10
+  categories:
+  - ChangelingStoreUtility
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+  - !type:BuyBeforeCondition
+    whitelist:
+    - ChangelingRapidRecovery
+  productUpgradeId: ChangelingRapidRecoveryIII
+
+- type: listing
+  id: ChangelingRapidRecoveryIII
+  name: changeling-catalog-rapid-recovery-tier-3-name
+  description: changeling-catalog-rapid-recovery-tier-3-desc
+  icon: { sprite: /Textures/Interface/Actions/changeling2.rsi, state: fleshmend }
+  applyToMob: true
+  cost:
+    ChangelingDNA: 5
+  categories:
+  - ChangelingStoreUtility
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+  - !type:BuyBeforeCondition
+    whitelist:
+    - ChangelingRapidRecoveryII
+  productUpgradeId: ChangelingRapidRecoveryIII
+
+# Health Sense
+- type: listing
+  id: ChangelingHealthSense # Trust the space humanoid-devouring alien to be your doctor, it will end well.
+  name: changeling-catalog-health-sense-name
+  description: changeling-catalog-health-sense-desc
+  icon: { sprite: /Textures/Interface/Actions/changeling2.rsi, state: health_sense }
+  applyToMob: true
+  cost:
+    ChangelingDNA: 5
+  categories:
+  - ChangelingStoreUtility
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+  productComponents: ChangelingHealthSenseDummy

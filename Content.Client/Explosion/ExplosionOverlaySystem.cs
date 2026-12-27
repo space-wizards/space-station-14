@@ -8,8 +8,8 @@ using Robust.Shared.Graphics.RSI;
 namespace Content.Client.Explosion;
 
 /// <summary>
-///     This system is responsible for showing the client-side explosion effects (light source & fire-overlay). The
-///     fire overlay code is just a bastardized version of the atmos plasma fire overlay and uses the same texture.
+/// This system is responsible for showing the client-side explosion effects (light source & fire-overlay). The
+/// fire overlay code is just a bastardized version of the atmos plasma fire overlay and uses the same texture.
 /// </summary>
 public sealed partial class ExplosionOverlaySystem : EntitySystem
 {
@@ -19,65 +19,82 @@ public sealed partial class ExplosionOverlaySystem : EntitySystem
     [Dependency] private SharedMapSystem _mapSystem = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
 
+    /// <inheritdoc/>
     public override void Initialize()
     {
         base.Initialize();
 
-        SubscribeLocalEvent<ExplosionVisualsComponent, ComponentInit>(OnExplosionInit);
-        SubscribeLocalEvent<ExplosionVisualsComponent, ComponentRemove>(OnCompRemove);
-        SubscribeLocalEvent<ExplosionVisualsComponent, ComponentHandleState>(OnExplosionHandleState);
         _overlayMan.AddOverlay(new ExplosionOverlay(_appearance));
     }
 
-    private void OnExplosionHandleState(EntityUid uid, ExplosionVisualsComponent component, ref ComponentHandleState args)
+    /// <summary>
+    /// Handles updating the visual state of the explosion by updating the list of tiles and the explosion parameters.
+    /// </summary>
+    /// <param name="ent">Ent with a <see cref="ExplosionVisualsComponent"/></param>
+    /// <param name="args"><see cref="ComponentHandleState"/> event arguments.</param>
+    [SubscribeLocalEvent]
+    private void OnExplosionHandleState(Entity<ExplosionVisualsComponent> ent, ref ComponentHandleState args)
     {
         if (args.Current is not ExplosionVisualsState state)
             return;
 
-        component.Epicenter = state.Epicenter;
-        component.SpaceTiles = state.SpaceTiles;
-        component.Tiles.Clear();
+        ent.Comp.Epicenter = state.Epicenter;
+        ent.Comp.SpaceTiles = state.SpaceTiles;
+        ent.Comp.Tiles.Clear();
 
         foreach (var (nent, data) in state.Tiles)
         {
-            component.Tiles[GetEntity(nent)] = data;
+            ent.Comp.Tiles[GetEntity(nent)] = data;
         }
 
-        component.Intensity = state.Intensity;
-        component.ExplosionType = state.ExplosionType;
-        component.SpaceMatrix = state.SpaceMatrix;
-        component.SpaceTileSize = state.SpaceTileSize;
+        ent.Comp.Intensity = state.Intensity;
+        ent.Comp.ExplosionType = state.ExplosionType;
+        ent.Comp.SpaceMatrix = state.SpaceMatrix;
+        ent.Comp.SpaceTileSize = state.SpaceTileSize;
     }
 
-    private void OnCompRemove(EntityUid uid, ExplosionVisualsComponent component, ComponentRemove args)
+    /// <summary>
+    /// Called when the <see cref="ExplosionVisualsComponent"/> is shutting down.
+    /// Deletes the explosion light effect.
+    /// </summary>
+    /// <param name="ent">Ent with a <see cref="ExplosionVisualsComponent"/></param>
+    /// <param name="args"><see cref="ComponentShutdown"/> event arguments.</param>
+    [SubscribeLocalEvent]
+    private void OnCompShutdown(Entity<ExplosionVisualsComponent> ent, ref ComponentShutdown args)
     {
-        if (TryComp(uid, out ExplosionVisualsTexturesComponent? textures) && !Deleted(textures.LightEntity))
+        if (TryComp(ent, out ExplosionVisualsTexturesComponent? textures) && !Deleted(textures.LightEntity))
             QueueDel(textures.LightEntity);
     }
 
-    private void OnExplosionInit(EntityUid uid, ExplosionVisualsComponent component, ComponentInit args)
+    /// <summary>
+    /// Called when the explosion visuals are started up.
+    /// Sets up the light source and textures for the explosion effect.
+    /// </summary>
+    /// <param name="ent">Ent with a <see cref="ExplosionVisualsComponent"/></param>
+    /// <param name="args"><see cref="ComponentStartup"/> event arguments.</param>
+    [SubscribeLocalEvent]
+    private void OnExplosionInit(Entity<ExplosionVisualsComponent> ent, ref ComponentStartup args)
     {
-        EnsureComp<ExplosionVisualsTexturesComponent>(uid);
+        EnsureComp<ExplosionVisualsTexturesComponent>(ent);
 
-        if (!ProtoMan.TryIndex(component.ExplosionType, out ExplosionPrototype? type) ||
-            !TryComp(uid, out ExplosionVisualsTexturesComponent? textures))
+        if (!ProtoMan.TryIndex(ent.Comp.ExplosionType, out ExplosionPrototype? type) ||
+            !TryComp(ent, out ExplosionVisualsTexturesComponent? textures))
         {
             return;
         }
 
         // Map may have been deleted.
-        if (_mapSystem.MapExists(component.Epicenter.MapId))
+        if (_mapSystem.MapExists(ent.Comp.Epicenter.MapId))
         {
             // spawn in a client-side light source at the epicenter
-            var lightEntity = Spawn("ExplosionLight", component.Epicenter);
+            var lightEntity = Spawn("ExplosionLight", ent.Comp.Epicenter);
             var light = _lights.EnsureLight(lightEntity);
 
-            _lights.SetRadius(lightEntity, component.Intensity.Count, light);
-            _lights.SetEnergy(lightEntity, component.Intensity.Count, light);
+            _lights.SetRadius(lightEntity, ent.Comp.Intensity.Count, light);
+            _lights.SetEnergy(lightEntity, ent.Comp.Intensity.Count, light);
             _lights.SetColor(lightEntity, type.LightColor, light);
             textures.LightEntity = lightEntity;
         }
-
 
         textures.FireColor = type.FireColor;
         textures.IntensityPerState = type.IntensityPerState;
@@ -91,6 +108,7 @@ public sealed partial class ExplosionOverlaySystem : EntitySystem
         }
     }
 
+    /// <inheritdoc/>
     public override void Shutdown()
     {
         base.Shutdown();
