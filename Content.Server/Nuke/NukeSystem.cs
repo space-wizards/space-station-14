@@ -707,4 +707,3 @@ public sealed class NukeRemovedEvent(EntityUid removedNuke) : EntityEventArgs
 {
     public EntityUid RemovedNuke = removedNuke;
 }
-
