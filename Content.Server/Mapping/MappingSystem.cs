@@ -1,4 +1,3 @@
-using System.IO;
 using Content.Shared.CCVar;
 using Robust.Shared.Configuration;
 using Robust.Shared.ContentPack;
@@ -59,7 +58,7 @@ public sealed partial class MappingSystem : EntitySystem
 
 			autoSave.NextSaveTime = _timing.RealTime + TimeSpan.FromSeconds(_cfg.GetCVar(CCVars.AutosaveInterval));
 
-			var saveDir = new ResPath(Path.Combine(_cfg.GetCVar(CCVars.AutosaveDirectory), autoSave.FileName).Replace(Path.DirectorySeparatorChar, '/'));
+			var saveDir = new ResPath(_cfg.GetCVar(CCVars.AutosaveDirectory)) / autoSave.FileName;
             _resMan.UserData.CreateDir(saveDir.ToRootedPath());
 
             var path = saveDir / new ResPath($"{DateTime.Now:yyyy-M-dd_HH.mm.ss}-AUTO.yml");
@@ -115,7 +114,7 @@ public sealed partial class MappingSystem : EntitySystem
 		}
 
 		var comp = EnsureComp<AutoSaveComponent>(uid);
-		comp.FileName = Path.GetFileName(path ?? string.Empty);
+		comp.FileName = new ResPath(path ?? string.Empty);
 		comp.NextSaveTime = _timing.RealTime + TimeSpan.FromSeconds(_cfg.GetCVar(CCVars.AutosaveInterval));
 
         Log.Info($"Enabled autosaving for map (or grid) {ToPrettyString(uid)} into path {path}. Next save in {ReadableTimeLeft((uid, comp))} seconds.");

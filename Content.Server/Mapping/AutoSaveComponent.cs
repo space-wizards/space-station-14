@@ -1,4 +1,5 @@
 using Content.Shared.CCVar;
+using Robust.Shared.Utility;
 
 namespace Content.Server.Mapping;
 
@@ -15,12 +16,12 @@ public sealed partial class AutoSaveComponent : Component
     /// <remarks>
     /// Since it stores real time and not simulation time, it runs out of sync with simulation.
     /// </remarks>
-    [DataField]
+    [ViewVariables]
     public TimeSpan NextSaveTime;
 
     /// <summary>
     /// Folder path in which this map will be saved.
     /// </summary>
-    [DataField]
-    public string FileName = string.Empty;
+    [ViewVariables]
+    public ResPath FileName = ResPath.Empty;
 }
