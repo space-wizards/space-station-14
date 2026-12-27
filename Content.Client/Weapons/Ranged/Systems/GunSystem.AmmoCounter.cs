@@ -192,6 +192,7 @@ public sealed partial class GunSystem
 
         public ChamberMagazineStatusControl()
         {
+            var loc = IoCManager.Resolve<ILocalizationManager>();
             MinHeight = 15;
             HorizontalExpand = true;
             VerticalAlignment = Control.VAlignment.Center;
@@ -215,10 +216,10 @@ public sealed partial class GunSystem
                             }),
                             (_noMagazineLabel = new Label
                             {
-                                Text = "No Magazine!",
-                                StyleClasses = {StyleClass.ItemStatus}
-                            })
-                        }
+                                Text = loc.GetString("gun-magazine-no-magazine"),
+                                StyleClasses = {StyleClass.ItemStatus},
+                            }),
+                        },
                     },
                     new BoxContainer
                     {

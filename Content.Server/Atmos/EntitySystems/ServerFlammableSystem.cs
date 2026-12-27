@@ -368,10 +368,7 @@ public sealed partial class ServerFlammableSystem : FlammableSystem
 
             if (flammable.FireStacks > 0)
             {
-                var air = _atmosphereSystem.GetContainingMixture(uid);
-
-                // If we're in an oxygenless environment, put the fire out.
-                if (air == null || air.GetMoles(Gas.Oxygen) < 1f)
+                if (!HasOxygen((uid, flammable)))
                 {
                     TryExtinguish((uid, flammable));
                     continue;
@@ -398,5 +395,11 @@ public sealed partial class ServerFlammableSystem : FlammableSystem
                 TryExtinguish((uid, flammable));
             }
         }
+    }
+
+    protected override bool HasOxygen(Entity<FlammableComponent?> ent)
+    {
+        var air = _atmosphereSystem.GetContainingMixture(ent.Owner);
+        return air is not null && air.GetMoles(Gas.Oxygen) >= 1f;
     }
 }

@@ -44,7 +44,7 @@ cargo-console-order-not-allowed = Access not allowed
 cargo-console-station-not-found = No available station
 cargo-console-invalid-product = Invalid product ID
 cargo-console-too-many = Too many approved orders
-cargo-console-insufficient-funds = Insufficient funds (require {$cost})
+cargo-console-insufficient-funds = Insufficient funds (short by ${$missing} of ${$cost})
 cargo-console-unlock-approved-order-broadcast = [bold]{$productName} x{$orderAmount}[/bold], which cost [bold]{$cost}[/bold], was approved by [bold]{$approver}[/bold]
 cargo-console-fund-withdraw-broadcast = [bold]{$name} withdrew {$amount} spesos from {$name1} \[{$code1}\]
 cargo-console-fund-transfer-broadcast = [bold]{$name} transferred {$amount} spesos from {$name1} \[{$code1}\] to {$name2} \[{$code2}\][/bold]
@@ -76,11 +76,11 @@ cargo-funding-alloc-console-label-code = [bold] Code [/bold]
 cargo-funding-alloc-console-label-balance = [bold] Balance [/bold]
 cargo-funding-alloc-console-label-cut = [bold] Revenue Division (%) [/bold]
 
-cargo-funding-alloc-console-label-primary-cut = Cargo's cut of funds from non-lockbox sources (%):
-cargo-funding-alloc-console-label-lockbox-cut = Cargo's cut of funds from lockbox sales (%):
+cargo-funding-alloc-console-label-primary-cut = Cargo's cut of funds from non-departmental lock box sources (%):
+cargo-funding-alloc-console-label-lockbox-cut = Cargo's cut of funds from departmental lock box sales (%):
 
-cargo-funding-alloc-console-label-help-non-adjustible = Cargo receives {$percent}% of profits from non-lockbox sales. The rest is split as specified below:
-cargo-funding-alloc-console-label-help-adjustible = Remaining funds from non-lockbox sources are distributed as specified below:
+cargo-funding-alloc-console-label-help-non-adjustible = Cargo receives {$percent}% of profits from non-departmental lock box sales. The rest is split as specified below:
+cargo-funding-alloc-console-label-help-adjustible = Remaining funds from non-departmental lock box sources are distributed as specified below:
 cargo-funding-alloc-console-button-save = Save Changes
 cargo-funding-alloc-console-label-save-fail = [bold]Revenue Divisions Invalid![/bold] [color=red]({$pos ->
     [1] +
