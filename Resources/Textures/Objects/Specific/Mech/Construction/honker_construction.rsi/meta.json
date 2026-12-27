@@ -1,0 +1,89 @@
+{
+    "copyright": "Taken from CitadelRP at https://github.com/citadel-station/citadel-rp/commit/1bf7bd0c2d8933b90c41cdf121e133ca697f6d67",
+    "license": "CC-BY-SA-3.0",
+    "version": 1,
+    "size": {
+        "x": 32,
+        "y": 32
+    },
+    "states": [
+        {
+            "name": "honker_chassis"
+        },
+        {
+            "name": "honker_harness"
+        },
+        {
+            "name": "honker_harness+o"
+        },
+        {
+            "name": "honker_head"
+        },
+        {
+            "name": "honker_head+o"
+        },
+        {
+            "name": "honker_r_arm"
+        },
+        {
+            "name": "honker_r_arm+o"
+        },
+        {
+            "name": "honker_l_arm"
+        },
+        {
+            "name": "honker_l_arm+o"
+        },
+        {
+            "name": "honker_r_leg"
+        },
+        {
+            "name": "honker_r_leg+o"
+        },
+        {
+            "name": "honker_l_leg"
+        },
+        {
+            "name": "honker_l_leg+o"
+        },
+        {
+            "name": "honker0"
+        },
+        {
+            "name": "honker1"
+        },
+        {
+            "name": "honker2"
+        },
+        {
+            "name": "honker3"
+        },
+        {
+            "name": "honker4"
+        },
+        {
+            "name": "honker5"
+        },
+        {
+            "name": "honker6"
+        },
+        {
+            "name": "honker7"
+        },
+        {
+            "name": "honker8"
+        },
+        {
+            "name": "honker9"
+        },
+        {
+            "name": "honker10"
+        },
+        {
+            "name": "honker11"
+        },
+        {
+            "name": "honker12"
+        }
+    ]
+}

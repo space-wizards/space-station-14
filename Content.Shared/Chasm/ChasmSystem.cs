@@ -6,6 +6,7 @@ using Content.Shared.Weapons.Misc;
 using Content.Shared.Whitelist;
 using JetBrains.Annotations;
 using Robust.Shared.Audio.Systems;
+using Robust.Shared.Network;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 
@@ -17,6 +18,7 @@ namespace Content.Shared.Chasm;
 public sealed partial class ChasmSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private INetManager _net = default!;
     [Dependency] private ActionBlockerSystem _blocker = default!;
     [Dependency] private EntityWhitelistSystem _whitelist = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
@@ -139,8 +141,8 @@ public sealed partial class ChasmSystem : EntitySystem
         falling.NextDeletionTime = _timing.CurTime + falling.DeletionTime;
         _blocker.UpdateCanMove(tripper);
 
-        if (playSound)
-            _audio.PlayPredicted(chasm.Comp.FallingSound, chasm, tripper);
+        if (playSound && _net.IsServer)
+            _audio.PlayPvs(chasm.Comp.FallingSound, chasm);
 
         if (playEmote && chasm.Comp.Emote is { } emote)
             _chat.TryEmoteWithChat(tripper, emote);

@@ -2,6 +2,7 @@ using Content.Shared.EntityConditions;
 using Content.Shared.EntityEffects;
 using Content.Shared.Popups;
 using Robust.Shared.GameStates;
+using Robust.Shared.Serialization;
 
 namespace Content.Shared.Actions.Components;
 
@@ -10,6 +11,7 @@ namespace Content.Shared.Actions.Components;
 /// Can optionally use entity effects to do things such as subtracting satiation.
 /// </summary>
 [RegisterComponent, NetworkedComponent, Access(typeof(ActionRequirementsSystem))]
+[AutoGenerateComponentState]
 public sealed partial class ActionRequirementsComponent : Component
 {
     /// <summary>
@@ -17,26 +19,28 @@ public sealed partial class ActionRequirementsComponent : Component
     /// Can be used, for example, to check if the performer has enough satiation.
     /// </summary>
     [DataField]
-    public Dictionary<ActionRequirementTarget, EntityCondition[]> Conditions = new ();
+    public Dictionary<ActionRequirementTarget, ActionRequirementCondition[]> Requirements = new();
 
     /// <summary>
     /// Effects to use on the related entities AFTER the action is successfully performed.
     /// Can be used, for example, to spend satiation after the action is performed.
     /// </summary>
     [DataField]
-    public Dictionary<ActionRequirementTarget, EntityEffect[]> Effects = new ();
+    public Dictionary<ActionRequirementTarget, EntityEffect[]> Effects = new();
 
     /// <summary>
     /// The text to show to the performer about why their action failed.
     /// Gets "Performer", "Target" and "Action" passed into it as identities.
+    /// This will be overridden by <see cref="ActionRequirementCondition.FailPopup"/>.
     /// </summary>
-    [DataField]
-    public LocId? FailPopup; // TODO: Conditions should return their own text for why they failed to use in popups. Then this can be optional and be made to ignore that text instead.
+    [DataField, AutoNetworkedField]
+    public LocId? FailPopup;
 
     /// <summary>
     /// The type the popup for the performer should be.
+    /// This will be overridden by <see cref="ActionRequirementCondition.FailPopupType"/>.
     /// </summary>
-    [DataField]
+    [DataField, AutoNetworkedField]
     public PopupType FailPopupType = PopupType.Small;
 }
 
@@ -67,4 +71,42 @@ public enum ActionRequirementTarget : byte
     Both = Performer | Target,
 
     // World - Maybe once conditions and effects support tile/world targeting properly.
+}
+
+/// <summary>
+/// An <see cref="EntityCondition"/> paired with the popup shown to the performer if it fails.
+/// </summary>
+[DataDefinition, Serializable, NetSerializable]
+public sealed partial class ActionRequirementCondition
+{
+    /// <summary>
+    /// The condition that must be met.
+    /// </summary>
+    [DataField(required: true)]
+    public EntityCondition Condition = default!;
+
+    /// <summary>
+    /// Popup shown to the performer if this condition fails.
+    /// Takes priority over <see cref="ActionRequirementsComponent.FailPopup"/>.
+    /// </summary>
+    [DataField]
+    public LocId? FailPopup;
+
+    /// <summary>
+    /// Popup type for <see cref="FailPopup"/>.
+    /// Falls back to <see cref="ActionRequirementsComponent.FailPopupType"/> if null.
+    /// </summary>
+    [DataField]
+    public PopupType? FailPopupType;
+
+    /// <summary>
+    /// If the condition should be checked when the action is toggled on or off.
+    /// If null, it is always checked.
+    /// </summary>
+    /// <remarks>
+    /// For example, if false, the condition is only checked when the action is currently toggled off.
+    /// And when true, the condition is only checked when the action is currently toggled on.
+    /// </remarks>
+    [DataField]
+    public bool? Toggled;
 }

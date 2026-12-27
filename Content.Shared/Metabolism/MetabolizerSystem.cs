@@ -15,6 +15,7 @@ using Content.Shared.EntityEffects.Effects.Solution;
 using Content.Shared.FixedPoint;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Random.Helpers;
+using Content.Shared.StatusEffectNew;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
@@ -33,6 +34,7 @@ public sealed partial class MetabolizerSystem : EntitySystem
     [Dependency] private EntityQuery<OrganComponent> _organQuery = default!;
     [Dependency] private EntityQuery<SolutionManagerComponent> _solutionQuery = default!;
 
+    #region Subscriptions
 
     [SubscribeLocalEvent]
     private void OnAddMetabolismInit(Entity<AddMetabolismComponent> ent, ref MapInitEvent args)
@@ -56,6 +58,29 @@ public sealed partial class MetabolizerSystem : EntitySystem
         ent.Comp.UpdateIntervalMultiplier = args.Args.Multiplier;
         Dirty(ent);
     }
+
+    [SubscribeLocalEvent]
+    private void OnStatusGetMetabolicMultiplier(Entity<RushedMetabolismStatusEffectComponent> ent, ref StatusEffectAppliedEvent args)
+    {
+        UpdateMetabolicMultiplier(args.Target);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnStatusGetMetabolicMultiplier(Entity<RushedMetabolismStatusEffectComponent> ent, ref StatusEffectRemovedEvent args)
+    {
+        UpdateMetabolicMultiplier(args.Target);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnStatusGetMetabolicMultiplier(Entity<RushedMetabolismStatusEffectComponent> ent,
+        ref StatusEffectRelayedEvent<GetMetabolicMultiplierEvent> args)
+    {
+        var arg = args.Args;
+        arg.Multiply(ent.Comp.Multiplier);
+        args.Args = arg;
+    }
+
+    #endregion
 
     public override void Update(float frameTime)
     {
@@ -126,8 +151,12 @@ public sealed partial class MetabolizerSystem : EntitySystem
         return true;
     }
 
-    private void TryMetabolizeStage(Entity<MetabolizerComponent, OrganComponent?, SolutionManagerComponent?> ent, ProtoId<MetabolismStagePrototype> stage)
+    private void TryMetabolizeStage(Entity<MetabolizerComponent, OrganComponent?, SolutionManagerComponent?> ent, ProtoId<MetabolismStagePrototype> stage, ref int reagentsProcessed)
     {
+        // Have we already processed all the reagents this organ can handle?
+        if (reagentsProcessed >= ent.Comp1.MaxReagentsProcessable)
+            return;
+
         if (!ent.Comp1.Solutions.TryGetValue(stage, out var solutionData))
             return;
 
@@ -151,12 +180,17 @@ public sealed partial class MetabolizerSystem : EntitySystem
         var rand = SharedRandomExtensions.PredictedRandom(_gameTiming, GetNetEntity(ent), GetNetEntity(solutionOwner));
         rand.Shuffle(list);
 
-        var isDead = _mobStateSystem.IsDead(solutionOwner.Value);
+        var actualEntity = ent.Comp2?.Body ?? solutionOwner.Value;
+        var isDead = _mobStateSystem.IsDead(actualEntity);
 
-        int reagents = 0;
+        // Only update the solutions if something actually changed them.
+        // Most of the time the only reagents in a bloodstream are blood so.
+        var changed = false;
+        var transferChanged = false;
+
         foreach (var (reagent, quantity) in list)
         {
-            if (!ProtoMan.TryIndex<ReagentPrototype>(reagent.Prototype, out var proto))
+            if (!ProtoMan.TryIndex(reagent.Prototype, out var proto))
                 continue;
 
             // Skip blood reagents
@@ -171,12 +205,14 @@ public sealed partial class MetabolizerSystem : EntitySystem
                 {
                     solution.RemoveReagent(reagent, mostToTransfer);
                     transferSolution.AddReagent(reagent, mostToTransfer * solutionData.TransferEfficacy);
+                    transferChanged = true;
                 }
                 else
                 {
                     solution.RemoveReagent(reagent, FixedPoint2.New(1));
                 }
 
+                changed = true;
                 continue;
             }
 
@@ -186,20 +222,18 @@ public sealed partial class MetabolizerSystem : EntitySystem
             var mostToRemove = FixedPoint2.Clamp(rate, 0, quantity);
 
             // we're done here entirely if this is true
-            if (reagents >= ent.Comp1.MaxReagentsProcessable)
-                return;
+            if (reagentsProcessed >= ent.Comp1.MaxReagentsProcessable)
+                break;
 
-            var scale = (float) mostToRemove;
+            var scale = (float)mostToRemove;
             if (!solutionData.MetabolizeAll)
-                scale /= (float) rate;
+                scale /= (float)rate;
 
             // if it's possible for them to be dead, and they are,
             // then we shouldn't process any effects, but should probably
             // still remove reagents
             if (isDead && !proto.WorksOnTheDead)
                 continue;
-
-            var actualEntity = ent.Comp2?.Body ?? solutionOwner.Value;
 
             // do all effects, if conditions apply
             foreach (var effect in entry.Effects)
@@ -228,6 +262,7 @@ public sealed partial class MetabolizerSystem : EntitySystem
                         break;
                     case AdjustReagent:
                         _entityEffects.ApplyEffect(solutionEntity.Value, effect, scale);
+                        changed = true;
                         break;
                     default:
                         _entityEffects.ApplyEffect(actualEntity, effect, scale);
@@ -239,25 +274,27 @@ public sealed partial class MetabolizerSystem : EntitySystem
             if (mostToRemove > FixedPoint2.Zero)
             {
                 solution.RemoveReagent(reagent, mostToRemove);
+                changed = true;
 
                 // We have processed a reagant, so count it towards the cap
-                reagents += 1;
+                reagentsProcessed += 1;
 
                 if (transferSolution is not null && entry.Metabolites is not null)
                 {
                     foreach (var (metabolite, ratio) in entry.Metabolites)
                     {
                         transferSolution.AddReagent(metabolite, mostToRemove * ratio);
+                        transferChanged = true;
                     }
                 }
             }
         }
 
-        _solutionContainerSystem.UpdateChemicals(solutionEntity.Value);
-        if (transferSolutionEntity is not null)
-        {
+        if (changed)
+            _solutionContainerSystem.UpdateChemicals(solutionEntity.Value);
+
+        if (transferChanged && transferSolutionEntity is not null)
             _solutionContainerSystem.UpdateChemicals(transferSolutionEntity.Value);
-        }
     }
 
     private void TryMetabolize(Entity<MetabolizerComponent, OrganComponent?, SolutionManagerComponent?> ent)
@@ -265,9 +302,10 @@ public sealed partial class MetabolizerSystem : EntitySystem
         _organQuery.Resolve(ent, ref ent.Comp2, logMissing: false);
         _solutionQuery.Resolve(ent, ref ent.Comp3, logMissing: false);
 
+        var reagents = 0;
         foreach (var stage in ent.Comp1.Stages)
         {
-            TryMetabolizeStage(ent, stage);
+            TryMetabolizeStage(ent, stage, ref reagents);
         }
     }
 
@@ -379,4 +417,3 @@ public sealed partial class MetabolizerSystem : EntitySystem
         return false;
     }
 }
-

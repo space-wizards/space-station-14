@@ -128,7 +128,7 @@
       types:
         Heat: 0
     soundHit:
-      collection: WeakHit
+      path: /Audio/Weapons/Guns/Hits/disabler_sear.ogg
     forceSound: true
   - type: StaminaDamageOnCollide
     damage: 8
@@ -171,7 +171,7 @@
       types:
         Heat: 0
     soundHit:
-      collection: WeakHit
+      path: /Audio/Weapons/Guns/Hits/disabler_sear.ogg
     forceSound: true
 
 - type: entity
@@ -213,7 +213,7 @@
       types:
         Heat: 0
     soundHit:
-      collection: WeakHit
+      path: /Audio/Weapons/Guns/Hits/disabler_sear.ogg
     forceSound: true
 
 - type: entity

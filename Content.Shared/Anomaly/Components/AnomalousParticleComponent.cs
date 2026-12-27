@@ -3,7 +3,7 @@ namespace Content.Shared.Anomaly.Components;
 /// <summary>
 /// This is used for projectiles which affect anomalies through colliding with them.
 /// </summary>
-[RegisterComponent, Access(typeof(SharedAnomalySystem))]
+[RegisterComponent, Access(typeof(AnomalySystem))]
 public sealed partial class AnomalousParticleComponent : Component
 {
     /// <summary>

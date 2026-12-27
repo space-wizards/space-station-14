@@ -37,6 +37,8 @@
       reagents:
       - ReagentId: UncookedAnimalProteins
         Quantity: 20
+  - type: StaticPrice
+    price: 50
   - type: Tag # I am nearing my limit of tolerance for TagComponent.
     tags:
     - Raw
