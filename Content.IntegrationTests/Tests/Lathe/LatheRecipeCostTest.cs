@@ -32,7 +32,7 @@ public sealed class LatheRecipeCostTest : GameTest
 
                 var resultPrice = Math.Round(_price.GetLatheRecipePrice(recipe));
                 var matPrice = 0.0;
-                bool ignoreRecipe = false;
+                var ignoreRecipe = false;
                 foreach (var (materialId, count) in recipe.Materials)
                 {
                     var material = Pair.Server.ProtoMan.Index(materialId);
@@ -57,9 +57,6 @@ public sealed class LatheRecipeCostTest : GameTest
         });
 
         if (fails != null)
-        {
-            fails.AppendLine("Following RecipePrototypes are giving Arbitrage when printed!");
-            Assert.Fail(fails.ToString());
-        }
+            Assert.Fail($"Recipes exceeding the allowed estimated markup of {Tolerance}:\n{fails}");
     }
 }
