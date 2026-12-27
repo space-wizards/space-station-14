@@ -806,3 +806,6 @@
   components:
   - type: Sprite
     sprite: Objects/Fun/plushielizard_jobs/multiweh.rsi
+  - type: Clothing
+    slots:
+    - NONE
