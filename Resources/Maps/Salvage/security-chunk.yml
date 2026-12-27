@@ -2127,13 +2127,6 @@ entities:
     - type: Transform
       parent: 16
       pos: 6.8180027,-5.7761726
-- proto: OrganSkeletonPersonHandLeft
-  entities:
-  - uid: 174
-    components:
-    - type: Transform
-      parent: 16
-      pos: 7.1148777,-5.8855476
 - proto: OrganSkeletonPersonTorso
   entities:
   - uid: 173

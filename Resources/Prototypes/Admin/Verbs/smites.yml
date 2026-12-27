@@ -697,8 +697,8 @@
   effects:
   - !type:RemoveOrgans
     categories:
-    - HandLeft
-    - HandRight
+    - ArmLeft
+    - ArmRight
   - !type:PopupMessage
     messages: [ admin-smite-remove-hands-self ]
     type: Local
@@ -722,8 +722,8 @@
   effects:
   - !type:RemoveOrgans
     categories:
-    - HandLeft
-    - HandRight
+    - ArmLeft
+    - ArmRight
     maxCount: 1
   - !type:PopupMessage
     messages: [ admin-smite-remove-hands-self ]
