@@ -261,6 +261,7 @@ public sealed partial class MaterialReclaimerSystem : SharedMaterialReclaimerSys
             _solutionContainer.TryTransferSolution(outputSolution.Value, totalChemicals, totalChemicals.Volume);
         }
 
+        // A transfer can succeed partially, so spill whatever remains.
         if (totalChemicals.Volume > 0)
             _puddle.TrySpillAt(reclaimer, totalChemicals, out _, sound, transformComponent: xform);
     }
