@@ -22,7 +22,7 @@ public sealed partial class MicrowaveMenu : FancyWindow
     public event Action<int, uint>? OnCookTimeSelected;
     public event Action<EntityUid>? OnEjectSolid;
 
-    private ButtonGroup CookTimeButtonGroup { get; }
+    private readonly ButtonGroup _cookTimeButtonGroup = new();
 
     private bool _isBusy;
     private TimeSpan _currentCookTimeEnd;
@@ -36,14 +36,12 @@ public sealed partial class MicrowaveMenu : FancyWindow
         StartButton.OnPressed += _ => OnStartCook?.Invoke();
         EjectButton.OnPressed += _ => OnEjectAll?.Invoke();
 
-        CookTimeButtonGroup = new ButtonGroup();
-        InstantCookButton.Group = CookTimeButtonGroup;
+        InstantCookButton.Group = _cookTimeButtonGroup;
         InstantCookButton.OnPressed += _ => OnCookTimeSelected?.Invoke(0, 0);
 
         for (var i = 1; i <= CookTimeButtonCount; i++)
         {
-            var newButton = CreateCookTimeButton(i);
-            CookTimeButtonGrid.AddChild(newButton);
+            CookTimeButtonGrid.AddChild(CreateCookTimeButton(i));
         }
 
         UpdateTimerDisplay(0);
@@ -76,15 +74,9 @@ public sealed partial class MicrowaveMenu : FancyWindow
             UpdateTimerDisplay(currentCookTime);
 
         if (activeButtonIndex == 0)
-        {
             InstantCookButton.Pressed = true;
-        }
-        else
-        {
-            var buttonIndex = activeButtonIndex - 1;
-            if (buttonIndex >= 0 && buttonIndex < CookTimeButtonGrid.ChildCount)
-                ((Button) CookTimeButtonGrid.GetChild(buttonIndex)).Pressed = true;
-        }
+        else if (activeButtonIndex > 0 && activeButtonIndex <= CookTimeButtonGrid.ChildCount)
+            ((Button) CookTimeButtonGrid.GetChild(activeButtonIndex - 1)).Pressed = true;
     }
 
     private Button CreateCookTimeButton(int index)
@@ -94,13 +86,10 @@ public sealed partial class MicrowaveMenu : FancyWindow
         {
             Text = cookTime.ToString(),
             ToggleMode = true,
-            Group = CookTimeButtonGroup,
+            Group = _cookTimeButtonGroup,
             HorizontalExpand = true,
+            StyleClasses = { index == StyleBreakButtonIndex ? StyleClass.ButtonOpenRight : StyleClass.ButtonOpenBoth },
         };
-
-        newButton.StyleClasses.Add(index == StyleBreakButtonIndex
-            ? StyleClass.ButtonOpenRight
-            : StyleClass.ButtonOpenBoth);
 
         newButton.OnPressed += _ => OnCookTimeSelected?.Invoke(index, cookTime);
         return newButton;
@@ -112,9 +101,7 @@ public sealed partial class MicrowaveMenu : FancyWindow
             return;
 
         _lastSecondsUpdate = seconds;
-        var minutes = seconds / 60;
-        var secs = seconds % 60;
-        TimerDisplay.Text = $"{minutes:D2}:{secs:D2}";
+        TimerDisplay.Text = $"{seconds / 60:D2}:{seconds % 60:D2}";
     }
 
     protected override void FrameUpdate(FrameEventArgs args)
