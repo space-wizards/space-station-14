@@ -90,7 +90,7 @@ public sealed partial class FaxWindow : DefaultWindow
     {
         OfficePaper = !OfficePaper;
 
-        PaperButton.Text = Loc.GetString(OfficePaper 
+        PaperButton.Text = Loc.GetString(OfficePaper
             ? "fax-machine-ui-paper-button-office"
             : "fax-machine-ui-paper-button-normal");
     }
