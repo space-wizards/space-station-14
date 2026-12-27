@@ -27,7 +27,7 @@ namespace Content.Client.Body;
 // Sprites exist on both the body entity and each organ entity:
 //   - The body always inherits all of BaseSpeciesLayers, since it may need to
 //     display any layer.
-//   - An organ only needs the layers it will actually use.
+//   - An organ only needs the layers it might actually use.
 //
 //
 // ORGAN LAYERS
@@ -40,8 +40,6 @@ namespace Content.Client.Body;
 // HumanoidVisualLayersExtension.Sublayers() inside TryInitLayers().
 // Dependent layers must always sit below the main layer in the BaseSpeciesLayers
 // ordering.
-//
-// Markings may only use layers that their organ has declared as dependent layers.
 //
 //
 // ANCHOR LAYERS
