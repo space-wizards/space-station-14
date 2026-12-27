@@ -5,6 +5,7 @@ using Content.Client.Construction;
 using Content.Client.Gameplay;
 using Content.Client.Hands;
 using Content.Client.Interaction;
+using Content.Client.Mapping;
 using Content.Client.Outline;
 using Content.Client.UserInterface.Controls;
 using Content.Client.UserInterface.Systems.Actions.Controls;
@@ -39,7 +40,7 @@ using static Robust.Shared.Input.Binding.PointerInputCmdHandler;
 
 namespace Content.Client.UserInterface.Systems.Actions;
 
-public sealed partial class ActionUIController : UIController, IOnStateChanged<GameplayState>, IOnSystemChanged<ActionsSystem>
+public sealed partial class ActionUIController : UIController, IOnStateChanged<GameplayState>, IOnStateChanged<MappingState>, IOnSystemChanged<ActionsSystem>
 {
     [Dependency] private IOverlayManager _overlays = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -98,7 +99,7 @@ public sealed partial class ActionUIController : UIController, IOnStateChanged<G
         UnloadGui();
     }
 
-    public void OnStateEntered(GameplayState state)
+    public void HandleStateEntered()
     {
         if (_actionsSystem != null)
         {
@@ -136,6 +137,16 @@ public sealed partial class ActionUIController : UIController, IOnStateChanged<G
                     typeof(ConstructionSystem), typeof(DragDropSystem))
                 .BindBefore(EngineKeyFunctions.UIRightClick, new PointerInputCmdHandler(TargetingCancel, outsidePrediction: true))
             .Register<ActionUIController>();
+    }
+
+    public void OnStateEntered(GameplayState state)
+    {
+        HandleStateEntered();
+    }
+
+    public void OnStateEntered(MappingState state)
+    {
+        HandleStateEntered();
     }
 
     private bool TargetingCancel(in PointerInputCmdArgs args)
@@ -218,7 +229,7 @@ public sealed partial class ActionUIController : UIController, IOnStateChanged<G
         ActionButton?.SetClickPressed(false);
     }
 
-    public void OnStateExited(GameplayState state)
+    public void HandleStateExited()
     {
         if (_actionsSystem != null)
         {
@@ -228,6 +239,16 @@ public sealed partial class ActionUIController : UIController, IOnStateChanged<G
         }
 
         CommandBinds.Unregister<ActionUIController>();
+    }
+
+    public void OnStateExited(GameplayState state)
+    {
+        HandleStateExited();
+    }
+
+    public void OnStateExited(MappingState state)
+    {
+        HandleStateExited();
     }
 
     private void TriggerAction(int index)

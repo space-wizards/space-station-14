@@ -24,7 +24,7 @@ namespace Content.Client.UserInterface.Systems.Sandbox;
 
 // TODO hud refactor should part of this be in engine?
 [UsedImplicitly]
-public sealed partial class SandboxUIController : UIController, IOnStateChanged<GameplayState>, IOnSystemChanged<SandboxSystem>, IOnStateEntered<MappingState>, IOnStateExited<MappingState>
+public sealed partial class SandboxUIController : UIController, IOnStateChanged<GameplayState>, IOnStateChanged<MappingState>, IOnSystemChanged<SandboxSystem>
 {
     [Dependency] private IConsoleHost _console = default!;
     [Dependency] private IInputManager _input = default!;
