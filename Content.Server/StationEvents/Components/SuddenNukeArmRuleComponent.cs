@@ -10,8 +10,8 @@ public sealed partial class SuddenNukeArmRuleComponent : Component
     public EntityUid? PickedNuke;
 
     /// <summary>
-    /// The nuke that exploded.
+    /// Whether the picked nuke detonated.
     /// </summary>
     [DataField]
-    public EntityUid? ExplodedNuke;
+    public bool Detonated;
 }

@@ -2,7 +2,6 @@ using Content.Server.Chat.Systems;
 using Content.Server.Explosion.EntitySystems;
 using Content.Server.Popups;
 using Content.Server.Station.Systems;
-using Content.Server.StationEvents.Components;
 using Content.Shared.Audio;
 using Content.Shared.AlertLevel;
 using Content.Shared.Containers.ItemSlots;
@@ -146,16 +145,7 @@ public sealed partial class NukeSystem : EntitySystem
     {
         _itemSlots.RemoveItemSlot(uid, component.DiskSlot);
 
-        var query = EntityQueryEnumerator<SuddenNukeArmRuleComponent>();
-
-        while (query.MoveNext(out _, out var suddenNukeArmRuleComponent))
-        {
-            if (suddenNukeArmRuleComponent.PickedNuke == uid)
-            {
-                suddenNukeArmRuleComponent.PickedNuke = null;
-                break;
-            }
-        }
+        RaiseLocalEvent(new NukeRemovedEvent(uid));
     }
 
     private void OnItemSlotChanged(EntityUid uid, NukeComponent component, ContainerModifiedMessage args)
@@ -302,9 +292,6 @@ public sealed partial class NukeSystem : EntitySystem
             return;
 
         DisarmBomb(uid, component);
-
-        var ev = new NukeDisarmSuccessEvent(uid);
-        RaiseLocalEvent(ev);
 
         args.Handled = true;
     }
@@ -587,6 +574,8 @@ public sealed partial class NukeSystem : EntitySystem
 
         UpdateUserInterface(uid, component);
         UpdateAppearance(uid, component);
+
+        RaiseLocalEvent(new NukeDisarmSuccessEvent(uid));
     }
 
     /// <summary>
@@ -703,11 +692,19 @@ public sealed class NukeExplodedEvent : EntityEventArgs
 }
 
 /// <summary>
-///     Raised directed on the nuke when its disarm doafter is successful.
+///     Raised when the nuke is disarmed.
 ///     So the game knows not to end.
 /// </summary>
 public sealed class NukeDisarmSuccessEvent(EntityUid disarmedNuke) : EntityEventArgs
 {
     public EntityUid DisarmedNuke = disarmedNuke;
+}
+
+/// <summary>
+///     Raised when a nuke is removed.
+/// </summary>
+public sealed class NukeRemovedEvent(EntityUid removedNuke) : EntityEventArgs
+{
+    public EntityUid RemovedNuke = removedNuke;
 }
 

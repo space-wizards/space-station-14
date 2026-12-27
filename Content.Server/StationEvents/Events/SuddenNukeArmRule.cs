@@ -14,85 +14,75 @@ public sealed partial class SuddenNukeArmRule : StationEventSystem<SuddenNukeArm
     [Dependency] private RoundEndSystem _roundEndSystem = default!;
     [Dependency] private ServerStationSystem _stationSystem = default!;
 
-    private bool IsNukePicked(out HashSet<EntityUid> pickedNukes)
-    {
-        pickedNukes = [];
-
-        var query = EntityQueryEnumerator<SuddenNukeArmRuleComponent>();
-        while (query.MoveNext(out _, out var suddenNukeArmRuleComponent))
-        {
-            if (suddenNukeArmRuleComponent.PickedNuke is not null)
-            {
-                pickedNukes.Add(suddenNukeArmRuleComponent.PickedNuke.Value);
-            }
-        }
-
-        return pickedNukes.Count > 0;
-    }
-
     protected override void Started(Entity<SuddenNukeArmRuleComponent, GameRuleComponent> rule,
         ref GameRuleStartedEvent args)
     {
+        base.Started(rule, ref args);
+
         var nukes = _stationSystem.GetEntitiesWithComponentOnStation<NukeComponent>(false);
 
         foreach (var nuke in nukes)
         {
-            if (IsNukePicked(out var existingPickedNukes)
-                && existingPickedNukes.Contains(nuke.Owner))
-            {
-                continue;
-            }
-
             if (nuke.Comp.Status == NukeStatus.ARMED)
-            {
                 continue;
-            }
 
             // If nuke was already armed by other causes and then disarmed,
             // start counter from beginning again to give leeway.
-            _nukeSystem.SetRemainingTime(nuke.Owner, nuke.Comp.Timer);
+            _nukeSystem.SetRemainingTime(nuke.Owner, nuke.Comp.Timer, nuke.Comp);
 
             _nukeSystem.ArmBomb(nuke.Owner, nuke.Comp);
 
             rule.Comp1.PickedNuke = nuke.Owner;
-            break;
+            return;
         }
-    }
 
+        ForceEndSelf((rule.Owner, rule.Comp2));
+    }
 
     [SubscribeLocalEvent]
     private void OnNukeExploded(NukeExplodedEvent ev)
     {
-        if (!IsNukePicked(out var pickedNukes) || !pickedNukes.Contains(ev.ExplodedNuke))
+        var detonated = false;
+
+        var query = QueryAllRules();
+        while (query.MoveNext(out var uid, out var component, out var gameRule))
         {
-            return;
+            if (component.PickedNuke != ev.ExplodedNuke)
+                continue;
+
+            component.Detonated = true;
+            component.PickedNuke = null;
+            detonated = true;
+
+            ForceEndSelf((uid, gameRule));
         }
 
-        var query = EntityQueryEnumerator<SuddenNukeArmRuleComponent>();
-
-        while (query.MoveNext(out _, out var component))
-        {
-            if (component.PickedNuke == ev.ExplodedNuke)
-            {
-                component.ExplodedNuke = ev.ExplodedNuke;
-            }
-        }
-
-        _roundEndSystem.EndRound();
+        if (detonated)
+            _roundEndSystem.EndRound();
     }
 
     [SubscribeLocalEvent]
     private void OnNukeDisarm(NukeDisarmSuccessEvent ev)
     {
-        var query = EntityQueryEnumerator<SuddenNukeArmRuleComponent>();
+        EndRuleForNuke(ev.DisarmedNuke);
+    }
 
-        while (query.MoveNext(out _, out var suddenNukeArmRuleComponent))
+    [SubscribeLocalEvent]
+    private void OnNukeRemoved(NukeRemovedEvent ev)
+    {
+        EndRuleForNuke(ev.RemovedNuke);
+    }
+
+    private void EndRuleForNuke(EntityUid nuke)
+    {
+        var query = QueryAllRules();
+        while (query.MoveNext(out var uid, out var component, out var gameRule))
         {
-            if (ev.DisarmedNuke == suddenNukeArmRuleComponent.PickedNuke)
-            {
-                suddenNukeArmRuleComponent.PickedNuke = null;
-                break;
-            }
+            if (component.PickedNuke != nuke)
+                continue;
+
+            component.PickedNuke = null;
+            ForceEndSelf((uid, gameRule));
         }
     }
 
@@ -101,10 +91,8 @@ public sealed partial class SuddenNukeArmRule : StationEventSystem<SuddenNukeArm
     {
         base.AppendRoundEndText(rule, ref args);
 
-        if (rule.Comp.ExplodedNuke is null || rule.Comp.PickedNuke != rule.Comp.ExplodedNuke)
-        {
+        if (!rule.Comp.Detonated)
             return;
-        }
 
         args.AddLine(Loc.GetString("sudden-nuke-arm-event-end-round-nuke-exploded"));
         args.AddLine("");

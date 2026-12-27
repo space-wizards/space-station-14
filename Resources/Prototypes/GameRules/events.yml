@@ -808,4 +808,5 @@
   - type: StationEvent
     weight: 4
     minimumPlayers: 15
+    duration: null
   - type: SuddenNukeArmRule
