@@ -1,75 +1,71 @@
 - type: entity
-  id: JetpackEffectBlue
+  abstract: true
+  id: SparklesEffectBase
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
+    sprite: Effects/sparkles.rsi
     drawdepth: SmallMobs
     noRot: true
-    layers:
-    - shader: unshaded
-      map: [ "enum.EffectLayers.Unshaded" ]
-      sprite: Effects/sparkles.rsi
-      state: blue
+  - type: AnimationPlayer
   - type: TimedDespawn
     lifetime: 2
-  - type: EffectVisuals
-  - type: AnimationPlayer
   - type: Tag
     tags:
-      - HideContextMenu
+    - HideContextMenu
+  - type: EffectVisuals
 
 - type: entity
-  id: JetpackEffectGreen
-  parent: JetpackEffectBlue
+  parent: SparklesEffectBase
+  id: SparklesEffectBlue
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    drawdepth: SmallMobs
-    noRot: true
     layers:
     - shader: unshaded
       map: [ "enum.EffectLayers.Unshaded" ]
-      sprite: Effects/sparkles.rsi
+      state: blue
+
+- type: entity
+  parent: SparklesEffectBase
+  id: SparklesEffectGreen
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    layers:
+    - shader: unshaded
+      map: [ "enum.EffectLayers.Unshaded" ]
       state: green
 
 - type: entity
-  id: JetpackEffectOrange
-  parent: JetpackEffectBlue
+  parent: SparklesEffectBase
+  id: SparklesEffectOrange
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    drawdepth: SmallMobs
-    noRot: true
     layers:
     - shader: unshaded
       map: [ "enum.EffectLayers.Unshaded" ]
-      sprite: Effects/sparkles.rsi
       state: orange
 
 - type: entity
-  id: JetpackEffectPurple
-  parent: JetpackEffectBlue
+  parent: SparklesEffectBase
+  id: SparklesEffectPurple
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    drawdepth: SmallMobs
-    noRot: true
     layers:
     - shader: unshaded
       map: [ "enum.EffectLayers.Unshaded" ]
-      sprite: Effects/sparkles.rsi
       state: purple
 
 - type: entity
-  id: JetpackEffectRed
-  parent: JetpackEffectBlue
+  parent: SparklesEffectBase
+  id: SparklesEffectRed
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    drawdepth: SmallMobs
-    noRot: true
     layers:
     - shader: unshaded
       map: [ "enum.EffectLayers.Unshaded" ]
-      sprite: Effects/sparkles.rsi
       state: red
