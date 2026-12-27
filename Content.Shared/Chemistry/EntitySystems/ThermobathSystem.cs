@@ -50,7 +50,7 @@ public abstract partial class ThermobathSystem : EntitySystem
         OnControlChanged((ent.Owner, ent.Comp));
     }
 
-    protected virtual void OnControlChanged(Entity<ThermobathComponent> ent) { }
+    protected virtual void OnControlChanged(Entity<ThermobathComponent> ent, bool? powered = null) { }
 
     [SubscribeLocalEvent]
     private void OnStartup(Entity<ThermobathComponent> ent, ref ComponentStartup args)
@@ -89,7 +89,7 @@ public abstract partial class ThermobathSystem : EntitySystem
             return;
         }
 
-        OnControlChanged(ent);
+        OnControlChanged(ent, args.Powered);
         UpdateState(ent, powered: args.Powered);
     }
 
