@@ -661,7 +661,7 @@ public sealed class OptionSliderIntCVar : BaseOptionCVar<int>
 public sealed class OptionDropDownCVar<T> : BaseOptionCVar<T> where T : notnull
 {
     private readonly OptionDropDown _dropDown;
-    private readonly ItemEntry[] _entries;
+    private ItemEntry[] _entries = [];
 
     protected override T Value
     {
@@ -690,13 +690,47 @@ public sealed class OptionDropDownCVar<T> : BaseOptionCVar<T> where T : notnull
         OptionDropDown dropDown,
         IReadOnlyCollection<ValueOption> options) : base(controller, cfg, cVar)
     {
+        _dropDown = dropDown;
+        PopulateOptions(options);
+
+        dropDown.Button.OnItemSelected += args =>
+        {
+            dropDown.Button.SelectId(args.Id);
+            ValueChanged();
+        };
+    }
+
+    /// <summary>
+    /// Replaces the options shown in the drop-down.
+    /// </summary>
+    /// <remarks>
+    /// The current selection is kept if it is still one of the options, even if it hasn't been saved yet.
+    /// Otherwise the saved value is selected.
+    /// </remarks>
+    /// <param name="options">The new list of options shown to the user.</param>
+    public void SetOptions(IReadOnlyCollection<ValueOption> options)
+    {
+        var selected = Value;
+        PopulateOptions(options);
+
+        if (options.Any(option => IsValueEqual(option.Key, selected)))
+            Value = selected;
+        else
+            LoadValue();
+
+        ValueChanged();
+    }
+
+    private void PopulateOptions(IReadOnlyCollection<ValueOption> options)
+    {
         if (options.Count == 0)
             throw new ArgumentException("Need at least one option!");
 
-        _dropDown = dropDown;
         _entries = new ItemEntry[options.Count];
 
-        var button = dropDown.Button;
+        var button = _dropDown.Button;
+        button.Clear();
+
         var i = 0;
         foreach (var option in options)
         {
@@ -709,12 +743,6 @@ public sealed class OptionDropDownCVar<T> : BaseOptionCVar<T> where T : notnull
             button.SetItemMetadata(button.GetIdx(i), option.Key);
             i += 1;
         }
-
-        dropDown.Button.OnItemSelected += args =>
-        {
-            dropDown.Button.SelectId(args.Id);
-            ValueChanged();
-        };
     }
 
     private int FindValueId(T value)
