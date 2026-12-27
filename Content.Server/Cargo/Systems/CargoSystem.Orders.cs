@@ -178,11 +178,12 @@ public sealed partial class CargoSystem
 
         var cost = product.Cost * order.OrderQuantity;
         var accountBalance = GetBalanceFromAccount((station.Value, bank), order.Account);
+        var missing = cost - accountBalance;
 
         // Not enough balance
-        if (cost > accountBalance)
+        if (missing > 0)
         {
-            _popup.PopupCursor(Loc.GetString("cargo-console-insufficient-funds", ("cost", cost)), args.Actor);
+            _popup.PopupCursor(Loc.GetString("cargo-console-insufficient-funds", ("missing", missing), ("cost", cost)), args.Actor);
             PlayDenySound(ent);
             return;
         }
@@ -246,8 +247,7 @@ public sealed partial class CargoSystem
         // Refund the order if it was canceled after being approved.
         if (order.Approved && ProtoMan.Resolve(order.Product, out var product) && TryComp<StationBankAccountComponent>(dbUid, out var bank))
         {
-            var unfulfilledAmount = order.OrderQuantity - order.NumDispatched;
-            var cost = product.Cost * unfulfilledAmount;
+            var cost = product.Cost * order.GetUnfulfilledAmount();
             UpdateBankAccount((dbUid, bank), cost, order.Account);
 
             if (!_emag.CheckFlag(ent.Owner, EmagType.Interaction) && unfulfilledAmount > 0)
@@ -256,7 +256,7 @@ public sealed partial class CargoSystem
                 var message = Loc.GetString(
                     "cargo-console-unlock-canceled-order-broadcast",
                     ("productName", Loc.GetString(product.Name)),
-                    ("orderAmount", unfulfilledAmount),
+                    ("orderAmount", order.GetUnfulfilledAmount()),
                     ("canceler", canceler ?? string.Empty),
                     ("cost", cost)
                 );
@@ -305,7 +305,7 @@ public sealed partial class CargoSystem
         ProtoId<CargoAccountPrototype> account
     )
     {
-        return RelevantOrders(station, account, approved: true, onlyShowThisAccount: true).Sum(order => order.OrderQuantity - order.NumDispatched);
+        return RelevantOrders(station, account, approved: true, onlyShowThisAccount: true).Sum(order => order.GetUnfulfilledAmount());
     }
 
     private bool OnSameMap(EntityUid uid, EntityUid? station)
