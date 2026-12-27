@@ -8,11 +8,10 @@ using Content.Shared.Atmos;
 namespace Content.IntegrationTests.Tests.Atmos;
 
 [SingleThreaded] // need separate output per file
-[NonParallelizable]
 [TestFixture]
 public sealed class GasReactionTest : GameTest
 {
-    [SidedDependency(Side.Server)] protected Server.Atmos.EntitySystems.AtmosphereSystem SAtmos = default!;
+    [SidedDependency(Side.Server)] private Server.Atmos.EntitySystems.AtmosphereSystem SAtmos = default!;
     private TextWriterTraceListener _traceListener;
     private string _logFilePath;
 
