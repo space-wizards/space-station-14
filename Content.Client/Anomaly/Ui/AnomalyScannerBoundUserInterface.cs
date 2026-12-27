@@ -1,4 +1,3 @@
-using Content.Shared.Anomaly;
 using Content.Shared.Anomaly.Components;
 using JetBrains.Annotations;
 using Robust.Client.UserInterface;
@@ -19,20 +18,14 @@ public sealed class AnomalyScannerBoundUserInterface(EntityUid owner, Enum uiKey
         base.Open();
 
         _menu = this.CreateWindow<AnomalyScannerMenu>();
+        Update();
     }
 
-    protected override void UpdateState(BoundUserInterfaceState state)
+    public override void Update()
     {
-        base.UpdateState(state);
+        base.Update();
 
-        if (state is not AnomalyScannerUserInterfaceState msg)
-            return;
-
-        if (_menu == null)
-            return;
-
-        _menu.LastMessage = msg.Message;
-        _menu.NextPulseTime = msg.NextPulseTime;
-        _menu.UpdateMenu();
+        if (_menu != null && EntMan.TryGetComponent(Owner, out AnomalyScannerComponent? scanner))
+            _menu.SetData(scanner.Data);
     }
 }
