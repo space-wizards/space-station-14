@@ -1,10 +1,10 @@
 # The base electronics item for boards,
 # not made out of any material in particular.
 - type: entity
-  id: BaseElectronicsBoard
-  parent: BaseItem
-  name: base electronics
   abstract: true
+  parent: BaseItem
+  id: BaseElectronicsBoard
+  name: base electronics
   suffix: Electronics
   components:
   - type: Item
@@ -16,8 +16,8 @@
 
 # Boards made out of steel and glass.
 - type: entity
-  id: BaseElectronics
   parent: BaseElectronicsBoard
+  id: BaseElectronics
   components:
   - type: PhysicalComposition
     materialComposition:
@@ -27,8 +27,8 @@
 
 # Boards made out of a small amount of steel and plastic.
 - type: entity
-  id: BaseCheapElectronics
   parent: BaseElectronicsBoard
+  id: BaseCheapElectronics
   components:
   - type: PhysicalComposition
     materialComposition:
