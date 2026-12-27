@@ -1140,10 +1140,6 @@ DrinkWaterJug: JugWater
 #2026-09-05
 AsimovCircuitBoard: CrewsimovCircuitBoard
 
-# 2026-09-08
-ChemistryHotplate: MachineThermobath
-HotplateMachineCircuitboard: ThermobathMachineCircuitboard
-
 # 2026-09-24
 ClothingShoesTourist: ClothingShoesSandalsBlack
 ClothingShoesWizard: ClothingShoesSandalsBrown
@@ -1186,3 +1182,7 @@ PlushieArachind: PlushieArachnid
 
 # 2026-11-19
 ShardCrystalRandom: CrystalShardSpawner
+
+# 2026-12-27
+ChemistryHotplate: MachineThermobath
+HotplateMachineCircuitboard: ThermobathMachineCircuitboard
