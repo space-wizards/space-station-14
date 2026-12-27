@@ -14,8 +14,8 @@ public sealed partial class AnomalyScannerMenu : FancyWindow
 {
     [Dependency] private IGameTiming _timing = default!;
 
-    public FormattedMessage LastMessage = new();
-    public TimeSpan? NextPulseTime;
+    private FormattedMessage _message = new();
+    private TimeSpan? _nextPulseTime;
 
     public AnomalyScannerMenu()
     {
@@ -23,15 +23,15 @@ public sealed partial class AnomalyScannerMenu : FancyWindow
         IoCManager.InjectDependencies(this);
     }
 
-    public void UpdateMenu()
+    private void UpdateMenu()
     {
-        var msg = new FormattedMessage(LastMessage);
+        var msg = new FormattedMessage(_message);
 
-        if (NextPulseTime != null)
+        if (_nextPulseTime != null)
         {
             msg.PushNewline();
             msg.PushNewline();
-            var time = NextPulseTime.Value - _timing.CurTime;
+            var time = _nextPulseTime.Value - _timing.CurTime;
             var timestring = $"{time.Minutes:00}:{time.Seconds:00}";
             msg.AddMarkupOrThrow(Loc.GetString("anomaly-scanner-pulse-timer", ("time", timestring)));
         }
@@ -41,14 +41,16 @@ public sealed partial class AnomalyScannerMenu : FancyWindow
 
     public void SetData(AnomalyScannerData? data)
     {
-
+        _message = GetScannerMessage(data);
+        _nextPulseTime = data?.NextPulseTime;
+        UpdateMenu();
     }
 
 
     /// <summary>
     /// Get a formatted message with a summary of all anomaly information for putting on a UI.
     /// </summary>
-    public FormattedMessage GetScannerMessage(AnomalyScannerComponent component)
+    private FormattedMessage GetScannerMessage(AnomalyScannerData? scannerData)
     {
         var msg = new FormattedMessage();
         if (component.ScannedAnomaly is not { } anomaly || !TryComp<AnomalyComponent>(anomaly, out var anomalyComp))
@@ -196,14 +198,15 @@ public sealed partial class AnomalyScannerMenu : FancyWindow
             AnomalousParticleType.Epsilon => Loc.GetString("anomaly-particles-epsilon"),
             AnomalousParticleType.Zeta => Loc.GetString("anomaly-particles-zeta"),
             AnomalousParticleType.Sigma => Loc.GetString("anomaly-particles-sigma"),
-            _ => throw new ArgumentOutOfRangeException(),
+            _ => throw new ArgumentOutOfRangeException(nameof(type), type, null),
         };
     }
+
     protected override void FrameUpdate(FrameEventArgs args)
     {
         base.FrameUpdate(args);
 
-        if (NextPulseTime != null)
+        if (_nextPulseTime != null)
             UpdateMenu();
     }
 }
