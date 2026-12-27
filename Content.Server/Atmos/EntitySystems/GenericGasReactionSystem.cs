@@ -157,7 +157,7 @@ public sealed partial class GenericGasReactionSystem : EntitySystem
             var Nreltol = mix.TotalMoles * reltol;
             if (residualMoles > Nreltol)
             {
-                Log.Error($"GenericGasReaction {reaction.ID} did not converge to a safe solution, residual {residualMoles} > {Nreltol}, mix {mix.ToPrettyString()}." +
+                Log.Info($"GenericGasReaction {reaction.ID} did not converge to a safe solution, residual {residualMoles} > {Nreltol}, mix {mix.ToPrettyString()}." +
                           $" Falling back to extent of reaction method.");
 
                 // Reaction has diverged. Switch over to applying a different method via the Extent of Reaction.
