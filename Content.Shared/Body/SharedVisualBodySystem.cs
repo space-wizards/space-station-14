@@ -5,7 +5,6 @@ using Content.Shared.Humanoid;
 using Robust.Shared.Containers;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
-using Robust.Shared.Network;
 
 namespace Content.Shared.Body;
 
@@ -18,7 +17,7 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private SharedContainerSystem _container = default!;
 
-    [Dependency] private EntityQuery<AppearanceComponent> _appearanceQuery = default!;
+    [Dependency] private EntityQuery<AppearanceComponent> _appearanceQuery;
 
     public override void Initialize()
     {
@@ -58,7 +57,7 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
 
         SendMarkingsToAppearance(ent);
 
-        if (ent.Comp.MarkingsDisplacement.Count() > 0)
+        if (ent.Comp.MarkingsDisplacement.Count > 0)
             _appearance.SetData(ent, VisualOrganKeys.MarkingsDisplacement, ent.Comp.MarkingsDisplacement, appearance);
         else
             _appearance.RemoveData(ent, VisualOrganKeys.MarkingsDisplacement, appearance);
@@ -212,10 +211,10 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
 
         ent.Comp.Profile = data;
 
-        if (ent.Comp.Layer.Equals(HumanoidVisualLayers.Eyes))
-            SetOrganColor(ent, ent.Comp.Profile.EyeColor);
-        else
-            SetOrganColor(ent, ent.Comp.Profile.SkinColor);
+        var profileSkinColor = ent.Comp.Layer.Equals(HumanoidVisualLayers.Eyes)
+            ? ent.Comp.Profile.EyeColor
+            : ent.Comp.Profile.SkinColor;
+        SetOrganColor(ent, profileSkinColor);
 
         if (ent.Comp.SexStateOverrides is { } overrides && overrides.TryGetValue(data.Sex, out var state))
         {
@@ -273,7 +272,7 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
             }
         }
 
-        if (censorMarkings.Count() > 0)
+        if (censorMarkings.Count > 0)
             _appearance.SetData(ent, VisualOrganKeys.CensorMarkings, censorMarkings);
         else
             _appearance.RemoveData(ent, VisualOrganKeys.CensorMarkings);
@@ -335,7 +334,7 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
                 var visible = args.Args.Visible;
                 if (visible)
                     hiddenLayers.Remove(proto.BodyPart);
-                else if (!hiddenLayers.Contains(proto.BodyPart))
+                else
                     hiddenLayers.Add(proto.BodyPart);
             }
         }
@@ -350,8 +349,11 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
             .ToArray();
         hiddenLayers.UnionWith(sublayers);
 
-        var markingsToSend = ent.Comp.Markings.Where(kvp => !hiddenLayers.Contains(kvp.Key)).SelectMany(kvp => kvp.Value).ToList();
-        if (markingsToSend.Count() > 0)
+        var markingsToSend = ent.Comp.Markings
+                                .Where(kvp => !hiddenLayers.Contains(kvp.Key))
+                                .SelectMany(kvp => kvp.Value)
+                                .ToList();
+        if (markingsToSend.Count > 0)
             _appearance.SetData(ent, VisualOrganKeys.Markings, markingsToSend);
         else
             _appearance.RemoveData(ent, VisualOrganKeys.Markings);
