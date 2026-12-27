@@ -104,6 +104,12 @@ public partial record struct CyborgControlData
     public int ModuleCount;
 
     /// <summary>
+    /// How many modules this borg can fit, just useful information for roboticists.
+    /// </summary>
+    [DataField]
+    public int MaxModules;
+
+    /// <summary>
     /// Whether the borg has a brain installed or not.
     /// </summary>
     [DataField]
@@ -123,7 +129,7 @@ public partial record struct CyborgControlData
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer))]
     public TimeSpan Timeout = TimeSpan.Zero;
 
-    public CyborgControlData(SpriteSpecifier? chassisSprite, string chassisName, string name, float charge, float hpPercent, int moduleCount, bool hasBrain, bool canDisable)
+    public CyborgControlData(SpriteSpecifier? chassisSprite, string chassisName, string name, float charge, float hpPercent, int moduleCount, int maxModules, bool hasBrain, bool canDisable)
     {
         ChassisSprite = chassisSprite;
         ChassisName = chassisName;
@@ -131,6 +137,7 @@ public partial record struct CyborgControlData
         Charge = charge;
         HpPercent = hpPercent;
         ModuleCount = moduleCount;
+        MaxModules = maxModules;
         HasBrain = hasBrain;
         CanDisable = canDisable;
     }
