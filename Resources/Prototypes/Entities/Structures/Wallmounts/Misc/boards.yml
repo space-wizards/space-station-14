@@ -42,6 +42,9 @@
       - Folder
       - Document
       - Write
+  - type: StorageFillVisualizer
+    maxFillLevels: 6
+    fillBaseName: notice
   - type: UserInterface
     interfaces:
       enum.StorageUiKey.Key:
