@@ -1,4 +1,4 @@
-﻿using Content.Server.Nuke;
+using Content.Server.Nuke;
 using Content.Server.RoundEnd;
 using Content.Server.Station.Systems;
 using Content.Server.StationEvents.Components;

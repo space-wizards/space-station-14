@@ -1,4 +1,4 @@
-﻿namespace Content.Server.StationEvents.Components;
+namespace Content.Server.StationEvents.Components;
 
 [RegisterComponent]
 public sealed partial class SuddenNukeArmRuleComponent : Component
