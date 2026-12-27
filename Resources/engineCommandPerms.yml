@@ -125,6 +125,7 @@
   - scsi
   - csi
   - lsasm
+  - loglevel
   - cvar
   - gcf
   - getcomponentregistration
@@ -141,5 +142,4 @@
 
 - Commands:
   - "|"
-  - loglevel
   - oldhelp

@@ -43,6 +43,8 @@ public abstract partial class SharedToolSystem
             $"{ToPrettyString(user):user} toggled {ToPrettyString(entity.Owner):welder} on");
 
         entity.Comp.Enabled = true;
+        // The update timer doesn't run while unlit, so start it now.
+        entity.Comp.NextUpdate = _timing.CurTime + entity.Comp.WelderUpdateTimer;
         Dirty(entity, entity.Comp);
     }
 
@@ -198,14 +200,11 @@ public abstract partial class SharedToolSystem
         var curTime = _timing.CurTime;
         while (query.MoveNext(out var uid, out var welder))
         {
-            if (curTime < welder.NextUpdate)
+            if (!welder.Enabled || curTime < welder.NextUpdate)
                 continue;
 
             welder.NextUpdate += welder.WelderUpdateTimer;
             Dirty(uid, welder);
-
-            if (!welder.Enabled)
-                continue;
 
             // TODO: Relations
             if (!SolutionContainerSystem.TryGetSolution(uid, welder.FuelSolutionName, out var solutionComp, out var solution))

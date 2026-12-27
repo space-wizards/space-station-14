@@ -54,6 +54,8 @@
     damage:
       types:
         Heat: 7
+  - type: HitscanBasicVisuals
+    lightColor: red
 
 - type: entity
   parent: LaserHitscanBase
@@ -72,6 +74,7 @@
     impactFlash:
       sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
       state: impact_laser_pointer
+    lightColor: green
 
 - type: entity
   parent: LaserHitscanBase
@@ -83,6 +86,8 @@
     damage:
       types:
         Heat: 14
+  - type: HitscanBasicVisuals
+    lightColor: red
 
 - type: entity
   parent: LaserHitscanBase
@@ -104,6 +109,8 @@
     impactFlash:
       sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
       state: impact_laser_makeshift
+    lightColor: red
+    lightRadius: 2.5
 
 - type: entity
   parent: LaserHitscanBase
@@ -115,6 +122,8 @@
     damage:
       types:
         Heat: 17
+  - type: HitscanBasicVisuals
+    lightColor: red
 
 - type: entity
   parent: LaserHitscanBase
@@ -136,6 +145,7 @@
     impactFlash:
       sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
       state: impact_beam_xenoborg
+    lightColor: blue
 
 - type: entity
   parent: LaserHitscanBase
@@ -157,6 +167,7 @@
     impactFlash:
       sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
       state: impact_beam_heavy
+    lightColor: red
 
 - type: entity
   parent: RedMediumLaser
@@ -178,6 +189,7 @@
     impactFlash:
       sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
       state: impact_xeno_fire
+    lightColor: orange
   - type: HitscanIgnite
     igniteChance: 0.75
 
@@ -201,6 +213,7 @@
     impactFlash:
       sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
       state: impact_beam_xenoborg_heavy
+    lightColor: blue
 
 - type: entity
   parent: LaserHitscanBase
@@ -212,6 +225,9 @@
     damage:
       types:
         Heat: 1
+  - type: HitscanBasicVisuals
+    lightColor: red
+    lightRadius: 2.5
 
 - type: entity
   parent: BasicHitscan
@@ -234,6 +250,7 @@
     impactFlash:
       sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
       state: impact_xray
+    lightColor: blue
 
 - type: entity
   parent: BasicHitscan
@@ -255,6 +272,7 @@
     impactFlash:
       sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
       state: impact_blue
+    lightColor: blue
 
 - type: entity
   parent: LaserHitscanBase
@@ -279,6 +297,7 @@
     impactFlash:
       sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
       state: impact_beam_heavy2
+    lightColor: red
 
 - type: entity
   parent: LaserHitscanBase

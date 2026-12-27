@@ -20,6 +20,7 @@ using Content.Shared.Movement.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Power;
 using Content.Shared.Power.EntitySystems;
+using Content.Shared.Remotes.EntitySystems;
 using Content.Shared.Repairable;
 using Content.Shared.StationAi;
 using Content.Shared.Verbs;
@@ -52,6 +53,7 @@ public abstract partial class SharedStationAiSystem : EntitySystem
     [Dependency] private SharedContainerSystem _containers = default!;
     [Dependency] private SharedDoorSystem _doors = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private SharedDoorRemoteSystem _doorRemote = default!;
     [Dependency] private SharedElectrocutionSystem _electrify = default!;
     [Dependency] private SharedEyeSystem _eye = default!;
     [Dependency] protected SharedMapSystem Maps = default!;

@@ -4,7 +4,6 @@ using Content.Client.Stylesheets;
 using Content.Shared.Anomaly.Components;
 using Content.Shared.Containers.ItemSlots;
 using Robust.Client.UserInterface.Controls;
-using Robust.Shared.IoC;
 
 namespace Content.Client.Anomaly.UI;
 
@@ -12,7 +11,7 @@ namespace Content.Client.Anomaly.UI;
 /// Displays anomaly core charge information based on <see cref="AnomalyCoreComponent"/> in the slot of.
 /// <see cref="CorePoweredThrowerComponent"/>.
 /// </summary>
-/// <seealso cref="AnomalySystem"/>
+/// <seealso cref="ClientAnomalySystem"/>
 public sealed partial class AnomalyStatusControl : PollingItemStatusControl<AnomalyStatusControl.Data>
 {
     [Dependency] private IEntityManager _entityManager = default!;

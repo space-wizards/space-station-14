@@ -1,7 +1,7 @@
 using System.Linq;
-using Content.Server.Atmos.EntitySystems;
 using Content.Server.Chat.Systems;
 using Content.Server.Ghost.Components;
+using Content.Shared.Atmos.EntitySystems;
 using Content.Shared.Chat;
 using Content.Shared.Ghost.Components;
 using Content.Shared.Light.Components;

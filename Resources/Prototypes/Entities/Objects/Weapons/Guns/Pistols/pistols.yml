@@ -34,9 +34,17 @@
       - FullAuto
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/pistol.ogg
+      params:
+        variation: 0.075
   - type: ChamberMagazineAmmoProvider
     soundRack:
       path: /Audio/Weapons/Guns/Cock/pistol_cock.ogg
+      params:
+        variation: 0.075
+    soundBoltClosed:
+      path: /Audio/Weapons/Guns/Bolt/pistol_bolt_closed.ogg
+    soundBoltOpened:
+      path: /Audio/Weapons/Guns/Bolt/pistol_bolt_open.ogg
   - type: ItemSlots
     slots:
       gun_magazine:
@@ -123,6 +131,8 @@
     - FullAuto
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/pistol.ogg
+      params:
+        variation: 0.075
   - type: Sprite
     sprite: Objects/Weapons/Guns/Pistols/viper.rsi
     layers:
@@ -171,7 +181,10 @@
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/silenced.ogg
       params:
-        volume: -14
+        variation: 0.075
+        rolloffFactor: 1.3
+        volume: -2
+
     availableModes:
     - SemiAuto
   - type: ItemSlots
@@ -226,6 +239,8 @@
     - SemiAuto
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/mk58.ogg
+      params:
+        variation: 0.075
   - type: StealTarget
     stealGroup:
     - OfficerHandgun
@@ -255,6 +270,8 @@
     - SemiAuto
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/mk58.ogg
+      params:
+        variation: 0.075
   - type: ItemSlots
     slots:
       gun_magazine:

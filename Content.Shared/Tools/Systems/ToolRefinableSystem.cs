@@ -65,7 +65,7 @@ public sealed partial class ToolRefinableSystem : EntitySystem
     }
 
     /// <summary> Normal interactions. </summary>
-    [SubscribeLocalEvent]
+    [SubscribeLocalEvent(after: [typeof(ItemSlotsSystem)])]
     private void OnInteractUsing(Entity<ToolRefinableComponent> ent, ref InteractUsingEvent args)
     {
         if (args.Handled || !_toolSystem.HasQuality(args.Used, ent.Comp.QualityNeeded))
@@ -85,7 +85,7 @@ public sealed partial class ToolRefinableSystem : EntitySystem
     }
 
     /// <summary> Verb interactions. </summary>
-    [SubscribeLocalEvent(after: [typeof(ItemSlotsSystem)])]
+    [SubscribeLocalEvent]
     private void AddVerb(Entity<ToolRefinableComponent> ent, ref GetVerbsEvent<InteractionVerb> args)
     {
         var used = args.Using;
@@ -180,8 +180,10 @@ public sealed partial class ToolRefinableSystem : EntitySystem
         if (component.Sound != null)
             _audio.PlayPredicted(component.Sound, Transform(uid).Coordinates, args.User, AudioParams.Default.WithVolume(-2));
 
-        _gib.Gib(uid);
-        _destructible.DestroyEntity(uid);
+        if (component.Gib)
+            _gib.Gib(uid);
+        else
+            _destructible.DestroyEntity(uid);
     }
 
     private void SpawnRefinement(List<EntitySpawnEntry> spawnList, EntityUid source, IRobustRandom rng)
