@@ -80,13 +80,15 @@ public sealed class CargoBountyConsoleState(
     List<CargoBountyData> bounties,
     List<string> statuses,
     List<CargoBountyHistoryData> history,
-    TimeSpan untilNextSkip)
+    TimeSpan untilNextSkip,
+    TimeSpan untilNextPrint)
     : BoundUserInterfaceState
 {
     public List<CargoBountyData> Bounties = bounties;
     public List<string> Statuses = statuses;
     public List<CargoBountyHistoryData> History = history;
     public TimeSpan UntilNextSkip = untilNextSkip;
+    public TimeSpan UntilNextPrint = untilNextPrint;
 }
 
 [Serializable, NetSerializable]

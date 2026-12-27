@@ -67,26 +67,24 @@ public abstract partial class MechSystem
     /// <param name="component"></param>
     /// <param name="equipmentComponent"></param>
     [PublicAPI]
-    public void InsertEquipment(EntityUid uid, EntityUid toInsert, MechComponent? component = null,
+    public bool TryInsertEquipment(EntityUid uid, EntityUid toInsert, MechComponent? component = null,
         MechEquipmentComponent? equipmentComponent = null)
     {
-        if (!Resolve(uid, ref component))
-            return;
+        if (!Resolve(uid, ref component) || !Resolve(toInsert, ref equipmentComponent))
+            return false;
 
-        if (!Resolve(toInsert, ref equipmentComponent))
-            return;
+        if (component.EquipmentContainer.ContainedEntities.Count >= component.MaxEquipmentAmount ||
+            _whitelistSystem.IsWhitelistFail(component.EquipmentWhitelist, toInsert))
+            return false;
 
-        if (component.EquipmentContainer.ContainedEntities.Count >= component.MaxEquipmentAmount)
-            return;
-
-        if (_whitelistSystem.IsWhitelistFail(component.EquipmentWhitelist, toInsert))
-            return;
+        if (!_container.Insert(toInsert, component.EquipmentContainer))
+            return false;
 
         equipmentComponent.EquipmentOwner = uid;
-        _container.Insert(toInsert, component.EquipmentContainer);
         var ev = new MechEquipmentInsertedEvent(uid);
         RaiseLocalEvent(toInsert, ref ev);
         UpdateUserInterface(uid, component);
+        return true;
     }
 
     /// <summary>
