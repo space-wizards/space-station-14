@@ -140,6 +140,12 @@ public sealed partial class ThermobathMenu : FancyWindow
 
     private void OnSetpointInputChanged(FloatSpinBox.FloatSpinBoxEventArgs args)
     {
+        if (args.Value <= 0f)
+        {
+            _setpointInput.Value = _setpoint;
+            return;
+        }
+
         var setpoint = Math.Clamp(MathF.Round(args.Value, 1), _minTemperature, _maxTemperature);
         _setpointInput.Value = setpoint;
         if (MathHelper.CloseTo(_setpoint, setpoint))
@@ -154,8 +160,7 @@ public sealed partial class ThermobathMenu : FancyWindow
     private void UpdateSetpointDisplay()
     {
         SetTemperatureDisplay(SetpointDisplay, _setpoint);
-        if (!_setpointInput.HasKeyboardFocus())
-            _setpointInput.Value = _setpoint;
+        _setpointInput.Value = _setpoint;
     }
 
     private void UpdateSolutionTemperatureDisplay(float? temperature)
