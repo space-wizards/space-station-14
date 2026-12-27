@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.IO;
 
+using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Fixtures.Attributes;
 using Content.Shared.Atmos;
 
@@ -9,8 +10,9 @@ namespace Content.IntegrationTests.Tests.Atmos;
 [SingleThreaded] // need separate output per file
 [NonParallelizable]
 [TestFixture]
-public class GasReactionTest : AtmosTest
+public sealed class GasReactionTest : GameTest
 {
+    [SidedDependency(Side.Server)] protected Server.Atmos.EntitySystems.AtmosphereSystem SAtmos = default!;
     private TextWriterTraceListener _traceListener;
     private string _logFilePath;
 
@@ -18,7 +20,7 @@ public class GasReactionTest : AtmosTest
      * Capture one trace per test into a file for plotting reaction results.
      */
     [SetUp]
-    public virtual async Task Setup()
+    public void Setup()
     {
         _logFilePath = $"{TestContext.CurrentContext.Test.Name}.log";
         File.Delete(_logFilePath); // for local runs, delete trace from previous runs, if exists
@@ -44,7 +46,7 @@ public class GasReactionTest : AtmosTest
     [Test]
     [RunOnSide(Side.Server)]
     [TestCase(Atmospherics.FireMinimumTemperatureToExist + 100f)]
-    public async Task TestReactPlasmaFire(float T)
+    public void TestReactPlasmaFire(float T)
     {
         var mix = new GasMixture(Atmospherics.CellVolume){Temperature = T};
         mix.AdjustMoles(Gas.Plasma, 10f);
@@ -55,7 +57,7 @@ public class GasReactionTest : AtmosTest
     [Test]
     [RunOnSide(Side.Server)]
     [TestCase(Atmospherics.FireMinimumTemperatureToExist + 100f)]
-    public async Task TestReactTritiumFire(float T)
+    public void TestReactTritiumFire(float T)
     {
         var mix = new GasMixture(Atmospherics.CellVolume){Temperature = T};
         mix.AdjustMoles(Gas.Tritium, 20f);
@@ -65,7 +67,7 @@ public class GasReactionTest : AtmosTest
 
     [Test]
     [RunOnSide(Side.Server)]
-    public async Task TestReactFrezon()
+    public void TestReactFrezon()
     {
         GasMixture mix = newStdMix();
         mix.AdjustMoles(Gas.Frezon, 1f);
@@ -74,7 +76,7 @@ public class GasReactionTest : AtmosTest
 
     [Test]
     [RunOnSide(Side.Server)]
-    public async Task TestReactMakeFrezon()
+    public void TestReactMakeFrezon()
     {
         var mix = new GasMixture(Atmospherics.CellVolume)
         {
@@ -90,7 +92,7 @@ public class GasReactionTest : AtmosTest
     [RunOnSide(Side.Server)]
     [TestCase(450)]
     [TestCase(650)]
-    public async Task TestReactAmmonia(float T)
+    public void TestReactAmmonia(float T)
     {
         var mix = new GasMixture(Atmospherics.CellVolume){Temperature = T};
         mix.AdjustMoles(Gas.Ammonia, 100f);
@@ -102,7 +104,7 @@ public class GasReactionTest : AtmosTest
     [RunOnSide(Side.Server)]
     [TestCase(2000)]
     [TestCase(10000)]
-    public async Task TestReactSuperHotMess(float T)
+    public void TestReactSuperHotMess(float T)
     {
         var mix = new GasMixture(Atmospherics.CellVolume){Temperature = T};
         mix.AdjustMoles(Gas.Oxygen, 100f);
