@@ -26,7 +26,6 @@ public sealed partial class AtmosMonitoringConsoleNavMapControl : NavMapControl
     private readonly Color _unfocusedPipeNetColor = Color.DimGray;
 
     private List<AtmosMonitoringConsoleLine> _atmosPipeNetwork = new();
-    private Dictionary<Color, Color> _sRGBLookUp = new Dictionary<Color, Color>();
 
     // Look up tables for merging continuous lines. Indexed by line color
     private Dictionary<Color, Dictionary<Vector2i, Vector2i>> _horizLines = new();
@@ -238,22 +237,16 @@ public sealed partial class AtmosMonitoringConsoleNavMapControl : NavMapControl
         // Scale the vector2is back down and convert to vector2
         foreach (var (color, horizLines) in _horizLines)
         {
-            // Get the corresponding sRBG color
-            var sRGB = GetsRGBColor(color);
-
             foreach (var (origin, terminal) in horizLines)
                 decodedOutput.Add(new AtmosMonitoringConsoleLine
-                    (ConvertVector2iToVector2(origin, 1f / ScaleModifier), ConvertVector2iToVector2(terminal, 1f / ScaleModifier), sRGB));
+                    (ConvertVector2iToVector2(origin, 1f / ScaleModifier), ConvertVector2iToVector2(terminal, 1f / ScaleModifier), color));
         }
 
         foreach (var (color, vertLines) in _vertLines)
         {
-            // Get the corresponding sRBG color
-            var sRGB = GetsRGBColor(color);
-
             foreach (var (origin, terminal) in vertLines)
                 decodedOutput.Add(new AtmosMonitoringConsoleLine
-                    (ConvertVector2iToVector2(origin, 1f / ScaleModifier), ConvertVector2iToVector2(terminal, 1f / ScaleModifier), sRGB));
+                    (ConvertVector2iToVector2(origin, 1f / ScaleModifier), ConvertVector2iToVector2(terminal, 1f / ScaleModifier), color));
         }
 
         return decodedOutput;
@@ -274,17 +267,6 @@ public sealed partial class AtmosMonitoringConsoleNavMapControl : NavMapControl
         var x = index / ChunkSize;
         var y = index % ChunkSize;
         return new Vector2i(x, y);
-    }
-
-    private Color GetsRGBColor(Color color)
-    {
-        if (!_sRGBLookUp.TryGetValue(color, out var sRGB))
-        {
-            sRGB = Color.ToSrgb(color);
-            _sRGBLookUp[color] = sRGB;
-        }
-
-        return sRGB;
     }
 }
 

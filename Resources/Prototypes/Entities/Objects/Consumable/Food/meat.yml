@@ -943,7 +943,7 @@
     node: meat steak
   - type: FoodSequenceElement
     entries:
-      Burger: MeatSteak
+      Burger: MeatSteakBurger
       Taco: MeatSteak
   - type: Item
     storedOffset: -2,1
@@ -1353,7 +1353,6 @@
   - type: FoodSequenceElement
     entries:
       Burger: MeatPatty
-      Taco: MeatPatty
   - type: Item
     size: Tiny
     shape:

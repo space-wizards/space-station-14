@@ -51,7 +51,7 @@ spellbook-item-recall-name = Item Recall
 spellbook-item-recall-description = Mark a held item and summon it back at any time with just a snap of your fingers!
 
 spellbook-guardian-deck-name = Tarot Deck
-spellbook-guardian-deck-description = A bizarre deck of card that grants you a spectral guardian when used.
+spellbook-guardian-deck-description = A bizarre deck of card that grants you a spectral guardian when used. Disables refunds when bought!
 
 # Equipment
 

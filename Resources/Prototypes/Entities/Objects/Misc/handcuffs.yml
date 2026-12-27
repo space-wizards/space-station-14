@@ -1,8 +1,7 @@
 - type: entity
-  name: handcuffs
-  description: Used to detain criminals and other assholes.
-  id: Handcuffs
+  id: BaseHandcuffs
   parent: [BaseItem, BaseSecurityCommandContraband]
+  abstract: true
   components:
   - type: Item
     size: Small
@@ -31,10 +30,19 @@
     delay: 3
 
 - type: entity
+  name: handcuffs
+  description: Used to detain criminals and other assholes.
+  id: Handcuffs
+  parent: BaseHandcuffs
+  components:
+  - type: UseDelay
+    delay: 15
+
+- type: entity
   name: makeshift handcuffs
   description: Homemade handcuffs crafted from spare cables.
   id: Cablecuffs
-  parent: Handcuffs
+  parent: BaseHandcuffs
   components:
   - type: Handcuff
     breakoutTime: 3
@@ -73,7 +81,7 @@
   name: zipties
   description: Tough single-use plastic zipties, ideal for restraining rowdy prisoners.
   id: Zipties
-  parent: Handcuffs
+  parent: BaseHandcuffs
   components:
   - type: Item
     size: Tiny
@@ -142,7 +150,7 @@
           color: forestgreen
 
 - type: entity
-  parent: Handcuffs
+  parent: BaseHandcuffs
   id: ClothingOuterStraightjacket
   name: straitjacket
   description: Used to restrain those who may cause harm to themselves or others.
@@ -158,3 +166,46 @@
   - type: Sprite
     sprite: Clothing/OuterClothing/Misc/straight_jacket.rsi
     state: icon
+
+# Need a version of ninja's Nanostraps without a despawn timer to work with the guidebook.
+- type: entity
+  parent: Handcuffs
+  id: Nanostraps
+  suffix: No Despawn
+  name: nanostraps
+  description: Hi-tech temporary restraints made of nanomachines. Breaks on the wearer taking damage.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/nanocuffs.rsi
+    state: nanocuff
+  - type: Handcuff
+    cuffTime: 2.5
+    breakoutTime: 8
+    cuffedRSI: Objects/Misc/nanocuffs.rsi
+    bodyIconState: body-overlay
+    breakOnRemove: true
+    breakOnDamageThreshold: 15
+    startCuffSound:
+      path: /Audio/Items/Handcuffs/ziptie_start.ogg
+    endCuffSound:
+      path: /Audio/Items/Handcuffs/ziptie_end.ogg
+    startUncuffSound:
+      path: /Audio/Items/Handcuffs/rope_start.ogg
+    endUncuffSound:
+      path: /Audio/Items/Handcuffs/rope_breakout.ogg
+    startBreakoutSound:
+      path: /Audio/Items/Handcuffs/rope_takeoff.ogg
+  - type: MumbleAccent
+    relayAccent: true
+  - type: EmoteBlocker
+    blocksCategories:
+    - Vocal
+
+- type: entity
+  parent: Nanostraps
+  id: NanostrapsNinja
+  suffix: Timed, 60s
+  description: Hi-tech temporary restraints made of nanomachines. Breaks on the wearer taking damage.
+  components:
+  - type: TimedDespawn
+    lifetime: 60

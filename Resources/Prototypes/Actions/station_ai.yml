@@ -31,3 +31,19 @@
     - state: state_laws
   - type: InstantAction
     event: !type:ToggleLawsScreenEvent
+
+- type: entity
+  parent: BaseMentalAction
+  id: ActionOpenDoorRadialMenu
+  name: Set door action
+  description: Set the action that will happen when you interact with doors.
+  components:
+  - type: Action
+    priority: -8
+    itemIconStyle: NoItem
+  - type: Sprite
+    sprite: Interface/Actions/actions_ai.rsi
+    layers:
+    - state: door_remote
+  - type: InstantAction
+    event: !type:OpenDoorRadialMenuEvent
