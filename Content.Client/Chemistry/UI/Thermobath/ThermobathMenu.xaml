@@ -192,7 +192,8 @@
                             <Control />
                             <BoxContainer Orientation="Horizontal" HorizontalExpand="True" VerticalExpand="True"
                                           Margin="4">
-                                <BoxContainer Orientation="Horizontal" HorizontalExpand="True" VerticalAlignment="Center"
+                                <BoxContainer Orientation="Horizontal" HorizontalExpand="True"
+                                              VerticalAlignment="Center"
                                               Margin="5">
                                     <BoxContainer Orientation="Vertical" HorizontalExpand="True"
                                                   Margin="2">
@@ -293,7 +294,7 @@
             </BoxContainer>
         </BoxContainer>
         <BoxContainer Orientation="Vertical" VerticalAlignment="Bottom">
-            <PanelContainer StyleClasses="LowDivider" Margin="0 3 0 0" />
+            <controls:Separator StyleClasses="LowDivider" Orientation="Horizontal" Margin="0 3 0 0" />
             <BoxContainer Orientation="Horizontal" Margin="10 2 5 0" VerticalAlignment="Bottom">
                 <Label Text="{Loc 'thermobath-menu-footer-warning'}"
                        StyleClasses="WindowFooterText"

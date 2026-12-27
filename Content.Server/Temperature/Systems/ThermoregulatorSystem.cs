@@ -31,19 +31,20 @@ public sealed partial class ThermoregulatorSystem : EntitySystem
 
     private void UpdateThermoregulator(Entity<ThermoregulatorComponent> ent)
     {
-        var control = GetControl(ent);
-        var energyToSetpoint = HeatContainerHelpers.ConductHeatToTempQuery(ref ent.Comp, control.TargetTemperature);
-        var energy = Math.Clamp(energyToSetpoint, control.MinEnergy, control.MaxEnergy);
-
         var originalTemperature = ent.Comp.Temperature;
-        HeatContainerHelpers.AddHeat(ref ent.Comp, energy);
-
-        ent.Comp.NextUpdate += ent.Comp.UpdateInterval;
 
         var ev = new ThermoregulatorUpdatedEvent(ent.Comp);
         RaiseLocalEvent(ent, ref ev);
 
+        var control = GetControl(ent);
         UpdateActiveMode(ent, control);
+
+        var energyToSetpoint = HeatContainerHelpers.ConductHeatToTempQuery(ref ent.Comp, control.TargetTemperature);
+        var energy = Math.Clamp(energyToSetpoint, control.MinEnergy, control.MaxEnergy);
+
+        HeatContainerHelpers.AddHeat(ref ent.Comp, energy);
+
+        ent.Comp.NextUpdate += ent.Comp.UpdateInterval;
 
         if (!MathHelper.CloseTo(originalTemperature, ent.Comp.Temperature))
             DirtyField(ent.AsNullable(), nameof(ThermoregulatorComponent.Temperature));

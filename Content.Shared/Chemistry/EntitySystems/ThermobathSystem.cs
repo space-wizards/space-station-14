@@ -1,8 +1,8 @@
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Power;
-using Content.Shared.Power.EntitySystems;
 using Content.Shared.Power.Components;
+using Content.Shared.Power.EntitySystems;
 using Content.Shared.Temperature.Components;
 using JetBrains.Annotations;
 using Robust.Shared.Containers;
@@ -50,7 +50,7 @@ public abstract partial class ThermobathSystem : EntitySystem
         OnControlChanged((ent.Owner, ent.Comp));
     }
 
-    protected virtual void OnControlChanged(Entity<ThermobathComponent> ent, bool? powered = null) { }
+    protected virtual void OnControlChanged(Entity<ThermobathComponent> ent) { }
 
     [SubscribeLocalEvent]
     private void OnStartup(Entity<ThermobathComponent> ent, ref ComponentStartup args)
@@ -89,7 +89,7 @@ public abstract partial class ThermobathSystem : EntitySystem
             return;
         }
 
-        OnControlChanged(ent, args.Powered);
+        OnControlChanged(ent);
         UpdateState(ent, powered: args.Powered);
     }
 

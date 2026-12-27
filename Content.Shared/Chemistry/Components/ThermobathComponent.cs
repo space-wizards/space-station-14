@@ -46,16 +46,6 @@ public sealed partial class ThermobathComponent : Component
     /// </summary>
     [DataField]
     public float CoolingPower = 60f;
-
-    /// <summary>
-    /// Minimum energy change per regulator update in joules.
-    /// </summary>
-    public float MinEnergy;
-
-    /// <summary>
-    /// Maximum energy change per regulator update in joules.
-    /// </summary>
-    public float MaxEnergy;
 }
 
 [Serializable, NetSerializable]
