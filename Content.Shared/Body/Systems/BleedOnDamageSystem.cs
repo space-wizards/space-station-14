@@ -1,3 +1,4 @@
+using System.Linq;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Events;
 using Content.Shared.Chemistry.EntitySystems;
@@ -52,8 +53,9 @@ public sealed partial class BleedOnDamageSystem : DamageModelSystemBase<BleedOnD
             return;
 
         // some reagents may deal and heal different damage types in the same tick, which means DamageIncreased will be true
-        // ,but we only want to consider the dealt damage when causing bleeding
+        // but we only want to consider the dealt damage when causing bleeding
         var damage = DamageSpecifier.GetPositive(args.Damage);
+        damage.DamageDict = damage.DamageDict.Where(k => Damageable.SupportsType(ent.Comp.DamageContainer, k.Key)).ToDictionary();
         var bloodloss = DamageSpecifier.ApplyModifierSet(damage, modifiers);
 
         if (bloodloss.Empty)
@@ -95,10 +97,10 @@ public sealed partial class BleedOnDamageSystem : DamageModelSystemBase<BleedOnD
         if (!args.Model.Contains(SystemModel))
             return;
 
-        if (!TryComp<BloodstreamComponent>(ent.Owner, out var bloodstreamComponent))
+        if (!_bloodQuery.TryComp(ent.Owner, out var bloodstream))
             return;
 
-        _bloodstream.TryModifyBleedAmount(ent.Owner, -bloodstreamComponent.BleedAmount);
+        _bloodstream.TryModifyBleedAmount(ent.Owner, -bloodstream.BleedAmount);
     }
 
     /// <inheritdoc/>
@@ -121,10 +123,10 @@ public sealed partial class BleedOnDamageSystem : DamageModelSystemBase<BleedOnD
     [SubscribeLocalEvent]
     private void OnClearBleedingEvent(Entity<BleedOnDamageComponent> ent, ref ClearBleedingEvent args)
     {
-        if (!TryComp<BloodstreamComponent>(ent.Owner, out var bloodstreamComponent))
+        if (!_bloodQuery.TryComp(ent.Owner, out var bloodstream))
             return;
 
-        _bloodstream.TryModifyBleedAmount(ent.Owner, -bloodstreamComponent.BleedAmount);
+        _bloodstream.TryModifyBleedAmount(ent.Owner, -bloodstream.BleedAmount);
     }
 
     [SubscribeLocalEvent]
