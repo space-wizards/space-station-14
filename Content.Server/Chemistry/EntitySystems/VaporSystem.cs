@@ -14,7 +14,6 @@ using Robust.Shared.Physics.Events;
 using Robust.Shared.Spawners;
 using System.Numerics;
 using Content.Shared.Vapor;
-using System.Runtime.InteropServices;
 
 namespace Content.Server.Chemistry.EntitySystems
 {
