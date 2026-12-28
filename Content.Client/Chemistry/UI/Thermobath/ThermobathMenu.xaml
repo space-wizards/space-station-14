@@ -61,8 +61,7 @@
                            HorizontalAlignment="Center"
                            Margin="10 2" />
                 </PanelContainer>
-                <PanelContainer StyleClasses="BackgroundPanel"
-                                ModulateSelfOverride="#212123"
+                <PanelContainer StyleClasses="BackgroundPanelDeep"
                                 Margin="0 0 0 2">
                     <BoxContainer Orientation="Vertical" Margin="10 5">
                         <Slider Name="ModeSlider"
@@ -99,8 +98,7 @@
                                    HorizontalAlignment="Center"
                                    Margin="5 2" />
                         </BoxContainer>
-                        <PanelContainer StyleClasses="BackgroundPanel"
-                                        ModulateSelfOverride="#212123"
+                        <PanelContainer StyleClasses="BackgroundPanelDeep"
                                         Margin="0 0 0 8"
                                         VerticalExpand="True"
                                         MaxHeight="60"
@@ -126,8 +124,7 @@
                                    HorizontalAlignment="Center"
                                    Margin="5 2" />
                         </PanelContainer>
-                        <PanelContainer StyleClasses="BackgroundPanel"
-                                        ModulateSelfOverride="#212123"
+                        <PanelContainer StyleClasses="BackgroundPanelDeep"
                                         Margin="0 0 0 5">
                             <BoxContainer Name="SetpointInputContainer"
                                           HorizontalAlignment="Center" Margin="5 2" />
