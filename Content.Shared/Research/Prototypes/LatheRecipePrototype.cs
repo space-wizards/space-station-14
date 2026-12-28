@@ -69,5 +69,17 @@ namespace Content.Shared.Research.Prototypes
         /// </summary>
         [DataField]
         public List<ProtoId<LatheCategoryPrototype>> Categories = new();
+
+        /// <summary>
+        /// If true, this recipe will be able to give price arbitrage
+        /// when printed compared to the required materials.
+        /// </summary>
+        /// <remarks>
+        /// Use this only for recipes that require special conditions to be obtained (e.g. EMAG).
+        /// wherever possible, set <see cref="MaterialPrototype.IgnoreArbitrage"/> instead
+        /// for one of the required materials.
+        /// </remarks>
+        [DataField]
+        public bool IgnoreArbitrage;
     }
 }
