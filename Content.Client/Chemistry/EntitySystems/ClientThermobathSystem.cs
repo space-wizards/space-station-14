@@ -34,7 +34,9 @@ public sealed partial class ClientThermobathSystem : ThermobathSystem
         if (_container.TryGetContainingContainer((beaker, null, null), out var container) &&
             container.ID == ThermobathComponent.BeakerSlotId &&
             _thermobathQuery.TryComp(container.Owner, out var thermobath))
+        {
             UpdateUi((container.Owner, thermobath));
+        }
     }
 
     protected override void UpdateUi(Entity<ThermobathComponent> ent)
