@@ -59,10 +59,16 @@ public sealed partial class ThermoregulatorComponent : Component, IHeatContainer
     public float ThermalConductance = 2f;
 }
 
+/// <summary>
+/// What is thermoregulator currently doing.
+/// </summary>
 [Serializable, NetSerializable]
 public enum ThermoregulatorActiveMode : byte
 {
+    /// <summary> Is idle - doing nothing. </summary>
     Idle = 0,
+    /// <summary> Cooling solution. </summary>
     Cooling = 1,
+    /// <summary> Heating solution. </summary>
     Heating = 2
 }
