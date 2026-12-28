@@ -1,6 +1,8 @@
 using Content.Server.Administration;
 using Content.Shared.Administration;
 using Content.Shared.Anomaly.Components;
+using Content.Shared.Anomaly.Prototypes;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Toolshed;
 
 namespace Content.Server.Anomaly;
@@ -25,5 +27,12 @@ public sealed partial class AnomalyCommand : ToolshedCommand
     {
         _anomaly ??= Sys<ServerAnomalySystem>();
         _anomaly.StartSupercriticalEvent((ent, ent));
+    }
+
+    [CommandImplementation("setbehavior"), AdminCommand(AdminFlags.Fun)]
+    private void SetBehaviorCommand(Entity<AnomalyComponent> ent, ProtoId<AnomalyBehaviorPrototype> behaviorProto)
+    {
+        _anomaly ??= Sys<ServerAnomalySystem>();
+        _anomaly.SetBehavior(ent, behaviorProto);
     }
 }
