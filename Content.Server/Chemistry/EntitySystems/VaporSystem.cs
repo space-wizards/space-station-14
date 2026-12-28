@@ -14,6 +14,7 @@ using Robust.Shared.Physics.Events;
 using Robust.Shared.Spawners;
 using System.Numerics;
 using Content.Shared.Vapor;
+using System.Runtime.InteropServices;
 
 namespace Content.Server.Chemistry.EntitySystems
 {
@@ -40,7 +41,7 @@ namespace Content.Server.Chemistry.EntitySystems
             _reactive.DoEntityReaction(args.OtherEntity, solution, ReactionMethod.Touch);
 
             // Check for collision with a impassable object (e.g. wall) and stop
-            if ((args.OtherFixture.CollisionLayer & (int)CollisionGroup.Impassable) != 0 && args.OtherFixture.Hard)
+            if ((args.OtherFixture.CollisionLayer & (int)CollisionGroup.Impassable) != 0 && (args.OtherFixture.CollisionLayer & (int)CollisionGroup.HighImpassable) != 0 && args.OtherFixture.Hard)
             {
                 QueueDel(entity);
             }
