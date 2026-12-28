@@ -348,6 +348,9 @@
       - BorgModuleJanitor
     hasMindState: janitor_e
     noMindState: janitor_e_r
+  - type: FootstepModifier
+    footstepSoundCollection:
+      collection: MopBorg
 
 - type: entity
   parent: BaseBorgChassisDerelict
@@ -390,6 +393,9 @@
   - type: ShowHealthIcons
     damageContainers:
     - Biological
+  - type: FootstepModifier
+    footstepSoundCollection:
+      collection: FootstepHoverBorg
 
 - type: entity
   parent: BaseBorgChassisDerelict
@@ -425,6 +431,9 @@
       - BorgModuleCargo
     hasMindState: miner_e
     noMindState: miner_e_r
+  - type: FootstepModifier
+    footstepSoundCollection:
+      collection: TreadBorg
 
 - type: entity
   parent: BaseBorgChassisSyndicateDerelict

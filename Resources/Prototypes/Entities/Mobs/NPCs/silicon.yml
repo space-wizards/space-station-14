@@ -429,7 +429,7 @@
     autoRot: true
   - type: FootstepModifier
     footstepSoundCollection:
-      collection: FootstepBorg
+      collection: TreadBorg
   - type: Tag
     tags:
     - DoorBumpOpener
