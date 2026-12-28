@@ -15,17 +15,14 @@ public sealed partial class ThermobathVisualizerSystem : VisualizerSystem<Thermo
         if (args.Sprite == null)
             return;
 
-        AppearanceSystem.TryGetData(uid, ThermobathVisuals.Powered, out bool powered, args.Component);
         AppearanceSystem.TryGetData(uid, ThermobathVisuals.HasBeaker, out bool hasBeaker, args.Component);
         AppearanceSystem.TryGetData(uid, ThermobathVisuals.ActiveMode, out ThermoregulatorActiveMode activeMode, args.Component);
 
-        var heating = powered && activeMode == ThermoregulatorActiveMode.Heating;
-        var cooling = powered && activeMode == ThermoregulatorActiveMode.Cooling;
+        var heating = activeMode == ThermoregulatorActiveMode.Heating;
+        var cooling = activeMode == ThermoregulatorActiveMode.Cooling;
         var idle = activeMode == ThermoregulatorActiveMode.Idle;
 
         var sprite = (uid, args.Sprite);
-        SpriteSystem.LayerSetVisible(sprite, ThermobathVisualLayers.PowerOn, powered);
-        SpriteSystem.LayerSetVisible(sprite, ThermobathVisualLayers.PowerOff, !powered);
         SpriteSystem.LayerSetVisible(sprite, ThermobathVisualLayers.Heating, heating);
         SpriteSystem.LayerSetVisible(sprite, ThermobathVisualLayers.Cooling, cooling);
         SpriteSystem.LayerSetVisible(sprite, ThermobathVisualLayers.Open, !hasBeaker);

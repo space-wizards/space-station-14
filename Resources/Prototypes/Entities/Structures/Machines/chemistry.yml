@@ -10,12 +10,12 @@
     snapCardinals: true
     layers:
     - state: base
-    - state: on
-      map: [ "enum.ThermobathVisualLayers.PowerOn" ]
-      shader: unshaded
     - state: off
-      map: [ "enum.ThermobathVisualLayers.PowerOff" ]
       shader: unshaded
+    - state: on
+      map: [ "enum.PowerStateDeviceVisualLayers.Lights" ]
+      shader: unshaded
+      visible: false
     - state: heating
       map: [ "enum.ThermobathVisualLayers.Heating" ]
       shader: unshaded
@@ -52,6 +52,8 @@
   - type: PowerState
     idlePowerDraw: 5
     workingPowerDraw: 1200
+    workingState: on
+    underpoweredState: off
   - type: ContainerContainer
     containers:
       beakerSlot: !type:ContainerSlot
