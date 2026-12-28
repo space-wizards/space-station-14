@@ -5,6 +5,7 @@ using Content.Shared.Remotes.EntitySystems;
 using Robust.Client.UserInterface;
 using Robust.Shared.Configuration;
 using Content.Shared.CCVar;
+using Content.Shared.Silicons.StationAi;
 
 namespace Content.Client.Remotes.UI;
 
@@ -22,7 +23,7 @@ public sealed partial class DoorRemoteBoundUserInterface(EntityUid owner, Enum u
             return;
 
         _menu = this.CreateWindow<SimpleRadialMenu>();
-        if (!_cfg.GetCVar(CCVars.ControlRadialLocation))
+        if (!_cfg.GetCVar(CCVars.ControlRadialLocation) && !EntMan.TryGetComponent<StationAiCustomizationComponent>(Owner, out var brain))
             _menu.Track(Owner);
         var models = CreateButtons(remote.Mode, remote.Options);
         _menu.SetButtons(models);
