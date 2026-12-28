@@ -2,6 +2,8 @@ using Content.Client.UserInterface.Controls;
 using Content.Shared.Weapons.Ranged.Components;
 using Robust.Client.UserInterface;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Configuration;
+using Content.Shared.CCVar;
 
 namespace Content.Client.Weapons.Ranged.UI;
 
@@ -15,6 +17,8 @@ public partial class BatteryWeaponFireModesBoundUserInterface(EntityUid owner, E
     [Dependency] private IPrototypeManager _prototypeManager = default!;
 
     [Dependency] private EntityQuery<BatteryWeaponFireModesComponent> _fireModesQuery;
+
+    [Dependency] private IConfigurationManager _cfg = default!;
 
     private SimpleRadialMenu? _menu;
 
@@ -41,6 +45,9 @@ public partial class BatteryWeaponFireModesBoundUserInterface(EntityUid owner, E
 
         _menu = this.CreateWindow<SimpleRadialMenu>();
         _menu.SetButtons(models);
+
+        if (!_cfg.GetCVar(CCVars.ControlRadialLocation))
+            _menu.Track(Owner);
 
         _menu.OpenOverMouseScreenPosition();
     }
