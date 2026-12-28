@@ -36,8 +36,10 @@
     sprite: Objects/Magic/magicactions.rsi
     layers:
     - state: gib
-  - type: EntityTargetAction
-    event: !type:SmiteSpellEvent
+  - type: EntityEffectAction
+    effects:
+    - !type:Gib
+      scatterIntensity: 10
   - type: SpeakOnAction
     sentence: action-speech-spell-smite
   - type: Magic
