@@ -20,6 +20,8 @@
 
 - type: cargoProduct
   id: RandomArtifact
+  name: cargoproduct-name-random-artifact
+  description: cargoproduct-description-random-artifact
   icon:
     sprite: Objects/Specific/Xenoarchaeology/xeno_artifacts.rsi
     state: ano13

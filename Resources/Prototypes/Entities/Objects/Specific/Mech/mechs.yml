@@ -130,6 +130,9 @@
   - type: PowerCellSlot
     cellSlotId: mech-battery-slot
     fitsInCharger: true
+  - type: PowerCellDraw
+    drawRate: 2
+    enabled: false
   - type: ItemSlots
     slots:
       mech-battery-slot:

@@ -178,11 +178,12 @@ public sealed partial class CargoSystem
 
         var cost = product.Cost * order.OrderQuantity;
         var accountBalance = GetBalanceFromAccount((station.Value, bank), order.Account);
+        var missing = cost - accountBalance;
 
         // Not enough balance
-        if (cost > accountBalance)
+        if (missing > 0)
         {
-            _popup.PopupCursor(Loc.GetString("cargo-console-insufficient-funds", ("cost", cost)), args.Actor);
+            _popup.PopupCursor(Loc.GetString("cargo-console-insufficient-funds", ("missing", missing), ("cost", cost)), args.Actor);
             PlayDenySound(ent);
             return;
         }
@@ -256,7 +257,7 @@ public sealed partial class CargoSystem
         // Refund the order if it was canceled after being approved.
         if (order.Approved && ProtoMan.Resolve(order.Product, out var product) && TryComp<StationBankAccountComponent>(dbUid, out var bank))
         {
-            var cost = product.Cost * (order.OrderQuantity - order.NumDispatched);
+            var cost = product.Cost * order.GetUnfulfilledAmount();
             UpdateBankAccount((dbUid, bank), cost, order.Account);
         }
 
@@ -278,7 +279,7 @@ public sealed partial class CargoSystem
         ProtoId<CargoAccountPrototype> account
     )
     {
-        return RelevantOrders(station, account, approved: true, onlyShowThisAccount: true).Sum(order => order.OrderQuantity - order.NumDispatched);
+        return RelevantOrders(station, account, approved: true, onlyShowThisAccount: true).Sum(order => order.GetUnfulfilledAmount());
     }
 
     private bool OnSameMap(EntityUid uid, EntityUid? station)
@@ -469,16 +470,16 @@ public sealed partial class CargoSystem
                 ("unit", product.Cost),
                 ("amount", args.Amount),
                 ("cost", product.Cost * args.Amount),
-                ("orderer", args.Requester),
-                ("reason", args.Reason)
+                ("orderer", FormattedMessage.EscapeText(args.Requester ?? string.Empty)),
+                ("reason", FormattedMessage.EscapeText(args.Reason ?? string.Empty))
             )
         );
         _paperSystem.SetContent((label, paper), msg.ToMarkup());
 
         var slip = EnsureComp<CargoSlipComponent>(label);
         slip.Product = product.ID;
-        slip.Requester = args.Requester;
-        slip.Reason = args.Reason;
+        slip.Requester = args.Requester ?? string.Empty;
+        slip.Reason = args.Reason ?? string.Empty;
         slip.OrderQuantity = args.Amount;
         slip.Account = ent.Comp.Account;
         slip.AnnouncementChannel = ent.Comp.AnnouncementChannel;
@@ -578,12 +579,12 @@ public sealed partial class CargoSystem
                 ("orderNumber", order.OrderId),
                 ("itemName", product.Name),
                 ("orderQuantity", order.OrderQuantity),
-                ("requester", order.Requester),
+                ("requester", FormattedMessage.EscapeText(order.Requester ?? string.Empty)),
                 (
                     "reason",
                     string.IsNullOrWhiteSpace(order.Reason)
                         ? Loc.GetString("cargo-console-paper-reason-default")
-                        : order.Reason
+                        : FormattedMessage.EscapeText(order.Reason)
                 ),
                 ("account", Loc.GetString(accountProto.Name)),
                 ("accountcode", Loc.GetString(accountProto.Code)),
@@ -591,7 +592,7 @@ public sealed partial class CargoSystem
                     "approver",
                     string.IsNullOrWhiteSpace(order.Approver)
                         ? Loc.GetString("cargo-console-paper-approver-default")
-                        : order.Approver
+                        : FormattedMessage.EscapeText(order.Approver)
                 )
             )
         );
