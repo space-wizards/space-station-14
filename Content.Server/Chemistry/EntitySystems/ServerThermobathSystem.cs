@@ -33,7 +33,7 @@ public sealed partial class ServerThermobathSystem : ThermobathSystem
         ent.Comp.MaxEnergy = 0f;
 
         var regulator = CompOrNull<ThermoregulatorComponent>(ent);
-        if (regulator == null || !IsRunning(ent))
+        if (regulator == null || !IsRunning(ent.Owner))
             return;
 
         var dt = (float) regulator.UpdateInterval.TotalSeconds;

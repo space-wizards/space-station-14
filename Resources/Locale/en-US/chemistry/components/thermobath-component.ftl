@@ -16,4 +16,4 @@ thermobath-menu-temperature-adjust = ADJUSTMENT
 
 ## Footer
 thermobath-menu-footer-warning = CAUTION: EXTREME TEMPERATURES
-thermobath-menu-footer-manufacturer = NanoTrasen Laboratory Equipment
+thermobath-menu-footer-manufacturer = Nanotrasen Laboratory Equipment

@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Power;
+using Content.Shared.Power.Components;
 using Content.Shared.Power.EntitySystems;
 using Content.Shared.Temperature.Components;
 using JetBrains.Annotations;
@@ -56,7 +57,12 @@ public abstract partial class ThermobathSystem : EntitySystem
         OnControlChanged((ent.Owner, ent.Comp));
     }
 
-    public bool IsRunning(EntityUid uid) => _powerState.GetWorkingState(uid) && _power.IsPowered(uid);
+    public bool IsRunning(Entity<PowerStateComponent?> ent)
+    {
+        return Resolve(ent, ref ent.Comp, false) &&
+               _powerState.GetWorkingState(ent) &&
+               _power.IsPowered(ent.Owner);
+    }
 
     protected virtual void OnControlChanged(Entity<ThermobathComponent> ent) { }
 
@@ -130,7 +136,7 @@ public abstract partial class ThermobathSystem : EntitySystem
         Entity<ThermobathComponent> ent,
         ThermoregulatorComponent? thermoregulator = null)
     {
-        var isRunning = IsRunning(ent);
+        var isRunning = IsRunning(ent.Owner);
         thermoregulator ??= CompOrNull<ThermoregulatorComponent>(ent);
 
         var activeMode = isRunning
@@ -138,13 +144,16 @@ public abstract partial class ThermobathSystem : EntitySystem
             : ThermoregulatorActiveMode.Idle;
 
         var hasBeaker = HasBeaker(ent);
-        var lidState = activeMode switch
+        var lidState = ThermobathLidState.Open;
+        if (hasBeaker)
         {
-            _ when !hasBeaker => ThermobathLidState.Open,
-            ThermoregulatorActiveMode.Heating => ThermobathLidState.Heating,
-            ThermoregulatorActiveMode.Cooling => ThermobathLidState.Cooling,
-            _ => ThermobathLidState.Idle
-        };
+            lidState = activeMode switch
+            {
+                ThermoregulatorActiveMode.Heating => ThermobathLidState.Heating,
+                ThermoregulatorActiveMode.Cooling => ThermobathLidState.Cooling,
+                _ => ThermobathLidState.Idle
+            };
+        }
 
         _appearance.SetData(ent, ThermobathVisuals.HasBeaker, hasBeaker);
         _appearance.SetData(ent, ThermobathVisuals.Lid, lidState);
