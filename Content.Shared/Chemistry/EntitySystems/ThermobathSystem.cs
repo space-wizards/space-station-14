@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Power;
@@ -5,7 +6,6 @@ using Content.Shared.Power.EntitySystems;
 using Content.Shared.Temperature.Components;
 using JetBrains.Annotations;
 using Robust.Shared.Containers;
-using Robust.Shared.Timing;
 
 namespace Content.Shared.Chemistry.EntitySystems;
 
@@ -14,11 +14,11 @@ namespace Content.Shared.Chemistry.EntitySystems;
 /// </summary>
 public abstract partial class ThermobathSystem : EntitySystem
 {
-    [Dependency] private IGameTiming _timing = default!;
     [Dependency] private ItemSlotsSystem _itemSlots = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private PowerStateSystem _powerState = default!;
     [Dependency] private SharedPowerReceiverSystem _power = default!;
+    [Dependency] private SharedSolutionContainerSystem _solutionContainer = default!;
 
     /// <summary>
     /// Sets the target temperature, clamped to the thermobath's configured limits.
@@ -76,27 +76,13 @@ public abstract partial class ThermobathSystem : EntitySystem
 
     private void OnContainerModified(Entity<ThermobathComponent> ent, ContainerModifiedMessage args)
     {
-        if (args.Container.ID != ThermobathComponent.BeakerSlotId)
-            return;
-
-        if (_timing.ApplyingState)
-        {
-            UpdateUi(ent);
-            return;
-        }
-
-        UpdateState(ent);
+        if (args.Container.ID == ThermobathComponent.BeakerSlotId)
+            UpdateState(ent);
     }
 
     [SubscribeLocalEvent]
     private void OnPowerChanged(Entity<ThermobathComponent> ent, ref PowerChangedEvent args)
     {
-        if (_timing.ApplyingState)
-        {
-            UpdateUi(ent);
-            return;
-        }
-
         OnControlChanged(ent);
         UpdateState(ent);
     }
@@ -122,8 +108,17 @@ public abstract partial class ThermobathSystem : EntitySystem
         UpdateUi(ent);
     }
 
-    private bool HasBeaker(EntityUid uid) =>
-        _itemSlots.GetItemOrNull(uid, ThermobathComponent.BeakerSlotId) != null;
+    public bool HasBeaker(EntityUid uid) => _itemSlots.GetItemOrNull(uid, ThermobathComponent.BeakerSlotId) != null;
+
+    public bool TryGetBeakerSolution(EntityUid uid, [NotNullWhen(true)] out Entity<SolutionComponent>? soln)
+    {
+        var beaker = _itemSlots.GetItemOrNull(uid, ThermobathComponent.BeakerSlotId);
+        if (beaker != null)
+            return _solutionContainer.TryGetFitsInDispenser(beaker.Value, out soln, out _);
+
+        soln = null;
+        return false;
+    }
 
     private void UpdateState(Entity<ThermobathComponent> ent)
     {

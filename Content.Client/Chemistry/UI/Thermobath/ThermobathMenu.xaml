@@ -13,13 +13,14 @@
                            HorizontalAlignment="Center"
                            Margin="8 2" />
                 </controls:StripeBack>
-                <PanelContainer StyleClasses="PanelInsetDark" Margin="2 4">
+                <PanelContainer Margin="2 4">
                     <PanelContainer.PanelOverride>
                         <gfx:StyleBoxFlat BackgroundColor="#1E272A"
                                           BorderColor="#2C2F33"
                                           BorderThickness="2" />
                     </PanelContainer.PanelOverride>
                     <controls:SegmentDisplay Name="TemperatureDisplay"
+                                             InactiveText="8888.8"
                                              MinSize="170 60"
                                              MaxHeight="60"
                                              HorizontalAlignment="Center"
@@ -32,13 +33,14 @@
                            HorizontalAlignment="Center"
                            Margin="8 2" />
                 </controls:StripeBack>
-                <PanelContainer StyleClasses="PanelInsetDark" Margin="2 4">
+                <PanelContainer Margin="2 4">
                     <PanelContainer.PanelOverride>
                         <gfx:StyleBoxFlat BackgroundColor="#1E272A"
                                           BorderColor="#2C2F33"
                                           BorderThickness="2" />
                     </PanelContainer.PanelOverride>
                     <controls:SegmentDisplay Name="SolutionTemperatureDisplay"
+                                             InactiveText="8888.8"
                                              MinSize="170 60"
                                              MaxHeight="60"
                                              HorizontalAlignment="Center"
@@ -58,6 +60,7 @@
                                           BorderThickness="2" />
                     </PanelContainer.PanelOverride>
                     <controls:SegmentDisplay Name="SetpointDisplay"
+                                             InactiveText="8888.8"
                                              MinSize="170 60"
                                              MaxHeight="60"
                                              HorizontalAlignment="Center"

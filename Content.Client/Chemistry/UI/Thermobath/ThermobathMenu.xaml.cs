@@ -12,7 +12,6 @@ namespace Content.Client.Chemistry.UI.Thermobath;
 [GenerateTypedNameReferences]
 public sealed partial class ThermobathMenu : FancyWindow
 {
-    private const string TemperatureDisplayInactiveText = "8888.8";
     private const string NoTemperatureText = "----.-";
 
     private static readonly Color PowerOnColor = Color.FromHex("#00FF00");
@@ -23,8 +22,6 @@ public sealed partial class ThermobathMenu : FancyWindow
     private readonly FloatSpinBox _setpointInput;
 
     private bool _powered;
-    private float _minTemperature;
-    private float _maxTemperature;
     private float _setpoint;
     private ThermoregulatorActiveMode _activeMode;
 
@@ -50,10 +47,6 @@ public sealed partial class ThermobathMenu : FancyWindow
 
         ModeSlider.OnValueChanged += value => OnModeChanged?.Invoke((ThermobathMode) value.Value);
 
-        TemperatureDisplay.InactiveText = TemperatureDisplayInactiveText;
-        SolutionTemperatureDisplay.InactiveText = TemperatureDisplayInactiveText;
-        SetpointDisplay.InactiveText = TemperatureDisplayInactiveText;
-
         UpdateSetpointDisplay();
         SetSolutionTemperature(null);
         UpdateStatusIndicators();
@@ -69,12 +62,6 @@ public sealed partial class ThermobathMenu : FancyWindow
     }
 
     public void SetPowerSwitchState(bool enabled) => PowerButton.Pressed = enabled;
-
-    public void SetTemperatureLimits(float min, float max)
-    {
-        _minTemperature = MathF.Ceiling(min * 10) / 10;
-        _maxTemperature = MathF.Floor(max * 10) / 10;
-    }
 
     public void SetSolutionTemperature(float? temperature)
     {
@@ -95,13 +82,7 @@ public sealed partial class ThermobathMenu : FancyWindow
         UpdateSetpointDisplay();
     }
 
-    public void SetMode(ThermobathMode mode)
-    {
-        if ((int) mode == (int) Math.Round(ModeSlider.Value))
-            return;
-
-        ModeSlider.SetValueWithoutEvent((int) mode);
-    }
+    public void SetMode(ThermobathMode mode) => ModeSlider.SetValueWithoutEvent((int) mode);
 
     public void SetActiveMode(ThermoregulatorActiveMode mode)
     {
@@ -116,19 +97,9 @@ public sealed partial class ThermobathMenu : FancyWindow
 
     private void OnSetpointInputChanged(FloatSpinBox.FloatSpinBoxEventArgs args)
     {
-        if (args.Value <= 0f)
-        {
-            _setpointInput.Value = _setpoint;
-            return;
-        }
-
-        var setpoint = Math.Clamp(MathF.Round(args.Value, 1), _minTemperature, _maxTemperature);
-        _setpointInput.Value = setpoint;
-        if (MathHelper.CloseTo(_setpoint, setpoint))
-            return;
-
-        SetSetpoint(setpoint);
-        OnSetpointChanged?.Invoke(setpoint);
+        _setpointInput.Value = _setpoint;
+        if (args.Value > 0f)
+            OnSetpointChanged?.Invoke(MathF.Round(args.Value, 1));
     }
 
     private void UpdateSetpointDisplay()
@@ -140,7 +111,7 @@ public sealed partial class ThermobathMenu : FancyWindow
     private static void SetTemperatureDisplay(SegmentDisplay display, float temperature)
     {
         display.Text = temperature.ToString("F1", CultureInfo.InvariantCulture)
-            .PadLeft(TemperatureDisplayInactiveText.Length, '!');
+            .PadLeft(display.InactiveText.Length, '!');
     }
 
     private void UpdateStatusIndicators()

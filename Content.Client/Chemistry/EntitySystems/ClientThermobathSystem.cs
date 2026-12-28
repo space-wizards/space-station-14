@@ -1,5 +1,6 @@
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.EntitySystems;
+using Content.Shared.Power.Components;
 using Content.Shared.Temperature.Components;
 using Robust.Shared.Containers;
 
@@ -16,6 +17,13 @@ public sealed partial class ClientThermobathSystem : ThermobathSystem
 
     [SubscribeLocalEvent]
     private void OnThermoregulatorState(Entity<ThermoregulatorComponent> ent, ref AfterAutoHandleStateEvent args)
+    {
+        if (_thermobathQuery.TryComp(ent, out var thermobath))
+            UpdateUi((ent, thermobath));
+    }
+
+    [SubscribeLocalEvent]
+    private void OnPowerState(Entity<PowerStateComponent> ent, ref AfterAutoHandleStateEvent args)
     {
         if (_thermobathQuery.TryComp(ent, out var thermobath))
             UpdateUi((ent, thermobath));
