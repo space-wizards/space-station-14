@@ -102,15 +102,15 @@
   source: "https://freesound.org/people/IENBA/sounds/697379/"
 
 - files:
-    - borgwalk1.ogg
-    - borgwalk2.ogg
-    - borgwalk3.ogg
-    - borgtread1.ogg
-    - borgtread2.ogg
-    - borgtread3.ogg
-    - borgmop1.ogg
-    - borgmop2.ogg
-    - borgmop3.ogg
+  - borgwalk1.ogg
+  - borgwalk2.ogg
+  - borgwalk3.ogg
+  - borgtread1.ogg
+  - borgtread2.ogg
+  - borgtread3.ogg
+  - borgmop1.ogg
+  - borgmop2.ogg
+  - borgmop3.ogg
   license: "CC-BY-SA-4.0"
   copyright: "Created by Carrionamita using various cc0 sound effects from Freesound.org"
   source: "https://freesound.org"
