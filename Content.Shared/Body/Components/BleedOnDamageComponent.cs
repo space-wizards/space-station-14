@@ -1,5 +1,6 @@
 using Content.Shared.Body.Systems;
 using Content.Shared.Damage;
+using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Prototypes;
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
@@ -14,8 +15,16 @@ namespace Content.Shared.Body.Components;
 [RegisterComponent, NetworkedComponent]
 [AutoGenerateComponentState(fieldDeltas: true)]
 [Access(typeof(BleedOnDamageSystem))]
-public sealed partial class BleedOnDamageComponent : IBloodLossComponent
+public sealed partial class BleedOnDamageComponent : DamageModelComponentBase
 {
+    /// <summary>
+    ///     This <see cref="DamageContainerPrototype"/> specifies what damage types are supported by this component.
+    ///     If null, all damage types will be supported.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    // ReSharper disable once InconsistentNaming - This is wrong but fixing it is potentially annoying for downstreams.
+    public ProtoId<DamageContainerPrototype>? DamageContainer;
+
     /// <summary>
     /// How much should bleeding be reduced every update interval?
     /// </summary>

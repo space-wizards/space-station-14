@@ -128,7 +128,6 @@ public sealed partial class RegenerativeStasisSystem : EntitySystem
         if (TryComp<BloodstreamComponent>(target, out var bloodstream))
         {
             _bloodstream.RejuvenateBloodstreamLevels((target, bloodstream));
-            _bloodstream.ClearBleeding((target, bloodstream));
         }
 
         // Revive.

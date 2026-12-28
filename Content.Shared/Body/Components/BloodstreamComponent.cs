@@ -2,6 +2,7 @@ using Content.Shared.Alert;
 using Content.Shared.Body.Systems;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.Reagent;
+using Content.Shared.Damage.Systems;
 using Content.Shared.FixedPoint;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
@@ -14,7 +15,7 @@ namespace Content.Shared.Body.Components;
 /// </summary>
 [RegisterComponent, NetworkedComponent,]
 [AutoGenerateComponentState(fieldDeltas: true), AutoGenerateComponentPause]
-[Access(typeof(BloodstreamSystem), typeof(IBloodLossSystemBase))]
+[Access(typeof(BloodstreamSystem), typeof(DamageModelSystemBase))]
 public sealed partial class BloodstreamComponent : Component
 {
     public const string DefaultBloodSolutionName = "bloodstream";
@@ -56,7 +57,7 @@ public sealed partial class BloodstreamComponent : Component
     /// <remarks>
     /// This generally corresponds to an amount of damage and can't go above 100.
     /// </remarks>
-    [DataField, AutoNetworkedField, Access(typeof(BloodstreamSystem), typeof(IBloodLossSystemBase), Other = AccessPermissions.Read)]
+    [DataField, AutoNetworkedField, Access(typeof(BloodstreamSystem), typeof(DamageModelSystemBase), Other = AccessPermissions.Read)]
     public float BleedAmount;
 
     /// <summary>

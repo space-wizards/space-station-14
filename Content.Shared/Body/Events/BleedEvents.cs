@@ -16,7 +16,7 @@ public record struct BleedModifierEvent(float BleedAmount, float BleedReductionA
 /// i.e. each blood tick the amount of bleeding will change by some amount.
 /// This should be listened to by bleeding models.
 /// </summary>
-/// <param name="BleedReductionAmount"> Modifier with a base of 1 from <see cref="BleedModifierEvent.BleedReductionAmount"> </param>
+/// <param name="BleedReductionAmount"> Modifier with a base of 1 from <see cref="BleedModifierEvent.BleedReductionAmount" /> </param>
 [ByRefEvent]
 public record struct TickModifyBleedEvent(float BleedReductionAmount);
 
@@ -33,24 +33,12 @@ public record struct ModifyBleedEvent(float Amount);
 /// Raised each bleed tick on an entity when damage from bleeding should be applied.
 /// This should be listened to by bleeding models.
 /// </summary>
-/// <param name="Bloodstream"> <see cref="BloodstreamComponent"> </param>
 [ByRefEvent]
-public record struct TickBleedDamage(BloodstreamComponent Bloodstream);
-
-/// <summary>
-/// Raised during <see cref="BloodstreamSystem.CopyComponent"> for coping bodies.
-/// Raised on the entity the components are being copied from
-/// Inflicted damage should not be copied.
-/// This should be listened to by bleeding models.
-/// </summary>
-/// <param name="CloneUid"> The target being cloned onto </param>
-[ByRefEvent]
-public record struct BloodStreamCloningEvent(EntityUid CloneUid);
+public record struct TickBleedDamage();
 
 /// <summary>
 /// Raised on an entity to clear its bleeding/
 /// This should be listened to by bleeding models.
 /// </summary>
-/// <param name="Bloodstream"> <see cref="BloodstreamComponent"> </param>
 [ByRefEvent]
-public record struct ClearBleedingEvent(BloodstreamComponent Bloodstream);
+public record struct ClearBleedingEvent();

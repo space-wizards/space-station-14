@@ -2,3 +2,8 @@
 # and has the InjurableComponent
 - type: damageModel
   id: Injurable
+
+# entity uses the BleedOnDamageSystem damage model
+# and has the BleedOnDamageComponent
+- type: damageModel
+  id: BleedOnDamage

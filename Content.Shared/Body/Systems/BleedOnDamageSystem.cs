@@ -15,13 +15,19 @@ namespace Content.Shared.Body.Systems;
 /// <summary>
 /// Simple bleeding system for when bleeding is applied to the whole body.
 /// </summary>
-public sealed partial class BleedOnDamageSystem : IBloodLossSystem<BleedOnDamageComponent>
+public sealed partial class BleedOnDamageSystem : DamageModelSystemBase<BleedOnDamageComponent>
 {
+    public static readonly ProtoId<DamageModelPrototype> ModelId = "BleedOnDamage"; // for validation
+
+    /// <inheritdoc/>
+    public override ProtoId<DamageModelPrototype> SystemModel => ModelId;
+
     [Dependency] private SharedSolutionContainerSystem _solutionContainer = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private StatusEffectsSystem _status = default!;
+    [Dependency] private BloodstreamSystem _bloodstream = default!;
 
     [Dependency] private EntityQuery<BloodstreamComponent> _bloodQuery = default!;
 
@@ -46,7 +52,7 @@ public sealed partial class BleedOnDamageSystem : IBloodLossSystem<BleedOnDamage
             return;
 
         // some reagents may deal and heal different damage types in the same tick, which means DamageIncreased will be true
-        // but we only want to consider the dealt damage when causing bleeding
+        // ,but we only want to consider the dealt damage when causing bleeding
         var damage = DamageSpecifier.GetPositive(args.Damage);
         var bloodloss = DamageSpecifier.ApplyModifierSet(damage, modifiers);
 
@@ -57,7 +63,7 @@ public sealed partial class BleedOnDamageSystem : IBloodLossSystem<BleedOnDamage
         var oldBleedAmount = bloodstream.BleedAmount;
         var total = bloodloss.GetTotal();
         var totalFloat = total.Float();
-        Bloodstream.TryModifyBleedAmount((ent.Owner, bloodstream), totalFloat);
+        _bloodstream.TryModifyBleedAmount((ent.Owner, bloodstream), totalFloat);
 
         // Critical hit. Causes target to lose blood, using the bleed rate modifier of the weapon, currently divided by 5
         // The crit chance is currently the bleed rate modifier divided by 25.
@@ -67,7 +73,7 @@ public sealed partial class BleedOnDamageSystem : IBloodLossSystem<BleedOnDamage
         var prob = Math.Clamp(totalFloat / 25, 0, 1);
         if (totalFloat > 0 && SharedRandomExtensions.PredictedProb(_timing, prob, GetNetEntity(ent), GetNetEntity(args.Origin)))
         {
-            Bloodstream.TryBleedOut((ent.Owner, bloodstream), total / 5);
+            _bloodstream.TryBleedOut((ent.Owner, bloodstream), total / 5);
             _audio.PlayPredicted(ent.Comp.InstantBloodSound, ent, args.Origin);
         }
 
@@ -84,12 +90,51 @@ public sealed partial class BleedOnDamageSystem : IBloodLossSystem<BleedOnDamage
         }
     }
 
-    protected override void OnTickModifyBleedEvent(Entity<BleedOnDamageComponent> ent, ref TickModifyBleedEvent args)
+    protected override void OnClearAllDamage(Entity<BleedOnDamageComponent> ent, ref ClearAllDamageEvent args)
     {
-        Bloodstream.TryModifyBleedAmount(ent.Owner, -args.BleedReductionAmount * ent.Comp.BleedReductionAmount);
+        if (!args.Model.Contains(SystemModel))
+            return;
+
+        if (!TryComp<BloodstreamComponent>(ent.Owner, out var bloodstreamComponent))
+            return;
+
+        _bloodstream.TryModifyBleedAmount(ent.Owner, -bloodstreamComponent.BleedAmount);
     }
 
-    protected override void OnModifyBleedEvent(Entity<BleedOnDamageComponent> ent, ref ModifyBleedEvent args)
+    /// <inheritdoc/>
+    protected override void CanBeDamagedBy(Entity<BleedOnDamageComponent> ent, ref GetCanBeDamagedByEvent args)
+    {
+        if (!args.Model.Contains(SystemModel))
+            return;
+
+        args = args with { CanDamage = args.CanDamage || Damageable.SupportsType(ent.Comp.DamageContainer, args.Type) };
+    }
+
+    protected override void CanBeDamagedBy(Entity<BleedOnDamageComponent> ent, ref GetCanBeDamagedByContainerEvent args)
+    {
+        if (!args.Model.Contains(SystemModel))
+            return;
+
+        args = args with { CanDamage = args.CanDamage || ent.Comp.DamageContainer == null || args.Containers.Contains(ent.Comp.DamageContainer.Value) };
+    }
+
+    [SubscribeLocalEvent]
+    private void OnClearBleedingEvent(Entity<BleedOnDamageComponent> ent, ref ClearBleedingEvent args)
+    {
+        if (!TryComp<BloodstreamComponent>(ent.Owner, out var bloodstreamComponent))
+            return;
+
+        _bloodstream.TryModifyBleedAmount(ent.Owner, -bloodstreamComponent.BleedAmount);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnTickModifyBleedEvent(Entity<BleedOnDamageComponent> ent, ref TickModifyBleedEvent args)
+    {
+        _bloodstream.TryModifyBleedAmount(ent.Owner, -args.BleedReductionAmount * ent.Comp.BleedReductionAmount);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnModifyBleedEvent(Entity<BleedOnDamageComponent> ent, ref ModifyBleedEvent args)
     {
         if (!_bloodQuery.TryComp(ent, out var bloodstream))
             return;
@@ -97,15 +142,13 @@ public sealed partial class BleedOnDamageSystem : IBloodLossSystem<BleedOnDamage
         bloodstream.BleedAmount += args.Amount;
     }
 
-    protected override void OnClearBleedingEvent(Entity<BleedOnDamageComponent> ent, ref ClearBleedingEvent args)
+    [SubscribeLocalEvent]
+    private void TickBleedDamage(Entity<BleedOnDamageComponent> ent, ref TickBleedDamage args)
     {
-        Bloodstream.TryModifyBleedAmount(ent.Owner, -args.Bloodstream.BleedAmount);
-    }
-
-    protected override void TickBleedDamage(Entity<BleedOnDamageComponent> ent, ref TickBleedDamage args)
-    {
+        if (!TryComp<BloodstreamComponent>(ent.Owner, out var bloodstreamComponent))
+            return;
         // deal bloodloss damage if their blood level is below a threshold.
-        var bloodPercentage = Bloodstream.GetBloodLevel((ent.Owner, args.Bloodstream));
+        var bloodPercentage = _bloodstream.GetBloodLevel((ent.Owner, bloodstreamComponent));
         if (bloodPercentage < ent.Comp.BloodlossThreshold)
         {
             // bloodloss damage is based on the base value, and modified by how low your blood level is.
@@ -127,8 +170,11 @@ public sealed partial class BleedOnDamageSystem : IBloodLossSystem<BleedOnDamage
         }
     }
 
-    protected override void CopyBleedableComponent(Entity<BleedOnDamageComponent> source, ref BloodStreamCloningEvent args)
+    protected override void CopyDamageableComponent(Entity<BleedOnDamageComponent> source, ref DamageModelCloningEvent args)
     {
+        if (!args.Model.Contains(SystemModel))
+            return;
+
         var cloneComp = EnsureComp<BleedOnDamageComponent>(args.CloneUid);
         cloneComp.BleedReductionAmount = source.Comp.BleedReductionAmount;
         cloneComp.BloodlossDamage = source.Comp.BloodlossDamage;

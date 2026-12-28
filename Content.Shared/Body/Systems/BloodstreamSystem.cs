@@ -63,7 +63,7 @@ public sealed partial class BloodstreamSystem : EntitySystem
 
             TryRegulateBloodLevel(uid, bloodstream.BloodRefreshAmount);
 
-            var ev = new TickBleedDamage(bloodstream);
+            var ev = new TickBleedDamage();
             RaiseLocalEvent(uid, ref ev);
         }
     }
@@ -453,7 +453,7 @@ public sealed partial class BloodstreamSystem : EntitySystem
         if (!Resolve(ent, ref ent.Comp, logMissing: false))
             return;
 
-        var ev = new ClearBleedingEvent(ent.Comp);
+        var ev = new ClearBleedingEvent();
         RaiseLocalEvent(ent, ref ev);
     }
 
@@ -632,8 +632,5 @@ public sealed partial class BloodstreamSystem : EntitySystem
         // ChangeBloodReagents dirties the values it changes by itself.
         ChangeBloodReagents((target, cloneComp), source.Comp.BloodReferenceSolution);
         _metabolizer.UpdateMetabolicMultiplier(target);
-
-        var ev = new BloodStreamCloningEvent(target);
-        RaiseLocalEvent(source, ref ev);
     }
 }
