@@ -17,8 +17,7 @@ namespace Content.IntegrationTests.Tests.Damageable;
 /// that there at least one way of handling damage attached to entity.
 /// </summary>
 [TestFixture]
-[TestOf(typeof(DamageModelComponentBase))]
-[TestOf(typeof(DamageModelSystemBase))]
+[TestOf(typeof(InjurableComponent))]
 [TestOf(typeof(DamageableComponent))]
 [TestOf(typeof(DamageableSystem))]
 public sealed class DamageAllPrototypesTest : GameTest

@@ -1,6 +1,6 @@
 - type: entity
   id: SignalTimerElectronics
-  parent: BaseCheapElectronics
+  parent: BaseElectronics
   name: signal timer electronics
   description: An electronics board used in timer circuitry. Looks like you could use a screwdriver to change the board type.
   components:
@@ -15,7 +15,7 @@
     tags:
     - TimerSignalElectronics
   - type: StaticPrice
-    price: 10
+    price: 30
 
 - type: entity
   id: ScreenTimerElectronics

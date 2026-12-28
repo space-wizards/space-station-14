@@ -248,21 +248,15 @@ public sealed partial class MaterialReclaimerSystem : SharedMaterialReclaimerSys
             }
         }
 
-        if (TryComp<StackComponent>(item, out var stack))
-            totalChemicals.ScaleSolution(stack.Count);
-
         // Transfer or spill the solution if there's anything to move.
         if (totalChemicals.Volume <= 0)
             return;
 
-        if (reclaimerComponent.SolutionContainerId != null &&
-            _solutionContainer.TryGetSolution(reclaimer, reclaimerComponent.SolutionContainerId, out var outputSolution))
+        if (reclaimerComponent.SolutionContainerId == null ||
+            !_solutionContainer.TryGetSolution(reclaimer, reclaimerComponent.SolutionContainerId, out var outputSolution) ||
+            !_solutionContainer.TryTransferSolution(outputSolution.Value, totalChemicals, totalChemicals.Volume))
         {
-            _solutionContainer.TryTransferSolution(outputSolution.Value, totalChemicals, totalChemicals.Volume);
-        }
-
-        // A transfer can succeed partially, so spill whatever remains.
-        if (totalChemicals.Volume > 0)
             _puddle.TrySpillAt(reclaimer, totalChemicals, out _, sound, transformComponent: xform);
+        }
     }
 }

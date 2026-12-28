@@ -64,10 +64,12 @@ public sealed class HideableHumanoidLayersTest : InteractionTest
 
         await Client.WaitAssertion(() =>
         {
+            var snoutIndex = _cSpriteSystem.LayerMapGet(CPlayer, "VulpSnout-snout");
+            var snoutCoverIndex = _cSpriteSystem.LayerMapGet(CPlayer, "VulpSnoutNose-snout-nose");
             var spriteComp = CComp<SpriteComponent>(CPlayer);
 
-            Assert.That(_cSpriteSystem.LayerMapTryGet(CPlayer, "VulpSnout-snout", out _, false), Is.False);
-            Assert.That(_cSpriteSystem.LayerMapTryGet(CPlayer, "VulpSnoutNose-snout-nose", out _, false), Is.False);
+            Assert.That(spriteComp[snoutIndex].Visible, Is.False);
+            Assert.That(spriteComp[snoutCoverIndex].Visible, Is.False);
         });
 
         await Server.WaitAssertion(() =>
@@ -79,10 +81,12 @@ public sealed class HideableHumanoidLayersTest : InteractionTest
 
         await Client.WaitAssertion(() =>
         {
+            var snoutIndex = _cSpriteSystem.LayerMapGet(CPlayer, "VulpSnout-snout");
+            var snoutCoverIndex = _cSpriteSystem.LayerMapGet(CPlayer, "VulpSnoutNose-snout-nose");
             var spriteComp = CComp<SpriteComponent>(CPlayer);
 
-            Assert.That(_cSpriteSystem.LayerMapTryGet(CPlayer, "VulpSnout-snout", out _, false), Is.True);
-            Assert.That(_cSpriteSystem.LayerMapTryGet(CPlayer, "VulpSnoutNose-snout-nose", out _, false), Is.True);
+            Assert.That(spriteComp[snoutIndex].Visible, Is.True);
+            Assert.That(spriteComp[snoutCoverIndex].Visible, Is.True);
         });
     }
 }

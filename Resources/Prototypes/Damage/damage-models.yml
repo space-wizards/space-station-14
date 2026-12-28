@@ -1,4 +1,0 @@
-# entity uses the InjurableSystem damage model
-# and has the InjurableComponent
-- type: damageModel
-  id: Injurable

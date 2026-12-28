@@ -204,14 +204,6 @@
       sprite: Effects/creampie.rsi
       state: creampie_vulpkanin
 
-- type: displacementData
-  id: VulpkaninHair
-  displacement:
-    sizeMaps:
-      32:
-        sprite: Mobs/Species/Vulpkanin/displacement.rsi
-        state: hair
-
 - type: entity
   parent: OrganBaseOrganic
   id: OrganVulpkanin
@@ -262,13 +254,20 @@
   components:
   - type: VisualOrganMarkings
     hideableLayers:
-    - Snout
-    - HeadTop
-    - HeadSide
-    - Hair
-    - FacialHair
+    - enum.HumanoidVisualLayers.Snout
+    - enum.HumanoidVisualLayers.HeadTop
+    - enum.HumanoidVisualLayers.HeadSide
+    - enum.HumanoidVisualLayers.Hair
+    - enum.HumanoidVisualLayers.FacialHair
+    dependentHidingLayers:
+      enum.HumanoidVisualLayers.Snout:
+      - enum.HumanoidVisualLayers.SnoutCover
     markingsDisplacement:
-      Hair: VulpkaninHair
+      Hair:
+        sizeMaps:
+          32:
+            sprite: Mobs/Species/Vulpkanin/displacement.rsi
+            state: hair
 
 - type: entity
   parent: [ OrganBaseArmLeft, OrganVulpkaninExternal ]

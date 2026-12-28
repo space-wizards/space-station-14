@@ -24,20 +24,6 @@ public sealed partial class ActivatableUISystem
         //     data.InteractionRange = 0;
     }
 
-    /// <summary>
-    /// Adds ui activation as alt-verb to force it upon alt-activate-in-world event.
-    /// </summary>
-    [SubscribeLocalEvent]
-    private void GetAltVerb(Entity<ActivatableUIComponent> ent, ref GetVerbsEvent<AlternativeVerb> args)
-    {
-        if (!ent.Comp.OnAltVerb || ent.Comp.VerbOnly || !ShouldAddVerb(ent, args))
-            return;
-
-        var user = args.User;
-        var alternativeVerb = FillVerb(new AlternativeVerb(), ent, user);
-        args.Verbs.Add(alternativeVerb);
-    }
-
     [SubscribeLocalEvent]
     private void OnActionPerform(Entity<UserInterfaceComponent> ent, ref OpenUiActionEvent args)
     {
@@ -50,12 +36,18 @@ public sealed partial class ActivatableUISystem
     [SubscribeLocalEvent]
     private void GetActivationVerb(Entity<ActivatableUIComponent> ent, ref GetVerbsEvent<ActivationVerb> args)
     {
-        if (ent.Comp.VerbOnly || !ShouldAddVerb(ent, args) || ent.Comp.OnAltVerb)
+        if (ent.Comp.VerbOnly || !ShouldAddVerb(ent, args))
             return;
 
         var user = args.User;
 
-        args.Verbs.Add(FillVerb(new ActivationVerb(), ent, user));
+        args.Verbs.Add(new ActivationVerb
+        {
+            Act = () => InteractUI(user, ent),
+            Text = Loc.GetString(ent.Comp.VerbText),
+            // TODO VERB ICON find a better icon
+            Icon = new SpriteSpecifier.Texture(new ResPath("/Textures/Interface/VerbIcons/settings.svg.192dpi.png")),
+        });
     }
 
     [SubscribeLocalEvent]
@@ -66,7 +58,13 @@ public sealed partial class ActivatableUISystem
 
         var user = args.User;
 
-        args.Verbs.Add(FillVerb(new Verb(), ent, user));
+        args.Verbs.Add(new Verb
+        {
+            Act = () => InteractUI(user, ent),
+            Text = Loc.GetString(ent.Comp.VerbText),
+            // TODO VERB ICON find a better icon
+            Icon = new SpriteSpecifier.Texture(new ResPath("/Textures/Interface/VerbIcons/settings.svg.192dpi.png")),
+        });
     }
 
     [SubscribeLocalEvent]
@@ -87,9 +85,6 @@ public sealed partial class ActivatableUISystem
     [SubscribeLocalEvent]
     private void OnActivate(Entity<ActivatableUIComponent> ent, ref ActivateInWorldEvent args)
     {
-        if (ent.Comp.OnAltVerb)
-            return;
-
         if (args.Handled || !args.Complex)
             return;
 
@@ -156,15 +151,5 @@ public sealed partial class ActivatableUISystem
     {
         if (ent.Comp.InHandsOnly)
             CloseAll(ent.AsNullable());
-    }
-
-    private T FillVerb<T>(T verb, Entity<ActivatableUIComponent> ent, EntityUid user) where T : Verb
-    {
-        verb.Act = () => InteractUI(user, ent);
-        verb.Text = Loc.GetString(ent.Comp.VerbText);
-        // TODO VERB ICON find a better icon
-        verb.Icon = new SpriteSpecifier.Texture(new ResPath("/Textures/Interface/VerbIcons/settings.svg.192dpi.png"));
-
-        return verb;
     }
 }

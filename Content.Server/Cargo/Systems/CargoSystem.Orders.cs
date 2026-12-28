@@ -178,12 +178,11 @@ public sealed partial class CargoSystem
 
         var cost = product.Cost * order.OrderQuantity;
         var accountBalance = GetBalanceFromAccount((station.Value, bank), order.Account);
-        var missing = cost - accountBalance;
 
         // Not enough balance
-        if (missing > 0)
+        if (cost > accountBalance)
         {
-            _popup.PopupCursor(Loc.GetString("cargo-console-insufficient-funds", ("missing", missing), ("cost", cost)), args.Actor);
+            _popup.PopupCursor(Loc.GetString("cargo-console-insufficient-funds", ("cost", cost)), args.Actor);
             PlayDenySound(ent);
             return;
         }
@@ -257,7 +256,7 @@ public sealed partial class CargoSystem
         // Refund the order if it was canceled after being approved.
         if (order.Approved && ProtoMan.Resolve(order.Product, out var product) && TryComp<StationBankAccountComponent>(dbUid, out var bank))
         {
-            var cost = product.Cost * order.GetUnfulfilledAmount();
+            var cost = product.Cost * (order.OrderQuantity - order.NumDispatched);
             UpdateBankAccount((dbUid, bank), cost, order.Account);
         }
 
@@ -279,7 +278,7 @@ public sealed partial class CargoSystem
         ProtoId<CargoAccountPrototype> account
     )
     {
-        return RelevantOrders(station, account, approved: true, onlyShowThisAccount: true).Sum(order => order.GetUnfulfilledAmount());
+        return RelevantOrders(station, account, approved: true, onlyShowThisAccount: true).Sum(order => order.OrderQuantity - order.NumDispatched);
     }
 
     private bool OnSameMap(EntityUid uid, EntityUid? station)

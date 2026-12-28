@@ -190,7 +190,7 @@ public sealed partial class ShuttleDockControl : BaseShuttleControl
 
                 var collisionCenter = verts[0] + verts[1] + verts[3] + verts[5];
 
-                var otherDockConnection = Color.Pink;
+                var otherDockConnection = Color.ToSrgb(Color.Pink);
                 handle.DrawPrimitives(DrawPrimitiveTopology.TriangleFan, verts, otherDockConnection.WithAlpha(0.2f));
                 handle.DrawPrimitives(DrawPrimitiveTopology.LineList, verts, otherDockConnection);
 
@@ -216,11 +216,11 @@ public sealed partial class ShuttleDockControl : BaseShuttleControl
 
                 if (HighlightedDock == dock.Entity)
                 {
-                    otherDockColor = dock.HighlightedColor;
+                    otherDockColor = Color.ToSrgb(dock.HighlightedColor);
                 }
                 else
                 {
-                    otherDockColor = dock.Color;
+                    otherDockColor = Color.ToSrgb(dock.Color);
                 }
 
                 /*

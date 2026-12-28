@@ -134,7 +134,7 @@
     - Laugh
   - type: Vocal
     emoteSounds: UnisexSiliconXenoborg
-    specialScreamProbability: 0
+    wilhelmProbability: 0
   - type: IntrinsicRadioReceiver
   - type: IntrinsicRadioTransmitter
     channels:

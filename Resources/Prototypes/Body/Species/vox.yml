@@ -229,14 +229,6 @@
         Slash: 5 # Reduce?
   - type: Wagging
 
-- type: displacementData
-  id: VoxHair
-  displacement:
-    sizeMaps:
-      32:
-        sprite: Mobs/Species/Vox/displacement.rsi
-        state: hair
-
 - type: entity
   parent: OrganBaseOrganic
   id: OrganVox
@@ -283,7 +275,7 @@
   components:
   - type: VisualOrganMarkings
     hideableLayers:
-    - Tail
+    - enum.HumanoidVisualLayers.Tail
 
 - type: entity
   parent: [ OrganBaseHead, OrganVoxExternal ]
@@ -291,11 +283,18 @@
   components:
   - type: VisualOrganMarkings
     hideableLayers:
-    - Snout
-    - Hair
-    - FacialHair
+    - enum.HumanoidVisualLayers.Snout
+    - enum.HumanoidVisualLayers.Hair
+    - enum.HumanoidVisualLayers.FacialHair
+    dependentHidingLayers:
+      enum.HumanoidVisualLayers.Snout:
+      - enum.HumanoidVisualLayers.SnoutCover
     markingsDisplacement:
-      Hair: VoxHair
+      Hair:
+        sizeMaps:
+          32:
+            sprite: Mobs/Species/Vox/displacement.rsi
+            state: hair
 
 - type: entity
   parent: [ OrganBaseArmLeft, OrganVoxExternal ]

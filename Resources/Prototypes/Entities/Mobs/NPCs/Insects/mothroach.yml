@@ -135,7 +135,7 @@
     allowedEmotes: [ 'Chitter', 'Squeak', 'Flap' ]
   - type: Vocal
     emoteSounds: UnisexMoth
-    specialScreamProbability: 0.001
+    wilhelmProbability: 0.001
   - type: BodyEmotes
     soundsId: MothBodyEmotes
   - type: MothAccent

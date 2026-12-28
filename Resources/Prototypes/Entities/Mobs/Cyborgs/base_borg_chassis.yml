@@ -146,7 +146,7 @@
     speechSounds: Borg
   - type: Vocal
     emoteSounds: UnisexSilicon
-    specialScreamProbability: 0
+    wilhelmProbability: 0
   - type: DamagedSiliconAccent
     damageAtMaxCorruption: 300
   - type: UnblockableSpeech
@@ -492,7 +492,7 @@
     - Laugh
   - type: Vocal
     emoteSounds: UnisexSiliconXenoborg
-    specialScreamProbability: 0
+    wilhelmProbability: 0
   - type: DamagedSiliconAccent
   - type: UnblockableSpeech
   - type: FootstepModifier

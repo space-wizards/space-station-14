@@ -1,4 +1,3 @@
-using System.Collections.Immutable;
 using System.Linq;
 using Content.Shared.Chemistry;
 using Content.Shared.Damage.Components;
@@ -23,6 +22,7 @@ public sealed partial class DamageableSystem : EntitySystem
 
     [Dependency] private EntityQuery<AppearanceComponent> _appearanceQuery = default!;
     [Dependency] private EntityQuery<DamageableComponent> _damageableQuery = default!;
+    [Dependency] private EntityQuery<InjurableComponent> _injurableQuery = default!;
 
     public float UniversalAllDamageModifier { get; private set; } = 1f;
     public float UniversalAllHealModifier { get; private set; } = 1f;
@@ -45,8 +45,7 @@ public sealed partial class DamageableSystem : EntitySystem
     ///     This updates cached damage information, flags the component as dirty, and raises a damage changed event.
     ///     The damage changed event is used by other systems, such as damage thresholds.
     /// </remarks>
-    [Access(typeof(DamageModelSystemBase), Other = AccessPermissions.None)]
-    public void OnEntityDamageChanged(
+    private void OnEntityDamageChanged(
         Entity<DamageableComponent> ent,
         DamageSpecifier? damageDelta = null,
         bool interruptsDoAfters = true,
@@ -119,8 +118,5 @@ public sealed partial class DamageableSystem : EntitySystem
         cloneComp.DamageModifierSetId = entity.Comp.DamageModifierSetId;
         cloneComp.RadiationDamageTypeIDs = new (entity.Comp.RadiationDamageTypeIDs);
         Dirty(clone, cloneComp);
-
-        var ev = new DamageModelCloningEvent(clone, AllDamageModels);
-        RaiseLocalEvent(entity, ref ev);
     }
 }

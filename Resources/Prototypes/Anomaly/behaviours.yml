@@ -15,7 +15,7 @@
     Sensivity: 1
   #Hard
     Fast: 0.5
-    Strength: 0.5
+    Strenght: 0.5
     Inconstancy: 0.5
     InconstancyParticle: 0.5
     FullUnknown: 0.5
@@ -111,10 +111,10 @@
   description: anomaly-behavior-fast
 
 - type: anomalyBehavior
-  id: Strength
+  id: Strenght
   pulsePowerModifier: 1.5
   earnPointModifier: 1.4
-  description: anomaly-behavior-strength
+  description: anomaly-behavior-strenght
 
 - type: anomalyBehavior
   id: Inconstancy

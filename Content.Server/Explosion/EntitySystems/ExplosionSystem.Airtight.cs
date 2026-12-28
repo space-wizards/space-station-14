@@ -33,9 +33,6 @@ public sealed partial class ExplosionSystem
     // -1 indicates there are no free slots left and the storage must be expanded.
     private int _freeListHead = -1;
 
-    // Reused for every tolerance calculation.
-    private readonly List<(FixedPoint2 Intensity, FixedPoint2 Damage)> _damageThresholds = new();
-
     private void InitAirtightMap()
     {
         _explosionTypes.Clear();
@@ -233,10 +230,11 @@ public sealed partial class ExplosionSystem
             totalDamageTarget = _destructibleSystem.DestroyedAt(uid, destructible);
         }
 
-        if (!_damageableQuery.TryComp(uid, out var damageable)
-            || totalDamageTarget == FixedPoint2.MaxValue
-            // TODO: De hardcode this. It will require a refactor of destructible to interface with damage models or vise versa.
-            || !_damageableSystem.GetDamageModel(uid).Contains(InjurableSystem.ModelId))
+        // We are assuming airtight entities don't need to relay since they shouldn't have inventories.
+        var modifiers = _damageableSystem.GetDamageModifierSet(uid);
+        var explosionComp = _explosionResistanceQuery.CompOrNull(uid);
+
+        if (totalDamageTarget == FixedPoint2.MaxValue || !_injurableQuery.TryComp(uid, out var injurable))
         {
             for (var i = 0; i < explosionTolerance.Length; i++)
             {
@@ -245,10 +243,6 @@ public sealed partial class ExplosionSystem
 
             return;
         }
-
-        // We are assuming airtight entities don't need to relay since they shouldn't have inventories.
-        var modifiers = _damageableSystem.GetDamageModifierSet((uid, damageable));
-        var explosionComp = _explosionResistanceQuery.CompOrNull(uid);
 
         // What multiple of each explosion type damage set will result in the damage exceeding the required amount? This
         // does not support entities dynamically changing explosive resistances (e.g. via clothing). But these probably
@@ -265,11 +259,11 @@ public sealed partial class ExplosionSystem
             // evaluate the damage that this damage type would do to this entity
             var damagePerIntensity = FixedPoint2.Zero;
 
-            // Create a list of intensity thresholds which dictates when damagePerIntensity increases!
-            _damageThresholds.Clear();
+            // Create a dictionary of intensity thresholds which dictates when damagePerIntensity increases!
+            var damageThresholds = new SortedDictionary<FixedPoint2, FixedPoint2>();
             foreach (var (type, value) in explosionType.DamagePerIntensity.DamageDict)
             {
-                if (!_damageableSystem.CanBeDamagedBy((uid, damageable), type))
+                if (!_damageableSystem.CanBeDamagedBy((uid, injurable), type))
                     continue;
 
                 var modifier = mod;
@@ -290,7 +284,9 @@ public sealed partial class ExplosionSystem
                         if (flat > 0)
                         {
                             // If the flat modifier is reducing damage, we cache the extra damage per intensity for later!
-                            AddDamageThreshold(flat / value, value * Math.Max(0, modifier));
+                            var intensity = flat / value;
+                            var damage = damageThresholds.GetValueOrDefault(intensity);
+                            damageThresholds[intensity] = value * Math.Max(0, modifier) + damage;
                             continue;
                         }
                     }
@@ -299,28 +295,14 @@ public sealed partial class ExplosionSystem
                 damagePerIntensity += value * Math.Max(0, modifier);
             }
 
-            explosionTolerance[index] += GetExplosionTolerance(uid, totalDamageTarget, damagePerIntensity, _damageThresholds);
+            explosionTolerance[index] += GetExplosionTolerance(uid, totalDamageTarget, damagePerIntensity, damageThresholds);
         }
-    }
-
-    private void AddDamageThreshold(FixedPoint2 intensity, FixedPoint2 damage)
-    {
-        var i = 0;
-        while (i < _damageThresholds.Count && _damageThresholds[i].Intensity < intensity)
-        {
-            i++;
-        }
-
-        if (i < _damageThresholds.Count && _damageThresholds[i].Intensity == intensity)
-            _damageThresholds[i] = (intensity, _damageThresholds[i].Damage + damage);
-        else
-            _damageThresholds.Insert(i, (intensity, damage));
     }
 
     private FixedPoint2 GetExplosionTolerance(EntityUid uid,
         FixedPoint2 totalDamageTarget,
         FixedPoint2 damagePerIntensity,
-        List<(FixedPoint2 Intensity, FixedPoint2 Damage)> damageThresholds)
+        SortedDictionary<FixedPoint2, FixedPoint2> damageThresholds)
     {
         return GetExplosionTolerance(totalDamageTarget - _damageableSystem.GetTotalDamage(uid),
             damagePerIntensity,
@@ -329,14 +311,15 @@ public sealed partial class ExplosionSystem
 
     private FixedPoint2 GetExplosionTolerance(FixedPoint2 damageTarget,
         FixedPoint2 damagePerIntensity,
-        List<(FixedPoint2 Intensity, FixedPoint2 Damage)> damageThresholds)
+        SortedDictionary<FixedPoint2, FixedPoint2> damageThresholds)
     {
         var tolerance = damagePerIntensity > 0 ? damageTarget / damagePerIntensity : ToleranceValues.Invulnerable;
         var prevIntensity = FixedPoint2.Zero;
         /*
-         * Calculated through a pretty simple equation which relies on this list being sorted.
+         * Calculated through a pretty simple equation which relies on this dictionary being sorted.
          * We precalculate the intensity at which an explosion's damage type exceeds the flat reduction of an entity's armor
-         * That is done above and stored in `damageThresholds`. These values *have* to be sorted, see AddDamageThreshold.
+         * That is done above and stored in our `damageThresholds` SortedDictionary. If you can find a more mem efficient way to do this be my guest,
+         * but these values *have* to be sorted.
          */
         foreach (var (intensity, damage) in damageThresholds)
         {

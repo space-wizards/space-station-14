@@ -3,8 +3,6 @@ using Content.Client.StatusIcon;
 using Content.Client.UserInterface.Systems;
 using Content.Shared.Body.Systems;
 using Content.Shared.Damage.Components;
-using Content.Shared.Damage.Prototypes;
-using Content.Shared.Damage.Systems;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
@@ -14,7 +12,6 @@ using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Shared.Enums;
 using Robust.Shared.Prototypes;
-using Robust.Shared.Timing;
 using static Robust.Shared.Maths.Color;
 
 namespace Content.Client.Overlays;
@@ -24,15 +21,8 @@ namespace Content.Client.Overlays;
 /// </summary>
 public sealed class EntityHealthBarOverlay : Overlay
 {
-    /// <summary>
-    /// Time between damageable cache updates.
-    /// Check raises event so it should not be spammed for each frame.
-    /// </summary>
-    private static readonly TimeSpan DamageableCacheUpdatePeriod = TimeSpan.FromSeconds(0.8);
-
     private readonly IEntityManager _entManager;
     private readonly IPrototypeManager _prototype;
-    private readonly IGameTiming _timing;
 
     private readonly SharedTransformSystem _transform;
     private readonly MobStateSystem _mobStateSystem;
@@ -40,32 +30,22 @@ public sealed class EntityHealthBarOverlay : Overlay
     private readonly SpriteSystem _spriteSystem;
     private readonly ProgressColorSystem _progressColor;
     private readonly HealthSeveritySystem _severity;
-    private readonly DamageableSystem _damageable;
+
 
     public override OverlaySpace Space => OverlaySpace.WorldSpaceBelowFOV;
-    public HashSet<ProtoId<DamageContainerPrototype>> DamageContainers = new();
+    public HashSet<string> DamageContainers = new();
     public ProtoId<StatusIconPrototype>? StatusIcon;
 
-    /// <summary>
-    /// List of entities which were confirmed being able to take damage.
-    /// Is used as additional check for filtering entities to which display
-    /// should be attached.
-    /// </summary>
-    private readonly HashSet<EntityUid> _damageableCache = new();
-    private TimeSpan _nextUpdateDamageableCache = TimeSpan.Zero;
-
-    public EntityHealthBarOverlay(IEntityManager entManager, IPrototypeManager prototype, IGameTiming timing)
+    public EntityHealthBarOverlay(IEntityManager entManager, IPrototypeManager prototype)
     {
         _entManager = entManager;
         _prototype = prototype;
-        _timing = timing;
         _transform = _entManager.System<SharedTransformSystem>();
         _mobStateSystem = _entManager.System<MobStateSystem>();
         _statusIconSystem = _entManager.System<StatusIconSystem>();
         _spriteSystem = _entManager.System<SpriteSystem>();
         _progressColor = _entManager.System<ProgressColorSystem>();
         _severity = _entManager.System<HealthSeveritySystem>();
-        _damageable = _entManager.System<DamageableSystem>();
     }
 
     protected override void Draw(in OverlayDrawArgs args)
@@ -80,19 +60,12 @@ public sealed class EntityHealthBarOverlay : Overlay
         var rotationMatrix = Matrix3Helpers.CreateRotation(-rotation);
         _prototype.Resolve(StatusIcon, out var statusIcon);
 
-        var isDamageableCacheUpdateRequired = false;
-        if (_timing.CurTime > _nextUpdateDamageableCache)
-        {
-            isDamageableCacheUpdateRequired = true;
-            _nextUpdateDamageableCache = _timing.CurTime + DamageableCacheUpdatePeriod;
-            _damageableCache.Clear();
-        }
-
-        var query = _entManager.AllEntityQueryEnumerator<MobThresholdsComponent, MobStateComponent, DamageableComponent>();
+        var query = _entManager.AllEntityQueryEnumerator<MobThresholdsComponent, MobStateComponent, DamageableComponent, InjurableComponent>();
         while (query.MoveNext(out var uid,
             out var mobThresholdsComponent,
             out var mobStateComponent,
-            out var damageableComponent))
+            out var damageableComponent,
+            out var injurableComponent))
         {
             if (statusIcon != null && !_statusIconSystem.IsVisible((uid, _entManager.GetComponent<MetaDataComponent>(uid)), statusIcon))
                 continue;
@@ -102,15 +75,8 @@ public sealed class EntityHealthBarOverlay : Overlay
                 xform.MapID != args.MapId)
                 continue;
 
-            var canDamage = isDamageableCacheUpdateRequired
-                ? _damageable.CanBeDamagedBy((uid, damageableComponent), DamageContainers)
-                : _damageableCache.Contains(uid);
-
-            if (!canDamage)
+            if (injurableComponent.DamageContainer == null || !DamageContainers.Contains(injurableComponent.DamageContainer))
                 continue;
-
-            if (isDamageableCacheUpdateRequired)
-                _damageableCache.Add(uid);
 
             if (!spriteQuery.TryGetComponent(uid, out var sprite))
                 continue;

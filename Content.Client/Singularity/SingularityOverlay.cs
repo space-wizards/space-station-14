@@ -1,5 +1,4 @@
 using System.Numerics;
-using Content.Client.Graphics;
 using Content.Shared.CCVar;
 using Content.Shared.Singularity.Components;
 using Robust.Client.Graphics;
@@ -45,7 +44,10 @@ namespace Content.Client.Singularity
             _configManager.OnValueChanged(CCVars.DisableSinguloWarp, (b) => { _reducedMotion = b; }, invokeImmediately: true);
         }
 
-        private readonly OverlayResourceCache<ViewportDistortions> _distortions = new();
+        private readonly Vector2[] _positions = new Vector2[MaxCount];
+        private readonly float[] _intensities = new float[MaxCount];
+        private readonly float[] _falloffPowers = new float[MaxCount];
+        private int _count = 0;
 
         protected override bool BeforeDraw(in OverlayDrawArgs args)
         {
@@ -56,8 +58,7 @@ namespace Content.Client.Singularity
             if (_xformSystem is null && !_entMan.TrySystem(out _xformSystem))
                 return false;
 
-            var distortions = _distortions.GetForViewport(args.Viewport, static _ => new ViewportDistortions());
-            distortions.Count = 0;
+            _count = 0;
             var query = _entMan.EntityQueryEnumerator<SingularityDistortionComponent, TransformComponent>();
             while (query.MoveNext(out var uid, out var distortion, out var xform))
             {
@@ -75,16 +76,16 @@ namespace Content.Client.Singularity
                 var tempCoords = args.Viewport.WorldToLocal(mapPos);
                 tempCoords.Y = args.Viewport.Size.Y - tempCoords.Y; // Local space to fragment space.
 
-                distortions.Positions[distortions.Count] = tempCoords;
-                distortions.Intensities[distortions.Count] = distortion.Intensity;
-                distortions.FalloffPowers[distortions.Count] = distortion.FalloffPower;
-                distortions.Count++;
+                _positions[_count] = tempCoords;
+                _intensities[_count] = distortion.Intensity;
+                _falloffPowers[_count] = distortion.FalloffPower;
+                _count++;
 
-                if (distortions.Count == MaxCount)
+                if (_count == MaxCount)
                     break;
             }
 
-            return distortions.Count > 0;
+            return (_count > 0);
         }
 
         protected override void Draw(in OverlayDrawArgs args)
@@ -92,13 +93,11 @@ namespace Content.Client.Singularity
             if (ScreenTexture == null || args.Viewport.Eye == null)
                 return;
 
-            var distortions = _distortions.GetForViewport(args.Viewport, static _ => new ViewportDistortions());
-
             _shader?.SetParameter("renderScale", args.Viewport.RenderScale * args.Viewport.Eye.Scale);
-            _shader?.SetParameter("count", distortions.Count);
-            _shader?.SetParameter("position", distortions.Positions);
-            _shader?.SetParameter("intensity", distortions.Intensities);
-            _shader?.SetParameter("falloffPower", distortions.FalloffPowers);
+            _shader?.SetParameter("count", _count);
+            _shader?.SetParameter("position", _positions);
+            _shader?.SetParameter("intensity", _intensities);
+            _shader?.SetParameter("falloffPower", _falloffPowers);
             _shader?.SetParameter("SCREEN_TEXTURE", ScreenTexture);
 
             var worldHandle = args.WorldHandle;
@@ -115,9 +114,7 @@ namespace Content.Client.Singularity
                 return;
             if (args.Viewport.Eye == null)
                 return;
-
-            var distortions = _distortions.GetForViewport(args.Viewport, static _ => new ViewportDistortions());
-            if (distortions.Count == 0)
+            if (_count == 0)
                 return;
 
             var size = args.Viewport.Size;
@@ -128,7 +125,7 @@ namespace Content.Client.Singularity
             var maxDistance = MaxDistance * EyeManager.PixelsPerMeter;
             var finalCoords = args.VisiblePosition;
 
-            for (var i = 0; i < distortions.Count; i++)
+            for (var i = 0; i < MaxCount && i < _count; i++)
             {
                 // An explanation of pain:
                 // The shader used by the singularity to create the neat distortion effect occurs in _fragment space_
@@ -138,12 +135,12 @@ namespace Content.Client.Singularity
                 // As a minor optimization the locations of the singularities are transformed into fragment space in BeforeDraw so the shader doesn't need to.
                 // We need to undo that here or this will transform the cursor position as if the singularities were mirrored vertically relative to the center of the viewport.
 
-                var localPosition = distortions.Positions[i];
+                var localPosition = _positions[i];
                 localPosition.Y = args.Viewport.Size.Y - localPosition.Y;
                 var delta = args.VisiblePosition - localPosition;
                 var distance = (delta / (args.Viewport.RenderScale * args.Viewport.Eye.Scale)).Length();
 
-                var deformation = distortions.Intensities[i] / MathF.Pow(distance, distortions.FalloffPowers[i]);
+                var deformation = _intensities[i] / MathF.Pow(distance, _falloffPowers[i]);
 
                 // ensure deformation goes to zero at max distance
                 // avoids long-range single-pixel shifts that are noticeable when leaving PVS.
@@ -164,24 +161,6 @@ namespace Content.Client.Singularity
             finalCoords.X = (finalCoords.X >= args.Viewport.Size.X) ? ((args.Viewport.Size.X * 2) - finalCoords.X) : finalCoords.X;
             finalCoords.Y = (finalCoords.Y >= args.Viewport.Size.Y) ? ((args.Viewport.Size.Y * 2) - finalCoords.Y) : finalCoords.Y;
             args.VisiblePosition = finalCoords;
-        }
-
-        protected override void DisposeBehavior()
-        {
-            _distortions.Dispose();
-            base.DisposeBehavior();
-        }
-
-        private sealed class ViewportDistortions : IDisposable
-        {
-            public readonly Vector2[] Positions = new Vector2[MaxCount];
-            public readonly float[] Intensities = new float[MaxCount];
-            public readonly float[] FalloffPowers = new float[MaxCount];
-            public int Count;
-
-            public void Dispose()
-            {
-            }
         }
     }
 }

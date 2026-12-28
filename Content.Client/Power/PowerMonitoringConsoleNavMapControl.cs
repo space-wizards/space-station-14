@@ -20,6 +20,7 @@ public sealed partial class PowerMonitoringConsoleNavMapControl : NavMapControl
 
     private readonly Color[] _powerCableColors = { Color.OrangeRed, Color.Yellow, Color.LimeGreen };
     private readonly Vector2[] _powerCableOffsets = { new Vector2(-0.2f, -0.2f), Vector2.Zero, new Vector2(0.2f, 0.2f) };
+    private Dictionary<Color, Color> _sRGBLookUp = new Dictionary<Color, Color>();
 
     public PowerMonitoringCableNetworksComponent? PowerMonitoringCableNetworks;
     public List<PowerMonitoringConsoleLineGroup> HiddenLineGroups = new();
@@ -36,9 +37,9 @@ public sealed partial class PowerMonitoringConsoleNavMapControl : NavMapControl
     public PowerMonitoringConsoleNavMapControl() : base()
     {
         // Set colors
-        TileColor = new Color(3, 10, 14);
+        TileColor = new Color(30, 57, 67);
         WallColor = new Color(102, 164, 217);
-        BackgroundColor = TileColor.WithAlpha(BackgroundOpacity);
+        BackgroundColor = Color.FromSrgb(TileColor.WithAlpha(BackgroundOpacity));
 
         PostWallDrawingAction += DrawAllCableNetworks;
     }
@@ -106,7 +107,14 @@ public sealed partial class PowerMonitoringConsoleNavMapControl : NavMapControl
                 if (cableNetwork.Count > 0)
                 {
                     var color = _powerCableColors[cableNetworkIdx] * modulator;
-                    handle.DrawPrimitives(DrawPrimitiveTopology.LineList, cableNetwork.Span, color);
+
+                    if (!_sRGBLookUp.TryGetValue(color, out var sRGB))
+                    {
+                        sRGB = Color.ToSrgb(color);
+                        _sRGBLookUp[color] = sRGB;
+                    }
+
+                    handle.DrawPrimitives(DrawPrimitiveTopology.LineList, cableNetwork.Span, sRGB);
                 }
             }
         }
@@ -157,7 +165,14 @@ public sealed partial class PowerMonitoringConsoleNavMapControl : NavMapControl
                 if (cableVertexUV.Count > 0)
                 {
                     var color = _powerCableColors[cableNetworkIdx] * modulator;
-                    handle.DrawPrimitives(DrawPrimitiveTopology.TriangleList, cableVertexUV.Span, color);
+
+                    if (!_sRGBLookUp.TryGetValue(color, out var sRGB))
+                    {
+                        sRGB = Color.ToSrgb(color);
+                        _sRGBLookUp[color] = sRGB;
+                    }
+
+                    handle.DrawPrimitives(DrawPrimitiveTopology.TriangleList, cableVertexUV.Span, sRGB);
                 }
             }
         }

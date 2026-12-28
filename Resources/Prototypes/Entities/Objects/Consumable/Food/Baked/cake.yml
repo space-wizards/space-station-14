@@ -1257,8 +1257,6 @@
   components:
   - type: Sprite
     state: cotton
-  - type: Edible
-    requiresSpecialDigestion: true
   - type: ToolRefinable
     refineResult:
     - id: FoodCakeCottonSlice
@@ -1290,8 +1288,6 @@
   components:
   - type: Sprite
     state: cotton-slice
-  - type: Edible
-    requiresSpecialDigestion: true
   - type: Tag
     tags:
     - Cake

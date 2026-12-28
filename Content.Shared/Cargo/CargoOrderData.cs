@@ -124,13 +124,5 @@ namespace Content.Shared.Cargo
             }
             Approver = sb.ToString();
         }
-
-        /// <summary>
-        /// Gets the unfulfilled amount for this order.
-        /// </summary>
-        public int GetUnfulfilledAmount()
-        {
-            return OrderQuantity - NumDispatched;
-        }
     }
 }

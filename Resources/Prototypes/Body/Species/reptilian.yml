@@ -206,7 +206,7 @@
   components:
   - type: VisualOrganMarkings
     hideableLayers:
-    - Tail
+    - enum.HumanoidVisualLayers.Tail
 
 - type: entity
   parent: [ OrganBaseHeadSexed, OrganBaseHead, OrganReptilianExternal ]
@@ -214,9 +214,9 @@
   components:
   - type: VisualOrganMarkings
     hideableLayers:
-    - Snout
-    - HeadTop
-    - HeadSide
+    - enum.HumanoidVisualLayers.Snout
+    - enum.HumanoidVisualLayers.HeadTop
+    - enum.HumanoidVisualLayers.HeadSide
 
 - type: entity
   parent: [ OrganBaseArmLeft, OrganReptilianExternal ]

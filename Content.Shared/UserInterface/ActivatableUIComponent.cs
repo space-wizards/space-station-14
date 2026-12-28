@@ -83,10 +83,4 @@ public sealed partial class ActivatableUIComponent : Component
     /// </remarks>
     [DataField, AutoNetworkedField]
     public EntityUid? CurrentSingleUser;
-
-    /// <summary>
-    /// Marker, that ui should open on alt-interact-in-world and be alt-verb.
-    /// </summary>
-    [DataField]
-    public bool OnAltVerb;
 }
