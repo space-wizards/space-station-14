@@ -111,4 +111,37 @@ public sealed partial class EntityEffectContextManager
                 return node;
         }
     }
+
+    public static void GetVariablesRecursive(DataNode node, HashSet<string> variables)
+    {
+        var cache = new Stack<DataNode>();
+        cache.Push(node);
+        var duplicates = 1;
+        while (cache.Count > 0)
+        {
+            switch (cache.Pop())
+            {
+                case MappingDataNode mapping:
+                    foreach (var (key, nested) in mapping)
+                    {
+                        if (key.StartsWith(VariablePrefix) && !variables.Add(key))
+                            variables.Add($"DUPLICATE {key} #{duplicates++}");
+
+                        cache.Push(nested);
+                    }
+                    break;
+                case SequenceDataNode sequence:
+                    foreach (var nested in sequence)
+                    {
+                        cache.Push(nested);
+                    }
+                    break;
+                case ValueDataNode value:
+                    var valueString = value.ToString();
+                    if (valueString.StartsWith(VariablePrefix) && !variables.Add(valueString))
+                        variables.Add($"DUPLICATE {valueString} #{duplicates++}");
+                    break;
+            }
+        }
+    }
 }

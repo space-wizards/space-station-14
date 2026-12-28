@@ -10,6 +10,12 @@ namespace Content.Shared.EntityEffects;
 [Prototype]
 public sealed partial class EntityEffectTemplatePrototype() : IPrototype
 {
+    public const string IDFieldName = "id";
+    public const string EffectsFieldName = "effects";
+    public const string ConditionsFieldName = "conditions";
+    public const string GuidebookFieldName = "guidebookText";
+    public const string VariablesFieldName = "variables";
+
     [IdDataField]
     public string ID { get; private set; } = string.Empty;
 
