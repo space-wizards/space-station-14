@@ -3,7 +3,6 @@ using Content.Client.UserInterface.Controls;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Containers.ItemSlots;
-using Content.Shared.Power.Components;
 using Content.Shared.Power.EntitySystems;
 using Content.Shared.Temperature.Components;
 using JetBrains.Annotations;
@@ -14,7 +13,8 @@ namespace Content.Client.Chemistry.UI.Thermobath;
 [UsedImplicitly]
 public sealed class ThermobathBoundUserInterface : BoundUserInterface, IBuiPreTickUpdate
 {
-    private readonly SharedPowerReceiverSystem _power;
+    private readonly ThermobathSystem _thermobathSystem;
+    private readonly PowerStateSystem _powerState;
     private readonly SharedSolutionContainerSystem _solutions;
     private readonly ItemSlotsSystem _itemSlots;
 
@@ -26,7 +26,8 @@ public sealed class ThermobathBoundUserInterface : BoundUserInterface, IBuiPreTi
 
     public ThermobathBoundUserInterface(EntityUid owner, Enum uiKey) : base(owner, uiKey)
     {
-        _power = EntMan.System<SharedPowerReceiverSystem>();
+        _thermobathSystem = EntMan.System<ThermobathSystem>();
+        _powerState = EntMan.System<PowerStateSystem>();
         _solutions = EntMan.System<SharedSolutionContainerSystem>();
         _itemSlots = EntMan.System<ItemSlotsSystem>();
     }
@@ -38,7 +39,7 @@ public sealed class ThermobathBoundUserInterface : BoundUserInterface, IBuiPreTi
         _window = this.CreateWindow<ThermobathMenu>();
         _window.SetInfoFromEntity(EntMan, Owner);
 
-        _window.OnPowerChanged += enabled => SendPredictedMessage(new ThermobathPowerChangedMessage(enabled));
+        _window.OnPowerChanged += enabled => SendPredictedMessage(new PowerStateSetIsTurnedOnMessage(enabled));
         _window.OnSetpointChanged += setpoint => SendPredictedMessage(new ThermobathSetpointChangedMessage(setpoint));
         _window.OnModeChanged += mode => SendPredictedMessage(new ThermobathModeChangedMessage(mode));
 
@@ -80,16 +81,8 @@ public sealed class ThermobathBoundUserInterface : BoundUserInterface, IBuiPreTi
 
     private void UpdatePower(ThermobathMenu window)
     {
-        SharedApcPowerReceiverComponent? receiver = null;
-        if (!_power.ResolveApc(Owner, ref receiver))
-        {
-            window.SetPowerSwitchState(true);
-            window.SetPowered(true);
-            return;
-        }
-
-        window.SetPowerSwitchState(!receiver.PowerDisabled);
-        window.SetPowered(receiver.Powered);
+        window.SetPowerSwitchState(_powerState.GetWorkingState(Owner));
+        window.SetPowered(_thermobathSystem.IsRunning(Owner));
     }
 
     private void UpdateThermobath(ThermobathMenu window)

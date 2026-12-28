@@ -1,7 +1,6 @@
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Power;
-using Content.Shared.Power.Components;
 using Content.Shared.Power.EntitySystems;
 using Content.Shared.Temperature.Components;
 using JetBrains.Annotations;
@@ -18,7 +17,8 @@ public abstract partial class ThermobathSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private ItemSlotsSystem _itemSlots = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
-    [Dependency] protected SharedPowerReceiverSystem _power = default!;
+    [Dependency] private PowerStateSystem _powerState = default!;
+    [Dependency] private SharedPowerReceiverSystem _power = default!;
 
     /// <summary>
     /// Sets the target temperature, clamped to the thermobath's configured limits.
@@ -56,7 +56,9 @@ public abstract partial class ThermobathSystem : EntitySystem
         OnControlChanged((ent.Owner, ent.Comp));
     }
 
-    protected virtual void OnControlChanged(Entity<ThermobathComponent> ent, bool? powered = null) { }
+    public bool IsRunning(EntityUid uid) => _powerState.GetWorkingState(uid) && _power.IsPowered(uid);
+
+    protected virtual void OnControlChanged(Entity<ThermobathComponent> ent) { }
 
     [SubscribeLocalEvent]
     private void OnStartup(Entity<ThermobathComponent> ent, ref ComponentStartup args)
@@ -95,25 +97,15 @@ public abstract partial class ThermobathSystem : EntitySystem
             return;
         }
 
-        OnControlChanged(ent, args.Powered);
-        UpdateState(ent, powered: args.Powered);
+        OnControlChanged(ent);
+        UpdateState(ent);
     }
 
     [SubscribeLocalEvent]
-    private void OnPowerChangeMessage(Entity<ThermobathComponent> ent, ref ThermobathPowerChangedMessage args)
+    private void OnTurnedOnStateChanged(Entity<ThermobathComponent> ent, ref TurnedOnStateChanged args)
     {
-        SharedApcPowerReceiverComponent? receiver = null;
-        if (!_power.ResolveApc(ent, ref receiver) || !receiver.NeedsPower)
-            return;
-
-        var currentEnabled = !receiver.PowerDisabled;
-        if (currentEnabled == args.Enabled)
-            return;
-
-        _power.TogglePower(ent, receiver: receiver, user: args.Actor);
-        var powered = args.Enabled && receiver.Powered;
-
-        UpdateState(ent, powered: powered);
+        OnControlChanged(ent);
+        UpdateState(ent);
     }
 
     [SubscribeLocalEvent]
@@ -133,25 +125,24 @@ public abstract partial class ThermobathSystem : EntitySystem
     private bool HasBeaker(EntityUid uid) =>
         _itemSlots.GetItemOrNull(uid, ThermobathComponent.BeakerSlotId) != null;
 
-    private void UpdateState(Entity<ThermobathComponent> ent, bool? powered = null)
+    private void UpdateState(Entity<ThermobathComponent> ent)
     {
         UpdateUi(ent);
-        UpdateAppearance(ent, powered: powered);
+        UpdateAppearance(ent);
     }
 
     protected void UpdateAppearance(
         Entity<ThermobathComponent> ent,
-        ThermoregulatorComponent? thermoregulator = null,
-        bool? powered = null)
+        ThermoregulatorComponent? thermoregulator = null)
     {
-        var isPowered = powered ?? _power.IsPowered(ent.Owner);
+        var isRunning = IsRunning(ent);
         thermoregulator ??= CompOrNull<ThermoregulatorComponent>(ent);
 
-        var activeMode = isPowered
+        var activeMode = isRunning
             ? thermoregulator?.ActiveMode ?? ThermoregulatorActiveMode.Idle
             : ThermoregulatorActiveMode.Idle;
 
-        _appearance.SetData(ent, ThermobathVisuals.Powered, isPowered);
+        _appearance.SetData(ent, ThermobathVisuals.Powered, isRunning);
         _appearance.SetData(ent, ThermobathVisuals.HasBeaker, HasBeaker(ent));
         _appearance.SetData(ent, ThermobathVisuals.ActiveMode, activeMode);
     }

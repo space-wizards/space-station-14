@@ -30,19 +30,19 @@ public sealed partial class ServerThermobathSystem : ThermobathSystem
         args.MaxEnergy = ent.Comp.MaxEnergy;
     }
 
-    protected override void OnControlChanged(Entity<ThermobathComponent> ent, bool? powered = null)
+    protected override void OnControlChanged(Entity<ThermobathComponent> ent)
     {
-        UpdateEnergyLimits(ent, powered);
+        UpdateEnergyLimits(ent);
         _thermoregulator.RefreshActiveMode(ent.Owner);
     }
 
-    private void UpdateEnergyLimits(Entity<ThermobathComponent> ent, bool? powered = null)
+    private void UpdateEnergyLimits(Entity<ThermobathComponent> ent)
     {
         ent.Comp.MinEnergy = 0f;
         ent.Comp.MaxEnergy = 0f;
 
         var regulator = CompOrNull<ThermoregulatorComponent>(ent);
-        if (regulator == null || !(powered ?? _power.IsPowered(ent.Owner)))
+        if (regulator == null || !IsRunning(ent))
             return;
 
         var dt = (float) regulator.UpdateInterval.TotalSeconds;

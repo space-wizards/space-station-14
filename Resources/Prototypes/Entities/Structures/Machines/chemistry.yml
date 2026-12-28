@@ -48,8 +48,10 @@
       - !type:ChangeConstructionNodeBehavior
         node: machineFrame
   - type: ApcPowerReceiver
-    powerLoad: 1200
-    powerDisabled: true
+    powerLoad: 5
+  - type: PowerState
+    idlePowerDraw: 5
+    workingPowerDraw: 1200
   - type: ContainerContainer
     containers:
       beakerSlot: !type:ContainerSlot
