@@ -2,6 +2,9 @@ using Robust.Shared.GameStates;
 
 namespace Content.Shared.Interaction.Components;
 
+/// <summary>
+/// Entities with this component can't be removed from their container.
+/// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class UnremoveableComponent : Component
 {

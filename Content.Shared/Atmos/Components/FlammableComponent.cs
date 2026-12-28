@@ -1,4 +1,5 @@
 using Content.Shared.Alert;
+using Content.Shared.Atmos.EntitySystems;
 using Content.Shared.Damage;
 using Content.Shared.DisplacementMap;
 using Robust.Shared.GameStates;
@@ -8,7 +9,9 @@ using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
 namespace Content.Shared.Atmos.Components
 {
-    [RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause] // TODO: Access restriction so that other systems have to use the API to modify fire stacks
+    [RegisterComponent, NetworkedComponent]
+    [AutoGenerateComponentState(fieldDeltas: true), AutoGenerateComponentPause]
+    [Access(typeof(FlammableSystem))]
     public sealed partial class FlammableComponent : Component
     {
         /// <summary>
@@ -39,10 +42,10 @@ namespace Content.Shared.Atmos.Components
         [DataField, AutoNetworkedField]
         public TimeSpan ResistTime = TimeSpan.FromSeconds(2);
 
-        [DataField]
+        [DataField, AutoNetworkedField]
         public bool OnFire;
 
-        [DataField]
+        [DataField, AutoNetworkedField]
         public float FireStacks;
 
         [DataField, AutoNetworkedField]

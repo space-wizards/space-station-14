@@ -68,7 +68,8 @@
     tags:
     - HighRiskItem
   - type: StealTarget
-    stealGroup: Hypospray
+    stealGroup:
+    - Hypospray
   - type: SolutionContainerVisuals
     maxFillLevels: 6
     fillBaseName: hypo_fill
@@ -690,9 +691,9 @@
   - type: Sprite
     sprite: Objects/Storage/penbox.rsi
     state: hypopen
-  - type: SpawnItemsOnUse
-    items:
-    - id: Hypopen
+  - type: SpawnTableOnUse
+    table:
+      id: Hypopen
     sound:
       path: /Audio/Effects/unwrap.ogg
 

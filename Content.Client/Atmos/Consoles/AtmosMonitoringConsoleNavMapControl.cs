@@ -26,7 +26,6 @@ public sealed partial class AtmosMonitoringConsoleNavMapControl : NavMapControl
     private readonly Color _unfocusedPipeNetColor = Color.DimGray;
 
     private List<AtmosMonitoringConsoleLine> _atmosPipeNetwork = new();
-    private Dictionary<Color, Color> _sRGBLookUp = new Dictionary<Color, Color>();
 
     // Look up tables for merging continuous lines. Indexed by line color
     private Dictionary<Color, Dictionary<Vector2i, Vector2i>> _horizLines = new();
@@ -204,7 +203,7 @@ public sealed partial class AtmosMonitoringConsoleNavMapControl : NavMapControl
                     if (atmosPipeData == 0)
                         continue;
 
-                    var mask = (ulong)SharedNavMapSystem.AllDirMask << tileIdx * SharedNavMapSystem.Directions;
+                    var mask = (ulong)NavMapSystem.AllDirMask << tileIdx * NavMapSystem.Directions;
 
                     if ((atmosPipeData & mask) == 0)
                         continue;
@@ -214,16 +213,16 @@ public sealed partial class AtmosMonitoringConsoleNavMapControl : NavMapControl
                     tile = tile with { Y = -tile.Y };
 
                     // Calculate the draw point offsets
-                    var vertLineOrigin = (atmosPipeData & northMask << tileIdx * SharedNavMapSystem.Directions) > 0 ?
+                    var vertLineOrigin = (atmosPipeData & northMask << tileIdx * NavMapSystem.Directions) > 0 ?
                         new Vector2(grid.TileSize * layerFraction, -grid.TileSize * 1f) : origin;
 
-                    var vertLineTerminus = (atmosPipeData & southMask << tileIdx * SharedNavMapSystem.Directions) > 0 ?
+                    var vertLineTerminus = (atmosPipeData & southMask << tileIdx * NavMapSystem.Directions) > 0 ?
                         new Vector2(grid.TileSize * layerFraction, -grid.TileSize * 0f) : origin;
 
-                    var horizLineOrigin = (atmosPipeData & eastMask << tileIdx * SharedNavMapSystem.Directions) > 0 ?
+                    var horizLineOrigin = (atmosPipeData & eastMask << tileIdx * NavMapSystem.Directions) > 0 ?
                         new Vector2(grid.TileSize * 1f, -grid.TileSize * layerFraction) : origin;
 
-                    var horizLineTerminus = (atmosPipeData & westMask << tileIdx * SharedNavMapSystem.Directions) > 0 ?
+                    var horizLineTerminus = (atmosPipeData & westMask << tileIdx * NavMapSystem.Directions) > 0 ?
                         new Vector2(grid.TileSize * 0f, -grid.TileSize * layerFraction) : origin;
 
                     // Scale up the vectors and convert to vector2i so we can merge them
@@ -238,22 +237,16 @@ public sealed partial class AtmosMonitoringConsoleNavMapControl : NavMapControl
         // Scale the vector2is back down and convert to vector2
         foreach (var (color, horizLines) in _horizLines)
         {
-            // Get the corresponding sRBG color
-            var sRGB = GetsRGBColor(color);
-
             foreach (var (origin, terminal) in horizLines)
                 decodedOutput.Add(new AtmosMonitoringConsoleLine
-                    (ConvertVector2iToVector2(origin, 1f / ScaleModifier), ConvertVector2iToVector2(terminal, 1f / ScaleModifier), sRGB));
+                    (ConvertVector2iToVector2(origin, 1f / ScaleModifier), ConvertVector2iToVector2(terminal, 1f / ScaleModifier), color));
         }
 
         foreach (var (color, vertLines) in _vertLines)
         {
-            // Get the corresponding sRBG color
-            var sRGB = GetsRGBColor(color);
-
             foreach (var (origin, terminal) in vertLines)
                 decodedOutput.Add(new AtmosMonitoringConsoleLine
-                    (ConvertVector2iToVector2(origin, 1f / ScaleModifier), ConvertVector2iToVector2(terminal, 1f / ScaleModifier), sRGB));
+                    (ConvertVector2iToVector2(origin, 1f / ScaleModifier), ConvertVector2iToVector2(terminal, 1f / ScaleModifier), color));
         }
 
         return decodedOutput;
@@ -274,17 +267,6 @@ public sealed partial class AtmosMonitoringConsoleNavMapControl : NavMapControl
         var x = index / ChunkSize;
         var y = index % ChunkSize;
         return new Vector2i(x, y);
-    }
-
-    private Color GetsRGBColor(Color color)
-    {
-        if (!_sRGBLookUp.TryGetValue(color, out var sRGB))
-        {
-            sRGB = Color.ToSrgb(color);
-            _sRGBLookUp[color] = sRGB;
-        }
-
-        return sRGB;
     }
 }
 

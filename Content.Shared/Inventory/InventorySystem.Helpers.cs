@@ -33,6 +33,17 @@ public partial class InventorySystem
     }
 
     /// <summary>
+    /// Drops all entities in hands or inventory slots with the specific flags.
+    /// </summary>
+    public void DropAllEntitiesInHandOrInventory(Entity<HandsComponent?, InventoryComponent?> user, SlotFlags flags = SlotFlags.All)
+    {
+        foreach (var item in GetHandOrInventoryEntities(user, flags))
+        {
+            _transform.DropNextTo(item, user.Owner);
+        }
+    }
+
+    /// <summary>
     ///     Returns the definition of the inventory slot that the given entity is currently in..
     /// </summary>
     public bool TryGetContainingSlot(Entity<TransformComponent?, MetaDataComponent?> entity, [NotNullWhen(true)] out SlotDefinition? slot)

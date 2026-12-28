@@ -22,6 +22,7 @@ namespace Content.Server.Sandbox.Commands
             if (shell.IsClient || (!_sandboxSystem.IsSandboxEnabled && !_adminManager.HasAdminFlag(shell.Player!, AdminFlags.Mapping)))
             {
                 shell.WriteError(Loc.GetString("cmd-colornetwork-no-access"));
+                return;
             }
 
             if (args.Length != 3)
