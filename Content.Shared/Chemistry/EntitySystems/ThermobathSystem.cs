@@ -142,7 +142,17 @@ public abstract partial class ThermobathSystem : EntitySystem
             ? thermoregulator?.ActiveMode ?? ThermoregulatorActiveMode.Idle
             : ThermoregulatorActiveMode.Idle;
 
-        _appearance.SetData(ent, ThermobathVisuals.HasBeaker, HasBeaker(ent));
+        var hasBeaker = HasBeaker(ent);
+        var lidState = activeMode switch
+        {
+            _ when !hasBeaker => ThermobathLidState.Open,
+            ThermoregulatorActiveMode.Heating => ThermobathLidState.Heating,
+            ThermoregulatorActiveMode.Cooling => ThermobathLidState.Cooling,
+            _ => ThermobathLidState.Idle
+        };
+
+        _appearance.SetData(ent, ThermobathVisuals.HasBeaker, hasBeaker);
+        _appearance.SetData(ent, ThermobathVisuals.Lid, lidState);
         _appearance.SetData(ent, ThermobathVisuals.ActiveMode, activeMode);
     }
 
