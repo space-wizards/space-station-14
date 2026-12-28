@@ -72,6 +72,9 @@ namespace Content.Client.Lobby
             Lobby.ReadyButton.OnPressed += OnReadyPressed;
             Lobby.ReadyButton.OnToggled += OnReadyToggled;
 
+            // Queues a lobby UI update; can probably do this better
+            _cfg.OnValueChanged(CCVars.DisableLobbyPlaytimeComment, _ => UpdateLobbyUi());
+
             _gameTicker.InfoBlobUpdated += UpdateLobbyUi;
             _gameTicker.LobbyStatusUpdated += LobbyStatusUpdated;
             _gameTicker.LobbyLateJoinStatusUpdated += LobbyLateJoinStatusUpdated;
@@ -200,25 +203,30 @@ namespace Content.Client.Lobby
                 Lobby!.ServerInfo.SetInfoBlob(_gameTicker.ServerInfoBlob);
             }
 
-            var minutesToday = _playtimeTracking.PlaytimeMinutesToday;
-            if (minutesToday > 60)
-            {
-                Lobby!.PlaytimeComment.Visible = true;
-
-                var hoursToday = Math.Round(minutesToday / 60f, 1);
-
-                var chosenString = minutesToday switch
-                {
-                    < 180 => "lobby-state-playtime-comment-normal",
-                    < 360 => "lobby-state-playtime-comment-concerning",
-                    < 720 => "lobby-state-playtime-comment-grasstouchless",
-                    _ => "lobby-state-playtime-comment-selfdestructive"
-                };
-
-                Lobby.PlaytimeComment.SetMarkup(Loc.GetString(chosenString, ("hours", hoursToday)));
-            }
-            else
+            var disablePlaytimeCommentCvar = _cfg.GetCVar(CCVars.DisableLobbyPlaytimeComment);
+            if (disablePlaytimeCommentCvar) {
                 Lobby!.PlaytimeComment.Visible = false;
+            } else {
+                var minutesToday = _playtimeTracking.PlaytimeMinutesToday;
+                if (minutesToday > 60)
+                {
+                    Lobby!.PlaytimeComment.Visible = true;
+
+                    var hoursToday = Math.Round(minutesToday / 60f, 1);
+
+                    var chosenString = minutesToday switch
+                    {
+                        < 180 => "lobby-state-playtime-comment-normal",
+                        < 360 => "lobby-state-playtime-comment-concerning",
+                        < 720 => "lobby-state-playtime-comment-grasstouchless",
+                        _ => "lobby-state-playtime-comment-selfdestructive"
+                    };
+
+                    Lobby.PlaytimeComment.SetMarkup(Loc.GetString(chosenString, ("hours", hoursToday)));
+                }
+                else
+                    Lobby!.PlaytimeComment.Visible = false;
+            }
         }
 
         private void UpdateLobbySoundtrackInfo(LobbySoundtrackChangedEvent ev)
