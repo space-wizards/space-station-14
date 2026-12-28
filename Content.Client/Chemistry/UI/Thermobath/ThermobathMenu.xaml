@@ -197,72 +197,24 @@
                                               Margin="5">
                                     <BoxContainer Orientation="Vertical" HorizontalExpand="True"
                                                   Margin="2">
-                                        <PanelContainer HorizontalExpand="True" SetHeight="2" Margin="0 4 4 4">
-                                            <PanelContainer.PanelOverride>
-                                                <gfx:StyleBoxFlat BackgroundColor="#525252" />
-                                            </PanelContainer.PanelOverride>
-                                        </PanelContainer>
-                                        <PanelContainer HorizontalExpand="True" SetHeight="2" Margin="0 4 4 4">
-                                            <PanelContainer.PanelOverride>
-                                                <gfx:StyleBoxFlat BackgroundColor="#525252" />
-                                            </PanelContainer.PanelOverride>
-                                        </PanelContainer>
-                                        <PanelContainer HorizontalExpand="True" SetHeight="2" Margin="0 4 4 4">
-                                            <PanelContainer.PanelOverride>
-                                                <gfx:StyleBoxFlat BackgroundColor="#525252" />
-                                            </PanelContainer.PanelOverride>
-                                        </PanelContainer>
-                                        <PanelContainer HorizontalExpand="True" SetHeight="2" Margin="0 4 4 4">
-                                            <PanelContainer.PanelOverride>
-                                                <gfx:StyleBoxFlat BackgroundColor="#525252" />
-                                            </PanelContainer.PanelOverride>
-                                        </PanelContainer>
+                                        <controls:Separator Orientation="Horizontal" ColorOverride="#525252" Margin="0 4 4 4" />
+                                        <controls:Separator Orientation="Horizontal" ColorOverride="#525252" Margin="0 4 4 4" />
+                                        <controls:Separator Orientation="Horizontal" ColorOverride="#525252" Margin="0 4 4 4" />
+                                        <controls:Separator Orientation="Horizontal" ColorOverride="#525252" Margin="0 4 4 4" />
                                     </BoxContainer>
                                     <BoxContainer Orientation="Vertical" HorizontalExpand="True"
                                                   Margin="2">
-                                        <PanelContainer HorizontalExpand="True" SetHeight="2" Margin="4">
-                                            <PanelContainer.PanelOverride>
-                                                <gfx:StyleBoxFlat BackgroundColor="#525252" />
-                                            </PanelContainer.PanelOverride>
-                                        </PanelContainer>
-                                        <PanelContainer HorizontalExpand="True" SetHeight="2" Margin="4">
-                                            <PanelContainer.PanelOverride>
-                                                <gfx:StyleBoxFlat BackgroundColor="#525252" />
-                                            </PanelContainer.PanelOverride>
-                                        </PanelContainer>
-                                        <PanelContainer HorizontalExpand="True" SetHeight="2" Margin="4">
-                                            <PanelContainer.PanelOverride>
-                                                <gfx:StyleBoxFlat BackgroundColor="#525252" />
-                                            </PanelContainer.PanelOverride>
-                                        </PanelContainer>
-                                        <PanelContainer HorizontalExpand="True" SetHeight="2" Margin="4">
-                                            <PanelContainer.PanelOverride>
-                                                <gfx:StyleBoxFlat BackgroundColor="#525252" />
-                                            </PanelContainer.PanelOverride>
-                                        </PanelContainer>
+                                        <controls:Separator Orientation="Horizontal" ColorOverride="#525252" Margin="4" />
+                                        <controls:Separator Orientation="Horizontal" ColorOverride="#525252" Margin="4" />
+                                        <controls:Separator Orientation="Horizontal" ColorOverride="#525252" Margin="4" />
+                                        <controls:Separator Orientation="Horizontal" ColorOverride="#525252" Margin="4" />
                                     </BoxContainer>
                                     <BoxContainer Orientation="Vertical" HorizontalExpand="True"
                                                   Margin="2">
-                                        <PanelContainer HorizontalExpand="True" SetHeight="2" Margin="4 4 0 4">
-                                            <PanelContainer.PanelOverride>
-                                                <gfx:StyleBoxFlat BackgroundColor="#525252" />
-                                            </PanelContainer.PanelOverride>
-                                        </PanelContainer>
-                                        <PanelContainer HorizontalExpand="True" SetHeight="2" Margin="4 4 0 4">
-                                            <PanelContainer.PanelOverride>
-                                                <gfx:StyleBoxFlat BackgroundColor="#525252" />
-                                            </PanelContainer.PanelOverride>
-                                        </PanelContainer>
-                                        <PanelContainer HorizontalExpand="True" SetHeight="2" Margin="4 4 0 4">
-                                            <PanelContainer.PanelOverride>
-                                                <gfx:StyleBoxFlat BackgroundColor="#525252" />
-                                            </PanelContainer.PanelOverride>
-                                        </PanelContainer>
-                                        <PanelContainer HorizontalExpand="True" SetHeight="2" Margin="4 4 0 4">
-                                            <PanelContainer.PanelOverride>
-                                                <gfx:StyleBoxFlat BackgroundColor="#525252" />
-                                            </PanelContainer.PanelOverride>
-                                        </PanelContainer>
+                                        <controls:Separator Orientation="Horizontal" ColorOverride="#525252" Margin="4 4 0 4" />
+                                        <controls:Separator Orientation="Horizontal" ColorOverride="#525252" Margin="4 4 0 4" />
+                                        <controls:Separator Orientation="Horizontal" ColorOverride="#525252" Margin="4 4 0 4" />
+                                        <controls:Separator Orientation="Horizontal" ColorOverride="#525252" Margin="4 4 0 4" />
                                     </BoxContainer>
                                 </BoxContainer>
                                 <BoxContainer Orientation="Vertical" HorizontalAlignment="Right"
