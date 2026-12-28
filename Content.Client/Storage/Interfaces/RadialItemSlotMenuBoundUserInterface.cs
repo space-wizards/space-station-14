@@ -33,7 +33,7 @@ public sealed partial class RadialItemSlotMenuBoundUserInterface(EntityUid owner
         if (!_cfg.GetCVar(CCVars.ControlRadialLocation))
             _menu.Track(Owner);
         _menu.SetButtons(selectableEntities);
-        _menu.Open();
+        _menu.OpenOverMouseScreenPosition();
     }
 
     private IEnumerable<RadialMenuOptionBase> CreateButtons(ItemSlotsComponent itemSlots)
