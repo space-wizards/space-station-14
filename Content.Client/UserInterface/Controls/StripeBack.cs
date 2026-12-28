@@ -74,16 +74,16 @@ namespace Content.Client.UserInterface.Controls
             var box = new UIBox2(Vector2.Zero, finalSize);
 
             var padSize = HasMargins ? PadSize : 0;
-            var edgeSize = padSize + EdgeSize;
+            var edgeInset = padSize + EdgeSize;
 
             if (HasTopEdge)
             {
-                box += (0, MathF.Min(edgeSize, box.Height), 0, 0);
+                box += (0, MathF.Min(edgeInset, box.Height), 0, 0);
             }
 
             if (HasBottomEdge)
             {
-                box += (0, 0, 0, -MathF.Min(edgeSize, box.Height));
+                box += (0, 0, 0, -MathF.Min(edgeInset, box.Height));
             }
 
             foreach (var child in Children)
@@ -100,18 +100,18 @@ namespace Content.Client.UserInterface.Controls
             UIBox2 centerBox = PixelSizeBox;
 
             var padSize = HasMargins ? PadSize : 0;
-            var edgeSize = (padSize + EdgeSize) * UIScale;
+            var edgeInset = (padSize + EdgeSize) * UIScale;
 
             if (HasTopEdge)
             {
-                centerBox += (0, MathF.Min(edgeSize, centerBox.Height), 0, 0);
+                centerBox += (0, MathF.Min(edgeInset, centerBox.Height), 0, 0);
                 var margin = MathF.Min(padSize * UIScale, centerBox.Top);
                 handle.DrawRect(new UIBox2(0, margin, PixelWidth, centerBox.Top), EdgeColor);
             }
 
             if (HasBottomEdge)
             {
-                centerBox += (0, 0, 0, -MathF.Min(edgeSize, centerBox.Height));
+                centerBox += (0, 0, 0, -MathF.Min(edgeInset, centerBox.Height));
                 var margin = MathF.Max(centerBox.Bottom, PixelHeight - padSize * UIScale);
                 handle.DrawRect(new UIBox2(0, centerBox.Bottom, PixelWidth, margin), EdgeColor);
             }
