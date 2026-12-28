@@ -195,7 +195,7 @@
   - type: EmitSoundOnPickup
     soundCooldown: 1.5
     sound:
-      collection: gib # Placeholder, change whenever changeling.yml armblade sfx changes
+      collection: armblade
   - type: Item
     size: Small
     sprite: Objects/Weapons/Melee/armblade.rsi

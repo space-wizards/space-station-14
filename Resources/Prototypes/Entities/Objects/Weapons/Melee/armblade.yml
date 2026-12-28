@@ -16,6 +16,7 @@
     soundHit:
       collection: AlienClaw
     wideAnimationRotation: 90
+    swingFlipY: true
     attackRate: 1
     damage:
       types:
