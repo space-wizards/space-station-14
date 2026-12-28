@@ -1,5 +1,6 @@
 <controls:FancyWindow xmlns="https://spacestation14.io"
                       xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
+                      xmlns:gfx="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
                       SetSize="700 430"
                       Resizable="False">
     <BoxContainer Orientation="Vertical" VerticalExpand="True">
@@ -12,7 +13,12 @@
                            HorizontalAlignment="Center"
                            Margin="8 2" />
                 </controls:StripeBack>
-                <PanelContainer StyleClasses="PanelInsetDeep" Margin="2 4">
+                <PanelContainer Margin="2 4">
+                    <PanelContainer.PanelOverride>
+                        <gfx:StyleBoxFlat BackgroundColor="#1E272A"
+                                          BorderColor="#2C2F33"
+                                          BorderThickness="2" />
+                    </PanelContainer.PanelOverride>
                     <controls:SegmentDisplay Name="TemperatureDisplay"
                                              InactiveText="8888.8"
                                              MinSize="170 60"
@@ -27,7 +33,12 @@
                            HorizontalAlignment="Center"
                            Margin="8 2" />
                 </controls:StripeBack>
-                <PanelContainer StyleClasses="PanelInsetDeep" Margin="2 4">
+                <PanelContainer Margin="2 4">
+                    <PanelContainer.PanelOverride>
+                        <gfx:StyleBoxFlat BackgroundColor="#1E272A"
+                                          BorderColor="#2C2F33"
+                                          BorderThickness="2" />
+                    </PanelContainer.PanelOverride>
                     <controls:SegmentDisplay Name="SolutionTemperatureDisplay"
                                              InactiveText="8888.8"
                                              MinSize="170 60"
@@ -42,7 +53,12 @@
                            HorizontalAlignment="Center"
                            Margin="8 2" />
                 </controls:StripeBack>
-                <PanelContainer StyleClasses="PanelInsetDeep" Margin="2 4">
+                <PanelContainer Margin="2 4">
+                    <PanelContainer.PanelOverride>
+                        <gfx:StyleBoxFlat BackgroundColor="#1E272A"
+                                          BorderColor="#2C2F33"
+                                          BorderThickness="2" />
+                    </PanelContainer.PanelOverride>
                     <controls:SegmentDisplay Name="SetpointDisplay"
                                              InactiveText="8888.8"
                                              MinSize="170 60"
@@ -105,15 +121,39 @@
                                         VerticalAlignment="Bottom">
                             <BoxContainer Orientation="Horizontal" HorizontalAlignment="Center"
                                           VerticalAlignment="Center" Margin="5">
-                                <Label Name="CoolingIndicator"
-                                       Text="{Loc 'thermobath-menu-status-cooling'}"
-                                       Margin="8 0" />
-                                <Label Name="HeatingIndicator"
-                                       Text="{Loc 'thermobath-menu-status-heating'}"
-                                       Margin="8 0" />
-                                <Label Name="PowerIndicator"
-                                       Text="{Loc 'thermobath-menu-status-power'}"
-                                       Margin="8 0" />
+                                <BoxContainer Orientation="Vertical" HorizontalAlignment="Center" Margin="8 0">
+                                    <PanelContainer Name="CoolingIndicator" SetSize="10 10"
+                                                    HorizontalAlignment="Center" Margin="0 0 0 2">
+                                        <PanelContainer.PanelOverride>
+                                            <gfx:StyleBoxFlat BackgroundColor="#444444" />
+                                        </PanelContainer.PanelOverride>
+                                    </PanelContainer>
+                                    <Label Text="{Loc 'thermobath-menu-status-cooling'}"
+                                           HorizontalAlignment="Center"
+                                           StyleClasses="FontSmall LabelWeak" />
+                                </BoxContainer>
+                                <BoxContainer Orientation="Vertical" HorizontalAlignment="Center" Margin="8 0">
+                                    <PanelContainer Name="HeatingIndicator" SetSize="10 10"
+                                                    HorizontalAlignment="Center" Margin="0 0 0 2">
+                                        <PanelContainer.PanelOverride>
+                                            <gfx:StyleBoxFlat BackgroundColor="#444444" />
+                                        </PanelContainer.PanelOverride>
+                                    </PanelContainer>
+                                    <Label Text="{Loc 'thermobath-menu-status-heating'}"
+                                           HorizontalAlignment="Center"
+                                           StyleClasses="FontSmall LabelWeak" />
+                                </BoxContainer>
+                                <BoxContainer Orientation="Vertical" HorizontalAlignment="Center" Margin="8 0">
+                                    <PanelContainer Name="PowerIndicator" SetSize="10 10"
+                                                    HorizontalAlignment="Center" Margin="0 0 0 2">
+                                        <PanelContainer.PanelOverride>
+                                            <gfx:StyleBoxFlat BackgroundColor="#444444" />
+                                        </PanelContainer.PanelOverride>
+                                    </PanelContainer>
+                                    <Label Text="{Loc 'thermobath-menu-status-power'}"
+                                           HorizontalAlignment="Center"
+                                           StyleClasses="FontSmall LabelWeak" />
+                                </BoxContainer>
                             </BoxContainer>
                         </PanelContainer>
                     </BoxContainer>
@@ -151,22 +191,19 @@
                                 <BoxContainer Orientation="Horizontal" HorizontalExpand="True"
                                               VerticalAlignment="Center"
                                               Margin="5">
-                                    <BoxContainer Orientation="Vertical" HorizontalExpand="True"
-                                                  Margin="2">
+                                    <BoxContainer Orientation="Vertical" HorizontalExpand="True" Margin="2">
                                         <controls:Separator Orientation="Horizontal" StyleClasses="LowDivider" Margin="0 4 4 4" />
                                         <controls:Separator Orientation="Horizontal" StyleClasses="LowDivider" Margin="0 4 4 4" />
                                         <controls:Separator Orientation="Horizontal" StyleClasses="LowDivider" Margin="0 4 4 4" />
                                         <controls:Separator Orientation="Horizontal" StyleClasses="LowDivider" Margin="0 4 4 4" />
                                     </BoxContainer>
-                                    <BoxContainer Orientation="Vertical" HorizontalExpand="True"
-                                                  Margin="2">
+                                    <BoxContainer Orientation="Vertical" HorizontalExpand="True" Margin="2">
                                         <controls:Separator Orientation="Horizontal" StyleClasses="LowDivider" Margin="4" />
                                         <controls:Separator Orientation="Horizontal" StyleClasses="LowDivider" Margin="4" />
                                         <controls:Separator Orientation="Horizontal" StyleClasses="LowDivider" Margin="4" />
                                         <controls:Separator Orientation="Horizontal" StyleClasses="LowDivider" Margin="4" />
                                     </BoxContainer>
-                                    <BoxContainer Orientation="Vertical" HorizontalExpand="True"
-                                                  Margin="2">
+                                    <BoxContainer Orientation="Vertical" HorizontalExpand="True" Margin="2">
                                         <controls:Separator Orientation="Horizontal" StyleClasses="LowDivider" Margin="4 4 0 4" />
                                         <controls:Separator Orientation="Horizontal" StyleClasses="LowDivider" Margin="4 4 0 4" />
                                         <controls:Separator Orientation="Horizontal" StyleClasses="LowDivider" Margin="4 4 0 4" />
