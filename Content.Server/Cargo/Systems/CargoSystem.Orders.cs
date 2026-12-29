@@ -75,7 +75,7 @@ public sealed partial class CargoSystem
             || !TryGetOrderDatabase(station, out var orderDatabase))
             return;
 
-        RemoveOrder(station.Value, args.OrderId, orderDatabase);
+        RemoveOrder(station.Value, args.OrderId, orderDatabase, ent, args.Actor);
     }
 
     [SubscribeLocalEvent]
@@ -200,25 +200,10 @@ public sealed partial class CargoSystem
                 "cargo-console-unlock-approved-order-broadcast",
                 ("productName", Loc.GetString(product.Name)),
                 ("orderAmount", order.OrderQuantity),
-                ("approver", order.Approver ?? string.Empty),
+                ("approver", FormattedMessage.EscapeText(order.Approver ?? string.Empty)),
                 ("cost", cost)
             );
-            if (order.RadioChannel != null)
-                _radio.SendRadioMessage(ent.Owner, message, order.RadioChannel.Value, ent.Owner, escapeMarkup: false);
-
-            if (account.RadioChannel != null && order.RadioChannel != account.RadioChannel)
-                _radio.SendRadioMessage(ent.Owner, message, account.RadioChannel.Value, ent.Owner, escapeMarkup: false);
-
-            if (CargoOrderConsoleComponent.BaseAnnouncementChannel != order.RadioChannel && CargoOrderConsoleComponent.BaseAnnouncementChannel != account.RadioChannel && !account.IsHidden)
-            {
-                _radio.SendRadioMessage(
-                    ent.Owner,
-                    message,
-                    CargoOrderConsoleComponent.BaseAnnouncementChannel,
-                    ent.Owner,
-                    escapeMarkup: false
-                );
-            }
+            SendOrderRadioMessage(ent.Owner, message, order);
         }
 
         // Log order approval
@@ -237,7 +222,9 @@ public sealed partial class CargoSystem
     public void RemoveOrder(
         EntityUid dbUid,
         int index,
-        StationCargoOrderDatabaseComponent orderDb
+        StationCargoOrderDatabaseComponent orderDb,
+        Entity<CargoOrderConsoleComponent>? console = null,
+        EntityUid? actor = null
     )
     {
         // Every OrderId is unique
@@ -257,13 +244,53 @@ public sealed partial class CargoSystem
         // Refund the order if it was canceled after being approved.
         if (order.Approved && ProtoMan.Resolve(order.Product, out var product) && TryComp<StationBankAccountComponent>(dbUid, out var bank))
         {
-            var cost = product.Cost * order.GetUnfulfilledAmount();
+            var unfulfilledAmount = order.GetUnfulfilledAmount();
+            var cost = product.Cost * unfulfilledAmount;
             UpdateBankAccount((dbUid, bank), cost, order.Account);
+
+            if (unfulfilledAmount > 0
+                && console != null
+                && actor != null
+                && !_emag.CheckFlag(console.Value.Owner, EmagType.Interaction))
+            {
+                var canceler = _identity.GetIdentityShortInfo(actor.Value, console.Value.Owner);
+                var message = Loc.GetString(
+                    "cargo-console-unlock-canceled-order-broadcast",
+                    ("productName", Loc.GetString(product.Name)),
+                    ("orderAmount", unfulfilledAmount),
+                    ("canceler", FormattedMessage.EscapeText(canceler ?? string.Empty)),
+                    ("cost", cost)
+                );
+                SendOrderRadioMessage(console.Value.Owner, message, order);
+            }
         }
 
         orderDb.Orders.RemoveAt(sequenceIdx);
 
         UpdateOrders(dbUid);
+    }
+
+    private void SendOrderRadioMessage(EntityUid owner, string message, CargoOrderData order)
+    {
+        if (!ProtoMan.Resolve(order.Account, out var account))
+            return;
+
+        if (order.RadioChannel != null)
+            _radio.SendRadioMessage(owner, message, order.RadioChannel.Value, owner, escapeMarkup: false);
+
+        if (account.RadioChannel != null && order.RadioChannel != account.RadioChannel)
+            _radio.SendRadioMessage(owner, message, account.RadioChannel.Value, owner, escapeMarkup: false);
+
+        if (CargoOrderConsoleComponent.BaseAnnouncementChannel != order.RadioChannel && CargoOrderConsoleComponent.BaseAnnouncementChannel != account.RadioChannel && !account.IsHidden)
+        {
+            _radio.SendRadioMessage(
+                owner,
+                message,
+                CargoOrderConsoleComponent.BaseAnnouncementChannel,
+                owner,
+                escapeMarkup: false
+            );
+        }
     }
 
     public void ClearOrders(StationCargoOrderDatabaseComponent component)
