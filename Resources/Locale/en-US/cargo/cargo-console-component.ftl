@@ -25,6 +25,8 @@ cargo-console-menu-order-row-title = {$productName} (x{$orderAmount} for {$order
 cargo-console-menu-populate-orders-cargo-order-row-product-name-text = Requested by: {$orderRequester} from [color={$accountColor}]{$account}[/color]
 cargo-console-menu-order-row-product-description = Reason: {$orderReason}
 cargo-console-menu-order-row-button-approve = Approve
+cargo-console-menu-order-row-button-reject = Reject
+cargo-console-menu-order-row-button-approved = Approved
 cargo-console-menu-order-row-button-cancel = Cancel
 cargo-console-menu-order-row-alerts-reason-absent = The reason is not specified
 cargo-console-menu-order-row-alerts-requester-unknown = Unknown
