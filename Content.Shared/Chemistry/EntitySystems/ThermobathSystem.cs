@@ -57,6 +57,9 @@ public abstract partial class ThermobathSystem : EntitySystem
         OnControlChanged((ent.Owner, ent.Comp));
     }
 
+    /// <summary>
+    /// Returns whether the thermobath is switched on and powered.
+    /// </summary>
     public bool IsRunning(Entity<PowerStateComponent?> ent)
     {
         return Resolve(ent, ref ent.Comp, false) &&
@@ -114,8 +117,14 @@ public abstract partial class ThermobathSystem : EntitySystem
         UpdateUi(ent);
     }
 
+    /// <summary>
+    /// Returns whether a beaker is inserted.
+    /// </summary>
     public bool HasBeaker(EntityUid uid) => _itemSlots.GetItemOrNull(uid, ThermobathComponent.BeakerSlotId) != null;
 
+    /// <summary>
+    /// Gets the solution of the inserted beaker.
+    /// </summary>
     public bool TryGetBeakerSolution(EntityUid uid, [NotNullWhen(true)] out Entity<SolutionComponent>? soln)
     {
         var beaker = _itemSlots.GetItemOrNull(uid, ThermobathComponent.BeakerSlotId);
