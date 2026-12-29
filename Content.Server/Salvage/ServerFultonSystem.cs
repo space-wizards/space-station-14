@@ -16,21 +16,21 @@ public sealed partial class ServerFultonSystem : FultonSystem
     [Dependency] private PullingSystem _pulling = default!;
 
     [SubscribeLocalEvent]
-    private void OnFultonedShutdown(EntityUid uid, FultonedComponent component, ref ComponentShutdown args)
+    private void OnFultonedShutdown(Entity<FultonedComponent> ent, ref ComponentShutdown args)
     {
-        Del(component.Effect);
-        component.Effect = EntityUid.Invalid;
-        Dirty(uid, component);
+        QueueDel(ent.Comp.Effect);
+        ent.Comp.Effect = EntityUid.Invalid;
+        Dirty(ent);
     }
 
     [SubscribeLocalEvent]
-    private void OnFultonedStartup(EntityUid uid, FultonedComponent component, ComponentStartup args)
+    private void OnFultonedStartup(Entity<FultonedComponent> ent, ref ComponentStartup args)
     {
-        if (Exists(component.Effect))
+        if (Exists(ent.Comp.Effect))
             return;
 
-        component.Effect = SpawnAttachedTo(EffectProto, new EntityCoordinates(uid, EffectOffset));
-        Dirty(uid, component);
+        ent.Comp.Effect = SpawnAttachedTo(EffectProto, new EntityCoordinates(ent, EffectOffset));
+        Dirty(ent);
     }
 
     public override void Update(float frameTime)
