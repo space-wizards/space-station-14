@@ -40,6 +40,9 @@
         },
         {
             "name": "lung-r"
+        },
+        {
+            "name": "lungs"
         }
     ]
 }
