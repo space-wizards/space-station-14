@@ -17,8 +17,6 @@ public sealed partial class DungeonJob
         Dungeon dungeon,
         IRobustRandom random)
     {
-        var availableRooms = new ValueList<DungeonRoom>();
-        availableRooms.AddRange(dungeon.Rooms);
         var availableTiles = new ValueList<Vector2i>(dungeon.AllTiles);
         var contents = _prototype.Index(gen.Contents);
 

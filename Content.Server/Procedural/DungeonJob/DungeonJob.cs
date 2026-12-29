@@ -11,7 +11,6 @@ using Content.Shared.Procedural.DungeonLayers;
 using Content.Shared.Procedural.PostGeneration;
 using Content.Shared.Tag;
 using JetBrains.Annotations;
-using Robust.Server.Physics;
 using Robust.Shared.CPUJob.JobQueues;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -157,32 +156,21 @@ public sealed partial class DungeonJob : Job<List<Dungeon>>
 
     protected override async Task<List<Dungeon>?> Process()
     {
-        List<Dungeon> dungeons;
-        _dungeon.StartGenerating(_gridUid);
+        _dungeon.StartGenerating((_gridUid, _grid));
 
         try
         {
-            dungeons = await Generate();
+            return await Generate();
         }
         finally
         {
-            _dungeon.StopGenerating(_gridUid);
+            _dungeon.StopGenerating((_gridUid, _grid));
         }
-
-        if (!ValidateResume())
-            return dungeons;
-
-        // Defer splitting so they don't get spammed and so we don't have to worry about tracking the grid along the way.
-        _grid.CanSplit = true;
-        _entManager.System<GridFixtureSystem>().CheckSplits(_gridUid);
-
-        return dungeons;
     }
 
     private async Task<List<Dungeon>> Generate()
     {
         _sawmill.Info($"Generating dungeon {_gen} with seed {_seed} on {_entManager.ToPrettyString(_gridUid)}");
-        _grid.CanSplit = false;
         var random = new RobustRandom() as IRobustRandom;
         random.SetSeed(_seed);
         var position = (_position + random.NextVector2(_gen.MinOffset, _gen.MaxOffset)).Floored();
@@ -318,7 +306,7 @@ public sealed partial class DungeonJob : Job<List<Dungeon>>
 
                 break;
             case ReplaceTileDunGen replace:
-                dungeons.Add(await GenerateTileReplacementDunGen(replace, dungeons, reservedTiles, random));
+                dungeons.Add(await GenerateTileReplacementDunGen(replace, dungeons, reservedTiles, seed, random));
                 break;
             case RoomEntranceDunGen rEntrance:
                 await PostGen(rEntrance, dungeons[^1], reservedTiles, random);

@@ -19,8 +19,6 @@ public sealed partial class DungeonJob
 
         foreach (var dungeon in dungeons)
         {
-            var availableRooms = new ValueList<DungeonRoom>();
-            availableRooms.AddRange(dungeon.Rooms);
             var availableTiles = new ValueList<Vector2i>(dungeon.AllTiles);
 
             while (availableTiles.Count > 0 && count > 0)

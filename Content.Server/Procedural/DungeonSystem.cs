@@ -12,12 +12,14 @@ using Content.Shared.GameTicking.Events;
 using Content.Shared.Maps;
 using Content.Shared.Physics;
 using Content.Shared.Procedural;
+using Robust.Server.Physics;
 using Robust.Shared.Configuration;
 using Robust.Shared.Console;
 using Robust.Shared.EntitySerialization;
 using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Utility;
@@ -33,6 +35,7 @@ public sealed partial class DungeonSystem : SharedDungeonSystem
     [Dependency] private AnchorableSystem _anchorable = default!;
     [Dependency] private DecalSystem _decals = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private GridFixtureSystem _gridFixture = default!;
     [Dependency] private NPCSystem _npc = default!;
     [Dependency] private TileSystem _tile = default!;
     [Dependency] private TurfSystem _turf = default!;
@@ -104,25 +107,31 @@ public sealed partial class DungeonSystem : SharedDungeonSystem
         }
     }
 
-    internal void StartGenerating(EntityUid gridUid)
+    internal void StartGenerating(Entity<MapGridComponent> grid)
     {
-        EnsureComp<GeneratingDungeonComponent>(gridUid).Jobs++;
+        EnsureComp<GeneratingDungeonComponent>(grid).Jobs++;
+
+        // Defer splitting so they don't get spammed and so we don't have to worry about tracking the grid along the way.
+        grid.Comp.CanSplit = false;
     }
 
-    internal void StopGenerating(EntityUid gridUid)
+    internal void StopGenerating(Entity<MapGridComponent> grid)
     {
-        if (!TryComp(gridUid, out GeneratingDungeonComponent? generating) || --generating.Jobs > 0)
+        if (!TryComp(grid, out GeneratingDungeonComponent? generating) || --generating.Jobs > 0)
             return;
 
-        RemComp(gridUid, generating);
+        RemComp(grid, generating);
 
         var query = AllEntityQuery<HTNComponent, TransformComponent>();
 
         while (query.MoveNext(out var uid, out var htn, out var xform))
         {
-            if (xform.GridUid == gridUid)
+            if (xform.GridUid == grid.Owner && !HasComp<ActorComponent>(uid) && _npc.CanWake(uid))
                 _npc.WakeNPC(uid, htn);
         }
+
+        grid.Comp.CanSplit = true;
+        _gridFixture.CheckSplits(grid);
     }
 
     public override void Shutdown()

@@ -25,7 +25,6 @@ public sealed partial class DungeonJob
 
         foreach (var dungeon in dungeons)
         {
-            var emptyTiles = false;
             var replaceEntities = new Dictionary<Vector2i, EntityUid>();
 
             // List is only for picking random seeds, taken tiles get skipped.
@@ -37,8 +36,7 @@ public sealed partial class DungeonJob
                 if (reservedTiles.Contains(node))
                     continue;
 
-                // Empty tile, skip if relevant.
-                if (!emptyTiles && (!_maps.TryGetTile(_grid, node, out var tile) || tile.IsEmpty))
+                if (!_maps.TryGetTile(_grid, node, out var tile) || tile.IsEmpty)
                     continue;
 
                 // Check if it's a valid spawn, if so then use it.
@@ -72,14 +70,13 @@ public sealed partial class DungeonJob
                     return;
             }
 
-            var remapping = new Dictionary<EntProtoId, EntProtoId>();
+            var ore = gen.Entity;
 
             // TODO: Move this to engine
             if (_prototype.Resolve(gen.Entity, out var proto) &&
                 proto.Components.TryGetComponent("EntityRemap", out var comps))
             {
-                var remappingComp = (EntityRemapComponent)comps;
-                remapping = remappingComp.Mask;
+                ore = ((EntityRemapComponent) comps).Mask.GetValueOrDefault(replacement, gen.Entity);
             }
 
             var frontier = new ValueList<Vector2i>(32);
@@ -124,15 +121,13 @@ public sealed partial class DungeonJob
                             }
                         }
 
-                        var prototype = remapping.GetValueOrDefault(replacement, gen.Entity);
-
                         // Tile valid salad so add it.
-                        if (!TryReplaceQueued(node, replacement, prototype))
+                        if (!TryReplaceQueued(node, replacement, ore))
                         {
                             if (replaceEntities.Remove(node, out var existingEnt))
                                 _entManager.DeleteEntity(existingEnt);
 
-                            QueueSpawn(node, prototype);
+                            QueueSpawn(node, ore);
                         }
 
                         groupSize--;
