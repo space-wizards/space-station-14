@@ -4,6 +4,7 @@ using Content.Shared.Interaction.Events;
 using Content.Shared.Item;
 using Content.Shared.Light.Components;
 using Content.Shared.NameModifier.EntitySystems;
+using Content.Shared.Popups;
 using Content.Shared.Stacks;
 using Content.Shared.Tag;
 using Content.Shared.Verbs;
@@ -25,10 +26,13 @@ public sealed partial class ExpendableLightSystem : EntitySystem
     [Dependency] private NameModifierSystem _nameModifier = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private INetManager _net = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
 
     [Dependency] private EntityQuery<StackComponent> _stackQuery;
     [Dependency] private EntityQuery<AppearanceComponent> _appearanceQuery;
-
+    [Dependency] private EntityQuery<ExpendableLightComponent> _expendableQuery;
+    HashSet<Entity<ExpendableLightComponent>> _lights = new();
     private static readonly ProtoId<TagPrototype> TrashTag = "Trash";
 
     /// <summary>
@@ -167,6 +171,23 @@ public sealed partial class ExpendableLightSystem : EntitySystem
     {
         if (ent.Comp.CurrentState != ExpendableLightState.Unlit)
             return false;
+
+        // performance fallback due to excessive point lights being laggy
+        _lookup.GetEntitiesInRange(Transform(ent).Coordinates, ent.Comp.MaxLightsRange, _lights);
+        var lightNum = 1;
+
+        foreach (var light in _lights)
+        {
+            if (_expendableQuery.TryComp(light, out var expendComp)
+            && (expendComp.CurrentState == ExpendableLightState.Lit || expendComp.CurrentState == ExpendableLightState.Fading))
+                lightNum += 1;
+        }
+
+        if (lightNum >= ent.Comp.MaxLightsRange)
+        {
+            _popup.PopupEntity(Loc.GetString("expendable-max-lights"), user, user);
+            return false;
+        }
 
         _item.SetHeldPrefix(ent, "lit");
 

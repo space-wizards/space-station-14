@@ -9,7 +9,7 @@
   - type: ExpendableLight
     glowDuration: 900 # time in seconds
     glowColorLit: "#F6F7E9"
-    fadeOutDuration: 300
+    fadeOutDuration: 20
     turnOnBehaviourID: turn_on
     fadeOutBehaviourID: fade_out
     iconStateLit: glowstick_lit
@@ -49,14 +49,14 @@
     - !type:FadeBehaviour # fade out energy as it burns out
       id: fade_out
       interpolate: Linear
-      maxDuration: 10 # 300.0
+      maxDuration: 20 # 300.0
       startValue: 3.0
       endValue: 0.2
       property: Energy
     - !type:FadeBehaviour # fade out radius as it burns out
       id: fade_out
       interpolate: Linear
-      maxDuration: 10 # 300.0
+      maxDuration: 20 # 300.0
       startValue: 5.0
       endValue: 1.5
   - type: Tag

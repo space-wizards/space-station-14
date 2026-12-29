@@ -46,7 +46,7 @@ public sealed partial class ExpendableLightComponent : Component
     /// How long light will spend in fading out state
     /// </summary>
     [DataField]
-    public TimeSpan FadeOutDuration = TimeSpan.FromMinutes(5);
+    public TimeSpan FadeOutDuration = TimeSpan.FromSeconds(20);
 
     /// <summary>
     /// Material that can be used to refuel the light.
@@ -132,6 +132,18 @@ public sealed partial class ExpendableLightComponent : Component
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer))]
     [AutoPausedField, AutoNetworkedField]
     public TimeSpan StateExpiryTime = TimeSpan.Zero;
+
+    /// <summary>
+    /// Max number of nearby active expendable lights before new ones are prevented
+    /// </summary>
+    [DataField]
+    public int MaxLights = 5;
+
+    /// <summary>
+    /// Range to check for max expendable lights
+    /// </summary>
+    [DataField]
+    public int MaxLightsRange = 6;
 }
 
 /// <summary>
