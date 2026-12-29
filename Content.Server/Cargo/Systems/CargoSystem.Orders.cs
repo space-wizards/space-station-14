@@ -75,7 +75,7 @@ public sealed partial class CargoSystem
             || !TryGetOrderDatabase(station, out var orderDatabase))
             return;
 
-        RemoveOrder(ent, station.Value, args.OrderId, args.Actor, orderDatabase);
+        RemoveOrder(station.Value, args.OrderId, orderDatabase, ent, args.Actor);
     }
 
     [SubscribeLocalEvent]
@@ -220,16 +220,13 @@ public sealed partial class CargoSystem
     }
 
     public void RemoveOrder(
-        Entity<CargoOrderConsoleComponent> ent,
         EntityUid dbUid,
         int index,
-        EntityUid actor,
-        StationCargoOrderDatabaseComponent orderDb
+        StationCargoOrderDatabaseComponent orderDb,
+        Entity<CargoOrderConsoleComponent>? console = null,
+        EntityUid? actor = null
     )
     {
-        if (actor is not { Valid: true } player)
-            return;
-
         // Every OrderId is unique
         var sequenceIdx = orderDb.Orders.FindIndex(order => order.OrderId == index);
         if (sequenceIdx == -1)
@@ -251,9 +248,12 @@ public sealed partial class CargoSystem
             var cost = product.Cost * unfulfilledAmount;
             UpdateBankAccount((dbUid, bank), cost, order.Account);
 
-            if (!_emag.CheckFlag(ent.Owner, EmagType.Interaction) && unfulfilledAmount > 0)
+            if (unfulfilledAmount > 0
+                && console != null
+                && actor != null
+                && !_emag.CheckFlag(console.Value.Owner, EmagType.Interaction))
             {
-                var canceler = _identity.GetIdentityShortInfo(player, ent.Owner);
+                var canceler = _identity.GetIdentityShortInfo(actor.Value, console.Value.Owner);
                 var message = Loc.GetString(
                     "cargo-console-unlock-canceled-order-broadcast",
                     ("productName", Loc.GetString(product.Name)),
@@ -261,7 +261,7 @@ public sealed partial class CargoSystem
                     ("canceler", FormattedMessage.EscapeText(canceler ?? string.Empty)),
                     ("cost", cost)
                 );
-                SendOrderRadioMessage(ent.Owner, message, order);
+                SendOrderRadioMessage(console.Value.Owner, message, order);
             }
         }
 
@@ -270,7 +270,7 @@ public sealed partial class CargoSystem
         UpdateOrders(dbUid);
     }
 
-    public void SendOrderRadioMessage(EntityUid owner, string message, CargoOrderData order)
+    private void SendOrderRadioMessage(EntityUid owner, string message, CargoOrderData order)
     {
         if (!ProtoMan.Resolve(order.Account, out var account))
             return;
