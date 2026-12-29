@@ -687,7 +687,7 @@
     cost: 75
   - type: AnomalyForceBehaviourRule
     anomalyCount: 1
-    behaviourToSet: CritifcalInstability
+    behaviourToSet: CriticalInstability
 
 - type: entity
   id: GreytideVirus

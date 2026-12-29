@@ -119,7 +119,7 @@ public sealed partial class ServerAnomalySystem : AnomalySystem
         {
             ChangeAnomalySeverity(anomaly, VaryValue(particle.SeverityPerSeverityHit), anomaly.Comp);
             if (_random.Prob(anomaly.Comp.Continuity))
-                SetRandomBehaviour(anomaly);
+                SetRandomBehavior(anomaly);
         }
 
         var ev = new AnomalyAffectedByParticleEvent(anomaly, args.OtherEntity);
@@ -130,7 +130,7 @@ public sealed partial class ServerAnomalySystem : AnomalySystem
     /// Sets <see cref="AnomalyComponent.CurrentBehavior"/> to random behaviour.
     /// </summary>
     [PublicAPI]
-    public void SetRandomBehaviour(Entity<AnomalyComponent> anomaly)
+    public void SetRandomBehavior(Entity<AnomalyComponent> anomaly)
     {
         SetBehavior(anomaly, GetRandomBehavior());
     }
@@ -244,21 +244,22 @@ public sealed partial class ServerAnomalySystem : AnomalySystem
     /// <param name="behaviorProto"> Prototype of behaviour to be set. </param>
     public void SetBehavior(Entity<AnomalyComponent> anomaly, ProtoId<AnomalyBehaviorPrototype>? behaviorProto)
     {
-        if (anomaly.Comp.CurrentBehavior == behaviorProto)
+        var oldBehavior = anomaly.Comp.CurrentBehavior;
+        if (oldBehavior == behaviorProto)
             return;
 
-        if (anomaly.Comp.CurrentBehavior != null)
-            RemoveBehavior(anomaly, anomaly.Comp.CurrentBehavior.Value);
+        if (oldBehavior != null)
+            RemoveBehavior(anomaly, oldBehavior.Value);
 
         anomaly.Comp.CurrentBehavior = behaviorProto;
 
-        if (!behaviorProto.HasValue)
-            return;
+        if (behaviorProto is { } nextBehavior)
+        {
+            var behavior = ProtoMan.Index(nextBehavior);
+            EntityManager.AddComponents(anomaly, behavior.Components);
+        }
 
-        var behavior = ProtoMan.Index(behaviorProto);
-        EntityManager.AddComponents(anomaly, behavior.Components);
-
-        var ev = new AnomalyBehaviorChangedEvent(anomaly, anomaly.Comp.CurrentBehavior, behaviorProto);
+        var ev = new AnomalyBehaviorChangedEvent(anomaly, oldBehavior, behaviorProto);
         RaiseLocalEvent(anomaly, ref ev, true);
     }
 

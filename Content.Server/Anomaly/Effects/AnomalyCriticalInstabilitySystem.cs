@@ -32,9 +32,9 @@ public sealed partial class AnomalyCriticalInstabilitySystem : EntitySystem
         _anomaly.ChangeAnomalyStability(ent, ent.Comp.StabilityChangeOnInit);
 
         // make new timer a little more random
-        var actualTimeUntilBoom = _anomaly.RefreshPulseTimer(ent, anomalyComp, ent.Comp.SetNextPulseTo);
-        DebugTools.Assert(actualTimeUntilBoom.HasValue);
-        _jitter.DoJitter(ent, actualTimeUntilBoom.Value, true);
+        var timeUntilPulse = _anomaly.RefreshPulseTimer(ent, anomalyComp, ent.Comp.SetNextPulseTo);
+        DebugTools.Assert(timeUntilPulse.HasValue);
+        _jitter.DoJitter(ent, timeUntilPulse.Value, true);
 
         var channel = ent.Comp.AnnouncementChannel;
         var announcementLoc = ent.Comp.AnnouncementText;
@@ -78,14 +78,14 @@ public sealed partial class AnomalyCriticalInstabilitySystem : EntitySystem
         if (!_anomalyQuery.TryComp(args.Anomaly, out var anomalyComp) || args.Stability > anomalyComp.GrowthThreshold)
             return;
 
-        _anomaly.SetRandomBehaviour((ent, anomalyComp));
+        _anomaly.SetRandomBehavior((ent, anomalyComp));
     }
 
     /// <summary> If particle transforms - increment transformation possibility. </summary>
     [SubscribeLocalEvent]
     private void OnBeforeAffectedByParticle(Entity<AnomalyCriticalInstabilityComponent> ent, ref BeforeAnomalyParticleAffectEvent args)
     {
-        if (!_anomalyParticleQuery.TryComp(args.Particle, out var particle)
+        if (args.Cancelled || !_anomalyParticleQuery.TryComp(args.Particle, out var particle)
             || !_anomalyQuery.TryComp(args.Anomaly, out var anomaly))
         {
             return;
@@ -97,7 +97,7 @@ public sealed partial class AnomalyCriticalInstabilitySystem : EntitySystem
             if (anomaly.Continuity < 1f)
             {
                 var additionalContinuityPerHit
-                    = (1f - anomaly.InitialContinuity) / ent.Comp.HitsRequiredToGuaranteedTransformation;
+                    = (1f - anomaly.InitialContinuity) / ent.Comp.HitsUntilGuaranteedTransformation;
                 var newValue = anomaly.InitialContinuity + additionalContinuityPerHit * ent.Comp.CurrentTransformationHits;
                 _anomaly.SetContinuity(ent, anomaly, newValue);
             }

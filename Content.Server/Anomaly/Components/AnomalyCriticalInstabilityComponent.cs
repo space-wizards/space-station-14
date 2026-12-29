@@ -45,7 +45,7 @@ public sealed partial class AnomalyCriticalInstabilityComponent : Component
     /// this component would increase probability of successful behaviour change.
     /// </summary>
     [DataField]
-    public int HitsRequiredToGuaranteedTransformation = 3;
+    public int HitsUntilGuaranteedTransformation = 3;
 
     /// <summary>
     /// Current amount of hits this anomaly received by particles with transformation effect.

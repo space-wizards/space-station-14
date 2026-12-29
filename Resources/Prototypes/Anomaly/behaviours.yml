@@ -228,7 +228,7 @@
       movementVisibilityRate: 0.20
 
 - type: anomalyBehavior
-  id: CritifcalInstability
+  id: CriticalInstability
   earnPointModifier: 0.1 # we want to draw attention!!
   description: anomaly-behavior-critical-instability
   components:
