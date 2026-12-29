@@ -40,7 +40,7 @@
   ## Gas Filter
   Gas filters are used to separate gasses from a mixture within a [textlink="pipe network." link="PipeNetworks"]
 
-  Gas filters have a built-in [textlink="volumetric pump" link="Pumps"] meaning you do not need a pump before or after.
+  Gas filters have a built-in [textlink="volumetric pump" link="Pumps"] meaning additional pumps are not required for normal operation.
 
   <Box>
     <GuideEntityEmbed Entity="GasPipeStraight" Caption="Input" Rotation="90"/>
