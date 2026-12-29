@@ -90,13 +90,11 @@
                 </PanelContainer>
                 <BoxContainer Orientation="Horizontal" Margin="0 10 0 0">
                     <BoxContainer Orientation="Vertical" HorizontalExpand="True" Margin="0 0 5 0">
-                        <BoxContainer Orientation="Vertical" HorizontalAlignment="Center" Margin="0 0 0 5">
-                            <Label Name="BeakerStatusLabel"
-                                   Text="{Loc 'thermobath-menu-no-beaker'}"
-                                   StyleClasses="LabelHeading negative"
-                                   HorizontalAlignment="Center"
-                                   Margin="5 2" />
-                        </BoxContainer>
+                        <Label Name="BeakerStatusLabel"
+                               Text="{Loc 'thermobath-menu-no-beaker'}"
+                               StyleClasses="LabelHeading negative"
+                               HorizontalAlignment="Center"
+                               Margin="5 2 5 7" />
                         <PanelContainer StyleClasses="BackgroundPanelDeep"
                                         Margin="0 0 0 8"
                                         VerticalExpand="True"
@@ -159,34 +157,31 @@
                             <Control />
                             <BoxContainer Orientation="Horizontal" HorizontalExpand="True" VerticalExpand="True"
                                           Margin="4">
-                                <BoxContainer Orientation="Horizontal" HorizontalExpand="True"
-                                              VerticalAlignment="Center"
-                                              Margin="5">
-                                    <BoxContainer Orientation="Vertical" HorizontalExpand="True" Margin="2">
-                                        <controls:Separator Orientation="Horizontal" StyleClasses="LowDivider" Margin="0 4 4 4" />
-                                        <controls:Separator Orientation="Horizontal" StyleClasses="LowDivider" Margin="0 4 4 4" />
-                                        <controls:Separator Orientation="Horizontal" StyleClasses="LowDivider" Margin="0 4 4 4" />
-                                        <controls:Separator Orientation="Horizontal" StyleClasses="LowDivider" Margin="0 4 4 4" />
-                                    </BoxContainer>
-                                    <BoxContainer Orientation="Vertical" HorizontalExpand="True" Margin="2">
-                                        <controls:Separator Orientation="Horizontal" StyleClasses="LowDivider" Margin="4" />
-                                        <controls:Separator Orientation="Horizontal" StyleClasses="LowDivider" Margin="4" />
-                                        <controls:Separator Orientation="Horizontal" StyleClasses="LowDivider" Margin="4" />
-                                        <controls:Separator Orientation="Horizontal" StyleClasses="LowDivider" Margin="4" />
-                                    </BoxContainer>
-                                    <BoxContainer Orientation="Vertical" HorizontalExpand="True" Margin="2">
-                                        <controls:Separator Orientation="Horizontal" StyleClasses="LowDivider" Margin="4 4 0 4" />
-                                        <controls:Separator Orientation="Horizontal" StyleClasses="LowDivider" Margin="4 4 0 4" />
-                                        <controls:Separator Orientation="Horizontal" StyleClasses="LowDivider" Margin="4 4 0 4" />
-                                        <controls:Separator Orientation="Horizontal" StyleClasses="LowDivider" Margin="4 4 0 4" />
-                                    </BoxContainer>
+                                <BoxContainer Orientation="Vertical" HorizontalExpand="True"
+                                              VerticalAlignment="Center" Margin="7 7 2 7">
+                                    <controls:Separator Orientation="Horizontal" StyleClasses="LowDivider" Margin="0 4 4 4" />
+                                    <controls:Separator Orientation="Horizontal" StyleClasses="LowDivider" Margin="0 4 4 4" />
+                                    <controls:Separator Orientation="Horizontal" StyleClasses="LowDivider" Margin="0 4 4 4" />
+                                    <controls:Separator Orientation="Horizontal" StyleClasses="LowDivider" Margin="0 4 4 4" />
                                 </BoxContainer>
-                                <BoxContainer Orientation="Vertical" HorizontalAlignment="Right"
-                                              VerticalAlignment="Center" Margin="5 0">
-                                    <PanelContainer StyleClasses="PanelInsetDeep" Margin="5">
-                                        <controls:SwitchButton Name="PowerButton" Pressed="False" Margin="5" />
-                                    </PanelContainer>
+                                <BoxContainer Orientation="Vertical" HorizontalExpand="True"
+                                              VerticalAlignment="Center" Margin="2 7">
+                                    <controls:Separator Orientation="Horizontal" StyleClasses="LowDivider" Margin="4" />
+                                    <controls:Separator Orientation="Horizontal" StyleClasses="LowDivider" Margin="4" />
+                                    <controls:Separator Orientation="Horizontal" StyleClasses="LowDivider" Margin="4" />
+                                    <controls:Separator Orientation="Horizontal" StyleClasses="LowDivider" Margin="4" />
                                 </BoxContainer>
+                                <BoxContainer Orientation="Vertical" HorizontalExpand="True"
+                                              VerticalAlignment="Center" Margin="2 7 7 7">
+                                    <controls:Separator Orientation="Horizontal" StyleClasses="LowDivider" Margin="4 4 0 4" />
+                                    <controls:Separator Orientation="Horizontal" StyleClasses="LowDivider" Margin="4 4 0 4" />
+                                    <controls:Separator Orientation="Horizontal" StyleClasses="LowDivider" Margin="4 4 0 4" />
+                                    <controls:Separator Orientation="Horizontal" StyleClasses="LowDivider" Margin="4 4 0 4" />
+                                </BoxContainer>
+                                <PanelContainer StyleClasses="PanelInsetDeep" HorizontalAlignment="Right"
+                                                VerticalAlignment="Center" Margin="10 5">
+                                    <controls:SwitchButton Name="PowerButton" Pressed="False" Margin="5" />
+                                </PanelContainer>
                             </BoxContainer>
                             <Control />
                             <TextureRect TexturePath="/Textures/Interface/Nano/gear.svg.192dpi.png"
