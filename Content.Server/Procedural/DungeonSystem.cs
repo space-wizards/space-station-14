@@ -3,6 +3,8 @@ using System.Threading.Tasks;
 using Robust.Shared.CPUJob.JobQueues.Queues;
 using Content.Server.Decals;
 using Content.Server.GameTicking.Events;
+using Content.Server.NPC.HTN;
+using Content.Server.NPC.Systems;
 using Content.Shared.CCVar;
 using Content.Shared.Construction.EntitySystems;
 using Content.Shared.GameTicking;
@@ -31,6 +33,7 @@ public sealed partial class DungeonSystem : SharedDungeonSystem
     [Dependency] private AnchorableSystem _anchorable = default!;
     [Dependency] private DecalSystem _decals = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private NPCSystem _npc = default!;
     [Dependency] private TileSystem _tile = default!;
     [Dependency] private TurfSystem _turf = default!;
     [Dependency] private MapLoaderSystem _loader = default!;
@@ -98,6 +101,27 @@ public sealed partial class DungeonSystem : SharedDungeonSystem
         foreach (var room in ProtoMan.EnumeratePrototypes<DungeonRoomPrototype>())
         {
             GetOrCreateTemplate(room);
+        }
+    }
+
+    internal void StartGenerating(EntityUid gridUid)
+    {
+        EnsureComp<GeneratingDungeonComponent>(gridUid).Jobs++;
+    }
+
+    internal void StopGenerating(EntityUid gridUid)
+    {
+        if (!TryComp(gridUid, out GeneratingDungeonComponent? generating) || --generating.Jobs > 0)
+            return;
+
+        RemComp(gridUid, generating);
+
+        var query = AllEntityQuery<HTNComponent, TransformComponent>();
+
+        while (query.MoveNext(out var uid, out var htn, out var xform))
+        {
+            if (xform.GridUid == gridUid)
+                _npc.WakeNPC(uid, htn);
         }
     }
 

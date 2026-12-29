@@ -38,9 +38,7 @@ public sealed partial class DungeonJob
                 if (reservedTiles.Contains(entrance))
                     continue;
 
-                _entManager.SpawnEntitiesAttachedTo(
-                    _maps.GridTileToLocal(_gridUid, _grid, entrance),
-                    _entTable.GetSpawns(contents, random));
+                QueueSpawns(entrance, _entTable.GetSpawns(contents, random));
 
                 await SuspendDungeon();
 

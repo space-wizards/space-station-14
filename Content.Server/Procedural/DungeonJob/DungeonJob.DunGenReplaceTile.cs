@@ -11,9 +11,10 @@ public sealed partial class DungeonJob
     /// <summary>
     /// <see cref="ReplaceTileDunGen"/>
     /// </summary>
-    private async Task GenerateTileReplacementDunGen(ReplaceTileDunGen gen, List<Dungeon> dungeons, HashSet<Vector2i> reservedTiles, IRobustRandom random)
+    private async Task<Dungeon> GenerateTileReplacementDunGen(ReplaceTileDunGen gen, List<Dungeon> dungeons, HashSet<Vector2i> reservedTiles, IRobustRandom random)
     {
         var replacements = new List<(Vector2i Index, Tile Tile)>();
+        var replaced = new HashSet<Vector2i>();
 
         foreach (var dungeon in dungeons)
         {
@@ -41,6 +42,7 @@ public sealed partial class DungeonJob
                     }
 
                     replacements.Add((node, tile));
+                    replaced.Add(node);
                     break;
                 }
 
@@ -49,5 +51,10 @@ public sealed partial class DungeonJob
 
             _maps.SetTiles(_gridUid, _grid, replacements);
         }
+
+        return new Dungeon(new List<DungeonRoom>
+        {
+            new(replaced, _position, Box2i.Empty, new HashSet<Vector2i>()),
+        });
     }
 }

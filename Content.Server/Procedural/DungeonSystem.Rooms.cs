@@ -5,6 +5,7 @@ using Content.Shared.Procedural;
 using Content.Shared.Whitelist;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 using Robust.Shared.Random;
 
@@ -119,7 +120,8 @@ public sealed partial class DungeonSystem
         Matrix3x2 roomTransform,
         DungeonRoomPrototype room,
         HashSet<Vector2i>? reservedTiles = null,
-        bool clearExisting = false)
+        bool clearExisting = false,
+        Action<DungeonRoomSpawn>? spawner = null)
     {
         // Ensure the underlying template exists.
         var roomMap = GetOrCreateTemplate(room);
@@ -184,8 +186,14 @@ public sealed partial class DungeonSystem
             var childRot = templateXform.LocalRotation + finalRoomRotation;
             var protoId = _metaQuery.GetComponent(templateEnt).EntityPrototype?.ID;
 
+            if (spawner != null && protoId != null)
+            {
+                spawner(new DungeonRoomSpawn(protoId, childPos, childRot, templateXform.Anchored));
+                continue;
+            }
+
             // TODO: Copy the templated entity as is with serv
-            var ent = Spawn(protoId, new EntityCoordinates(gridUid, childPos));
+            var ent = SpawnAttachedTo(protoId, new EntityCoordinates(gridUid, childPos));
 
             var childXform = _xformQuery.GetComponent(ent);
             var anchored = templateXform.Anchored;
@@ -262,3 +270,8 @@ public sealed partial class DungeonSystem
         }
     }
 }
+
+/// <summary>
+/// A room entity to be spawned, in grid-local coordinates.
+/// </summary>
+public readonly record struct DungeonRoomSpawn(EntProtoId Prototype, Vector2 Position, Angle Rotation, bool Anchored);

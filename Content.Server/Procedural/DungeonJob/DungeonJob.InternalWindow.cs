@@ -68,7 +68,7 @@ public sealed partial class DungeonJob
                     if (reservedTiles.Contains(windowTile))
                         continue;
 
-                    if (!_anchorable.TileFree((_gridUid, _grid), windowTile, DungeonSystem.CollisionLayer, DungeonSystem.CollisionMask))
+                    if (!IsTileFree(windowTile))
                         continue;
 
                     validTiles.Add(windowTile);
@@ -79,10 +79,9 @@ public sealed partial class DungeonJob
                 for (var j = 0; j < Math.Min(validTiles.Count, 3); j++)
                 {
                     var tile = validTiles[j];
-                    var gridPos = _maps.GridTileToLocal(_gridUid, _grid, tile);
                     _maps.SetTile(_gridUid, _grid, tile, _tile.GetVariantTile((ContentTileDefinition) tileDef, random));
 
-                    _entManager.SpawnEntitiesAttachedTo(gridPos, _entTable.GetSpawns(contents, random));
+                    QueueSpawns(tile, _entTable.GetSpawns(contents, random));
                 }
 
                 if (validTiles.Count > 0)

@@ -1,6 +1,4 @@
 using System.Threading.Tasks;
-using Content.Server.Ghost.Roles.Components;
-using Content.Server.NPC.Systems;
 using Content.Shared.Physics;
 using Content.Shared.Procedural;
 using Content.Shared.Procedural.DungeonLayers;
@@ -25,7 +23,6 @@ public sealed partial class DungeonJob
         var contents = _prototype.Index(gen.Contents);
 
         var count = random.Next(gen.MinCount, gen.MaxCount + 1);
-        var npcs = _entManager.System<NPCSystem>();
 
         for (var i = 0; i < count; i++)
         {
@@ -33,21 +30,12 @@ public sealed partial class DungeonJob
             {
                 var tile = availableTiles.RemoveSwap(random.Next(availableTiles.Count));
 
-                if (!_anchorable.TileFree((_gridUid, _grid), tile, (int) CollisionGroup.MachineLayer,
-                        (int) CollisionGroup.MachineLayer))
+                if (!IsTileFree(tile, (int) CollisionGroup.MachineLayer, (int) CollisionGroup.MachineLayer))
                 {
                     continue;
                 }
 
-                var entities = _entTable.GetSpawns(contents, random);
-
-                foreach (var ent in entities)
-                {
-                    var uid = _entManager.SpawnAtPosition(ent, _maps.GridTileToLocal(_gridUid, _grid, tile));
-                    _entManager.RemoveComponent<GhostRoleComponent>(uid);
-                    _entManager.RemoveComponent<GhostTakeoverAvailableComponent>(uid);
-                    npcs.SleepNPC(uid);
-                }
+                QueueSpawns(tile, _entTable.GetSpawns(contents, random), stripGhostRoles: true);
 
                 break;
             }

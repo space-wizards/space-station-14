@@ -1,8 +1,10 @@
+using System.Linq;
 using System.Numerics;
 using Content.Shared.Procedural;
-using Content.Shared.Wall;
 using Robust.Shared.Collections;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Noise;
+using Robust.Shared.Serialization.Manager;
 
 namespace Content.Server.Procedural.DungeonJob;
 
@@ -10,17 +12,19 @@ public sealed partial class DungeonJob
 {
     // Various helper methods.
 
-    private bool HasWall(Vector2i tile)
+    /// <summary>
+    /// Copies of the noise with the seed applied, so the prototype's own instances never get touched.
+    /// </summary>
+    private FastNoiseLite[] GetSeededNoise(IEnumerable<FastNoiseLite> noises, int seed)
     {
-        var anchored = _maps.GetAnchoredEntities(_gridUid, _grid, tile);
+        var serMan = IoCManager.Resolve<ISerializationManager>();
 
-        while (anchored.MoveNext(out var uid))
+        return noises.Select(noise =>
         {
-            if (_entManager.HasComponent<WallComponent>(uid.Value))
-                return true;
-        }
-
-        return false;
+            var copy = serMan.CreateCopy(noise, notNullableOverride: true);
+            copy.SetSeed(seed);
+            return copy;
+        }).ToArray();
     }
 
     private void BuildCorridorExterior(Dungeon dungeon)
@@ -111,6 +115,8 @@ public sealed partial class DungeonJob
 
                 if (!dungeon.RoomTiles.Contains(neighbor))
                     continue;
+
+                RemoveQueuedBlockers(neighbor);
 
                 // Shrink by 0.01 to avoid polygon overlap from neighboring tiles.
                 // TODO: Uhh entityset re-usage.

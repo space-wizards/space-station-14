@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using Content.Server.NPC.Components;
 using Content.Server.NPC.HTN;
+using Content.Server.Procedural;
 using Content.Shared.CCVar;
 using Content.Shared.Mind;
 using Content.Shared.Mind.Components;
@@ -114,6 +115,10 @@ namespace Content.Server.NPC.Systems
             {
                 return;
             }
+
+            // They get woken once the dungeon's done.
+            if (HasComp<GeneratingDungeonComponent>(Transform(uid).GridUid))
+                return;
 
             Log.Debug($"Waking {ToPrettyString(uid)}");
             EnsureComp<ActiveNPCComponent>(uid);

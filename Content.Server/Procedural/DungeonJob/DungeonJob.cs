@@ -1,8 +1,6 @@
 using System.Threading;
 using System.Threading.Tasks;
 using Content.Server.Decals;
-using Content.Server.NPC.HTN;
-using Content.Server.NPC.Systems;
 using Content.Server.Shuttles.Systems;
 using Content.Shared.Construction.EntitySystems;
 using Content.Shared.EntityTable;
@@ -135,6 +133,9 @@ public sealed partial class DungeonJob : Job<List<Dungeon>>
                 var dungCount = dungeons.Count;
                 await RunLayer(dungeons, position, layer, reservedTiles, seed, random);
 
+                if (_roomFillQueued)
+                    await FlushSpawns();
+
                 if (config.ReserveTiles)
                 {
                     // Reserve tiles on any new dungeons.
@@ -156,6 +157,30 @@ public sealed partial class DungeonJob : Job<List<Dungeon>>
 
     protected override async Task<List<Dungeon>?> Process()
     {
+        List<Dungeon> dungeons;
+        _dungeon.StartGenerating(_gridUid);
+
+        try
+        {
+            dungeons = await Generate();
+        }
+        finally
+        {
+            _dungeon.StopGenerating(_gridUid);
+        }
+
+        if (!ValidateResume())
+            return dungeons;
+
+        // Defer splitting so they don't get spammed and so we don't have to worry about tracking the grid along the way.
+        _grid.CanSplit = true;
+        _entManager.System<GridFixtureSystem>().CheckSplits(_gridUid);
+
+        return dungeons;
+    }
+
+    private async Task<List<Dungeon>> Generate()
+    {
         _sawmill.Info($"Generating dungeon {_gen} with seed {_seed} on {_entManager.ToPrettyString(_gridUid)}");
         _grid.CanSplit = false;
         var random = new RobustRandom() as IRobustRandom;
@@ -166,6 +191,11 @@ public sealed partial class DungeonJob : Job<List<Dungeon>>
         var reservedTiles = new HashSet<Vector2i>();
 
         var dungeons = await GetDungeons(position, _gen, _gen.Layers, reservedTiles, _seed, random);
+        await FlushSpawns();
+
+        if (!ValidateResume())
+            return new List<Dungeon>();
+
         // To make it slightly more deterministic treat this RNG as separate ig.
 
         // Post-processing after finishing loading.
@@ -174,19 +204,6 @@ public sealed partial class DungeonJob : Job<List<Dungeon>>
             var oldMap = _xformQuery.Comp(_gridUid).MapUid;
             _entManager.System<ShuttleSystem>().TryFTLProximity(_gridUid, _targetCoordinates.Value);
             _entManager.DeleteEntity(oldMap);
-        }
-
-        // Defer splitting so they don't get spammed and so we don't have to worry about tracking the grid along the way.
-        _grid.CanSplit = true;
-        _entManager.System<GridFixtureSystem>().CheckSplits(_gridUid);
-        var npcSystem = _entManager.System<NPCSystem>();
-        var npcs = new HashSet<Entity<HTNComponent>>();
-
-        _lookup.GetChildEntities(_gridUid, npcs);
-
-        foreach (var npc in npcs)
-        {
-            npcSystem.WakeNPC(npc.Owner, npc.Comp);
         }
 
         _sawmill.Info($"Finished generating dungeon {_gen} with seed {_seed}");
@@ -202,6 +219,10 @@ public sealed partial class DungeonJob : Job<List<Dungeon>>
         IRobustRandom random)
     {
         _sawmill.Debug($"Doing postgen {layer.GetType()} for {_gen} with seed {_seed}");
+
+        // These use the grid directly instead of going through the queue.
+        if (layer is BiomeDunGen or BiomeMarkerLayerDunGen)
+            await FlushSpawns();
 
         // If there's a way to just call the methods directly for the love of god tell me.
         // Some of these don't care about reservedtiles because they only operate on dungeon tiles (which should
@@ -297,7 +318,7 @@ public sealed partial class DungeonJob : Job<List<Dungeon>>
 
                 break;
             case ReplaceTileDunGen replace:
-                await GenerateTileReplacementDunGen(replace, dungeons, reservedTiles, random);
+                dungeons.Add(await GenerateTileReplacementDunGen(replace, dungeons, reservedTiles, random));
                 break;
             case RoomEntranceDunGen rEntrance:
                 await PostGen(rEntrance, dungeons[^1], reservedTiles, random);

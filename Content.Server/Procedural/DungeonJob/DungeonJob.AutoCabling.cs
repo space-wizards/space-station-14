@@ -1,6 +1,5 @@
 using System.Linq;
 using System.Threading.Tasks;
-using Content.Shared.NodeContainer;
 using Content.Shared.Procedural;
 using Content.Shared.Procedural.PostGeneration;
 using Robust.Shared.Random;
@@ -21,24 +20,12 @@ public sealed partial class DungeonJob
         allTiles.UnionWith(dungeon.RoomTiles);
         allTiles.UnionWith(dungeon.RoomExteriorTiles);
         allTiles.UnionWith(dungeon.CorridorExteriorTiles);
-        var nodeQuery = _entManager.GetEntityQuery<NodeContainerComponent>();
 
         // Gather existing nodes
         foreach (var tile in allTiles)
         {
-            var anchored = _maps.GetAnchoredEntities(_gridUid, _grid, tile);
-
-            while (anchored.MoveNext(out var anc))
-            {
-                if (!nodeQuery.TryGetComponent(anc, out var nodeContainer) ||
-                   !nodeContainer.Nodes.ContainsKey("power"))
-                {
-                    continue;
-                }
-
+            if (HasPowerNode(tile))
                 cableTiles.Add(tile);
-                break;
-            }
         }
 
         // Iterating them all might be expensive.
@@ -134,25 +121,10 @@ public sealed partial class DungeonJob
             if (reservedTiles.Contains(tile))
                 continue;
 
-            var anchored = _maps.GetAnchoredEntities(_gridUid, _grid, tile);
-            var found = false;
-
-            while (anchored.MoveNext(out var anc))
-            {
-                if (!nodeQuery.TryGetComponent(anc, out var nodeContainer) ||
-                    !nodeContainer.Nodes.ContainsKey("power"))
-                {
-                    continue;
-                }
-
-                found = true;
-                break;
-            }
-
-            if (found)
+            if (HasPowerNode(tile))
                 continue;
 
-            _entManager.SpawnEntity(gen.Entity, _maps.GridTileToLocal(_gridUid, _grid, tile));
+            QueueSpawn(tile, gen.Entity);
         }
     }
 }
