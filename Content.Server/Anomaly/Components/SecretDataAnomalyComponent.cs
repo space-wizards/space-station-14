@@ -5,7 +5,7 @@ namespace Content.Server.Anomaly.Components;
 /// <summary>
 /// Hides some information about the anomaly when scanning it
 /// </summary>
-[RegisterComponent, Access(typeof(SecretDataAnomalySystem), typeof(ServerAnomalySystem))]
+[RegisterComponent, Access(typeof(SecretDataAnomalySystem))]
 public sealed partial class SecretDataAnomalyComponent : Component
 {
     /// <summary>
@@ -27,9 +27,6 @@ public sealed partial class SecretDataAnomalyComponent : Component
     public List<AnomalySecretData> Secret = new();
 }
 
-/// <summary>
-/// Enum with secret data field variants
-/// </summary>
 [Serializable]
 public enum AnomalySecretData : byte
 {

@@ -26,8 +26,11 @@ public abstract partial class AnomalyScannerSystem : EntitySystem
             if (component.ScannedAnomaly != args.Anomaly)
                 continue;
 
-            UI.CloseUi(uid, AnomalyScannerUiKey.Key);
-            // Anomaly over, reset all the appearance data
+            // Anomaly over, reset all the data
+            component.ScannedAnomaly = null;
+            component.Data = null;
+            Dirty(uid, component);
+
             Appearance.SetData(uid, AnomalyScannerVisuals.HasAnomaly, false);
             Appearance.SetData(uid, AnomalyScannerVisuals.AnomalyIsSupercritical, false);
             Appearance.SetData(uid, AnomalyScannerVisuals.AnomalyNextPulse, 0);

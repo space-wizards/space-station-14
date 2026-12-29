@@ -17,7 +17,6 @@ using Robust.Shared.Configuration;
 using Robust.Shared.Physics.Events;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
-using Robust.Shared.Utility;
 
 namespace Content.Server.Anomaly;
 
@@ -149,23 +148,6 @@ public sealed partial class ServerAnomalySystem : AnomalySystem
         return (int) ((component.MaxPointsPerSecond - component.MinPointsPerSecond) * severityValue * multiplier) + component.MinPointsPerSecond;
     }
 
-    /// <summary>
-    /// Gets the localized name of a particle.
-    /// </summary>
-    /// <param name="type"></param>
-    /// <returns></returns>
-    public string GetParticleLocale(AnomalousParticleType type)
-    {
-        return type switch
-        {
-            AnomalousParticleType.Delta => Loc.GetString("anomaly-particles-delta"),
-            AnomalousParticleType.Epsilon => Loc.GetString("anomaly-particles-epsilon"),
-            AnomalousParticleType.Zeta => Loc.GetString("anomaly-particles-zeta"),
-            AnomalousParticleType.Sigma => Loc.GetString("anomaly-particles-sigma"),
-            _ => throw new ArgumentOutOfRangeException()
-        };
-    }
-
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
@@ -205,151 +187,6 @@ public sealed partial class ServerAnomalySystem : AnomalySystem
         var behavior = ProtoMan.Index(behaviorProto);
 
         EntityManager.RemoveComponents(anomaly, behavior.Components);
-    }
-    #endregion
-
-    #region Information
-    /// <summary>
-    /// Get a formatted message with a summary of all anomaly information for putting on a UI.
-    /// </summary>
-    public FormattedMessage GetScannerMessage(AnomalyScannerComponent component)
-    {
-        var msg = new FormattedMessage();
-        if (component.ScannedAnomaly is not { } anomaly || !TryComp<AnomalyComponent>(anomaly, out var anomalyComp))
-        {
-            msg.AddMarkupOrThrow(Loc.GetString("anomaly-scanner-no-anomaly"));
-            return msg;
-        }
-
-        TryComp<SecretDataAnomalyComponent>(anomaly, out var secret);
-
-        //Severity
-        if (secret != null && secret.Secret.Contains(AnomalySecretData.Severity) && !component.IgnoreSecret)
-            msg.AddMarkupOrThrow(Loc.GetString("anomaly-scanner-severity-percentage-unknown"));
-        else
-        {
-            var text = Loc.GetString("anomaly-scanner-severity-percentage", ("percent", anomalyComp.Severity.ToString("P")));
-            if (secret != null && secret.Secret.Contains(AnomalySecretData.Severity))
-                text += " " + Loc.GetString("anomaly-secret-admin");
-            msg.AddMarkupOrThrow(text);
-        }
-        msg.PushNewline();
-
-        //Stability
-        if (secret != null && secret.Secret.Contains(AnomalySecretData.Stability) && !component.IgnoreSecret)
-            msg.AddMarkupOrThrow(Loc.GetString("anomaly-scanner-stability-unknown"));
-        else
-        {
-            string stateLoc;
-            if (anomalyComp.Stability < anomalyComp.DecayThreshold)
-                stateLoc = Loc.GetString("anomaly-scanner-stability-low");
-            else if (anomalyComp.Stability > anomalyComp.GrowthThreshold)
-                stateLoc = Loc.GetString("anomaly-scanner-stability-high");
-            else
-                stateLoc = Loc.GetString("anomaly-scanner-stability-medium");
-
-            if (secret != null && secret.Secret.Contains(AnomalySecretData.Stability))
-                stateLoc += " " + Loc.GetString("anomaly-secret-admin");
-
-            msg.AddMarkupOrThrow(stateLoc);
-        }
-        msg.PushNewline();
-
-        //Point output
-        if (secret != null && secret.Secret.Contains(AnomalySecretData.OutputPoint) && !component.IgnoreSecret)
-            msg.AddMarkupOrThrow(Loc.GetString("anomaly-scanner-point-output-unknown"));
-        else
-        {
-            var text = Loc.GetString("anomaly-scanner-point-output", ("point", GetAnomalyPointValue(anomaly, anomalyComp)));
-            if (secret != null && secret.Secret.Contains(AnomalySecretData.OutputPoint))
-                text += " " + Loc.GetString("anomaly-secret-admin");
-            msg.AddMarkupOrThrow(text);
-        }
-        msg.PushNewline();
-        msg.PushNewline();
-
-        //Particles title
-        msg.AddMarkupOrThrow(Loc.GetString("anomaly-scanner-particle-readout"));
-        msg.PushNewline();
-
-        //Danger
-        if (secret != null && secret.Secret.Contains(AnomalySecretData.ParticleDanger) && !component.IgnoreSecret)
-            msg.AddMarkupOrThrow(Loc.GetString("anomaly-scanner-particle-danger-unknown"));
-        else
-        {
-            var text = Loc.GetString("anomaly-scanner-particle-danger", ("type", GetParticleLocale(anomalyComp.SeverityParticleType)));
-            if (secret != null && secret.Secret.Contains(AnomalySecretData.ParticleDanger))
-                text += " " + Loc.GetString("anomaly-secret-admin");
-            msg.AddMarkupOrThrow(text);
-        }
-        msg.PushNewline();
-
-        //Unstable
-        if (secret != null && secret.Secret.Contains(AnomalySecretData.ParticleUnstable) && !component.IgnoreSecret)
-            msg.AddMarkupOrThrow(Loc.GetString("anomaly-scanner-particle-unstable-unknown"));
-        else
-        {
-            var text = Loc.GetString("anomaly-scanner-particle-unstable", ("type", GetParticleLocale(anomalyComp.DestabilizingParticleType)));
-            if (secret != null && secret.Secret.Contains(AnomalySecretData.ParticleUnstable))
-                text += " " + Loc.GetString("anomaly-secret-admin");
-            msg.AddMarkupOrThrow(text);
-        }
-        msg.PushNewline();
-
-        //Containment
-        if (secret != null && secret.Secret.Contains(AnomalySecretData.ParticleContainment) && !component.IgnoreSecret)
-            msg.AddMarkupOrThrow(Loc.GetString("anomaly-scanner-particle-containment-unknown"));
-        else
-        {
-            var text = Loc.GetString("anomaly-scanner-particle-containment", ("type", GetParticleLocale(anomalyComp.WeakeningParticleType)));
-            if (secret != null && secret.Secret.Contains(AnomalySecretData.ParticleContainment))
-                text += " " + Loc.GetString("anomaly-secret-admin");
-            msg.AddMarkupOrThrow(text);
-        }
-        msg.PushNewline();
-
-        //Transformation
-        if (secret != null && secret.Secret.Contains(AnomalySecretData.ParticleTransformation) && !component.IgnoreSecret)
-            msg.AddMarkupOrThrow(Loc.GetString("anomaly-scanner-particle-transformation-unknown"));
-        else
-        {
-            var text = Loc.GetString("anomaly-scanner-particle-transformation", ("type", GetParticleLocale(anomalyComp.TransformationParticleType)));
-            if (secret != null && secret.Secret.Contains(AnomalySecretData.ParticleTransformation))
-                text += " " + Loc.GetString("anomaly-secret-admin");
-            msg.AddMarkupOrThrow(text);
-        }
-
-
-        //Behavior
-        msg.PushNewline();
-        msg.PushNewline();
-        var behaviorTitle = Loc.GetString("anomaly-behavior-title");
-        if (secret != null && secret.Secret.Contains(AnomalySecretData.Behavior) && component.IgnoreSecret)
-            behaviorTitle += " " + Loc.GetString("anomaly-secret-admin");
-        msg.AddMarkupOrThrow(behaviorTitle);
-        msg.PushNewline();
-
-        if (secret != null && secret.Secret.Contains(AnomalySecretData.Behavior) && !component.IgnoreSecret)
-            msg.AddMarkupOrThrow(Loc.GetString("anomaly-behavior-unknown"));
-        else
-        {
-            if (anomalyComp.CurrentBehavior != null)
-            {
-                var behavior = ProtoMan.Index(anomalyComp.CurrentBehavior.Value);
-
-                msg.AddMarkupOrThrow("- " + Loc.GetString(behavior.Description));
-                msg.PushNewline();
-                var mod = Math.Floor((behavior.EarnPointModifier) * 100);
-                msg.AddMarkupOrThrow("- " + Loc.GetString("anomaly-behavior-point", ("mod", mod)));
-            }
-            else
-            {
-                msg.AddMarkupOrThrow(Loc.GetString("anomaly-behavior-balanced"));
-            }
-        }
-
-        //The timer at the end here is actually added in the ui itself.
-        return msg;
     }
     #endregion
 }

@@ -216,7 +216,7 @@ entities:
       minPointsPerSecond: 40
       maxPulseLength: 1800
       maxPointsPerSecond: 170
-      healthChangePerSecond: 0
+      decayHealthChange: 0
       growingPointMultiplier: 0
       offset: 0,0.05
       corePrototype: AnomalyBluespace

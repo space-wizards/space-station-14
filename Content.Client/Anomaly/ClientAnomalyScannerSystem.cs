@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Shared.Anomaly;
+using Content.Shared.Anomaly.Components;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Shared.Utility;
@@ -22,6 +23,13 @@ public sealed partial class ClientAnomalyScannerSystem : AnomalyScannerSystem
 
     // Just an array to initialize the pixels of a new OwnedTexture
     private static readonly Rgba32[] EmptyTexture = new Rgba32[32*32];
+
+    [SubscribeLocalEvent]
+    private void OnScannerState(Entity<AnomalyScannerComponent> ent, ref AfterAutoHandleStateEvent args)
+    {
+        if (UI.TryGetOpenUi(ent.Owner, AnomalyScannerUiKey.Key, out var bui))
+            bui.Update();
+    }
 
     [SubscribeLocalEvent]
     private void OnComponentInit(Entity<AnomalyScannerScreenComponent> ent, ref ComponentInit args)

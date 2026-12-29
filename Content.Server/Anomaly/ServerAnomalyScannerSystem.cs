@@ -28,36 +28,53 @@ public sealed partial class ServerAnomalyScannerSystem : AnomalyScannerSystem
             return;
 
         scannerComp.ScannedAnomaly = anomaly;
-        UpdateScannerUi(scanner, scannerComp);
-
-        TryComp<AppearanceComponent>(scanner, out var appearanceComp);
-        TryComp<SecretDataAnomalyComponent>(anomaly, out var secretDataComp);
-
-        Appearance.SetData(scanner, AnomalyScannerVisuals.HasAnomaly, true, appearanceComp);
-
-        var stability = _secretData.IsSecret(anomaly, AnomalySecretData.Stability, secretDataComp) && !scannerComp.IgnoreSecret
-            ? AnomalyStabilityVisuals.Stable
-            : _serverAnomaly.GetStabilityVisualOrStable((anomaly, anomalyComp));
-        Appearance.SetData(scanner, AnomalyScannerVisuals.AnomalyStability, stability, appearanceComp);
-
-        var severity = _secretData.IsSecret(anomaly, AnomalySecretData.Severity, secretDataComp) && !scannerComp.IgnoreSecret
-            ? 0
-            : anomalyComp.Severity;
-        Appearance.SetData(scanner, AnomalyScannerVisuals.AnomalySeverity, severity, appearanceComp);
+        Appearance.SetData(scanner, AnomalyScannerVisuals.HasAnomaly, true);
+        UpdateScannerData((scanner, scannerComp));
     }
 
-    /// <summary> Update scanner interface. </summary>
-    public void UpdateScannerUi(EntityUid uid, AnomalyScannerComponent? component = null)
+    private void UpdateScannerData(Entity<AnomalyScannerComponent> ent)
     {
-        if (!Resolve(uid, ref component))
+        var data = GetScannerData(ent.Comp);
+        if (ent.Comp.Data == data)
             return;
 
-        TimeSpan? nextPulse = null;
-        if (TryComp<AnomalyComponent>(component.ScannedAnomaly, out var anomalyComponent))
-            nextPulse = anomalyComponent.NextPulseTime;
+        ent.Comp.Data = data;
+        Dirty(ent);
 
-        var state = new AnomalyScannerUserInterfaceState(_serverAnomaly.GetScannerMessage(component), nextPulse);
-        UI.SetUiState(uid, AnomalyScannerUiKey.Key, state);
+        TryComp<AppearanceComponent>(ent, out var appearance);
+        Appearance.SetData(ent, AnomalyScannerVisuals.AnomalySeverity, data?.Severity ?? 0f, appearance);
+        Appearance.SetData(ent, AnomalyScannerVisuals.AnomalyStability, data?.Stability ?? AnomalyStabilityVisuals.Stable, appearance);
+    }
+
+    private void UpdateScannersOf(EntityUid anomaly)
+    {
+        var query = EntityQueryEnumerator<AnomalyScannerComponent>();
+        while (query.MoveNext(out var uid, out var scanner))
+        {
+            if (scanner.ScannedAnomaly == anomaly)
+                UpdateScannerData((uid, scanner));
+    }
+    }
+
+    private AnomalyScannerData? GetScannerData(AnomalyScannerComponent scanner)
+    {
+        if (scanner.ScannedAnomaly is not { } anomaly || !TryComp<AnomalyComponent>(anomaly, out var anomalyComp))
+            return null;
+
+        return new AnomalyScannerData
+        {
+            Severity = Hidden(AnomalySecretData.Severity) ? null : anomalyComp.Severity,
+            Stability = Hidden(AnomalySecretData.Stability) ? null : _serverAnomaly.GetStabilityVisualOrStable((anomaly, anomalyComp)),
+            PointOutput = Hidden(AnomalySecretData.OutputPoint) ? null : _serverAnomaly.GetAnomalyPointValue(anomaly, anomalyComp),
+            SeverityParticle = Hidden(AnomalySecretData.ParticleDanger) ? null : anomalyComp.SeverityParticleType,
+            DestabilizingParticle = Hidden(AnomalySecretData.ParticleUnstable) ? null : anomalyComp.DestabilizingParticleType,
+            WeakeningParticle = Hidden(AnomalySecretData.ParticleContainment) ? null : anomalyComp.WeakeningParticleType,
+            TransformationParticle = Hidden(AnomalySecretData.ParticleTransformation) ? null : anomalyComp.TransformationParticleType,
+            Behavior = Hidden(AnomalySecretData.Behavior) ? null : anomalyComp.CurrentBehavior,
+            NextPulseTime = anomalyComp.NextPulseTime,
+        };
+
+        bool Hidden(AnomalySecretData field) => !scanner.IgnoreSecret && _secretData.IsSecret(anomaly, field);
     }
 
     /// <inheritdoc />
@@ -85,86 +102,33 @@ public sealed partial class ServerAnomalyScannerSystem : AnomalyScannerSystem
         UpdateScannerWithNewAnomaly(ent, target.Value, ent);
     }
 
+    private void OnScannerUiOpened(EntityUid uid, AnomalyScannerComponent component, BoundUIOpenedEvent args)
+    {
+        UpdateScannerData((uid, component));
+    }
+
     [SubscribeLocalEvent]
     private void OnScannerAnomalyHealthChanged(ref AnomalyHealthChangedEvent args)
     {
-        var query = EntityQueryEnumerator<AnomalyScannerComponent>();
-        while (query.MoveNext(out var uid, out var component))
-        {
-            if (component.ScannedAnomaly != args.Anomaly)
-                continue;
-
-            UpdateScannerUi(uid, component);
-        }
-    }
-
-    private void OnScannerUiOpened(EntityUid uid, AnomalyScannerComponent component, BoundUIOpenedEvent args)
-    {
-        UpdateScannerUi(uid, component);
+        UpdateScannersOf(args.Anomaly);
     }
 
     [SubscribeLocalEvent]
     private void OnScannerAnomalySeverityChanged(ref AnomalySeverityChangedEvent args)
     {
-        var query = EntityQueryEnumerator<AnomalyScannerComponent>();
-        while (query.MoveNext(out var uid, out var component))
-        {
-            if (component.ScannedAnomaly != args.Anomaly)
-                continue;
-
-            var severity = _secretData.IsSecret(args.Anomaly, AnomalySecretData.Severity) && !component.IgnoreSecret ? 0 : args.Severity;
-
-            UpdateScannerUi(uid, component);
-            Appearance.SetData(uid, AnomalyScannerVisuals.AnomalySeverity, severity);
-        }
+        UpdateScannersOf(args.Anomaly);
     }
 
     [SubscribeLocalEvent]
     private void OnScannerAnomalyStabilityChanged(ref AnomalyStabilityChangedEvent args)
     {
-        var query = EntityQueryEnumerator<AnomalyScannerComponent>();
-        while (query.MoveNext(out var uid, out var component))
-        {
-            if (component.ScannedAnomaly != args.Anomaly)
-                continue;
-
-            var stability = _secretData.IsSecret(args.Anomaly, AnomalySecretData.Stability) && !component.IgnoreSecret
-                ? AnomalyStabilityVisuals.Stable
-                : _serverAnomaly.GetStabilityVisualOrStable(args.Anomaly);
-
-            UpdateScannerUi(uid, component);
-            Appearance.SetData(uid, AnomalyScannerVisuals.AnomalyStability, stability);
-        }
+        UpdateScannersOf(args.Anomaly);
     }
 
     [SubscribeLocalEvent]
     private void OnScannerAnomalyBehaviorChanged(ref AnomalyBehaviorChangedEvent args)
     {
-        var query = EntityQueryEnumerator<AnomalyScannerComponent>();
-        while (query.MoveNext(out var uid, out var component))
-        {
-            if (component.ScannedAnomaly != args.Anomaly)
-                continue;
-
-            UpdateScannerUi(uid, component);
-            // If a field becomes secret, we want to set it to 0 or stable
-            // If a field becomes visible, we need to set it to the correct value, so we need to get the AnomalyComponent
-            if (!TryComp<AnomalyComponent>(args.Anomaly, out var anomalyComp))
-                return;
-
-            TryComp<AppearanceComponent>(uid, out var appearanceComp);
-            TryComp<SecretDataAnomalyComponent>(args.Anomaly, out var secretDataComp);
-
-            var severity = _secretData.IsSecret(args.Anomaly, AnomalySecretData.Severity, secretDataComp) && !component.IgnoreSecret
-                ? 0
-                : anomalyComp.Severity;
-            Appearance.SetData(uid, AnomalyScannerVisuals.AnomalySeverity, severity, appearanceComp);
-
-            var stability = _secretData.IsSecret(args.Anomaly, AnomalySecretData.Stability, secretDataComp) && !component.IgnoreSecret
-                ? AnomalyStabilityVisuals.Stable
-                : _serverAnomaly.GetStabilityVisualOrStable((args.Anomaly, anomalyComp));
-            Appearance.SetData(uid, AnomalyScannerVisuals.AnomalyStability, stability, appearanceComp);
-        }
+        UpdateScannersOf(args.Anomaly);
     }
 
     private void UpdateScannerPulseTimers(Entity<AnomalyComponent> anomalyEnt, double secondsUntilNextPulse)

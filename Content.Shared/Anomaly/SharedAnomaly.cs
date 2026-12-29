@@ -1,5 +1,6 @@
+using Content.Shared.Anomaly.Prototypes;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
-using Robust.Shared.Utility;
 
 namespace Content.Shared.Anomaly;
 
@@ -97,18 +98,21 @@ public enum AnomalyScannerVisualLayers : byte
     Supercritical,
 }
 
+/// <summary>
+/// Scanner readout of an anomaly. Null reading means data is hidden by <c>SecretDataAnomalySystem</c>.
+/// </summary>
 [Serializable, NetSerializable]
-public sealed class AnomalyScannerUserInterfaceState : BoundUserInterfaceState
+public record struct AnomalyScannerData
 {
-    public FormattedMessage Message;
-
-    public TimeSpan? NextPulseTime;
-
-    public AnomalyScannerUserInterfaceState(FormattedMessage message, TimeSpan? nextPulseTime)
-    {
-        Message = message;
-        NextPulseTime = nextPulseTime;
-    }
+    public float? Severity;
+    public AnomalyStabilityVisuals? Stability;
+    public int? PointOutput;
+    public AnomalousParticleType? SeverityParticle;
+    public AnomalousParticleType? DestabilizingParticle;
+    public AnomalousParticleType? WeakeningParticle;
+    public AnomalousParticleType? TransformationParticle;
+    public ProtoId<AnomalyBehaviorPrototype>? Behavior;
+    public TimeSpan NextPulseTime;
 }
 
 [Serializable, NetSerializable]

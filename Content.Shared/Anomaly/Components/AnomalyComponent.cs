@@ -58,14 +58,26 @@ public sealed partial class AnomalyComponent : Component
     /// If the <see cref="Stability"/> of the anomaly exceeds this value, it
     /// becomes too unstable to support itself and starts decreasing in <see cref="Health"/>.
     /// </summary>
-    [DataField("decayhreshold"), ViewVariables(VVAccess.ReadWrite)]
+    [DataField]
     public float DecayThreshold = 0.15f;
 
     /// <summary>
-    /// The amount of health lost when the stability is below the <see cref="DecayThreshold"/>
+    /// The amount of health lost per <see cref="DecayInterval"/> when the stability is below the <see cref="DecayThreshold"/>
     /// </summary>
-    [DataField("healthChangePerSecond"), ViewVariables(VVAccess.ReadWrite)]
-    public float HealthChangePerSecond = -0.01f;
+    [DataField]
+    public float DecayHealthChange = -0.01f;
+
+    /// <summary>
+    /// The time at which the anomaly will next lose health from decay.
+    /// </summary>
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField, AutoPausedField]
+    public TimeSpan NextDecayTime = TimeSpan.Zero;
+
+    /// <summary>
+    /// The interval between health losses from decay.
+    /// </summary>
+    [DataField]
+    public TimeSpan DecayInterval = TimeSpan.FromSeconds(1);
     #endregion
 
     #region Growth
@@ -73,13 +85,13 @@ public sealed partial class AnomalyComponent : Component
     /// If the <see cref="Stability"/> of the anomaly exceeds this value, it
     /// becomes unstable and starts increasing in <see cref="Severity"/>.
     /// </summary>
-    [DataField("growthThreshold"), ViewVariables(VVAccess.ReadWrite)]
+    [DataField]
     public float GrowthThreshold = 0.5f;
 
     /// <summary>
     /// A coefficient used for calculating the increase in severity when above the GrowthThreshold
     /// </summary>
-    [DataField("severityGrowthCoefficient"), ViewVariables(VVAccess.ReadWrite)]
+    [DataField]
     public float SeverityGrowthCoefficient = 0.07f;
     #endregion
 
@@ -88,7 +100,6 @@ public sealed partial class AnomalyComponent : Component
     /// The time at which the next artifact pulse will occur.
     /// </summary>
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField, AutoPausedField]
-    [ViewVariables(VVAccess.ReadWrite)]
     public TimeSpan NextPulseTime = TimeSpan.Zero;
 
     /// <summary>
@@ -141,7 +152,6 @@ public sealed partial class AnomalyComponent : Component
     /// </summary>
     ///
     [DataField, AutoNetworkedField]
-    [ViewVariables(VVAccess.ReadWrite)]
     public TimeSpan SupercriticalDuration = TimeSpan.FromSeconds(10f);
     #endregion
 
@@ -219,13 +229,13 @@ public sealed partial class AnomalyComponent : Component
     /// <summary>
     /// A prototype entity that appears when an anomaly supercrit collapse.
     /// </summary>
-    [DataField, ViewVariables(VVAccess.ReadWrite)]
+    [DataField]
     public EntProtoId? CorePrototype;
 
     /// <summary>
     /// A prototype entity that appears when an anomaly decays.
     /// </summary>
-    [DataField, ViewVariables(VVAccess.ReadWrite)]
+    [DataField]
     public EntProtoId? CoreInertPrototype;
 
     #region Behavior Deviations
@@ -257,14 +267,12 @@ public sealed partial class AnomalyComponent : Component
     /// <summary>
     /// How long it takes to go from the bottom of the animation to the top.
     /// </summary>
-    [ViewVariables(VVAccess.ReadWrite)]
-    [DataField("animationTime")]
+    [DataField]
     public float AnimationTime = 2f;
 
     /// <summary>
     /// How far it goes in any direction.
     /// </summary>
-    [ViewVariables(VVAccess.ReadWrite)]
     [DataField("offset")]
     public Vector2 FloatingOffset = new(0, 0);
 
