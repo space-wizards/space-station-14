@@ -143,6 +143,7 @@
     lightEnergy: 0.5
     lightRadius: 5
     lightSoftness: 3
+    PowerUse: 30 #Half the light energy for half the power
     shortName: comp-light-bulb-dim
   - type: Tag
     tags:
@@ -204,6 +205,7 @@
     lightEnergy: 0.45
     lightRadius: 1.5
     lightSoftness: 3
+    PowerUse: 30 #Half the light energy for half the power
     shortName: comp-light-bulb-service
   - type: Tag
     tags:
