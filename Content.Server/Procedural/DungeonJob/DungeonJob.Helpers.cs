@@ -4,7 +4,6 @@ using Content.Shared.Procedural;
 using Robust.Shared.Collections;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Noise;
-using Robust.Shared.Serialization.Manager;
 
 namespace Content.Server.Procedural.DungeonJob;
 
@@ -17,11 +16,9 @@ public sealed partial class DungeonJob
     /// </summary>
     private FastNoiseLite[] GetSeededNoise(IEnumerable<FastNoiseLite> noises, int seed)
     {
-        var serMan = IoCManager.Resolve<ISerializationManager>();
-
         return noises.Select(noise =>
         {
-            var copy = serMan.CreateCopy(noise, notNullableOverride: true);
+            var copy = _serManager.CreateCopy(noise, notNullableOverride: true);
             copy.SetSeed(seed);
             return copy;
         }).ToArray();

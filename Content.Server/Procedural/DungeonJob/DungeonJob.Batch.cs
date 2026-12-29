@@ -206,13 +206,13 @@ public sealed partial class DungeonJob
         }
 
         info = new PendingInfo(
-            proto.TryComp<TransformComponent>(out var xform, factory) && xform.Anchored,
+            proto.TryComp(out TransformComponent? xform, factory) && xform.Anchored,
             hard,
             layer,
             mask,
             proto.HasComp<WallComponent>(factory),
             proto.HasComp<DoorComponent>(factory),
-            proto.TryComp<NodeContainerComponent>(out var nodes, factory) && nodes.Nodes.ContainsKey("power"),
+            proto.TryComp(out NodeContainerComponent? nodes, factory) && nodes.Nodes.ContainsKey("power"),
             proto.HasComp<RoomFillComponent>(factory));
 
         _pendingInfo[id] = info;
@@ -273,7 +273,7 @@ public sealed partial class DungeonJob
 
     private bool IsHard(EntityUid uid)
     {
-        return _physicsQuery.TryGetComponent(uid, out var physics) && physics.CanCollide && physics.Hard;
+        return _physicsQuery.TryComp(uid, out var physics) && physics.CanCollide && physics.Hard;
     }
 
     /// <summary>

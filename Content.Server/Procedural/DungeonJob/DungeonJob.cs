@@ -17,6 +17,7 @@ using Robust.Shared.Map.Components;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
+using Robust.Shared.Serialization.Manager;
 using IDunGenLayer = Content.Shared.Procedural.IDunGenLayer;
 
 namespace Content.Server.Procedural.DungeonJob;
@@ -25,22 +26,23 @@ public sealed partial class DungeonJob : Job<List<Dungeon>>
 {
     public bool TimeSlice = true;
 
-    private readonly IEntityManager _entManager;
-    private readonly IPrototypeManager _prototype;
-    private readonly ITileDefinitionManager _tileDefManager;
+    [Dependency] private IEntityManager _entManager = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private ISerializationManager _serManager = default!;
+    [Dependency] private ITileDefinitionManager _tileDefManager = default!;
 
-    private readonly AnchorableSystem _anchorable;
-    private readonly DecalSystem _decals;
-    private readonly DungeonSystem _dungeon;
-    private readonly EntityLookupSystem _lookup;
-    private readonly EntityTableSystem _entTable;
-    private readonly TileSystem _tile;
-    private readonly TurfSystem _turf;
-    private readonly SharedMapSystem _maps;
-    private readonly SharedTransformSystem _transform;
+    [Dependency] private AnchorableSystem _anchorable = default!;
+    [Dependency] private DecalSystem _decals = default!;
+    [Dependency] private DungeonSystem _dungeon = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private EntityTableSystem _entTable = default!;
+    [Dependency] private TileSystem _tile = default!;
+    [Dependency] private TurfSystem _turf = default!;
+    [Dependency] private SharedMapSystem _maps = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
 
-    private EntityQuery<PhysicsComponent> _physicsQuery;
-    private EntityQuery<TransformComponent> _xformQuery;
+    [Dependency] private EntityQuery<PhysicsComponent> _physicsQuery;
+    [Dependency] private EntityQuery<TransformComponent> _xformQuery;
 
     private readonly DungeonConfig _gen;
     private readonly int _seed;
@@ -56,16 +58,7 @@ public sealed partial class DungeonJob : Job<List<Dungeon>>
     public DungeonJob(
         ISawmill sawmill,
         double maxTime,
-        IEntityManager entManager,
-        IPrototypeManager prototype,
-        ITileDefinitionManager tileDefManager,
-        AnchorableSystem anchorable,
-        DecalSystem decals,
-        DungeonSystem dungeon,
-        EntityLookupSystem lookup,
-        TileSystem tile,
-        TurfSystem turf,
-        SharedTransformSystem transform,
+        IDependencyCollection deps,
         DungeonConfig gen,
         MapGridComponent grid,
         EntityUid gridUid,
@@ -74,24 +67,9 @@ public sealed partial class DungeonJob : Job<List<Dungeon>>
         EntityCoordinates? targetCoordinates = null,
         CancellationToken cancellation = default) : base(maxTime, cancellation)
     {
+        deps.InjectDependencies(this);
+
         _sawmill = sawmill;
-        _entManager = entManager;
-        _prototype = prototype;
-        _tileDefManager = tileDefManager;
-
-        _anchorable = anchorable;
-        _decals = decals;
-        _dungeon = dungeon;
-        _lookup = lookup;
-        _tile = tile;
-        _turf = turf;
-        _maps = _entManager.System<SharedMapSystem>();
-        _entTable = _entManager.System<EntityTableSystem>();
-        _transform = transform;
-
-        _physicsQuery = _entManager.GetEntityQuery<PhysicsComponent>();
-        _xformQuery = _entManager.GetEntityQuery<TransformComponent>();
-
         _gen = gen;
         _grid = grid;
         _gridUid = gridUid;

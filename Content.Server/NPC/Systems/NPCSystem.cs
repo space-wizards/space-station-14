@@ -29,6 +29,8 @@ namespace Content.Server.NPC.Systems
         [Dependency] private HTNSystem _htn = default!;
         [Dependency] private MobStateSystem _mobState = default!;
 
+        [Dependency] private EntityQuery<GeneratingDungeonComponent> _genDunQuery;
+
         /// <summary>
         /// Whether any NPCs are allowed to run at all.
         /// </summary>
@@ -123,7 +125,7 @@ namespace Content.Server.NPC.Systems
             }
 
             // They get woken once the dungeon's done.
-            if (HasComp<GeneratingDungeonComponent>(Transform(uid).GridUid))
+            if (_genDunQuery.HasComp(Transform(uid).GridUid))
                 return;
 
             Log.Debug($"Waking {ToPrettyString(uid)}");

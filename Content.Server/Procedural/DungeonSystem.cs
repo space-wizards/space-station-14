@@ -6,7 +6,6 @@ using Content.Server.GameTicking.Events;
 using Content.Server.NPC.HTN;
 using Content.Server.NPC.Systems;
 using Content.Shared.CCVar;
-using Content.Shared.Construction.EntitySystems;
 using Content.Shared.GameTicking;
 using Content.Shared.GameTicking.Events;
 using Content.Shared.Maps;
@@ -32,13 +31,11 @@ public sealed partial class DungeonSystem : SharedDungeonSystem
     [Dependency] private IConsoleHost _console = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private ITileDefinitionManager _tileDefManager = default!;
-    [Dependency] private AnchorableSystem _anchorable = default!;
     [Dependency] private DecalSystem _decals = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private GridFixtureSystem _gridFixture = default!;
     [Dependency] private NPCSystem _npc = default!;
     [Dependency] private TileSystem _tile = default!;
-    [Dependency] private TurfSystem _turf = default!;
     [Dependency] private MapLoaderSystem _loader = default!;
     [Dependency] private SharedMapSystem _maps = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -233,16 +230,7 @@ public sealed partial class DungeonSystem : SharedDungeonSystem
         var job = new DungeonJob.DungeonJob(
             Log,
             DungeonJobTime,
-            EntityManager,
-            ProtoMan,
-            _tileDefManager,
-            _anchorable,
-            _decals,
-            this,
-            _lookup,
-            _tile,
-            _turf,
-            _transform,
+            EntityManager.EntitySysManager.DependencyCollection,
             gen,
             grid,
             gridUid,
@@ -266,16 +254,7 @@ public sealed partial class DungeonSystem : SharedDungeonSystem
         var job = new DungeonJob.DungeonJob(
             Log,
             DungeonJobTime,
-            EntityManager,
-            ProtoMan,
-            _tileDefManager,
-            _anchorable,
-            _decals,
-            this,
-            _lookup,
-            _tile,
-            _turf,
-            _transform,
+            EntityManager.EntitySysManager.DependencyCollection,
             gen,
             grid,
             gridUid,
