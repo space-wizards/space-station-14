@@ -200,10 +200,7 @@ public abstract partial class BiomassReclaimerSystem : EntitySystem
         Dirty(ent.Owner, active);
         PlayStartupSound(ent);
 
-        foreach (var item in _inventory.GetHandOrInventoryEntities(toProcess.Owner))
-        {
-            _transform.DropNextTo(item, ent.Owner);
-        }
+        _inventory.DropAllEntitiesInHandOrInventory(toProcess.Owner);
 
         QueueDel(toProcess);
     }

@@ -117,10 +117,16 @@ public sealed partial class ClothingComponent : Component
     public TimeSpan StripDelay = TimeSpan.Zero;
 
     /// <summary>
-    ///     A scale applied to all layers.
+    /// A scale applied to all layers.
     /// </summary>
     [DataField]
     public Vector2 Scale = Vector2.One;
+
+    /// <summary>
+    /// Slot flags that are ignored by quick-equip.
+    /// </summary>
+    [DataField]
+    public SlotFlags QuickEquipSlotFlagsBlackList = SlotFlags.POCKET;
 }
 
 public enum ClothingMask : byte

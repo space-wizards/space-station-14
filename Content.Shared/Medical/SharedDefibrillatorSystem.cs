@@ -72,13 +72,14 @@ public abstract partial class SharedDefibrillatorSystem : EntitySystem
     /// <summary>
     /// Checks if you can actually defib a target.
     /// </summary>
-    /// <param name="ent">The defbrillator being used.</param>
+    /// <param name="ent">The defibrillator being used.</param>
     /// <param name="target">Uid of the target getting defibbed.</param>
     /// <param name="user">Uid of the entity using the defibrillator.</param>
+    /// <param name="checkCharge">Whether to check if the defibrillator has enough charge.</param>
     /// <returns>
     /// Returns true if the target is valid to be defibed, false otherwise.
     /// </returns>
-    public bool CanZap(Entity<DefibrillatorComponent?> ent, EntityUid target, EntityUid? user = null)
+    public bool CanZap(Entity<DefibrillatorComponent?> ent, EntityUid target, EntityUid? user = null, bool checkCharge = true)
     {
         if (!Resolve(ent, ref ent.Comp))
             return false;
@@ -92,7 +93,7 @@ public abstract partial class SharedDefibrillatorSystem : EntitySystem
         if (!TryComp<UseDelayComponent>(ent, out var useDelay) || _useDelay.IsDelayed((ent.Owner, useDelay), ent.Comp.DelayId))
             return false;
 
-        if (!_powerCell.HasActivatableCharge(ent.Owner, user: user, predicted: true))
+        if (checkCharge && !_powerCell.HasActivatableCharge(ent.Owner, user: user, predicted: true))
             return false;
 
         return true;
@@ -147,7 +148,7 @@ public abstract partial class SharedDefibrillatorSystem : EntitySystem
         target = selfEvent.DefibTarget;
 
         // Ensure thet new target is still valid.
-        if (selfEvent.Cancelled || !CanZap(ent, target, user))
+        if (selfEvent.Cancelled || !CanZap(ent, target, user, checkCharge: false))
             return;
 
         var targetEvent = new TargetBeforeDefibrillatorZapsEvent(user, ent.Owner, target);
@@ -155,7 +156,7 @@ public abstract partial class SharedDefibrillatorSystem : EntitySystem
 
         target = targetEvent.DefibTarget;
 
-        if (targetEvent.Cancelled || !CanZap(ent, target, user))
+        if (targetEvent.Cancelled || !CanZap(ent, target, user, checkCharge: false))
             return;
 
         if (TryComp<UseDelayComponent>(ent, out var useDelay))

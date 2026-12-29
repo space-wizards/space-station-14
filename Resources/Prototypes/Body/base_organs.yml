@@ -21,6 +21,7 @@
   parent: BaseItem
   components:
   - type: Organ
+  - type: Appearance
 
 - type: entity
   id: OrganBaseOrganic
@@ -37,6 +38,8 @@
       reagents:
       - ReagentId: UncookedAnimalProteins
         Quantity: 20
+  - type: StaticPrice
+    price: 50
   - type: Tag # I am nearing my limit of tolerance for TagComponent.
     tags:
     - Raw
@@ -89,7 +92,7 @@
       state: head
   - type: VisualOrganMarkings
     hideableLayers:
-    - enum.HumanoidVisualLayers.Hair
+    - Hair
     markingData:
       layers:
       - Head

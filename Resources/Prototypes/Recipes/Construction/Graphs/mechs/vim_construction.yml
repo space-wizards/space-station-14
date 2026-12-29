@@ -8,6 +8,7 @@
       steps:
       - assemblyId: Vim
         guideString: mech-construction-guide-string-vim
+
       - tag: VoiceTrigger
         name: construction-graph-tag-voice-trigger
         icon:
@@ -17,14 +18,31 @@
         - !type:VisualizerDataInt
           key: "enum.MechAssemblyVisuals.State"
           data: 1
+
       - component: PowerCell
         name: construction-graph-component-power-cell
         store: battery-container
         icon:
           sprite: Objects/Power/power_cells.rsi
           state: small
+        completed:
+        - !type:VisualizerDataInt
+          key: "enum.MechAssemblyVisuals.State"
+          data: 2
+
       - tool: Screwing
         doAfter: 1
+      - tag: LightBulb
+        name: construction-graph-tag-light-bulb
+        icon:
+          sprite: Objects/Power/light_bulb.rsi
+          state: normal
+        doAfter: 1
+        completed:
+        - !type:VisualizerDataInt
+          key: "enum.MechAssemblyVisuals.State"
+          data: 3
+
   - node: vim
     actions:
     - !type:BuildMech

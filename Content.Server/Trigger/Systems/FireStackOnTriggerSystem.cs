@@ -1,5 +1,5 @@
-using Content.Server.Atmos.EntitySystems;
 using Content.Shared.Atmos.Components;
+using Content.Shared.Atmos.EntitySystems;
 using Content.Shared.Trigger;
 using Content.Shared.Trigger.Components.Effects;
 
@@ -35,7 +35,7 @@ public sealed partial class FireStackOnTriggerSystem : EntitySystem
         if (!TryComp<FlammableComponent>(target.Value, out var flammable))
             return;
 
-        _flame.AdjustFireStacks(target.Value, ent.Comp.FireStacks, ignite: ent.Comp.DoIgnite, flammable: flammable);
+        _flame.AdjustFireStacks((target.Value, flammable), ent.Comp.FireStacks, ent.Comp.DoIgnite);
 
         args.Handled = true;
     }

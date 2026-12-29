@@ -123,9 +123,9 @@
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/banana.rsi
     state: produce
-  - type: SpawnItemsOnUse
-    items:
-    - id: TrashBananaPeelExplosive
+  - type: SpawnTableOnUse
+    table:
+      id: TrashBananaPeelExplosive
     sound:
       path: /Audio/Effects/unwrap.ogg
   - type: Tag
