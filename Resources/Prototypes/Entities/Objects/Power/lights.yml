@@ -205,7 +205,7 @@
     lightEnergy: 0.45
     lightRadius: 1.5
     lightSoftness: 3
-    PowerUse: 30 #Half the light energy for half the power
+    PowerUse: 27 #Reduced light energy for reduced power
     shortName: comp-light-bulb-service
   - type: Tag
     tags:
