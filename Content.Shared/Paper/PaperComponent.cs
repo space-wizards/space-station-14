@@ -23,8 +23,13 @@ public sealed partial class PaperComponent : Component
     [DataField("stampState"), AutoNetworkedField]
     public string? StampState { get; set; }
 
+    /// <summary>
+    /// Wether this document can be edited
+    /// </summary>
+
     [DataField, AutoNetworkedField]
-    public bool EditingDisabled;
+    public PaperLockStatus LockStatus;
+
 
     /// <summary>
     /// Sound played after writing to the paper.
@@ -84,4 +89,12 @@ public sealed partial class PaperComponent : Component
         Blank,
         Written
     }
+}
+
+[Serializable, NetSerializable]
+public enum PaperLockStatus : byte
+{
+    Editable = 0, // Can be freely edited
+    Protected = 1, // Can only be edited by things with a specific tag
+    Locked = 2 // Can NEVER be edited
 }

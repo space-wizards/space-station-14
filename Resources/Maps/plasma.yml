@@ -135389,7 +135389,7 @@ entities:
       stampedBy:
       - stampedName: Aussec
         stampedColor: '#5B0000FF'
-      editingDisabled: True
+      lockStatus: Locked
       content: >2-
 
         [head=1]Aussec Security Suite[/head]
@@ -135430,7 +135430,7 @@ entities:
       stampedBy:
       - stampedName: TB Engineering Firm
         stampedColor: '#006600FF'
-      editingDisabled: True
+      lockStatus: Locked
       content: >2-
 
         [head=1]"Caveman" Class Thermal Electric Generator[/head]
@@ -135503,7 +135503,7 @@ entities:
       stampedBy:
       - stampedName: TB Engineering Firm
         stampedColor: '#006600FF'
-      editingDisabled: True
+      lockStatus: Locked
       content: >2-
 
         [head=1]"Caveman" Class Thermal Electric Generator[/head]
@@ -135576,7 +135576,7 @@ entities:
       stampedBy:
       - stampedName: TB Engineering Firm
         stampedColor: '#006600FF'
-      editingDisabled: True
+      lockStatus: Locked
       content: >2-
 
         [head=1]"Intrepid" Class Self-Contained Research Module[/head]

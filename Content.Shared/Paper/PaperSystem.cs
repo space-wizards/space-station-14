@@ -7,15 +7,20 @@ using Content.Shared.Interaction;
 using Content.Shared.Random.Helpers;
 using Content.Shared.Popups;
 using Content.Shared.Tag;
-using Robust.Shared.Player;
 using Robust.Shared.Audio.Systems;
 using static Content.Shared.Paper.PaperComponent;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
+using Content.Shared.Verbs;
+using Content.Shared.IdentityManagement;
+using Robust.Shared.GameStates;
+using Content.Shared.DoAfter;
+using Robust.Shared.Serialization;
+using Content.Shared.Inventory;
 
 namespace Content.Shared.Paper;
 
-public sealed partial class PaperSystem : EntitySystem
+public abstract partial class PaperSystem : EntitySystem
 {
     [Dependency] private ISharedAdminLogManager _adminLogger = default!;
     [Dependency] private IRobustRandom _random = default!;
@@ -26,6 +31,7 @@ public sealed partial class PaperSystem : EntitySystem
     [Dependency] private SharedUserInterfaceSystem _uiSystem = default!;
     [Dependency] private MetaDataSystem _metaSystem = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private SharedDoAfterSystem _doAfterSystem = default!;
 
     [Dependency] private EntityQuery<PaperComponent> _paperQuery = default!;
 
@@ -43,12 +49,150 @@ public sealed partial class PaperSystem : EntitySystem
         SubscribeLocalEvent<PaperComponent, ExaminedEvent>(OnExamined);
         SubscribeLocalEvent<PaperComponent, InteractUsingEvent>(OnInteractUsing);
         SubscribeLocalEvent<PaperComponent, PaperInputTextMessage>(OnInputTextMessage);
-
         SubscribeLocalEvent<RandomPaperContentComponent, MapInitEvent>(OnRandomPaperContentMapInit);
 
         SubscribeLocalEvent<ActivateOnPaperOpenedComponent, PaperWriteEvent>(OnPaperWrite);
     }
 
+    [SubscribeLocalEvent]
+    private void OnGetState(Entity<StampComponent> ent, ref ComponentGetState args)
+    {
+        args.State = new StampComponentState(ent.Comp.StampedName);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnHandleState(Entity<StampComponent> ent, ref ComponentHandleState args)
+    {
+        if (args.Current is not StampComponentState state)
+            return;
+
+        if (ent.Comp.StampedName == state.Name)
+            return;
+
+        ent.Comp.StampedName = state.Name;
+        SignatureUpdateUI(ent);
+    }
+
+    protected virtual void SignatureUpdateUI(Entity<StampComponent> ent)
+    {
+        // implemented on the client
+    }
+
+    [SubscribeLocalEvent]
+    private void OnSignatureChanged(EntityUid uid, StampComponent signer, SignatureChangedMessage args)
+    {
+        var signature = args.Signature.Trim();
+        signer.StampedName = signature[..Math.Min(signer.MaxNameLength, signature.Length)];
+        SignatureUpdateUI((uid, signer));
+        Dirty(uid, signer);
+
+        // Log label change
+        _adminLogger.Add(LogType.Action, LogImpact.Low,
+            $"{ToPrettyString(args.Actor):user} set {ToPrettyString(uid):signer} to apply signature \"{signer.Signature}\"");
+    }
+
+    [SubscribeLocalEvent]
+    private void OnGetUtilityVerb(Entity<StampComponent> ent, ref GetVerbsEvent<UtilityVerb> args)
+    {
+        if (!ent.Comp.Signature)
+            return;
+
+        var user = args.User;
+        var target = args.Target;
+
+        if (!HasComp<PaperComponent>(target) || !args.CanInteract || !args.CanAccess)
+            return;
+
+        if (ent.Comp.DoAfterLength == TimeSpan.Zero)
+        {
+            var verb = new UtilityVerb()
+            {
+                Act = () => TrySign(ent, target, user),
+                IconEntity = GetNetEntity(ent),
+                Text = Loc.GetString("sign-verb-text"),
+                Message = Loc.GetString("sign-verb-message")
+            };
+
+            args.Verbs.Add(verb);
+        }
+        else
+        {
+            var act = () => {
+                _popupSystem.PopupEntity(
+                    ent.Comp.DoAfterPopupSelf != null ? Loc.GetString(ent.Comp.DoAfterPopupSelf, ("target", target)) : null,
+                    ent.Comp.DoAfterPopupOthers != null ? Loc.GetString(ent.Comp.DoAfterPopupOthers, ("user", user), ("target", target)) : null,
+                    user,
+                    user
+                );
+                _doAfterSystem.TryStartDoAfter(new DoAfterArgs(EntityManager,
+                    user,
+                    ent.Comp.DoAfterLength,
+                    new SignDoAfterEvent(),
+                    ent.Owner,
+                    target)
+                {
+                    BreakOnDamage = true,
+                    BreakOnMove = true,
+                    NeedHand = true,
+                });
+            };
+
+            var verb = new UtilityVerb()
+            {
+                Act = act,
+                IconEntity = GetNetEntity(ent),
+                Text = Loc.GetString("sign-verb-text"),
+                Message = Loc.GetString("sign-verb-message")
+            };
+
+            args.Verbs.Add(verb);
+        }
+
+    }
+
+    private void TrySign(Entity<StampComponent> ent, EntityUid target, EntityUid user)
+    {
+        if (!TryComp<PaperComponent>(target, out var paperComp) || !ent.Comp.Signature)
+            return;
+
+        // do the deed
+        var text = Identity.Name(user, EntityManager, user); // todo: replace this with a better system that ignores physical masks but works via identity masks
+        var ev = new GetSignatureEvent(user, text);
+        var fake = false;
+
+        RaiseLocalEvent(ref ev);
+
+        fake |= ev.Signature != text;
+        text = ev.Signature;
+        if (ent.Comp.Customize && !ent.Comp.StampedName.IsWhiteSpace() && ent.Comp.StampedName != "")
+        {
+            fake |= text != ent.Comp.StampedName;
+            text = ent.Comp.StampedName;
+        }
+
+        if (TryStamp((target, paperComp), GetStampInfo(ent.Comp, text, fake), ent.Comp.StampState, ent.Comp.LockLevel))
+        {
+            var signPaperOtherMessage = Loc.GetString("paper-component-action-sign-paper-other",
+                ("user", user),
+                ("target", target));
+            var signPaperSelfMessage = Loc.GetString("paper-component-action-sign-paper-self",
+                ("target", target));
+            _popupSystem.PopupEntity(signPaperSelfMessage, signPaperOtherMessage, user, user);
+
+            _audio.PlayPredicted(ent.Comp.Sound, ent.Owner, user);
+
+            UpdateUserInterface((target, paperComp));
+        }
+    }
+
+    [SubscribeLocalEvent]
+    private void OnDoAfter(Entity<StampComponent> entity, ref SignDoAfterEvent args)
+    {
+        if (args.Handled || args.Cancelled || args.Args.Target == null)
+            return;
+
+        TrySign(entity, args.Args.Target.Value, args.Args.User);
+    }
     private void OnMapInit(Entity<PaperComponent> entity, ref MapInitEvent args)
     {
         if (!string.IsNullOrEmpty(entity.Comp.Content))
@@ -98,34 +242,45 @@ public sealed partial class PaperSystem : EntitySystem
             if (entity.Comp.StampedBy.Count > 0)
             {
                 var commaSeparated =
-                    string.Join(", ", entity.Comp.StampedBy.Select(s => Loc.GetString(s.StampedName)));
-                args.PushMarkup(
-                    Loc.GetString(
-                        "paper-component-examine-detail-stamped-by",
-                        ("paper", entity),
-                        ("stamps", commaSeparated))
-                );
+                    string.Join(", ", entity.Comp.StampedBy.Where((k) => !k.Signature).Select(s => Loc.GetString(s.StampedName)));
+                if (commaSeparated != "")
+                    args.PushMarkup(
+                        Loc.GetString(
+                            "paper-component-examine-detail-stamped-by",
+                            ("paper", entity),
+                            ("stamps", commaSeparated))
+                    );
+
+                var signersCommaSeparated =
+                    string.Join(", ", entity.Comp.StampedBy.Where((k) => k.Signature).Select(s => s.StampedName));
+                if (signersCommaSeparated != "")
+                    args.PushMarkup(
+                        Loc.GetString(
+                            "paper-component-examine-detail-signed-by",
+                            ("paper", entity),
+                            ("signers", signersCommaSeparated))
+                    );
             }
         }
     }
 
     private void OnInteractUsing(Entity<PaperComponent> entity, ref InteractUsingEvent args)
     {
-        // only allow editing if there are no stamps or when using a cyberpen
-        var editable = entity.Comp.StampedBy.Count == 0 || _tagSystem.HasTag(args.Used, WriteIgnoreStampsTag);
+        // only allow editing if the paper isn't protected or when using a cyberpen
+        var editable = entity.Comp.LockStatus == PaperLockStatus.Editable || _tagSystem.HasTag(args.Used, WriteIgnoreStampsTag) && entity.Comp.LockStatus == PaperLockStatus.Protected;
         if (_tagSystem.HasTag(args.Used, WriteTag))
         {
+            if (entity.Comp.LockStatus == PaperLockStatus.Locked)
+            {
+                var paperEditingDisabledMessage = Loc.GetString("paper-tamper-proof-modified-message");
+                _popupSystem.PopupEntity(paperEditingDisabledMessage, entity, args.User);
+
+                args.Handled = true;
+                return;
+            }
+
             if (editable)
             {
-                if (entity.Comp.EditingDisabled)
-                {
-                    var paperEditingDisabledMessage = Loc.GetString("paper-tamper-proof-modified-message");
-                    _popupSystem.PopupEntity(paperEditingDisabledMessage, entity, args.User);
-
-                    args.Handled = true;
-                    return;
-                }
-
                 var ev = new PaperWriteAttemptEvent(entity.Owner);
                 RaiseLocalEvent(args.User, ref ev);
                 if (ev.Cancelled)
@@ -146,13 +301,19 @@ public sealed partial class PaperSystem : EntitySystem
                 entity.Comp.Mode = PaperAction.Write;
                 _uiSystem.OpenUi(entity.Owner, PaperUiKey.Key, args.User);
                 UpdateUserInterface(entity);
+
+                args.Handled = true;
+                return;
             }
+
+            var paperEditingProtectedMessage = Loc.GetString("paper-protected-modified-message");
+            _popupSystem.PopupEntity(paperEditingProtectedMessage, entity, args.User);
             args.Handled = true;
             return;
         }
 
         // If a stamp, attempt to stamp paper
-        if (TryComp<StampComponent>(args.Used, out var stampComp) && TryStamp(entity, GetStampInfo(stampComp), stampComp.StampState))
+        if (TryComp<StampComponent>(args.Used, out var stampComp) && !stampComp.Signature && TryStamp(entity, GetStampInfo(stampComp), stampComp.StampState, stampComp.LockLevel))
         {
             // successfully stamped, play popup
             var stampPaperOtherMessage = Loc.GetString("paper-component-action-stamp-paper-other",
@@ -176,6 +337,19 @@ public sealed partial class PaperSystem : EntitySystem
         {
             StampedName = stamp.StampedName,
             StampedColor = stamp.StampedColor
+        };
+    }
+
+    private static StampDisplayInfo GetStampInfo(StampComponent pen, string signature, bool faked)
+    {
+        // this is the signature one so its a bit different
+        return new StampDisplayInfo
+        {
+            StampedName = signature,
+            StampedColor = pen.StampedColor,
+            Signature = true,
+            Border = false,
+            Fake = faked
         };
     }
 
@@ -241,10 +415,14 @@ public sealed partial class PaperSystem : EntitySystem
     /// <summary>
     ///     Accepts the name and state to be stamped onto the paper, returns true if successful.
     /// </summary>
-    public bool TryStamp(Entity<PaperComponent> entity, StampDisplayInfo stampInfo, string spriteStampState)
+    public bool TryStamp(Entity<PaperComponent> entity, StampDisplayInfo stampInfo, string spriteStampState, PaperLockStatus lockStatus = PaperLockStatus.Editable)
     {
         if (!entity.Comp.StampedBy.Contains(stampInfo))
         {
+            // set lock status
+            if (entity.Comp.LockStatus < lockStatus)
+                entity.Comp.LockStatus = lockStatus;
+
             entity.Comp.StampedBy.Add(stampInfo);
             Dirty(entity);
             if (entity.Comp.StampState == null && TryComp<AppearanceComponent>(entity, out var appearance))
@@ -304,6 +482,17 @@ public sealed partial class PaperSystem : EntitySystem
     {
         _uiSystem.SetUiState(entity.Owner, PaperUiKey.Key, new PaperBoundUserInterfaceState(entity.Comp.Content, entity.Comp.StampedBy, entity.Comp.Mode));
     }
+
+    /// <summary>
+    /// If this paper was signed by the author
+    /// </summary>
+    /// <param name="entity">paper to check for</param>
+    /// <param name="author">author that is searched in the signatures</param>
+    /// <param name="ignoreFakes">wether to ignore fake signatures</param>
+    public bool IsSignedBy(Entity<PaperComponent> entity, string author, bool ignoreFakes = false)
+    {
+        return entity.Comp.StampedBy.Count((k) => (!(k.Fake && !ignoreFakes) && k.Signature && k.StampedName.Trim() == author.Trim())) > 0;
+    }
 }
 
 /// <summary>
@@ -318,3 +507,33 @@ public record struct PaperWriteEvent(EntityUid User, EntityUid Paper);
 /// <param name="paper">The paper that the writing will take place on.</param>
 [ByRefEvent]
 public record struct PaperWriteAttemptEvent(EntityUid Paper, string? FailReason = null, bool Cancelled = false);
+
+/// <summary>
+/// Event fired to get an entity's signature. By default, this is its name.
+/// </summary>
+[ByRefEvent]
+public record struct GetSignatureEvent(EntityUid User, string Signature) : IInventoryRelayEvent
+{
+    public SlotFlags TargetSlots => SlotFlags.All;
+}
+
+/// <summary>
+/// Used to sign things, after a delay
+/// </summary>
+[Serializable, NetSerializable]
+public sealed partial class SignDoAfterEvent : SimpleDoAfterEvent
+{
+}
+
+
+[Serializable, NetSerializable]
+public enum SignatureUiKey
+{
+    Key,
+}
+
+[Serializable, NetSerializable]
+public sealed class SignatureChangedMessage(string signature) : BoundUserInterfaceMessage
+{
+    public string Signature { get; } = signature;
+}

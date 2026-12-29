@@ -449,7 +449,7 @@ public sealed partial class FaxSystem : EntitySystem
                                        metadata.EntityPrototype?.ID ?? component.PrintPaperId,
                                        paper.StampState,
                                        paper.StampedBy,
-                                       paper.EditingDisabled);
+                                       paper.LockStatus);
 
         component.PrintingQueue.Enqueue(printout);
         component.SendTimeoutRemaining += component.SendTimeout;
@@ -529,7 +529,7 @@ public sealed partial class FaxSystem : EntitySystem
                     metadata.EntityPrototype.ID,
                     paper.StampState,
                     paper.StampedBy,
-                    paper.EditingDisabled,
+                    paper.LockStatus,
                     component.FaxName),
         };
 
@@ -592,7 +592,7 @@ public sealed partial class FaxSystem : EntitySystem
                 }
             }
 
-            paper.EditingDisabled = printout.Locked;
+            paper.LockStatus = printout.LockStatus;
         }
 
         _metaData.SetEntityName(printed, printout.Name);
