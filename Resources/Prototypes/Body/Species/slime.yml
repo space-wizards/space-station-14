@@ -270,6 +270,8 @@
   - type: VisualOrgan
     data:
       sprite: Mobs/Customization/eyes.rsi
+    itemState:
+      sprite: Mobs/Species/Slime/organs.rsi
   - type: EyeBlinking
     eyelidsSprite: /Textures/Mobs/Species/Human/parts.rsi
   - type: Appearance

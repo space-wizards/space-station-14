@@ -313,6 +313,9 @@
   - type: EyeBlinking
     eyelidsSprite: /Textures/Mobs/Species/Vulpkanin/parts.rsi
   - type: Appearance
+  - type: VisualOrgan
+    itemState:
+      sprite: Mobs/Species/Vulpkanin/organs.rsi
 
 - type: entity
   parent: [ OrganBaseTongue, OrganVulpkaninInternal ]

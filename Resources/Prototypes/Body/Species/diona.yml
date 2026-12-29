@@ -262,6 +262,8 @@
     data:
       sprite: Mobs/Customization/eyes.rsi
       state: diona
+    itemState:
+      sprite: Mobs/Species/Diona/organs.rsi
   - type: EyeBlinking
     eyelidsSprite: /Textures/Mobs/Species/Diona/parts.rsi
   - type: Appearance

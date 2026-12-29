@@ -48,7 +48,7 @@ public sealed partial class VisualOrganComponent : Component
     /// If set, will change the state of the organ sprite when removed from the body.
     /// Used for things like the skeleton skull having a custom sprite when not on the head.
     /// </summary>
-    [DataField]
+    [DataField, AlwaysPushInheritance]
     public PrototypeLayerData? ItemState;
 }
 

@@ -340,6 +340,10 @@
     data:
       sprite: Mobs/Customization/eyes.rsi
       state: eyes
+    itemState:
+      sprite: Mobs/Species/Human/organs.rsi
+      state: eyeballs
+      color: White
   - type: VisualOrganMarkings
     markingData:
       layers:

@@ -46,7 +46,10 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
         else
             _appearance.RemoveData(ent, VisualOrganKeys.Displacement, appearance);
 
-        _appearance.SetData(ent, VisualOrganKeys.Sprite, ent.Comp.Data, appearance);
+        if (ent.Comp.ItemState is PrototypeLayerData itemState && Comp<OrganComponent>(ent).Body is not { })
+            _appearance.SetData(ent, VisualOrganKeys.Sprite, itemState, appearance);
+        else
+            _appearance.SetData(ent, VisualOrganKeys.Sprite, ent.Comp.Data, appearance);
     }
 
     [SubscribeLocalEvent]
@@ -133,7 +136,10 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
     protected virtual void SetOrganColor(Entity<VisualOrganComponent> ent, Color color)
     {
         ent.Comp.Data.Color = color;
-        _appearance.SetData(ent, VisualOrganKeys.Sprite, ent.Comp.Data);
+        if (ent.Comp.ItemState is PrototypeLayerData itemState && Comp<OrganComponent>(ent).Body is not { })
+            _appearance.SetData(ent, VisualOrganKeys.Sprite, itemState);
+        else
+            _appearance.SetData(ent, VisualOrganKeys.Sprite, ent.Comp.Data);
         Dirty(ent);
     }
 
@@ -146,7 +152,10 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
         if (!_appearanceQuery.TryComp(ent, out var appearance))
             return;
 
-        _appearance.SetData(ent, VisualOrganKeys.Sprite, data, appearance);
+        if (ent.Comp.ItemState is PrototypeLayerData itemState && Comp<OrganComponent>(ent).Body is not { })
+            _appearance.SetData(ent, VisualOrganKeys.Sprite, itemState, appearance);
+        else
+            _appearance.SetData(ent, VisualOrganKeys.Sprite, data, appearance);
         if (displacement != null)
             _appearance.SetData(ent, VisualOrganKeys.Displacement, displacement.Value.Id, appearance);
         else
