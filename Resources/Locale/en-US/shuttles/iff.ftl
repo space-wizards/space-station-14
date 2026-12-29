@@ -1,4 +1,3 @@
 iff-console-window-title = IFF console
-iff-console-show-iff-label = Broadcast IFF
-iff-console-on = Broadcasting
-iff-console-off = Running silent
+iff-console-show-iff-label = Show IFF label
+iff-console-show-vessel-label = Show vessel on radar
