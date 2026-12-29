@@ -7,7 +7,6 @@ using Content.Shared.Popups;
 using Content.Shared.Stacks;
 using Content.Shared.Verbs;
 using Content.Shared.Whitelist;
-using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
@@ -20,7 +19,7 @@ namespace Content.Shared.Salvage.Fulton;
 /// <summary>
 /// Provides extraction devices that teleports the attached entity after <see cref="FultonDuration"/> elapses to the linked beacon.
 /// </summary>
-public abstract partial class SharedFultonSystem : EntitySystem
+public abstract partial class FultonSystem : EntitySystem
 {
     [Dependency] protected IGameTiming Timing = default!;
     [Dependency] private MetaDataSystem _metadata = default!;
@@ -33,38 +32,28 @@ public abstract partial class SharedFultonSystem : EntitySystem
     [Dependency] protected SharedTransformSystem TransformSystem = default!;
     [Dependency] private EntityWhitelistSystem _whitelistSystem = default!;
 
-    public static readonly EntProtoId EffectProto = "FultonEffect";
+    protected static readonly EntProtoId EffectProto = "FultonEffect";
     protected static readonly Vector2 EffectOffset = Vector2.Zero;
 
-    public override void Initialize()
+    #region Subscriptions
+
+    [SubscribeLocalEvent]
+    private void OnFultonContainerInserted(Entity<FultonedComponent> ent, ref EntGotInsertedIntoContainerMessage args)
     {
-        base.Initialize();
-
-        SubscribeLocalEvent<FultonedDoAfterEvent>(OnFultonDoAfter);
-
-        SubscribeLocalEvent<FultonedComponent, GetVerbsEvent<InteractionVerb>>(OnFultonedGetVerbs);
-        SubscribeLocalEvent<FultonedComponent, ExaminedEvent>(OnFultonedExamine);
-        SubscribeLocalEvent<FultonedComponent, EntGotInsertedIntoContainerMessage>(OnFultonContainerInserted);
-
-        SubscribeLocalEvent<FultonComponent, AfterInteractEvent>(OnFultonInteract);
-
-        SubscribeLocalEvent<FultonComponent, StackSplitEvent>(OnFultonSplit);
+        RemCompDeferred(ent, ent.Comp);
     }
 
-    private void OnFultonContainerInserted(EntityUid uid, FultonedComponent component, EntGotInsertedIntoContainerMessage args)
+    [SubscribeLocalEvent]
+    private void OnFultonedExamine(Entity<FultonedComponent> ent, ref ExaminedEvent args)
     {
-        RemCompDeferred<FultonedComponent>(uid);
-    }
-
-    private void OnFultonedExamine(EntityUid uid, FultonedComponent component, ExaminedEvent args)
-    {
-        var remaining = component.NextFulton + _metadata.GetPauseTime(uid) - Timing.CurTime;
-        var message = Loc.GetString("fulton-examine", ("time", $"{remaining.TotalSeconds:0.00}"));
+        var remaining = ent.Comp.NextFulton + _metadata.GetPauseTime(ent) - Timing.CurTime;
+        var message = Loc.GetString("fulton-examine", ("time", $"{remaining.TotalSeconds:0}"));
 
         args.PushText(message);
     }
 
-    private void OnFultonedGetVerbs(EntityUid uid, FultonedComponent component, GetVerbsEvent<InteractionVerb> args)
+    [SubscribeLocalEvent]
+    private void OnFultonedGetVerbs(Entity<FultonedComponent> ent, ref GetVerbsEvent<InteractionVerb> args)
     {
         if (!args.CanAccess || !args.CanInteract)
             return;
@@ -74,19 +63,12 @@ public abstract partial class SharedFultonSystem : EntitySystem
             Text = Loc.GetString("fulton-remove"),
             Act = () =>
             {
-                Unfulton(uid);
+                Unfulton(ent.AsNullable());
             }
         });
     }
 
-    private void Unfulton(EntityUid uid, FultonedComponent? component = null)
-    {
-        if (!Resolve(uid, ref component, false) || !component.Removeable)
-            return;
-
-        RemCompDeferred<FultonedComponent>(uid);
-    }
-
+    [SubscribeLocalEvent]
     private void OnFultonDoAfter(FultonedDoAfterEvent args)
     {
         if (args.Cancelled || args.Target == null || !TryComp<FultonComponent>(args.Used, out var fulton))
@@ -101,13 +83,14 @@ public abstract partial class SharedFultonSystem : EntitySystem
         fultoned.Beacon = fulton.Beacon;
         fultoned.NextFulton = Timing.CurTime + fulton.FultonDuration;
         fultoned.FultonDuration = fulton.FultonDuration;
-        fultoned.Removeable = fulton.Removeable;
+        fultoned.Removable = fulton.Removeable;
         UpdateAppearance(args.Target.Value, fultoned);
         Dirty(args.Target.Value, fultoned);
         Audio.PlayPredicted(fulton.FultonSound, args.Target.Value, args.User);
     }
 
-    private void OnFultonInteract(EntityUid uid, FultonComponent component, AfterInteractEvent args)
+    [SubscribeLocalEvent]
+    private void OnFultonInteract(Entity<FultonComponent> ent, ref AfterInteractEvent args)
     {
         if (args.Target == null || args.Handled || !args.CanReach)
             return;
@@ -116,34 +99,34 @@ public abstract partial class SharedFultonSystem : EntitySystem
         {
             if (!_foldable.IsFolded(args.Target.Value))
             {
-                component.Beacon = args.Target.Value;
-                Audio.PlayPredicted(beacon.LinkSound, uid, args.User);
-                _popup.PopupEntity(Loc.GetString("fulton-linked"), uid, args.User);
+                ent.Comp.Beacon = args.Target.Value;
+                Audio.PlayPredicted(beacon.LinkSound, ent, args.User);
+                _popup.PopupEntity(Loc.GetString("fulton-linked"), ent, args.User);
             }
             else
             {
-                component.Beacon = EntityUid.Invalid;
-                _popup.PopupEntity(Loc.GetString("fulton-folded"), uid, args.User);
+                ent.Comp.Beacon = EntityUid.Invalid;
+                _popup.PopupEntity(Loc.GetString("fulton-folded"), ent, args.User);
             }
 
             return;
         }
 
-        if (Deleted(component.Beacon))
+        if (Deleted(ent.Comp.Beacon))
         {
-            _popup.PopupEntity(Loc.GetString("fulton-not-found"), uid, args.User);
+            _popup.PopupEntity(Loc.GetString("fulton-not-found"), ent, args.User);
             return;
         }
 
-        if (!CanApplyFulton(args.Target.Value, component))
+        if (!CanApplyFulton(args.Target.Value, ent.Comp))
         {
-            _popup.PopupEntity(Loc.GetString("fulton-invalid"), uid, uid);
+            _popup.PopupEntity(Loc.GetString("fulton-invalid"), ent, ent);
             return;
         }
 
         if (HasComp<FultonedComponent>(args.Target))
         {
-            _popup.PopupEntity(Loc.GetString("fulton-fultoned"), uid, uid);
+            _popup.PopupEntity(Loc.GetString("fulton-fultoned"), ent, ent);
             return;
         }
 
@@ -151,7 +134,7 @@ public abstract partial class SharedFultonSystem : EntitySystem
 
         var ev = new FultonedDoAfterEvent();
         _doAfter.TryStartDoAfter(
-            new DoAfterArgs(EntityManager, args.User, component.ApplyFultonDuration, ev, args.Target, args.Target, args.Used)
+            new DoAfterArgs(EntityManager, args.User, ent.Comp.ApplyFultonDuration, ev, args.Target, args.Target, args.Used)
             {
                 MovementThreshold = 0.5f,
                 BreakOnMove = true,
@@ -160,19 +143,27 @@ public abstract partial class SharedFultonSystem : EntitySystem
             });
     }
 
-    private void OnFultonSplit(EntityUid uid, FultonComponent component, ref StackSplitEvent args)
+    [SubscribeLocalEvent]
+    private void OnFultonSplit(Entity<FultonedComponent> ent, ref StackSplitEvent args)
     {
         var newFulton = EnsureComp<FultonComponent>(args.NewId);
-        newFulton.Beacon = component.Beacon;
+        newFulton.Beacon = ent.Comp.Beacon;
         Dirty(args.NewId, newFulton);
     }
 
-    protected virtual void UpdateAppearance(EntityUid uid, FultonedComponent fultoned)
+    #endregion
+
+    #region Methods
+
+    private void Unfulton(Entity<FultonedComponent?> ent)
     {
-        return;
+        if (!Resolve(ent, ref ent.Comp, false) || !ent.Comp.Removable)
+            return;
+
+        RemCompDeferred(ent, ent.Comp);
     }
 
-    protected bool CanApplyFulton(EntityUid targetUid, FultonComponent component)
+    private bool CanApplyFulton(EntityUid targetUid, FultonComponent component)
     {
         if (!CanFulton(targetUid))
             return false;
@@ -197,6 +188,14 @@ public abstract partial class SharedFultonSystem : EntitySystem
         return true;
     }
 
+    protected virtual void UpdateAppearance(EntityUid uid, FultonedComponent fultoned)
+    {
+    }
+
+    #endregion
+
+    #region Events
+
     [Serializable, NetSerializable]
     private sealed partial class FultonedDoAfterEvent : SimpleDoAfterEvent
     {
@@ -212,4 +211,6 @@ public abstract partial class SharedFultonSystem : EntitySystem
         public NetEntity Entity;
         public NetCoordinates Coordinates;
     }
+
+    #endregion
 }

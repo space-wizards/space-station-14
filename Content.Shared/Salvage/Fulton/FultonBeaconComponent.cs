@@ -9,6 +9,6 @@ namespace Content.Shared.Salvage.Fulton;
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class FultonBeaconComponent : Component
 {
-    [ViewVariables(VVAccess.ReadWrite), DataField("soundLink"), AutoNetworkedField]
+    [DataField, AutoNetworkedField]
     public SoundSpecifier? LinkSound = new SoundPathSpecifier("/Audio/Items/beep.ogg");
 }

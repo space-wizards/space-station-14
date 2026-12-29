@@ -4,17 +4,16 @@ using JetBrains.Annotations;
 using Robust.Client.Animations;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
-using Robust.Shared.Serialization.Manager;
 using Robust.Shared.Utility;
-using TimedDespawnComponent = Robust.Shared.Spawners.TimedDespawnComponent;
+using Robust.Shared.Spawners;
 
 namespace Content.Client.Salvage;
 
-public sealed partial class FultonSystem : SharedFultonSystem
+public sealed partial class ClientFultonSystem : FultonSystem
 {
-    [Dependency] private ISerializationManager _serManager = default!;
     [Dependency] private AnimationPlayerSystem _player = default!;
     [Dependency] private SpriteSystem _sprite = default!;
+    [Dependency] private AppearanceSystem _appearance = default!;
 
     private static readonly TimeSpan AnimationDuration = TimeSpan.FromSeconds(0.4);
 
@@ -54,31 +53,21 @@ public sealed partial class FultonSystem : SharedFultonSystem
         }
     };
 
-    public override void Initialize()
-    {
-        base.Initialize();
-        SubscribeLocalEvent<FultonedComponent, AfterAutoHandleStateEvent>(OnHandleState);
-        SubscribeNetworkEvent<FultonAnimationMessage>(OnFultonMessage);
-    }
-
+    [SubscribeNetworkEvent]
     private void OnFultonMessage(FultonAnimationMessage ev)
     {
         var entity = GetEntity(ev.Entity);
         var coordinates = GetCoordinates(ev.Coordinates);
 
-        if (Deleted(entity) || !TryComp<SpriteComponent>(entity, out var entSprite))
+        if (Deleted(entity))
             return;
 
-        var animationEnt = Spawn(null, coordinates);
+        var animationEnt = SpawnAtPosition(null, coordinates);
         // TODO: Spawn fulton layer
         var sprite = AddComp<SpriteComponent>(animationEnt);
-        _serManager.CopyTo(entSprite, ref sprite, notNullableOverride: true);
 
-        if (TryComp<AppearanceComponent>(entity, out var entAppearance))
-        {
-            var appearance = AddComp<AppearanceComponent>(animationEnt);
-            _serManager.CopyTo(entAppearance, ref appearance, notNullableOverride: true);
-        }
+        _sprite.CopySprite(entity, animationEnt);
+        _appearance.CopyData(entity, animationEnt);
 
         sprite.NoRotation = true;
         var effectLayer = _sprite.AddLayer((animationEnt, sprite), new SpriteSpecifier.Rsi(new ResPath("Objects/Tools/fulton_balloon.rsi"), "fulton_balloon"));
@@ -90,9 +79,10 @@ public sealed partial class FultonSystem : SharedFultonSystem
         _player.Play(animationEnt, FultonAnimation, "fulton-animation");
     }
 
-    private void OnHandleState(EntityUid uid, FultonedComponent component, ref AfterAutoHandleStateEvent args)
+    [SubscribeLocalEvent]
+    private void OnHandleState(Entity<FultonedComponent> ent, ref AfterAutoHandleStateEvent args)
     {
-        UpdateAppearance(uid, component);
+        UpdateAppearance(ent.Owner, ent.Comp);
     }
 
     protected override void UpdateAppearance(EntityUid uid, FultonedComponent component)
@@ -116,6 +106,4 @@ public sealed partial class FultonSystem : SharedFultonSystem
     {
         Base,
     }
-
-
 }
