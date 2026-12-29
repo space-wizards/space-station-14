@@ -17,6 +17,9 @@ public sealed partial class ActionRequirementsSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnActionAttempt(Entity<ActionRequirementsComponent> ent, ref ActionAttemptEvent args)
     {
+        if (!TryComp<ActionComponent>(ent, out var action))
+            return;
+
         var performerConditions = GetConditions(ent, ActionRequirementTarget.Performer);
 
         var user = args.User;
@@ -27,6 +30,9 @@ public sealed partial class ActionRequirementsSystem : EntitySystem
 
         foreach (var condition in performerConditions)
         {
+            if (condition.Toggled != null && condition.Toggled != action.Toggled)
+                continue;
+
             if (!_conditions.TryCondition(args.User, condition.Condition))
             {
                 DoCancel(ent, target, user, ref args, failPopup: condition.FailPopup, failPopupType: condition.FailPopupType);

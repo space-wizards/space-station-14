@@ -145,9 +145,9 @@
   id: MopBucketCubeWrapped
   description: Unwrap this to get a mop bucket cube.
   components:
-  - type: SpawnItemsOnUse
-    items:
-    - id: MopBucketCube
+  - type: SpawnTableOnUse
+    table:
+      id: MopBucketCube
   - type: Sprite
     state: wrapper
 

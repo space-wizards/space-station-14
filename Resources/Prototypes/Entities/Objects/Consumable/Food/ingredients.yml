@@ -563,6 +563,8 @@
     - cotton
   - type: Sprite
     state: cotton-dough
+  - type: Edible
+    requiresSpecialDigestion: true
   - type: ToolRefinable
     refineResult:
     - id: FoodDoughCottonSlice
@@ -594,6 +596,8 @@
     - cotton
   - type: Sprite
     state: cotton-dough-slice
+  - type: Edible
+    requiresSpecialDigestion: true
   - type: Tag
     tags:
     - ClothMade
@@ -622,6 +626,8 @@
     - cotton
   - type: Sprite
     state: cotton-dough-rope
+  - type: Edible
+    requiresSpecialDigestion: true
   - type: Construction
     graph: DoughRopeCotton
     node: rolled
@@ -694,6 +700,8 @@
     - 0,0,2,1
   - type: Sprite
     state: cotton-dough-flat
+  - type: Edible
+    requiresSpecialDigestion: true
   - type: Construction
     graph: CottonPizza
     node: flat
@@ -1065,6 +1073,8 @@
     - 0,0,1,0
     - 0,1,0,1
     storedOffset: -2,-4
+  - type: Edible
+    requiresSpecialDigestion: true
   - type: FlavorProfile
     flavors:
     - dough

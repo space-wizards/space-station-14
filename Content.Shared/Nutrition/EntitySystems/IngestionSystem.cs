@@ -397,7 +397,7 @@ public sealed partial class IngestionSystem : EntitySystem
         var eventArgs = new DestructionEventArgs();
         RaiseLocalEvent(food, eventArgs);
 
-        PredictedDel(food);
+        Del(food);
 
         // Don't try to repeat if its being deleted
         args.Repeat = false;

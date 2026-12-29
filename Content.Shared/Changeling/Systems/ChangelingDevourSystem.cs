@@ -77,24 +77,25 @@ public sealed partial class ChangelingDevourSystem : EntitySystem
         if (!CanDevour(ent.AsNullable(), target))
             return;
 
-        if (_net.IsServer)
-        {
-            ent.Comp.CurrentDevourSound = _audio.Stop(ent.Comp.CurrentDevourSound);
-            ent.Comp.CurrentDevourSound = _audio.PlayPvs(ent.Comp.DevourWindupNoise, ent)?.Entity;
-        }
-
         var ev = new ChangelingDevourAttemptEvent() { Target = target };
         RaiseLocalEvent(ent.Owner, ref ev);
 
         if (ev.Cancelled)
             return;
 
+        if (_net.IsServer)
+        {
+            ent.Comp.CurrentDevourSound = _audio.Stop(ent.Comp.CurrentDevourSound);
+            ent.Comp.CurrentDevourSound = _audio.PlayPvs(ent.Comp.DevourWindupNoise, ent)?.Entity;
+        }
+
         _adminLogger.Add(LogType.Action, LogImpact.Medium, $"{ent:player} started changeling devour windup against {target:player}");
 
         _doAfterSystem.TryStartDoAfter(new DoAfterArgs(EntityManager, ent, ent.Comp.DevourWindupTime * ev.WindupMultiplier, new ChangelingDevourWindupDoAfterEvent()
         {
             DevourMultiplier = ev.DevourMultiplier,
-            BreakOnDamage = ev.BreakOnDamage
+            BreakOnDamage = ev.BreakOnDamage,
+            DevourSound = ev.DevourSound
 
         }, ent, target: target, used: ent)
         {
@@ -147,7 +148,7 @@ public sealed partial class ChangelingDevourSystem : EntitySystem
         }
 
         if (_net.IsServer)
-            ent.Comp.CurrentDevourSound = _audio.PlayPvs(ent.Comp.ConsumeNoise, ent)?.Entity;
+            ent.Comp.CurrentDevourSound = _audio.PlayPvs(args.DevourSound ?? ent.Comp.ConsumeNoise, ent)?.Entity;
 
         _adminLogger.Add(LogType.Action, LogImpact.Medium, $"{ToPrettyString(ent.Owner):player} began to devour {ToPrettyString(target):player}'s identity");
         _doAfterSystem.TryStartDoAfter(new DoAfterArgs(EntityManager,
@@ -185,7 +186,7 @@ public sealed partial class ChangelingDevourSystem : EntitySystem
         if (!CanDevour(ent.AsNullable(), target)) // Check again if the conditions are still met.
             return;
 
-        var selfMessage = Loc.GetString("changeling-devour-consume-complete-self", ("user", Identity.Entity(ent.Owner, EntityManager)));
+        var selfMessage = Loc.GetString("changeling-devour-consume-complete-self", ("user", Identity.Entity(ent.Owner, EntityManager)), ("slotsLeft", _changelingIdentity.GetRemainingIdentityCount(ent.Owner)));
         var othersMessage = Loc.GetString("changeling-devour-consume-complete-others", ("user", Identity.Entity(ent.Owner, EntityManager)));
         _popupSystem.PopupEntity(
             selfMessage,
@@ -272,7 +273,8 @@ public sealed partial class ChangelingDevourSystem : EntitySystem
             return false;
         }
 
-        if (!_changelingIdentity.HasIdentity(changeling.Owner, victim) && !_changelingIdentity.HasFreeDisguiseSlot(changeling.Owner))
+        // You don't have the identity of the victim. And have no free slot. And are not in horror form that can bypass devour restriction.
+        if (!_changelingIdentity.HasIdentity(changeling.Owner, victim) && !_changelingIdentity.HasFreeDisguiseSlot(changeling.Owner) && !(TryComp<ChangelingHorrorComponent>(changeling.Owner, out var horror) && horror.BypassDevourLimit))
         {
             if (showPopup)
                 _popupSystem.PopupEntity(Loc.GetString("changeling-devour-attempt-failed-no-space"), changeling.Owner, changeling.Owner, PopupType.Medium);

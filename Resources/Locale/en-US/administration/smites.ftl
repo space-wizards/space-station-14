@@ -152,4 +152,4 @@ admin-trick-snap-joints-description = Remove all physics joints from an object. 
 admin-trick-minigun-fire-description = Makes the targetted gun fire like a minigun (very fast).
 admin-trick-set-bullet-amount-description = Quickly set the amount of unspawned bullets in a gun.
 
-admin-smite-ghostkick-reason = Smitten.
+admin-smite-ghostkick-reason = Connection timed out

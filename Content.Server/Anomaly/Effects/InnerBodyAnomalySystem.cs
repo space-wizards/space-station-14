@@ -21,7 +21,7 @@ namespace Content.Server.Anomaly.Effects;
 public sealed partial class InnerBodyAnomalySystem : SharedInnerBodyAnomalySystem
 {
     [Dependency] private IAdminLogManager _adminLog = default!;
-    [Dependency] private AnomalySystem _anomaly = default!;
+    [Dependency] private ServerAnomalySystem _anomaly = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private GibbingSystem _gibbing = default!;
     [Dependency] private IChatManager _chat = default!;
@@ -32,7 +32,7 @@ public sealed partial class InnerBodyAnomalySystem : SharedInnerBodyAnomalySyste
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private StunSystem _stun = default!;
 
-    private readonly Color _messageColor = Color.FromSrgb(new Color(201, 22, 94));
+    private readonly Color _messageColor = new(201, 22, 94);
 
     public override void Initialize()
     {

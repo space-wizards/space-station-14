@@ -1,13 +1,14 @@
 using System.Diagnostics.CodeAnalysis;
 using Content.Shared.Access.Components;
 using Content.Shared.ActionBlocker;
+using Content.Shared.CombatMode.Pacification;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Systems;
 using Content.Shared.DoAfter;
 using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
-using Content.Shared.Interaction.Events;
 using Content.Shared.Interaction.Components;
+using Content.Shared.Interaction.Events;
 using Content.Shared.Inventory.VirtualItem;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Events;
@@ -16,6 +17,7 @@ using Content.Shared.Popups;
 using Content.Shared.Vehicle.Components;
 using Content.Shared.Whitelist;
 using JetBrains.Annotations;
+using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.Timing;
 
@@ -28,6 +30,7 @@ public sealed partial class VehicleSystem : EntitySystem
 {
     [Dependency] private ActionBlockerSystem _actionBlocker = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
@@ -51,6 +54,7 @@ public sealed partial class VehicleSystem : EntitySystem
 
     /// <remarks>
     /// We subscribe to BeforeDamageChangedEvent so that we can access the damage value before the container is applied.
+    /// TODO: this doesn't respect Cancelled at all, this isn't ordered vs. anything else...
     /// </remarks>
     [SubscribeLocalEvent]
     private void OnBeforeDamageChanged(Entity<VehicleComponent> ent, ref BeforeDamageChangedEvent args)
@@ -164,6 +168,7 @@ public sealed partial class VehicleSystem : EntitySystem
             return false;
 
         entity.Comp.Operator = operatorUid;
+        EnsureComp<PacifismDangerousAttackComponent>(entity);
 
         vehicleOperator ??= AddComp<VehicleOperatorComponent>(operatorUid);
         vehicleOperator.Vehicle = entity.Owner;
@@ -209,6 +214,7 @@ public sealed partial class VehicleSystem : EntitySystem
         UnblockHands(entity.Owner, currentOperator);
 
         entity.Comp.Operator = null;
+        RemComp<PacifismDangerousAttackComponent>(entity);
         ClearOperatorRelays(currentOperator, entity);
 
         RefreshCanRun((entity, entity.Comp));

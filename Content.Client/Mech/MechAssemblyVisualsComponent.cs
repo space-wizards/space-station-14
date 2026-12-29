@@ -4,6 +4,7 @@ namespace Content.Client.Mech;
 /// This is used for visualizing mech constructions
 /// </summary>
 [RegisterComponent]
+[Access(typeof(MechAssemblyVisualizerSystem))]
 public sealed partial class MechAssemblyVisualsComponent : Component
 {
     /// <summary>

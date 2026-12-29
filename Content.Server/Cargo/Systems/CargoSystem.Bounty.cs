@@ -65,6 +65,8 @@ public sealed partial class CargoSystem
         component.NextPrintTime = Timing.CurTime + component.PrintDelay;
         SetupBountyLabel(label, station, bounty.Value);
         _audio.PlayPvs(component.PrintSound, uid);
+
+        UpdateBountyConsoles();
     }
 
     private void OnSkipBountyMessage(EntityUid uid, CargoBountyConsoleComponent component, BountySkipMessage args)
@@ -223,7 +225,7 @@ public sealed partial class CargoSystem
         args.Handled = true;
 
         component.Calculating = true;
-        args.Price = bountyPrototype.Reward - _pricing.GetPrice(container.Owner);
+        args.Price = bountyPrototype.Reward - _pricing.GetPrice(container.Owner, pricingStack: args.PricingStack);
         component.Calculating = false;
     }
 
@@ -599,7 +601,11 @@ public sealed partial class CargoSystem
             return;
 
         var untilNextSkip = bountyDbComp.NextSkipTime - Timing.CurTime;
-        _uiSystem.SetUiState(ent, CargoConsoleUiKey.Bounty, new CargoBountyConsoleState(bountyDbComp.Bounties, bountyDbComp.Statuses, bountyDbComp.History, untilNextSkip));
+        var nextPrintTime = TimeSpan.Zero;
+        if (TryComp<CargoBountyConsoleComponent>(ent, out var printing))
+            nextPrintTime = printing.NextPrintTime - Timing.CurTime;
+
+        _uiSystem.SetUiState(ent, CargoConsoleUiKey.Bounty, new CargoBountyConsoleState(bountyDbComp.Bounties, bountyDbComp.Statuses, bountyDbComp.History, untilNextSkip, nextPrintTime));
     }
 
     private void UpdateBounty()

@@ -4,10 +4,9 @@ using Content.Server.Power.Components;
 using Content.Server.Power.EntitySystems;
 using Content.Shared.Cargo;
 using Content.Shared.Cargo.Components;
+using Content.Shared.Cargo.Events;
 using Content.Shared.DeviceLinking.Components;
 using Content.Shared.Power;
-using Content.Shared.Station.Components;
-using Robust.Shared.Random;
 
 namespace Content.Server.Cargo.Systems;
 
@@ -34,42 +33,41 @@ public sealed partial class CargoSystem
     [SubscribeLocalEvent]
     private void OnShutdown(Entity<CargoTelepadComponent> ent, ref ComponentShutdown args)
     {
-        if (ent.Comp.CurrentOrders.Count == 0
-            || _station.GetStations().Count == 0)
-            return;
-
-        if (_station.GetOwningStation(ent) is not { } station)
-        {
-            station = _random.Pick(_station.GetStations().Where(x => _orderQuery.HasComp(x.Owner)).ToList());
-        }
-
-        if (!_orderQuery.TryComp(station, out var orderDatabase)
-            || !TryComp<StationDataComponent>(station, out var data))
-            return;
-
         foreach (var order in ent.Comp.CurrentOrders)
         {
-            TryFulfillOrder((station, data), order, orderDatabase);
+            order.AssignedEntity = null;
         }
+        ent.Comp.CurrentOrders.Clear();
     }
 
     [SubscribeLocalEvent]
     private void OnTelepadFulfillCargoOrder(ref FulfillCargoOrderEvent args)
     {
+        if (args.Order.ApprovingConsole is not { } approvingConsole)
+            return;
+
         var query = EntityQueryEnumerator<CargoTelepadComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var telepad, out var xform))
         {
             if (telepad.CurrentState != CargoTelepadState.Idle
                 || !this.IsPowered(uid, EntityManager)
                 || _station.GetOwningStation(uid, xform) != args.Station
-                || !IsLinkedToConsole(uid, GetEntity(args.Order.ApprovingConsole)))
+                || !IsLinkedToConsole(uid, GetEntity(approvingConsole)))
                 continue;
 
             telepad.NextTeleport = Timing.CurTime + telepad.Delay;
             telepad.CurrentOrders.Add(args.Order);
             args.Handled = true;
+            args.Order.AssignedEntity = GetNetEntity(uid);
             return;
         }
+    }
+
+    [SubscribeLocalEvent]
+    private void OnOrderRemoved(Entity<CargoTelepadComponent> ent, ref CargoOrderRemovedEvent args)
+    {
+        var orderId = args.OrderId;
+        ent.Comp.CurrentOrders.RemoveAll(order => order.OrderId == orderId);
     }
 
     private void UpdateTelepad()

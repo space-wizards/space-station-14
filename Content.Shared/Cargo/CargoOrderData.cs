@@ -65,6 +65,12 @@ namespace Content.Shared.Cargo
         public string? Approver;
 
         /// <summary>
+        /// The entity assigned to deliver this order instead of the ATS (e.g. a cargo telepad).
+        /// </summary>
+        [ViewVariables]
+        public NetEntity? AssignedEntity { get; set; }
+
+        /// <summary>
         /// Which account to deduct funds from when ordering.
         /// </summary>
         [DataField]
@@ -117,6 +123,14 @@ namespace Content.Shared.Cargo
                 sb.Append($"({jobTitle})");
             }
             Approver = sb.ToString();
+        }
+
+        /// <summary>
+        /// Gets the unfulfilled amount for this order.
+        /// </summary>
+        public int GetUnfulfilledAmount()
+        {
+            return OrderQuantity - NumDispatched;
         }
     }
 }
