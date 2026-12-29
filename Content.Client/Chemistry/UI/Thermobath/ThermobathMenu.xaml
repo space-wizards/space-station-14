@@ -1,6 +1,5 @@
 <controls:FancyWindow xmlns="https://spacestation14.io"
                       xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
-                      xmlns:gfx="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
                       SetSize="700 430"
                       Resizable="False">
     <BoxContainer Orientation="Vertical" VerticalExpand="True">
@@ -13,12 +12,7 @@
                            HorizontalAlignment="Center"
                            Margin="8 2" />
                 </controls:StripeBack>
-                <PanelContainer Margin="2 4">
-                    <PanelContainer.PanelOverride>
-                        <gfx:StyleBoxFlat BackgroundColor="#1E272A"
-                                          BorderColor="#2C2F33"
-                                          BorderThickness="2" />
-                    </PanelContainer.PanelOverride>
+                <PanelContainer StyleClasses="PanelInsetDeep" Margin="2 4">
                     <controls:SegmentDisplay Name="TemperatureDisplay"
                                              InactiveText="8888.8"
                                              MinSize="170 60"
@@ -33,12 +27,7 @@
                            HorizontalAlignment="Center"
                            Margin="8 2" />
                 </controls:StripeBack>
-                <PanelContainer Margin="2 4">
-                    <PanelContainer.PanelOverride>
-                        <gfx:StyleBoxFlat BackgroundColor="#1E272A"
-                                          BorderColor="#2C2F33"
-                                          BorderThickness="2" />
-                    </PanelContainer.PanelOverride>
+                <PanelContainer StyleClasses="PanelInsetDeep" Margin="2 4">
                     <controls:SegmentDisplay Name="SolutionTemperatureDisplay"
                                              InactiveText="8888.8"
                                              MinSize="170 60"
@@ -53,12 +42,7 @@
                            HorizontalAlignment="Center"
                            Margin="8 2" />
                 </controls:StripeBack>
-                <PanelContainer Margin="2 4">
-                    <PanelContainer.PanelOverride>
-                        <gfx:StyleBoxFlat BackgroundColor="#1E272A"
-                                          BorderColor="#2C2F33"
-                                          BorderThickness="2" />
-                    </PanelContainer.PanelOverride>
+                <PanelContainer StyleClasses="PanelInsetDeep" Margin="2 4">
                     <controls:SegmentDisplay Name="SetpointDisplay"
                                              InactiveText="8888.8"
                                              MinSize="170 60"
