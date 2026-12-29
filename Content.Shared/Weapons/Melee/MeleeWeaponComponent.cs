@@ -130,6 +130,7 @@ public sealed partial class MeleeWeaponComponent : Component
     /// </summary>
     [DataField, AutoNetworkedField]
     public bool SwingFlipX;
+    
     /// <summary>
     /// Flips the sprite on the Y axis if `SwingLeft` is true and `SwingFlipY` is true.
     /// </summary>
