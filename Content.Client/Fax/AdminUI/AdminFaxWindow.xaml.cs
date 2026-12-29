@@ -6,7 +6,6 @@ using Robust.Client.ResourceManagement;
 using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.CustomControls;
 using Robust.Client.UserInterface.XAML;
-using Robust.Shared.ContentPack;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 
@@ -135,8 +134,8 @@ public sealed partial class AdminFaxWindow : DefaultWindow
         var title = TitleEdit.Text;
         var message = Rope.Collapse(MessageEdit.TextRope);
 
-        //either: print an entity and title/name and content are optional
-        //or print a paper and a title and message must exist
+        // Either: print an entity and title/name and content are optional
+        // or print a paper and a title and message must exist.
         if (prototypeId == null && (string.IsNullOrEmpty(title) || string.IsNullOrEmpty(message)))
             return;
 

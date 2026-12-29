@@ -596,7 +596,7 @@ public sealed partial class FaxSystem : EntitySystem
             paper.EditingDisabled = printout.Locked;
         }
 
-        if (!string.IsNullOrWhiteSpace(printout.Name))
+        if (printout.Name != null)
             _metaData.SetEntityName(printed, printout.Name);
 
         if (printout.Label is { } label)
