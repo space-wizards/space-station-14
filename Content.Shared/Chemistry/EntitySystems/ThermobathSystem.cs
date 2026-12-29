@@ -30,14 +30,13 @@ public abstract partial class ThermobathSystem : EntitySystem
         if (!float.IsFinite(setpoint) || !Resolve(ent, ref ent.Comp))
             return;
 
-        var bath = ent.Comp;
-        var clampedSetpoint = Math.Clamp(setpoint, bath.MinTemperature, bath.MaxTemperature);
-        if (MathHelper.CloseTo(bath.Setpoint, clampedSetpoint))
+        var clampedSetpoint = Math.Clamp(setpoint, ent.Comp.MinTemperature, ent.Comp.MaxTemperature);
+        if (MathHelper.CloseTo(ent.Comp.Setpoint, clampedSetpoint))
             return;
 
-        bath.Setpoint = clampedSetpoint;
+        ent.Comp.Setpoint = clampedSetpoint;
         Dirty(ent.Owner, ent.Comp);
-        OnControlChanged((ent.Owner, bath));
+        OnControlChanged((ent.Owner, ent.Comp));
     }
 
     /// <summary>
@@ -92,12 +91,16 @@ public abstract partial class ThermobathSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnPowerChanged(Entity<ThermobathComponent> ent, ref PowerChangedEvent args)
     {
-        OnControlChanged(ent);
-        UpdateState(ent);
+        OnRunningChanged(ent);
     }
 
     [SubscribeLocalEvent]
     private void OnTurnedOnStateChanged(Entity<ThermobathComponent> ent, ref TurnedOnStateChanged args)
+    {
+        OnRunningChanged(ent);
+    }
+
+    private void OnRunningChanged(Entity<ThermobathComponent> ent)
     {
         OnControlChanged(ent);
         UpdateState(ent);

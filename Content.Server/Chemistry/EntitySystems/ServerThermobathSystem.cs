@@ -7,6 +7,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server.Chemistry.EntitySystems;
 
+/// <inheritdoc/>
 public sealed partial class ServerThermobathSystem : ThermobathSystem
 {
     [Dependency] private IPrototypeManager _proto = default!;
@@ -32,8 +33,7 @@ public sealed partial class ServerThermobathSystem : ThermobathSystem
         ent.Comp.MinEnergy = 0f;
         ent.Comp.MaxEnergy = 0f;
 
-        var regulator = CompOrNull<ThermoregulatorComponent>(ent);
-        if (regulator == null || !IsRunning(ent.Owner))
+        if (!TryComp<ThermoregulatorComponent>(ent, out var regulator) || !IsRunning(ent.Owner))
             return;
 
         var dt = (float) regulator.UpdateInterval.TotalSeconds;
@@ -47,7 +47,6 @@ public sealed partial class ServerThermobathSystem : ThermobathSystem
     [SubscribeLocalEvent]
     private void OnThermoregulatorUpdated(Entity<ThermobathComponent> ent, ref ThermoregulatorUpdatedEvent args)
     {
-        var thermoregulator = args.Thermoregulator;
         if (!TryGetBeakerSolution(ent, out var soln))
             return;
 
@@ -57,7 +56,7 @@ public sealed partial class ServerThermobathSystem : ThermobathSystem
 
         // TODO: Replace this with HeatContainerQuerySystem once #45554 is merged.
         var solutionHeatContainer = new HeatContainer(solution.GetHeatCapacity(_proto), solution.Temperature);
-        _thermoregulator.ConductHeatWith((ent, thermoregulator), ref solutionHeatContainer);
+        _thermoregulator.ConductHeatWith((ent, args.Thermoregulator), ref solutionHeatContainer);
         _solutionContainer.SetTemperature(soln.Value, solutionHeatContainer.Temperature);
     }
 
