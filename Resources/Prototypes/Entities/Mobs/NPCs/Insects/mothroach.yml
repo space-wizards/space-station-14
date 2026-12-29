@@ -70,7 +70,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: InsectBlood
-        Quantity: 20
+        Quantity: 40
   - type: Item
     size: Normal
   - type: Clothing
@@ -135,7 +135,7 @@
     allowedEmotes: [ 'Chitter', 'Squeak', 'Flap' ]
   - type: Vocal
     emoteSounds: UnisexMoth
-    wilhelmProbability: 0.001
+    specialScreamProbability: 0.001
   - type: BodyEmotes
     soundsId: MothBodyEmotes
   - type: MothAccent

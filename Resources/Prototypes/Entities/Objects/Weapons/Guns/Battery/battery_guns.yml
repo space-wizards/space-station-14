@@ -19,6 +19,10 @@
     - SemiAuto
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/laser.ogg
+      params:
+        variation: 0.075
+    soundEmpty:
+      path: /Audio/Weapons/Guns/Empty/empty_beep.ogg
   - type: Battery
     maxCharge: 1000
     startingCharge: 1000
@@ -58,6 +62,8 @@
     selectedMode: SemiAuto
     availableModes:
     - SemiAuto
+    soundEmpty:
+      path: /Audio/Weapons/Guns/Empty/empty_beep.ogg
   - type: BatteryAmmoProvider
     proto: RedLaser
     fireCost: 62.5
@@ -83,6 +89,10 @@
     - SemiAuto
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/laser.ogg
+      params:
+        variation: 0.075
+    soundEmpty:
+      path: /Audio/Weapons/Guns/Empty/empty_beep.ogg
   - type: BatteryAmmoProvider
     proto: RedLightLaser
     fireCost: 50
@@ -370,6 +380,8 @@
     - SemiAuto
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/laser3.ogg
+      params:
+        variation: 0.075
   - type: BatteryAmmoProvider
     proto: Pulse
     fireCost: 200
@@ -412,6 +424,8 @@
       - FullAuto
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/laser3.ogg
+      params:
+        variation: 0.075
   - type: BatteryAmmoProvider
     proto: Pulse
     fireCost: 200
@@ -448,6 +462,8 @@
     fireRate: 1.5
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/laser3.ogg
+      params:
+        variation: 0.075
   - type: BatteryAmmoProvider
     proto: Pulse
     fireCost: 100
@@ -484,6 +500,8 @@
     fireRate: 1.5
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/laser_cannon.ogg
+      params:
+        variation: 0.075
   - type: BatteryAmmoProvider
     proto: RedHeavyLaser
     fireCost: 100
@@ -516,6 +534,7 @@
       soundGunshot:
         path: /Audio/Weapons/emitter.ogg
         params:
+          variation: 0.075
           pitch: 2
     - type: BatteryAmmoProvider
       proto: AntiParticlesProjectile
@@ -547,6 +566,8 @@
   - type: Gun
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/laser3.ogg
+      params:
+        variation: 0.075
   - type: BatteryAmmoProvider
     proto: XrayLaser
     fireCost: 100
@@ -589,6 +610,8 @@
     projectileSpeed: 35 # any higher and this causes issues in lag
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/taser2.ogg
+      params:
+        variation: 0.075
   - type: Battery
     maxCharge: 800
     startingCharge: 800 # Charges in a 20W recharger at 40 seconds
@@ -658,6 +681,8 @@
       - FullAuto
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/taser2.ogg
+      params:
+        variation: 0.075
   - type: BatteryAmmoProvider
     proto: BulletDisablerSmgSlowing
     fireCost: 15.6 # 64 shots, 2 stamcrits, +7 miss buffer per stamcrit (256 stam damage total)
@@ -698,6 +723,8 @@
     fireRate: 0.5
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/taser.ogg
+      params:
+        variation: 0.075
     projectileSpeed: 25
   - type: BatteryAmmoProvider
     proto: BulletTaser
@@ -721,6 +748,7 @@
     soundGunshot:
       path: /Audio/Effects/tesla_collapse.ogg # The wrath of god...
       params:
+        variation: 0.075
         volume: -6
   - type: BatteryAmmoProvider
     proto: BulletTaserSuper
@@ -745,6 +773,8 @@
   - type: Gun
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/laser_cannon.ogg
+      params:
+        variation: 0.075
   - type: BatteryAmmoProvider
     proto: RedMediumLaser
     fireCost: 100
@@ -794,6 +824,8 @@
   - type: Gun
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/laser_cannon.ogg
+      params:
+        variation: 0.075
   - type: BatteryAmmoProvider
     proto: RedMediumLaser
     fireCost: 100
@@ -840,41 +872,79 @@
     fireRate: 1.5
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/taser2.ogg
+      params:
+        variation: 0.075
   - type: BatteryAmmoProvider
-    proto: AnomalousParticleDeltaStrong
+    proto: AnomalousParticleDelta
     fireCost: 100
   - type: BatteryWeaponFireModes
     fireModes:
-    - proto: AnomalousParticleDeltaStrong
+    - proto: AnomalousParticleDelta
+      modeIcon:
+        sprite: Objects/Weapons/Guns/Battery/battery_weapon_fire_mode.rsi
+        state: delta-particle
       fireCost: 100
-    - proto: AnomalousParticleEpsilonStrong
+    - proto: AnomalousParticleEpsilon
+      modeIcon:
+        sprite: Objects/Weapons/Guns/Battery/battery_weapon_fire_mode.rsi
+        state: epsilon-particle
       fireCost: 100
-    - proto: AnomalousParticleZetaStrong
+    - proto: AnomalousParticleZeta
+      modeIcon:
+        sprite: Objects/Weapons/Guns/Battery/battery_weapon_fire_mode.rsi
+        state: zeta-particle
       fireCost: 100
-    - proto: AnomalousParticleSigmaStrong
+    - proto: AnomalousParticleSigma
+      modeIcon:
+        sprite: Objects/Weapons/Guns/Battery/battery_weapon_fire_mode.rsi
+        state: sigma-particle
       fireCost: 100
   - type: Construction
     graph: UpgradeWeaponPistolCHIMP
     node: start
   - type: StaticPrice
     price: 100
+  - type: ActivatableUI
+    inHandsOnly: true
+    key: enum.BatteryWeaponFireModesUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.BatteryWeaponFireModesUiKey.Key:
+        type: BatteryWeaponFireModesBoundUserInterface
 
 - type: entity
   parent: [WeaponPistolCHIMP, BaseSyndicateContraband]
   id: WeaponPistolCHIMPUpgraded
   suffix: Syndicate
   components:
+  - type: BatteryAmmoProvider
+    proto: AnomalousParticleDeltaStrong
   - type: BatteryWeaponFireModes
     fireModes:
     - proto: AnomalousParticleDeltaStrong
+      modeIcon:
+        sprite: Objects/Weapons/Guns/Battery/battery_weapon_fire_mode.rsi
+        state: delta-particle
       fireCost: 100
     - proto: AnomalousParticleEpsilonStrong
-      fireCost: 100
-    - proto: AnomalousParticleOmegaStrong
+      modeIcon:
+        sprite: Objects/Weapons/Guns/Battery/battery_weapon_fire_mode.rsi
+        state: epsilon-particle
       fireCost: 100
     - proto: AnomalousParticleZetaStrong
+      modeIcon:
+        sprite: Objects/Weapons/Guns/Battery/battery_weapon_fire_mode.rsi
+        state: zeta-particle
       fireCost: 100
     - proto: AnomalousParticleSigmaStrong
+      modeIcon:
+        sprite: Objects/Weapons/Guns/Battery/battery_weapon_fire_mode.rsi
+        state: sigma-particle
+      fireCost: 100
+    - proto: AnomalousParticleOmegaStrong
+      modeIcon:
+        sprite: Objects/Weapons/Guns/Battery/battery_weapon_fire_mode.rsi
+        state: omega-particle
       fireCost: 100
 
 - type: entity
@@ -898,18 +968,32 @@
     fireRate: 0.75
     soundGunshot:
       path: /Audio/Effects/gateway_off.ogg
+      params:
+        variation: 0.075
   - type: BatteryAmmoProvider
     proto: AnomalousParticleDelta
     fireCost: 180
   - type: BatteryWeaponFireModes
     fireModes:
     - proto: AnomalousParticleDelta
+      modeIcon:
+        sprite: Objects/Weapons/Guns/Battery/battery_weapon_fire_mode.rsi
+        state: delta-particle
       fireCost: 180
     - proto: AnomalousParticleEpsilon
+      modeIcon:
+        sprite: Objects/Weapons/Guns/Battery/battery_weapon_fire_mode.rsi
+        state: epsilon-particle
       fireCost: 180
     - proto: AnomalousParticleZeta
+      modeIcon:
+        sprite: Objects/Weapons/Guns/Battery/battery_weapon_fire_mode.rsi
+        state: zeta-particle
       fireCost: 180
     - proto: AnomalousParticleSigma
+      modeIcon:
+        sprite: Objects/Weapons/Guns/Battery/battery_weapon_fire_mode.rsi
+        state: sigma-particle
       fireCost: 180
   - type: BatterySelfRecharger
     autoRechargeRate: 15
@@ -922,17 +1006,34 @@
   id: WeaponPistolCHIMPSyndicateUpgraded
   suffix: Syndicate
   components:
+  - type: BatteryAmmoProvider
+    proto: AnomalousParticleDeltaStrong
   - type: BatteryWeaponFireModes
     fireModes:
     - proto: AnomalousParticleDeltaStrong
+      modeIcon:
+        sprite: Objects/Weapons/Guns/Battery/battery_weapon_fire_mode.rsi
+        state: delta-particle
       fireCost: 180
     - proto: AnomalousParticleEpsilonStrong
-      fireCost: 190
+      modeIcon:
+        sprite: Objects/Weapons/Guns/Battery/battery_weapon_fire_mode.rsi
+        state: epsilon-particle
+      fireCost: 180
     - proto: AnomalousParticleOmegaStrong
+      modeIcon:
+        sprite: Objects/Weapons/Guns/Battery/battery_weapon_fire_mode.rsi
+        state: omega-particle
       fireCost: 180
     - proto: AnomalousParticleZetaStrong
+      modeIcon:
+        sprite: Objects/Weapons/Guns/Battery/battery_weapon_fire_mode.rsi
+        state: zeta-particle
       fireCost: 180
     - proto: AnomalousParticleSigmaStrong
+      modeIcon:
+        sprite: Objects/Weapons/Guns/Battery/battery_weapon_fire_mode.rsi
+        state: sigma-particle
       fireCost: 180
 
 - type: entity
@@ -950,6 +1051,8 @@
     fireRate: 1
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/laser_clown.ogg
+      params:
+        variation: 0.075
   - type: BatteryAmmoProvider
     proto: RedMediumLaser
     fireCost: 100
@@ -987,16 +1090,31 @@
     fireRate: 2
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/laser_cannon.ogg
+      params:
+        variation: 0.075
   - type: BatteryAmmoProvider
     proto: BulletLaserSpreadNarrow
     fireCost: 80
   - type: BatteryWeaponFireModes
     fireModes:
     - proto: BulletLaserSpreadNarrow
+      modeIcon:
+        sprite: Objects/Weapons/Guns/Projectiles/projectiles_tg.rsi
+        state: heavylaser-spread
       fireCost: 80
     - proto: BulletDisablerSmgSpread
+      modeIcon:
+        sprite: Objects/Weapons/Guns/Projectiles/projectiles_tg.rsi
+        state: heavylaser-spread-blue
       fireCost: 48
       pacifismAllowedMode: true
+  - type: ActivatableUI
+    inHandsOnly: true
+    key: enum.BatteryWeaponFireModesUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.BatteryWeaponFireModesUiKey.Key:
+        type: BatteryWeaponFireModesBoundUserInterface
   - type: Item
     size: Large
     sprite: Objects/Weapons/Guns/Battery/inhands_64x.rsi
@@ -1038,21 +1156,39 @@
   - type: Gun
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/laser_cannon.ogg
+      params:
+        variation: 0.075
   - type: BatteryAmmoProvider
     proto: BulletLaserMagnum
     fireCost: 150
   - type: BatteryWeaponFireModes
     fireModes:
     - proto: BulletLaserMagnum
+      modeIcon:
+        sprite: Objects/Weapons/Guns/Projectiles/projectiles_magnum.rsi
+        state: magnum
       fireCost: 150
     - proto: BulletLaserWindowPiercingMagnum
+      modeIcon:
+        sprite: Objects/Weapons/Guns/Projectiles/projectiles_magnum.rsi
+        state: magnum_piercing
       fireCost: 150
     - proto: BulletDisabler
+      modeIcon:
+        sprite: Objects/Weapons/Guns/Projectiles/projectiles_tg.rsi
+        state: omnilaser
       fireCost: 62.5
       pacifismAllowedMode: true
   - type: BatterySelfRecharger
     autoRechargeRate: 48
     autoRechargePauseTime: 10
+  - type: ActivatableUI
+    singleUser: true
+    key: enum.BatteryWeaponFireModesUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.BatteryWeaponFireModesUiKey.Key:
+        type: BatteryWeaponFireModesBoundUserInterface
 
 - type: entity
   name: temperature gun
@@ -1083,6 +1219,8 @@
     fireRate: 1
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/taser2.ogg
+      params:
+        variation: 0.075
   - type: BatteryAmmoProvider
     proto: BoltTempgunCold
     fireCost: 100
@@ -1090,13 +1228,26 @@
     fireModes:
     - proto: BoltTempgunCold
       fireCost: 100
+      modeIcon:
+        sprite: Objects/Weapons/Guns/Projectiles/projectiles_tg.rsi
+        state: omnilaser
     - proto: BoltTempgunHot
+      modeIcon:
+        sprite: Objects/Weapons/Guns/Projectiles/projectiles_tg.rsi
+        state: heavylaser
       fireCost: 100
   - type: Battery
     maxCharge: 1000
     startingCharge: 1000
   - type: StaticPrice
     price: 100
+  - type: ActivatableUI
+    singleUser: true
+    key: enum.BatteryWeaponFireModesUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.BatteryWeaponFireModesUiKey.Key:
+        type: BatteryWeaponFireModesBoundUserInterface
 
 - type: entity
   parent: [BaseXenoborgContraband, WeaponAdvancedLaser]
@@ -1158,6 +1309,8 @@
   - type: Gun
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/xenofirebeam.ogg
+      params:
+        variation: 0.075
     selectedMode: Burst
     availableModes:
     - Burst

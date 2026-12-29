@@ -264,7 +264,9 @@ namespace Content.Server.Voting.Managers
 
         private void CreateMapVote(ICommonSession? initiator)
         {
-            var maps = _gameMapManager.CurrentlyEligibleMaps().ToDictionary(map => map, map => map.MapName);
+            var maps = _mapChoices > 0
+                ? _gameMapManager.CurrentlyEligibleMaps().Take(_mapChoices)
+                : _gameMapManager.CurrentlyEligibleMaps();
 
             var alone = _playerManager.PlayerCount == 1 && initiator != null;
             var options = new VoteOptions
@@ -278,9 +280,9 @@ namespace Content.Server.Voting.Managers
             if (alone)
                 options.InitiatorTimeout = TimeSpan.FromSeconds(10);
 
-            foreach (var (k, v) in maps)
+            foreach (var map in maps)
             {
-                options.Options.Add((v, k));
+                options.Options.Add((map.MapName, map));
             }
 
             WirePresetVoteInitiator(options, initiator);
@@ -294,27 +296,26 @@ namespace Content.Server.Voting.Managers
                 {
                     picked = (GameMapPrototype) _random.Pick(args.Winners);
                     _chatManager.DispatchServerAnnouncement(
-                        Loc.GetString("ui-vote-map-tie", ("picked", maps[picked])));
+                        Loc.GetString("ui-vote-map-tie", ("picked", picked.MapName)));
                 }
                 else
                 {
                     picked = (GameMapPrototype) args.Winner;
                     _chatManager.DispatchServerAnnouncement(
-                        Loc.GetString("ui-vote-map-win", ("winner", maps[picked])));
+                        Loc.GetString("ui-vote-map-win", ("winner", picked.MapName)));
                 }
 
                 _adminLogger.Add(LogType.Vote, LogImpact.Medium, $"Map vote finished: {picked.MapName}");
                 var ticker = _entityManager.EntitySysManager.GetEntitySystem<ServerGameTicker>();
                 if (ticker.CanUpdateMap())
                 {
-                    if (_gameMapManager.CheckMapExists(picked.ID))
+                    if (_gameMapManager.TrySelectMap(picked.ID))
                     {
-                        _gameMapManager.SelectMap(picked.ID);
                         ticker.UpdateInfoText();
                     }
                     else
                     {
-                        _chatManager.DispatchServerAnnouncement(Loc.GetString("ui-vote-map-invalid", ("winner", maps[picked])));
+                        _chatManager.DispatchServerAnnouncement(Loc.GetString("ui-vote-map-invalid", ("winner", picked.MapName)));
                     }
                 }
                 else

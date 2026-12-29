@@ -983,6 +983,7 @@
     maxScanRange: null
     scanDelay: 0
     silent: true
+    cancelOnDrop: false
   - type: CartridgeLoader
     notificationsEnabled: false
   - type: EntityTableContainerFill

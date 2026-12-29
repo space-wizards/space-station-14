@@ -16,10 +16,10 @@ namespace Content.Shared.Mech.Equipment.Components;
 public sealed partial class MechGrabberComponent : Component
 {
     /// <summary>
-    /// The change in energy after each grab.
+    /// The energy cost of each grab.
     /// </summary>
     [DataField, AutoNetworkedField]
-    public float GrabEnergyDelta = -30;
+    public float GrabEnergyCost = 30f;
 
     /// <summary>
     /// How long does it take to grab something?

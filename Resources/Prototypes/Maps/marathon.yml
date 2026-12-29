@@ -16,7 +16,7 @@
           emergencyShuttlePath: /Maps/Shuttles/emergency_rod.yml
         - type: StationJobs
           availableJobs:
-            # TOTAL: 65 job slots
+            # TOTAL: 66 job slots
             # Command (7)
             Captain: [ 1, 1 ]
             HeadOfPersonnel: [ 1, 1 ]
@@ -25,7 +25,7 @@
             ChiefEngineer: [ 1, 1 ]
             ResearchDirector: [ 1, 1 ]
             Quartermaster: [ 1, 1 ]
-            # Service (11)
+            # Service (12)
             Bartender: [ 0, 1 ]
             Botanist: [ 0, 2 ]
             Chef: [ 0, 2 ]
@@ -33,6 +33,7 @@
             Chaplain: [ 0, 1 ]
             Librarian: [ 0, 1 ]
             ServiceWorker: [ 0, 2 ]
+            Reporter: [ 0, 1 ]
             # Engineering (8)
             AtmosphericTechnician: [ 1, 2 ]
             StationEngineer: [ 2, 4 ]

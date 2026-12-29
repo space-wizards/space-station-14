@@ -99,7 +99,7 @@ public abstract partial class SharedIdCardSystem : EntitySystem
             return true;
 
         // check inventory slot?
-        if (_inventorySystem.TryGetSlotEntity(uid, "id", out var idUid) && TryGetIdCard(idUid.Value, out idCard))
+        if (TryGetIdCardFromInventorySlot(uid, out idCard))
             return true;
 
         return false;
@@ -123,6 +123,18 @@ public abstract partial class SharedIdCardSystem : EntitySystem
             idCard = (pda.ContainedId.Value, idCardComp);
             return true;
         }
+
+        idCard = default;
+        return false;
+    }
+
+    /// <summary>
+    /// Attempt to find an ID card in the inventory slot dedicated to it.
+    /// </summary>
+    public bool TryGetIdCardFromInventorySlot(EntityUid uid, [NotNullWhen(true)] out Entity<IdCardComponent>? idCard)
+    {
+        if (_inventorySystem.TryGetSlotEntity(uid, "id", out var idUid) && TryGetIdCard(idUid.Value, out idCard))
+            return true;
 
         idCard = default;
         return false;

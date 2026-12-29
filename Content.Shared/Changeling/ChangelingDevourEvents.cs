@@ -1,5 +1,6 @@
 using Content.Shared.Actions;
 using Content.Shared.DoAfter;
+using Robust.Shared.Audio;
 using Robust.Shared.Serialization;
 
 namespace Content.Shared.Changeling;
@@ -24,6 +25,12 @@ public sealed partial class ChangelingDevourWindupDoAfterEvent : SimpleDoAfterEv
     /// Whether the devour will break on damage.
     /// </summary>
     public bool BreakOnDamage = true;
+
+    /// <summary>
+    /// Override for the devour sound.
+    /// If null, will use default.
+    /// </summary>
+    public SoundSpecifier? DevourSound;
 }
 
 /// <summary>
@@ -57,4 +64,10 @@ public sealed partial class ChangelingDevourAttemptEvent : CancellableEntityEven
     /// Whether the devour will break on damage.
     /// </summary>
     public bool BreakOnDamage = true;
+
+    /// <summary>
+    /// Sound to override the devour sound with.
+    /// If null, will stay default.
+    /// </summary>
+    public SoundSpecifier? DevourSound;
 }

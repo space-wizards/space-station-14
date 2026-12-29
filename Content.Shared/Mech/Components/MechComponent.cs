@@ -1,6 +1,6 @@
-using Content.Shared.FixedPoint;
 using Content.Shared.Mech.Systems;
 using Content.Shared.Whitelist;
+using Robust.Shared.Audio;
 using Robust.Shared.Containers;
 using Robust.Shared.GameStates;
 
@@ -15,45 +15,16 @@ namespace Content.Shared.Mech.Components;
 public sealed partial class MechComponent : Component
 {
     /// <summary>
-    /// How much "health" the mech has left.
+    /// The current state of the mech.
     /// </summary>
-    [ViewVariables(VVAccess.ReadWrite), AutoNetworkedField]
-    public FixedPoint2 Integrity;
+    [ViewVariables, AutoNetworkedField]
+    public MechState State = MechState.Normal;
 
     /// <summary>
-    /// The maximum amount of damage the mech can take.
+    /// The sound to play when the mech breaks.
     /// </summary>
-    [DataField, AutoNetworkedField]
-    public FixedPoint2 MaxIntegrity = 250;
-
-    /// <summary>
-    /// How much energy the mech has.
-    /// Derived from the currently inserted battery.
-    /// </summary>
-    [ViewVariables(VVAccess.ReadWrite), AutoNetworkedField]
-    public FixedPoint2 Energy = 0;
-
-    /// <summary>
-    /// The maximum amount of energy the mech can have.
-    /// Derived from the currently inserted battery.
-    /// </summary>
-    [DataField, AutoNetworkedField]
-    public FixedPoint2 MaxEnergy = 0;
-
-    /// <summary>
-    /// The slot the battery is stored in.
-    /// </summary>
-    [ViewVariables]
-    public ContainerSlot BatterySlot = default!;
-
-    [ViewVariables]
-    public readonly string BatterySlotId = "mech-battery-slot";
-
-    /// <summary>
-    /// Whether the mech has been destroyed and is no longer pilotable.
-    /// </summary>
-    [ViewVariables(VVAccess.ReadWrite), AutoNetworkedField]
-    public bool Broken = false;
+    [DataField]
+    public SoundSpecifier? BrokenSound;
 
     /// <summary>
     /// The current selected equipment of the mech.
@@ -88,16 +59,6 @@ public sealed partial class MechComponent : Component
     /// </summary>
     [DataField]
     public float BatteryRemovalDelay = 2;
-
-    /// <summary>
-    /// Whether or not the mech is airtight.
-    /// </summary>
-    /// <remarks>
-    /// This needs to be redone
-    /// when mech internals are added
-    /// </remarks>
-    [DataField]
-    public bool Airtight;
 
     #region Visualizer States
     [DataField]
