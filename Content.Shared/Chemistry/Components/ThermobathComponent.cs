@@ -30,13 +30,13 @@ public sealed partial class ThermobathComponent : Component
     /// Maximum allowed target temperature.
     /// </summary>
     [DataField]
-    public float MaxTemperature = 573.15f; // 300 °C, taken from HUBER CC-308B datasheet
+    public float MaxTemperature = Atmospherics.T0C + 300f; // From the HUBER CC-308B datasheet
 
     /// <summary>
     /// Minimum allowed target temperature.
     /// </summary>
     [DataField]
-    public float MinTemperature = 253.15f; // -20 °C, taken from HUBER CC-308B datasheet
+    public float MinTemperature = Atmospherics.T0C - 20f; // From the HUBER CC-308B datasheet
 
     /// <summary>
     /// Heating power in watts.
