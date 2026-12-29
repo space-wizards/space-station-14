@@ -28,6 +28,8 @@ public sealed class DeviceNetworkTest : GameTest
   id: {DummyNetworkDevice}
   components:
     - type: DeviceNetwork
+      deviceNets:
+      - Private
       transmitFrequency: 100
       receiveFrequency: 100
 
@@ -36,7 +38,8 @@ public sealed class DeviceNetworkTest : GameTest
   id: {DummyWiredNetworkDevice}
   components:
     - type: DeviceNetwork
-      deviceNetId: Wired
+      deviceNets:
+      - Wired
       transmitFrequency: 0
       receiveFrequency: 0
     - type: WiredNetwork
@@ -49,7 +52,8 @@ public sealed class DeviceNetworkTest : GameTest
     - type: DeviceNetwork
       transmitFrequency: 100
       receiveFrequency: 100
-      deviceNetId: Wireless
+      deviceNets:
+      - Wireless
     - type: WirelessNetwork
       range: 100
 ";

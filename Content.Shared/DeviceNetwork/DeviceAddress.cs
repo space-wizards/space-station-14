@@ -1,5 +1,7 @@
 using Content.Shared.DeviceNetwork.Components;
+using Content.Shared.DeviceNetwork.Systems;
 using Robust.Shared.Serialization;
+using Robust.Shared.Utility;
 
 namespace Content.Shared.DeviceNetwork;
 
@@ -11,16 +13,6 @@ public readonly partial record struct DeviceAddress(int AddressId)
 {
     public static readonly DeviceAddress Invalid = new(0);
 
-    public static implicit operator int(DeviceAddress address)
-    {
-        return address.AddressId;
-    }
-
-    public static implicit operator DeviceAddress(int addressId)
-    {
-        return new DeviceAddress(addressId);
-    }
-
     public static implicit operator DeviceAddress(LocDeviceAddress address)
     {
         return address.AddressId;
@@ -31,21 +23,16 @@ public readonly partial record struct DeviceAddress(int AddressId)
         return AddressId != 0;
     }
 
-    /// <summary>
-    /// Converts the address into its HEX representation.
-    /// </summary>
-    /// <remarks>
-    /// Use this carefully, it's recommended to use <see cref="LocDeviceAddress"/> in general cases.
-    /// </remarks>
+    [Access(typeof(DeviceAddress))]
     public override string ToString()
     {
-        return $"{AddressId >> 16:X4}-{AddressId & 0xFFFF:X4}";
+        return AddressId.ToString(); // This is what's visible in VV
     }
 }
 
 /// <summary>
 /// A pair of a <see cref="DeviceAddress"/> and its locale prefix.
-/// This is enough to fully reconstruct a full string of this device.
+/// This is enough to fully reconstruct a full string of this device using <see cref="DeviceNetworkSystem"/>.
 /// </summary>
 [DataDefinition, Serializable, NetSerializable]
 public readonly partial struct LocDeviceAddress(DeviceAddress addressId, LocId? prefix) : IEquatable<DeviceAddress>, IEquatable<LocDeviceAddress>
@@ -71,10 +58,11 @@ public readonly partial struct LocDeviceAddress(DeviceAddress addressId, LocId? 
         return other != null && AddressId == other.Value.AddressId;
     }
 
+    [Access(typeof(LocDeviceAddress))]
     public override string ToString()
     {
-        var prefix = string.IsNullOrWhiteSpace(Prefix) ? null : Loc.GetString(Prefix);
-        return $"{prefix}{AddressId.ToString()}";
+        DebugTools.Assert($"Use {nameof(DeviceNetworkSystem.GetAddress)} method instead");
+        return AddressId.AddressId.ToString(); // We should return at least *something*
     }
 
     public bool Equals(LocDeviceAddress other)

@@ -24,16 +24,16 @@ public sealed partial class PumpControl : BoxContainer
     private FloatSpinBox _internalBound => CInternalBound;
     private Button _copySettings => CCopySettings;
 
-    public PumpControl(GasVentPumpData dataPayload, LocDeviceAddress address)
+    public PumpControl(GasVentPumpData dataPayload, string name, DeviceAddress addressId)
     {
         RobustXamlLoader.Load(this);
 
-        Name = address.ToString();
+        Name = name;
 
         _dataPayload = dataPayload;
-        _address = address.AddressId;
+        _address = addressId;
 
-        _addressLabel.Title = Loc.GetString("air-alarm-ui-atmos-net-device-label", ("address", $"{address}"));
+        _addressLabel.Title = Loc.GetString("air-alarm-ui-atmos-net-device-label", ("address", $"{name}"));
 
         _enabled.Pressed = dataPayload.Enabled;
         _enabled.OnToggled += _ =>

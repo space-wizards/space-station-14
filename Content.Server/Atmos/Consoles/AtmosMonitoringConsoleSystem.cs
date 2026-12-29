@@ -17,6 +17,7 @@ using System.Linq;
 using Content.Server.Atmos.EntitySystems;
 using Content.Shared.DeviceNetwork;
 using Content.Shared.DeviceNetwork.Components;
+using Content.Shared.DeviceNetwork.Systems;
 using Content.Shared.NodeContainer;
 
 namespace Content.Server.Atmos.Consoles;
@@ -26,6 +27,7 @@ public sealed partial class AtmosMonitoringConsoleSystem : SharedAtmosMonitoring
     [Dependency] private UserInterfaceSystem _userInterfaceSystem = default!;
     [Dependency] private SharedMapSystem _sharedMapSystem = default!;
     [Dependency] private IGameTiming _gameTiming = default!;
+    [Dependency] private DeviceNetworkSystem _device = default!;
 
     // Private variables
     // Note: this data does not need to be saved
@@ -210,7 +212,7 @@ public sealed partial class AtmosMonitoringConsoleSystem : SharedAtmosMonitoring
 
         // Otherwise use its base name and network address
         else if (TryComp<DeviceNetworkComponent>(uid, out var deviceNet))
-            address = DeviceLocalizationHelpers.GetAddressFromId(deviceNet);
+            address = _device.GetAddress((uid, deviceNet));
 
         // Entry for unpowered devices
         if (TryComp<ApcPowerReceiverComponent>(uid, out var apcPowerReceiver) && !apcPowerReceiver.Powered)

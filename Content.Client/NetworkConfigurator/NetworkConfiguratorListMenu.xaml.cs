@@ -19,7 +19,7 @@ public sealed partial class NetworkConfiguratorListMenu : FancyWindow
         };
     }
 
-    public void UpdateState(Dictionary<DeviceAddress, (LocId? AddressPrefix, string Name)> deviceList)
+    public void UpdateState(List<DeviceConfiguratorEntry> deviceList)
     {
         DeviceCountLabel.Text = Loc.GetString("network-configurator-ui-count-label", ("count", deviceList.Count));
         DeviceList.UpdateState(deviceList, true);

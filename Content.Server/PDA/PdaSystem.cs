@@ -10,8 +10,8 @@ using Content.Shared.Access.Components;
 using Content.Shared.AlertLevel;
 using Content.Shared.CartridgeLoader;
 using Content.Shared.Chat;
-using Content.Shared.DeviceNetwork;
 using Content.Shared.DeviceNetwork.Components;
+using Content.Shared.DeviceNetwork.Systems;
 using Content.Shared.Implants;
 using Content.Shared.Inventory;
 using Content.Shared.Light;
@@ -43,6 +43,7 @@ namespace Content.Server.PDA
         [Dependency] private ContainerSystem _containerSystem = default!;
         [Dependency] private IdCardSystem _idCard = default!;
         [Dependency] private IPrototypeManager _prototype = default!;
+        [Dependency] private DeviceNetworkSystem _device = default!;
 
         public override void Initialize()
         {
@@ -336,7 +337,7 @@ namespace Content.Server.PDA
 
             if (TryComp(uid, out DeviceNetworkComponent? deviceNetworkComponent))
             {
-                address = DeviceLocalizationHelpers.GetAddressFromId(deviceNetworkComponent);
+                address = _device.GetAddress((uid, deviceNetworkComponent));
             }
 
             return address;

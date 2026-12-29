@@ -53,7 +53,8 @@ entities:
       pos: -0.59375,0.0785262
     - type: DeviceNetwork
       transmitFrequencyId: ShuttleTimer
-      deviceNetId: Wireless
+      deviceNets:
+      - Wireless
       deviceLists: []
       configurators: []
     - type: MapGrid

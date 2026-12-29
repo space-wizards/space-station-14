@@ -28,7 +28,7 @@ public sealed partial class SensorInfo : BoxContainer
     private Dictionary<Gas, RichTextLabel> _gasLabels = new();
     private Button _copySettings => CCopySettings;
 
-    public SensorInfo(AtmosMonitorData dataPayload, LocDeviceAddress address)
+    public SensorInfo(AtmosMonitorData dataPayload, string name, LocDeviceAddress address)
     {
         IoCManager.InjectDependencies(this);
         var atmosphereSystem = _entMan.System<SharedAtmosphereSystem>();
@@ -37,7 +37,7 @@ public sealed partial class SensorInfo : BoxContainer
 
         _address = address;
 
-        SensorAddress.Title = Loc.GetString("air-alarm-ui-window-listing-title", ("address", _address), ("state", dataPayload.AlarmState));
+        SensorAddress.Title = Loc.GetString("air-alarm-ui-window-listing-title", ("address", name), ("state", dataPayload.AlarmState));
 
         AlarmStateLabel.SetMarkup(Loc.GetString("air-alarm-ui-window-alarm-state-indicator",
                     ("color", AirAlarmWindow.ColorForAlarm(dataPayload.AlarmState)),

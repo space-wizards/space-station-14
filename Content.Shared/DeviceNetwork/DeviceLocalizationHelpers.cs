@@ -1,5 +1,5 @@
-using Content.Shared.DeviceNetwork.Components;
-using Robust.Shared.Utility;
+using System.Linq;
+using Robust.Shared.Prototypes;
 
 namespace Content.Shared.DeviceNetwork;
 
@@ -20,41 +20,11 @@ public static class DeviceLocalizationHelpers
     }
 
     /// <summary>
-    /// Either returns the localized name representation of the corresponding <see cref="DeviceNetIdDefaults"/>
-    /// or converts the id to string
+    /// Gets the readable string from an array of device network prototype IDs,
+    /// represented by their names separated with commas.
     /// </summary>
-    public static string DeviceNetIdToLocalizedName(int? id, ILocalizationManager localeMan)
+    public static string GetDeviceNetIdString(ProtoId<DeviceNetworkPrototype>[] deviceNets, IPrototypeManager manager)
     {
-        if (id == null)
-            return string.Empty;
-
-        if (!Enum.IsDefined(typeof(DeviceNetIdDefaults), id))
-            return id.Value.ToString();
-
-        var result = ((DeviceNetIdDefaults) id).ToString();
-        var resultKebab = "device-net-id-" + CaseConversion.PascalToKebab(result);
-
-        return !localeMan.TryGetString(resultKebab, out var name) ? result : name;
-    }
-
-    /// <remarks>
-    /// The address gets converted into its HEX representation,
-    /// and a prefix is added in front if a prefix is specified.
-    /// </remarks>
-    public static string GetAddressFromId(DeviceAddress addressId, LocId? prefix)
-    {
-        return new LocDeviceAddress(addressId, prefix).ToString();
-    }
-
-    /// <summary>
-    /// Gets the readable device address from a <see cref="DeviceNetworkComponent"/>.
-    /// </summary>
-    /// <remarks>
-    /// The address gets converted into its HEX representation,
-    /// and a prefix is added in front if a prefix is specified.
-    /// </remarks>
-    public static string GetAddressFromId(DeviceNetworkComponent comp)
-    {
-        return GetAddressFromId(comp.Address, comp.Prefix);
+        return string.Join(", ", deviceNets.Select(id => Loc.GetString(manager.Index(id).Name)));
     }
 }

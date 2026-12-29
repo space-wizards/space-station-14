@@ -47,12 +47,6 @@ public sealed partial class SurveillanceCameraMapSystem : EntitySystem
         UpdateCameraMarker(ent);
     }
 
-    [SubscribeLocalEvent]
-    private void OnAddressChanged(Entity<SurveillanceCameraComponent> ent, ref DeviceAddressChangedEvent args)
-    {
-        UpdateCameraMarker(ent);
-    }
-
     public override void Update(float frameTime)
     {
         base.Update(frameTime);

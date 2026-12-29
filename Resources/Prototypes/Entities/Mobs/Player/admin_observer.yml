@@ -89,7 +89,9 @@
   - type: GeneralStationRecordConsole
     canDeleteEntries: true
   - type: DeviceNetwork
-    deviceNetId: Wireless
+    deviceNets:
+    - Wireless
+    - Global
     receiveFrequencyId: CrewMonitor
     transmitFrequencyId: ShuttleTimer
   - type: WirelessNetwork

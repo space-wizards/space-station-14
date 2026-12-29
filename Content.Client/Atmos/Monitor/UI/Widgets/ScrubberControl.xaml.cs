@@ -35,7 +35,7 @@ public sealed partial class ScrubberControl : BoxContainer
     private GridContainer _gases => CGasContainer;
     private Dictionary<Gas, Button> _gasControls = new();
 
-    public ScrubberControl(GasVentScrubberData dataPayload, LocDeviceAddress address)
+    public ScrubberControl(GasVentScrubberData dataPayload, string name, DeviceAddress address)
     {
 
         IoCManager.InjectDependencies(this);
@@ -43,10 +43,10 @@ public sealed partial class ScrubberControl : BoxContainer
 
         RobustXamlLoader.Load(this);
 
-        Name = address.ToString();
+        Name = name;
 
         _dataPayload = dataPayload;
-        _address = address.AddressId;
+        _address = address;
 
         _addressLabel.Title = Loc.GetString("air-alarm-ui-atmos-net-device-label", ("address", $"{address}"));
 

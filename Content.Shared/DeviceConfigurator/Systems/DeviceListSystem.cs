@@ -3,6 +3,7 @@ using Content.Shared.DeviceLinking;
 using Content.Shared.DeviceNetwork;
 using Content.Shared.DeviceNetwork.Components;
 using Content.Shared.DeviceNetwork.Events;
+using Content.Shared.DeviceNetwork.Systems;
 using JetBrains.Annotations;
 using Robust.Shared.Map.Events;
 using Robust.Shared.Utility;
@@ -12,6 +13,7 @@ namespace Content.Shared.DeviceConfigurator.Systems;
 public sealed partial class DeviceListSystem : EntitySystem
 {
     [Dependency] private NetworkConfiguratorSystem _configurator = default!;
+    [Dependency] private DeviceNetworkSystem _device = default!;
 
     [Dependency] private EntityQuery<LinkedDeviceNetworkComponent> _linkedDeviceQuery;
     [Dependency] private EntityQuery<DeviceNetworkComponent> _deviceNetworkQuery;
@@ -78,7 +80,7 @@ public sealed partial class DeviceListSystem : EntitySystem
                 continue;
 
             var address = MetaData(deviceUid).EntityLifeStage == EntityLifeStage.MapInitialized
-                ? DeviceLocalizationHelpers.GetAddressFromId(deviceNet)
+                ? _device.GetAddress((deviceUid, deviceNet))
                 : $"UID: {deviceUid.ToString()}";
 
             devices.Add(new LocDeviceAddress(deviceNet.Address, deviceNet.Prefix), (deviceUid, address));

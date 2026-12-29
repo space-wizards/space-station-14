@@ -10,17 +10,17 @@ public sealed partial class NetworkConfiguratorDeviceList : ScrollContainer
 {
     public event Action<DeviceAddress>? OnRemoveAddress;
 
-    public void UpdateState(Dictionary<DeviceAddress, (LocId? AddressPrefix, string Name)> devices, bool ui)
+    public void UpdateState(List<DeviceConfiguratorEntry> devices, bool ui)
     {
         DeviceList.RemoveAllChildren();
 
-        foreach (var (address, (addressPrefix, name)) in devices)
+        foreach (var entry in devices)
         {
-            DeviceList.AddChild(BuildDeviceListRow(new LocDeviceAddress(address, addressPrefix), name, ui));
+            DeviceList.AddChild(BuildDeviceListRow(entry, ui));
         }
     }
 
-    private BoxContainer BuildDeviceListRow(LocDeviceAddress fullAddress, string deviceName, bool ui)
+    private BoxContainer BuildDeviceListRow(DeviceConfiguratorEntry entry, bool ui)
     {
         var row = new BoxContainer()
         {
@@ -30,13 +30,13 @@ public sealed partial class NetworkConfiguratorDeviceList : ScrollContainer
 
         var name = new Label()
         {
-            Text = deviceName[..Math.Min(11, deviceName.Length)],
+            Text = entry.Name[..Math.Min(11, entry.Name.Length)],
             SetWidth = 84
         };
 
         var address = new Label()
         {
-            Text = fullAddress.ToString(),
+            Text = entry.AddressStr,
             HorizontalExpand = true,
             Align = Label.AlignMode.Center
         };
@@ -54,7 +54,7 @@ public sealed partial class NetworkConfiguratorDeviceList : ScrollContainer
         if (ui)
         {
             row.AddChild(removeButton);
-            removeButton.OnPressed += _ => OnRemoveAddress?.Invoke(fullAddress.AddressId);
+            removeButton.OnPressed += _ => OnRemoveAddress?.Invoke(entry.AddressId);
         }
 
         return row;
