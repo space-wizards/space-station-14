@@ -4,8 +4,8 @@
                       SetSize="700 430"
                       Resizable="False">
     <BoxContainer Orientation="Vertical" VerticalExpand="True">
-        <BoxContainer Name="MainContent" Orientation="Horizontal" VerticalExpand="True" Margin="5">
-            <BoxContainer Name="LeftPane" Orientation="Vertical" HorizontalExpand="True" SizeFlagsStretchRatio="1.5"
+        <BoxContainer Orientation="Horizontal" VerticalExpand="True" Margin="5">
+            <BoxContainer Orientation="Vertical" HorizontalExpand="True"
                           Margin="0 0 5 0">
                 <controls:StripeBack>
                     <Label Text="{Loc 'thermobath-menu-current-temperature'}"
@@ -70,7 +70,7 @@
             </BoxContainer>
             <controls:Separator StyleClasses="LowDivider" Orientation="Vertical" Margin="0 5" />
             <BoxContainer Orientation="Vertical" HorizontalExpand="True"
-                          SizeFlagsStretchRatio="1.5" Margin="5 3 0 0">
+                          Margin="5 3 0 0">
                 <PanelContainer StyleClasses="PanelDeep" Margin="0 0 0 5">
                     <Label Text="{Loc 'thermobath-menu-operation-mode'}"
                            StyleClasses="LabelHeading"
@@ -86,7 +86,6 @@
                                 Value="1"
                                 Page="0"
                                 Rounded="True"
-                                RoundingDecimals="0"
                                 HorizontalExpand="True"
                                 Margin="0 0 0 2" />
                         <BoxContainer Orientation="Horizontal" HorizontalExpand="True">
@@ -123,33 +122,21 @@
                                           VerticalAlignment="Center" Margin="5">
                                 <BoxContainer Orientation="Vertical" HorizontalAlignment="Center" Margin="8 0">
                                     <PanelContainer Name="CoolingIndicator" SetSize="10 10"
-                                                    HorizontalAlignment="Center" Margin="0 0 0 2">
-                                        <PanelContainer.PanelOverride>
-                                            <gfx:StyleBoxFlat BackgroundColor="#444444" />
-                                        </PanelContainer.PanelOverride>
-                                    </PanelContainer>
+                                                    HorizontalAlignment="Center" Margin="0 0 0 2" />
                                     <Label Text="{Loc 'thermobath-menu-status-cooling'}"
                                            HorizontalAlignment="Center"
                                            StyleClasses="FontSmall LabelWeak" />
                                 </BoxContainer>
                                 <BoxContainer Orientation="Vertical" HorizontalAlignment="Center" Margin="8 0">
                                     <PanelContainer Name="HeatingIndicator" SetSize="10 10"
-                                                    HorizontalAlignment="Center" Margin="0 0 0 2">
-                                        <PanelContainer.PanelOverride>
-                                            <gfx:StyleBoxFlat BackgroundColor="#444444" />
-                                        </PanelContainer.PanelOverride>
-                                    </PanelContainer>
+                                                    HorizontalAlignment="Center" Margin="0 0 0 2" />
                                     <Label Text="{Loc 'thermobath-menu-status-heating'}"
                                            HorizontalAlignment="Center"
                                            StyleClasses="FontSmall LabelWeak" />
                                 </BoxContainer>
                                 <BoxContainer Orientation="Vertical" HorizontalAlignment="Center" Margin="8 0">
                                     <PanelContainer Name="PowerIndicator" SetSize="10 10"
-                                                    HorizontalAlignment="Center" Margin="0 0 0 2">
-                                        <PanelContainer.PanelOverride>
-                                            <gfx:StyleBoxFlat BackgroundColor="#444444" />
-                                        </PanelContainer.PanelOverride>
-                                    </PanelContainer>
+                                                    HorizontalAlignment="Center" Margin="0 0 0 2" />
                                     <Label Text="{Loc 'thermobath-menu-status-power'}"
                                            HorizontalAlignment="Center"
                                            StyleClasses="FontSmall LabelWeak" />
@@ -179,7 +166,7 @@
                                          CanShrink="True"
                                          Margin="4"
                                          Stretch="KeepAspectCentered" />
-                            <TextureRect />
+                            <Control />
                             <TextureRect TexturePath="/Textures/Interface/Nano/gear.svg.192dpi.png"
                                          SetSize="14 14"
                                          CanShrink="True"

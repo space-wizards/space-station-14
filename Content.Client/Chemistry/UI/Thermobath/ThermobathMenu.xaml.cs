@@ -123,6 +123,6 @@ public sealed partial class ThermobathMenu : FancyWindow
 
     private static void SetIndicator(PanelContainer indicator, bool active, Color color)
     {
-        ((StyleBoxFlat) indicator.PanelOverride!).BackgroundColor = active ? color : DisabledColor;
+        indicator.PanelOverride = new StyleBoxFlat(active ? color : DisabledColor);
     }
 }
