@@ -48,7 +48,7 @@ public sealed class DamageAllPrototypesTest : GameTest
 
                     foreach (var type in SProtoMan.EnumeratePrototypes<DamageTypePrototype>())
                     {
-                        if (!_damageableSystem.CanBeDamagedBy(entity, type, "Injurable"))
+                        if (!_damageableSystem.CanBeDamagedBy(entity, type, ["Injurable"]))
                             continue;
 
                         canBeDamaged = true;
