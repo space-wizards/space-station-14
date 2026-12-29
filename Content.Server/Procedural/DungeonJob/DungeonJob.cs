@@ -117,11 +117,13 @@ public sealed partial class DungeonJob : Job<List<Dungeon>>
         List<Dungeon>? existing = null)
     {
         var dungeons = new List<Dungeon>();
+        var existingCount = 0;
 
         // Don't pass dungeons back up the "stack". They are ref types though it's a caller problem if they start trying to mutate it.
         if (existing != null)
         {
             dungeons.AddRange(existing);
+            existingCount = existing.Count;
         }
 
         var count = random.Next(config.MinCount, config.MaxCount + 1);
@@ -151,7 +153,7 @@ public sealed partial class DungeonJob : Job<List<Dungeon>>
             }
         }
 
-        return dungeons;
+        return dungeons.GetRange(existingCount, dungeons.Count - existingCount);
     }
 
     protected override async Task<List<Dungeon>?> Process()
