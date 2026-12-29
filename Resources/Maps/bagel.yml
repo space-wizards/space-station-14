@@ -1,11 +1,11 @@
 meta:
   format: 7
   category: Map
-  engineVersion: 299.0.0
+  engineVersion: 299.3.0
   forkId: ""
   forkVersion: ""
-  time: 12/16/2026 18:56:26
-  entityCount: 26386
+  time: 12/29/2026 15:13:36
+  entityCount: 26381
 maps:
 - 943
 grids:
@@ -13,6 +13,11 @@ grids:
 - 7536
 orphans: []
 nullspace:
+- 23454
+- 26312
+- 26313
+- 26314
+- 26315
 - 26316
 - 26317
 - 26318
@@ -79,11 +84,6 @@ nullspace:
 - 26379
 - 26380
 - 26381
-- 26382
-- 26383
-- 26384
-- 26385
-- 26386
 tilemap:
   0: Space
   1: FloorArcadeBlue
@@ -163,6 +163,11 @@ entities:
     - type: Broadphase
     - type: ChunkContainer
       chunkEntities:
+      - 23454
+      - 26312
+      - 26313
+      - 26314
+      - 26315
       - 26316
       - 26317
       - 26318
@@ -227,11 +232,6 @@ entities:
       - 26377
       - 26378
       - 26379
-      - 26380
-      - 26381
-      - 26382
-      - 26383
-      - 26384
     - type: ExplosionAirtightGrid
     - type: Fixtures
       fixtures: {}
@@ -3513,8 +3513,8 @@ entities:
     - type: Broadphase
     - type: ChunkContainer
       chunkEntities:
-      - 26385
-      - 26386
+      - 26380
+      - 26381
     - type: ExplosionAirtightGrid
     - type: Fixtures
       fixtures: {}
@@ -48802,26 +48802,6 @@ entities:
     - type: Transform
       parent: 60
       pos: 52.5,-44.5
-  - uid: 26312
-    components:
-    - type: Transform
-      parent: 60
-      pos: 7.5,-21.5
-  - uid: 26313
-    components:
-    - type: Transform
-      parent: 60
-      pos: 7.5,-20.5
-  - uid: 26314
-    components:
-    - type: Transform
-      parent: 60
-      pos: 8.5,-21.5
-  - uid: 26315
-    components:
-    - type: Transform
-      parent: 60
-      pos: 8.5,-20.5
 - proto: CarpetOrange
   entities:
   - uid: 1071
@@ -57432,7 +57412,7 @@ entities:
       pos: 34.480053,51.56334
 - proto: ChunkEntity
   entities:
-  - uid: 26316
+  - uid: 23454
     components:
     - type: ChunkEntity
       root: 60
@@ -57625,7 +57605,7 @@ entities:
             cleanable: True
           decals:
             6488: -8.215054,-20.979568
-  - uid: 26317
+  - uid: 26312
     components:
     - type: ChunkEntity
       root: 60
@@ -57848,7 +57828,7 @@ entities:
             3697: 13,-27
             3698: 14,-27
             3699: 15,-27
-  - uid: 26318
+  - uid: 26313
     components:
     - type: ChunkEntity
       root: 60
@@ -57990,7 +57970,7 @@ entities:
             color: '#A46106FF'
           decals:
             3499: 26,-41
-  - uid: 26319
+  - uid: 26314
     components:
     - type: ChunkEntity
       root: 60
@@ -58408,7 +58388,7 @@ entities:
             cleanable: True
           decals:
             2899: 35,-29
-  - uid: 26320
+  - uid: 26315
     components:
     - type: ChunkEntity
       root: 60
@@ -58567,7 +58547,7 @@ entities:
             3181: 40.159973,-45.371067
             3182: 39.909973,-44.996067
             3183: 40.191223,-44.621067
-  - uid: 26321
+  - uid: 26316
     components:
     - type: ChunkEntity
       root: 60
@@ -58684,7 +58664,7 @@ entities:
             cleanable: True
           decals:
             609: 19,-8
-  - uid: 26322
+  - uid: 26317
     components:
     - type: ChunkEntity
       root: 60
@@ -58901,7 +58881,7 @@ entities:
             cleanable: True
           decals:
             2401: 32.02958,-5.0098457
-  - uid: 26323
+  - uid: 26318
     components:
     - type: ChunkEntity
       root: 60
@@ -59276,7 +59256,7 @@ entities:
             color: '#FFFFFFFF'
           decals:
             811: -42,8
-  - uid: 26324
+  - uid: 26319
     components:
     - type: ChunkEntity
       root: 60
@@ -59556,7 +59536,7 @@ entities:
             5363: -11,14
             5364: -10,14
             5365: -9,14
-  - uid: 26325
+  - uid: 26320
     components:
     - type: ChunkEntity
       root: 60
@@ -59856,7 +59836,7 @@ entities:
             571: 24,15
             572: 23,15
             573: 22,15
-  - uid: 26326
+  - uid: 26321
     components:
     - type: ChunkEntity
       root: 60
@@ -60104,7 +60084,7 @@ entities:
           decals:
             3650: 13,20
             3651: 12,20
-  - uid: 26327
+  - uid: 26322
     components:
     - type: ChunkEntity
       root: 60
@@ -60444,7 +60424,7 @@ entities:
             color: '#FFFFFFFF'
           decals:
             1762: 15,6
-  - uid: 26328
+  - uid: 26323
     components:
     - type: ChunkEntity
       root: 60
@@ -60625,7 +60605,7 @@ entities:
             cleanable: True
           decals:
             2698: 9.979055,-45.00161
-  - uid: 26329
+  - uid: 26324
     components:
     - type: ChunkEntity
       root: 60
@@ -60780,7 +60760,7 @@ entities:
             3703: 19,-27
             3704: 20,-27
             3705: 21,-27
-  - uid: 26330
+  - uid: 26325
     components:
     - type: ChunkEntity
       root: 60
@@ -60902,7 +60882,7 @@ entities:
             cleanable: True
           decals:
             2617: -10.991777,-32.08159
-  - uid: 26331
+  - uid: 26326
     components:
     - type: ChunkEntity
       root: 60
@@ -60960,7 +60940,7 @@ entities:
             cleanable: True
           decals:
             138: -45,-35
-  - uid: 26332
+  - uid: 26327
     components:
     - type: ChunkEntity
       root: 60
@@ -61005,7 +60985,7 @@ entities:
             cleanable: True
           decals:
             2415: -49,-31
-  - uid: 26333
+  - uid: 26328
     components:
     - type: ChunkEntity
       root: 60
@@ -61309,7 +61289,7 @@ entities:
           decals:
             2046: -47,-16
             2047: -46,-16
-  - uid: 26334
+  - uid: 26329
     components:
     - type: ChunkEntity
       root: 60
@@ -61472,7 +61452,7 @@ entities:
             cleanable: True
           decals:
             2505: -45.397133,-31.934364
-  - uid: 26335
+  - uid: 26330
     components:
     - type: ChunkEntity
       root: 60
@@ -61774,7 +61754,7 @@ entities:
             776: -23,19
             777: -23,20
             778: -23,21
-  - uid: 26336
+  - uid: 26331
     components:
     - type: ChunkEntity
       root: 60
@@ -62141,7 +62121,7 @@ entities:
             5360: -7,16
             5361: -7,17
             5362: -7,18
-  - uid: 26337
+  - uid: 26332
     components:
     - type: ChunkEntity
       root: 60
@@ -62239,7 +62219,7 @@ entities:
             color: '#FFFFFFFF'
           decals:
             2995: -41,25
-  - uid: 26338
+  - uid: 26333
     components:
     - type: ChunkEntity
       root: 60
@@ -62315,7 +62295,7 @@ entities:
             color: '#3EB38896'
           decals:
             3959: -62.042515,28.021345
-  - uid: 26339
+  - uid: 26334
     components:
     - type: ChunkEntity
       root: 60
@@ -62432,7 +62412,7 @@ entities:
             2474: 51.849873,-9.726813
             2475: 52.084248,-9.383063
             2476: 51.849873,-9.070563
-  - uid: 26340
+  - uid: 26335
     components:
     - type: ChunkEntity
       root: 60
@@ -62646,7 +62626,7 @@ entities:
             angle: 1.5707963267948966 rad
           decals:
             565: 56,10
-  - uid: 26341
+  - uid: 26336
     components:
     - type: ChunkEntity
       root: 60
@@ -62932,7 +62912,7 @@ entities:
             2886: 43,12
             2887: 44,12
             2888: 45,12
-  - uid: 26342
+  - uid: 26337
     components:
     - type: ChunkEntity
       root: 60
@@ -63123,7 +63103,7 @@ entities:
             color: '#FFFFFFFF'
           decals:
             3584: -15,-52
-  - uid: 26343
+  - uid: 26338
     components:
     - type: ChunkEntity
       root: 60
@@ -63165,7 +63145,7 @@ entities:
             1051: -20,-56
             1052: -20,-55
             1053: -20,-54
-  - uid: 26344
+  - uid: 26339
     components:
     - type: ChunkEntity
       root: 60
@@ -63310,7 +63290,7 @@ entities:
             3542: 5,-56
             3543: 5,-55
             3544: 5,-54
-  - uid: 26345
+  - uid: 26340
     components:
     - type: ChunkEntity
       root: 60
@@ -63516,7 +63496,7 @@ entities:
             color: '#FFFFFFFF'
           decals:
             1048: -1,-78
-  - uid: 26346
+  - uid: 26341
     components:
     - type: ChunkEntity
       root: 60
@@ -63705,7 +63685,7 @@ entities:
           decals:
             1046: 0,-78
             1047: 1,-78
-  - uid: 26347
+  - uid: 26342
     components:
     - type: ChunkEntity
       root: 60
@@ -63897,7 +63877,7 @@ entities:
             4245: 19,23
             4246: 19,24
             4292: 19,25
-  - uid: 26348
+  - uid: 26343
     components:
     - type: ChunkEntity
       root: 60
@@ -64176,7 +64156,7 @@ entities:
             cleanable: True
           decals:
             2471: 36.93115,20.930944
-  - uid: 26349
+  - uid: 26344
     components:
     - type: ChunkEntity
       root: 60
@@ -64394,7 +64374,7 @@ entities:
             4251: 53,27
             4252: 54,27
             4253: 55,27
-  - uid: 26350
+  - uid: 26345
     components:
     - type: ChunkEntity
       root: 60
@@ -64578,7 +64558,7 @@ entities:
             435: -11,36
             436: -12,36
             437: -13,36
-  - uid: 26351
+  - uid: 26346
     components:
     - type: ChunkEntity
       root: 60
@@ -64650,7 +64630,7 @@ entities:
             color: '#FFFFFFFF'
           decals:
             2: 48,-33
-  - uid: 26352
+  - uid: 26347
     components:
     - type: ChunkEntity
       root: 60
@@ -64697,7 +64677,7 @@ entities:
             cleanable: True
           decals:
             2504: -51.97618,-34.20235
-  - uid: 26353
+  - uid: 26348
     components:
     - type: ChunkEntity
       root: 60
@@ -64795,7 +64775,7 @@ entities:
             4399: 36,41
             4400: 36,42
             4401: 36,43
-  - uid: 26354
+  - uid: 26349
     components:
     - type: ChunkEntity
       root: 60
@@ -64896,7 +64876,7 @@ entities:
             4390: 56,41
             4391: 56,42
             4392: 56,43
-  - uid: 26355
+  - uid: 26350
     components:
     - type: ChunkEntity
       root: 60
@@ -64936,7 +64916,7 @@ entities:
           decals:
             4473: 56,49
             4474: 56,50
-  - uid: 26356
+  - uid: 26351
     components:
     - type: ChunkEntity
       root: 60
@@ -65141,7 +65121,7 @@ entities:
             1536: -58,2
             1537: -59,2
             1538: -60,2
-  - uid: 26357
+  - uid: 26352
     components:
     - type: ChunkEntity
       root: 60
@@ -65163,7 +65143,7 @@ entities:
             3287: -40,40
             3288: -40,42
             3289: -40,44
-  - uid: 26358
+  - uid: 26353
     components:
     - type: ChunkEntity
       root: 60
@@ -65326,7 +65306,7 @@ entities:
             445: -21,36
             446: -22,36
             447: -23,36
-  - uid: 26359
+  - uid: 26354
     components:
     - type: ChunkEntity
       root: 60
@@ -65547,7 +65527,7 @@ entities:
           decals:
             7200: -31,-9
             7201: -31,-8
-  - uid: 26360
+  - uid: 26355
     components:
     - type: ChunkEntity
       root: 60
@@ -65596,7 +65576,7 @@ entities:
             745: -62,40
             746: -63,40
             747: -64,40
-  - uid: 26361
+  - uid: 26356
     components:
     - type: ChunkEntity
       root: 60
@@ -65747,7 +65727,7 @@ entities:
             5490: 6,42
             5512: 0,42
             5513: 1,42
-  - uid: 26362
+  - uid: 26357
     components:
     - type: ChunkEntity
       root: 60
@@ -65992,7 +65972,7 @@ entities:
             825: -26,-28
             826: -27,-28
             2024: -23,-28
-  - uid: 26363
+  - uid: 26358
     components:
     - type: ChunkEntity
       root: 60
@@ -66013,7 +65993,7 @@ entities:
             color: '#8800FFFF'
           decals:
             5632: 7,49
-  - uid: 26364
+  - uid: 26359
     components:
     - type: ChunkEntity
       root: 60
@@ -66052,7 +66032,7 @@ entities:
             color: '#FFFFFFFF'
           decals:
             7244: -16,49
-  - uid: 26365
+  - uid: 26360
     components:
     - type: ChunkEntity
       root: 60
@@ -66209,7 +66189,7 @@ entities:
             color: '#FFFFFFFF'
           decals:
             794: -6,-5
-  - uid: 26366
+  - uid: 26361
     components:
     - type: ChunkEntity
       root: 60
@@ -66315,7 +66295,7 @@ entities:
           decals:
             3878: -112,30
             3879: -111,30
-  - uid: 26367
+  - uid: 26362
     components:
     - type: ChunkEntity
       root: 60
@@ -66382,7 +66362,7 @@ entities:
             color: '#FFFFFFFF'
           decals:
             3877: -113,30
-  - uid: 26368
+  - uid: 26363
     components:
     - type: ChunkEntity
       root: 60
@@ -66523,7 +66503,7 @@ entities:
             cleanable: True
           decals:
             3875: -62.06539,-6.96041
-  - uid: 26369
+  - uid: 26364
     components:
     - type: ChunkEntity
       root: 60
@@ -66651,7 +66631,7 @@ entities:
             2340: 3,-8
             2341: 3,-7
             2342: 3,-6
-  - uid: 26370
+  - uid: 26365
     components:
     - type: ChunkEntity
       root: 60
@@ -66819,7 +66799,7 @@ entities:
             angle: 3.141592653589793 rad
           decals:
             3: 48,-32
-  - uid: 26371
+  - uid: 26366
     components:
     - type: ChunkEntity
       root: 60
@@ -66923,7 +66903,7 @@ entities:
             angle: -1.5707963267948966 rad
           decals:
             624: -72,19
-  - uid: 26372
+  - uid: 26367
     components:
     - type: ChunkEntity
       root: 60
@@ -67133,7 +67113,7 @@ entities:
             cleanable: True
           decals:
             5823: -21,5
-  - uid: 26373
+  - uid: 26368
     components:
     - type: ChunkEntity
       root: 60
@@ -67173,7 +67153,7 @@ entities:
             735: -119,15
             736: -120,15
             737: -121,15
-  - uid: 26374
+  - uid: 26369
     components:
     - type: ChunkEntity
       root: 60
@@ -67204,7 +67184,7 @@ entities:
             color: '#FFFFFFFF'
           decals:
             2958: -109,13
-  - uid: 26375
+  - uid: 26370
     components:
     - type: ChunkEntity
       root: 60
@@ -67275,7 +67255,7 @@ entities:
             color: '#FFFFFFFF'
           decals:
             5727: -95,17
-  - uid: 26376
+  - uid: 26371
     components:
     - type: ChunkEntity
       root: 60
@@ -67310,7 +67290,7 @@ entities:
             color: '#FFFFFFFF'
           decals:
             7243: -17,49
-  - uid: 26377
+  - uid: 26372
     components:
     - type: ChunkEntity
       root: 60
@@ -67337,7 +67317,7 @@ entities:
             53: 17,-51
             54: 17,-51
             2771: 22,-49
-  - uid: 26378
+  - uid: 26373
     components:
     - type: ChunkEntity
       root: 60
@@ -67371,7 +67351,7 @@ entities:
             color: '#D4D4D428'
           decals:
             1656: -30,-36
-  - uid: 26379
+  - uid: 26374
     components:
     - type: ChunkEntity
       root: 60
@@ -67397,7 +67377,7 @@ entities:
             cleanable: True
           decals:
             1665: 32,-54
-  - uid: 26380
+  - uid: 26375
     components:
     - type: ChunkEntity
       root: 60
@@ -67471,7 +67451,7 @@ entities:
             cleanable: True
           decals:
             2759: -64,51
-  - uid: 26381
+  - uid: 26376
     components:
     - type: ChunkEntity
       root: 60
@@ -67505,7 +67485,7 @@ entities:
           decals:
             4465: 36,49
             4466: 36,50
-  - uid: 26382
+  - uid: 26377
     components:
     - type: ChunkEntity
       root: 60
@@ -67527,7 +67507,7 @@ entities:
             cleanable: True
           decals:
             2692: -66.02228,7.9843655
-  - uid: 26383
+  - uid: 26378
     components:
     - type: ChunkEntity
       root: 60
@@ -67584,7 +67564,7 @@ entities:
             0: -37,56
             12: -37,57
             13: -37,58
-  - uid: 26384
+  - uid: 26379
     components:
     - type: ChunkEntity
       root: 60
@@ -67607,7 +67587,7 @@ entities:
             color: '#EFB34196'
           decals:
             4: -65,58
-  - uid: 26385
+  - uid: 26380
     components:
     - type: ChunkEntity
       root: 7536
@@ -67659,7 +67639,7 @@ entities:
             color: '#FFFFFFFF'
           decals:
             3: -1,-3
-  - uid: 26386
+  - uid: 26381
     components:
     - type: ChunkEntity
       root: 7536
@@ -81676,13 +81656,6 @@ entities:
     - type: Transform
       parent: 60
       pos: -65.522354,23.506481
-- proto: FloraTreeChristmas02
-  entities:
-  - uid: 23454
-    components:
-    - type: Transform
-      parent: 60
-      pos: 7.9489484,-21.678068
 - proto: FoamCutlass
   entities:
   - uid: 3147
