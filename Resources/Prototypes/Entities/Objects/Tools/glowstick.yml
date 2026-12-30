@@ -49,14 +49,14 @@
     - !type:FadeBehaviour # fade out energy as it burns out
       id: fade_out
       interpolate: Linear
-      maxDuration: 20 # 300.0
+      maxDuration: 20
       startValue: 3.0
       endValue: 0.2
       property: Energy
     - !type:FadeBehaviour # fade out radius as it burns out
       id: fade_out
       interpolate: Linear
-      maxDuration: 20 # 300.0
+      maxDuration: 20
       startValue: 5.0
       endValue: 1.5
   - type: Tag

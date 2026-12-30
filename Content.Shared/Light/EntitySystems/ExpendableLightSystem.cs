@@ -32,7 +32,7 @@ public sealed partial class ExpendableLightSystem : EntitySystem
     [Dependency] private EntityQuery<StackComponent> _stackQuery;
     [Dependency] private EntityQuery<AppearanceComponent> _appearanceQuery;
     [Dependency] private EntityQuery<ExpendableLightComponent> _expendableQuery;
-    HashSet<Entity<ExpendableLightComponent>> _lights = new();
+
     private static readonly ProtoId<TagPrototype> TrashTag = "Trash";
 
     /// <summary>

@@ -144,16 +144,6 @@ public sealed partial class ExpendableLightComponent : Component
     /// </summary>
     [DataField]
     public int MaxLightsRange = 5;
-
-    /// <summary>
-    /// When to check for other lights in proximity
-    /// </summary>
-    [DataField]
-    public TimeSpan ProximityDuration = TimeSpan.FromSeconds(5);
-
-    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer))]
-    [AutoPausedField, AutoNetworkedField]
-    public TimeSpan ProximityCheck;
 }
 
 /// <summary>
