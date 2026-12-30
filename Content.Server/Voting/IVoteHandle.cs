@@ -71,6 +71,13 @@ namespace Content.Server.Voting
         bool IsValidOption(int optionId);
 
         /// <summary>
+        /// Check whether a player is eligible to vote in this vote.
+        /// </summary>
+        /// <param name="session">The player session to check.</param>
+        /// <returns>True if the player is eligible, false otherwise.</returns>
+        bool IsEligible(ICommonSession session);
+
+        /// <summary>
         /// Cast a vote for a specific player.
         /// </summary>
         /// <param name="session">The player session to vote for.</param>

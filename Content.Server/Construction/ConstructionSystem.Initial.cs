@@ -206,6 +206,7 @@ namespace Content.Server.Construction
                         break;
 
                     case ArbitraryInsertConstructionGraphStep arbitraryStep:
+                        var toFind = arbitraryStep.Amount;
                         foreach (var entity in new HashSet<EntityUid>(EnumerateNearby(user)))
                         {
                             if (!arbitraryStep.EntityValid(entity, EntityManager, Factory))
@@ -228,8 +229,12 @@ namespace Content.Server.Construction
                             else if (!_container.Insert(entity, GetContainer(arbitraryStep.Store)))
                                 continue;
 
-                            handled = true;
                             used.Add(entity);
+                            toFind--;
+                            if (toFind > 0)
+                                continue;
+
+                            handled = true;
                             break;
                         }
 
@@ -455,6 +460,12 @@ namespace Content.Server.Construction
 
             var location = GetCoordinates(ev.Location);
 
+            if (!location.IsValid(EntityManager) || !double.IsFinite(ev.Angle.Theta))
+            {
+                Cleanup();
+                return;
+            }
+
             foreach (var condition in constructionPrototype.Conditions)
             {
                 if (!condition.Condition(user, location, ev.Angle.GetCardinalDir()))
@@ -530,7 +541,7 @@ namespace Content.Server.Construction
                     constructionGraph,
                     edge,
                     targetNode,
-                    GetCoordinates(ev.Location),
+                    location,
                     constructionPrototype.CanRotate ? ev.Angle : Angle.Zero) is not {Valid: true} structure)
             {
                 Cleanup();

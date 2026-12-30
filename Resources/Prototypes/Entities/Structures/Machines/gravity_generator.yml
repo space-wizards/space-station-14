@@ -101,6 +101,12 @@
       map: ["enum.GravityGeneratorVisualLayers.Core"]
       scale: "0.4,0.4"
       offset: "0,0.2"
+  - type: AmbientSound
+    enabled: false
+    volume: -12
+    range: 3
+    sound:
+      path: /Audio/Ambience/Objects/gravity_gen_hum.ogg
   - type: Fixtures
     fixtures:
       fix1:

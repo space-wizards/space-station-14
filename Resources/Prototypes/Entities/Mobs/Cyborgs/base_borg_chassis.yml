@@ -34,7 +34,7 @@
     baseWalkSpeed : 2.5
     baseSprintSpeed : 4.5
   - type: Sprite
-    sprite: Mobs/Silicon/chassis.rsi
+    sprite: Mobs/Silicon/Chassis/robot.rsi
   - type: RotationVisuals
     horizontalRotation: 90
   - type: MobState
@@ -142,7 +142,7 @@
     speechSounds: Borg
   - type: Vocal
     emoteSounds: UnisexSilicon
-    wilhelmProbability: 0
+    specialScreamProbability: 0
   - type: DamagedSiliconAccent
   - type: UnblockableSpeech
   - type: FootstepModifier
@@ -371,6 +371,11 @@
   parent: BaseBorgChassis
   abstract: true
   components:
+  - type: InteractionPopup
+    interactSuccessString: petting-success-derelict-cyborg
+    interactFailureString: petting-failure-derelict-cyborg
+    interactSuccessSound:
+      path: /Audio/Ambience/Objects/periodic_beep.ogg
   - type: NpcFactionMember
     factions:
     - NanoTrasen #The seemingly best fit. It was a regular NT cyborg once, after all.
@@ -390,6 +395,11 @@
   components:
   - type: BorgChassis
     selfProvider: true
+  - type: InteractionPopup
+    interactSuccessString: petting-success-derelict-cyborg
+    interactFailureString: petting-failure-derelict-cyborg
+    interactSuccessSound:
+      path: /Audio/Ambience/Objects/periodic_beep.ogg
   - type: SiliconLawProvider
     laws: SyndicateStatic #Non-subverted version so they can still be changed
   - type: StartIonStormed #The chassis and the brain will have different ion storm laws, this is intended, since it can be the provider too
@@ -442,8 +452,6 @@
     - NamesXenoborg
   - type: NameIdentifier
     group: Xenoborg
-  - type: Sprite
-    sprite: Mobs/Silicon/chassis.rsi
   - type: MobThresholds
     thresholds: # slightly tankier than a normal borg
       0: Alive
@@ -479,7 +487,7 @@
     - Laugh
   - type: Vocal
     emoteSounds: UnisexSiliconXenoborg
-    wilhelmProbability: 0
+    specialScreamProbability: 0
   - type: DamagedSiliconAccent
   - type: UnblockableSpeech
   - type: FootstepModifier

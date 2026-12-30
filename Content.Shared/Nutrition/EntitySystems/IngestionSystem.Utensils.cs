@@ -67,7 +67,7 @@ public sealed partial class IngestionSystem
             return;
 
         _audio.PlayPredicted(entity.Comp.BreakSound, userUid, userUid, AudioParams.Default.WithVolume(-2f));
-        PredictedDel(entity.Owner);
+        Del(entity.Owner);
     }
 
     /// <summary>

@@ -52,7 +52,7 @@ Place wheat in a grinder (with a beaker placed inside) and grind it up!
 Ask Botany for what you need, without a botanist, you may need to grow more plants yourself.
 <Box>
 <GuideEntityEmbed Entity="SignHydro1" Caption=" "/>
-<GuideEntityEmbed Entity="hydroponicsTray"/>
+<GuideEntityEmbed Entity="HydroponicsTray"/>
 <GuideEntityEmbed Entity="WheatBushel"/>
 </Box>
 ## Gathering Milk:
@@ -71,5 +71,13 @@ Monkeys, however, (and other humanoids), need to be dragged onto a meatspike to 
 <GuideEntityEmbed Entity="KitchenKnife"/>
 <GuideEntityEmbed Entity="MobMonkey"/>
 <GuideEntityEmbed Entity="FoodMeat"/>
+</Box>
+## Microwave Manual:
+Put all the ingredients into the microwave separately and set the cooking time.
+<Box>
+<GuideEntityEmbed Entity="KitchenMicrowave"/>
+<GuideEntityEmbed Entity="ReagentContainerSalt"/>
+<GuideEntityEmbed Entity="FoodCarrot"/>
+<GuideEntityEmbed Entity="FoodMealFriesCarrot"/>
 </Box>
 </Document>

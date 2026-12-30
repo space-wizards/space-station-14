@@ -129,7 +129,8 @@ public abstract partial class SharedHandsSystem
         if (!Resolve(ent, ref ent.Comp, false))
             return false;
 
-        TryDrop(ent, hand, checkActionBlocker: checkActionBlocker);
+        if (!HandIsEmpty(ent, hand) && !TryDrop(ent, hand, checkActionBlocker: checkActionBlocker))
+            return false;
 
         return TryPickup(ent, entity, hand, checkActionBlocker, animate: animate, handsComp: handsComp, item: item);
     }
@@ -283,6 +284,8 @@ public abstract partial class SharedHandsSystem
         if (handContainer.ContainedEntities.FirstOrNull() != null)
             return;
 
+        ContainerSystem.TryGetContainingContainer((entity, null, null), out var oldContainer);
+
         if (!ContainerSystem.Insert(entity, handContainer))
         {
             Log.Error($"Failed to insert {ToPrettyString(entity)} into users hand container when picking up. User: {ToPrettyString(uid)}. Hand: {hand}.");
@@ -292,7 +295,12 @@ public abstract partial class SharedHandsSystem
         _interactionSystem.DoContactInteraction(uid, entity); //Possibly fires twice if manually picked up via interacting with the object
 
         if (log)
-            _adminLogger.Add(LogType.Pickup, LogImpact.Low, $"{ToPrettyString(uid):user} picked up {ToPrettyString(entity):entity}");
+        {
+            if (oldContainer != null && oldContainer.Owner != uid)
+                _adminLogger.Add(LogType.Pickup, LogImpact.Low, $"{ToPrettyString(uid):user} picked up {ToPrettyString(entity):entity} from {ToPrettyString(oldContainer.Owner):container}");
+            else
+                _adminLogger.Add(LogType.Pickup, LogImpact.Low, $"{ToPrettyString(uid):user} picked up {ToPrettyString(entity):entity}");
+        }
 
         Dirty(uid, hands);
 

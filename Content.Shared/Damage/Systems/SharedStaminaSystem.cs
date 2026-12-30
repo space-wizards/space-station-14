@@ -8,6 +8,7 @@ using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Events;
 using Content.Shared.Database;
 using Content.Shared.Effects;
+using Content.Shared.Examine;
 using Content.Shared.FixedPoint;
 using Content.Shared.Item.ItemToggle;
 using Content.Shared.Movement.Components;
@@ -51,6 +52,7 @@ public abstract partial class SharedStaminaSystem : EntitySystem
     [Dependency] private ItemToggleSystem _itemToggle = default!;
     [Dependency] protected SharedStunSystem StunSystem = default!;
     [Dependency] private MeleeBatteryHitsLeftSystem _meleeBattery = default!;
+    [Dependency] private DamageExamineSystem _damageExamine = default!;
 
     [Dependency] private EntityQuery<StaminaComponent> _stamQuery = default!;
 
@@ -264,6 +266,20 @@ public abstract partial class SharedStaminaSystem : EntitySystem
     }
 
     [SubscribeLocalEvent]
+    private void OnDamageExamine(Entity<StaminaDamageOnCollideComponent> ent, ref DamageExamineEvent args)
+    {
+        if (HasComp<DamageOtherOnHitComponent>(ent))
+            return;
+
+        var attempt = new StaminaDamageOnHitAttemptEvent();
+        RaiseLocalEvent(ent.Owner, ref attempt);
+        if (attempt.Cancelled)
+            return;
+
+        _damageExamine.AddDamageExamine(args.Message, new DamageSpecifier(), Loc.GetString("damage-throw"), ent.Comp.Damage);
+    }
+
+    [SubscribeLocalEvent]
     private static void OnGetPowerCost(Entity<StaminaDamageOnHitRequiresChargeComponent> ent, ref ModifyHitPowerCostEvent args)
     {
         args.Cost += ent.Comp.RequiredCharge;
@@ -331,13 +347,35 @@ public abstract partial class SharedStaminaSystem : EntitySystem
     public void TakeStaminaDamage(EntityUid uid, float value, StaminaComponent? component = null,
         EntityUid? source = null, EntityUid? with = null, bool visual = true, SoundSpecifier? sound = null, bool ignoreResist = false)
     {
-        if (!Resolve(uid, ref component, false))
+        value = ApplyStaminaDamage(uid, value, component, visual, sound, ignoreResist);
+        if (value <= 0)
             return;
+
+        if (source != null)
+        {
+            _adminLogger.Add(LogType.Stamina, $"{ToPrettyString(source.Value):user} caused {value} stamina damage to {ToPrettyString(uid):target}{(with != null ? $" using {ToPrettyString(with.Value):using}" : "")}");
+        }
+        else
+        {
+            _adminLogger.Add(LogType.Stamina, $"{ToPrettyString(uid):target} took {value} stamina damage");
+        }
+    }
+
+    /// <summary>
+    /// Applies stamina damage without logging it, for callers that include it in their own log.
+    /// Use <see cref="TakeStaminaDamage"/> otherwise.
+    /// </summary>
+    /// <returns>The stamina damage dealt after resistances, or 0 if none was.</returns>
+    public float ApplyStaminaDamage(EntityUid uid, float value, StaminaComponent? component = null,
+        bool visual = true, SoundSpecifier? sound = null, bool ignoreResist = false)
+    {
+        if (!Resolve(uid, ref component, false))
+            return 0f;
 
         var ev = new BeforeStaminaDamageEvent(value);
         RaiseLocalEvent(uid, ref ev);
         if (ev.Cancelled)
-            return;
+            return 0f;
 
         // Allow stamina resistance to be applied.
         if (!ignoreResist)
@@ -349,7 +387,7 @@ public abstract partial class SharedStaminaSystem : EntitySystem
 
         // Have we already reached the point of max stamina damage?
         if (component.Critical)
-            return;
+            return 0f;
 
         var oldDamage = component.StaminaDamage;
         component.StaminaDamage = MathF.Max(0f, component.StaminaDamage + value);
@@ -393,15 +431,7 @@ public abstract partial class SharedStaminaSystem : EntitySystem
         Dirty(uid, component);
 
         if (value <= 0)
-            return;
-        if (source != null)
-        {
-            _adminLogger.Add(LogType.Stamina, $"{ToPrettyString(source.Value):user} caused {value} stamina damage to {ToPrettyString(uid):target}{(with != null ? $" using {ToPrettyString(with.Value):using}" : "")}");
-        }
-        else
-        {
-            _adminLogger.Add(LogType.Stamina, $"{ToPrettyString(uid):target} took {value} stamina damage");
-        }
+            return 0f;
 
         if (visual)
         {
@@ -412,6 +442,8 @@ public abstract partial class SharedStaminaSystem : EntitySystem
         {
             _audio.PlayPvs(sound, uid);
         }
+
+        return value;
     }
 
     public override void Update(float frameTime)

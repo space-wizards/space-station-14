@@ -1,24 +1,19 @@
 using Content.Server.Anomaly.Effects;
+using Content.Shared.Destructible.Thresholds;
 
 namespace Content.Server.Anomaly.Components;
 
 /// <summary>
 /// Hides some information about the anomaly when scanning it
 /// </summary>
-[RegisterComponent, Access(typeof(SecretDataAnomalySystem), typeof(AnomalySystem))]
+[RegisterComponent, Access(typeof(SecretDataAnomalySystem), typeof(ServerAnomalySystem))]
 public sealed partial class SecretDataAnomalyComponent : Component
 {
     /// <summary>
-    /// Minimum hidden data elements on MapInit
+    /// Range for rolling for each data elements to be hidden on MapInit
     /// </summary>
     [DataField]
-    public int RandomStartSecretMin = 0;
-
-    /// <summary>
-    /// Maximum hidden data elements on MapInit
-    /// </summary>
-    [DataField]
-    public int RandomStartSecretMax = 0;
+    public MinMax? RandomStartSecret;
 
     /// <summary>
     /// Current secret data

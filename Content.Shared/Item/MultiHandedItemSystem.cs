@@ -24,6 +24,10 @@ public sealed partial class MultiHandedItemSystem : EntitySystem
 
     private void OnEquipped(Entity<MultiHandedItemComponent> ent, ref GotEquippedHandEvent args)
     {
+        // The server's state already has its virtual items.
+        if (_timing.ApplyingState)
+            return;
+
         for (var i = 0; i < ent.Comp.HandsNeeded - 1; i++)
         {
             _virtualItem.TrySpawnVirtualItemInHand(ent.Owner, args.User);
@@ -32,6 +36,9 @@ public sealed partial class MultiHandedItemSystem : EntitySystem
 
     private void OnUnequipped(Entity<MultiHandedItemComponent> ent, ref GotUnequippedHandEvent args)
     {
+        if (_timing.ApplyingState)
+            return;
+
         _virtualItem.DeleteInHandsMatching(args.User, ent.Owner);
     }
 
@@ -55,6 +62,9 @@ public sealed partial class MultiHandedItemSystem : EntitySystem
         if (args.BlockingEntity != ent.Owner || _timing.ApplyingState)
             return;
 
-        _hands.TryDrop(args.User, ent.Owner);
+        // If the virtual item was dropped independently, drop the real item as well. If the real item cannot be
+        // dropped (for example, because it is glued), restore the virtual item to keep the item multi-handed.
+        if (!_hands.TryDrop(args.User, ent.Owner) && _hands.IsHolding(args.User, ent.Owner))
+            _virtualItem.TrySpawnVirtualItemInHand(ent.Owner, args.User);
     }
 }
