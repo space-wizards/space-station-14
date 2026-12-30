@@ -6,6 +6,7 @@ using System.Reflection;
 using System.Threading.Tasks;
 using Content.IntegrationTests;
 using Content.IntegrationTests.Utility;
+using Robust.Shared.GameObjects;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Reflection;
 using Robust.Shared.Serialization.Manager;
@@ -121,6 +122,8 @@ namespace Content.YAMLLinter
             var clientReflection = pair.Client.Resolve<IReflectionManager>();
 
             var serverSerialization = pair.Server.Resolve<ISerializationManager>();
+            var clientSerialization = pair.Client.Resolve<ISerializationManager>();
+
             foreach (var (key, val) in serverErrors.YamlErrors)
             {
                 // Include all server errors marked as always relevant
@@ -133,7 +136,7 @@ namespace Content.YAMLLinter
                 // Include any errors that relate to server-only types
                 foreach (var errorNode in val)
                 {
-                    if (ShouldIncludeFieldError(errorNode, clientTypes, clientReflection, serverSerialization))
+                    if (ShouldIncludeFieldError(errorNode, clientTypes, clientReflection, clientSerialization))
                         newErrors.Add(errorNode);
                 }
 
@@ -142,7 +145,6 @@ namespace Content.YAMLLinter
             }
 
             // Next add any always-relevant client errors.
-            var clientSerialization = pair.Client.Resolve<ISerializationManager>();
             foreach (var (key, val) in clientErrors.YamlErrors)
             {
                 var newErrors = val.Where(n => n.AlwaysRelevant).ToHashSet();
@@ -150,7 +152,7 @@ namespace Content.YAMLLinter
                 // Include any errors that relate to client-only types
                 foreach (var errorNode in val)
                 {
-                    if (ShouldIncludeFieldError(errorNode, serverTypes, serverReflection, clientSerialization))
+                    if (ShouldIncludeFieldError(errorNode, serverTypes, serverReflection, serverSerialization))
                         newErrors.Add(errorNode);
                 }
 
@@ -181,34 +183,53 @@ namespace Content.YAMLLinter
         private static bool ShouldIncludeFieldError(ErrorNode error,
             Dictionary<string, HashSet<Type>> otherTypes,
             IReflectionManager otherReflection,
-            ISerializationManager serialization)
+            ISerializationManager otherSerialization)
         {
             if (error is not FieldNotFoundErrorNode fieldError)
                 return false;
 
-            // For ThrusterComponent
             // If the other side does not have any types with the given name,
             // we assume it to be a valid field not found error
-            if (!otherTypes.TryGetValue(fieldError.FieldType.Name, out var namedTypes))
+            if (!otherTypes.TryGetValue(fieldError.FieldType.Name, out var otherNamedTypes))
                 return true;
 
-            // If the other side does not have this type,
-            // we assume it to be a valid field not found error
-            // We check that the type is derived or the same type further below
-            if (!namedTypes.Contains(fieldError.FieldType))
-                return true;
-
-            // For SharedAmeControllerComponent, I hate it here
+            // For ThrusterComponent, which only has Component as a common base type, Sloth please help me
             var fieldName = ((ValueDataNode) error.Node).Value;
-            foreach (var child in otherReflection.GetAllChildren(fieldError.FieldType, true))
+            if (fieldError.FieldType.IsAssignableTo(typeof(Component)))
             {
-                // If the other side's derived type has a data field with this name
-                // we assume the field not found error to be invalid
-                if (serialization.TryGetVariableType(child, fieldName, out _))
-                    return false;
+                foreach (var type in otherNamedTypes)
+                {
+                    if (FoundInDerivedTypes(type))
+                        return false;
+                }
             }
 
-            return true;
+            return !FoundInDerivedTypes(fieldError.FieldType);
+
+            bool FoundInDerivedTypes(Type type)
+            {
+                // For SharedAmeControllerComponent, which is the last legacy usage left of IComponentFactory.RegisterClass
+                // I hate it here
+                var baseType = type;
+                while (baseType != null)
+                {
+                    // Sanity check so we don't loop 10 thousand child types
+                    if (baseType == typeof(object) || baseType == typeof(Component))
+                        break;
+
+                    foreach (var child in otherReflection.GetAllChildren(baseType, true))
+                    {
+                        // If the other side's derived type has a data field with this name
+                        // we assume the field not found error to be invalid
+                        if (otherSerialization.TryGetVariableType(child, fieldName, out _))
+                            return true;
+                    }
+
+                    baseType = baseType.BaseType;
+                }
+
+                return false;
+            }
         }
     }
 }
