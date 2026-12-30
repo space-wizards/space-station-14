@@ -204,7 +204,7 @@
     netsync: false
   - type: ScatteringGrenade
     triggerKey: dud
-    capacity: 12
+    capacity: 6
     triggerContents: false
     randomDistance: true
     randomThrowDistanceMax: 12
@@ -212,8 +212,8 @@
     containers:
       cluster-payload: !type:GroupSelector
         children:
-        - id: MobJonkBot
-          amount: 3
+        - id: JonkBotEgg
+          amount: 6
           weight: 0.05
         - id: BikeHorn
           amount: 6
