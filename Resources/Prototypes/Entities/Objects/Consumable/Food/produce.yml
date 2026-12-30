@@ -2918,7 +2918,7 @@
     - Flower
 
 - type: entity
-  parent: [ FoodProduceBase, GlowstickBase ]
+  parent: FoodProduceBase
   id: FoodSolarflower
   name: solarflower
   description: A bulky flower filled with a glistening solution, it just needs a push to get going.
@@ -2939,35 +2939,18 @@
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/solarflower.rsi
     layers:
-    - map: [ enum.ExpendableLightVisualLayers.Base ]
-      state: produce
-    - map: [ enum.ExpendableLightVisualLayers.Overlay ]
-      state: produce_spent
-      visible: false
-    - map: [ enum.ExpendableLightVisualLayers.Glow ]
-      state: produce_glow
-      visible: false
+    - state: produce
+    - state: produce_glow #if point light spamming is ever not a performance issue, these should become expendable lights again
       shader: unshaded
   - type: Item
     sprite: Objects/Specific/Hydroponics/solarflower.rsi
-    heldPrefix: unlit
+    heldPrefix: lit
   - type: Produce
     plantId: SolarflowerPlants
   - type: FoodSequenceElement
     entries:
       Taco: Solarflower
       Burger: Solarflower
-  - type: ExpendableLight
-    iconStateLit: produce_glow
-    iconStateSpent: produce_spent
-    litSound:
-      path: /Audio/Items/Toys/toy_rustle.ogg
-      params:
-        volume: -5
-  - type: PointLight
-    enabled: false
-    color: "#fffb00"
-    radius: 5
   - type: Tag
     tags:
     - Flower
