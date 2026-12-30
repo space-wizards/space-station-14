@@ -39,11 +39,6 @@ public sealed partial class WizRobesRequirementConditionSystem : EntityCondition
                 break;
             }
         }
-
-        if (!hasReqs)
-        {
-            _popup.PopupEntity(Loc.GetString("spell-requirements-failed"), entity.Owner, entity.Owner);
-        }
     }
 }
 

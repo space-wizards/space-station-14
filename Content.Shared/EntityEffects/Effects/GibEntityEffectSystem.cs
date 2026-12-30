@@ -50,9 +50,4 @@ public sealed partial class Gib : EntityEffectBase<Gib>
     /// </summary>
     [DataField]
     public bool ScatterInstantly;
-
-    /// <summary>
-    /// The entity doing the gibbing, not the one being gibbed.
-    /// </summary>
-    public EntityUid? Gibber;
 }

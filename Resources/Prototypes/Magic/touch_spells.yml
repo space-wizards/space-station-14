@@ -85,6 +85,7 @@
       Performer:
       - condition: !type:WizardRobesCondition
           requiresRobes: true
+        failPopup: spell-requirements-failed
   - type: SpeakOnAction
     sentence: action-speech-spell-cluwne
 
