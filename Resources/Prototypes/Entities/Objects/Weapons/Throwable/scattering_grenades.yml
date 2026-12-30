@@ -6,7 +6,7 @@
   components:
   - type: ContainerContainer
     containers:
-      cluster-payload: !type:Container`
+      cluster-payload: !type:Container
   - type: ScatteringGrenade
 
 - type: entity
