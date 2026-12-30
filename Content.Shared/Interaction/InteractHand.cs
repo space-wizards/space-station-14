@@ -18,6 +18,11 @@ public sealed class InteractHandEvent : HandledEntityEventArgs
     /// </summary>
     public EntityUid Target { get; }
 
+    /// <summary>
+    ///     Set to true when the interaction is logged by a specific logger.
+    /// </summary>
+    public bool WasLogged { get; set; }
+
     public InteractHandEvent(EntityUid user, EntityUid target)
     {
         User = user;
