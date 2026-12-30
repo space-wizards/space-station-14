@@ -782,9 +782,9 @@ public sealed partial class ShuttleSystem
         // If our target pos is offset we mot even intersect our target's AABB so we don't include it.
         var targetLocalAABB = Box2.CenteredAround(targetCoordinates.Position, Vector2.One);
 
-        // How much we expand the target AABB be.
-        // We half it because we only need the width / height in each direction if it's placed at a particular spot.
-        var expansionAmount = MathF.Max(shuttleAABB.Width / 2f, shuttleAABB.Height / 2f);
+        // How much we expand the target AABB by.
+        // We arrive at a random angle so this needs to be the distance from our center to our corners.
+        var expansionAmount = shuttleAABB.Size.Length() / 2f;
 
         // Expand the starter AABB so we have something to query to start with.
         var targetAABB = _transform.GetWorldMatrix(targetXform)
@@ -796,14 +796,18 @@ public sealed partial class ShuttleSystem
         var mapId = targetXform.MapID;
         var grids = new List<Entity<MapGridComponent>>();
 
-        while (iteration < FTLProximityIterations)
+        // If nothing is in the way then we can go exactly where we were asked to.
+        Maps.FindGridsIntersecting(mapId, targetAABB, ref grids);
+        var targetClear = grids.Count == 0;
+
+        while (!targetClear && iteration < FTLProximityIterations)
         {
             grids.Clear();
-            // We pass in an expanded offset here so we can safely do a random offset later.
+            // Our center may end up to maxOffset outside of targetAABB and the rest of us reaches expansionAmount past that,
+            // so any grid in that range needs to be accounted for.
             // We don't include this in the actual targetAABB because then we would be double-expanding it.
             // Once in this loop, then again when placing the shuttle later.
-            // Note that targetAABB already has expansionAmount factored in already.
-            Maps.FindGridsIntersecting(mapId, targetAABB.Enlarged(maxOffset), ref grids);
+            Maps.FindGridsIntersecting(mapId, targetAABB.Enlarged(maxOffset + expansionAmount), ref grids);
 
             foreach (var grid in grids)
             {
@@ -855,14 +859,20 @@ public sealed partial class ShuttleSystem
 
         // TODO: This should prefer the position's angle instead.
         // TODO: This is pretty crude for multiple landings.
-        if (nearbyGrids.Count > 1 || !_mapQuery.HasComp(targetXform.GridUid))
+        if (targetClear)
         {
-            // Pick a random angle
-            var offsetAngle = _random.NextAngle();
+            spawnPos = targetAABB.Center;
+        }
+        else if (nearbyGrids.Count > 1 || !_mapQuery.HasComp(targetXform.GridUid))
+        {
+            // Pick a random direction
+            var direction = _random.NextAngle().ToVec();
 
-            // Our valid spawn positions are <targetAABB width / height +  offset> away.
-            var minRadius = MathF.Max(targetAABB.Width / 2f, targetAABB.Height / 2f);
-            spawnPos = targetAABB.Center + offsetAngle.RotateVec(new Vector2(_random.NextFloat(minRadius + minOffset, minRadius + maxOffset), 0f));
+            // Go to the edge of targetAABB in that direction, then offset from there.
+            var edgeDistance = MathF.Min(
+                targetAABB.Width / 2f / MathF.Abs(direction.X),
+                targetAABB.Height / 2f / MathF.Abs(direction.Y));
+            spawnPos = targetAABB.Center + direction * (edgeDistance + _random.NextFloat(minOffset, maxOffset));
         }
         else if (shuttleBody != null)
         {
@@ -894,7 +904,7 @@ public sealed partial class ShuttleSystem
         var transform = new Transform(spawnPos, angle);
         spawnPos = Robust.Shared.Physics.Transform.Mul(transform, offset);
 
-        coordinates = new EntityCoordinates(targetXform.MapUid.Value, spawnPos - offset);
+        coordinates = new EntityCoordinates(targetXform.MapUid.Value, spawnPos);
         return true;
     }
 
