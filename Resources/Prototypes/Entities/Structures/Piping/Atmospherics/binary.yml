@@ -86,8 +86,8 @@
     node: pressurepump
   - type: AmbientSound
     enabled: false
-    volume: -9
-    range: 5
+    volume: -12
+    range: 3
     sound:
       path: /Audio/Ambience/Objects/gas_pump.ogg
   - type: AtmosMonitoringConsoleDevice
@@ -154,8 +154,8 @@
       node: volumepump
     - type: AmbientSound
       enabled: false
-      volume: -9
-      range: 5
+      volume: -12
+      range: 3
       sound:
         path: /Audio/Ambience/Objects/gas_pump.ogg
     - type: DeviceNetwork
@@ -226,8 +226,8 @@
         type: GasPressureRegulatorBoundUserInterface
   - type: AmbientSound
     enabled: false
-    volume: -9
-    range: 5
+    volume: -12
+    range: 3
     sound:
       path: /Audio/Ambience/Objects/gas_hiss.ogg
   - type: AtmosMonitoringConsoleDevice
@@ -272,8 +272,8 @@
       node: passivegate
     - type: AmbientSound
       enabled: true
-      volume: -9
-      range: 5
+      volume: -12
+      range: 3
       sound:
         path: /Audio/Ambience/Objects/gas_hiss.ogg
     - type: AtmosMonitoringConsoleDevice
@@ -337,8 +337,8 @@
       node: valve
     - type: AmbientSound
       enabled: true
-      volume: -9
-      range: 5
+      volume: -12
+      range: 3
       sound:
         path: /Audio/Ambience/Objects/gas_hiss.ogg
     - type: AtmosMonitoringConsoleDevice
@@ -413,8 +413,8 @@
     node: signalvalve
   - type: AmbientSound
     enabled: true
-    volume: -9
-    range: 5
+    volume: -12
+    range: 3
     sound:
       path: /Audio/Ambience/Objects/gas_hiss.ogg
   - type: AtmosMonitoringConsoleDevice
@@ -528,6 +528,8 @@
           pipeDirection: South
     - type: AmbientSound
       enabled: true
+      volume: -12
+      range: 3
     - type: AtmosMonitoringConsoleDevice
       navMapBlip: GasVentOpening
     - type: GuideHelp
@@ -590,8 +592,8 @@
   - type: AtmosPipeColor
   - type: AmbientSound
     enabled: true
-    volume: -9
-    range: 5
+    volume: -12
+    range: 3
     sound:
       path: /Audio/Ambience/Objects/gas_pump.ogg
   - type: Destructible

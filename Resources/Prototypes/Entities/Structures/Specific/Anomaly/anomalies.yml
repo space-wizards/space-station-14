@@ -962,8 +962,8 @@
     energy: 12.5
     color: "#793a80"
   - type: AmbientSound
-    range: 5
-    volume: -5
+    range: 2
+    volume: -10
     sound:
       path: /Audio/Ambience/anomaly_scary.ogg
   - type: Anomaly
