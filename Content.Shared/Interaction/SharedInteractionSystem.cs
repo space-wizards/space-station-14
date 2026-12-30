@@ -531,20 +531,29 @@ namespace Content.Shared.Interaction
             var userMessage = new UserInteractHandEvent(user, target);
             RaiseLocalEvent(user, userMessage, true);
 
-            _adminLogger.Add(LogType.InteractHand, LogImpact.Low, $"{user} interacted with {target}");
             DoContactInteraction(user, target, message);
             if (message.Handled || userMessage.Handled)
+            {
+                if (!message.WasLogged)
+                    _adminLogger.Add(LogType.InteractHand, LogImpact.Low, $"{user} interacted with {target}");
+
                 return;
+            }
 
             DebugTools.Assert(!IsDeleted(user) && !IsDeleted(target));
-            // Else we run Activate.
-            InteractionActivate(user,
-                target,
-                checkCanInteract: false,
-                checkUseDelay: true,
-                checkAccess: false,
-                complexInteractions: complexInteractions,
-                checkDeletion: false);
+            // Else we run Activate, which does its own logging if it succeeds.
+            if (InteractionActivate(user,
+                    target,
+                    checkCanInteract: false,
+                    checkUseDelay: true,
+                    checkAccess: false,
+                    complexInteractions: complexInteractions,
+                    checkDeletion: false))
+            {
+                return;
+            }
+
+            _adminLogger.Add(LogType.InteractHand, LogImpact.Low, $"{user} interacted with {target}");
         }
 
         public void InteractUsingRanged(EntityUid user, EntityUid used, EntityUid? target,
