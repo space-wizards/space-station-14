@@ -75,8 +75,8 @@
     - type: VentCritterSpawnLocation
     - type: AmbientSound
       enabled: true
-      volume: -12
-      range: 5
+      volume: -18
+      range: 2
       sound:
         path: /Audio/Ambience/Objects/gas_vent.ogg
     - type: Weldable
@@ -181,8 +181,8 @@
       node: ventscrubber
     - type: AmbientSound
       enabled: true
-      volume: -12
-      range: 5
+      volume: -18
+      range: 2
       sound:
         path: /Audio/Ambience/Objects/gas_vent.ogg
     - type: Weldable

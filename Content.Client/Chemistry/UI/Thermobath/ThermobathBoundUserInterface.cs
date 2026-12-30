@@ -1,9 +1,6 @@
-using Content.Client.UserInterface;
 using Content.Client.UserInterface.Controls;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.EntitySystems;
-using Content.Shared.Containers.ItemSlots;
-using Content.Shared.Power.Components;
 using Content.Shared.Power.EntitySystems;
 using Content.Shared.Temperature.Components;
 using JetBrains.Annotations;
@@ -12,11 +9,10 @@ using Robust.Client.UserInterface;
 namespace Content.Client.Chemistry.UI.Thermobath;
 
 [UsedImplicitly]
-public sealed class ThermobathBoundUserInterface : BoundUserInterface, IBuiPreTickUpdate
+public sealed class ThermobathBoundUserInterface : BoundUserInterface
 {
-    private readonly SharedPowerReceiverSystem _power;
-    private readonly SharedSolutionContainerSystem _solutions;
-    private readonly ItemSlotsSystem _itemSlots;
+    private readonly ThermobathSystem _thermobathSystem;
+    private readonly PowerStateSystem _powerState;
 
     [ViewVariables]
     private ThermobathMenu? _window;
@@ -26,9 +22,8 @@ public sealed class ThermobathBoundUserInterface : BoundUserInterface, IBuiPreTi
 
     public ThermobathBoundUserInterface(EntityUid owner, Enum uiKey) : base(owner, uiKey)
     {
-        _power = EntMan.System<SharedPowerReceiverSystem>();
-        _solutions = EntMan.System<SharedSolutionContainerSystem>();
-        _itemSlots = EntMan.System<ItemSlotsSystem>();
+        _thermobathSystem = EntMan.System<ThermobathSystem>();
+        _powerState = EntMan.System<PowerStateSystem>();
     }
 
     protected override void Open()
@@ -38,13 +33,11 @@ public sealed class ThermobathBoundUserInterface : BoundUserInterface, IBuiPreTi
         _window = this.CreateWindow<ThermobathMenu>();
         _window.SetInfoFromEntity(EntMan, Owner);
 
-        _window.OnPowerChanged += enabled => SendPredictedMessage(new ThermobathPowerChangedMessage(enabled));
+        _window.OnPowerChanged += enabled => SendPredictedMessage(new PowerStateSetIsTurnedOnMessage(enabled));
         _window.OnSetpointChanged += setpoint => SendPredictedMessage(new ThermobathSetpointChangedMessage(setpoint));
         _window.OnModeChanged += mode => SendPredictedMessage(new ThermobathModeChangedMessage(mode));
 
-        if (EntMan.TryGetComponent(Owner, out _thermobath))
-            _window.SetTemperatureLimits(_thermobath.MinTemperature, _thermobath.MaxTemperature);
-
+        EntMan.TryGetComponent(Owner, out _thermobath);
         EntMan.TryGetComponent(Owner, out _thermoregulator);
 
         UpdateWindow();
@@ -55,19 +48,17 @@ public sealed class ThermobathBoundUserInterface : BoundUserInterface, IBuiPreTi
         UpdateWindow();
     }
 
-    void IBuiPreTickUpdate.PreTickUpdate()
-    {
-        if (_window != null)
-            UpdatePower(_window);
-    }
-
     private void UpdateWindow()
     {
         if (_window == null)
             return;
 
-        UpdatePower(_window);
-        UpdateThermobath(_window);
+        _window.SetPowerSwitchState(_powerState.GetWorkingState(Owner));
+        _window.SetPowered(_thermobathSystem.IsRunning(Owner));
+        _window.SetBeakerPresent(_thermobathSystem.HasBeaker(Owner));
+        _window.SetSolutionTemperature(_thermobathSystem.TryGetBeakerSolution(Owner, out var soln)
+            ? soln.Value.Comp.Solution.Temperature
+            : null);
 
         if (_thermobath == null || _thermoregulator == null)
             return;
@@ -76,34 +67,5 @@ public sealed class ThermobathBoundUserInterface : BoundUserInterface, IBuiPreTi
         _window.SetCurrentTemperature(_thermoregulator.Temperature);
         _window.SetSetpoint(_thermobath.Setpoint);
         _window.SetActiveMode(_thermoregulator.ActiveMode);
-    }
-
-    private void UpdatePower(ThermobathMenu window)
-    {
-        SharedApcPowerReceiverComponent? receiver = null;
-        if (!_power.ResolveApc(Owner, ref receiver))
-        {
-            window.SetPowerSwitchState(true);
-            window.SetPowered(true);
-            return;
-        }
-
-        window.SetPowerSwitchState(!receiver.PowerDisabled);
-        window.SetPowered(receiver.Powered);
-    }
-
-    private void UpdateThermobath(ThermobathMenu window)
-    {
-        var beaker = _itemSlots.GetItemOrNull(Owner, ThermobathComponent.BeakerSlotId);
-        window.SetBeakerPresent(beaker != null);
-
-        if (beaker != null &&
-            _solutions.TryGetFitsInDispenser(beaker.Value, out _, out var solution))
-        {
-            window.SetSolutionTemperature(solution.Temperature);
-            return;
-        }
-
-        window.SetSolutionTemperature(null);
     }
 }

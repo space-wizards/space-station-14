@@ -1,5 +1,6 @@
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.EntitySystems;
+using Content.Shared.Power.Components;
 using Content.Shared.Temperature.Components;
 using Robust.Shared.Containers;
 
@@ -17,8 +18,13 @@ public sealed partial class ClientThermobathSystem : ThermobathSystem
     [SubscribeLocalEvent]
     private void OnThermoregulatorState(Entity<ThermoregulatorComponent> ent, ref AfterAutoHandleStateEvent args)
     {
-        if (_thermobathQuery.TryComp(ent, out var thermobath))
-            UpdateUi((ent, thermobath));
+        TryUpdateUi(ent);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnPowerState(Entity<PowerStateComponent> ent, ref AfterAutoHandleStateEvent args)
+    {
+        TryUpdateUi(ent);
     }
 
     [SubscribeLocalEvent]
@@ -32,9 +38,16 @@ public sealed partial class ClientThermobathSystem : ThermobathSystem
     {
         var beaker = _solutionContainer.GetSolutionOwner(ent);
         if (_container.TryGetContainingContainer((beaker, null, null), out var container) &&
-            container.ID == ThermobathComponent.BeakerSlotId &&
-            _thermobathQuery.TryComp(container.Owner, out var thermobath))
-            UpdateUi((container.Owner, thermobath));
+            container.ID == ThermobathComponent.BeakerSlotId)
+        {
+            TryUpdateUi(container.Owner);
+        }
+    }
+
+    private void TryUpdateUi(EntityUid uid)
+    {
+        if (_thermobathQuery.TryComp(uid, out var thermobath))
+            UpdateUi((uid, thermobath));
     }
 
     protected override void UpdateUi(Entity<ThermobathComponent> ent)

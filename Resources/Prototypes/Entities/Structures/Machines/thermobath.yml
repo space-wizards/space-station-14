@@ -10,28 +10,31 @@
     snapCardinals: true
     layers:
     - state: base
-    - state: on
-      map: [ "enum.ThermobathVisualLayers.PowerOn" ]
-      shader: unshaded
     - state: off
-      map: [ "enum.ThermobathVisualLayers.PowerOff" ]
       shader: unshaded
+    - state: on
+      map: [ "enum.PowerStateDeviceVisualLayers.Lights" ]
+      shader: unshaded
+      visible: false
     - state: heating
-      map: [ "enum.ThermobathVisualLayers.Heating" ]
+      map: [ "enum.ThermobathVisualLayers.Activity" ]
       shader: unshaded
-    - state: cooling
-      map: [ "enum.ThermobathVisualLayers.Cooling" ]
-      shader: unshaded
-    - state: open
-      map: [ "enum.ThermobathVisualLayers.Open" ]
+      visible: false
     - state: beaker
       map: [ "enum.ThermobathVisualLayers.Beaker" ]
-    - state: lid_none
-      map: [ "enum.ThermobathVisualLayers.LidIdle" ]
-    - state: lid_cold
-      map: [ "enum.ThermobathVisualLayers.LidCooling" ]
-    - state: lid_hot
-      map: [ "enum.ThermobathVisualLayers.LidHeating" ]
+      visible: false
+    - state: open
+      map: [ "enum.ThermobathVisualLayers.Lid" ]
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.14,-0.05,0.15,0.25"
+        mask:
+        - TabletopMachineMask
+        layer:
+        - TabletopMachineLayer
   - type: Thermobath
     heatingPower: 1200
     coolingPower: 400
@@ -42,14 +45,21 @@
     - trigger: !type:DamageTrigger
         damage: 100
       behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalGlassBreak
       - !type:EmptyContainersBehaviour
         containers:
         - beakerSlot
       - !type:ChangeConstructionNodeBehavior
         node: machineFrame
   - type: ApcPowerReceiver
-    powerLoad: 1200
-    powerDisabled: true
+    powerLoad: 5
+  - type: PowerState
+    idlePowerDraw: 5
+    workingPowerDraw: 1200
+    workingState: on
+    underpoweredState: off
   - type: ContainerContainer
     containers:
       beakerSlot: !type:ContainerSlot
@@ -70,3 +80,20 @@
   - type: Machine
     board: ThermobathMachineCircuitboard
   - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.ThermobathVisuals.HasBeaker:
+        enum.ThermobathVisualLayers.Beaker:
+          True: { visible: true }
+          False: { visible: false }
+      enum.ThermobathVisuals.ActiveMode:
+        enum.ThermobathVisualLayers.Activity:
+          Idle: { visible: false }
+          Heating: { state: heating, visible: true }
+          Cooling: { state: cooling, visible: true }
+      enum.ThermobathVisuals.Lid:
+        enum.ThermobathVisualLayers.Lid:
+          Open: { state: open }
+          Idle: { state: lid_none }
+          Heating: { state: lid_hot }
+          Cooling: { state: lid_cold }

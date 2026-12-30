@@ -15,10 +15,10 @@ public sealed partial class ThermobathComponent : Component
     public const string BeakerSlotId = "beakerSlot";
 
     /// <summary>
-    /// Selects whether the thermobath heats, cools, or chooses automatically based on the target temperature.
+    /// Selects a temperature preset or manual setpoint control.
     /// </summary>
     [DataField, AutoNetworkedField]
-    public ThermobathMode Mode = ThermobathMode.Auto;
+    public ThermobathMode Mode = ThermobathMode.Manual;
 
     /// <summary>
     /// Target temperature in kelvin.
@@ -30,13 +30,13 @@ public sealed partial class ThermobathComponent : Component
     /// Maximum allowed target temperature.
     /// </summary>
     [DataField]
-    public float MaxTemperature = 573.15f; // 300 °C, taken from HUBER CC-308B datasheet
+    public float MaxTemperature = Atmospherics.T0C + 300f; // From the HUBER CC-308B datasheet
 
     /// <summary>
     /// Minimum allowed target temperature.
     /// </summary>
     [DataField]
-    public float MinTemperature = 253.15f; // -20 °C, taken from HUBER CC-308B datasheet
+    public float MinTemperature = Atmospherics.T0C - 20f; // From the HUBER CC-308B datasheet
 
     /// <summary>
     /// Heating power in watts.
@@ -59,12 +59,6 @@ public sealed partial class ThermobathComponent : Component
     /// Maximum energy change per regulator update in joules.
     /// </summary>
     public float MaxEnergy;
-}
-
-[Serializable, NetSerializable]
-public sealed class ThermobathPowerChangedMessage(bool enabled) : BoundUserInterfaceMessage
-{
-    public readonly bool Enabled = enabled;
 }
 
 /// <summary>
@@ -97,12 +91,9 @@ public sealed class ThermobathModeChangedMessage(ThermobathMode mode) : BoundUse
 [Serializable, NetSerializable]
 public enum ThermobathMode : byte
 {
-    /// <summary> Tries to cool solution if it is above the target temperature, does nothing otherwise. </summary>
-    Cooling = 0,
-    /// <summary> Automatically chooses heating or cooling based on the target temperature. </summary>
-    Auto = 1,
-    /// <summary> Tries to heat solution if it is below the target temperature, does nothing otherwise. </summary>
-    Heating = 2
+    Min = 0,
+    Manual = 1,
+    Max = 2
 }
 
 [Serializable, NetSerializable]

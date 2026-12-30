@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Power;
@@ -6,7 +7,6 @@ using Content.Shared.Power.EntitySystems;
 using Content.Shared.Temperature.Components;
 using JetBrains.Annotations;
 using Robust.Shared.Containers;
-using Robust.Shared.Timing;
 
 namespace Content.Shared.Chemistry.EntitySystems;
 
@@ -15,13 +15,14 @@ namespace Content.Shared.Chemistry.EntitySystems;
 /// </summary>
 public abstract partial class ThermobathSystem : EntitySystem
 {
-    [Dependency] private IGameTiming _timing = default!;
     [Dependency] private ItemSlotsSystem _itemSlots = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
-    [Dependency] protected SharedPowerReceiverSystem _power = default!;
+    [Dependency] private PowerStateSystem _powerState = default!;
+    [Dependency] private SharedPowerReceiverSystem _power = default!;
+    [Dependency] private SharedSolutionContainerSystem _solutionContainer = default!;
 
     /// <summary>
-    /// Sets the target temperature, clamped to the thermobath's configured limits.
+    /// Sets the target temperature and switches to manual mode.
     /// </summary>
     [PublicAPI]
     public void SetSetpoint(Entity<ThermobathComponent?> ent, float setpoint)
@@ -29,18 +30,18 @@ public abstract partial class ThermobathSystem : EntitySystem
         if (!float.IsFinite(setpoint) || !Resolve(ent, ref ent.Comp))
             return;
 
-        var bath = ent.Comp;
-        var clampedSetpoint = Math.Clamp(setpoint, bath.MinTemperature, bath.MaxTemperature);
-        if (MathHelper.CloseTo(bath.Setpoint, clampedSetpoint))
+        var clampedSetpoint = Math.Clamp(setpoint, ent.Comp.MinTemperature, ent.Comp.MaxTemperature);
+        if (ent.Comp.Mode == ThermobathMode.Manual && MathHelper.CloseTo(ent.Comp.Setpoint, clampedSetpoint))
             return;
 
-        bath.Setpoint = clampedSetpoint;
+        ent.Comp.Setpoint = clampedSetpoint;
+        ent.Comp.Mode = ThermobathMode.Manual;
         Dirty(ent.Owner, ent.Comp);
-        OnControlChanged((ent.Owner, bath));
+        OnControlChanged((ent.Owner, ent.Comp));
     }
 
     /// <summary>
-    /// Sets the thermobath's operating mode.
+    /// Sets the thermobath's temperature preset.
     /// </summary>
     [PublicAPI]
     public void SetMode(Entity<ThermobathComponent?> ent, ThermobathMode mode)
@@ -48,15 +49,33 @@ public abstract partial class ThermobathSystem : EntitySystem
         if (!Enum.IsDefined(mode) || !Resolve(ent, ref ent.Comp))
             return;
 
-        if (ent.Comp.Mode == mode)
+        var setpoint = mode switch
+        {
+            ThermobathMode.Min => ent.Comp.MinTemperature,
+            ThermobathMode.Max => ent.Comp.MaxTemperature,
+            _ => ent.Comp.Setpoint
+        };
+
+        if (ent.Comp.Mode == mode && MathHelper.CloseTo(ent.Comp.Setpoint, setpoint))
             return;
 
         ent.Comp.Mode = mode;
+        ent.Comp.Setpoint = setpoint;
         Dirty(ent.Owner, ent.Comp);
         OnControlChanged((ent.Owner, ent.Comp));
     }
 
-    protected virtual void OnControlChanged(Entity<ThermobathComponent> ent, bool? powered = null) { }
+    /// <summary>
+    /// Returns whether the thermobath is switched on and powered.
+    /// </summary>
+    public bool IsRunning(Entity<PowerStateComponent?> ent)
+    {
+        return Resolve(ent, ref ent.Comp, false) &&
+               _powerState.GetWorkingState(ent) &&
+               _power.IsPowered(ent.Owner);
+    }
+
+    protected virtual void OnControlChanged(Entity<ThermobathComponent> ent) { }
 
     [SubscribeLocalEvent]
     private void OnStartup(Entity<ThermobathComponent> ent, ref ComponentStartup args)
@@ -74,46 +93,26 @@ public abstract partial class ThermobathSystem : EntitySystem
 
     private void OnContainerModified(Entity<ThermobathComponent> ent, ContainerModifiedMessage args)
     {
-        if (args.Container.ID != ThermobathComponent.BeakerSlotId)
-            return;
-
-        if (_timing.ApplyingState)
-        {
-            UpdateUi(ent);
-            return;
-        }
-
-        UpdateState(ent);
+        if (args.Container.ID == ThermobathComponent.BeakerSlotId)
+            UpdateState(ent);
     }
 
     [SubscribeLocalEvent]
     private void OnPowerChanged(Entity<ThermobathComponent> ent, ref PowerChangedEvent args)
     {
-        if (_timing.ApplyingState)
-        {
-            UpdateUi(ent);
-            return;
-        }
-
-        OnControlChanged(ent, args.Powered);
-        UpdateState(ent, powered: args.Powered);
+        OnRunningChanged(ent);
     }
 
     [SubscribeLocalEvent]
-    private void OnPowerChangeMessage(Entity<ThermobathComponent> ent, ref ThermobathPowerChangedMessage args)
+    private void OnTurnedOnStateChanged(Entity<ThermobathComponent> ent, ref TurnedOnStateChanged args)
     {
-        SharedApcPowerReceiverComponent? receiver = null;
-        if (!_power.ResolveApc(ent, ref receiver) || !receiver.NeedsPower)
-            return;
+        OnRunningChanged(ent);
+    }
 
-        var currentEnabled = !receiver.PowerDisabled;
-        if (currentEnabled == args.Enabled)
-            return;
-
-        _power.TogglePower(ent, receiver: receiver, user: args.Actor);
-        var powered = args.Enabled && receiver.Powered;
-
-        UpdateState(ent, powered: powered);
+    private void OnRunningChanged(Entity<ThermobathComponent> ent)
+    {
+        OnControlChanged(ent);
+        UpdateState(ent);
     }
 
     [SubscribeLocalEvent]
@@ -130,29 +129,55 @@ public abstract partial class ThermobathSystem : EntitySystem
         UpdateUi(ent);
     }
 
-    private bool HasBeaker(EntityUid uid) =>
-        _itemSlots.GetItemOrNull(uid, ThermobathComponent.BeakerSlotId) != null;
+    /// <summary>
+    /// Returns whether a beaker is inserted.
+    /// </summary>
+    public bool HasBeaker(EntityUid uid) => _itemSlots.GetItemOrNull(uid, ThermobathComponent.BeakerSlotId) != null;
 
-    private void UpdateState(Entity<ThermobathComponent> ent, bool? powered = null)
+    /// <summary>
+    /// Gets the solution of the inserted beaker.
+    /// </summary>
+    public bool TryGetBeakerSolution(EntityUid uid, [NotNullWhen(true)] out Entity<SolutionComponent>? soln)
+    {
+        var beaker = _itemSlots.GetItemOrNull(uid, ThermobathComponent.BeakerSlotId);
+        if (beaker != null)
+            return _solutionContainer.TryGetFitsInDispenser(beaker.Value, out soln, out _);
+
+        soln = null;
+        return false;
+    }
+
+    private void UpdateState(Entity<ThermobathComponent> ent)
     {
         UpdateUi(ent);
-        UpdateAppearance(ent, powered: powered);
+        UpdateAppearance(ent);
     }
 
     protected void UpdateAppearance(
         Entity<ThermobathComponent> ent,
-        ThermoregulatorComponent? thermoregulator = null,
-        bool? powered = null)
+        ThermoregulatorComponent? thermoregulator = null)
     {
-        var isPowered = powered ?? _power.IsPowered(ent.Owner);
+        var isRunning = IsRunning(ent.Owner);
         thermoregulator ??= CompOrNull<ThermoregulatorComponent>(ent);
 
-        var activeMode = isPowered
+        var activeMode = isRunning
             ? thermoregulator?.ActiveMode ?? ThermoregulatorActiveMode.Idle
             : ThermoregulatorActiveMode.Idle;
 
-        _appearance.SetData(ent, ThermobathVisuals.Powered, isPowered);
-        _appearance.SetData(ent, ThermobathVisuals.HasBeaker, HasBeaker(ent));
+        var hasBeaker = HasBeaker(ent);
+        var lidState = ThermobathLidState.Open;
+        if (hasBeaker)
+        {
+            lidState = activeMode switch
+            {
+                ThermoregulatorActiveMode.Heating => ThermobathLidState.Heating,
+                ThermoregulatorActiveMode.Cooling => ThermobathLidState.Cooling,
+                _ => ThermobathLidState.Idle
+            };
+        }
+
+        _appearance.SetData(ent, ThermobathVisuals.HasBeaker, hasBeaker);
+        _appearance.SetData(ent, ThermobathVisuals.Lid, lidState);
         _appearance.SetData(ent, ThermobathVisuals.ActiveMode, activeMode);
     }
 

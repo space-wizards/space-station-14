@@ -5,20 +5,23 @@ namespace Content.Shared.Chemistry;
 [Serializable, NetSerializable]
 public enum ThermobathVisuals : byte
 {
-    Powered,
     HasBeaker,
-    ActiveMode
+    ActiveMode,
+    Lid
+}
+
+[Serializable, NetSerializable]
+public enum ThermobathLidState : byte
+{
+    Open,
+    Idle,
+    Heating,
+    Cooling
 }
 
 public enum ThermobathVisualLayers : byte
 {
-    PowerOn,
-    PowerOff,
-    Heating,
-    Cooling,
-    Open,
+    Activity,
     Beaker,
-    LidIdle,
-    LidCooling,
-    LidHeating
+    Lid
 }

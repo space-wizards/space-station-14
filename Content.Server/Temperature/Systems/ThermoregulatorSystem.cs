@@ -37,7 +37,7 @@ public sealed partial class ThermoregulatorSystem : EntitySystem
         RaiseLocalEvent(ent, ref ev);
 
         var control = GetControl(ent);
-        UpdateActiveMode(ent, control);
+        SetActiveMode(ent, GetActiveMode(ent.Comp, control));
 
         var energyToSetpoint = HeatContainerHelpers.ConductHeatToTempQuery(ref ent.Comp, control.TargetTemperature);
         var energy = Math.Clamp(energyToSetpoint, control.MinEnergy, control.MaxEnergy);
@@ -52,12 +52,11 @@ public sealed partial class ThermoregulatorSystem : EntitySystem
 
     private static ThermoregulatorActiveMode GetActiveMode(
         ThermoregulatorComponent comp,
-        ThermoregulatorControlEvent control,
-        ThermoregulatorActiveMode previousMode)
+        ThermoregulatorControlEvent control)
     {
         var difference = control.TargetTemperature - comp.Temperature;
-        var heatingThreshold = previousMode == ThermoregulatorActiveMode.Heating ? 0f : comp.TemperatureTolerance;
-        var coolingThreshold = previousMode == ThermoregulatorActiveMode.Cooling ? 0f : comp.TemperatureTolerance;
+        var heatingThreshold = comp.ActiveMode == ThermoregulatorActiveMode.Heating ? 0f : comp.TemperatureTolerance;
+        var coolingThreshold = comp.ActiveMode == ThermoregulatorActiveMode.Cooling ? 0f : comp.TemperatureTolerance;
 
         if (control.MaxEnergy > 0f && difference > heatingThreshold)
             return ThermoregulatorActiveMode.Heating;
@@ -96,12 +95,7 @@ public sealed partial class ThermoregulatorSystem : EntitySystem
             return;
 
         var regulator = (ent.Owner, ent.Comp);
-        UpdateActiveMode(regulator, GetControl(regulator));
-    }
-
-    private void UpdateActiveMode(Entity<ThermoregulatorComponent> ent, ThermoregulatorControlEvent control)
-    {
-        SetActiveMode(ent, GetActiveMode(ent.Comp, control, ent.Comp.ActiveMode));
+        SetActiveMode(regulator, GetActiveMode(ent.Comp, GetControl(regulator)));
     }
 
     /// <summary>

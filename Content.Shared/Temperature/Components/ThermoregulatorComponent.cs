@@ -43,7 +43,7 @@ public sealed partial class ThermoregulatorComponent : Component, IHeatContainer
     /// <seealso cref="ThermoregulatorActiveMode"/>
     /// </summary>
     [DataField, AutoNetworkedField]
-    public ThermoregulatorActiveMode ActiveMode = ThermoregulatorActiveMode.Idle;
+    public ThermoregulatorActiveMode ActiveMode;
 
     /// <summary>
     /// Temperature difference required to start regulating, in kelvin.
