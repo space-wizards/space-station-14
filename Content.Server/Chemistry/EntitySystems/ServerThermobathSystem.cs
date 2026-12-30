@@ -37,11 +37,8 @@ public sealed partial class ServerThermobathSystem : ThermobathSystem
             return;
 
         var dt = (float) regulator.UpdateInterval.TotalSeconds;
-        if (ent.Comp.Mode != ThermobathMode.Heating)
-            ent.Comp.MinEnergy = -Math.Max(0f, ent.Comp.CoolingPower) * dt;
-
-        if (ent.Comp.Mode != ThermobathMode.Cooling)
-            ent.Comp.MaxEnergy = Math.Max(0f, ent.Comp.HeatingPower) * dt;
+        ent.Comp.MinEnergy = -Math.Max(0f, ent.Comp.CoolingPower) * dt;
+        ent.Comp.MaxEnergy = Math.Max(0f, ent.Comp.HeatingPower) * dt;
     }
 
     [SubscribeLocalEvent]

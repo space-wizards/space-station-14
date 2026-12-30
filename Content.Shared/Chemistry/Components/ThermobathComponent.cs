@@ -15,10 +15,10 @@ public sealed partial class ThermobathComponent : Component
     public const string BeakerSlotId = "beakerSlot";
 
     /// <summary>
-    /// Selects whether the thermobath heats, cools, or chooses automatically based on the target temperature.
+    /// Selects a temperature preset or manual setpoint control.
     /// </summary>
     [DataField, AutoNetworkedField]
-    public ThermobathMode Mode = ThermobathMode.Auto;
+    public ThermobathMode Mode = ThermobathMode.Manual;
 
     /// <summary>
     /// Target temperature in kelvin.
@@ -76,9 +76,9 @@ public sealed class ThermobathModeChangedMessage(ThermobathMode mode) : BoundUse
 [Serializable, NetSerializable]
 public enum ThermobathMode : byte
 {
-    Cooling = 0,
-    Auto = 1,
-    Heating = 2
+    Min = 0,
+    Manual = 1,
+    Max = 2
 }
 
 [Serializable, NetSerializable]

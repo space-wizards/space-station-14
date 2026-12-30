@@ -5,9 +5,9 @@ thermobath-menu-setpoint = SETPOINT (K)
 
 ## Right pane
 thermobath-menu-operation-mode = MODE SELECTOR
-thermobath-menu-mode-cooling = COOLING
-thermobath-menu-mode-auto = AUTO
-thermobath-menu-mode-heating = HEATING
+thermobath-menu-mode-min = MIN
+thermobath-menu-mode-manual = MANUAL
+thermobath-menu-mode-max = MAX
 thermobath-menu-no-beaker = NO BEAKER DETECTED
 thermobath-menu-status-cooling = COOLING
 thermobath-menu-status-heating = HEATING

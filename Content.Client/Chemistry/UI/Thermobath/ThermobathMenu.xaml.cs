@@ -98,8 +98,11 @@ public sealed partial class ThermobathMenu : FancyWindow
     private void OnSetpointInputChanged(FloatSpinBox.FloatSpinBoxEventArgs args)
     {
         _setpointInput.Value = _setpoint;
-        if (args.Value > 0f)
-            OnSetpointChanged?.Invoke(MathF.Round(args.Value, 1));
+        if (!(args.Value > 0f))
+            return;
+
+        ModeSlider.SetValueWithoutEvent((int) ThermobathMode.Manual);
+        OnSetpointChanged?.Invoke(MathF.Round(args.Value, 1));
     }
 
     private void UpdateSetpointDisplay()

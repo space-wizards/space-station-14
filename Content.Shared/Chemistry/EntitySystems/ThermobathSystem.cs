@@ -22,7 +22,7 @@ public abstract partial class ThermobathSystem : EntitySystem
     [Dependency] private SharedSolutionContainerSystem _solutionContainer = default!;
 
     /// <summary>
-    /// Sets the target temperature, clamped to the thermobath's configured limits.
+    /// Sets the target temperature and switches to manual mode.
     /// </summary>
     [PublicAPI]
     public void SetSetpoint(Entity<ThermobathComponent?> ent, float setpoint)
@@ -31,16 +31,17 @@ public abstract partial class ThermobathSystem : EntitySystem
             return;
 
         var clampedSetpoint = Math.Clamp(setpoint, ent.Comp.MinTemperature, ent.Comp.MaxTemperature);
-        if (MathHelper.CloseTo(ent.Comp.Setpoint, clampedSetpoint))
+        if (ent.Comp.Mode == ThermobathMode.Manual && MathHelper.CloseTo(ent.Comp.Setpoint, clampedSetpoint))
             return;
 
         ent.Comp.Setpoint = clampedSetpoint;
+        ent.Comp.Mode = ThermobathMode.Manual;
         Dirty(ent.Owner, ent.Comp);
         OnControlChanged((ent.Owner, ent.Comp));
     }
 
     /// <summary>
-    /// Sets the thermobath's operating mode.
+    /// Sets the thermobath's temperature preset.
     /// </summary>
     [PublicAPI]
     public void SetMode(Entity<ThermobathComponent?> ent, ThermobathMode mode)
@@ -48,10 +49,18 @@ public abstract partial class ThermobathSystem : EntitySystem
         if (!Enum.IsDefined(mode) || !Resolve(ent, ref ent.Comp))
             return;
 
-        if (ent.Comp.Mode == mode)
+        var setpoint = mode switch
+        {
+            ThermobathMode.Min => ent.Comp.MinTemperature,
+            ThermobathMode.Max => ent.Comp.MaxTemperature,
+            _ => ent.Comp.Setpoint
+        };
+
+        if (ent.Comp.Mode == mode && MathHelper.CloseTo(ent.Comp.Setpoint, setpoint))
             return;
 
         ent.Comp.Mode = mode;
+        ent.Comp.Setpoint = setpoint;
         Dirty(ent.Owner, ent.Comp);
         OnControlChanged((ent.Owner, ent.Comp));
     }

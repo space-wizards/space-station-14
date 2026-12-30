@@ -73,15 +73,15 @@
                                 HorizontalExpand="True"
                                 Margin="0 0 0 2" />
                         <BoxContainer Orientation="Horizontal" HorizontalExpand="True">
-                            <Label Text="{Loc 'thermobath-menu-mode-cooling'}"
+                            <Label Text="{Loc 'thermobath-menu-mode-min'}"
                                    HorizontalExpand="True"
                                    HorizontalAlignment="Left"
                                    StyleClasses="LabelWeak" />
-                            <Label Text="{Loc 'thermobath-menu-mode-auto'}"
+                            <Label Text="{Loc 'thermobath-menu-mode-manual'}"
                                    HorizontalExpand="True"
                                    HorizontalAlignment="Center"
                                    StyleClasses="LabelWeak" />
-                            <Label Text="{Loc 'thermobath-menu-mode-heating'}"
+                            <Label Text="{Loc 'thermobath-menu-mode-max'}"
                                    HorizontalExpand="True"
                                    HorizontalAlignment="Right"
                                    StyleClasses="LabelWeak" />
