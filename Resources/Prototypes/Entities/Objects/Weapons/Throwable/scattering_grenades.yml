@@ -213,14 +213,14 @@
       cluster-payload: !type:GroupSelector
         children:
         - id: MobJonkBot
-          amount: 3
-          weight: 0.05   
+            amount: 3
+            weight: 0.05   
         - id: BikeHorn
-          amount: 6
-          weight: 0.5
+            amount: 6
+            weight: 0.5
         - id: ClownRecorder
-          amount: 6
-          weight: 0.5            
+            amount: 6
+            weight: 0.5            
   - type: EmitSoundOnTrigger
     keysIn:
     - dud
