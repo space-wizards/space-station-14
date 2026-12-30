@@ -204,7 +204,8 @@
             <controls:Separator StyleClasses="LowDivider" Orientation="Horizontal" Margin="0 3 0 0" />
             <BoxContainer Orientation="Horizontal" Margin="10 2 5 0" VerticalAlignment="Bottom">
                 <Label Text="{Loc 'thermobath-menu-footer-warning'}"
-                       StyleClasses="WindowFooterText" />
+                       StyleClasses="WindowFooterText"
+                       FontColorOverride="#FF5555" />
                 <Label Text="{Loc 'thermobath-menu-footer-manufacturer'}"
                        StyleClasses="WindowFooterText"
                        HorizontalAlignment="Right"

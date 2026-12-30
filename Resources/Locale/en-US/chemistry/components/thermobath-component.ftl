@@ -4,7 +4,7 @@ thermobath-menu-solution-temperature = SOLUTION (K)
 thermobath-menu-setpoint = SETPOINT (K)
 
 ## Right pane
-thermobath-menu-operation-mode = MODE SELECTOR
+thermobath-menu-operation-mode = TEMPERATURE MODE
 thermobath-menu-mode-min = MIN
 thermobath-menu-mode-manual = MANUAL
 thermobath-menu-mode-max = MAX
