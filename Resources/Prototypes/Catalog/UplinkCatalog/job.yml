@@ -35,6 +35,23 @@
     - Chaplain
 
 - type: listing
+  id: UplinkHolyHonkGrenade
+  name: uplink-holy-honk-grenade-name
+  description: uplink-holy-honk-grenade-desc
+  productEntity: ClownHolyHandGrenade
+  discountCategory: rareDiscounts
+  discountDownTo:
+    Telecrystal: 10
+  cost:
+    Telecrystal: 20
+  categories:
+  - UplinkJob
+  conditions:
+  - !type:BuyerJobCondition
+    whitelist:
+    - Clown
+
+- type: listing
   id: UplinkRevolverCapGunFake
   name: uplink-revolver-cap-gun-fake-name
   description: uplink-revolver-cap-gun-fake-desc
