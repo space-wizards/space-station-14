@@ -298,6 +298,7 @@ public sealed partial class NPCBlackboard : IEnumerable<KeyValuePair<string, obj
     public const string Owner = "Owner";
     public const string OwnerCoordinates = "OwnerCoordinates";
     public const string MovementTarget = "MovementTarget";
+    public const string TargetCoordinates = "TargetCoordinates";
 
     /// <summary>
     /// Can the NPC click open entities such as doors.
@@ -331,7 +332,7 @@ public sealed partial class NPCBlackboard : IEnumerable<KeyValuePair<string, obj
     public const string StripSlot = "StripSlot";
     public const string StripIsHand = "StripIsHand";
 
-    private const string VisionRadius = "VisionRadius";
+    public const string VisionRadius = "VisionRadius";
     private const string AggroVisionRadius = "AggroVisionRadius";
 
     /// <summary>

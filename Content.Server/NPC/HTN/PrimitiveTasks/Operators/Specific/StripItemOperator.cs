@@ -39,12 +39,12 @@ public sealed partial class StripItemOperator : HTNOperator
     // the code currently relies on the result of a TryGetValue.
     public override void Startup(NPCBlackboard blackboard)
     {
-        blackboard.Remove<ushort>(CurrentDoAfter);
+        blackboard.Remove<DoAfterId>(CurrentDoAfter);
     }
 
     public override void TaskShutdown(NPCBlackboard blackboard, HTNOperatorStatus status)
     {
-        blackboard.Remove<ushort>(CurrentDoAfter);
+        blackboard.Remove<DoAfterId>(CurrentDoAfter);
     }
 
     public override HTNOperatorStatus Update(NPCBlackboard blackboard, float frameTime)
@@ -52,9 +52,9 @@ public sealed partial class StripItemOperator : HTNOperator
         var owner = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
 
         // Handle an ongoing strip DoAfter.
-        if (blackboard.TryGetValue<ushort>(CurrentDoAfter, out var doAfterId, _entManager))
+        if (blackboard.TryGetValue<DoAfterId>(CurrentDoAfter, out var doAfterId, _entManager))
         {
-            var status = _doAfterSystem.GetStatus(owner, doAfterId, null);
+            var status = _doAfterSystem.GetStatus(doAfterId, null);
             return status switch
             {
                 DoAfterStatus.Running => HTNOperatorStatus.Continuing,
@@ -71,27 +71,16 @@ public sealed partial class StripItemOperator : HTNOperator
         }
 
         if (_entManager.Deleted(target)
-            || !_entManager.TryGetComponent<TransformComponent>(target, out var targetXform)
+            || !_entManager.HasComponent<TransformComponent>(target)
             || !_interactionSystem.InRangeUnobstructed(owner, target, SharedInteractionSystem.InteractionRange))
         {
             return HTNOperatorStatus.Failed;
         }
 
-        // Store the DoAfter's next id before starting so we can detect the started DoAfter.
-        ushort nextId = 0;
-
-        if (_entManager.TryGetComponent<DoAfterComponent>(owner, out var doAfterComp))
-            nextId = doAfterComp.NextId;
-
-        if (!_strippableSystem.TryStartStripRemove(owner, target, slot, isHand))
+        if (!_strippableSystem.TryStartStripRemove(owner, target, slot, isHand, out var startedDoAfterId))
             return HTNOperatorStatus.Failed;
 
-        if (doAfterComp != null)
-        {
-            blackboard.SetValue(CurrentDoAfter, nextId);
-            return HTNOperatorStatus.Continuing;
-        }
-
-        return HTNOperatorStatus.Failed;
+        blackboard.SetValue(CurrentDoAfter, startedDoAfterId.Value);
+        return HTNOperatorStatus.Continuing;
     }
 }

@@ -13,7 +13,7 @@ public sealed partial class NPCStripReactionSystem : EntitySystem
     [Dependency] private NPCPointCommandSystem _pointCommand = default!;
 
     [SubscribeLocalEvent]
-    private void OnStripItemAttempt(EntityUid uid, StrippableComponent component, ref StripItemAttemptEvent args)
+    private void OnStripItemAttemptedEvent(EntityUid uid, StrippableComponent component, ref StripItemAttemptedEvent args)
     {
         if (!HasComp<ActiveNPCComponent>(uid))
             return;

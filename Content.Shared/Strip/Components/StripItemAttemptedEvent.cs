@@ -9,4 +9,4 @@ namespace Content.Shared.Strip.Components;
 /// <param name="SlotOrHandName">Name of the inventory slot or hand the item is in.</param>
 /// <param name="IsHand">True if the item is being stripped from a hand, false if from an inventory slot.</param>
 [ByRefEvent]
-public record struct StripItemAttemptEvent(EntityUid User, EntityUid Item, string SlotOrHandName, bool IsHand);
+public readonly record struct StripItemAttemptedEvent(EntityUid User, EntityUid Item, string SlotOrHandName, bool IsHand);

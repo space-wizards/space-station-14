@@ -25,7 +25,7 @@ public sealed partial class UtilityOperator : HTNOperator
     /// The EntityCoordinates of the specified target.
     /// </summary>
     [DataField]
-    public string KeyCoordinates = "TargetCoordinates";
+    public string KeyCoordinates = NPCBlackboard.TargetCoordinates;
 
     [DataField("proto", required: true)]
     public ProtoId<UtilityQueryPrototype> Prototype;

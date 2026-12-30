@@ -17,7 +17,7 @@ public sealed partial class PickAccessibleOperator : HTNOperator
     public string RangeKey = string.Empty;
 
     [DataField("targetCoordinates")]
-    public string TargetCoordinates = "TargetCoordinates";
+    public string TargetCoordinates = NPCBlackboard.TargetCoordinates;
 
     /// <summary>
     /// Where the pathfinding result will be stored (if applicable). This gets removed after execution.

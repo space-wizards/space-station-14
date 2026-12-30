@@ -1,4 +1,3 @@
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Content.Server.NPC.Pathfinding;
@@ -12,6 +11,7 @@ using Content.Shared.NPC.Systems;
 using Content.Shared.Strip;
 using Content.Shared.Strip.Components;
 using Robust.Shared.Containers;
+using Robust.Shared.Random;
 
 namespace Content.Server.NPC.HTN.PrimitiveTasks.Operators.Specific;
 
@@ -30,12 +30,13 @@ public sealed partial class PickStripTargetOperator : HTNOperator
     [Dependency] private NpcFactionSystem _npcFaction = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SharedStrippableSystem _strippable = default!;
+    [Dependency] private IRobustRandom _random = default!;
 
     /// <summary>
     /// Range (key) to search for nearby mobs.
     /// </summary>
     [DataField]
-    public string RangeKey = "VisionRadius";
+    public string RangeKey = NPCBlackboard.VisionRadius;
 
     /// <summary>
     /// Blackboard key for the mob to strip.
@@ -59,7 +60,7 @@ public sealed partial class PickStripTargetOperator : HTNOperator
     /// Blackboard key for the entity coordinates to move to.
     /// </summary>
     [DataField]
-    public string TargetMoveKey = "TargetCoordinates";
+    public string TargetMoveKey = NPCBlackboard.TargetCoordinates;
 
     public override async Task<(bool Valid, Dictionary<string, object>? Effects)> Plan(NPCBlackboard blackboard,
         CancellationToken cancelToken)
@@ -147,8 +148,8 @@ public sealed partial class PickStripTargetOperator : HTNOperator
             }
         }
 
-        var inventoryEntities = _inventory.GetHandOrInventoryEntities(target);
-        inventoryEntities = inventoryEntities.Shuffle();
+        var inventoryEntities = new List<EntityUid>(_inventory.GetHandOrInventoryEntities(target));
+        _random.Shuffle(inventoryEntities);
         foreach (var inventoryEntity in inventoryEntities)
         {
             if (!_inventory.TryGetContainingSlot(inventoryEntity, out var slotDefinition)
