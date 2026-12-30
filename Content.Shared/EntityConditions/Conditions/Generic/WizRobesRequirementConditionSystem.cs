@@ -66,4 +66,3 @@ public sealed partial class WizardRobesCondition : EntityConditionBase<WizardRob
         return GuidebookDescription is { } locId ? Loc.GetString(locId) : string.Empty;
     }
 }
-
