@@ -85,8 +85,8 @@ public sealed partial class VocalSystem : EntitySystem
 
         var targetComp = Factory.GetComponent<VocalComponent>();
         targetComp.ScreamId = source.Comp.ScreamId;
-        targetComp.Wilhelm = source.Comp.Wilhelm;
-        targetComp.WilhelmProbability = source.Comp.WilhelmProbability;
+        targetComp.SpecialScream = source.Comp.SpecialScream;
+        targetComp.SpecialScreamProbability = source.Comp.SpecialScreamProbability;
         targetComp.EmoteAction = source.Comp.EmoteAction;
         targetComp.EmoteSounds = source.Comp.EmoteSounds;
         AddComp(target, targetComp, true);
@@ -95,10 +95,10 @@ public sealed partial class VocalSystem : EntitySystem
     private bool TryPlayScreamSound(Entity<VocalComponent> ent, EntityUid user)
     {
         var random = SharedRandomExtensions.PredictedRandom(_timing, GetNetEntity(ent.Owner), GetNetEntity(user));
-        if (random.Prob(ent.Comp.WilhelmProbability))
+        if (random.Prob(ent.Comp.SpecialScreamProbability))
         {
             if (_net.IsServer) // TODO: replace this call with PlayPredicted when chat is predicted. (Remember to pass `user` and not `ent` as user)
-                _audio.PlayPvs(ent.Comp.Wilhelm, ent.Owner, ent.Comp.Wilhelm.Params);
+                _audio.PlayPvs(ent.Comp.SpecialScream, ent.Owner, ent.Comp.SpecialScream.Params);
             return true;
         }
 

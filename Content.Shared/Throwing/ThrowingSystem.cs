@@ -3,11 +3,11 @@ using Content.Shared.Administration.Logs;
 using Content.Shared.Camera;
 using Content.Shared.CCVar;
 using Content.Shared.Construction.Components;
-using Content.Shared.Construction.EntitySystems;
 using Content.Shared.Database;
-using Content.Shared.Friction;
 using Content.Shared.Projectiles;
+using Content.Shared.Random.Helpers;
 using Robust.Shared.Configuration;
+using Robust.Shared.Containers;
 using Robust.Shared.Map;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
@@ -30,6 +30,9 @@ public sealed partial class ThrowingSystem : EntitySystem
     private float _frictionModifier;
     private float _airDamping;
 
+    private readonly (float, float) _throwSpeedRange = (0.2f, 1.0f);
+    private readonly (float, float) _throwVariationRange = (1.0f, 2.0f);
+
     [Dependency] private IGameTiming _gameTiming = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -37,6 +40,7 @@ public sealed partial class ThrowingSystem : EntitySystem
     [Dependency] private SharedCameraRecoilSystem _recoil = default!;
     [Dependency] private ISharedAdminLogManager _adminLogger = default!;
     [Dependency] private IConfigurationManager _configManager = default!;
+    [Dependency] private SharedContainerSystem _containers = default!;
 
     [Dependency] private EntityQuery<AnchorableComponent> _anchorableQuery = default!;
     [Dependency] private EntityQuery<PhysicsComponent> _physicsQuery = default!;
@@ -251,7 +255,60 @@ public sealed partial class ThrowingSystem : EntitySystem
         return true;
     }
 
+    /// <summary>
+    ///    Tries to throw all items in the given set, with random force and either random or defined direction cone.
+    /// </summary>
+    /// <param name="items">The items to throw.</param>
+    /// <param name="throwDirection">The direction in which to throw the items in a cone.</param>
+    /// <param name="throwCone"> The full spread angle of thrown items. Defaults to 360 degrees if
+    /// <see cref="throwDirection"/> is not defined, else 0 degrees.</param>
+    /// <param name="maxThrowForce">The maximum force each item can be thrown with. Every item is thrown with a
+    /// random fraction of this force.</param>
+    /// <param name="scatterItems">Whether to scatter the items near their original position.</param>
+    public void TryThrowManyRandom(
+        HashSet<EntityUid> items,
+        Vector2? throwDirection = null,
+        Angle throwCone = default,
+        float maxThrowForce = 1f,
+        bool scatterItems = false)
+    {
+        if (items.Count == 0)
+            return;
 
+        foreach (var item in items)
+        {
+            if (TerminatingOrDeleted(item) || _containers.IsEntityOrParentInContainer(item))
+                continue;
+
+            var rand = SharedRandomExtensions.PredictedRandom(_gameTiming, GetNetEntity(item));
+
+            if (maxThrowForce > 0.0f)
+            {
+                Vector2 currentDir;
+                if (throwDirection is not null)
+                {
+                    var currentAngle = throwDirection.Value.ToAngle();
+                    currentAngle += rand.NextAngle((-throwCone / 2.0f), (throwCone / 2.0f));
+                    currentDir = currentAngle.ToVec();
+                }
+                else
+                {
+                    currentDir = rand.NextAngle().ToVec();
+                }
+
+                var throwSpeed = rand.NextFloat(_throwSpeedRange.Item1, _throwSpeedRange.Item2) * maxThrowForce;
+                var airTimeVariance = rand.NextFloat(_throwVariationRange.Item1, _throwVariationRange.Item2);
+                TryThrow(item, currentDir * throwSpeed, throwSpeed * airTimeVariance);
+            }
+
+            if (!scatterItems)
+                continue;
+
+            var positionDifference = new Angle(rand.NextFloat() * MathF.Tau);
+            var position = _transform.GetWorldPosition(item) + positionDifference.ToVec() * rand.NextFloat(0, 0.5f);
+            _transform.SetWorldPosition(item, position);
+        }
+    }
 }
 
 /// <summary>

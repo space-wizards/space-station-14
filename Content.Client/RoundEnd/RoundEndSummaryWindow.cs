@@ -126,7 +126,7 @@ public sealed partial class RoundEndSummaryWindow : DefaultWindow
 
         var searchLabel = new Label
         {
-            Text = "Filter: ",
+            Text = Loc.GetString("round-end-summary-window-player-manifest-tab-search-title") + " ",
             VerticalAlignment = VAlignment.Center,
             MinSize = new Vector2(40, 1)
         };

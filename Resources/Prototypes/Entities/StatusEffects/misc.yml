@@ -218,9 +218,9 @@
     handItems:
     - ArmbladeDull
     spawnSound:
-      collection: gib # Same as ActionRetractableItemArmblade
+      collection: armblade # Same as ActionRetractableItemArmblade
     despawnSound:
-      collection: gib # Same as ActionRetractableItemArmblade
+      collection: armblade # Same as ActionRetractableItemArmblade
 
 # The horror form needs to be handless; this serves as a very hacky fix for it.
 - type: entity

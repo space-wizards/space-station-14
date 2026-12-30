@@ -1081,9 +1081,9 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: Sugar
-        Quantity: 40
+        Quantity: 80
       - ReagentId: Butter
-        Quantity: 20
+        Quantity: 40
   - type: Solution
     solution:
       reagents:
@@ -1257,6 +1257,8 @@
   components:
   - type: Sprite
     state: cotton
+  - type: Edible
+    requiresSpecialDigestion: true
   - type: ToolRefinable
     refineResult:
     - id: FoodCakeCottonSlice
@@ -1288,6 +1290,8 @@
   components:
   - type: Sprite
     state: cotton-slice
+  - type: Edible
+    requiresSpecialDigestion: true
   - type: Tag
     tags:
     - Cake

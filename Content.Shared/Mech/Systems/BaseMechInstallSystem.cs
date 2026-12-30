@@ -2,7 +2,6 @@ using System.Diagnostics.CodeAnalysis;
 using Content.Shared.DoAfter;
 using Content.Shared.Mech.Components;
 using Content.Shared.Popups;
-using Content.Shared.Vehicle.Systems;
 using Content.Shared.Whitelist;
 
 namespace Content.Shared.Mech.Systems;
@@ -15,7 +14,6 @@ public abstract partial class BaseMechInstallSystem : EntitySystem
     [Dependency] protected SharedDoAfterSystem _doAfter = default!;
     [Dependency] protected SharedPopupSystem _popup = default!;
     [Dependency] protected EntityWhitelistSystem _whitelistSystem = default!;
-    [Dependency] protected VehicleSystem _vehicle = default!;
     [Dependency] protected MechSystem _mech = default!;
 
     [Dependency] protected EntityQuery<MechComponent> _mechQuery = default!;
@@ -26,8 +24,8 @@ public abstract partial class BaseMechInstallSystem : EntitySystem
     protected bool TryPrepareInstall(EntityUid user, EntityUid target, [NotNullWhen(true)] out MechComponent? mechComp)
     {
         return _mechQuery.TryComp(target, out mechComp) &&
-               !mechComp.Broken &&
-               user != _vehicle.GetOperatorOrNull(target);
+               mechComp.State == MechState.Normal &&
+               _mech.CanServiceMech(target, user);
     }
 
     /// <summary>

@@ -1,11 +1,11 @@
 meta:
   format: 7
   category: Grid
-  engineVersion: 289.0.0
+  engineVersion: 298.0.0
   forkId: ""
   forkVersion: ""
-  time: 09/30/2026 12:40:29
-  entityCount: 109
+  time: 12/07/2026 19:31:03
+  entityCount: 107
 maps: []
 grids:
 - 292
@@ -33,6 +33,30 @@ entities:
       name: NT-Arrivals 1101
     - type: Transform
       parent: invalid
+    - type: Physics
+      linearDamping: 0.05
+      fixedRotation: False
+      bodyType: Dynamic
+      bodyStatus: InAir
+      angularDamping: 0.05
+    - type: GridPathfinding
+    - type: Gravity
+      gravityShakeSound: !type:SoundPathSpecifier
+        path: /Audio/Effects/alert.ogg
+    - type: DeviceNetwork
+      transmitFrequencyId: ArrivalsShuttleTimer
+    - type: TileHistory
+      chunkHistory: {}
+    - type: Godmode
+    - type: SpreaderGrid
+    - type: Broadphase
+    - type: GasTileOverlay
+    - type: OccluderTree
+    - type: Fixtures
+      fixtures: {}
+    - type: RadiationGridResistance
+    - type: Shuttle
+      dampingModifier: 0.25
     - type: MapGrid
       chunks:
         -1,-1:
@@ -51,27 +75,14 @@ entities:
           ind: 0,-1
           tiles: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHkAAAAAAAB5AAAAAAAAeQAAAAAAAHgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABVAAAAAAAAVQAAAAAAAAEAAAAAAAB5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUQAAAAAAAFEAAAAAAABVAAAAAAAAeQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFUAAAAAAABRAAAAAAAAUQAAAAAAAFIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB5AAAAAAAAeQAAAAAAAHkAAAAAAAB5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVQAAAAAAAHkAAAAAAAB4AAAAAAAAeAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==
           version: 7
-    - type: Broadphase
-    - type: Physics
-      linearDamping: 0.05
-      fixedRotation: False
-      bodyType: Dynamic
-      bodyStatus: InAir
-      angularDamping: 0.05
-    - type: Fixtures
-      fixtures: {}
     - type: BecomesStation
       id: Empty
-    - type: OccluderTree
-    - type: Shuttle
-      dampingModifier: 0.25
-    - type: DeviceNetwork
-      transmitFrequencyId: ArrivalsShuttleTimer
-      deviceLists: []
-      configurators: []
-    - type: Gravity
-      gravityShakeSound: !type:SoundPathSpecifier
-        path: /Audio/Effects/alert.ogg
+    - type: ExplosionAirtightGrid
+    - type: ChunkContainer
+      chunkEntities:
+      - 104
+      - 105
+    - type: ImplicitRoof
     - type: GridAtmosphere
       version: 2
       data:
@@ -120,40 +131,9 @@ entities:
             1: 65531
             0: 4
         chunkSize: 4
-    - type: GasTileOverlay
-    - type: RadiationGridResistance
-    - type: SpreaderGrid
-    - type: GridPathfinding
-    - type: Godmode
-    - type: ImplicitRoof
-    - type: ExplosionAirtightGrid
-    - type: TileHistory
-      chunkHistory: {}
-    - type: ChunkContainer
-      chunkEntities:
-      - 104
-      - 105
-- proto: ActionToggleInternals
-  entities:
-  - uid: 49
-    mapInit: true
-    paused: true
-    components:
-    - type: Transform
-      parent: 48
-    - type: Action
-      container: 48
-  - uid: 74
-    mapInit: true
-    paused: true
-    components:
-    - type: Transform
-      parent: 73
-    - type: Action
-      container: 73
 - proto: AirCanister
   entities:
-  - uid: 36
+  - uid: 12
     components:
     - type: Transform
       parent: 292
@@ -161,8 +141,6 @@ entities:
       anchored: True
     - type: Physics
       bodyType: Static
-    missingComponents:
-    - Destructible
 - proto: AirlockCentralCommandGlassLocked
   entities:
   - uid: 1
@@ -170,8 +148,10 @@ entities:
     - type: Transform
       parent: 292
       pos: -0.5,-1.5
+    - type: Godmode
     missingComponents:
     - Destructible
+    - Anchorable
 - proto: AirlockGlassShuttle
   entities:
   - uid: 10
@@ -180,16 +160,20 @@ entities:
       parent: 292
       rot: -1.5707963267948966 rad
       pos: -4.5,-2.5
+    - type: Godmode
     missingComponents:
     - Destructible
+    - Anchorable
   - uid: 71
     components:
     - type: Transform
       parent: 292
       rot: 1.5707963267948966 rad
       pos: 3.5,-2.5
+    - type: Godmode
     missingComponents:
     - Destructible
+    - Anchorable
 - proto: ArrivalsShuttleTimer
   entities:
   - uid: 99
@@ -197,15 +181,19 @@ entities:
     - type: Transform
       parent: 292
       pos: -4.5,-1.5
+    - type: Godmode
     missingComponents:
     - Destructible
+    - Anchorable
   - uid: 100
     components:
     - type: Transform
       parent: 292
       pos: 3.5,-1.5
+    - type: Godmode
     missingComponents:
     - Destructible
+    - Anchorable
 - proto: AtmosDeviceFanDirectional
   entities:
   - uid: 166
@@ -222,108 +210,78 @@ entities:
       rot: -1.5707963267948966 rad
       pos: -4.5,-2.5
     - type: Godmode
-- proto: CableApcExtension
-  entities:
-  - uid: 51
-    components:
-    - type: Transform
-      parent: 292
-      pos: -1.5,0.5
-    missingComponents:
-    - Destructible
 - proto: CableApcExtensionUncuttable
   entities:
-  - uid: 12
-    components:
-    - type: Transform
-      parent: 292
-      pos: 1.5,-4.5
-    missingComponents:
-    - Destructible
   - uid: 14
     components:
     - type: Transform
       parent: 292
-      pos: 0.5,-0.5
-    missingComponents:
-    - Destructible
+      pos: -1.5,0.5
   - uid: 15
     components:
     - type: Transform
       parent: 292
-      pos: 1.5,-0.5
-    missingComponents:
-    - Destructible
+      pos: 0.5,-4.5
   - uid: 20
     components:
     - type: Transform
       parent: 292
-      pos: -2.5,-4.5
-    missingComponents:
-    - Destructible
-  - uid: 39
-    components:
-    - type: Transform
-      parent: 292
-      pos: -1.5,-4.5
-    missingComponents:
-    - Destructible
-  - uid: 41
-    components:
-    - type: Transform
-      parent: 292
-      pos: -2.5,-0.5
-    missingComponents:
-    - Destructible
-  - uid: 42
-    components:
-    - type: Transform
-      parent: 292
       pos: -1.5,-0.5
-    missingComponents:
-    - Destructible
-  - uid: 43
+  - uid: 36
     components:
     - type: Transform
       parent: 292
       pos: -0.5,-0.5
-    missingComponents:
-    - Destructible
+  - uid: 39
+    components:
+    - type: Transform
+      parent: 292
+      pos: -2.5,-4.5
+  - uid: 41
+    components:
+    - type: Transform
+      parent: 292
+      pos: -1.5,-4.5
+  - uid: 42
+    components:
+    - type: Transform
+      parent: 292
+      pos: 1.5,-0.5
+  - uid: 43
+    components:
+    - type: Transform
+      parent: 292
+      pos: 0.5,-0.5
   - uid: 44
     components:
     - type: Transform
       parent: 292
-      pos: -0.5,-1.5
-    missingComponents:
-    - Destructible
+      pos: -2.5,-0.5
   - uid: 45
     components:
     - type: Transform
       parent: 292
-      pos: -0.5,-3.5
-    missingComponents:
-    - Destructible
+      pos: -0.5,-1.5
   - uid: 46
     components:
     - type: Transform
       parent: 292
-      pos: -0.5,-4.5
-    missingComponents:
-    - Destructible
+      pos: -0.5,-3.5
   - uid: 47
     components:
     - type: Transform
       parent: 292
-      pos: -0.5,-2.5
-    missingComponents:
-    - Destructible
-  - uid: 64
+      pos: -0.5,-4.5
+  - uid: 48
     components:
     - type: Transform
       parent: 292
-      pos: 0.5,-4.5
-    missingComponents:
-    - Destructible
+      pos: -0.5,-2.5
+  - uid: 49
+    components:
+    - type: Transform
+      parent: 292
+      pos: 1.5,-4.5
 - proto: ChairPilotSeat
   entities:
   - uid: 59
@@ -332,63 +290,74 @@ entities:
       parent: 292
       rot: 3.141592653589793 rad
       pos: -2.5,-4.5
+    - type: Godmode
     missingComponents:
     - Destructible
+    - Anchorable
   - uid: 69
     components:
     - type: Transform
       parent: 292
       rot: -1.5707963267948966 rad
       pos: 2.5,-3.5
+    - type: Godmode
     missingComponents:
     - Destructible
+    - Anchorable
   - uid: 72
     components:
     - type: Transform
       parent: 292
       rot: 3.141592653589793 rad
       pos: -1.5,-4.5
+    - type: Godmode
     missingComponents:
     - Destructible
+    - Anchorable
   - uid: 75
     components:
     - type: Transform
       parent: 292
       rot: 3.141592653589793 rad
       pos: 1.5,-4.5
+    - type: Godmode
     missingComponents:
     - Destructible
+    - Anchorable
   - uid: 77
     components:
     - type: Transform
       parent: 292
       rot: 1.5707963267948966 rad
       pos: -3.5,-3.5
+    - type: Godmode
     missingComponents:
     - Destructible
+    - Anchorable
   - uid: 80
     components:
     - type: Transform
       parent: 292
       rot: 3.141592653589793 rad
       pos: -0.5,-0.5
+    - type: Godmode
     missingComponents:
     - Destructible
+    - Anchorable
   - uid: 84
     components:
     - type: Transform
       parent: 292
       rot: 3.141592653589793 rad
       pos: 0.5,-4.5
+    - type: Godmode
     missingComponents:
     - Destructible
+    - Anchorable
 - proto: ChunkEntity
   entities:
   - uid: 104
     components:
-    - type: ChunkEntity
-      root: 292
-      chunk: -1,-1
     - type: DecalChunk
       maxDecalId: 38
       decals:
@@ -420,11 +389,11 @@ entities:
             color: '#FFFFFFFF'
           decals:
             38: -1,-4
-  - uid: 105
-    components:
     - type: ChunkEntity
       root: 292
-      chunk: 0,-1
+      chunk: -1,-1
+  - uid: 105
+    components:
     - type: DecalChunk
       maxDecalId: 39
       decals:
@@ -445,6 +414,9 @@ entities:
             color: '#E6E6E6FF'
           decals:
             39: 1,-4
+    - type: ChunkEntity
+      root: 292
+      chunk: 0,-1
 - proto: ClosetWallEmergencyFilledRandom
   entities:
   - uid: 62
@@ -452,8 +424,10 @@ entities:
     - type: Transform
       parent: 292
       pos: -2.5,-1.5
+    - type: Godmode
     missingComponents:
     - Destructible
+    - Anchorable
 - proto: ClosetWallFireFilledRandom
   entities:
   - uid: 81
@@ -461,37 +435,39 @@ entities:
     - type: Transform
       parent: 292
       pos: 1.5,-1.5
+    - type: Godmode
     missingComponents:
     - Destructible
+    - Anchorable
 - proto: ClothingMaskBreath
   entities:
-  - uid: 56
+  - uid: 98
     components:
     - type: Transform
       parent: 292
-      pos: -0.7257381,-4.3668337
+      pos: -0.73182595,-4.4055357
 - proto: ComputerShuttle
   entities:
-  - uid: 97
+  - uid: 51
     components:
     - type: Transform
       parent: 292
       rot: -1.5707963267948966 rad
       pos: 0.5,-0.5
     missingComponents:
-    - Destructible
+    - Anchorable
 - proto: CrowbarRed
   entities:
-  - uid: 98
+  - uid: 73
     components:
     - type: Transform
       parent: 292
-      pos: -1.6215715,-2.3772502
-  - uid: 101
+      pos: -1.5910884,-2.322428
+  - uid: 74
     components:
     - type: Transform
       parent: 292
-      pos: -1.2361548,-2.418917
+      pos: -1.2438662,-2.3432615
 - proto: DebugAPCRecharging
   entities:
   - uid: 9
@@ -499,17 +475,17 @@ entities:
     - type: Transform
       parent: 292
       pos: -1.5,0.5
+    - type: Godmode
     missingComponents:
     - Destructible
+    - Anchorable
 - proto: ExtinguisherCabinetFilled
   entities:
-  - uid: 106
+  - uid: 56
     components:
     - type: Transform
       parent: 292
       pos: 0.5,0.5
-    missingComponents:
-    - Destructible
 - proto: GasPassiveVent
   entities:
   - uid: 8
@@ -518,10 +494,12 @@ entities:
       parent: 292
       rot: -1.5707963267948966 rad
       pos: 2.5,-0.5
+    - type: Godmode
     - type: AtmosPipeColor
       color: '#990000FF'
     missingComponents:
     - Destructible
+    - Anchorable
 - proto: GasPipeBend
   entities:
   - uid: 23
@@ -530,10 +508,12 @@ entities:
       parent: 292
       rot: 1.5707963267948966 rad
       pos: 0.5,-0.5
+    - type: Godmode
     - type: AtmosPipeColor
       color: '#990000FF'
     missingComponents:
     - Destructible
+    - Anchorable
 - proto: GasPipeStraight
   entities:
   - uid: 11
@@ -541,30 +521,36 @@ entities:
     - type: Transform
       parent: 292
       pos: 0.5,-1.5
+    - type: Godmode
     - type: AtmosPipeColor
       color: '#990000FF'
     missingComponents:
     - Destructible
+    - Anchorable
   - uid: 13
     components:
     - type: Transform
       parent: 292
       rot: 1.5707963267948966 rad
       pos: 1.5,-0.5
+    - type: Godmode
     - type: AtmosPipeColor
       color: '#990000FF'
     missingComponents:
     - Destructible
+    - Anchorable
   - uid: 16
     components:
     - type: Transform
       parent: 292
       rot: 3.141592653589793 rad
       pos: -1.5,-1.5
+    - type: Godmode
     - type: AtmosPipeColor
       color: '#0055CCFF'
     missingComponents:
     - Destructible
+    - Anchorable
 - proto: GasPort
   entities:
   - uid: 37
@@ -572,10 +558,12 @@ entities:
     - type: Transform
       parent: 292
       pos: -1.5,-0.5
+    - type: Godmode
     - type: AtmosPipeColor
       color: '#0055CCFF'
     missingComponents:
     - Destructible
+    - Anchorable
 - proto: GasVentPump
   entities:
   - uid: 6
@@ -584,10 +572,12 @@ entities:
       parent: 292
       rot: 3.141592653589793 rad
       pos: -1.5,-2.5
+    - type: Godmode
     - type: AtmosPipeColor
       color: '#0055CCFF'
     missingComponents:
     - Destructible
+    - Anchorable
 - proto: GasVentScrubber
   entities:
   - uid: 38
@@ -596,10 +586,12 @@ entities:
       parent: 292
       rot: 3.141592653589793 rad
       pos: 0.5,-2.5
+    - type: Godmode
     - type: AtmosPipeColor
       color: '#990000FF'
     missingComponents:
     - Destructible
+    - Anchorable
 - proto: GeneratorWallmountAPULV
   entities:
   - uid: 88
@@ -607,7 +599,9 @@ entities:
     - type: Transform
       parent: 292
       pos: -2.5,-0.5
+    - type: Godmode
     missingComponents:
+    - Anchorable
     - Destructible
 - proto: GravityGeneratorMini
   entities:
@@ -616,8 +610,10 @@ entities:
     - type: Transform
       parent: 292
       pos: -3.5,-0.5
+    - type: Godmode
     missingComponents:
     - Destructible
+    - Anchorable
 - proto: Grille
   entities:
   - uid: 18
@@ -625,70 +621,90 @@ entities:
     - type: Transform
       parent: 292
       pos: -3.5,-1.5
+    - type: Godmode
     missingComponents:
+    - Anchorable
     - Destructible
   - uid: 27
     components:
     - type: Transform
       parent: 292
       pos: 1.5,-5.5
+    - type: Godmode
     missingComponents:
+    - Anchorable
     - Destructible
   - uid: 29
     components:
     - type: Transform
       parent: 292
       pos: 0.5,-5.5
+    - type: Godmode
     missingComponents:
+    - Anchorable
     - Destructible
   - uid: 30
     components:
     - type: Transform
       parent: 292
       pos: -2.5,-5.5
+    - type: Godmode
     missingComponents:
+    - Anchorable
     - Destructible
   - uid: 31
     components:
     - type: Transform
       parent: 292
       pos: -1.5,-5.5
+    - type: Godmode
     missingComponents:
+    - Anchorable
     - Destructible
   - uid: 32
     components:
     - type: Transform
       parent: 292
       pos: -0.5,0.5
+    - type: Godmode
     missingComponents:
+    - Anchorable
     - Destructible
   - uid: 34
     components:
     - type: Transform
       parent: 292
       pos: -1.5,-1.5
+    - type: Godmode
     missingComponents:
+    - Anchorable
     - Destructible
   - uid: 35
     components:
     - type: Transform
       parent: 292
       pos: 0.5,-1.5
+    - type: Godmode
     missingComponents:
+    - Anchorable
     - Destructible
   - uid: 50
     components:
     - type: Transform
       parent: 292
       pos: 2.5,-1.5
+    - type: Godmode
     missingComponents:
+    - Anchorable
     - Destructible
   - uid: 52
     components:
     - type: Transform
       parent: 292
       pos: -0.5,-5.5
+    - type: Godmode
     missingComponents:
+    - Anchorable
     - Destructible
 - proto: Gyroscope
   entities:
@@ -698,45 +714,31 @@ entities:
       parent: 292
       rot: 3.141592653589793 rad
       pos: 2.5,-0.5
+    - type: Godmode
     missingComponents:
     - Destructible
+    - Anchorable
 - proto: MedkitFilled
   entities:
   - uid: 70
     components:
     - type: Transform
       parent: 292
-      pos: 0.5,-2.5
+      pos: 0.49947074,-2.4743912
 - proto: NitrogenTankFilled
   entities:
-  - uid: 48
+  - uid: 97
     components:
     - type: Transform
       parent: 292
-      pos: -0.2257381,-4.6168337
-    - type: GasTank
-      toggleActionEntity: 49
-    - type: ActionsContainer
-    - type: ContainerContainer
-      containers:
-        actions: !type:Container
-          ents:
-          - 49
+      pos: -0.21099257,-4.634702
 - proto: OxygenTankFilled
   entities:
-  - uid: 73
+  - uid: 85
     components:
     - type: Transform
       parent: 292
-      pos: -0.5069881,-4.5335007
-    - type: GasTank
-      toggleActionEntity: 74
-    - type: ActionsContainer
-    - type: ContainerContainer
-      containers:
-        actions: !type:Container
-          ents:
-          - 74
+      pos: -0.49571484,-4.523591
 - proto: PosterLegitNanotrasenLogo
   entities:
   - uid: 87
@@ -744,8 +746,10 @@ entities:
     - type: Transform
       parent: 292
       pos: 1.5,-0.5
+    - type: Godmode
     missingComponents:
     - Destructible
+    - Anchorable
 - proto: PoweredLEDSmallLight
   entities:
   - uid: 93
@@ -754,6 +758,7 @@ entities:
       parent: 292
       rot: 1.5707963267948966 rad
       pos: -1.5,-0.5
+    - type: Godmode
     missingComponents:
     - Destructible
 - proto: Poweredlight
@@ -764,6 +769,7 @@ entities:
       parent: 292
       rot: 1.5707963267948966 rad
       pos: -3.5,-3.5
+    - type: Godmode
     missingComponents:
     - Destructible
   - uid: 95
@@ -772,6 +778,7 @@ entities:
       parent: 292
       rot: -1.5707963267948966 rad
       pos: 2.5,-3.5
+    - type: Godmode
     missingComponents:
     - Destructible
 - proto: Rack
@@ -781,7 +788,9 @@ entities:
     - type: Transform
       parent: 292
       pos: -0.5,-4.5
+    - type: Godmode
     missingComponents:
+    - Anchorable
     - Destructible
 - proto: ShuttleWindow
   entities:
@@ -789,81 +798,92 @@ entities:
     components:
     - type: Transform
       parent: 292
-      rot: 1.5707963267948966 rad
       pos: 0.5,-1.5
+    - type: Godmode
     missingComponents:
     - Destructible
+    - Anchorable
   - uid: 7
     components:
     - type: Transform
       parent: 292
-      rot: 1.5707963267948966 rad
       pos: -1.5,-1.5
+    - type: Godmode
     missingComponents:
     - Destructible
+    - Anchorable
   - uid: 25
     components:
     - type: Transform
       parent: 292
-      rot: 3.141592653589793 rad
       pos: 0.5,-5.5
+    - type: Godmode
     missingComponents:
     - Destructible
+    - Anchorable
   - uid: 26
     components:
     - type: Transform
       parent: 292
-      rot: 3.141592653589793 rad
       pos: 1.5,-5.5
+    - type: Godmode
     missingComponents:
     - Destructible
+    - Anchorable
   - uid: 28
     components:
     - type: Transform
       parent: 292
-      rot: 3.141592653589793 rad
       pos: -0.5,-5.5
+    - type: Godmode
     missingComponents:
     - Destructible
+    - Anchorable
   - uid: 40
     components:
     - type: Transform
       parent: 292
-      rot: -1.5707963267948966 rad
       pos: -3.5,-1.5
+    - type: Godmode
     missingComponents:
     - Destructible
+    - Anchorable
   - uid: 58
     components:
     - type: Transform
       parent: 292
-      rot: 3.141592653589793 rad
       pos: -1.5,-5.5
+    - type: Godmode
     missingComponents:
     - Destructible
+    - Anchorable
   - uid: 63
     components:
     - type: Transform
       parent: 292
-      rot: -1.5707963267948966 rad
       pos: 2.5,-1.5
+    - type: Godmode
     missingComponents:
     - Destructible
+    - Anchorable
   - uid: 76
     components:
     - type: Transform
       parent: 292
       pos: -0.5,0.5
+    - type: Godmode
     missingComponents:
     - Destructible
+    - Anchorable
   - uid: 96
     components:
     - type: Transform
       parent: 292
-      rot: 3.141592653589793 rad
       pos: -2.5,-5.5
+    - type: Godmode
     missingComponents:
     - Destructible
+    - Anchorable
 - proto: StairDark
   entities:
   - uid: 3
@@ -871,7 +891,10 @@ entities:
     - type: Transform
       parent: 292
       pos: -0.5,-2.5
+    - type: Godmode
     missingComponents:
+    - Anchorable
+    - Damageable
     - Destructible
 - proto: TableReinforced
   entities:
@@ -880,6 +903,7 @@ entities:
     - type: Transform
       parent: 292
       pos: -1.5,-2.5
+    - type: Godmode
     missingComponents:
     - Destructible
   - uid: 78
@@ -887,6 +911,7 @@ entities:
     - type: Transform
       parent: 292
       pos: 0.5,-2.5
+    - type: Godmode
     missingComponents:
     - Destructible
 - proto: Thruster
@@ -897,53 +922,65 @@ entities:
       parent: 292
       rot: -1.5707963267948966 rad
       pos: 3.5,-0.5
+    - type: Godmode
     missingComponents:
     - Destructible
+    - Anchorable
   - uid: 60
     components:
     - type: Transform
       parent: 292
       pos: -3.5,0.5
+    - type: Godmode
     missingComponents:
     - Destructible
+    - Anchorable
   - uid: 61
     components:
     - type: Transform
       parent: 292
       rot: 1.5707963267948966 rad
       pos: -4.5,-0.5
+    - type: Godmode
     missingComponents:
     - Destructible
+    - Anchorable
   - uid: 66
     components:
     - type: Transform
       parent: 292
       rot: 3.141592653589793 rad
       pos: 3.5,-5.5
+    - type: Godmode
     missingComponents:
     - Destructible
+    - Anchorable
   - uid: 79
     components:
     - type: Transform
       parent: 292
       rot: 3.141592653589793 rad
       pos: -4.5,-5.5
+    - type: Godmode
     missingComponents:
     - Destructible
+    - Anchorable
   - uid: 86
     components:
     - type: Transform
       parent: 292
       pos: 2.5,0.5
+    - type: Godmode
     missingComponents:
     - Destructible
+    - Anchorable
 - proto: ToolboxEmergencyFilled
   entities:
-  - uid: 85
+  - uid: 64
     components:
     - type: Transform
       parent: 292
-      pos: -1.5,-2.5
+      pos: -1.4905525,-2.5748706
 - proto: WallShuttle
   entities:
   - uid: 2
@@ -955,6 +992,7 @@ entities:
     missingComponents:
     - Destructible
     - Construction
+    - Anchorable
   - uid: 4
     components:
     - type: Transform
@@ -964,6 +1002,7 @@ entities:
     missingComponents:
     - Destructible
     - Construction
+    - Anchorable
   - uid: 17
     components:
     - type: Transform
@@ -973,6 +1012,7 @@ entities:
     missingComponents:
     - Destructible
     - Construction
+    - Anchorable
   - uid: 19
     components:
     - type: Transform
@@ -982,6 +1022,7 @@ entities:
     missingComponents:
     - Destructible
     - Construction
+    - Anchorable
   - uid: 22
     components:
     - type: Transform
@@ -991,6 +1032,7 @@ entities:
     missingComponents:
     - Destructible
     - Construction
+    - Anchorable
   - uid: 24
     components:
     - type: Transform
@@ -1000,70 +1042,79 @@ entities:
     missingComponents:
     - Destructible
     - Construction
+    - Anchorable
   - uid: 33
     components:
     - type: Transform
       parent: 292
-      rot: 3.141592653589793 rad
       pos: -1.5,0.5
+    - type: Godmode
     missingComponents:
     - Destructible
+    - Anchorable
   - uid: 53
     components:
     - type: Transform
       parent: 292
-      rot: 3.141592653589793 rad
       pos: -2.5,-1.5
+    - type: Godmode
     missingComponents:
     - Destructible
+    - Anchorable
   - uid: 54
     components:
     - type: Transform
       parent: 292
-      rot: 3.141592653589793 rad
       pos: -2.5,-0.5
+    - type: Godmode
     missingComponents:
     - Destructible
+    - Anchorable
   - uid: 68
     components:
     - type: Transform
       parent: 292
-      rot: 3.141592653589793 rad
       pos: 0.5,0.5
+    - type: Godmode
     missingComponents:
     - Destructible
+    - Anchorable
   - uid: 82
     components:
     - type: Transform
       parent: 292
-      rot: 1.5707963267948966 rad
       pos: 1.5,-0.5
+    - type: Godmode
     missingComponents:
     - Destructible
+    - Anchorable
   - uid: 83
     components:
     - type: Transform
       parent: 292
-      rot: 1.5707963267948966 rad
       pos: 1.5,-1.5
+    - type: Godmode
     missingComponents:
     - Destructible
+    - Anchorable
   - uid: 89
     components:
     - type: Transform
       parent: 292
-      rot: 3.141592653589793 rad
       pos: -4.5,-3.5
+    - type: Godmode
     missingComponents:
     - Destructible
+    - Anchorable
   - uid: 90
     components:
     - type: Transform
       parent: 292
-      rot: 3.141592653589793 rad
       pos: 3.5,-3.5
+    - type: Godmode
     missingComponents:
     - Destructible
+    - Anchorable
 - proto: WallShuttleDiagonal
   entities:
   - uid: 55
@@ -1071,29 +1122,37 @@ entities:
     - type: Transform
       parent: 292
       pos: -2.5,0.5
+    - type: Godmode
     missingComponents:
     - Destructible
+    - Anchorable
   - uid: 65
     components:
     - type: Transform
       parent: 292
       pos: 2.5,-4.5
+    - type: Godmode
     missingComponents:
     - Destructible
+    - Anchorable
   - uid: 67
     components:
     - type: Transform
       parent: 292
       rot: -1.5707963267948966 rad
       pos: 1.5,0.5
+    - type: Godmode
     missingComponents:
     - Destructible
+    - Anchorable
   - uid: 94
     components:
     - type: Transform
       parent: 292
       rot: -1.5707963267948966 rad
       pos: -3.5,-4.5
+    - type: Godmode
     missingComponents:
     - Destructible
+    - Anchorable
 ...

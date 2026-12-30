@@ -59,7 +59,7 @@
   - type: MechGrabber
     maxContents: 4
     grabDelay: 3
-    grabEnergyDelta: -20
+    grabEnergyCost: 20
   - type: Tag
     tags:
     - SmallMech

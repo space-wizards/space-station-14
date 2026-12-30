@@ -24,8 +24,8 @@
   - type: Appearance
   - type: AmbientOnPowered
   - type: AmbientSound
-    volume: -9
-    range: 5
+    volume: -12
+    range: 3
     enabled: false
     sound:
       collection: ServerFans
@@ -168,8 +168,8 @@
   - type: Appearance
   - type: AmbientOnPowered
   - type: AmbientSound
-    volume: -9
-    range: 5
+    volume: -12
+    range: 3
     enabled: false
     sound:
       collection: ServerFans

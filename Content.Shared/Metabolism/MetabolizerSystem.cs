@@ -183,6 +183,11 @@ public sealed partial class MetabolizerSystem : EntitySystem
         var actualEntity = ent.Comp2?.Body ?? solutionOwner.Value;
         var isDead = _mobStateSystem.IsDead(actualEntity);
 
+        // Only update the solutions if something actually changed them.
+        // Most of the time the only reagents in a bloodstream are blood so.
+        var changed = false;
+        var transferChanged = false;
+
         foreach (var (reagent, quantity) in list)
         {
             if (!ProtoMan.TryIndex(reagent.Prototype, out var proto))
@@ -200,12 +205,14 @@ public sealed partial class MetabolizerSystem : EntitySystem
                 {
                     solution.RemoveReagent(reagent, mostToTransfer);
                     transferSolution.AddReagent(reagent, mostToTransfer * solutionData.TransferEfficacy);
+                    transferChanged = true;
                 }
                 else
                 {
                     solution.RemoveReagent(reagent, FixedPoint2.New(1));
                 }
 
+                changed = true;
                 continue;
             }
 
@@ -255,6 +262,7 @@ public sealed partial class MetabolizerSystem : EntitySystem
                         break;
                     case AdjustReagent:
                         _entityEffects.ApplyEffect(solutionEntity.Value, effect, scale);
+                        changed = true;
                         break;
                     default:
                         _entityEffects.ApplyEffect(actualEntity, effect, scale);
@@ -266,6 +274,7 @@ public sealed partial class MetabolizerSystem : EntitySystem
             if (mostToRemove > FixedPoint2.Zero)
             {
                 solution.RemoveReagent(reagent, mostToRemove);
+                changed = true;
 
                 // We have processed a reagant, so count it towards the cap
                 reagentsProcessed += 1;
@@ -275,16 +284,17 @@ public sealed partial class MetabolizerSystem : EntitySystem
                     foreach (var (metabolite, ratio) in entry.Metabolites)
                     {
                         transferSolution.AddReagent(metabolite, mostToRemove * ratio);
+                        transferChanged = true;
                     }
                 }
             }
         }
 
-        _solutionContainerSystem.UpdateChemicals(solutionEntity.Value);
-        if (transferSolutionEntity is not null)
-        {
+        if (changed)
+            _solutionContainerSystem.UpdateChemicals(solutionEntity.Value);
+
+        if (transferChanged && transferSolutionEntity is not null)
             _solutionContainerSystem.UpdateChemicals(transferSolutionEntity.Value);
-        }
     }
 
     private void TryMetabolize(Entity<MetabolizerComponent, OrganComponent?, SolutionManagerComponent?> ent)
@@ -407,4 +417,3 @@ public sealed partial class MetabolizerSystem : EntitySystem
         return false;
     }
 }
-

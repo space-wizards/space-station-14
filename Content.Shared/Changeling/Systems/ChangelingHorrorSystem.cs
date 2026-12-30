@@ -313,6 +313,9 @@ public abstract partial class ChangelingHorrorSystem : EntitySystem
         args.DevourMultiplier *= ent.Comp.DevourSpeedMultiplier;
         // its mouth is already bare
         args.WindupMultiplier = ent.Comp.WindupMultiplier;
+
+        // cool devour sound
+        args.DevourSound = ent.Comp.DevourSound;
     }
 
     [SubscribeLocalEvent]
