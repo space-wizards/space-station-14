@@ -8,6 +8,7 @@
   name: generator
   components:
   - type: AmbientSound
+    volume: -10
     range: 5
     sound:
       path: /Audio/Ambience/Objects/engine_hum.ogg
@@ -84,7 +85,7 @@
   components:
   - type: AmbientOnPowered
   - type: AmbientSound
-    volume: -15
+    volume: -18
     range: 2
     sound:
       path: /Audio/Ambience/Objects/hdd_buzz.ogg
@@ -249,7 +250,8 @@
     supplyRampRate: 500
     supplyRampTolerance: 500
   - type: AmbientSound
-    range: 5
+    volume: -10
+    range: 3
     sound:
       path: /Audio/Ambience/Objects/buzzing.ogg
   - type: Sprite
