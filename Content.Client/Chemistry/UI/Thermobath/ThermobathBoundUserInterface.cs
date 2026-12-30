@@ -9,22 +9,16 @@ using Robust.Client.UserInterface;
 namespace Content.Client.Chemistry.UI.Thermobath;
 
 [UsedImplicitly]
-public sealed class ThermobathBoundUserInterface : BoundUserInterface
+public sealed partial class ThermobathBoundUserInterface(EntityUid owner, Enum uiKey) : BoundUserInterface(owner, uiKey)
 {
-    private readonly ThermobathSystem _thermobathSystem;
-    private readonly PowerStateSystem _powerState;
+    [Dependency] private ThermobathSystem _thermobathSystem = default!;
+    [Dependency] private PowerStateSystem _powerState = default!;
 
     [ViewVariables]
     private ThermobathMenu? _window;
 
     private ThermobathComponent? _thermobath;
     private ThermoregulatorComponent? _thermoregulator;
-
-    public ThermobathBoundUserInterface(EntityUid owner, Enum uiKey) : base(owner, uiKey)
-    {
-        _thermobathSystem = EntMan.System<ThermobathSystem>();
-        _powerState = EntMan.System<PowerStateSystem>();
-    }
 
     protected override void Open()
     {
