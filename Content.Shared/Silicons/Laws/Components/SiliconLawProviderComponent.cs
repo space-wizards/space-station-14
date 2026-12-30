@@ -1,4 +1,5 @@
 using Content.Shared.Audio;
+using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 
@@ -7,8 +8,7 @@ namespace Content.Shared.Silicons.Laws.Components;
 /// <summary>
 /// This is used for an entity which grants laws to a <see cref="SiliconLawBoundComponent"/>
 /// </summary>
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
-[Access(typeof(SharedSiliconLawSystem))]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true), Access(typeof(SharedSiliconLawSystem))]
 public sealed partial class SiliconLawProviderComponent : Component
 {
     /// <summary>
@@ -21,7 +21,7 @@ public sealed partial class SiliconLawProviderComponent : Component
     /// Lawset created from the prototype id.
     /// Cached when getting laws and modified during an ion storm event and when emagged.
     /// </summary>
-    [DataField, AutoNetworkedField]
+    [DataField, AutoNetworkedField, ViewVariables(VVAccess.ReadWrite)]
     public SiliconLawset Lawset = new ();
 
     /// <summary>
@@ -37,6 +37,7 @@ public sealed partial class SiliconLawProviderComponent : Component
     /// </summary>
     [DataField, AutoNetworkedField]
     public bool Subverted = false;
+
 
     /// <summary>
     /// External lawsets that should be linked when this is set.
