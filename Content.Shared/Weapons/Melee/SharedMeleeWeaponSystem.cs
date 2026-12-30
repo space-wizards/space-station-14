@@ -576,23 +576,23 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
         if (Damageable.TryChangeDamage(target.Value, modifiedDamage, out var damageResult, origin:user, ignoreResistances:resistanceBypass))
         {
             // If the target has stamina and is taking blunt damage, they should also take stamina damage based on their blunt to stamina factor
-            var staminaLog = string.Empty;
+            var staminaDamageToLog = string.Empty;
             if (damageResult.DamageDict.TryGetValue("Blunt", out var bluntDamage))
             {
-                staminaLog = DealBluntStaminaDamage(target.Value, bluntDamage, component);
+                staminaDamageToLog = DealBluntStaminaDamage(target.Value, bluntDamage, component);
             }
 
             if (meleeUid == user)
             {
                 AdminLogger.Add(LogType.MeleeHit,
                     LogImpact.Medium,
-                    $"{ToPrettyString(user):actor} melee attacked (light) {ToPrettyString(target.Value):subject} using their hands and dealt {damageResult.GetTotal():damage} damage{staminaLog}");
+                    $"{ToPrettyString(user):actor} melee attacked (light) {ToPrettyString(target.Value):subject} using their hands and dealt {damageResult.GetTotal():damage} damage{staminaDamageToLog}");
             }
             else
             {
                 AdminLogger.Add(LogType.MeleeHit,
                     LogImpact.Medium,
-                    $"{ToPrettyString(user):actor} melee attacked (light) {ToPrettyString(target.Value):subject} using {ToPrettyString(meleeUid):tool} and dealt {damageResult.GetTotal():damage} damage{staminaLog}");
+                    $"{ToPrettyString(user):actor} melee attacked (light) {ToPrettyString(target.Value):subject} using {ToPrettyString(meleeUid):tool} and dealt {damageResult.GetTotal():damage} damage{staminaDamageToLog}");
             }
 
         }
@@ -618,7 +618,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
     /// <summary>
     /// Deals the stamina damage that comes with blunt damage.
     /// </summary>
-    /// <returns>Text to add to the hit's admin log, empty if no stamina damage was dealt.</returns>
+    /// <returns> Text to add to the hit's admin log, empty if no stamina damage was dealt. </returns>
     private string DealBluntStaminaDamage(EntityUid target, FixedPoint2 bluntDamage, MeleeWeaponComponent component)
     {
         var stamina = _stamina.ApplyStaminaDamage(target, (bluntDamage * component.BluntStaminaDamageFactor).Float(), visual: false);
@@ -740,10 +740,10 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
             if (damageResult.GetTotal() > FixedPoint2.Zero)
             {
                 // If the target has stamina and is taking blunt damage, they should also take stamina damage based on their blunt to stamina factor
-                var staminaLog = string.Empty;
+                var staminaDamageToLog = string.Empty;
                 if (damageResult.DamageDict.TryGetValue("Blunt", out var bluntDamage))
                 {
-                    staminaLog = DealBluntStaminaDamage(entity, bluntDamage, component);
+                    staminaDamageToLog = DealBluntStaminaDamage(entity, bluntDamage, component);
                 }
 
                 appliedDamage += damageResult;
@@ -752,13 +752,13 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
                 {
                     AdminLogger.Add(LogType.MeleeHit,
                         LogImpact.Medium,
-                        $"{ToPrettyString(user):actor} melee attacked (heavy) {ToPrettyString(entity):subject} using their hands and dealt {damageResult.GetTotal():damage} damage{staminaLog}");
+                        $"{ToPrettyString(user):actor} melee attacked (heavy) {ToPrettyString(entity):subject} using their hands and dealt {damageResult.GetTotal():damage} damage{staminaDamageToLog}");
                 }
                 else
                 {
                     AdminLogger.Add(LogType.MeleeHit,
                         LogImpact.Medium,
-                        $"{ToPrettyString(user):actor} melee attacked (heavy) {ToPrettyString(entity):subject} using {ToPrettyString(meleeUid):tool} and dealt {damageResult.GetTotal():damage} damage{staminaLog}");
+                        $"{ToPrettyString(user):actor} melee attacked (heavy) {ToPrettyString(entity):subject} using {ToPrettyString(meleeUid):tool} and dealt {damageResult.GetTotal():damage} damage{staminaDamageToLog}");
                 }
             }
 
