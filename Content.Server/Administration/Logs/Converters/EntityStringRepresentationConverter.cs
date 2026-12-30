@@ -3,6 +3,10 @@ using Content.Server.Administration.Managers;
 
 namespace Content.Server.Administration.Logs.Converters;
 
+/// <summary>
+/// Writes the entity's ID, or an object with the ID and user ID if it is controlled by a player.
+/// The name and prototype are left out as they are already in the log message.
+/// </summary>
 [AdminLogConverter]
 public sealed partial class EntityStringRepresentationConverter : AdminLogConverter<EntityStringRepresentation>
 {
@@ -10,33 +14,19 @@ public sealed partial class EntityStringRepresentationConverter : AdminLogConver
 
     public override void Write(Utf8JsonWriter writer, EntityStringRepresentation value, JsonSerializerOptions options)
     {
+        if (value.Session == null)
+        {
+            writer.WriteNumberValue(value.Uid.Id);
+            return;
+        }
+
         writer.WriteStartObject();
+        writer.WriteNumber("id", value.Uid.Id);
+        writer.WriteString("player", value.Session.UserId.UserId);
 
-        writer.WriteNumber("id", (int) value.Uid);
-
-        if (value.Name != null)
+        if (_adminManager.IsAdmin(value.Session))
         {
-            writer.WriteString("name", value.Name);
-        }
-
-        if (value.Session != null)
-        {
-            writer.WriteString("player", value.Session.UserId.UserId);
-
-            if (_adminManager.IsAdmin(value.Session))
-            {
-                writer.WriteBoolean("admin", true);
-            }
-        }
-
-        if (value.Prototype != null)
-        {
-            writer.WriteString("prototype", value.Prototype);
-        }
-
-        if (value.Deleted)
-        {
-            writer.WriteBoolean("deleted", true);
+            writer.WriteBoolean("admin", true);
         }
 
         writer.WriteEndObject();

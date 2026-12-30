@@ -13,7 +13,6 @@ public sealed class PlayerSessionConverter : AdminLogConverter<SerializablePlaye
         if (value.Uid is {Valid: true} playerEntity)
         {
             writer.WriteNumber("id", playerEntity.Id);
-            writer.WriteString("name", value.Name);
         }
 
         writer.WriteString("player", value.UserId);
