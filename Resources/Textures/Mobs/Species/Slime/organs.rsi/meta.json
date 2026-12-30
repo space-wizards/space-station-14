@@ -25,6 +25,9 @@
             "name": "eyeball-r"
         },
         {
+            "name": "eyeballs"
+        },
+        {
             "name": "lungs-inhand-left",
             "directions": 4
         },
@@ -37,6 +40,9 @@
         },
         {
             "name": "lung-r"
+        },
+        {
+            "name": "lungs"
         }
     ]
 }

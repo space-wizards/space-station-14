@@ -59,13 +59,13 @@ entity-condition-guidebook-solution-temperature =
     }
 
 entity-condition-guidebook-body-temperature =
-    the body's temperature is { $max ->
+    the body's temperature is [bold][color=white]{ $max ->
             [2147483648] at least {NATURALFIXED($min, 2)}k
             *[other] { $min ->
                         [0] at most {NATURALFIXED($max, 2)}k
                         *[other] between {NATURALFIXED($min, 2)}k and {NATURALFIXED($max, 2)}k
                      }
-    }
+    }[/color][/bold]
 
 entity-condition-guidebook-organ-type =
     the metabolizing organ { $shouldhave ->

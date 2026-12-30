@@ -277,8 +277,8 @@
     powerLoad: 1500
   - type: ExtensionCableReceiver
   - type: AmbientSound
-    range: 5
-    volume: -6
+    range: 3
+    volume: -10
     sound:
       path: /Audio/Ambience/Objects/anomaly_generator.ogg
   - type: Physics

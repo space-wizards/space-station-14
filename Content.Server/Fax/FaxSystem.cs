@@ -581,7 +581,8 @@ public sealed partial class FaxSystem : EntitySystem
 
         if (TryComp<PaperComponent>(printed, out var paper))
         {
-            _paperSystem.SetContent((printed, paper), printout.Content);
+            if (printout.Content != null)
+                _paperSystem.SetContent((printed, paper), printout.Content);
 
             // Apply stamps
             if (printout.StampState != null)
@@ -595,7 +596,8 @@ public sealed partial class FaxSystem : EntitySystem
             paper.EditingDisabled = printout.Locked;
         }
 
-        _metaData.SetEntityName(printed, printout.Name);
+        if (printout.Name != null)
+            _metaData.SetEntityName(printed, printout.Name);
 
         if (printout.Label is { } label)
         {

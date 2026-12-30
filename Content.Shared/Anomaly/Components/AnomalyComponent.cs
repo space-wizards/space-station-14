@@ -58,13 +58,13 @@ public sealed partial class AnomalyComponent : Component
     /// If the <see cref="Stability"/> of the anomaly exceeds this value, it
     /// becomes too unstable to support itself and starts decreasing in <see cref="Health"/>.
     /// </summary>
-    [DataField("decayhreshold"), ViewVariables(VVAccess.ReadWrite)]
+    [DataField("decayhreshold")]
     public float DecayThreshold = 0.15f;
 
     /// <summary>
     /// The amount of health lost when the stability is below the <see cref="DecayThreshold"/>
     /// </summary>
-    [DataField("healthChangePerSecond"), ViewVariables(VVAccess.ReadWrite)]
+    [DataField]
     public float HealthChangePerSecond = -0.01f;
     #endregion
 
@@ -73,13 +73,13 @@ public sealed partial class AnomalyComponent : Component
     /// If the <see cref="Stability"/> of the anomaly exceeds this value, it
     /// becomes unstable and starts increasing in <see cref="Severity"/>.
     /// </summary>
-    [DataField("growthThreshold"), ViewVariables(VVAccess.ReadWrite)]
+    [DataField]
     public float GrowthThreshold = 0.5f;
 
     /// <summary>
     /// A coefficient used for calculating the increase in severity when above the GrowthThreshold
     /// </summary>
-    [DataField("severityGrowthCoefficient"), ViewVariables(VVAccess.ReadWrite)]
+    [DataField]
     public float SeverityGrowthCoefficient = 0.07f;
     #endregion
 
@@ -141,7 +141,6 @@ public sealed partial class AnomalyComponent : Component
     /// </summary>
     ///
     [DataField, AutoNetworkedField]
-    [ViewVariables(VVAccess.ReadWrite)]
     public TimeSpan SupercriticalDuration = TimeSpan.FromSeconds(10f);
     #endregion
 
@@ -219,13 +218,13 @@ public sealed partial class AnomalyComponent : Component
     /// <summary>
     /// A prototype entity that appears when an anomaly supercrit collapse.
     /// </summary>
-    [DataField, ViewVariables(VVAccess.ReadWrite)]
+    [DataField]
     public EntProtoId? CorePrototype;
 
     /// <summary>
     /// A prototype entity that appears when an anomaly decays.
     /// </summary>
-    [DataField, ViewVariables(VVAccess.ReadWrite)]
+    [DataField]
     public EntProtoId? CoreInertPrototype;
 
     #region Behavior Deviations
@@ -240,16 +239,21 @@ public sealed partial class AnomalyComponent : Component
     public float Continuity = 0f;
 
     /// <summary>
-    /// Minimum contituty probability chance, that can be selected by anomaly on MapInit
+    /// <see cref="Continuity"/> value that gets set on anomaly init. Used to reset it to base value if needed.
     /// </summary>
-    [DataField]
-    public float MinContituty = 0.1f;
+    public float InitialContinuity;
 
     /// <summary>
-    /// Maximum contituty probability chance, that can be selected by anomaly on MapInit
+    /// Minimum <see cref="Continuity"/>  probability chance, that can be selected by anomaly on MapInit
     /// </summary>
     [DataField]
-    public float MaxContituty = 1.0f;
+    public float MinContinuity = 0.1f;
+
+    /// <summary>
+    /// Maximum <see cref="Continuity"/> probability chance, that can be selected by anomaly on MapInit.
+    /// </summary>
+    [DataField]
+    public float MaxContinuity = 1.0f;
 
     #endregion
 
@@ -257,14 +261,12 @@ public sealed partial class AnomalyComponent : Component
     /// <summary>
     /// How long it takes to go from the bottom of the animation to the top.
     /// </summary>
-    [ViewVariables(VVAccess.ReadWrite)]
-    [DataField("animationTime")]
+    [DataField]
     public float AnimationTime = 2f;
 
     /// <summary>
     /// How far it goes in any direction.
     /// </summary>
-    [ViewVariables(VVAccess.ReadWrite)]
     [DataField("offset")]
     public Vector2 FloatingOffset = new(0, 0);
 
@@ -304,6 +306,19 @@ public readonly record struct AnomalyShutdownEvent(EntityUid Anomaly, bool Super
 /// <param name="Anomaly">The anomaly being changed</param>
 [ByRefEvent]
 public readonly record struct AnomalySeverityChangedEvent(EntityUid Anomaly, float Stability, float Severity);
+
+/// <summary> Raised before anomaly affected by particle can cancel interaction. </summary>
+/// <param name="Anomaly"> Anomaly entity for which we try to change stability. </param>
+/// <param name="Particle"> Particle entity that tries to interact. </param>
+/// <param name="ParticleType"> Type of particles that were used. </param>
+/// <param name="Cancelled"> Has attempt failed? </param>
+[ByRefEvent]
+public readonly record struct BeforeAnomalyParticleAffectEvent(
+    EntityUid Anomaly,
+    EntityUid Particle,
+    AnomalousParticleType ParticleType,
+    bool Cancelled = false
+);
 
 /// <summary>
 /// Event broadcast when an anomaly's stability is changed.
