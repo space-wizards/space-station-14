@@ -255,15 +255,17 @@ public abstract partial class SharedStrippableSystem : EntitySystem
     /// <summary>
     ///     Checks whether the item can be removed from the target's inventory.
     /// </summary>
-    private bool CanStripRemoveInventory(
+    public bool CanStripRemoveInventory(
         EntityUid user,
         EntityUid target,
         EntityUid item,
-        string slot)
+        string slot,
+        bool popup = true)
     {
         if (!_inventorySystem.TryGetSlotEntity(target, slot, out var slotItem))
         {
-            _popupSystem.PopupCursor(Loc.GetString("strippable-component-item-slot-free-message", ("owner", Identity.Entity(target, EntityManager))), user);
+            if (popup)
+                _popupSystem.PopupCursor(Loc.GetString("strippable-component-item-slot-free-message", ("owner", Identity.Entity(target, EntityManager))), user);
             return false;
         }
 
@@ -272,7 +274,8 @@ public abstract partial class SharedStrippableSystem : EntitySystem
 
         if (!_inventorySystem.CanUnequip(user, target, slot, out var reason))
         {
-            _popupSystem.PopupCursor(Loc.GetString(reason), user);
+            if (popup)
+                _popupSystem.PopupCursor(Loc.GetString(reason), user);
             return false;
         }
 
@@ -479,11 +482,12 @@ public abstract partial class SharedStrippableSystem : EntitySystem
     /// <summary>
     ///     Checks whether the item is in the target's hand and whether it can be dropped.
     /// </summary>
-    private bool CanStripRemoveHand(
+    public bool CanStripRemoveHand(
         EntityUid user,
         Entity<HandsComponent?> target,
         EntityUid item,
-        string handName)
+        string handName,
+        bool popup = true)
     {
         if (!Resolve(target, ref target.Comp))
             return false;
@@ -493,7 +497,8 @@ public abstract partial class SharedStrippableSystem : EntitySystem
 
         if (!_handsSystem.TryGetHand(target, handName, out _))
         {
-            _popupSystem.PopupCursor(Loc.GetString("strippable-component-item-slot-free-message", ("owner", Identity.Entity(target, EntityManager))), user);
+            if (popup)
+                _popupSystem.PopupCursor(Loc.GetString("strippable-component-item-slot-free-message", ("owner", Identity.Entity(target, EntityManager))), user);
             return false;
         }
 
@@ -508,7 +513,8 @@ public abstract partial class SharedStrippableSystem : EntitySystem
 
         if (!_handsSystem.CanDropHeld(target, handName, false))
         {
-            _popupSystem.PopupCursor(Loc.GetString("strippable-component-cannot-drop-message", ("owner", Identity.Entity(target, EntityManager))), user);
+            if (popup)
+                _popupSystem.PopupCursor(Loc.GetString("strippable-component-cannot-drop-message", ("owner", Identity.Entity(target, EntityManager))), user);
             return false;
         }
 
