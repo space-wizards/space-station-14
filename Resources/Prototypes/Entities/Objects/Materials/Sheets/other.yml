@@ -214,6 +214,7 @@
         map: [ "base" ]
     - type: Tag
       tags:
+      - Meat
       - Sheet
     - type: Material
     - type: PhysicalComposition

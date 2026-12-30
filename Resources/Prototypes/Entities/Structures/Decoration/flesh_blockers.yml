@@ -61,4 +61,6 @@
         Quantity: 15
       - ReagentId: Fat
         Quantity: 10
-
+  - type: Tag
+    tags:
+    - Meat

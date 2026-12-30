@@ -351,7 +351,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: Water
-        Quantity: 100
+        Quantity: 200
   - type: StatusEffects
     allowed:
     - Electrocution
@@ -422,7 +422,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: Beer
-        Quantity: 100
+        Quantity: 200
   - type: PointLight
     color: "#cfa85f"
   - type: Sprite
@@ -442,7 +442,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: Pax
-        Quantity: 100
+        Quantity: 200
   - type: PointLight
     color: "#AAAAAA"
   - type: Sprite
@@ -465,7 +465,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: Nocturine
-        Quantity: 100
+        Quantity: 200
   - type: PointLight
     color: "#128e80"
   - type: Sprite
@@ -488,7 +488,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: THC
-        Quantity: 100
+        Quantity: 200
   - type: PointLight
     color: "#808080"
   - type: Sprite
@@ -508,7 +508,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: Bicaridine
-        Quantity: 100
+        Quantity: 200
   - type: PointLight
     color: "#ffaa00"
   - type: Sprite
@@ -528,7 +528,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: Toxin
-        Quantity: 100
+        Quantity: 200
   - type: PointLight
     color: "#cf3600"
   - type: Sprite
@@ -548,7 +548,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: Napalm
-        Quantity: 100
+        Quantity: 200
   - type: PointLight
     color: "#FA00AF"
   - type: Sprite
@@ -568,7 +568,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: Omnizine
-        Quantity: 100
+        Quantity: 200
   - type: PointLight
     color: "#fcf7f9"
   - type: Sprite
@@ -588,7 +588,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: MuteToxin
-        Quantity: 100
+        Quantity: 200
   - type: PointLight
     color: "#0f0f0f"
   - type: Sprite
@@ -608,7 +608,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: NorepinephricAcid
-        Quantity: 100
+        Quantity: 200
   - type: PointLight
     color: "#96a8b5"
   - type: Sprite
@@ -628,7 +628,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: Ephedrine
-        Quantity: 100
+        Quantity: 200
   - type: PointLight
     color: "#D2FFFA"
   - type: Sprite
@@ -648,7 +648,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: RobustHarvest
-        Quantity: 100
+        Quantity: 200
   - type: PointLight
     color: "#3e901c"
   - type: Sprite

@@ -44,75 +44,93 @@ public abstract partial class SharedDoorRemoteSystem : EntitySystem
 
     private void OnBeforeInteract(Entity<DoorRemoteComponent> entity, ref BeforeRangedInteractEvent args)
     {
-        if (!Timing.IsFirstTimePredicted)
+        if (args.Handled)
             return;
 
-        var isAirlock = TryComp<AirlockComponent>(args.Target, out var airlockComp);
+        if (args.Target is not { } target)
+            return;
 
-        if (args.Handled
-            || args.Target == null
-            || !TryComp<DoorComponent>(args.Target, out var doorComp) // If it isn't a door we don't use it
-                                                                      // Only able to control doors if they are within your vision and within your max range.
-                                                                      // Not affected by mobs or machines anymore.
-            || (entity.Comp.RequireInRangeUnoccluded && !_examine.InRangeUnOccluded(args.User,
-                args.Target.Value,
-                SharedInteractionSystem.MaxRaycastRange,
-                null)))
+        args.Handled = TryUseRemote(entity.AsNullable(), args.User, target);
+    }
 
+    /// <summary>
+    /// Try to use the remote on a target door, applying the remote's currently selected operating mode.
+    /// </summary>
+    /// <param name="remote">The remote being used.</param>
+    /// <param name="user">The user of the remote.</param>
+    /// <param name="target">The target door.</param>
+    /// <returns>Whether the interaction was handled by the remote.</returns>
+    public bool TryUseRemote(Entity<DoorRemoteComponent?> remote, EntityUid user, EntityUid target)
+    {
+        if (!Resolve(remote, ref remote.Comp, false))
+            return false;
+
+        var isAirlock = TryComp<AirlockComponent>(target, out var airlockComp);
+
+        if (!TryComp<DoorComponent>(target, out var doorComp)
+            || (
+                remote.Comp.RequireInRangeUnoccluded
+                && !_examine.InRangeUnOccluded(user, target, SharedInteractionSystem.MaxRaycastRange)
+            ))
         {
-            return;
+            return false;
         }
 
-        args.Handled = true;
-
-        if (!_powerReceiver.IsPowered(args.Target.Value))
+        if (!_powerReceiver.IsPowered(target))
         {
-            _popup.PopupEntity(Loc.GetString("door-remote-no-power"), args.User, args.User);
-            return;
+            _popup.PopupEntity(Loc.GetString("door-remote-no-power"), user, user);
+            return true;
         }
 
-        var accessTarget = args.Used;
+        var accessTarget = remote.Owner;
         // This covers the accesses the REMOTE has, and is not effected by the user's ID card.
-        if (entity.Comp.IncludeUserAccess) // Allows some door remotes to inherit the user's access.
+        if (remote.Comp.IncludeUserAccess) // Allows some door remotes to inherit the user's access.
         {
-            accessTarget = args.User;
             // This covers the accesses the USER has, which always includes the remote's access since holding a remote acts like holding an ID card.
+            accessTarget = user;
         }
 
         // Only let remote work on doors that have AccessReader; otherwise, it works on anything with a Door component (curtains, fence gates, etc)
-        if (TryComp<AccessReaderComponent>(args.Target, out var accessComponent) && _tagSystem.HasTag(args.Target.Value, entity.Comp.TargetTag))
+        if (TryComp<AccessReaderComponent>(target, out var accessComponent) &&
+            _tagSystem.HasTag(target, remote.Comp.TargetTag))
         {
             // Has an access reader component. Check access.
-            if (!_doorSystem.HasAccess(args.Target.Value, accessTarget, doorComp, accessComponent))
+            if (!_doorSystem.HasAccess(target, accessTarget, doorComp, accessComponent))
             {
                 if (isAirlock)
-                    _doorSystem.Deny(args.Target.Value, doorComp, user: args.User, predicted: true);
+                    _doorSystem.Deny(target, doorComp, user: user, predicted: true);
 
-                _popup.PopupEntity(Loc.GetString("door-remote-denied"), args.User, args.User);
-                return;
+                _popup.PopupEntity(Loc.GetString("door-remote-denied"), user, user);
+                return true;
             }
         }
         // Unless allowed to bypass by the flag on the component.
-        else if (entity.Comp.RequireTagWhitelist)
-            return;
+        else if (remote.Comp.RequireTagWhitelist)
+            return true;
 
-        switch (entity.Comp.Mode)
+        switch (remote.Comp.Mode)
         {
             case OperatingMode.OpenClose:
-                if (_doorSystem.TryToggleDoor(args.Target.Value, doorComp, user: args.User, predicted: true))
+                if (_doorSystem.TryToggleDoor(target, doorComp, user: user, predicted: true))
+                {
                     _adminLogger.Add(LogType.Action,
                         LogImpact.Medium,
-                        $"{ToPrettyString(args.User):player} used {ToPrettyString(args.Used)} on {ToPrettyString(args.Target.Value)}: {doorComp.State}");
+                        $"{ToPrettyString(user):player} used {ToPrettyString(remote.Owner)} on {ToPrettyString(target)}: {doorComp.State}");
+                }
+
                 break;
             case OperatingMode.ToggleBolts:
-                if (TryComp<DoorBoltComponent>(args.Target, out var boltsComp))
+                if (TryComp<DoorBoltComponent>(target, out var boltsComp))
                 {
                     if (!boltsComp.BoltWireCut)
                     {
-                        _doorSystem.TrySetBoltDown((args.Target.Value, boltsComp), !boltsComp.BoltsDown, user: args.User, predicted: true);
+                        _doorSystem.TrySetBoltDown((target, boltsComp),
+                            !boltsComp.BoltsDown,
+                            user: user,
+                            predicted: true);
                         _adminLogger.Add(LogType.Action,
                             LogImpact.Medium,
-                            $"{ToPrettyString(args.User):player} used {ToPrettyString(args.Used)} on {ToPrettyString(args.Target.Value)} to {(boltsComp.BoltsDown ? "" : "un")}bolt it");
+                            $"{ToPrettyString(user):player} used {ToPrettyString(remote.Owner)} on {ToPrettyString(target)} to {(boltsComp.BoltsDown ? "" : "un")}bolt it");
                     }
                 }
 
@@ -120,31 +138,36 @@ public abstract partial class SharedDoorRemoteSystem : EntitySystem
             case OperatingMode.ToggleEmergencyAccess:
                 if (airlockComp != null)
                 {
-                    _airlock.SetEmergencyAccess((args.Target.Value, airlockComp), !airlockComp.EmergencyAccess, user: args.User, predicted: true);
+                    _airlock.SetEmergencyAccess((target, airlockComp),
+                        !airlockComp.EmergencyAccess,
+                        user: user,
+                        predicted: true);
                     _adminLogger.Add(LogType.Action,
                         LogImpact.Medium,
-                        $"{ToPrettyString(args.User):player} used {ToPrettyString(args.Used)} on {ToPrettyString(args.Target.Value)} to set emergency access {(airlockComp.EmergencyAccess ? "on" : "off")}");
+                        $"{ToPrettyString(user):player} used {ToPrettyString(remote.Owner)} on {ToPrettyString(target)} to set emergency access {(airlockComp.EmergencyAccess ? "on" : "off")}");
                 }
 
                 break;
             case OperatingMode.ToggleOvercharge:
-                if (TryComp<ElectrifiedComponent>(args.Target, out var eletrifiedComp))
+                if (TryComp<ElectrifiedComponent>(target, out var eletrifiedComp) && !eletrifiedComp.IsWireCut)
                 {
-                    _electrify.SetElectrified((args.Target.Value, eletrifiedComp), !eletrifiedComp.Enabled);
+                    _electrify.SetElectrified((target, eletrifiedComp), !eletrifiedComp.Enabled);
                     var soundToPlay = eletrifiedComp.Enabled
                         ? eletrifiedComp.AirlockElectrifyEnabled
                         : eletrifiedComp.AirlockElectrifyDisabled;
-                    _audio.PlayLocal(soundToPlay, args.Target.Value, args.User);
+                    _audio.PlayLocal(soundToPlay, target, user);
                     _adminLogger.Add(LogType.Action,
                         LogImpact.Medium,
-                        $"{ToPrettyString(args.User):player} used {ToPrettyString(args.Used)} on {ToPrettyString(args.Target.Value)} to {(eletrifiedComp.Enabled ? "" : "un")}electrify it");
+                        $"{ToPrettyString(user):player} used {ToPrettyString(remote.Owner)} on {ToPrettyString(target)} to {(eletrifiedComp.Enabled ? "" : "un")}electrify it");
                 }
 
                 break;
             default:
                 throw new InvalidOperationException(
-                    $"{nameof(DoorRemoteComponent)} had invalid mode {entity.Comp.Mode}");
+                    $"{nameof(DoorRemoteComponent)} had invalid mode {remote.Comp.Mode}");
         }
+
+        return true;
     }
 }
 

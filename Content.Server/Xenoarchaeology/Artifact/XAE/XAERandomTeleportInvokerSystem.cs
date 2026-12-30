@@ -17,6 +17,7 @@ public sealed partial class XAERandomTeleportInvokerSystem : BaseXAESystem<XAERa
     [Dependency] private SharedTransformSystem _xform = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedJointSystem _jointSystem = default!;
+    [Dependency] private SharedPhysicsSystem _physics = default!;
 
     /// <inheritdoc />
     protected override void OnActivated(Entity<XAERandomTeleportInvokerComponent> ent, ref XenoArtifactNodeActivatedEvent args)
@@ -35,5 +36,6 @@ public sealed partial class XAERandomTeleportInvokerSystem : BaseXAESystem<XAERa
         _xform.AttachToGridOrMap(args.Artifact);
         _jointSystem.ClearJoints(args.Artifact);
         _xform.SetCoordinates(args.Artifact, xform, xform.Coordinates.Offset(offsetTo));
+        _physics.WakeBody(args.Artifact);
     }
 }

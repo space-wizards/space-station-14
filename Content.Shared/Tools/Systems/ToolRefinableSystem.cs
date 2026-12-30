@@ -180,8 +180,10 @@ public sealed partial class ToolRefinableSystem : EntitySystem
         if (component.Sound != null)
             _audio.PlayPredicted(component.Sound, Transform(uid).Coordinates, args.User, AudioParams.Default.WithVolume(-2));
 
-        _gib.Gib(uid);
-        _destructible.DestroyEntity(uid);
+        if (component.Gib)
+            _gib.Gib(uid);
+        else
+            _destructible.DestroyEntity(uid);
     }
 
     private void SpawnRefinement(List<EntitySpawnEntry> spawnList, EntityUid source, IRobustRandom rng)

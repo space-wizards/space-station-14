@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Numerics;
 using Content.Shared.Armor;
 using Content.Shared.Clothing.Components;
 using Content.Shared.DoAfter;
@@ -13,6 +14,7 @@ using Content.Shared.Movement.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Strip;
 using Content.Shared.Strip.Components;
+using Content.Shared.Throwing;
 using Content.Shared.Whitelist;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
@@ -34,6 +36,7 @@ public abstract partial class InventorySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private EntityWhitelistSystem _whitelistSystem = default!;
     [Dependency] private SharedStrippableSystem _strippable = default!;
+    [Dependency] private ThrowingSystem _throwingSystem = default!;
 
     private static readonly ProtoId<ItemSizePrototype> PocketableItemSize = "Small";
 
@@ -43,9 +46,9 @@ public abstract partial class InventorySystem
         SubscribeLocalEvent<InventoryComponent, EntInsertedIntoContainerMessage>(OnEntInserted);
         SubscribeLocalEvent<InventoryComponent, EntRemovedFromContainerMessage>(OnEntRemoved);
 
-        SubscribeAllEvent<UseSlotNetworkMessage>(OnUseSlot);
-
         SubscribeLocalEvent<InventoryComponent, BeingGibbedEvent>(OnBeingGibbed);
+
+        SubscribeAllEvent<UseSlotNetworkMessage>(OnUseSlot);
     }
 
     private void OnEntRemoved(EntityUid uid, InventoryComponent component, EntRemovedFromContainerMessage args)
@@ -620,6 +623,73 @@ public abstract partial class InventorySystem
         return true;
     }
 
+    /// <summary>
+    /// Try to unequip all held and worn items.
+    /// </summary>
+    /// <param name="ent">The inventory's owner.</param>
+    /// <param name="forceUnequip">Whether to force unequipping all items, no matter what.</param>
+    /// <returns>Successfully unequipped items. This value attempts to include every single unequipped item.</returns>
+    public HashSet<EntityUid> TryUnequipAll(Entity<InventoryComponent?> ent, bool forceUnequip = true)
+    {
+        var items = new HashSet<EntityUid>(GetHandOrInventoryEntities((ent.Owner, null, ent.Comp)));
+
+        foreach (var item in items)
+        {
+            if (!_containerSystem.TryGetContainingContainer(item, out var container) ||
+                container.Owner != ent.Owner)
+                continue;
+
+            if (TryGetSlot(ent.Owner, container.ID, out _, ent.Comp))
+                TryUnequip(ent.Owner, container.ID, silent: true, force: forceUnequip, inventory: ent.Comp);
+            else if (!_handsSystem.TryDrop(ent.Owner, item, checkActionBlocker: !forceUnequip) && forceUnequip)
+                _containerSystem.Remove(item, container, force: true);
+        }
+
+        items.RemoveWhere(item => TerminatingOrDeleted(item) || _containerSystem.IsEntityInContainer(item));
+        return items;
+    }
+
+    /// <summary>
+    /// Try to unequip all held and worn items, then scatter or throw them around the entity.
+    /// </summary>
+    /// <param name="ent">The entity unequipping the items.</param>
+    /// <param name="scatterItems">Whether to instantly scatter items around <see cref="ent"/>,
+    /// preventing them from being all in the same exact position in the next tick.</param>
+    /// <param name="throwItems">Whether to throw items in random directions close to <see cref="ent"/>.</param>
+    /// <param name="maxThrowForce">If <see cref="throwItems"/> is true, the maximum force applied to thrown items.</param>
+    /// <param name="throwDirection">If <see cref="throwItems"/> is true, The direction in which to throw the
+    /// items.</param>
+    /// <param name="throwCone">If <see cref="throwDirection"/> is defined, the full spread angle of thrown
+    /// items.</param>
+    /// <param name="forceUnequip"> Whether to force unequipping the items no matter what.</param>
+    /// <returns> All successfully unequipped items.</returns>
+    public HashSet<EntityUid> TryUnequipAllAndThrow(Entity<InventoryComponent?, HandsComponent?> ent,
+        bool scatterItems = false,
+        bool throwItems = false,
+        float maxThrowForce = 1f,
+        Vector2? throwDirection = null,
+        Angle throwCone = default,
+        bool forceUnequip = true)
+    {
+        var unequippedItems = TryUnequipAll(ent, forceUnequip);
+
+        maxThrowForce = throwItems ? maxThrowForce : 0.0f;
+
+        _throwingSystem.TryThrowManyRandom(unequippedItems,
+            throwDirection,
+            throwCone,
+            maxThrowForce,
+            scatterItems);
+
+        return unequippedItems;
+    }
+
+    private void OnBeingGibbed(Entity<InventoryComponent> ent, ref BeingGibbedEvent args)
+    {
+        var unequippedInventory = TryUnequipAll(ent.Owner);
+        args.Giblets.UnionWith(unequippedInventory);
+    }
+
     public bool TryGetSlotEntity(EntityUid uid, string slot, [NotNullWhen(true)] out EntityUid? entityUid, InventoryComponent? inventoryComponent = null, ContainerManagerComponent? containerManagerComponent = null)
     {
         entityUid = null;
@@ -636,17 +706,6 @@ public abstract partial class InventorySystem
         foreach (var item in _handsSystem.EnumerateHeld(uid))
         {
             _interactionSystem.DoContactInteraction(uid, item);
-        }
-    }
-
-    private void OnBeingGibbed(Entity<InventoryComponent> ent, ref BeingGibbedEvent args)
-    {
-        foreach (var item in GetHandOrInventoryEntities((ent, null, ent)))
-        {
-            // Give me liberty, give me death
-            // TODO: Give me an API that can tell the difference between a virtual item and an electropak being removed.
-            if (!HasComp<AttachedClothingComponent>(item))
-                args.Giblets.Add(item);
         }
     }
 }
