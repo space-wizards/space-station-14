@@ -172,22 +172,8 @@ public sealed partial class ExpendableLightSystem : EntitySystem
         if (ent.Comp.CurrentState != ExpendableLightState.Unlit)
             return false;
 
-        // performance fallback due to excessive point lights being laggy
-        _lookup.GetEntitiesInRange(Transform(ent).Coordinates, ent.Comp.MaxLightsRange, _lights);
-        var lightNum = 1;
-
-        foreach (var light in _lights)
-        {
-            if (_expendableQuery.TryComp(light, out var expendComp)
-            && (expendComp.CurrentState == ExpendableLightState.Lit || expendComp.CurrentState == ExpendableLightState.Fading))
-                lightNum += 1;
-        }
-
-        if (lightNum >= ent.Comp.MaxLightsRange)
-        {
-            _popup.PopupEntity(Loc.GetString("expendable-max-lights"), user, user);
+        if (!CheckProximity(ent, user))
             return false;
-        }
 
         _item.SetHeldPrefix(ent, "lit");
 
@@ -200,6 +186,29 @@ public sealed partial class ExpendableLightSystem : EntitySystem
         PlayIgniteSound(ent, user);
         UpdateVisualizer(ent);
         Dirty(ent);
+        return true;
+    }
+
+    private bool CheckProximity(Entity<ExpendableLightComponent> ent, EntityUid? user = null)
+    {
+        // performance fallback due to excessive point lights being laggy
+        var lights = _lookup.GetEntitiesInRange<ExpendableLightComponent>(Transform(ent).Coordinates, ent.Comp.MaxLightsRange);
+        var lightNum = 1;
+
+        foreach (var light in lights)
+        {
+            if (_expendableQuery.TryComp(light, out var expendComp)
+            && expendComp.Activated == true)
+                lightNum += 1;
+        }
+
+        if (lightNum >= ent.Comp.MaxLightsRange)
+        {
+            if (user != null)
+                _popup.PopupEntity(Loc.GetString("expendable-max-lights"), user.Value, user.Value);
+            return false;
+        }
+
         return true;
     }
 
