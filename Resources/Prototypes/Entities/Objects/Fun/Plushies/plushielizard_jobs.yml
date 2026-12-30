@@ -806,14 +806,9 @@
   components:
   - type: Sprite
     sprite: Objects/Fun/plushielizard_jobs/multiweh.rsi
-  - type: Item
-    sprite: Objects/Fun/plushielizard_jobs/multiweh.rsi
   - type: Clothing
-    sprite: Objects/Fun/plushielizard_jobs/multiweh.rsi
-    slots:
-    - HEAD
-    quickEquip: false
     clothingVisuals:
       head:
       - state: equipped-HELMET
-        offset: "0, 0.09"
+        sprite: Objects/Fun/Plushies/lizard.rsi
+        offset: "0, 0.03"
