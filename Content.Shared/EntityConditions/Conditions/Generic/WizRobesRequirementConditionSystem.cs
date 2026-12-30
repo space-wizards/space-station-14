@@ -1,4 +1,3 @@
-using Content.Shared.Body;
 using Content.Shared.Inventory;
 using Content.Shared.Magic;
 using Content.Shared.Magic.Components;
