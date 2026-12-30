@@ -454,10 +454,10 @@
     price: 50
 
 - type: entity
-  name: holy honk grenade
-  description: "The Honkmother's magnum opus...\nThis grenade explodes 50% of the time."
   parent: HolyHandGrenade
   id: ClownHolyHandGrenade
+  name: holy honk grenade
+  description: "The Honkmother's magnum opus."
   components:
   - type: RandomTriggerOnTrigger
     keysIn:
@@ -466,20 +466,69 @@
   - type: ExplodeOnTrigger
     keysIn:
     - explode
+  - type: Sprite
+    sprite: Objects/Weapons/Grenades/holyhonkgrenade.rsi
+  - type: PointLight
+    color: "#f8fa88" #banana
+    radius: 7
+    energy: 3
+    netsync: false
+  - type: SpawnEntityTableOnTrigger
+    keysIn:
+      - dud
+    useMapCoords: true
+    table: !type:GroupSelector
+      children:
+      - !type:EntSelector
+        id: HolyHonkGrenadeJonkBotPayload
+        weight: 0.05
+      - !type:EntSelector
+        id: HolyHonkGrenadeBikeHornPayload
+        weight: 0.5
+      - !type:EntSelector
+        id: HolyHonkGrenadeClownRecorderPayload
+        weight: 0.5
   - type: EmitSoundOnTrigger
     keysIn:
-    - honk
+    - dud
     sound:
-      collection: BikeHorn
+      path: "/Audio/Effects/flash_bang.ogg"
       params:
-        variation: 0.125
+        variation: 0.25
     positional: true
+  - type: SpawnOnTrigger
+    keysIn:
+    - dud
+    proto: GrenadeFlashEffect
+    predicted: true
   - type: DeleteOnTrigger
     keysIn:
-    - honk
+    - dud
+  - type: Slippery # The self-appointed magnum-opus of clown items must be slippery
+  - type: StepTrigger
+  - type: CollisionWake
+    enabled: false
+  - type: Physics
+    bodyType: Dynamic
+  - type: Fixtures
+    fixtures:
+      slips:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.4,-0.3,0.4,0.3"
+        hard: false
+        layer:
+          - SlipLayer
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.4,-0.3,0.4,0.3"
+        density: 5
+        mask:
+        - ItemMask
 
 - type: weightedRandom
   id: HolyHonkOutcomeWeights
   weights:
     explode: 1
-    honk: 1
+    dud: 1

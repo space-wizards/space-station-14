@@ -36,6 +36,8 @@
 
 - type: listing
   id: UplinkHolyHonkGrenade
+  name: uplink-holy-honk-grenade-name
+  description: uplink-holy-honk-grenade-desc
   productEntity: ClownHolyHandGrenade
   discountCategory: rareDiscounts
   discountDownTo:

@@ -181,3 +181,57 @@
     sound:
       path: "/Audio/Weapons/Guns/Gunshots/batrifle.ogg"
     positional: true
+
+- type: entity
+  parent: ScatteringGrenadeBase
+  id: HolyHonkGrenadeJonkBotPayload
+  name: holy honk jonkbot payload
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TriggerOnSpawn
+  - type: ScatteringGrenade
+    triggerKey: trigger
+    fillPrototype: MobJonkBot
+    capacity: 3
+    randomDistance: true
+    randomThrowDistanceMax: 6
+    triggerContents: false
+  - type: DeleteOnTrigger
+    keysIn:
+    - trigger
+
+- type: entity
+  parent: ScatteringGrenadeBase
+  id: HolyHonkGrenadeBikeHornPayload
+  name: holy honk bikehorn payload
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TriggerOnSpawn
+  - type: ScatteringGrenade
+    triggerKey: trigger
+    fillPrototype: BikeHorn
+    capacity: 6
+    randomDistance: true
+    randomThrowDistanceMax: 8
+    triggerContents: false
+  - type: DeleteOnTrigger
+    keysIn:
+    - trigger
+
+- type: entity
+  parent: ScatteringGrenadeBase
+  id: HolyHonkGrenadeClownRecorderPayload
+  name: holy honk clownrecorder payload
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TriggerOnSpawn
+  - type: ScatteringGrenade
+    triggerKey: trigger
+    fillPrototype: ClownRecorder
+    capacity: 6
+    randomDistance: true
+    randomThrowDistanceMax: 8
+    triggerContents: false
+  - type: DeleteOnTrigger
+    keysIn:
+    - trigger
