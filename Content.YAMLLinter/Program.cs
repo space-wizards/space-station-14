@@ -8,7 +8,9 @@ using Content.IntegrationTests;
 using Content.IntegrationTests.Utility;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Reflection;
+using Robust.Shared.Serialization.Manager;
 using Robust.Shared.Serialization.Markdown.Validation;
+using Robust.Shared.Serialization.Markdown.Value;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 using Robust.UnitTesting;
@@ -58,27 +60,7 @@ namespace Content.YAMLLinter
             return -1;
         }
 
-        private static async Task<(Dictionary<string, HashSet<ErrorNode>> YamlErrors, List<string> FieldErrors)>
-            ValidateClient()
-        {
-            await using var pair = await PoolManager.GetServerClient(testContext: TestContext);
-            var client = pair.Client;
-            var result = await ValidateInstance(client);
-            await pair.CleanReturnAsync();
-            return result;
-        }
-
-        private static async Task<(Dictionary<string, HashSet<ErrorNode>> YamlErrors, List<string> FieldErrors)>
-            ValidateServer()
-        {
-            await using var pair = await PoolManager.GetServerClient(testContext: TestContext);
-            var server = pair.Server;
-            var result = await ValidateInstance(server);
-            await pair.CleanReturnAsync();
-            return result;
-        }
-
-        private static async Task<(Dictionary<string, HashSet<ErrorNode>>, List<string>)> ValidateInstance(
+        private static async Task<(Dictionary<string, HashSet<ErrorNode>> YamlErrors, List<string> FieldErrors)> ValidateInstance(
             RobustIntegrationTest.IntegrationInstance instance)
         {
             var protoMan = instance.ResolveDependency<IPrototypeManager>();
@@ -116,15 +98,29 @@ namespace Content.YAMLLinter
         public static async Task<(Dictionary<string, HashSet<ErrorNode>> YamlErrors, List<string> FieldErrors)>
             RunValidation()
         {
-            var (clientAssemblies, serverAssemblies) = await GetClientServerAssemblies();
-            var serverTypes = serverAssemblies.SelectMany(n => n.GetTypes()).Select(t => t.Name).ToHashSet();
-            var clientTypes = clientAssemblies.SelectMany(n => n.GetTypes()).Select(t => t.Name).ToHashSet();
+            await using var pair = await PoolManager.GetServerClient(testContext: TestContext);
+            var (clientAssemblies, serverAssemblies) = (GetAssemblies(pair.Client), GetAssemblies(pair.Server));
+
+            // Group found types by their name, since there may be multiple with the same name
+            // We double-check inheritance for matches later inside ShouldIncludeFieldError
+            var serverTypes = serverAssemblies
+                .SelectMany(n => n.GetTypes())
+                .GroupBy(x => x.Name)
+                .ToDictionary(x => x.Key, x => x.ToHashSet());
+            var clientTypes = clientAssemblies
+                .SelectMany(n => n.GetTypes())
+                .GroupBy(x => x.Name)
+                .ToDictionary(x => x.Key, x => x.ToHashSet());
 
             var yamlErrors = new Dictionary<string, HashSet<ErrorNode>>();
 
-            var serverErrors = await ValidateServer();
-            var clientErrors = await ValidateClient();
+            var serverErrors = await ValidateInstance(pair.Server);
+            var clientErrors = await ValidateInstance(pair.Client);
 
+            var serverReflection = pair.Server.Resolve<IReflectionManager>();
+            var clientReflection = pair.Client.Resolve<IReflectionManager>();
+
+            var serverSerialization = pair.Server.Resolve<ISerializationManager>();
             foreach (var (key, val) in serverErrors.YamlErrors)
             {
                 // Include all server errors marked as always relevant
@@ -137,10 +133,8 @@ namespace Content.YAMLLinter
                 // Include any errors that relate to server-only types
                 foreach (var errorNode in val)
                 {
-                    if (errorNode is FieldNotFoundErrorNode fieldNotFoundNode && !clientTypes.Contains(fieldNotFoundNode.FieldType.Name))
-                    {
+                    if (ShouldIncludeFieldError(errorNode, clientTypes, clientReflection, serverSerialization))
                         newErrors.Add(errorNode);
-                    }
                 }
 
                 if (newErrors.Count != 0)
@@ -148,6 +142,7 @@ namespace Content.YAMLLinter
             }
 
             // Next add any always-relevant client errors.
+            var clientSerialization = pair.Client.Resolve<ISerializationManager>();
             foreach (var (key, val) in clientErrors.YamlErrors)
             {
                 var newErrors = val.Where(n => n.AlwaysRelevant).ToHashSet();
@@ -155,11 +150,8 @@ namespace Content.YAMLLinter
                 // Include any errors that relate to client-only types
                 foreach (var errorNode in val)
                 {
-                    if (errorNode is FieldNotFoundErrorNode fieldNotFoundNode
-                        && !serverTypes.Contains(fieldNotFoundNode.FieldType.Name))
-                    {
+                    if (ShouldIncludeFieldError(errorNode, serverTypes, serverReflection, clientSerialization))
                         newErrors.Add(errorNode);
-                    }
                 }
 
                 if (newErrors.Count == 0)
@@ -180,22 +172,43 @@ namespace Content.YAMLLinter
             return (yamlErrors, fieldErrors);
         }
 
-        private static async Task<(Assembly[] clientAssemblies, Assembly[] serverAssemblies)>
-            GetClientServerAssemblies()
+        private static Assembly[] GetAssemblies(RobustIntegrationTest.IntegrationInstance instance)
         {
-            await using var pair = await PoolManager.GetServerClient(testContext: TestContext);
+            var reflection = instance.ResolveDependency<IReflectionManager>();
+            return reflection.Assemblies.ToArray();
+        }
 
-            var result = (GetAssemblies(pair.Client), GetAssemblies(pair.Server));
+        private static bool ShouldIncludeFieldError(ErrorNode error,
+            Dictionary<string, HashSet<Type>> otherTypes,
+            IReflectionManager otherReflection,
+            ISerializationManager serialization)
+        {
+            if (error is not FieldNotFoundErrorNode fieldError)
+                return false;
 
-            await pair.CleanReturnAsync();
+            // For ThrusterComponent
+            // If the other side does not have any types with the given name,
+            // we assume it to be a valid field not found error
+            if (!otherTypes.TryGetValue(fieldError.FieldType.Name, out var namedTypes))
+                return true;
 
-            return result;
+            // If the other side does not have this type,
+            // we assume it to be a valid field not found error
+            // We check that the type is derived or the same type further below
+            if (!namedTypes.Contains(fieldError.FieldType))
+                return true;
 
-            Assembly[] GetAssemblies(RobustIntegrationTest.IntegrationInstance instance)
+            // For SharedAmeControllerComponent, I hate it here
+            var fieldName = ((ValueDataNode) error.Node).Value;
+            foreach (var child in otherReflection.GetAllChildren(fieldError.FieldType, true))
             {
-                var refl = instance.ResolveDependency<IReflectionManager>();
-                return refl.Assemblies.ToArray();
+                // If the other side's derived type has a data field with this name
+                // we assume the field not found error to be invalid
+                if (serialization.TryGetVariableType(child, fieldName, out _))
+                    return false;
             }
+
+            return true;
         }
     }
 }
