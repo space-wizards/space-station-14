@@ -23,6 +23,7 @@ using JetBrains.Annotations;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.Network;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
@@ -430,13 +431,17 @@ public abstract partial class FaxSystem : EntitySystem
         var paper = Spawn(prototype);
         var meta = MetaData(paper);
         FlagPredicted((paper, meta));
-        _metaData.SetEntityName(paper, printout.Name, meta);
-        _labelSystem.Label(paper, printout.Label);
+        if (printout.Name != null)
+            _metaData.SetEntityName(paper, printout.Name, meta);
+
+        if (printout.Label != null)
+            _labelSystem.Label(paper, printout.Label);
 
         if (!TryComp<PaperComponent>(paper, out var paperComp))
             return new FaxPayload(GetNetEntity(paper), printout.Sender);
 
-        _paperSystem.SetContent((paper, paperComp), printout.Content);
+        if (printout.Content != null)
+            _paperSystem.SetContent((paper, paperComp), printout.Content);
         paperComp.EditingDisabled = printout.Locked;
 
         if (printout.StampState == null)
@@ -693,16 +698,19 @@ public enum FaxUiKey : byte
 }
 
 [DataDefinition]
-public readonly partial record struct FaxPrintout(string Content, string Name)
+public readonly partial record struct FaxPrintout(string? Content, string? Name)
 {
-    [DataField(required: true)]
-    public readonly string Content = Content;
+    [DataField]
+    public readonly string? Content = Content;
 
-    [DataField(required: true)]
-    public readonly string Name = Name;
+    [DataField]
+    public readonly string? Name = Name;
 
     [DataField]
     public readonly string? Label;
+
+    [DataField(required: true)]
+    public readonly EntProtoId PrototypeId = default!;
 
     [DataField]
     public readonly string? Sender;
@@ -716,18 +724,21 @@ public readonly partial record struct FaxPrintout(string Content, string Name)
     [DataField]
     public readonly bool Locked;
 
-    public FaxPrintout(string Content, string Name, string? Label, string? Sender) : this(Content, Name)
+    public FaxPrintout(string? Content, string? Name, string? Label, string? Sender) : this(Content, Name)
     {
         this.Label = Label;
         this.Sender = Sender;
     }
 
-    public FaxPrintout(string Content, string Name, string? Label, string? Sender, string StampState, List<StampDisplayInfo> StampedBy, bool Locked = true)
-        : this(Content, Name, Label, Sender)
+    public FaxPrintout(string? content, string? name, string? label, string? prototypeId, string? stampState, List<StampDisplayInfo> stampedBy, bool locked = true, string? senderFaxName = null)
+        : this(content, name)
     {
-        this.StampState = StampState;
-        this.StampedBy = StampedBy;
-        this.Locked = Locked;
+        Label = label;
+        PrototypeId = prototypeId ?? "";
+        Sender = senderFaxName;
+        StampState = stampState;
+        StampedBy = stampedBy;
+        Locked = locked;
     }
 }
 

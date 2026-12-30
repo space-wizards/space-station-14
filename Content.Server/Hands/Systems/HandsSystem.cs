@@ -2,8 +2,10 @@ using System.Numerics;
 using Content.Server.Stack;
 using Content.Server.Stunnable;
 using Content.Shared.ActionBlocker;
+using Content.Shared.Administration.Logs;
 using Content.Shared.CombatMode;
 using Content.Shared.Damage.Systems;
+using Content.Shared.Database;
 using Content.Shared.Explosion;
 using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
@@ -25,6 +27,7 @@ namespace Content.Server.Hands.Systems
 {
     public sealed partial class HandsSystem : SharedHandsSystem
     {
+        [Dependency] private ISharedAdminLogManager _adminLog = default!;
         [Dependency] private IGameTiming _timing = default!;
         [Dependency] private IRobustRandom _random = default!;
         [Dependency] private StackSystem _stackSystem = default!;
@@ -175,10 +178,15 @@ namespace Content.Server.Hands.Systems
                 return true;
 
             // This can grief the above event so we raise it afterwards
-            if (IsHolding((player, hands), throwEnt, out _) && !TryDrop(player, throwEnt.Value))
+            // The throw gets logged, so the drop doesn't have to be.
+            var held = IsHolding((player, hands), throwEnt, out _);
+            if (held && !TryDrop(player, throwEnt.Value, log: false))
                 return false;
 
-            _throwingSystem.TryThrow(ev.ItemUid, ev.Direction, ev.ThrowSpeed, ev.PlayerUid, compensateFriction: !HasComp<LandAtCursorComponent>(ev.ItemUid));
+            var thrown = _throwingSystem.TryThrow(ev.ItemUid, ev.Direction, ev.ThrowSpeed, ev.PlayerUid, compensateFriction: !HasComp<LandAtCursorComponent>(ev.ItemUid));
+
+            if (held && !thrown)
+                _adminLog.Add(LogType.Drop, LogImpact.Low, $"{ToPrettyString(player):user} dropped {ToPrettyString(throwEnt.Value):entity}");
 
             return true;
         }

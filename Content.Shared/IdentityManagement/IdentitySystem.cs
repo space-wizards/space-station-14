@@ -38,6 +38,8 @@ public sealed partial class IdentitySystem : EntitySystem
     // The name of the container holding the identity entity
     private const string SlotName = "identity";
 
+    private const string UnsetIdentityName = "identity";
+
     // Recycled hashset for tracking identities each tick that need to update
     private readonly HashSet<EntityUid> _queuedIdentityUpdates = new();
 
@@ -95,7 +97,7 @@ public sealed partial class IdentitySystem : EntitySystem
 
         var ident = Spawn(null, Transform(ent).Coordinates);
 
-        _metaData.SetEntityName(ident, "identity");
+        _metaData.SetEntityName(ident, UnsetIdentityName);
         QueueIdentityUpdate(ent);
         _container.Insert(ident, slot);
     }
@@ -208,12 +210,16 @@ public sealed partial class IdentitySystem : EntitySystem
             Dirty(ident, identityGrammar);
         }
 
-        if (name == Name(ident))
+        var oldName = Name(ident);
+        if (name == oldName)
             return;
 
         _metaData.SetEntityName(ident, name);
 
-        _adminLog.Add(LogType.Identity, LogImpact.Medium, $"{ToPrettyString(ent)} changed identity to {name}");
+        // Don't log every mob being given its own name when it spawns.
+        if (oldName != UnsetIdentityName || name != representation.TrueName)
+            _adminLog.Add(LogType.Identity, LogImpact.Medium, $"{ToPrettyString(ent)} changed identity to {name}");
+
         var identityChangedEvent = new IdentityChangedEvent(ent, ident);
         RaiseLocalEvent(ent, ref identityChangedEvent);
         SetIdentityCriminalIcon(ent);

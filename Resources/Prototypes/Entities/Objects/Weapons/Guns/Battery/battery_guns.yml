@@ -542,6 +542,8 @@
     - type: Battery
       maxCharge: 10000
       startingCharge: 10000
+    - type: StaticPrice
+      price: 290
 
 - type: entity
   name: x-ray cannon
