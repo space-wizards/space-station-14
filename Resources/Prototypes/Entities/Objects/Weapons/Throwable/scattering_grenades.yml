@@ -182,7 +182,6 @@
       path: "/Audio/Weapons/Guns/Gunshots/batrifle.ogg"
     positional: true
 
-
 - type: entity
   parent: [HolyHandGrenade, ScatteringGrenadeBase]
   id: ClownHolyHandGrenade
