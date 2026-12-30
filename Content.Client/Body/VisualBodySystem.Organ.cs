@@ -45,7 +45,7 @@ public sealed partial class VisualOrganVisualizer : VisualizerSystem<VisualOrgan
         var layerIndex = baseIndex;
 
         if (ent.Comp.Layer is not HumanoidVisualLayers layer)
-            return true;
+            return false;
 
         foreach (var subLayer in HumanoidVisualLayersExtension.Sublayers(layer))
         {
