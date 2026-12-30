@@ -526,10 +526,11 @@
     delay: 180.0
   - type: EmitSoundOnTrigger
     sound:
-      path: /Audio/Machines/Nuke/nuke_alarm.ogg
+      path: /Audio/Items/Toys/nuketoy.ogg
       params:
-        volume: -5
-        maxDistance: 10
+        volume: -6
+        maxDistance: 3
+        variation: .05
 
 - type: entity
   parent: BaseFigurine

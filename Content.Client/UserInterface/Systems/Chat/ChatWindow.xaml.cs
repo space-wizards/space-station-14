@@ -16,8 +16,7 @@ public sealed partial class ChatWindow : FancyWindow
         RobustXamlLoader.Load(this);
         IoCManager.InjectDependencies(this);
 
-        // These are necessary for the controls inside the chatbox to initialize correctly:
-        Chatbox.Repopulate();
+        // This is necessary for the controls inside the chatbox to initialize correctly:
         var controller = UserInterfaceManager.GetUIController<ChatUIController>();
         controller.UpdateSelectedChannel(Chatbox);
     }

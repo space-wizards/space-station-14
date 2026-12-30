@@ -154,14 +154,14 @@ public sealed partial class FaxMachineComponent : Component
 [Serializable, NetSerializable]
 public sealed partial class FaxPrintout
 {
-    [DataField(required: true)]
-    public string Name { get; private set; } = default!;
+    [DataField]
+    public string? Name { get; private set; }
 
     [DataField]
     public string? Label { get; private set; }
 
-    [DataField(required: true)]
-    public string Content { get; private set; } = default!;
+    [DataField]
+    public string? Content { get; private set; }
 
     [DataField(required: true)]
     public EntProtoId PrototypeId { get; private set; } = default!;
@@ -182,7 +182,7 @@ public sealed partial class FaxPrintout
     {
     }
 
-    public FaxPrintout(string content, string name, string? label = null, string? prototypeId = null, string? stampState = null, List<StampDisplayInfo>? stampedBy = null, bool locked = false, string? senderFaxName = null)
+    public FaxPrintout(string? content, string? name, string? label = null, string? prototypeId = null, string? stampState = null, List<StampDisplayInfo>? stampedBy = null, bool locked = false, string? senderFaxName = null)
     {
         Content = content;
         Name = name;

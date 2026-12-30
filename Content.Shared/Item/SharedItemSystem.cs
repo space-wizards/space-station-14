@@ -134,6 +134,7 @@ public abstract partial class SharedItemSystem : EntitySystem
             return;
 
         args.Handled = _handsSystem.TryPickup(args.User, uid, null, animateUser: false);
+        args.WasLogged = args.Handled; // Pickups are already logged.
     }
 
     private void AddPickupVerb(EntityUid uid, ItemComponent component, GetVerbsEvent<InteractionVerb> args)
