@@ -79,21 +79,6 @@ public abstract partial class SharedMagicSystem : EntitySystem
         var comp = ent.Comp;
         var hasReqs = true;
 
-        if (comp.RequiresClothes)
-        {
-            var enumerator = _inventory.GetSlotEnumerator(args.Performer, SlotFlags.OUTERCLOTHING | SlotFlags.HEAD);
-            while (enumerator.MoveNext(out var containerSlot))
-            {
-                if (containerSlot.ContainedEntity is { } item)
-                    hasReqs = HasComp<WizardClothesComponent>(item);
-                else
-                    hasReqs = false;
-
-                if (!hasReqs)
-                    break;
-            }
-        }
-
         if (comp.RequiresSpeech && !_actionBlocker.CanSpeak(args.Performer))
             hasReqs = false;
 
@@ -369,22 +354,6 @@ public abstract partial class SharedMagicSystem : EntitySystem
         }
     }
     // End Spell Helpers
-    #endregion
-    #region Touch Spells
-    [SubscribeLocalEvent]
-    private void OnSmiteSpell(SmiteSpellEvent ev)
-    {
-        if (ev.Handled || !PassesSpellPrerequisites(ev.Action, ev.Performer))
-            return;
-
-        ev.Handled = true;
-
-        var direction = _transform.GetMapCoordinates(ev.Target, Transform(ev.Target)).Position - _transform.GetMapCoordinates(ev.Performer, Transform(ev.Performer)).Position;
-
-        _gibbing.Gib(ev.Target, true, 15f, direction, Angle.FromDegrees(60f));
-    }
-
-    // End Touch Spells
     #endregion
     #region Knock Spells
     /// <summary>

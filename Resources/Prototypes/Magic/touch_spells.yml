@@ -6,6 +6,7 @@
   components:
   - type: Action
     itemIconStyle: BigAction
+    raiseOnAction: true
     useDelay: 90
   - type: TargetAction
     interactOnMiss: false
@@ -36,22 +37,30 @@
     sprite: Objects/Magic/magicactions.rsi
     layers:
     - state: gib
+  - type: EntityTargetAction
+    event: !type:EntityEffectActionEvent
   - type: EntityEffectAction
     effects:
     - !type:Gib
-      scatterIntensity: 10
+      scatterIntensity: 4 # really sends em flying!
+  - type: ActionRequirements
+    requirements:
+      Performer:
+      - condition: !type:WizardRobesCondition
+          requiresRobes: true
   - type: SpeakOnAction
     sentence: action-speech-spell-smite
-  - type: Magic
-    requiresClothes: true
 
-# For the Snail
+# For the Snail & book
 - type: entity
   parent: ActionSmite
   id: ActionSmiteNoReq
   components:
-  - type: Magic
-    requiresClothes: false
+  - type: ActionRequirements
+    requirements:
+      Performer:
+      - condition: !type:WizardRobesCondition
+          requiresRobes: false
 
 - type: entity
   parent: BaseSmiteAction
@@ -71,10 +80,13 @@
     event: !type:ChangeComponentsSpellEvent
       toAdd:
       - type: Cluwne
+  - type: ActionRequirements
+    requirements:
+      Performer:
+      - condition: !type:WizardRobesCondition
+          requiresRobes: true
   - type: SpeakOnAction
     sentence: action-speech-spell-cluwne
-  - type: Magic
-    requiresClothes: true
 
 - type: entity
   parent: BaseSmiteAction
