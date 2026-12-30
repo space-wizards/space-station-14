@@ -38,8 +38,8 @@
     enabled: false
     sound:
       path: /Audio/Ambience/ambi_gateway.ogg
-    range: 8
-    volume: 0
+    range: 3
+    volume: -6
   - type: InteractionOutline
   - type: Physics
     bodyType: Static

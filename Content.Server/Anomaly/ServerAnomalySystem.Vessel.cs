@@ -155,7 +155,7 @@ public sealed partial class ServerAnomalySystem
             float timerPercentage;
             if (anomaly.Stability <= anomaly.DecayThreshold)
                 timerPercentage = (anomaly.DecayThreshold - anomaly.Stability) / anomaly.DecayThreshold;
-            else if (anomaly.Stability >= anomaly.GrowthThreshold)
+            else if (anomaly.Stability > anomaly.GrowthThreshold)
                 timerPercentage = (anomaly.Stability - anomaly.GrowthThreshold) / (1 - anomaly.GrowthThreshold);
             else //it's not unstable
                 continue;

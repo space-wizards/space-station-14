@@ -1,22 +1,17 @@
 meta:
   format: 7
   category: Map
-  engineVersion: 298.0.0
+  engineVersion: 299.3.0
   forkId: ""
   forkVersion: ""
-  time: 12/12/2026 14:42:16
-  entityCount: 20466
+  time: 12/28/2026 13:22:05
+  entityCount: 20471
 maps:
 - 1
 grids:
 - 2
 orphans: []
 nullspace:
-- 20412
-- 20413
-- 20414
-- 20415
-- 20416
 - 20417
 - 20418
 - 20419
@@ -67,6 +62,11 @@ nullspace:
 - 20464
 - 20465
 - 20466
+- 20467
+- 20468
+- 20469
+- 20470
+- 20471
 tilemap:
   0: Space
   29: FloorArcadeBlue
@@ -130,17 +130,17 @@ entities:
     - type: MetaData
       name: Map Entity
     - type: Transform
+    - type: Broadphase
     - type: ChunkContainer
       chunkEntities: []
-    - type: MapLight
-      ambientLightColor: '#261764FF'
-    - type: Broadphase
-    - type: OccluderTree
+    - type: GridTree
     - type: Map
       mapPaused: True
+    - type: MapLight
+      ambientLightColor: '#261764FF'
+    - type: OccluderTree
     - type: Parallax
       parallax: ExoStation
-    - type: GridTree
   - uid: 2
     components:
     - type: MetaData
@@ -154,17 +154,11 @@ entities:
       bodyType: Dynamic
       bodyStatus: InAir
       angularDamping: 0.05
-    - type: Shuttle
-      dampingModifier: 0.25
-    - type: TileHistory
-      chunkHistory: {}
+    - type: BecomesStation
+      id: Exo
+    - type: Broadphase
     - type: ChunkContainer
       chunkEntities:
-      - 20412
-      - 20413
-      - 20414
-      - 20415
-      - 20416
       - 20417
       - 20418
       - 20419
@@ -215,20 +209,18 @@ entities:
       - 20464
       - 20465
       - 20466
+      - 20467
+      - 20468
+      - 20469
+      - 20470
+      - 20471
     - type: ExplosionAirtightGrid
-    - type: SpreaderGrid
     - type: Fixtures
       fixtures: {}
-    - type: BecomesStation
-      id: Exo
-    - type: Broadphase
-    - type: ImplicitRoof
+    - type: GasTileOverlay
     - type: Gravity
       gravityShakeSound: !type:SoundPathSpecifier
         path: /Audio/Effects/alert.ogg
-    - type: GridPathfinding
-    - type: OccluderTree
-    - type: RadiationGridResistance
     - type: GridAtmosphere
       version: 2
       data:
@@ -2014,7 +2006,7 @@ entities:
           20,-5:
             0: 205
           11,-8:
-            0: 47864
+            0: 43768
           12,-7:
             0: 61681
           11,-7:
@@ -2058,12 +2050,12 @@ entities:
           9,-9:
             0: 45811
           9,-8:
-            0: 43690
+            0: 60074
           9,-4:
             0: 4369
             1: 17408
           10,-8:
-            0: 65520
+            0: 65264
           10,-7:
             0: 62351
           10,-6:
@@ -2236,7 +2228,9 @@ entities:
           14,-26:
             0: 4096
         chunkSize: 4
+    - type: GridPathfinding
     - type: GridSplitNode
+    - type: ImplicitRoof
     - type: MapGrid
       chunks:
         0,0:
@@ -2465,7 +2459,7 @@ entities:
           version: 7
         2,-2:
           ind: 2,-2
-          tiles: gQAAAAAAAIEAAAAAAACBAAAAAAAAgQAAAAAAAIEAAAAAAACBAAAAAAAAgQAAAAAAABgAAAAAAQCBAAAAAAAAgQAAAAAAAIEAAAAAAACBAAAAAAAAgQAAAAAAAIEAAAAAAACBAAAAAAAAgQAAAAAAAB4AAAAAAAAeAAAAAAAAHgAAAAAAAB4AAAAAAACBAAAAAAAAgQAAAAAAAIEAAAAAAAAYAAAAAAAAGAAAAAABAIEAAAAAAACBAAAAAAAAGAAAAAAAABgAAAAAAAAYAAAAAAAAgQAAAAAAAIEAAAAAAACBAAAAAAAAHgAAAAAAAB4AAAAAAAAeAAAAAAAAgQAAAAAAABgAAAAAAgCBAAAAAAAAgQAAAAAAABgAAAAAAQAYAAAAAAEAGAAAAAACABgAAAAAAAAYAAAAAAIAGAAAAAABAIEAAAAAAACBAAAAAAAABQAAAAAAAB4AAAAAAAAeAAAAAAAAHgAAAAAAABgAAAAAAAAYAAAAAAEAgQAAAAAAAIEAAAAAAAAvAAAAAAAALwAAAAAAAC8AAAAAAAAvAAAAAAAALwAAAAAAAIEAAAAAAACBAAAAAAAAGAAAAAABAIEAAAAAAAAeAAAAAAAAHgAAAAAAAB4AAAAAAACBAAAAAAAAGAAAAAAAABgAAAAAAQCBAAAAAAAAgQAAAAAAAIEAAAAAAACBAAAAAAAAgQAAAAAAAIEAAAAAAAAYAAAAAAEAgQAAAAAAAC8AAAAAAAAeAAAAAAAAHgAAAAAAAB4AAAAAAAAeAAAAAAAAgQAAAAAAAIEAAAAAAACBAAAAAAAAgQAAAAAAAIEAAAAAAACBAAAAAAAAGAAAAAABABgAAAAAAgAYAAAAAAIAGAAAAAACAIEAAAAAAAAvAAAAAAAAgQAAAAAAAIEAAAAAAACBAAAAAAAAgQAAAAAAAIEAAAAAAAA2AAAAAAAALQAAAAAAAy0AAAAAAAM1AAAAAAAANgAAAAAAAIEAAAAAAAAvAAAAAAAAgQAAAAAAAIEAAAAAAACBAAAAAAAALwAAAAAAAC0AAAAAAAMYAAAAAAEALQAAAAAAAy0AAAAAAAMtAAAAAAADLQAAAAAAAy4AAAAAAAMtAAAAAAADNwAAAAAAAC4AAAAAAAEtAAAAAAADLQAAAAAAAy0AAAAAAAMtAAAAAAADLQAAAAAAAzYAAAAAAAArAAAAAAAAGAAAAAACACsAAAAAAAArAAAAAAAAKwAAAAAAACUAAAAAAAAtAAAAAAAALQAAAAAAAy0AAAAAAAMtAAAAAAADLQAAAAAAAy0AAAAAAAMtAAAAAAADLQAAAAAAAy0AAAAAAAMuAAAAAAAALQAAAAAAAxgAAAAAAgAtAAAAAAADLQAAAAAAAy0AAAAAAAMtAAAAAAADLgAAAAAAAIEAAAAAAACBAAAAAAAAgQAAAAAAAIEAAAAAAACBAAAAAAAAgQAAAAAAAIEAAAAAAACBAAAAAAAAgQAAAAAAAIEAAAAAAACBAAAAAAAAgQAAAAAAAC8AAAAAAAAvAAAAAAAALwAAAAAAAIEAAAAAAACBAAAAAAAAGAAAAAAAABgAAAAAAQAYAAAAAAAAGAAAAAAAABgAAAAAAAAYAAAAAAAAGAAAAAABABgAAAAAAQApAAAAAAAAKQAAAAAAAIEAAAAAAAAvAAAAAAAALwAAAAAAAIEAAAAAAACBAAAAAAAAgQAAAAAAAIEAAAAAAACBAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAKQAAAAAAACkAAAAAAACBAAAAAAAAgQAAAAAAAIEAAAAAAACBAAAAAAAAFwAAAAAAAIEAAAAAAAAZAAAAAAAAgQAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAACkAAAAAAAApAAAAAAAAKQAAAAAAACkAAAAAAAApAAAAAAAAgQAAAAAAABcAAAAAAQCBAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAApAAAAAAAAKQAAAAAAACkAAAAAAAApAAAAAAAAKQAAAAAAAIEAAAAAAAAAAAAAAAAAgQAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAIEAAAAAAAAfAAAAAAIAHwAAAAABAAIAAAAAAAAfAAAAAAAAKQAAAAAAAIEAAAAAAACBAAAAAAAAKQAAAAAAAIEAAAAAAACBAAAAAAAAAAAAAAAAAIEAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAgQAAAAAAAIEAAAAAAAACAAAAAAAAgQAAAAAAAA==
+          tiles: gQAAAAAAAIEAAAAAAACBAAAAAAAAgQAAAAAAAIEAAAAAAACBAAAAAAAAgQAAAAAAABgAAAAAAQCBAAAAAAAAgQAAAAAAAIEAAAAAAACBAAAAAAAAgQAAAAAAAIEAAAAAAACBAAAAAAAAgQAAAAAAAB4AAAAAAAAeAAAAAAAAHgAAAAAAAB4AAAAAAACBAAAAAAAAgQAAAAAAAIEAAAAAAAAYAAAAAAAANwAAAAAAAC0AAAAAAAAuAAAAAAAAGAAAAAAAABgAAAAAAAAYAAAAAAAAgQAAAAAAAIEAAAAAAACBAAAAAAAAHgAAAAAAAB4AAAAAAAAeAAAAAAAAgQAAAAAAABgAAAAAAgCBAAAAAAAAGAAAAAAAAIEAAAAAAAAYAAAAAAEAGAAAAAACABgAAAAAAAAYAAAAAAIAGAAAAAABAIEAAAAAAACBAAAAAAAABQAAAAAAAB4AAAAAAAAeAAAAAAAALwAAAAAAACsAAAAAAAArAAAAAAAAKwAAAAAAACsAAAAAAAArAAAAAAAAKwAAAAAAAC8AAAAAAAAvAAAAAAAAgQAAAAAAABgAAAAAAACBAAAAAAAAGAAAAAABAIEAAAAAAAAeAAAAAAAAHgAAAAAAAB4AAAAAAACBAAAAAAAAGAAAAAAAABgAAAAAAQAYAAAAAAAALwAAAAAAAC8AAAAAAAAYAAAAAAAAGAAAAAAAABgAAAAAAAAYAAAAAAEAgQAAAAAAAC8AAAAAAAAeAAAAAAAAHgAAAAAAAB4AAAAAAAAeAAAAAAAAgQAAAAAAAIEAAAAAAACBAAAAAAAAgQAAAAAAAIEAAAAAAACBAAAAAAAAGAAAAAABABgAAAAAAgAYAAAAAAIAGAAAAAACAIEAAAAAAAAvAAAAAAAAgQAAAAAAAIEAAAAAAACBAAAAAAAAgQAAAAAAAIEAAAAAAAA2AAAAAAAALQAAAAAAAy0AAAAAAAM1AAAAAAAANgAAAAAAAIEAAAAAAAAvAAAAAAAAgQAAAAAAAIEAAAAAAACBAAAAAAAALwAAAAAAAC0AAAAAAAMYAAAAAAEALQAAAAAAAy0AAAAAAAMtAAAAAAADLQAAAAAAAy4AAAAAAAMtAAAAAAADNwAAAAAAAC4AAAAAAAEtAAAAAAADLQAAAAAAAy0AAAAAAAMtAAAAAAADLQAAAAAAAzYAAAAAAAArAAAAAAAAGAAAAAACACsAAAAAAAArAAAAAAAAKwAAAAAAACUAAAAAAAAtAAAAAAAALQAAAAAAAy0AAAAAAAMtAAAAAAADLQAAAAAAAy0AAAAAAAMtAAAAAAADLQAAAAAAAy0AAAAAAAMuAAAAAAAALQAAAAAAAxgAAAAAAgAtAAAAAAADLQAAAAAAAy0AAAAAAAMtAAAAAAADLgAAAAAAAIEAAAAAAACBAAAAAAAAgQAAAAAAAIEAAAAAAACBAAAAAAAAgQAAAAAAAIEAAAAAAACBAAAAAAAAgQAAAAAAAIEAAAAAAACBAAAAAAAAgQAAAAAAAC8AAAAAAAAvAAAAAAAALwAAAAAAAIEAAAAAAACBAAAAAAAAGAAAAAAAABgAAAAAAQAYAAAAAAAAGAAAAAAAABgAAAAAAAAYAAAAAAAAGAAAAAABABgAAAAAAQApAAAAAAAAKQAAAAAAAIEAAAAAAAAvAAAAAAAALwAAAAAAAIEAAAAAAACBAAAAAAAAgQAAAAAAAIEAAAAAAACBAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAKQAAAAAAACkAAAAAAACBAAAAAAAAgQAAAAAAAIEAAAAAAACBAAAAAAAAFwAAAAAAAIEAAAAAAAAZAAAAAAAAgQAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAACkAAAAAAAApAAAAAAAAKQAAAAAAACkAAAAAAAApAAAAAAAAgQAAAAAAABcAAAAAAQCBAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAApAAAAAAAAKQAAAAAAACkAAAAAAAApAAAAAAAAKQAAAAAAAIEAAAAAAAAAAAAAAAAAgQAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAIEAAAAAAAAfAAAAAAIAHwAAAAABAAIAAAAAAAAfAAAAAAAAKQAAAAAAAIEAAAAAAACBAAAAAAAAKQAAAAAAAIEAAAAAAACBAAAAAAAAAAAAAAAAAIEAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAgQAAAAAAAIEAAAAAAAACAAAAAAAAgQAAAAAAAA==
           version: 7
         2,-3:
           ind: 2,-3
@@ -2531,7 +2525,13 @@ entities:
           ind: -5,-3
           tiles: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAXAAAAAAIAFwAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFwAAAAAAABcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABcAAAAAAQAXAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAXAAAAAAAAFwAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFwAAAAACABcAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABcAAAAAAAAXAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABcAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAXAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAXAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAXAAAAAAIAFwAAAAACAA==
           version: 7
-    - type: GasTileOverlay
+    - type: OccluderTree
+    - type: RadiationGridResistance
+    - type: Shuttle
+      dampingModifier: 0.25
+    - type: SpreaderGrid
+    - type: TileHistory
+      chunkHistory: {}
 - proto: ActionStethoscope
   entities:
   - uid: 6661
@@ -3239,6 +3239,9 @@ entities:
     - type: Transform
       parent: 2
       pos: 49.5,-64.5
+    - type: DeviceList
+      devices:
+      - 20412
   - uid: 8767
     components:
     - type: Transform
@@ -5042,26 +5045,26 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: 84.5,-21.5
+    - type: DeviceLinkSink
+      invokeCounter: 1
     - type: DeviceLinkSource
       linkedPorts:
         1201:
         - source: DoorStatus
           sink: DoorBolt
-    - type: DeviceLinkSink
-      invokeCounter: 1
   - uid: 1201
     components:
     - type: Transform
       parent: 2
       rot: 1.5707963267948966 rad
       pos: 86.5,-21.5
+    - type: DeviceLinkSink
+      invokeCounter: 1
     - type: DeviceLinkSource
       linkedPorts:
         1200:
         - source: DoorStatus
           sink: DoorBolt
-    - type: DeviceLinkSink
-      invokeCounter: 1
 - proto: AirlockExternalEngineeringLocked
   entities:
   - uid: 5774
@@ -5070,15 +5073,15 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -13.5,-69.5
+    - type: AccessReader
+      accessListsOriginal: []
+    - type: DeviceLinkSink
+      invokeCounter: 1
     - type: DeviceLinkSource
       linkedPorts:
         18143:
         - source: DoorStatus
           sink: InputB
-    - type: AccessReader
-      accessListsOriginal: []
-    - type: DeviceLinkSink
-      invokeCounter: 1
 - proto: AirlockExternalGlass
   entities:
   - uid: 543
@@ -5115,26 +5118,26 @@ entities:
       parent: 2
       rot: 3.141592653589793 rad
       pos: 31.5,-62.5
+    - type: DeviceLinkSink
+      invokeCounter: 1
     - type: DeviceLinkSource
       linkedPorts:
         6008:
         - source: DoorStatus
           sink: DoorBolt
-    - type: DeviceLinkSink
-      invokeCounter: 1
   - uid: 15217
     components:
     - type: Transform
       parent: 2
       rot: -1.5707963267948966 rad
       pos: 48.5,-63.5
+    - type: DeviceLinkSink
+      invokeCounter: 1
     - type: DeviceLinkSource
       linkedPorts:
         15205:
         - source: DoorStatus
           sink: DoorBolt
-    - type: DeviceLinkSink
-      invokeCounter: 1
 - proto: AirlockExternalGlassCargoLocked
   entities:
   - uid: 312
@@ -5143,26 +5146,26 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: 36.5,-98.5
+    - type: DeviceLinkSink
+      invokeCounter: 1
     - type: DeviceLinkSource
       linkedPorts:
         18353:
         - source: DoorStatus
           sink: InputA
-    - type: DeviceLinkSink
-      invokeCounter: 1
   - uid: 323
     components:
     - type: Transform
       parent: 2
       rot: 1.5707963267948966 rad
       pos: 36.5,-99.5
+    - type: DeviceLinkSink
+      invokeCounter: 1
     - type: DeviceLinkSource
       linkedPorts:
         18353:
         - source: DoorStatus
           sink: InputB
-    - type: DeviceLinkSink
-      invokeCounter: 1
   - uid: 2455
     components:
     - type: Transform
@@ -5184,52 +5187,52 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: 46.5,-98.5
+    - type: DeviceLinkSink
+      invokeCounter: 1
     - type: DeviceLinkSource
       linkedPorts:
         18350:
         - source: DoorStatus
           sink: InputA
-    - type: DeviceLinkSink
-      invokeCounter: 1
   - uid: 6884
     components:
     - type: Transform
       parent: 2
       rot: -1.5707963267948966 rad
       pos: 46.5,-99.5
+    - type: DeviceLinkSink
+      invokeCounter: 1
     - type: DeviceLinkSource
       linkedPorts:
         18350:
         - source: DoorStatus
           sink: InputB
-    - type: DeviceLinkSink
-      invokeCounter: 1
   - uid: 6885
     components:
     - type: Transform
       parent: 2
       rot: -1.5707963267948966 rad
       pos: 48.5,-98.5
+    - type: DeviceLinkSink
+      invokeCounter: 1
     - type: DeviceLinkSource
       linkedPorts:
         18351:
         - source: DoorStatus
           sink: InputA
-    - type: DeviceLinkSink
-      invokeCounter: 1
   - uid: 6886
     components:
     - type: Transform
       parent: 2
       rot: -1.5707963267948966 rad
       pos: 48.5,-99.5
+    - type: DeviceLinkSink
+      invokeCounter: 1
     - type: DeviceLinkSource
       linkedPorts:
         18351:
         - source: DoorStatus
           sink: InputB
-    - type: DeviceLinkSink
-      invokeCounter: 1
   - uid: 6887
     components:
     - type: Transform
@@ -5256,26 +5259,26 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: 32.5,-98.5
+    - type: DeviceLinkSink
+      invokeCounter: 1
     - type: DeviceLinkSource
       linkedPorts:
         18352:
         - source: DoorStatus
           sink: InputA
-    - type: DeviceLinkSink
-      invokeCounter: 1
   - uid: 6980
     components:
     - type: Transform
       parent: 2
       rot: 1.5707963267948966 rad
       pos: 32.5,-99.5
+    - type: DeviceLinkSink
+      invokeCounter: 1
     - type: DeviceLinkSource
       linkedPorts:
         18352:
         - source: DoorStatus
           sink: InputB
-    - type: DeviceLinkSink
-      invokeCounter: 1
 - proto: AirlockExternalGlassCommandLocked
   entities:
   - uid: 799
@@ -5283,52 +5286,52 @@ entities:
     - type: Transform
       parent: 2
       pos: 85.5,-50.5
+    - type: DeviceLinkSink
+      invokeCounter: 1
     - type: DeviceLinkSource
       linkedPorts:
         15198:
         - source: DoorStatus
           sink: DoorBolt
-    - type: DeviceLinkSink
-      invokeCounter: 1
   - uid: 812
     components:
     - type: Transform
       parent: 2
       rot: 3.141592653589793 rad
       pos: 85.5,-40.5
+    - type: DeviceLinkSink
+      invokeCounter: 1
     - type: DeviceLinkSource
       linkedPorts:
         15197:
         - source: DoorStatus
           sink: DoorBolt
-    - type: DeviceLinkSink
-      invokeCounter: 1
   - uid: 15197
     components:
     - type: Transform
       parent: 2
       rot: -1.5707963267948966 rad
       pos: 88.5,-41.5
+    - type: DeviceLinkSink
+      invokeCounter: 1
     - type: DeviceLinkSource
       linkedPorts:
         812:
         - source: DoorStatus
           sink: DoorBolt
-    - type: DeviceLinkSink
-      invokeCounter: 1
   - uid: 15198
     components:
     - type: Transform
       parent: 2
       rot: -1.5707963267948966 rad
       pos: 88.5,-49.5
+    - type: DeviceLinkSink
+      invokeCounter: 1
     - type: DeviceLinkSource
       linkedPorts:
         799:
         - source: DoorStatus
           sink: DoorBolt
-    - type: DeviceLinkSink
-      invokeCounter: 1
 - proto: AirlockExternalGlassEngineeringLocked
   entities:
   - uid: 5745
@@ -5337,13 +5340,13 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -16.5,-69.5
+    - type: DeviceLinkSink
+      invokeCounter: 1
     - type: DeviceLinkSource
       linkedPorts:
         18143:
         - source: DoorStatus
           sink: InputA
-    - type: DeviceLinkSink
-      invokeCounter: 1
   - uid: 16699
     components:
     - type: Transform
@@ -5355,6 +5358,8 @@ entities:
     - type: Transform
       parent: 2
       pos: -15.5,-72.5
+    - type: DeviceLinkSink
+      invokeCounter: 1
     - type: DeviceLinkSource
       linkedPorts:
         5745:
@@ -5363,8 +5368,6 @@ entities:
         5774:
         - source: DoorStatus
           sink: DoorBolt
-    - type: DeviceLinkSink
-      invokeCounter: 1
 - proto: AirlockExternalGlassLocked
   entities:
   - uid: 201
@@ -5377,50 +5380,50 @@ entities:
     - type: Transform
       parent: 2
       pos: 51.5,-80.5
+    - type: DeviceLinkSink
+      invokeCounter: 1
     - type: DeviceLinkSource
       linkedPorts:
         378:
         - source: DoorStatus
           sink: DoorBolt
-    - type: DeviceLinkSink
-      invokeCounter: 1
   - uid: 378
     components:
     - type: Transform
       parent: 2
       pos: 51.5,-77.5
+    - type: DeviceLinkSink
+      invokeCounter: 1
     - type: DeviceLinkSource
       linkedPorts:
         377:
         - source: DoorStatus
           sink: DoorBolt
-    - type: DeviceLinkSink
-      invokeCounter: 1
   - uid: 1471
     components:
     - type: Transform
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -55.5,-22.5
+    - type: DeviceLinkSink
+      invokeCounter: 1
     - type: DeviceLinkSource
       linkedPorts:
         1478:
         - source: DoorStatus
           sink: DoorBolt
-    - type: DeviceLinkSink
-      invokeCounter: 1
   - uid: 1478
     components:
     - type: Transform
       parent: 2
       pos: -56.5,-21.5
+    - type: DeviceLinkSink
+      invokeCounter: 1
     - type: DeviceLinkSource
       linkedPorts:
         1471:
         - source: DoorStatus
           sink: DoorBolt
-    - type: DeviceLinkSink
-      invokeCounter: 1
   - uid: 1649
     components:
     - type: Transform
@@ -5448,26 +5451,26 @@ entities:
     - type: Transform
       parent: 2
       pos: 31.5,-60.5
+    - type: DeviceLinkSink
+      invokeCounter: 1
     - type: DeviceLinkSource
       linkedPorts:
         4443:
         - source: DoorStatus
           sink: DoorBolt
-    - type: DeviceLinkSink
-      invokeCounter: 1
   - uid: 15205
     components:
     - type: Transform
       parent: 2
       rot: -1.5707963267948966 rad
       pos: 50.5,-63.5
+    - type: DeviceLinkSink
+      invokeCounter: 1
     - type: DeviceLinkSource
       linkedPorts:
         15217:
         - source: DoorStatus
           sink: DoorBolt
-    - type: DeviceLinkSink
-      invokeCounter: 1
 - proto: AirlockExternalGlassShuttleArrivals
   entities:
   - uid: 13
@@ -5565,50 +5568,50 @@ entities:
     - type: Transform
       parent: 2
       pos: -11.5,-81.5
+    - type: DeviceLinkSink
+      invokeCounter: 1
     - type: DeviceLinkSource
       linkedPorts:
         317:
         - source: DoorStatus
           sink: DoorBolt
-    - type: DeviceLinkSink
-      invokeCounter: 1
   - uid: 317
     components:
     - type: Transform
       parent: 2
       pos: -11.5,-78.5
+    - type: DeviceLinkSink
+      invokeCounter: 1
     - type: DeviceLinkSource
       linkedPorts:
         213:
         - source: DoorStatus
           sink: DoorBolt
-    - type: DeviceLinkSink
-      invokeCounter: 1
   - uid: 16385
     components:
     - type: Transform
       parent: 2
       pos: -35.5,-82.5
+    - type: DeviceLinkSink
+      invokeCounter: 1
     - type: DeviceLinkSource
       linkedPorts:
         17345:
         - source: DoorStatus
           sink: DoorBolt
-    - type: DeviceLinkSink
-      invokeCounter: 1
   - uid: 17345
     components:
     - type: Transform
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -36.5,-80.5
+    - type: DeviceLinkSink
+      invokeCounter: 1
     - type: DeviceLinkSource
       linkedPorts:
         16385:
         - source: DoorStatus
           sink: DoorBolt
-    - type: DeviceLinkSink
-      invokeCounter: 1
 - proto: AirlockExternalShuttleLocked
   entities:
   - uid: 6871
@@ -6474,7 +6477,7 @@ entities:
         DoorStatus: True
     - type: Door
       state: Opening
-      secondsUntilStateChange: -320889.56
+      secondsUntilStateChange: -323180.2
   - uid: 878
     components:
     - type: Transform
@@ -6589,25 +6592,25 @@ entities:
     - type: Transform
       parent: 2
       pos: -19.5,-34.5
+    - type: DeviceLinkSink
+      invokeCounter: 1
     - type: DeviceLinkSource
       linkedPorts:
         555:
         - source: DoorStatus
           sink: Close
-    - type: DeviceLinkSink
-      invokeCounter: 1
   - uid: 555
     components:
     - type: Transform
       parent: 2
       pos: -19.5,-36.5
+    - type: DeviceLinkSink
+      invokeCounter: 1
     - type: DeviceLinkSource
       linkedPorts:
         541:
         - source: DoorStatus
           sink: Close
-    - type: DeviceLinkSink
-      invokeCounter: 1
   - uid: 1215
     components:
     - type: Transform
@@ -6618,25 +6621,25 @@ entities:
     - type: Transform
       parent: 2
       pos: -19.5,-30.5
+    - type: DeviceLinkSink
+      invokeCounter: 1
     - type: DeviceLinkSource
       linkedPorts:
         2210:
         - source: DoorStatus
           sink: Close
-    - type: DeviceLinkSink
-      invokeCounter: 1
   - uid: 2210
     components:
     - type: Transform
       parent: 2
       pos: -19.5,-28.5
+    - type: DeviceLinkSink
+      invokeCounter: 1
     - type: DeviceLinkSource
       linkedPorts:
         2209:
         - source: DoorStatus
           sink: Close
-    - type: DeviceLinkSink
-      invokeCounter: 1
 - proto: AirlockScienceLocked
   entities:
   - uid: 257
@@ -6911,7 +6914,7 @@ entities:
         DoorStatus: True
     - type: Door
       state: Opening
-      secondsUntilStateChange: -96387.33
+      secondsUntilStateChange: -98677.945
   - uid: 340
     components:
     - type: Transform
@@ -7343,7 +7346,7 @@ entities:
     components:
     - type: Transform
       parent: 2
-      pos: 35.5,-29.5
+      pos: 34.5,-29.5
   - uid: 6602
     components:
     - type: Transform
@@ -7774,6 +7777,15 @@ entities:
     - type: Transform
       parent: 2
       pos: 50.5,-101.5
+  - uid: 20412
+    components:
+    - type: Transform
+      parent: 2
+      pos: 52.5,-62.5
+    - type: LinkedDeviceNetwork
+      deviceLists:
+      - 8743
+      configurators: []
 - proto: AltarSpawner
   entities:
   - uid: 1135
@@ -11156,6 +11168,12 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: 49.5,-84.5
+  - uid: 6401
+    components:
+    - type: Transform
+      parent: 2
+      rot: -1.5707963267948966 rad
+      pos: 36.5,-28.5
   - uid: 8421
     components:
     - type: Transform
@@ -11306,18 +11324,6 @@ entities:
     - type: Transform
       parent: 2
       pos: -6.320568,2.7320144
-- proto: Bola
-  entities:
-  - uid: 16291
-    components:
-    - type: Transform
-      parent: 2
-      pos: 72.450516,-40.26418
-  - uid: 16311
-    components:
-    - type: Transform
-      parent: 2
-      pos: 72.64801,-40.45181
 - proto: Bonfire
   entities:
   - uid: 5959
@@ -36679,11 +36685,6 @@ entities:
     - type: Transform
       parent: 2
       pos: 70.5,-53.5
-  - uid: 3450
-    components:
-    - type: Transform
-      parent: 2
-      pos: 42.5,-30.5
   - uid: 3540
     components:
     - type: Transform
@@ -36744,11 +36745,6 @@ entities:
     - type: Transform
       parent: 2
       pos: 69.5,-52.5
-  - uid: 8148
-    components:
-    - type: Transform
-      parent: 2
-      pos: 41.5,-30.5
   - uid: 18257
     components:
     - type: Transform
@@ -41129,6 +41125,11 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: 3.5,-78.5
+  - uid: 16291
+    components:
+    - type: Transform
+      parent: 2
+      pos: 37.5,-27.5
   - uid: 18847
     components:
     - type: Transform
@@ -41291,7 +41292,7 @@ entities:
       pos: 27.466145,-45.479877
 - proto: ChunkEntity
   entities:
-  - uid: 20412
+  - uid: 20417
     components:
     - type: ChunkEntity
       root: 2
@@ -41344,7 +41345,7 @@ entities:
             4806: 49,-98
             4807: 50,-98
             4808: 51,-98
-  - uid: 20413
+  - uid: 20418
     components:
     - type: ChunkEntity
       root: 2
@@ -41581,7 +41582,7 @@ entities:
             color: '#FFFFFFFF'
           decals:
             242: 22,-85
-  - uid: 20414
+  - uid: 20419
     components:
     - type: ChunkEntity
       root: 2
@@ -41798,7 +41799,7 @@ entities:
             571: -3,-9
             572: -2,-9
             573: -1,-9
-  - uid: 20415
+  - uid: 20420
     components:
     - type: ChunkEntity
       root: 2
@@ -42028,7 +42029,7 @@ entities:
             1084: 5,-15
             1085: 6,-15
             1086: 7,-15
-  - uid: 20416
+  - uid: 20421
     components:
     - type: ChunkEntity
       root: 2
@@ -42065,7 +42066,7 @@ entities:
           decals:
             2175: -32,-81
             2176: -32,-83
-  - uid: 20417
+  - uid: 20422
     components:
     - type: ChunkEntity
       root: 2
@@ -42207,7 +42208,7 @@ entities:
             angle: 1.5707963267948966 rad
           decals:
             413: 75.21097,-20.015972
-  - uid: 20418
+  - uid: 20423
     components:
     - type: ChunkEntity
       root: 2
@@ -42370,7 +42371,7 @@ entities:
             color: '#FFFFFFFF'
           decals:
             1724: 56.020706,-14.938012
-  - uid: 20419
+  - uid: 20424
     components:
     - type: ChunkEntity
       root: 2
@@ -42748,7 +42749,7 @@ entities:
             color: '#FFFFFFFF'
           decals:
             5238: 58,-20
-  - uid: 20420
+  - uid: 20425
     components:
     - type: ChunkEntity
       root: 2
@@ -42809,7 +42810,7 @@ entities:
             color: '#95FF6F72'
           decals:
             553: 6,1
-  - uid: 20421
+  - uid: 20426
     components:
     - type: ChunkEntity
       root: 2
@@ -42880,7 +42881,7 @@ entities:
             color: '#95FF6F72'
           decals:
             550: -4,1
-  - uid: 20422
+  - uid: 20427
     components:
     - type: ChunkEntity
       root: 2
@@ -43071,7 +43072,7 @@ entities:
             1: -10,-17
             12: -5,-24
             46: -10,-25
-  - uid: 20423
+  - uid: 20428
     components:
     - type: ChunkEntity
       root: 2
@@ -43139,7 +43140,7 @@ entities:
             color: '#52B4E996'
           decals:
             3975: -39,-17
-  - uid: 20424
+  - uid: 20429
     components:
     - type: ChunkEntity
       root: 2
@@ -43240,7 +43241,7 @@ entities:
             color: '#FFFFFFFF'
           decals:
             5192: 13,-43
-  - uid: 20425
+  - uid: 20430
     components:
     - type: ChunkEntity
       root: 2
@@ -43496,7 +43497,7 @@ entities:
             angle: 6.283185307179586 rad
           decals:
             24: 9.606441,-22.615063
-  - uid: 20426
+  - uid: 20431
     components:
     - type: ChunkEntity
       root: 2
@@ -43607,7 +43608,7 @@ entities:
           decals:
             5274: 1,-56
             5275: 1,-57
-  - uid: 20427
+  - uid: 20432
     components:
     - type: ChunkEntity
       root: 2
@@ -43726,7 +43727,7 @@ entities:
             color: '#FFFFFFFF'
           decals:
             0: 32,-15
-  - uid: 20428
+  - uid: 20433
     components:
     - type: ChunkEntity
       root: 2
@@ -43799,7 +43800,7 @@ entities:
             231: -15,-67
             232: -15,-66
             3906: -13,-70
-  - uid: 20429
+  - uid: 20434
     components:
     - type: ChunkEntity
       root: 2
@@ -43976,7 +43977,7 @@ entities:
           decals:
             4076: 46,-71
             4104: 45,-72
-  - uid: 20430
+  - uid: 20435
     components:
     - type: ChunkEntity
       root: 2
@@ -44048,7 +44049,7 @@ entities:
           decals:
             4071: 51,-67
             4084: 48,-71
-  - uid: 20431
+  - uid: 20436
     components:
     - type: ChunkEntity
       root: 2
@@ -44289,7 +44290,7 @@ entities:
             1604: 45,-21
             1605: 46,-21
             1606: 47,-21
-  - uid: 20432
+  - uid: 20437
     components:
     - type: ChunkEntity
       root: 2
@@ -44551,7 +44552,7 @@ entities:
             color: '#FFFFFFFF'
           decals:
             4514: 20,-25
-  - uid: 20433
+  - uid: 20438
     components:
     - type: ChunkEntity
       root: 2
@@ -44721,7 +44722,7 @@ entities:
           decals:
             4632: 73,-48
             4633: 72,-48
-  - uid: 20434
+  - uid: 20439
     components:
     - type: ChunkEntity
       root: 2
@@ -45054,7 +45055,7 @@ entities:
           decals:
             4529: 59,-45
             4530: 60,-45
-  - uid: 20435
+  - uid: 20440
     components:
     - type: ChunkEntity
       root: 2
@@ -45163,7 +45164,7 @@ entities:
             color: '#FFFFFFFF'
           decals:
             5328: -16,-57
-  - uid: 20436
+  - uid: 20441
     components:
     - type: ChunkEntity
       root: 2
@@ -45316,7 +45317,7 @@ entities:
             5042: -7,-34
             5043: -6,-34
             5044: -5,-34
-  - uid: 20437
+  - uid: 20442
     components:
     - type: ChunkEntity
       root: 2
@@ -45455,7 +45456,7 @@ entities:
           decals:
             5123: -30,-50
             5124: -30,-49
-  - uid: 20438
+  - uid: 20443
     components:
     - type: ChunkEntity
       root: 2
@@ -45605,7 +45606,7 @@ entities:
             5339: 8,-74
             5340: 9,-74
             5341: 10,-74
-  - uid: 20439
+  - uid: 20444
     components:
     - type: ChunkEntity
       root: 2
@@ -45696,7 +45697,7 @@ entities:
             color: '#52B4E996'
           decals:
             3976: -38,-15
-  - uid: 20440
+  - uid: 20445
     components:
     - type: ChunkEntity
       root: 2
@@ -45848,7 +45849,7 @@ entities:
             color: '#FFFFFFFF'
           decals:
             5322: 23,-69
-  - uid: 20441
+  - uid: 20446
     components:
     - type: ChunkEntity
       root: 2
@@ -45970,7 +45971,7 @@ entities:
             color: '#FFFFFFFF'
           decals:
             5560: 24,-53
-  - uid: 20442
+  - uid: 20447
     components:
     - type: ChunkEntity
       root: 2
@@ -46184,7 +46185,7 @@ entities:
           decals:
             0: -18,-17
             1: -17,-17
-  - uid: 20443
+  - uid: 20448
     components:
     - type: ChunkEntity
       root: 2
@@ -46332,7 +46333,7 @@ entities:
             angle: 4.71238898038469 rad
           decals:
             3907: -18,-70
-  - uid: 20444
+  - uid: 20449
     components:
     - type: ChunkEntity
       root: 2
@@ -46474,7 +46475,7 @@ entities:
             3037: 18,-101
             3038: 18,-100
             3039: 18,-99
-  - uid: 20445
+  - uid: 20450
     components:
     - type: ChunkEntity
       root: 2
@@ -46528,7 +46529,7 @@ entities:
             2237: 23,-12
             2238: 24,-12
             2239: 25,-12
-  - uid: 20446
+  - uid: 20451
     components:
     - type: ChunkEntity
       root: 2
@@ -46662,7 +46663,7 @@ entities:
             2335: 14,-83
             2337: 10,-83
             2366: 12,-83
-  - uid: 20447
+  - uid: 20452
     components:
     - type: ChunkEntity
       root: 2
@@ -46767,7 +46768,7 @@ entities:
             color: '#FFFFFFFF'
           decals:
             12: 95,-44
-  - uid: 20448
+  - uid: 20453
     components:
     - type: ChunkEntity
       root: 2
@@ -46821,7 +46822,7 @@ entities:
             3: 86,-50
             4130: 90,-50
             4131: 91,-50
-  - uid: 20449
+  - uid: 20454
     components:
     - type: ChunkEntity
       root: 2
@@ -46858,7 +46859,7 @@ entities:
             color: '#FFFFFFFF'
           decals:
             5456: 32,-82
-  - uid: 20450
+  - uid: 20455
     components:
     - type: ChunkEntity
       root: 2
@@ -46929,7 +46930,7 @@ entities:
             5109: -37,-47
             5112: -35,-47
             5113: -36,-47
-  - uid: 20451
+  - uid: 20456
     components:
     - type: ChunkEntity
       root: 2
@@ -47000,7 +47001,7 @@ entities:
             cleanable: True
           decals:
             5466: -40,-77
-  - uid: 20452
+  - uid: 20457
     components:
     - type: ChunkEntity
       root: 2
@@ -47096,7 +47097,7 @@ entities:
             color: '#48D256FF'
           decals:
             4836: 39,-48
-  - uid: 20453
+  - uid: 20458
     components:
     - type: ChunkEntity
       root: 2
@@ -47112,7 +47113,7 @@ entities:
             cleanable: True
           decals:
             950: 80,-68
-  - uid: 20454
+  - uid: 20459
     components:
     - type: ChunkEntity
       root: 2
@@ -47129,7 +47130,7 @@ entities:
           decals:
             958: 80,-29
             960: 80,-27
-  - uid: 20455
+  - uid: 20460
     components:
     - type: ChunkEntity
       root: 2
@@ -47214,7 +47215,7 @@ entities:
           decals:
             311: 31,-39
             312: 31,-38
-  - uid: 20456
+  - uid: 20461
     components:
     - type: ChunkEntity
       root: 2
@@ -47244,7 +47245,7 @@ entities:
             cleanable: True
           decals:
             1519: -53,-69
-  - uid: 20457
+  - uid: 20462
     components:
     - type: ChunkEntity
       root: 2
@@ -47285,7 +47286,7 @@ entities:
           decals:
             4167: 76,-65
             4168: 76,-66
-  - uid: 20458
+  - uid: 20463
     components:
     - type: ChunkEntity
       root: 2
@@ -47314,7 +47315,7 @@ entities:
             3996: 52,-62
             3997: 53,-63
             3998: 53,-64
-  - uid: 20459
+  - uid: 20464
     components:
     - type: ChunkEntity
       root: 2
@@ -47352,7 +47353,7 @@ entities:
             color: '#FFFFFFFF'
           decals:
             1584: -57,-27
-  - uid: 20460
+  - uid: 20465
     components:
     - type: ChunkEntity
       root: 2
@@ -47478,7 +47479,7 @@ entities:
             color: '#FFFFFFFF'
           decals:
             4627: 72,-50
-  - uid: 20461
+  - uid: 20466
     components:
     - type: ChunkEntity
       root: 2
@@ -47544,7 +47545,7 @@ entities:
           decals:
             789: 42,-52
             790: 42,-51
-  - uid: 20462
+  - uid: 20467
     components:
     - type: ChunkEntity
       root: 2
@@ -47591,7 +47592,7 @@ entities:
           decals:
             5121: -30,-43
             5122: -30,-42
-  - uid: 20463
+  - uid: 20468
     components:
     - type: ChunkEntity
       root: 2
@@ -47621,7 +47622,7 @@ entities:
             2529: -56,-64
             2530: -56,-63
             2531: -56,-62
-  - uid: 20464
+  - uid: 20469
     components:
     - type: ChunkEntity
       root: 2
@@ -47672,7 +47673,7 @@ entities:
           decals:
             5117: -35,-50
             5118: -35,-49
-  - uid: 20465
+  - uid: 20470
     components:
     - type: ChunkEntity
       root: 2
@@ -47692,7 +47693,7 @@ entities:
             color: '#FFFFFFFF'
           decals:
             140: -50,-45
-  - uid: 20466
+  - uid: 20471
     components:
     - type: ChunkEntity
       root: 2
@@ -48158,6 +48159,11 @@ entities:
       pos: -7.5,-51.5
 - proto: ClosetL3Filled
   entities:
+  - uid: 3692
+    components:
+    - type: Transform
+      parent: 2
+      pos: 45.5,-26.5
   - uid: 8125
     components:
     - type: Transform
@@ -48206,6 +48212,11 @@ entities:
       pos: 36.5,-18.5
 - proto: ClosetMaintenanceFilledRandom
   entities:
+  - uid: 2774
+    components:
+    - type: Transform
+      parent: 2
+      pos: 43.5,-26.5
   - uid: 3006
     components:
     - type: Transform
@@ -48427,14 +48438,6 @@ entities:
     - type: Transform
       parent: 2
       pos: -53.5,-24.5
-    - type: EntityStorage
-      air:
-        temperature: 293.14673
-        volume: 200
-        moles:
-          Oxygen: 1.7459903
-          Nitrogen: 6.568249
-        immutable: False
     - type: ContainerContainer
       containers:
         entity_storage: !type:Container
@@ -48846,8 +48849,6 @@ entities:
       parent: 2
       pos: 9.3677225,-84.24618
     - type: ActionsContainer
-    - type: HandheldLight
-      toggleActionEntity: 167
     - type: ContainerContainer
       containers:
         cell_slot: !type:ContainerSlot
@@ -48859,6 +48860,8 @@ entities:
           - 167
           showEnts: False
           occludes: True
+    - type: HandheldLight
+      toggleActionEntity: 167
 - proto: ClothingHeadHatHardhatYellowDark
   entities:
   - uid: 17536
@@ -48950,6 +48953,12 @@ entities:
       pos: 78.40473,-25.409029
 - proto: ClothingHeadHelmetEVA
   entities:
+  - uid: 529
+    components:
+    - type: Transform
+      parent: 2
+      rot: -1.5707963267948966 rad
+      pos: 38.788704,-18.794575
   - uid: 7441
     components:
     - type: Transform
@@ -49254,7 +49263,7 @@ entities:
     - type: Transform
       parent: 2
       rot: -1.5707963267948966 rad
-      pos: 38.534485,-19.501558
+      pos: 38.487457,-18.967918
 - proto: ClothingOuterHardsuitSecurity
   entities:
   - uid: 18200
@@ -50298,6 +50307,45 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: 76.5,-67.5
+  - uid: 3031
+    components:
+    - type: Transform
+      parent: 2
+      rot: 1.5707963267948966 rad
+      pos: 37.5,-28.5
+  - uid: 3450
+    components:
+    - type: Transform
+      parent: 2
+      rot: 1.5707963267948966 rad
+      pos: 36.5,-28.5
+  - uid: 3695
+    components:
+    - type: Transform
+      parent: 2
+      rot: 1.5707963267948966 rad
+      pos: 35.5,-28.5
+    - type: LinkedDeviceNetwork
+      deviceLists: []
+      configurators: []
+  - uid: 3703
+    components:
+    - type: Transform
+      parent: 2
+      rot: 1.5707963267948966 rad
+      pos: 39.5,-28.5
+  - uid: 3717
+    components:
+    - type: Transform
+      parent: 2
+      rot: 1.5707963267948966 rad
+      pos: 40.5,-28.5
+  - uid: 3727
+    components:
+    - type: Transform
+      parent: 2
+      rot: 1.5707963267948966 rad
+      pos: 41.5,-28.5
   - uid: 4947
     components:
     - type: Transform
@@ -50579,6 +50627,12 @@ entities:
     - type: Transform
       parent: 2
       pos: 72.5,-70.5
+  - uid: 17382
+    components:
+    - type: Transform
+      parent: 2
+      rot: 1.5707963267948966 rad
+      pos: 38.5,-28.5
 - proto: ConveyorBeltLeft
   entities:
   - uid: 2500
@@ -50953,6 +51007,11 @@ entities:
     - type: Transform
       parent: 2
       pos: 10.5,-25.5
+  - uid: 16311
+    components:
+    - type: Transform
+      parent: 2
+      pos: 44.5,-26.5
 - proto: CrateFunBoxing
   entities:
   - uid: 17114
@@ -50981,14 +51040,6 @@ entities:
     - type: Transform
       parent: 2
       pos: -5.5,-69.5
-    - type: EntityStorage
-      air:
-        temperature: 293.14673
-        volume: 200
-        moles:
-          Oxygen: 1.8856695
-          Nitrogen: 7.0937095
-        immutable: False
     - type: ContainerContainer
       containers:
         entity_storage: !type:Container
@@ -51451,21 +51502,8 @@ entities:
     - type: Transform
       parent: 2
       pos: 67.5,-46.5
-- proto: d2Dice
-  entities:
-  - uid: 3695
-    components:
-    - type: Transform
-      parent: 2
-      pos: 41.5,-29.5
 - proto: d6Dice
   entities:
-  - uid: 2774
-    components:
-    - type: Transform
-      parent: 2
-      rot: -1.5707963267948966 rad
-      pos: 42.5,-29.5
   - uid: 6745
     components:
     - type: Transform
@@ -58986,14 +59024,14 @@ entities:
     components:
     - type: Transform
       parent: 2
-      pos: 38.619953,-18.954683
+      pos: 38.40887,-18.60896
 - proto: EmergencyOxygenTankFilled
   entities:
   - uid: 285
     components:
     - type: Transform
       parent: 2
-      pos: 38.307453,-18.923433
+      pos: 38.585957,-18.640232
 - proto: EmergencyRollerBedSpawnFolded
   entities:
   - uid: 5066
@@ -63094,16 +63132,11 @@ entities:
       pos: -38.619698,-62.26088
 - proto: FoodMeatXenoCutletCooked
   entities:
-  - uid: 1843
-    components:
-    - type: Transform
-      parent: 2
-      pos: 43.5,-29.5
   - uid: 17325
     components:
     - type: Transform
       parent: 2
-      pos: 35.568897,-28.652658
+      pos: 34.457417,-28.649065
 - proto: FoodOrange
   entities:
   - uid: 17558
@@ -80576,10 +80609,10 @@ entities:
     - type: Transform
       parent: 2
       pos: 31.5,-63.5
-    - type: GasValve
-      open: False
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: GasValve
+      open: False
   - uid: 5108
     components:
     - type: Transform
@@ -80610,10 +80643,10 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: 45.5,-64.5
-    - type: GasValve
-      open: False
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: GasValve
+      open: False
 - proto: GasValveAlt1
   entities:
   - uid: 1499
@@ -80622,10 +80655,10 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: 48.5,-65.5
-    - type: GasValve
-      open: False
     - type: AtmosPipeColor
       color: '#947507FF'
+    - type: GasValve
+      open: False
 - proto: GasVentPump
   entities:
   - uid: 518
@@ -86175,6 +86208,11 @@ entities:
     - type: Transform
       parent: 2
       pos: 92.5,-44.5
+  - uid: 8148
+    components:
+    - type: Transform
+      parent: 2
+      pos: 39.5,-19.5
   - uid: 8232
     components:
     - type: Transform
@@ -88730,11 +88768,11 @@ entities:
     - type: Transform
       parent: 2
       pos: 67.5,-28.5
-    - type: Label
-      currentLabel: Security - Genpop Lockers
     - type: AccessReader
       accessListsOriginal:
       - - Command
+    - type: Label
+      currentLabel: Security - Genpop Lockers
 - proto: HolopadSecurityPerma
   entities:
   - uid: 19146
@@ -89327,19 +89365,19 @@ entities:
       parent: 19584
     - type: Physics
       canCollide: False
-    - type: Jetpack
-      toggleActionEntity: 7161
-    - type: GasTank
-      toggleActionEntity: 10251
     - type: ActionsContainer
-    - type: InsideEntityStorage
-      storage: 19584
     - type: ContainerContainer
       containers:
         actions: !type:Container
           ents:
           - 7161
           - 10251
+    - type: GasTank
+      toggleActionEntity: 10251
+    - type: InsideEntityStorage
+      storage: 19584
+    - type: Jetpack
+      toggleActionEntity: 7161
   - uid: 18201
     components:
     - type: Transform
@@ -89354,19 +89392,19 @@ entities:
       parent: 17376
     - type: Physics
       canCollide: False
-    - type: Jetpack
-      toggleActionEntity: 18203
-    - type: GasTank
-      toggleActionEntity: 18567
     - type: ActionsContainer
-    - type: InsideEntityStorage
-      storage: 17376
     - type: ContainerContainer
       containers:
         actions: !type:Container
           ents:
           - 18203
           - 18567
+    - type: GasTank
+      toggleActionEntity: 18567
+    - type: InsideEntityStorage
+      storage: 17376
+    - type: Jetpack
+      toggleActionEntity: 18203
   - uid: 19644
     components:
     - type: Transform
@@ -89489,6 +89527,16 @@ entities:
       pos: 42.5,-42.5
 - proto: KitchenSpike
   entities:
+  - uid: 3699
+    components:
+    - type: Transform
+      parent: 2
+      pos: 40.5,-27.5
+  - uid: 3700
+    components:
+    - type: Transform
+      parent: 2
+      pos: 41.5,-27.5
   - uid: 4609
     components:
     - type: Transform
@@ -89541,8 +89589,6 @@ entities:
     - type: Physics
       canCollide: True
     - type: ActionsContainer
-    - type: HandheldLight
-      toggleActionEntity: 11702
     - type: ContainerContainer
       containers:
         cell_slot: !type:ContainerSlot
@@ -89554,6 +89600,8 @@ entities:
           - 11702
           showEnts: False
           occludes: True
+    - type: HandheldLight
+      toggleActionEntity: 11702
 - proto: LampGold
   entities:
   - uid: 10499
@@ -89564,8 +89612,6 @@ entities:
     - type: Physics
       canCollide: True
     - type: ActionsContainer
-    - type: HandheldLight
-      toggleActionEntity: 4915
     - type: ContainerContainer
       containers:
         cell_slot: !type:ContainerSlot
@@ -89577,6 +89623,8 @@ entities:
           - 4915
           showEnts: False
           occludes: True
+    - type: HandheldLight
+      toggleActionEntity: 4915
 - proto: LampInterrogator
   entities:
   - uid: 15343
@@ -89587,8 +89635,6 @@ entities:
     - type: Physics
       canCollide: True
     - type: ActionsContainer
-    - type: HandheldLight
-      toggleActionEntity: 7566
     - type: ContainerContainer
       containers:
         cell_slot: !type:ContainerSlot
@@ -89600,6 +89646,8 @@ entities:
           - 7566
           showEnts: False
           occludes: True
+    - type: HandheldLight
+      toggleActionEntity: 7566
 - proto: Lantern
   entities:
   - uid: 9331
@@ -89618,8 +89666,6 @@ entities:
       parent: 2
       pos: -15.517827,-30.208248
     - type: ActionsContainer
-    - type: HandheldLight
-      toggleActionEntity: 20167
     - type: ContainerContainer
       containers:
         cell_slot: !type:ContainerSlot
@@ -89631,14 +89677,14 @@ entities:
           - 20167
           showEnts: False
           occludes: True
+    - type: HandheldLight
+      toggleActionEntity: 20167
   - uid: 20168
     components:
     - type: Transform
       parent: 2
       pos: -15.516,-35.200523
     - type: ActionsContainer
-    - type: HandheldLight
-      toggleActionEntity: 20169
     - type: ContainerContainer
       containers:
         cell_slot: !type:ContainerSlot
@@ -89650,14 +89696,14 @@ entities:
           - 20169
           showEnts: False
           occludes: True
+    - type: HandheldLight
+      toggleActionEntity: 20169
   - uid: 20170
     components:
     - type: Transform
       parent: 2
       pos: -25.519817,-34.23084
     - type: ActionsContainer
-    - type: HandheldLight
-      toggleActionEntity: 20171
     - type: ContainerContainer
       containers:
         cell_slot: !type:ContainerSlot
@@ -89669,14 +89715,14 @@ entities:
           - 20171
           showEnts: False
           occludes: True
+    - type: HandheldLight
+      toggleActionEntity: 20171
   - uid: 20172
     components:
     - type: Transform
       parent: 2
       pos: -25.522543,-30.216059
     - type: ActionsContainer
-    - type: HandheldLight
-      toggleActionEntity: 20173
     - type: ContainerContainer
       containers:
         cell_slot: !type:ContainerSlot
@@ -89688,6 +89734,8 @@ entities:
           - 20173
           showEnts: False
           occludes: True
+    - type: HandheldLight
+      toggleActionEntity: 20173
 - proto: LargeBeaker
   entities:
   - uid: 7055
@@ -90327,13 +90375,13 @@ entities:
     - type: Physics
       canCollide: False
       bodyType: Static
+    - type: DeviceLinkSink
+      invokeCounter: 1
     - type: DeviceLinkSource
       linkedPorts:
         18305:
         - source: Output
           sink: DoorBolt
-    - type: DeviceLinkSink
-      invokeCounter: 1
   - uid: 18350
     components:
     - type: Transform
@@ -90343,6 +90391,8 @@ entities:
     - type: Physics
       canCollide: False
       bodyType: Static
+    - type: DeviceLinkSink
+      invokeCounter: 2
     - type: DeviceLinkSource
       linkedPorts:
         6885:
@@ -90351,8 +90401,6 @@ entities:
         6886:
         - source: Output
           sink: DoorBolt
-    - type: DeviceLinkSink
-      invokeCounter: 2
   - uid: 18351
     components:
     - type: Transform
@@ -90363,6 +90411,8 @@ entities:
     - type: Physics
       canCollide: False
       bodyType: Static
+    - type: DeviceLinkSink
+      invokeCounter: 2
     - type: DeviceLinkSource
       linkedPorts:
         6883:
@@ -90371,8 +90421,6 @@ entities:
         6884:
         - source: Output
           sink: DoorBolt
-    - type: DeviceLinkSink
-      invokeCounter: 2
   - uid: 18352
     components:
     - type: Transform
@@ -90382,6 +90430,8 @@ entities:
     - type: Physics
       canCollide: False
       bodyType: Static
+    - type: DeviceLinkSink
+      invokeCounter: 2
     - type: DeviceLinkSource
       linkedPorts:
         312:
@@ -90390,8 +90440,6 @@ entities:
         323:
         - source: Output
           sink: DoorBolt
-    - type: DeviceLinkSink
-      invokeCounter: 2
   - uid: 18353
     components:
     - type: Transform
@@ -90402,6 +90450,8 @@ entities:
     - type: Physics
       canCollide: False
       bodyType: Static
+    - type: DeviceLinkSink
+      invokeCounter: 2
     - type: DeviceLinkSource
       linkedPorts:
         6979:
@@ -90410,8 +90460,6 @@ entities:
         6980:
         - source: Output
           sink: DoorBolt
-    - type: DeviceLinkSink
-      invokeCounter: 2
 - proto: LootSpawnerCableCoil
   entities:
   - uid: 15459
@@ -90718,11 +90766,6 @@ entities:
     - type: Transform
       parent: 2
       pos: 45.5,-33.5
-  - uid: 2203
-    components:
-    - type: Transform
-      parent: 2
-      pos: 45.5,-26.5
   - uid: 7421
     components:
     - type: Transform
@@ -90733,6 +90776,11 @@ entities:
     - type: Transform
       parent: 2
       pos: 78.5,-19.5
+  - uid: 12962
+    components:
+    - type: Transform
+      parent: 2
+      pos: 42.5,-29.5
 - proto: Matchbox
   entities:
   - uid: 18996
@@ -91341,32 +91389,32 @@ entities:
       parent: 17376
     - type: Physics
       canCollide: False
-    - type: GasTank
-      toggleActionEntity: 18199
     - type: ActionsContainer
-    - type: InsideEntityStorage
-      storage: 17376
     - type: ContainerContainer
       containers:
         actions: !type:Container
           ents:
           - 18199
+    - type: GasTank
+      toggleActionEntity: 18199
+    - type: InsideEntityStorage
+      storage: 17376
   - uid: 19590
     components:
     - type: Transform
       parent: 19584
     - type: Physics
       canCollide: False
-    - type: GasTank
-      toggleActionEntity: 19632
     - type: ActionsContainer
-    - type: InsideEntityStorage
-      storage: 19584
     - type: ContainerContainer
       containers:
         actions: !type:Container
           ents:
           - 19632
+    - type: GasTank
+      toggleActionEntity: 19632
+    - type: InsideEntityStorage
+      storage: 19584
 - proto: NitrousOxideCanister
   entities:
   - uid: 5055
@@ -91447,11 +91495,6 @@ entities:
       pos: 60.5,-19.5
 - proto: OperatingTable
   entities:
-  - uid: 3701
-    components:
-    - type: Transform
-      parent: 2
-      pos: 35.5,-28.5
   - uid: 5115
     components:
     - type: Transform
@@ -91462,6 +91505,11 @@ entities:
     - type: Transform
       parent: 2
       pos: -4.5,-24.5
+  - uid: 7689
+    components:
+    - type: Transform
+      parent: 2
+      pos: 34.5,-28.5
 - proto: OreBox
   entities:
   - uid: 17559
@@ -92483,6 +92531,14 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: 32.5,-85.5
+- proto: PlasticFlapsAirtightOpaque
+  entities:
+  - uid: 7691
+    components:
+    - type: Transform
+      parent: 2
+      rot: 1.5707963267948966 rad
+      pos: 36.5,-28.5
 - proto: PlayerStationAi
   entities:
   - uid: 10852
@@ -92939,17 +92995,17 @@ entities:
       pos: 21.5,-64.5
 - proto: PosterContrabandExoChomp
   entities:
+  - uid: 3702
+    components:
+    - type: Transform
+      parent: 2
+      pos: 36.5,-27.5
   - uid: 10734
     components:
     - type: Transform
       parent: 2
       rot: -1.5707963267948966 rad
       pos: 74.5,-41.5
-  - uid: 17382
-    components:
-    - type: Transform
-      parent: 2
-      pos: 36.5,-29.5
   - uid: 18764
     components:
     - type: Transform
@@ -95104,6 +95160,11 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: 99.5,-45.5
+  - uid: 20416
+    components:
+    - type: Transform
+      parent: 2
+      pos: 41.5,-27.5
 - proto: PoweredlightGreen
   entities:
   - uid: 3215
@@ -95862,12 +95923,6 @@ entities:
       pos: 31.5,-48.5
 - proto: PoweredWarmSmallLight
   entities:
-  - uid: 529
-    components:
-    - type: Transform
-      parent: 2
-      rot: 3.141592653589793 rad
-      pos: 43.5,-30.5
   - uid: 1187
     components:
     - type: Transform
@@ -95892,18 +95947,6 @@ entities:
       parent: 2
       rot: 3.141592653589793 rad
       pos: -17.5,-41.5
-  - uid: 3687
-    components:
-    - type: Transform
-      parent: 2
-      rot: 3.141592653589793 rad
-      pos: 42.5,-30.5
-  - uid: 3699
-    components:
-    - type: Transform
-      parent: 2
-      rot: 3.141592653589793 rad
-      pos: 41.5,-30.5
   - uid: 4183
     components:
     - type: Transform
@@ -97056,6 +97099,11 @@ entities:
       pos: 52.675804,-98.45121
 - proto: RagItem
   entities:
+  - uid: 3687
+    components:
+    - type: Transform
+      parent: 2
+      pos: 41.433575,-29.291256
   - uid: 9575
     components:
     - type: Transform
@@ -99347,9 +99395,9 @@ entities:
     - type: Transform
       parent: 2
       pos: 68.51489,-32.324493
+    - type: ActionsContainer
     - type: Blocking
       blockingToggleActionEntity: 6618
-    - type: ActionsContainer
     - type: ContainerContainer
       containers:
         actions: !type:Container
@@ -99360,9 +99408,9 @@ entities:
     - type: Transform
       parent: 2
       pos: 68.75447,-32.376614
+    - type: ActionsContainer
     - type: Blocking
       blockingToggleActionEntity: 6619
-    - type: ActionsContainer
     - type: ContainerContainer
       containers:
         actions: !type:Container
@@ -99642,6 +99690,18 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -19.48187,-51.49415
+- proto: SecurityBola
+  entities:
+  - uid: 20413
+    components:
+    - type: Transform
+      parent: 2
+      pos: 72.45194,-40.25485
+  - uid: 20414
+    components:
+    - type: Transform
+      parent: 2
+      pos: 72.63944,-40.452904
 - proto: SecurityTechFab
   entities:
   - uid: 3463
@@ -99970,6 +100030,28 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: 43.5,-15.5
+    - type: ContainerContainer
+      containers:
+        storagebase: !type:Container
+          ents:
+          - 14706
+          - 15100
+          - 15116
+          - 15117
+          - 15118
+          - 15119
+          - 15120
+          - 15121
+          - 15124
+          - 15177
+          - 15178
+          - 15179
+          - 15180
+          - 15265
+          - 15266
+          - 15274
+          showEnts: False
+          occludes: True
     - type: Storage
       storedItems:
         14706:
@@ -100020,28 +100102,6 @@ entities:
         15274:
           position: 4,0
           _rotation: South
-    - type: ContainerContainer
-      containers:
-        storagebase: !type:Container
-          ents:
-          - 14706
-          - 15100
-          - 15116
-          - 15117
-          - 15118
-          - 15119
-          - 15120
-          - 15121
-          - 15124
-          - 15177
-          - 15178
-          - 15179
-          - 15180
-          - 15265
-          - 15266
-          - 15274
-          showEnts: False
-          occludes: True
 - proto: ShellShotgunImprovised
   entities:
   - uid: 17439
@@ -104976,26 +105036,6 @@ entities:
       parent: 2
       rot: 3.141592653589793 rad
       pos: 60.5,-71.5
-  - uid: 3031
-    components:
-    - type: Transform
-      parent: 2
-      pos: 40.5,-28.5
-  - uid: 3692
-    components:
-    - type: Transform
-      parent: 2
-      pos: 43.5,-28.5
-  - uid: 3700
-    components:
-    - type: Transform
-      parent: 2
-      pos: 42.5,-28.5
-  - uid: 3703
-    components:
-    - type: Transform
-      parent: 2
-      pos: 41.5,-28.5
   - uid: 7057
     components:
     - type: Transform
@@ -105219,12 +105259,6 @@ entities:
     - type: Transform
       parent: 2
       pos: 5.5,-14.5
-    - type: EntityStorage
-      air:
-        temperature: 293.14673
-        volume: 200
-        moles: {}
-        immutable: False
     - type: ContainerContainer
       containers:
         entity_storage: !type:Container
@@ -105240,14 +105274,6 @@ entities:
     - type: Transform
       parent: 2
       pos: 7.5,-14.5
-    - type: EntityStorage
-      air:
-        temperature: 293.14673
-        volume: 200
-        moles:
-          Oxygen: 1.7459903
-          Nitrogen: 6.568249
-        immutable: False
     - type: ContainerContainer
       containers:
         entity_storage: !type:Container
@@ -105263,14 +105289,6 @@ entities:
     - type: Transform
       parent: 2
       pos: 6.5,-14.5
-    - type: EntityStorage
-      air:
-        temperature: 293.14673
-        volume: 200
-        moles:
-          Oxygen: 1.7459903
-          Nitrogen: 6.568249
-        immutable: False
     - type: ContainerContainer
       containers:
         entity_storage: !type:Container
@@ -105372,14 +105390,6 @@ entities:
     - type: Transform
       parent: 2
       pos: 68.5,-36.5
-    - type: EntityStorage
-      air:
-        temperature: 293.14673
-        volume: 200
-        moles:
-          Oxygen: 1.7459903
-          Nitrogen: 6.568249
-        immutable: False
     - type: ContainerContainer
       containers:
         entity_storage: !type:Container
@@ -105395,14 +105405,6 @@ entities:
     - type: Transform
       parent: 2
       pos: 69.5,-36.5
-    - type: EntityStorage
-      air:
-        temperature: 293.14673
-        volume: 200
-        moles:
-          Oxygen: 1.7459903
-          Nitrogen: 6.568249
-        immutable: False
     - type: ContainerContainer
       containers:
         entity_storage: !type:Container
@@ -107771,16 +107773,6 @@ entities:
       pos: -1.5,-55.5
 - proto: TableCarpet
   entities:
-  - uid: 3696
-    components:
-    - type: Transform
-      parent: 2
-      pos: 44.5,-30.5
-  - uid: 6401
-    components:
-    - type: Transform
-      parent: 2
-      pos: 41.5,-29.5
   - uid: 6722
     components:
     - type: Transform
@@ -107831,21 +107823,6 @@ entities:
     - type: Transform
       parent: 2
       pos: 69.5,-46.5
-  - uid: 7689
-    components:
-    - type: Transform
-      parent: 2
-      pos: 40.5,-29.5
-  - uid: 7690
-    components:
-    - type: Transform
-      parent: 2
-      pos: 43.5,-29.5
-  - uid: 7691
-    components:
-    - type: Transform
-      parent: 2
-      pos: 42.5,-29.5
   - uid: 7970
     components:
     - type: Transform
@@ -108878,6 +108855,11 @@ entities:
     - type: Transform
       parent: 2
       pos: -11.5,-18.5
+  - uid: 2203
+    components:
+    - type: Transform
+      parent: 2
+      pos: 44.5,-30.5
   - uid: 2316
     components:
     - type: Transform
@@ -108888,6 +108870,11 @@ entities:
     - type: Transform
       parent: 2
       pos: -19.5,-41.5
+  - uid: 4758
+    components:
+    - type: Transform
+      parent: 2
+      pos: 41.5,-29.5
   - uid: 5101
     components:
     - type: Transform
@@ -108928,6 +108915,11 @@ entities:
     - type: Transform
       parent: 2
       pos: 74.5,-53.5
+  - uid: 7690
+    components:
+    - type: Transform
+      parent: 2
+      pos: 42.5,-29.5
   - uid: 7930
     components:
     - type: Transform
@@ -109237,22 +109229,22 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: 46.5,-68.5
+    - type: MultipartMachinePart
+      master: 10663
     - type: PointLight
       enabled: True
       color: '#FF3300FF'
-    - type: MultipartMachinePart
-      master: 10663
   - uid: 15542
     components:
     - type: Transform
       parent: 2
       rot: -1.5707963267948966 rad
       pos: 46.5,-70.5
+    - type: MultipartMachinePart
+      master: 10663
     - type: PointLight
       enabled: True
       color: '#FF3300FF'
-    - type: MultipartMachinePart
-      master: 10663
 - proto: TelecomServerCircuitboard
   entities:
   - uid: 18310
@@ -109763,6 +109755,69 @@ entities:
       pos: 29.5,-38.5
 - proto: TwoWayLever
   entities:
+  - uid: 3696
+    components:
+    - type: Transform
+      parent: 2
+      pos: 35.5,-29.5
+    - type: DeviceLinkSource
+      linkedPorts:
+        3695:
+        - source: Left
+          sink: Reverse
+        - source: Right
+          sink: Forward
+        - source: Middle
+          sink: Off
+        3450:
+        - source: Left
+          sink: Reverse
+        - source: Right
+          sink: Forward
+        - source: Middle
+          sink: Off
+        3031:
+        - source: Left
+          sink: Reverse
+        - source: Right
+          sink: Forward
+        - source: Middle
+          sink: Off
+        17382:
+        - source: Left
+          sink: Reverse
+        - source: Right
+          sink: Forward
+        - source: Middle
+          sink: Off
+        3703:
+        - source: Left
+          sink: Reverse
+        - source: Right
+          sink: Forward
+        - source: Middle
+          sink: Off
+        3717:
+        - source: Left
+          sink: Reverse
+        - source: Right
+          sink: Forward
+        - source: Middle
+          sink: Off
+        3727:
+        - source: Left
+          sink: Reverse
+        - source: Right
+          sink: Forward
+        - source: Middle
+          sink: Off
+        6401:
+        - source: Left
+          sink: Open
+        - source: Right
+          sink: Open
+        - source: Middle
+          sink: Close
   - uid: 5083
     components:
     - type: Transform
@@ -118670,11 +118725,6 @@ entities:
     - type: Transform
       parent: 2
       pos: 37.5,-20.5
-  - uid: 4758
-    components:
-    - type: Transform
-      parent: 2
-      pos: 39.5,-19.5
   - uid: 4791
     components:
     - type: Transform
@@ -123613,11 +123663,6 @@ entities:
     - type: Transform
       parent: 2
       pos: 58.5,-66.5
-  - uid: 3717
-    components:
-    - type: Transform
-      parent: 2
-      pos: 38.5,-28.5
   - uid: 3719
     components:
     - type: Transform
@@ -125068,11 +125113,6 @@ entities:
     - type: Transform
       parent: 2
       pos: 42.5,-26.5
-  - uid: 12962
-    components:
-    - type: Transform
-      parent: 2
-      pos: 36.5,-28.5
   - uid: 12973
     components:
     - type: Transform
@@ -126080,12 +126120,6 @@ entities:
       pos: 46.5,-41.5
 - proto: Windoor
   entities:
-  - uid: 3702
-    components:
-    - type: Transform
-      parent: 2
-      rot: 3.141592653589793 rad
-      pos: 39.5,-29.5
   - uid: 4706
     components:
     - type: Transform
@@ -126743,12 +126777,6 @@ entities:
       pos: 40.5,-47.5
 - proto: WindowFrostedDirectional
   entities:
-  - uid: 3727
-    components:
-    - type: Transform
-      parent: 2
-      rot: -1.5707963267948966 rad
-      pos: 40.5,-29.5
   - uid: 6162
     components:
     - type: Transform
@@ -127333,6 +127361,11 @@ entities:
     - type: Transform
       parent: 2
       pos: 22.5,-40.5
+  - uid: 1843
+    components:
+    - type: Transform
+      parent: 2
+      pos: 39.5,-19.5
   - uid: 1844
     components:
     - type: Transform
@@ -127728,6 +127761,11 @@ entities:
     - type: Transform
       parent: 2
       pos: -49.5,-59.5
+  - uid: 3701
+    components:
+    - type: Transform
+      parent: 2
+      pos: 40.5,-29.5
   - uid: 3779
     components:
     - type: Transform
@@ -128853,16 +128891,24 @@ entities:
     - type: Transform
       parent: 2
       pos: 7.5,-71.5
+  - uid: 20415
+    components:
+    - type: Transform
+      parent: 2
+      pos: 44.5,-28.5
 - proto: ZiptiesBroken
   entities:
   - uid: 17328
     components:
     - type: Transform
       parent: 2
-      pos: 35.1793,-28.563358
+      pos: 34.259354,-28.52398
   - uid: 17342
     components:
     - type: Transform
       parent: 2
-      pos: 35.61558,-29.265411
+      pos: 34.73852,-29.024326
+    - type: CollisionWake
+      enabled: False
+    - type: Conveyed
 ...

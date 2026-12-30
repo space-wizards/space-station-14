@@ -28,6 +28,9 @@
             "name": "eyeball-r"
         },
         {
+            "name": "eyeballs"
+        },
+        {
             "name": "heart-inhand-left",
             "directions": 4
         },
@@ -63,6 +66,9 @@
             "name": "kidney-r"
         },
         {
+            "name": "kidneys"
+        },
+        {
             "name": "liver"
         },
         {
@@ -86,6 +92,9 @@
         },
         {
             "name": "lung-r"
+        },
+        {
+            "name": "lungs"
         },
         {
             "name": "stomach"
