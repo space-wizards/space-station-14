@@ -536,11 +536,13 @@
   parent: BaseJumpsuitRecipe
   id: ClothingUniformJumpsuitOperative
   result: ClothingUniformJumpsuitOperative
+  ignoreArbitrage: true
 
 - type: latheRecipe
   parent: BaseJumpsuitRecipe
   id: ClothingUniformJumpskirtOperative
   result: ClothingUniformJumpskirtOperative
+  ignoreArbitrage: true
 
 ## Paramedic
 

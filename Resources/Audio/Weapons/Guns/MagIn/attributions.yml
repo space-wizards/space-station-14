@@ -2,3 +2,23 @@
   license: "CC-BY-NC-4.0"
   copyright: "Created by LloydEvans09"
   source: "https://freesound.org/people/LloydEvans09/sounds/321807"
+
+- files: ["batrifle_magin.ogg", "bullet_insert.ogg", "bullet_insert2.ogg", "hpistol_magin.ogg", "lmg_magin.ogg", "ltrifle_magin.ogg", "m41_magin.ogg", "revolver_magin.ogg", "rifle_load.ogg", "sfrifle_magin.ogg", "smg_magin.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Taken from CEV-Eris, modified by Carrionamita"
+  source: "https://github.com/discordia-space/CEV-Eris/blob/01f7518e0f8177734a6579aba2bbf76024aa96c4"
+
+- files: ["kinetic_reload.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Taken from tgstation"
+  source: "https://github.com/tgstation/tgstation/commit/436ba869ebcd0b60b63973fb7562f447ee655205/"
+
+- files: ["energycrossbow_reload.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Made by Nosrepp (discord) for Space Station 14"
+  source: "https://discord.com/channels/310555209753690112/310555209753690112/1582251607087906926"
+
+- files: ["pistol_magin.ogg", "shotgun_insert.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Taken from tgstation, modified by Carrionamita"
+  source: "https://github.com/tgstation/tgstation/commit/436ba869ebcd0b60b63973fb7562f447ee655205/"

@@ -30,6 +30,8 @@
   - type: ChamberMagazineAmmoProvider
     soundRack:
       path: /Audio/Weapons/Guns/Cock/sf_rifle_cock.ogg
+      params:
+        variation: 0.075
   - type: ItemSlots
     slots:
       gun_magazine:
@@ -81,6 +83,8 @@
   - type: ChamberMagazineAmmoProvider
     soundRack:
       path: /Audio/Weapons/Guns/Cock/ltrifle_cock.ogg
+      params:
+        variation: 0.075
   - type: ItemSlots
     slots:
       gun_magazine:

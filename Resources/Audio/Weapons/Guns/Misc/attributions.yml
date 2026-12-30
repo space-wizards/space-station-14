@@ -5,5 +5,10 @@
 
 - files: ["selector.ogg"]
   license: "CC-BY-NC-SA-3.0"
-  copyright: "Taken from tgstation"
+  copyright: "Taken from tgstation, modified by Carrionamita"
   source: "https://github.com/tgstation/TerraGov-Marine-Corps/blob/0d97ec86c49e2a89409bd3ddf0b7451b3f1c9a0e/sound/weapons/guns/interact/selector.ogg"
+
+- files: ["revolver_spin.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Taken from CEV-Eris"
+  source: "https://github.com/discordia-space/CEV-Eris/blob/01f7518e0f8177734a6579aba2bbf76024aa96c4"

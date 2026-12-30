@@ -182,6 +182,7 @@
   cost: 7500
   recipeUnlocks:
   - HonkerHarness
+  - HonkerHead
   - HonkerLArm
   - HonkerRArm
   - HonkerLLeg

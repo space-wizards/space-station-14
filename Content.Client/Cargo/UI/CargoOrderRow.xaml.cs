@@ -15,14 +15,15 @@ namespace Content.Client.Cargo.UI
             RobustXamlLoader.Load(this);
         }
 
-        public void SetApproveVisible(bool visible)
+        public void UpdateActions(bool approved, bool canApprove)
         {
-            Approve.Visible = visible;
-
-            if (visible)
-                Cancel.AddStyleClass("OpenLeft");
-            else
-                Cancel.RemoveStyleClass("OpenLeft");
+            Approve.Disabled = approved || !canApprove;
+            Approve.Text = Loc.GetString(approved
+                ? "cargo-console-menu-order-row-button-approved"
+                : "cargo-console-menu-order-row-button-approve");
+            Cancel.Text = Loc.GetString(approved
+                ? "cargo-console-menu-order-row-button-cancel"
+                : "cargo-console-menu-order-row-button-reject");
         }
     }
 }

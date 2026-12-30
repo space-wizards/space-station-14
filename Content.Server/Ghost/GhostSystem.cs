@@ -75,6 +75,11 @@ namespace Content.Server.Ghost
         [Dependency] private NameModifierSystem _nameMod = default!;
         [Dependency] private GhostSpriteStateSystem _ghostState = default!;
 
+        private static readonly TimeSpan UpdateInterval = TimeSpan.FromSeconds(5);
+        private TimeSpan _lastUpdateTime = TimeSpan.Zero;
+
+        private bool _hasFollowedPlayers;
+
         [Dependency] private EntityQuery<GhostComponent> _ghostQuery = default!;
         [Dependency] private EntityQuery<FollowerComponent> _followerQuery = default!;
         [Dependency] private EntityQuery<PhysicsComponent> _physicsQuery = default!;
@@ -111,6 +116,30 @@ namespace Content.Server.Ghost
             SubscribeLocalEvent<ToggleGhostVisibilityToAllEvent>(OnToggleGhostVisibilityToAll);
 
             SubscribeLocalEvent<GhostComponent, GetVisMaskEvent>(OnGhostVis);
+        }
+
+        public override void Update(float frameTime)
+        {
+            base.Update(frameTime);
+
+            if (_lastUpdateTime + UpdateInterval > GameTiming.CurTime)
+                return;
+
+            _lastUpdateTime = GameTiming.CurTime;
+
+            var hasFollowedPlayers = _followerSystem.GetMostGhostFollowed() is not null;
+            if (hasFollowedPlayers == _hasFollowedPlayers)
+                return;
+
+            _hasFollowedPlayers = hasFollowedPlayers;
+
+            foreach (var session in _player.Sessions)
+            {
+                if (session.AttachedEntity is not { Valid: true } uid || !_ghostQuery.HasComp(uid))
+                    continue;
+
+                RaiseNetworkEvent(new GhostnadoResponseEvent(hasFollowedPlayers), session);
+            }
         }
 
         private void OnGhostVis(Entity<GhostComponent> ent, ref GetVisMaskEvent args)
@@ -326,12 +355,9 @@ namespace Content.Server.Ghost
                 return;
             }
 
-            if (_followerSystem.GetMostGhostFollowed() is not {} target)
-                return;
-
-            // If there is a ghostnado happening you almost definitely wanna join it, so we automatically follow instead of just warping.
-            _followerSystem.StartFollowingEntity(player, target);
+            SendGhostnadoResponse(player, args.SenderSession, msg.Warp);
         }
+
         /// <summary>
         /// Request to warp to a random player with at least one ghost follower.
         /// </summary>
@@ -344,10 +370,21 @@ namespace Content.Server.Ghost
             }
 
             var following = _followerQuery.CompOrNull(player)?.Following;
-            if (_followerSystem.GetRandomGhostFollowed(except:following) is not {} target)
+            if (_followerSystem.GetRandomGhostFollowed(except: following) is not { } target)
                 return;
 
-            _followerSystem.StartFollowingEntity(player, target);
+            SendGhostnadoResponse(player, args.SenderSession, msg.Warp, target);
+        }
+
+        private void SendGhostnadoResponse(EntityUid player, ICommonSession session, bool warp, EntityUid? target = null)
+        {
+            target ??= _followerSystem.GetMostGhostFollowed();
+
+            if (warp && target is not null)
+                _followerSystem.StartFollowingEntity(player, target.Value);
+
+            var response = new GhostnadoResponseEvent(target is not null);
+            RaiseNetworkEvent(response, session);
         }
 
         /// <summary>

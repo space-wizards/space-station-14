@@ -21,7 +21,7 @@
     componentRequirements:
       PowerCell:
         amount: 1
-        defaultPrototype: PowerCellMedium
+        defaultPrototype: PowerCellMediumPrinted
         examineName: construction-insert-info-examine-name-power-cell
 
 - type: entity
@@ -45,7 +45,7 @@
     state: security
   - type: MachineBoard
     prototype: WeaponEnergyTurretSecurity
-    
+
 - type: entity
   parent: WeaponEnergyTurretStationMachineCircuitboardBase
   id: WeaponEnergyTurretCommandMachineCircuitboard
@@ -56,4 +56,3 @@
     state: command
   - type: MachineBoard
     prototype: WeaponEnergyTurretCommand
-

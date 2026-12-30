@@ -77,8 +77,28 @@ public sealed partial class TegGeneratorComponent : Component
     public float VolumeMax = -4;
 
     /// <summary>
-    /// Smoothing factor used to smooth out power generation.
+    /// How much energy the teg has stored internally in joules.
     /// </summary>
+    [ViewVariables(VVAccess.ReadWrite)]
     [DataField]
-    public float PowerSmoothingFactor = 0.2f;
+    public float StoredEnergy = 0;
+
+    /// <summary>
+    /// Determines how quickly the teg ramps up and down.
+    /// </summary>
+    /// <remarks>
+    /// The number of seconds to discharge 1/e of the stored energy when discharging exponentially.
+    /// Half the number of seconds to reach 0 watts when discharging linearly.
+    /// </remarks>
+    [ViewVariables(VVAccess.ReadWrite)]
+    [DataField]
+    public float DischargeTimeConstant = 20f;
+
+    /// <summary>
+    /// Upper bound for wattage at which the teg discharges linearly instead of exponentially.
+    /// Allows for the internal energy buffer to fully empty.
+    /// </summary>
+    [ViewVariables(VVAccess.ReadWrite)]
+    [DataField]
+    public float LinearDischargeThreshold = 5000f;
 }
