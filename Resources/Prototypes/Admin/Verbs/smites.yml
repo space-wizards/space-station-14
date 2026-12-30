@@ -766,7 +766,7 @@
   description: admin-smite-lung-removal-description
   icon:
     sprite: Mobs/Species/Human/organs.rsi
-    state: lung-r
+    state: lungs
   whitelist:
     components:
     - Body

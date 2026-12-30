@@ -1,10 +1,9 @@
 - type: entity
   name: lamp
-  parent: [SolutionToolWelderIndsutrial, BaseItem]
+  parent: [SolutionToolWelderIndsutrial, BaseLighter]
   id: ArabianLamp
   description: Why the heck won't this piece of junk open!?
   components:
-  - type: Appearance
   - type: AccessReader
     access: [ [ "CentralCommand" ] ]
     breakOnAccessBreaker: false
@@ -34,15 +33,14 @@
       right:
       - state: inhand-right
   - type: MeleeWeapon
-    wideAnimationRotation: 180
     damage:
       types:
         Blunt: 6
   - type: ItemToggleMeleeWeapon
     activatedDamage:
-        types:
-            Blunt: 6
-            Heat: 3
+      types:
+        Blunt: 6
+        Heat: 3
     activatedSoundOnHit:
       path: /Audio/Weapons/Guns/Hits/energy_meat1.ogg
       params:
@@ -55,28 +53,23 @@
         volume: -12
     deactivatedSoundOnHitNoDamage:
       collection: MetalThud
-  - type: ItemToggleExaminableStatus
   - type: ItemToggle
-    predictable: false
-    soundActivate:
-      collection: lighterOnSounds
     soundDeactivate:
       path: /Audio/Items/candle_blowing.ogg
       params:
         variation: 0.05
         volume: 10
-  - type: ItemToggleHot
   - type: Sprite
     sprite: Objects/Misc/arabianlamp.rsi
     layers:
     - state: lamp
       map: [ "enum.StorageVisualLayers.Base" ]
     - state: lamptop
-      map: ["enum.StorageVisualLayers.Door"]
+      map: [ "enum.StorageVisualLayers.Door" ]
     - state: flame
       visible: false
       shader: unshaded
-      map: ["enum.ToggleableVisuals.Layer"]
+      map: [ "enum.ToggleableVisuals.Layer" ]
   - type: GenericVisualizer
     visuals:
       enum.ToggleableVisuals.Enabled:
@@ -103,8 +96,6 @@
     solution: Welder
   - type: DrawableSolution
     solution: Welder
-  - type: RefillableSolution
-    solution: Welder
   - type: DrainableSolution
     solution: Welder
   - type: ExaminableSolution
@@ -123,13 +114,8 @@
   - type: Welder
     fuelConsumption: 0.05
     fuelLitCost: 0.05
-    tankSafe: true
   - type: PointLight
-    enabled: false
-    netsync: false
     radius: 5
-    color: orange
-  - type: ItemTogglePointLight
   - type: StaticPrice
     price: 1500
   - type: Prayable
@@ -137,3 +123,5 @@
     notificationPrefix: prayer-chat-notify-lamp
     verb: prayer-verbs-rub
     verbImage: null
+  - type: ItemToggleSize
+    activatedSize: Normal

@@ -31,7 +31,13 @@ public sealed class ItemSlotButtonPressedEvent(
 /// Event raised on the slot entity and the item being inserted to determine if insertion is allowed.
 /// </summary>
 [ByRefEvent]
-public record struct ItemSlotInsertAttemptEvent(EntityUid SlotEntity, EntityUid Item, EntityUid? User, ItemSlot Slot, bool Cancelled = false);
+public record struct ItemSlotInsertAttemptEvent(
+    EntityUid SlotEntity,
+    EntityUid Item,
+    EntityUid? User,
+    ItemSlot Slot,
+    bool Cancelled = false,
+    bool ShowPopup = false);
 
 /// <summary>
 /// Event raised on the slot entity and the item being ejected to determine if ejection is allowed.
