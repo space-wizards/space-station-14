@@ -1,0 +1,58 @@
+# cak and bread dog organs, no hearts since the recipes take normal hearts (thus animal hearts are used)
+
+# cak
+- type: entity
+  parent: [ FoodCakePlainSlice, OrganAnimalLungs ]
+  id: OrganCakLungs
+  suffix: Lungs
+  components:
+  - type: Sprite
+    layers:
+    - state: plain-slice # because of the use of layers for those sprites it conflicts with the lung; we thus have to set layers manually. Bread dogs dont have this problem
+
+- type: entity
+  parent: [ FoodCakeCheeseSlice, OrganAnimalStomach ]
+  id: OrganCakStomach
+  suffix: Stomach
+  components:
+  - type: Sprite
+    layers:
+    - state: cheese-slice
+
+- type: entity
+  parent: [ FoodCakeOrangeSlice, OrganAnimalLiver ]
+  id: OrganCakLiver
+  suffix: Liver
+  components:
+  - type: Sprite
+    layers:
+    - state: plain-slice
+    - state: alpha-slice-filling
+      color: "#ff9900"
+
+- type: entity
+  parent: [ FoodCakeLimeSlice, OrganAnimalKidneys ]
+  id: OrganCakKidneys
+  suffix: Kidneys
+
+# bread dog
+
+- type: entity
+  parent: [ FoodBreadSausageSlice, OrganAnimalLungs ]
+  id: OrganBreadDogLungs
+  suffix: Lungs
+
+- type: entity
+  parent: [ FoodBreadSausageSlice, OrganAnimalStomach ]
+  id: OrganBreadDogStomach
+  suffix: Stomach
+
+- type: entity
+  parent: [ FoodBreadSausageSlice, OrganAnimalLiver ]
+  id: OrganBreadDogLiver
+  suffix: Liver
+
+- type: entity
+  parent: [ FoodBreadSausageSlice, OrganAnimalKidneys ]
+  id: OrganBreadDogKidneys
+  suffix: Kidneys

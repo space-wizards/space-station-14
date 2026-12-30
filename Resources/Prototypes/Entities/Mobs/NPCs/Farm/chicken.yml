@@ -71,7 +71,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: Blood
-        Quantity: 100
+        Quantity: 200
   - type: EntityProducerAction
     insufficientSatiationPopup: action-popup-lay-egg-too-hungry
     userPopup: action-popup-lay-egg-user

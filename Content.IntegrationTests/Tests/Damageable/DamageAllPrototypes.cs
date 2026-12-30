@@ -17,7 +17,8 @@ namespace Content.IntegrationTests.Tests.Damageable;
 /// that there at least one way of handling damage attached to entity.
 /// </summary>
 [TestFixture]
-[TestOf(typeof(InjurableComponent))]
+[TestOf(typeof(DamageModelComponentBase))]
+[TestOf(typeof(DamageModelSystemBase))]
 [TestOf(typeof(DamageableComponent))]
 [TestOf(typeof(DamageableSystem))]
 public sealed class DamageAllPrototypesTest : GameTest
@@ -29,13 +30,13 @@ public sealed class DamageAllPrototypesTest : GameTest
     [Description("Ensures all Entity Prototypes with damageable can be damaged.")]
     public async Task TestInjurableComponentOwnersCanTakeDamage()
     {
-        var map = await Pair.CreateTestMap();
+        await CreateTestMap();
 
         try
         {
             foreach (var injurable in GameDataScrounger.EntitiesWithComponent("Injurable"))
             {
-                var entity = await SpawnAtPosition(injurable, map.GridCoords);
+                var entity = await SpawnAtPosition(injurable, TestMap.GridCoords);
 
                 try
                 {
@@ -77,7 +78,7 @@ public sealed class DamageAllPrototypesTest : GameTest
         }
         finally
         {
-            await Server.WaitPost(() => SEntMan.DeleteEntity(map.MapUid));
+            await Server.WaitPost(() => SEntMan.DeleteEntity(TestMap.MapUid));
         }
     }
 }

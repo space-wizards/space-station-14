@@ -402,7 +402,7 @@ public abstract partial class SharedRoleSystem : EntitySystem
 
         foreach (var role in delete)
         {
-            PredictedDel(role);
+            Del(role);
         }
 
         var update = MindRolesUpdate(mind);

@@ -42,12 +42,13 @@ public sealed partial class MappingState : GameplayStateBase
     #endif
 
     [Dependency] private IEntityManager _entityManager = default!;
+
+    private PlacementSystem _placement => _entityManager.System<PlacementSystem>();
     [Dependency] private IEntityNetworkManager _entityNetwork = default!;
     [Dependency] private IInputManager _input = default!;
     [Dependency] private ILogManager _log = default!;
     [Dependency] private MappingManager _mapping = default!;
     [Dependency] private IOverlayManager _overlays = default!;
-    [Dependency] private IPlacementManager _placement = default!;
     [Dependency] private IPrototypeManager _prototypeManager = default!;
     [Dependency] private IResourceCache _resources = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -278,12 +279,11 @@ public sealed partial class MappingState : GameplayStateBase
     private MappingPrototype? Register<T>(T? prototype, string id, MappingPrototype topLevel) where T : class, IPrototype, IInheritingPrototype
     {
         {
-            if (prototype == null &&
-                _prototypeManager.TryIndex(id, out prototype) &&
+            if (_prototypeManager.TryIndex(id, out prototype) &&
                 prototype is EntityPrototype entity)
             {
                 if (entity.HideSpawnMenu || entity.Abstract)
-                    prototype = null;
+                    return null;
             }
         }
 
@@ -423,10 +423,20 @@ public sealed partial class MappingState : GameplayStateBase
         var matches = new List<MappingPrototype>();
         foreach (var prototype in _allPrototypes)
         {
+            if (prototype.Prototype == null)
+                continue;
+
             if (prototype.Name.Contains(args.Text, OrdinalIgnoreCase))
+            {
                 matches.Add(prototype);
+            }
+            else if (prototype.Prototype.ID.Contains(args.Text, OrdinalIgnoreCase))
+            {
+                matches.Add(prototype);
+            }
         }
 
+        matches = matches.Distinct().ToList();
         matches.Sort(static (a, b) => string.Compare(a.Name, b.Name, OrdinalIgnoreCase));
 
         Screen.Prototypes.PrototypeList.Visible = false;

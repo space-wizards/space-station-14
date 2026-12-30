@@ -37,7 +37,7 @@ public sealed partial class HealingComponent : Component
     /// all damage container types are supported.
     /// </remarks>
     [DataField, AutoNetworkedField]
-    public List<ProtoId<DamageContainerPrototype>>? DamageContainers;
+    public HashSet<ProtoId<DamageContainerPrototype>>? DamageContainers;
 
     /// <summary>
     /// How long it takes to apply the damage.
