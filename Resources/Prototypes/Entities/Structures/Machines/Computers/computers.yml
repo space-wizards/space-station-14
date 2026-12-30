@@ -1375,8 +1375,8 @@
 - type: entity
   id: StationAiFixerComputer
   parent: BaseComputer
-  name: AI restoration console
-  description: Used to repair damaged artifical intelligences.
+  name: silicon restoration console
+  description: Used to restore damaged artificial intelligences.
   components:
   - type: ComputerVisuals
     stateScreen: ai-fixer-empty
@@ -1384,7 +1384,7 @@
   - type: Appearance
   - type: GenericVisualizer
     visuals:
-      enum.StationAiFixerConsoleVisuals.Key:
+      enum.SiliconRestorationConsoleVisuals.Key:
         enum.ComputerVisualLayers.Screen:
           Repair0: { state: ai-fixer-progress-0 }
           Repair1: { state: ai-fixer-progress-1 }
@@ -1409,7 +1409,7 @@
     access: [ [ "ResearchDirector" ] ]
   - type: Lock
     unlockOnClick: false
-  - type: StationAiFixerConsole
+  - type: SiliconRestorationConsole
   - type: ItemSlotsLock
     slots:
     - station_ai_holder
@@ -1418,23 +1418,22 @@
     slots:
       station_ai_holder:
         ejectOnBreak: true
-        lockedFailPopup: station-ai-fixer-console-is-locked
-        whitelistFailPopup: station-ai-fixer-console-station-ai-holder-required
+        lockedFailPopup: silicon-restoration-console-is-locked
+        whitelistFailPopup: silicon-restoration-console-station-ai-holder-required
         whitelist:
-          requireAll: true
           components:
           - StationAiHolder
-          - Item
+          - BorgBrain
   - type: ContainerContainer
     containers:
       station_ai_holder: !type:ContainerSlot
       board: !type:Container
   - type: ActivatableUI
-    key: enum.StationAiFixerConsoleUiKey.Key
+    key: enum.SiliconRestorationConsoleUiKey.Key
   - type: UserInterface
     interfaces:
-      enum.StationAiFixerConsoleUiKey.Key:
-        type: StationAiFixerConsoleBoundUserInterface
+      enum.SiliconRestorationConsoleUiKey.Key:
+        type: SiliconRestorationConsoleBoundUserInterface
       enum.WiresUiKey.Key:
         type: WiresBoundUserInterface
 

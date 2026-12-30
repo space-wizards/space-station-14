@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Database;
@@ -5,25 +6,25 @@ using Content.Shared.Emag.Components;
 using Content.Shared.Examine;
 using Content.Shared.Lock;
 using Content.Shared.Mind;
+using Content.Shared.Mind.Components;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Power;
-using Robust.Shared.Containers;
-using Robust.Shared.Timing;
-using System.Diagnostics.CodeAnalysis;
-using Content.Shared.Mind.Components;
 using Content.Shared.Silicons.Borgs.Components;
 using Content.Shared.Silicons.Laws;
 using Content.Shared.Silicons.Laws.Components;
+using Content.Shared.Silicons.StationAi;
+using Robust.Shared.Containers;
+using Robust.Shared.Timing;
 
-namespace Content.Shared.Silicons.StationAi;
+namespace Content.Shared.Silicons.RestorationConsole;
 
 /// <summary>
 /// This system is used to handle the actions of Silicon Restoration Consoles.
 /// These consoles can be used to revive dead station AIs, or destroy them.
 /// </summary>
-public abstract partial class SharedStationAiFixerConsoleSystem : EntitySystem
+public abstract partial class SharedSiliconRestorationConsoleSystem : EntitySystem
 {
     [Dependency] private readonly SharedUserInterfaceSystem _userInterface = default!;
     [Dependency] private readonly ItemSlotsSystem _itemSlots = default!;
@@ -39,12 +40,12 @@ public abstract partial class SharedStationAiFixerConsoleSystem : EntitySystem
     {
         base.Initialize();
 
-        SubscribeLocalEvent<StationAiFixerConsoleComponent, EntInsertedIntoContainerMessage>(OnInserted);
-        SubscribeLocalEvent<StationAiFixerConsoleComponent, EntRemovedFromContainerMessage>(OnRemoved);
-        SubscribeLocalEvent<StationAiFixerConsoleComponent, LockToggledEvent>(OnLockToggle);
-        SubscribeLocalEvent<StationAiFixerConsoleComponent, StationAiFixerConsoleMessage>(OnMessage);
-        SubscribeLocalEvent<StationAiFixerConsoleComponent, PowerChangedEvent>(OnPowerChanged);
-        SubscribeLocalEvent<StationAiFixerConsoleComponent, ExaminedEvent>(OnExamined);
+        SubscribeLocalEvent<SiliconRestorationConsoleComponent, EntInsertedIntoContainerMessage>(OnInserted);
+        SubscribeLocalEvent<SiliconRestorationConsoleComponent, EntRemovedFromContainerMessage>(OnRemoved);
+        SubscribeLocalEvent<SiliconRestorationConsoleComponent, LockToggledEvent>(OnLockToggle);
+        SubscribeLocalEvent<SiliconRestorationConsoleComponent, SiliconRestorationConsoleMessage>(OnMessage);
+        SubscribeLocalEvent<SiliconRestorationConsoleComponent, PowerChangedEvent>(OnPowerChanged);
+        SubscribeLocalEvent<SiliconRestorationConsoleComponent, ExaminedEvent>(OnExamined);
 
         SubscribeLocalEvent<StationAiCustomizationComponent, StationAiCustomizationStateChanged>(OnStationAiCustomizationStateChanged);
         SubscribeLocalEvent<StationAiCustomizationComponent, EntGotInsertedIntoContainerMessage>(OnGotInserted);
@@ -60,18 +61,18 @@ public abstract partial class SharedStationAiFixerConsoleSystem : EntitySystem
             return;
 
         if (_container.TryGetOuterContainer(holder, Transform(holder), out var consoleContainer) &&
-            TryComp<StationAiFixerConsoleComponent>(consoleContainer.Owner, out var stationAiFixerConsole))
+            TryComp<SiliconRestorationConsoleComponent>(consoleContainer.Owner, out var siliconRestorationConsole))
         {
-            if (TryGetTarget((consoleContainer.Owner, stationAiFixerConsole), out var target))
+            if (TryGetTarget((consoleContainer.Owner, siliconRestorationConsole), out var target))
             {
-                stationAiFixerConsole.ActionTarget = target;
+                siliconRestorationConsole.ActionTarget = target;
             }
 
-            Dirty(consoleContainer.Owner, stationAiFixerConsole);
-            UpdateAppearance((consoleContainer.Owner, stationAiFixerConsole));
+            Dirty(consoleContainer.Owner, siliconRestorationConsole);
+            UpdateAppearance((consoleContainer.Owner, siliconRestorationConsole));
 
-            if (_userInterface.TryGetOpenUi(consoleContainer.Owner, StationAiFixerConsoleUiKey.Key, out var bui))
-                bui.Update<StationAiFixerConsoleBoundUserInterfaceState>();
+            if (_userInterface.TryGetOpenUi(consoleContainer.Owner, SiliconRestorationConsoleUiKey.Key, out var bui))
+                bui.Update<SiliconRestorationConsoleBoundUserInterfaceState>();
         }
     }
 
@@ -82,27 +83,27 @@ public abstract partial class SharedStationAiFixerConsoleSystem : EntitySystem
             return;
 
         if (_container.TryGetOuterContainer(holder, Transform(holder), out var consoleContainer) &&
-            TryComp<StationAiFixerConsoleComponent>(consoleContainer.Owner, out var stationAiFixerConsole))
+            TryComp<SiliconRestorationConsoleComponent>(consoleContainer.Owner, out var siliconRestorationConsole))
         {
-            if (TryGetTarget((consoleContainer.Owner, stationAiFixerConsole), out var target))
+            if (TryGetTarget((consoleContainer.Owner, siliconRestorationConsole), out var target))
             {
-                stationAiFixerConsole.ActionTarget = target;
+                siliconRestorationConsole.ActionTarget = target;
             }
             else
             {
-                stationAiFixerConsole.ActionTarget = null;
-                StopAction((consoleContainer.Owner, stationAiFixerConsole));
+                siliconRestorationConsole.ActionTarget = null;
+                StopAction((consoleContainer.Owner, siliconRestorationConsole));
             }
 
-            Dirty(consoleContainer.Owner, stationAiFixerConsole);
-            UpdateAppearance((consoleContainer.Owner, stationAiFixerConsole));
+            Dirty(consoleContainer.Owner, siliconRestorationConsole);
+            UpdateAppearance((consoleContainer.Owner, siliconRestorationConsole));
 
-            if (_userInterface.TryGetOpenUi(consoleContainer.Owner, StationAiFixerConsoleUiKey.Key, out var bui))
-                bui.Update<StationAiFixerConsoleBoundUserInterfaceState>();
+            if (_userInterface.TryGetOpenUi(consoleContainer.Owner, SiliconRestorationConsoleUiKey.Key, out var bui))
+                bui.Update<SiliconRestorationConsoleBoundUserInterfaceState>();
         }
     }
 
-    private void OnInserted(Entity<StationAiFixerConsoleComponent> ent, ref EntInsertedIntoContainerMessage args)
+    private void OnInserted(Entity<SiliconRestorationConsoleComponent> ent, ref EntInsertedIntoContainerMessage args)
     {
         if (args.Container.ID != ent.Comp.StationAiHolderSlot)
             return;
@@ -119,11 +120,11 @@ public abstract partial class SharedStationAiFixerConsoleSystem : EntitySystem
         Dirty(ent);
         UpdateAppearance(ent);
 
-        if (_userInterface.TryGetOpenUi(ent.Owner, StationAiFixerConsoleUiKey.Key, out var bui))
-            bui.Update<StationAiFixerConsoleBoundUserInterfaceState>();
+        if (_userInterface.TryGetOpenUi(ent.Owner, SiliconRestorationConsoleUiKey.Key, out var bui))
+            bui.Update<SiliconRestorationConsoleBoundUserInterfaceState>();
     }
 
-    private void OnRemoved(Entity<StationAiFixerConsoleComponent> ent, ref EntRemovedFromContainerMessage args)
+    private void OnRemoved(Entity<SiliconRestorationConsoleComponent> ent, ref EntRemovedFromContainerMessage args)
     {
         if (args.Container.ID != ent.Comp.StationAiHolderSlot)
             return;
@@ -133,42 +134,42 @@ public abstract partial class SharedStationAiFixerConsoleSystem : EntitySystem
 
         StopAction(ent);
 
-        if (_userInterface.TryGetOpenUi(ent.Owner, StationAiFixerConsoleUiKey.Key, out var bui))
-            bui.Update<StationAiFixerConsoleBoundUserInterfaceState>();
+        if (_userInterface.TryGetOpenUi(ent.Owner, SiliconRestorationConsoleUiKey.Key, out var bui))
+            bui.Update<SiliconRestorationConsoleBoundUserInterfaceState>();
     }
 
-    private void OnLockToggle(Entity<StationAiFixerConsoleComponent> ent, ref LockToggledEvent args)
+    private void OnLockToggle(Entity<SiliconRestorationConsoleComponent> ent, ref LockToggledEvent args)
     {
-        if (_userInterface.TryGetOpenUi(ent.Owner, StationAiFixerConsoleUiKey.Key, out var bui))
-            bui.Update<StationAiFixerConsoleBoundUserInterfaceState>();
+        if (_userInterface.TryGetOpenUi(ent.Owner, SiliconRestorationConsoleUiKey.Key, out var bui))
+            bui.Update<SiliconRestorationConsoleBoundUserInterfaceState>();
     }
 
-    private void OnMessage(Entity<StationAiFixerConsoleComponent> ent, ref StationAiFixerConsoleMessage args)
+    private void OnMessage(Entity<SiliconRestorationConsoleComponent> ent, ref SiliconRestorationConsoleMessage args)
     {
         if (TryComp<LockComponent>(ent, out var lockable) && lockable.Locked)
             return;
 
         switch (args.Action)
         {
-            case StationAiFixerConsoleAction.Eject:
+            case SiliconRestorationConsoleAction.Eject:
                 EjectStationAiHolder(ent, args.Actor);
                 break;
-            case StationAiFixerConsoleAction.Repair:
+            case SiliconRestorationConsoleAction.Repair:
                 RepairStationAi(ent, args.Actor);
                 break;
-            case StationAiFixerConsoleAction.Purge:
+            case SiliconRestorationConsoleAction.Purge:
                 PurgeStationAi(ent, args.Actor);
                 break;
-            case StationAiFixerConsoleAction.LawReset:
+            case SiliconRestorationConsoleAction.LawReset:
                 LawResetStationAi(ent, args.Actor);
                 break;
-            case StationAiFixerConsoleAction.Cancel:
+            case SiliconRestorationConsoleAction.Cancel:
                 CancelAction(ent, args.Actor);
                 break;
         }
     }
 
-    private void OnPowerChanged(Entity<StationAiFixerConsoleComponent> ent, ref PowerChangedEvent args)
+    private void OnPowerChanged(Entity<SiliconRestorationConsoleComponent> ent, ref PowerChangedEvent args)
     {
         if (args.Powered)
             return;
@@ -176,11 +177,11 @@ public abstract partial class SharedStationAiFixerConsoleSystem : EntitySystem
         StopAction(ent);
     }
 
-    private void OnExamined(Entity<StationAiFixerConsoleComponent> ent, ref ExaminedEvent args)
+    private void OnExamined(Entity<SiliconRestorationConsoleComponent> ent, ref ExaminedEvent args)
     {
         var message = TryGetStationAiHolder(ent, out var holder) ?
-            Loc.GetString("station-ai-fixer-console-examination-station-ai-holder-present", ("holder", Name(holder.Value))) :
-            Loc.GetString("station-ai-fixer-console-examination-station-ai-holder-absent");
+            Loc.GetString("silicon-restoration-console-examination-station-ai-holder-present", ("holder", Name(holder.Value))) :
+            Loc.GetString("silicon-restoration-console-examination-station-ai-holder-absent");
 
         args.PushMarkup(message);
     }
@@ -188,14 +189,14 @@ public abstract partial class SharedStationAiFixerConsoleSystem : EntitySystem
     private void OnStationAiCustomizationStateChanged(Entity<StationAiCustomizationComponent> ent, ref StationAiCustomizationStateChanged args)
     {
         if (_container.TryGetOuterContainer(ent, Transform(ent), out var outerContainer) &&
-            TryComp<StationAiFixerConsoleComponent>(outerContainer.Owner, out var stationAiFixerConsole))
+            TryComp<SiliconRestorationConsoleComponent>(outerContainer.Owner, out var siliconRestorationConsole))
         {
-            Dirty(outerContainer.Owner, stationAiFixerConsole);
-            UpdateAppearance((outerContainer.Owner, stationAiFixerConsole));
+            Dirty(outerContainer.Owner, siliconRestorationConsole);
+            UpdateAppearance((outerContainer.Owner, siliconRestorationConsole));
         }
     }
 
-    private void EjectStationAiHolder(Entity<StationAiFixerConsoleComponent> ent, EntityUid user)
+    private void EjectStationAiHolder(Entity<SiliconRestorationConsoleComponent> ent, EntityUid user)
     {
         if (!TryComp<ItemSlotsComponent>(ent, out var slots))
             return;
@@ -207,34 +208,34 @@ public abstract partial class SharedStationAiFixerConsoleSystem : EntitySystem
             _adminLogger.Add(LogType.Action, LogImpact.Medium, $"{ToPrettyString(user):user} ejected a station AI holder from silicon restoration console ({ToPrettyString(ent.Owner)})");
     }
 
-    private void RepairStationAi(Entity<StationAiFixerConsoleComponent> ent, EntityUid user)
+    private void RepairStationAi(Entity<SiliconRestorationConsoleComponent> ent, EntityUid user)
     {
         if (ent.Comp.ActionTarget == null)
             return;
 
         _adminLogger.Add(LogType.Action, LogImpact.Medium, $"{ToPrettyString(user):user} started a repair of {ToPrettyString(ent.Comp.ActionTarget)} using a silicon restoration console ({ToPrettyString(ent.Owner)})");
-        StartAction(ent, StationAiFixerConsoleAction.Repair);
+        StartAction(ent, SiliconRestorationConsoleAction.Repair);
     }
 
-    private void PurgeStationAi(Entity<StationAiFixerConsoleComponent> ent, EntityUid user)
+    private void PurgeStationAi(Entity<SiliconRestorationConsoleComponent> ent, EntityUid user)
     {
         if (ent.Comp.ActionTarget == null)
             return;
 
         _adminLogger.Add(LogType.Action, LogImpact.High, $"{ToPrettyString(user):user} started a purge of {ToPrettyString(ent.Comp.ActionTarget)} using {ToPrettyString(ent.Owner)}");
-        StartAction(ent, StationAiFixerConsoleAction.Purge);
+        StartAction(ent, SiliconRestorationConsoleAction.Purge);
     }
 
-    private void LawResetStationAi(Entity<StationAiFixerConsoleComponent> ent, EntityUid user)
+    private void LawResetStationAi(Entity<SiliconRestorationConsoleComponent> ent, EntityUid user)
     {
         if (ent.Comp.ActionTarget == null)
             return;
 
         _adminLogger.Add(LogType.Action, LogImpact.High, $"{ToPrettyString(user):user} started a law reset of {ToPrettyString(ent.Comp.ActionTarget)} using {ToPrettyString(ent.Owner)}");
-        StartAction(ent, StationAiFixerConsoleAction.LawReset);
+        StartAction(ent, SiliconRestorationConsoleAction.LawReset);
     }
 
-    private void CancelAction(Entity<StationAiFixerConsoleComponent> ent, EntityUid user)
+    private void CancelAction(Entity<SiliconRestorationConsoleComponent> ent, EntityUid user)
     {
         if (!IsActionInProgress(ent))
             return;
@@ -248,7 +249,7 @@ public abstract partial class SharedStationAiFixerConsoleSystem : EntitySystem
     /// </summary>
     /// <param name="ent">The console.</param>
     /// <param name="actionType">The action to be enacted on the target.</param>
-    public void StartAction(Entity<StationAiFixerConsoleComponent> ent, StationAiFixerConsoleAction actionType)
+    public void StartAction(Entity<SiliconRestorationConsoleComponent> ent, SiliconRestorationConsoleAction actionType)
     {
         if (IsActionInProgress(ent))
         {
@@ -262,9 +263,9 @@ public abstract partial class SharedStationAiFixerConsoleSystem : EntitySystem
 
             var duration = actionType switch
             {
-                StationAiFixerConsoleAction.Repair => ent.Comp.RepairDuration,
-                StationAiFixerConsoleAction.Purge => ent.Comp.PurgeDuration,
-                StationAiFixerConsoleAction.LawReset => ent.Comp.LawResetDuration,
+                SiliconRestorationConsoleAction.Repair => ent.Comp.RepairDuration,
+                SiliconRestorationConsoleAction.Purge => ent.Comp.PurgeDuration,
+                SiliconRestorationConsoleAction.LawReset => ent.Comp.LawResetDuration,
                 _ => ent.Comp.PurgeDuration
             };
 
@@ -282,7 +283,7 @@ public abstract partial class SharedStationAiFixerConsoleSystem : EntitySystem
     /// Updates the current action being conducted by the specified console.
     /// </summary>
     /// <param name="ent">The console.</param>
-    private void UpdateAction(Entity<StationAiFixerConsoleComponent> ent)
+    private void UpdateAction(Entity<SiliconRestorationConsoleComponent> ent)
     {
         if (IsActionInProgress(ent))
         {
@@ -314,9 +315,9 @@ public abstract partial class SharedStationAiFixerConsoleSystem : EntitySystem
     /// Terminates any action being conducted by the specified console.
     /// </summary>
     /// <param name="ent">The console.</param>
-    public void StopAction(Entity<StationAiFixerConsoleComponent> ent)
+    public void StopAction(Entity<SiliconRestorationConsoleComponent> ent)
     {
-        ent.Comp.ActionType = StationAiFixerConsoleAction.None;
+        ent.Comp.ActionType = SiliconRestorationConsoleAction.None;
         Dirty(ent);
 
         UpdateAppearance(ent);
@@ -327,16 +328,16 @@ public abstract partial class SharedStationAiFixerConsoleSystem : EntitySystem
     /// (i.e., repairing or purging a target).
     /// </summary>
     /// <param name="ent">The console.</param>
-    public virtual void FinalizeAction(Entity<StationAiFixerConsoleComponent> ent)
+    public virtual void FinalizeAction(Entity<SiliconRestorationConsoleComponent> ent)
     {
         if (IsActionInProgress(ent) && ent.Comp.ActionTarget != null)
         {
             switch (ent.Comp.ActionType)
             {
-                case StationAiFixerConsoleAction.Repair:
+                case SiliconRestorationConsoleAction.Repair:
                     _mobState.ChangeMobState(ent.Comp.ActionTarget.Value, MobState.Alive);
                     break;
-                case StationAiFixerConsoleAction.Purge:
+                case SiliconRestorationConsoleAction.Purge:
                     if (!TryGetStationAiHolder(ent, out var holder))
                         break;
 
@@ -346,7 +347,7 @@ public abstract partial class SharedStationAiFixerConsoleSystem : EntitySystem
                     ent.Comp.ActionTarget = null;
                     Dirty(ent);
                     break;
-                case StationAiFixerConsoleAction.LawReset:
+                case SiliconRestorationConsoleAction.LawReset:
                     if (!TryComp<SiliconLawProviderComponent>(ent.Comp.ActionTarget, out var provider))
                         break;
 
@@ -367,7 +368,7 @@ public abstract partial class SharedStationAiFixerConsoleSystem : EntitySystem
     /// Updates the appearance of the specified console based on its current state.
     /// </summary>
     /// <param name="ent">The console.</param>
-    private void UpdateAppearance(Entity<StationAiFixerConsoleComponent> ent)
+    private void UpdateAppearance(Entity<SiliconRestorationConsoleComponent> ent)
     {
         if (!TryComp<AppearanceComponent>(ent, out var appearance))
             return;
@@ -376,10 +377,10 @@ public abstract partial class SharedStationAiFixerConsoleSystem : EntitySystem
         {
             var currentStage = ent.Comp.ActionType + ent.Comp.CurrentActionStage.ToString();
 
-            if (!_appearance.TryGetData(ent, StationAiFixerConsoleVisuals.Key, out string oldStage, appearance) ||
+            if (!_appearance.TryGetData(ent, SiliconRestorationConsoleVisuals.Key, out string oldStage, appearance) ||
                 oldStage != currentStage)
             {
-                _appearance.SetData(ent, StationAiFixerConsoleVisuals.Key, currentStage, appearance);
+                _appearance.SetData(ent, SiliconRestorationConsoleVisuals.Key, currentStage, appearance);
             }
 
             return;
@@ -400,7 +401,7 @@ public abstract partial class SharedStationAiFixerConsoleSystem : EntitySystem
                 state = StationAiState.Occupied;
         }
 
-        _appearance.SetData(ent, StationAiFixerConsoleVisuals.Key, state.ToString(), appearance);
+        _appearance.SetData(ent, SiliconRestorationConsoleVisuals.Key, state.ToString(), appearance);
     }
 
     /// <summary>
@@ -408,7 +409,7 @@ public abstract partial class SharedStationAiFixerConsoleSystem : EntitySystem
     /// </summary>
     /// <param name="ent">The console.</param>
     /// <returns>The current stage.</returns>
-    private int CalculateActionStage(Entity<StationAiFixerConsoleComponent> ent)
+    private int CalculateActionStage(Entity<SiliconRestorationConsoleComponent> ent)
     {
         var completionPercentage = (_timing.CurTime - ent.Comp.ActionStartTime) / (ent.Comp.ActionEndTime - ent.Comp.ActionStartTime);
 
@@ -421,7 +422,7 @@ public abstract partial class SharedStationAiFixerConsoleSystem : EntitySystem
     /// <param name="ent">The console.</param>
     /// <param name="target">The found target.</param>
     /// <returns>True if a valid target was found.</returns>
-    public bool TryGetTarget(Entity<StationAiFixerConsoleComponent> ent, [NotNullWhen(true)] out EntityUid? target)
+    public bool TryGetTarget(Entity<SiliconRestorationConsoleComponent> ent, [NotNullWhen(true)] out EntityUid? target)
     {
         target = null;
 
@@ -454,7 +455,7 @@ public abstract partial class SharedStationAiFixerConsoleSystem : EntitySystem
     /// <param name="ent">The console.</param>
     /// <param name="holder">The found holder.</param>
     /// <returns>True if a valid holder was found.</returns>
-    public bool TryGetStationAiHolder(Entity<StationAiFixerConsoleComponent> ent, [NotNullWhen(true)] out EntityUid? holder)
+    public bool TryGetStationAiHolder(Entity<SiliconRestorationConsoleComponent> ent, [NotNullWhen(true)] out EntityUid? holder)
     {
         holder = null;
 
@@ -475,18 +476,18 @@ public abstract partial class SharedStationAiFixerConsoleSystem : EntitySystem
     /// <param name="ent">The console.</param>
     /// <param name="actionType">The action to be enacted on the target.</param>
     /// <returns>True, if the target is valid for the specified console action.</returns>
-    public bool IsTargetValid(Entity<StationAiFixerConsoleComponent> ent, StationAiFixerConsoleAction actionType)
+    public bool IsTargetValid(Entity<SiliconRestorationConsoleComponent> ent, SiliconRestorationConsoleAction actionType)
     {
         if (ent.Comp.ActionTarget == null)
             return false;
 
-        if (actionType == StationAiFixerConsoleAction.Purge)
+        if (actionType == SiliconRestorationConsoleAction.Purge)
             return true;
 
-        if (actionType == StationAiFixerConsoleAction.LawReset)
+        if (actionType == SiliconRestorationConsoleAction.LawReset)
             return HasComp<SiliconLawProviderComponent>(ent.Comp.ActionTarget);
 
-        if (actionType == StationAiFixerConsoleAction.Repair &&
+        if (actionType == SiliconRestorationConsoleAction.Repair &&
             _mobState.IsDead(ent.Comp.ActionTarget.Value))
         {
             return true;
@@ -500,7 +501,7 @@ public abstract partial class SharedStationAiFixerConsoleSystem : EntitySystem
     /// </summary>
     /// <param name="ent">The console.</param>
     /// <returns>True if a station AI holder is inserted.</returns>
-    public bool IsStationAiHolderInserted(Entity<StationAiFixerConsoleComponent> ent)
+    public bool IsStationAiHolderInserted(Entity<SiliconRestorationConsoleComponent> ent)
     {
         return TryGetStationAiHolder(ent, out var _);
     }
@@ -510,20 +511,20 @@ public abstract partial class SharedStationAiFixerConsoleSystem : EntitySystem
     /// </summary>
     /// <param name="ent">The console.</param>
     /// <returns>Ture, if an action is in progress.</returns>
-    public bool IsActionInProgress(Entity<StationAiFixerConsoleComponent> ent)
+    public bool IsActionInProgress(Entity<SiliconRestorationConsoleComponent> ent)
     {
-        return ent.Comp.ActionType != StationAiFixerConsoleAction.None;
+        return ent.Comp.ActionType != SiliconRestorationConsoleAction.None;
     }
 
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
 
-        var query = AllEntityQuery<StationAiFixerConsoleComponent>();
+        var query = AllEntityQuery<SiliconRestorationConsoleComponent>();
 
-        while (query.MoveNext(out var uid, out var stationAiFixerConsole))
+        while (query.MoveNext(out var uid, out var siliconRestorationConsole))
         {
-            var ent = (uid, stationAiFixerConsole);
+            var ent = (uid, siliconRestorationConsole);
 
             if (!IsActionInProgress(ent))
                 continue;

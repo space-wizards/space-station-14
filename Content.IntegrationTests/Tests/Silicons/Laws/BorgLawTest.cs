@@ -17,7 +17,9 @@ using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 using Content.Shared.Containers.ItemSlots;
+using Content.Shared.Silicons.RestorationConsole;
 using Content.Shared.Silicons.StationAi;
+using Content.Shared.Whitelist;
 
 namespace Content.IntegrationTests.Tests.Silicons.Laws;
 
@@ -397,7 +399,9 @@ public sealed class BorgLawTest : InteractionTest
         var protoManager = server.ProtoMan;
         var lawSystem = entManager.System<SharedSiliconLawSystem>();
         var containerSystem = entManager.System<SharedContainerSystem>();
-        var consoleSystem = entManager.System<SharedStationAiFixerConsoleSystem>();
+        var consoleSystem = entManager.System<SharedSiliconRestorationConsoleSystem>();
+        var itemSlots = entManager.System<ItemSlotsSystem>();
+        var whitelistSystem = entManager.System<EntityWhitelistSystem>();
 
         List<EntityPrototype> brainPrototypes = new();
 
@@ -427,9 +431,9 @@ public sealed class BorgLawTest : InteractionTest
                     return;
                 }
 
-                if (!entManager.TryGetComponent<StationAiFixerConsoleComponent>(console, out var consoleComp))
+                if (!entManager.TryGetComponent<Shared.Silicons.RestorationConsole.SiliconRestorationConsoleComponent>(console, out var consoleComp))
                 {
-                    Assert.Fail("Console missing StationAiFixerConsoleComponent");
+                    Assert.Fail("Console missing SiliconRestorationConsoleComponent");
                     return;
                 }
 
@@ -446,13 +450,14 @@ public sealed class BorgLawTest : InteractionTest
                 lawSystem.SetProviderLaws(brain, laws);
                 entManager.AddComponent<EmaggedComponent>(brain);
 
-                // 2. Put brain in console
-                var itemSlots = entManager.System<ItemSlotsSystem>();
+                // 2. Put brain in console (the slot whitelist must accept any borg brain, not just AI holders)
                 itemSlots.TryGetSlot(console, consoleComp.StationAiHolderSlot, out var slot);
-                containerSystem.Insert(brain, slot!.ContainerSlot!);
+                Assert.That(whitelistSystem.IsWhitelistPass(slot!.Whitelist, brain), Is.True,
+                    $"Silicon restoration console slot does not accept {brainProto.ID}");
+                containerSystem.Insert(brain, slot.ContainerSlot!);
 
                 // 3. Reset laws
-                consoleSystem.StartAction((console, consoleComp), StationAiFixerConsoleAction.LawReset);
+                consoleSystem.StartAction((console, consoleComp), SiliconRestorationConsoleAction.LawReset);
                 consoleSystem.FinalizeAction((console, consoleComp));
 
                 // 4. Verify laws match default laws

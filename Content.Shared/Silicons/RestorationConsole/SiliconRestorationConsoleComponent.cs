@@ -2,14 +2,14 @@ using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
 using Robust.Shared.Serialization;
 
-namespace Content.Shared.Silicons.StationAi;
+namespace Content.Shared.Silicons.RestorationConsole;
 
 /// <summary>
 /// This component holds data needed for Silicon Restoration Consoles to function.
 /// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
-[Access(typeof(SharedStationAiFixerConsoleSystem))]
-public sealed partial class StationAiFixerConsoleComponent : Component
+[Access(typeof(SharedSiliconRestorationConsoleSystem))]
+public sealed partial class SiliconRestorationConsoleComponent : Component
 {
     /// <summary>
     /// Determines how long a repair takes to complete (in seconds).
@@ -54,7 +54,7 @@ public sealed partial class StationAiFixerConsoleComponent : Component
     /// The type of action that is currently in progress.
     /// </summary>
     [DataField, AutoNetworkedField]
-    public StationAiFixerConsoleAction ActionType = StationAiFixerConsoleAction.None;
+    public SiliconRestorationConsoleAction ActionType = SiliconRestorationConsoleAction.None;
 
     /// <summary>
     /// The target of the current action.
@@ -103,17 +103,17 @@ public sealed partial class StationAiFixerConsoleComponent : Component
 /// Message sent from the server to the client to update the UI of Silicon Restoration Consoles.
 /// </summary>
 [Serializable, NetSerializable]
-public sealed class StationAiFixerConsoleBoundUserInterfaceState : BoundUserInterfaceState;
+public sealed class SiliconRestorationConsoleBoundUserInterfaceState : BoundUserInterfaceState;
 
 /// <summary>
 /// Message sent from the client to the server to handle player UI inputs from Silicon Restoration Consoles.
 /// </summary>
 [Serializable, NetSerializable]
-public sealed class StationAiFixerConsoleMessage : BoundUserInterfaceMessage
+public sealed class SiliconRestorationConsoleMessage : BoundUserInterfaceMessage
 {
-    public StationAiFixerConsoleAction Action;
+    public SiliconRestorationConsoleAction Action;
 
-    public StationAiFixerConsoleMessage(StationAiFixerConsoleAction action)
+    public SiliconRestorationConsoleMessage(SiliconRestorationConsoleAction action)
     {
         Action = action;
     }
@@ -123,7 +123,7 @@ public sealed class StationAiFixerConsoleMessage : BoundUserInterfaceMessage
 /// Potential actions that Silicon Restoration Consoles can perform.
 /// </summary>
 [Serializable, NetSerializable]
-public enum StationAiFixerConsoleAction
+public enum SiliconRestorationConsoleAction
 {
     None,
     Eject,
@@ -137,7 +137,7 @@ public enum StationAiFixerConsoleAction
 /// Appearance keys for Silicon Restoration Consoles.
 /// </summary>
 [Serializable, NetSerializable]
-public enum StationAiFixerConsoleVisuals : byte
+public enum SiliconRestorationConsoleVisuals : byte
 {
     Key,
     ActionProgress,
@@ -150,7 +150,7 @@ public enum StationAiFixerConsoleVisuals : byte
 /// Interactable UI key for Silicon Restoration Consoles.
 /// </summary>
 [Serializable, NetSerializable]
-public enum StationAiFixerConsoleUiKey
+public enum SiliconRestorationConsoleUiKey
 {
     Key,
 }
