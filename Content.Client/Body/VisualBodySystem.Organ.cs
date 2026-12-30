@@ -85,12 +85,14 @@ public sealed partial class VisualOrganVisualizer : VisualizerSystem<VisualOrgan
         if (forceUpdate)
             AppearanceSystem.SetData(uid, VisualOrganKeys.ForceUpdate, false);
 
+        // Removes and then adds organ visuals to the organ's sprite
         ApplyVisual(uid, layer, sprite, displacementProto?.Displacement);
 
         var bodyEnt = GetEntity(body);
         if (bodyEnt == null || bodyEnt == EntityUid.Invalid)
             return;
 
+        // Removes and then adds organ visuals to the bodies' sprite
         ApplyVisual(bodyEnt.Value, layer, sprite, displacementProto?.Displacement);
     }
 
