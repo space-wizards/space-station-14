@@ -71,6 +71,8 @@
           - FitsInDispenser
   - type: ActivatableUI
     key: enum.ThermobathUiKey.Key
+    singleUser: true
+    requiresComplex: true
   - type: UserInterface
     interfaces:
       enum.ThermobathUiKey.Key:
