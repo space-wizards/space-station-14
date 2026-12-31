@@ -73,7 +73,7 @@ public abstract partial class StationEventSystem<T> : GameRuleSystem<T> where T 
     {
         base.Ended(rule, ref args);
 
-        if (!TryComp<StationEventComponent>(rule, out var stationEvent))
+        if (TerminatingOrDeleted(rule) || !TryComp<StationEventComponent>(rule, out var stationEvent))
             return;
 
         AdminLogManager.Add(LogType.EventStopped, $"Event ended: {ToPrettyString(rule)}");
