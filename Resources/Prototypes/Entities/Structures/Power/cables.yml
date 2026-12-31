@@ -93,8 +93,8 @@
   # TODO make this change on power
   - type: AmbientSound
     enabled: false
-    volume: -14
-    range: 2
+    volume: -18
+    range: 1
     sound:
       path: /Audio/Ambience/Objects/emf_buzz.ogg
 

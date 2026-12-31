@@ -32,7 +32,6 @@ public sealed class MechBoundUserInterface(EntityUid owner, Enum uiKey) : BoundU
         if (state is not MechBoundUiState msg)
             return;
         UpdateEquipmentControls(msg);
-        _menu?.UpdateBatteryState(msg.Battery);
         _menu?.UpdateMechStats(msg.Integrity);
         _menu?.UpdateEquipmentView();
     }

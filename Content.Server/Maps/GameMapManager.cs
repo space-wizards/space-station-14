@@ -94,6 +94,7 @@ public sealed partial class GameMapManager : IGameMapManager
         }
     }
 
+    /// <inheritdoc/>
     public IEnumerable<GameMapPrototype> CurrentlyEligibleMaps()
     {
         var maps = _mapRotationEnabled
@@ -107,6 +108,7 @@ public sealed partial class GameMapManager : IGameMapManager
         return maps.Length == 0 ? AllMaps().Where(x => x.Fallback) : maps;
     }
 
+    /// <inheritdoc/>
     public IEnumerable<GameMapPrototype> AllVotableMaps()
     {
         var poolPrototype = _entityManager.System<ServerGameTicker>().Preset?.MapPool ??
@@ -131,21 +133,25 @@ public sealed partial class GameMapManager : IGameMapManager
         }
     }
 
+    /// <inheritdoc/>
     public IEnumerable<GameMapPrototype> AllMaps()
     {
         return _prototypeManager.EnumeratePrototypes<GameMapPrototype>();
     }
 
+    /// <inheritdoc/>
     public GameMapPrototype? GetSelectedMap()
     {
         return _configSelectedMap ?? _selectedMap;
     }
 
+    /// <inheritdoc/>
     public void ClearSelectedMap()
     {
         _selectedMap = default!;
     }
 
+    /// <inheritdoc/>
     public bool TrySelectMapIfEligible(ProtoId<GameMapPrototype> gameMap)
     {
         if (!_prototypeManager.Resolve(gameMap, out var map) || !IsMapEligible(map))
@@ -155,6 +161,7 @@ public sealed partial class GameMapManager : IGameMapManager
         return true;
     }
 
+    /// <inheritdoc/>
     public void SelectMap(ProtoId<GameMapPrototype> gameMap)
     {
         if (!TryLookupMap(gameMap, out var map))
@@ -162,6 +169,7 @@ public sealed partial class GameMapManager : IGameMapManager
         _selectedMap = map;
     }
 
+    /// <inheritdoc/>
     public bool TrySelectMap(ProtoId<GameMapPrototype> gameMap)
     {
         if (!_prototypeManager.Resolve(gameMap, out var map))
@@ -171,12 +179,14 @@ public sealed partial class GameMapManager : IGameMapManager
         return true;
     }
 
+    /// <inheritdoc/>
     public void SelectMapRandom()
     {
         var maps = CurrentlyEligibleMaps().ToList();
         _selectedMap = _random.Pick(maps);
     }
 
+    /// <inheritdoc/>
     public void SelectMapFromRotationQueue()
     {
         var map = GetFirstInRotationQueue();
@@ -184,6 +194,7 @@ public sealed partial class GameMapManager : IGameMapManager
         _selectedMap = map;
     }
 
+    /// <inheritdoc/>
     [Obsolete("The selected map is automatically queued at roundstart when needed. Use version without bool.")]
     public void SelectMapFromRotationQueue(bool markAsPlayed)
     {
@@ -195,6 +206,7 @@ public sealed partial class GameMapManager : IGameMapManager
             EnqueueMap(map.ID);
     }
 
+    /// <inheritdoc/>
     public void SelectMapByConfigRules()
     {
         if (_mapRotationEnabled)
@@ -209,6 +221,7 @@ public sealed partial class GameMapManager : IGameMapManager
         }
     }
 
+    /// <inheritdoc/>
     public GameMapPrototype EnsureMapAndQueue()
     {
         if (_configSelectedMap != null)
@@ -226,6 +239,7 @@ public sealed partial class GameMapManager : IGameMapManager
         return _selectedMap;
     }
 
+    /// <inheritdoc/>
     public bool CheckMapExists(string gameMap)
     {
         return _prototypeManager.HasIndex<GameMapPrototype>(gameMap);

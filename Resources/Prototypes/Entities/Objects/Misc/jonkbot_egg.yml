@@ -1,0 +1,42 @@
+- type: entity ##TODO: put jonk bot eggs in clown foolbox lootpool ???
+  parent: BaseItem
+  id: JonkBotEgg
+  name: jonkbot egg
+  description: "Who cares about which came first!\nAre jonkbots even viviparous?"
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/eggjonkbot.rsi
+    state: icon
+  - type: EmitSoundOnTrigger
+    keysIn:
+    - trigger
+    - timer
+    positional: true
+    sound: &SoundCluwneHorn
+      collection: CluwneHorn
+      params:
+        variation: 0.125
+  - type: EmitSoundOnCollide
+    positional: true
+    sound: *SoundCluwneHorn
+  - type: Item
+    size: Normal
+  - type: PointLight
+    radius: 1.5
+    energy: 3
+    color: "#3acf79"
+  - type: StaticPrice
+    price: 1
+  - type: TimerTrigger # necessary to use timertrigger to use with banana cream pie
+    delay: 0
+  - type: SpawnOnTrigger
+    keysIn:
+    - timer
+    proto: MobJonkBot
+    useMapCoords: true
+  - type: DeleteOnTrigger
+    keysIn:
+    - timer
+  - type: TriggerOnActivate
+  - type: TriggerOnUse
+  - type: TriggerOnLand

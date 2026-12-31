@@ -707,13 +707,18 @@ public abstract partial class SharedStorageSystem : EntitySystem
         // If the user's active hand is empty, try pick up the item.
         if (!_sharedHandsSystem.TryGetActiveItem(player.AsNullable(), out var activeItem))
         {
-            _adminLog.Add(
-                LogType.Storage,
-                LogImpact.Low,
-                $"{ToPrettyString(player):player} is attempting to take {ToPrettyString(item):item} out of {ToPrettyString(storage):storage}");
+            // Successful pickups are already logged, including where the item came from.
+            if (!_sharedHandsSystem.TryPickupAnyHand(player, item, handsComp: player.Comp))
+            {
+                _adminLog.Add(
+                    LogType.Storage,
+                    LogImpact.Low,
+                    $"{ToPrettyString(player):player} failed to take {ToPrettyString(item):item} out of {ToPrettyString(storage):storage}");
 
-            if (_sharedHandsSystem.TryPickupAnyHand(player, item, handsComp: player.Comp)
-                && storage.Comp.StorageRemoveSound != null
+                return;
+            }
+
+            if (storage.Comp.StorageRemoveSound != null
                 && !_tag.HasTag(player, storage.Comp.SilentStorageUserTag))
             {
                 Audio.PlayPredicted(storage.Comp.StorageRemoveSound, storage, player, _audioParams);

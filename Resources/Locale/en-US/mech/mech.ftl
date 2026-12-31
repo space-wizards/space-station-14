@@ -1,5 +1,6 @@
 mech-equipment-begin-install = Installing {THE($item)}...
 mech-equipment-finish-install = Finished installing {THE($item)}
+mech-cannot-modify-closed-popup = You cannot modify while the cabin is closed!
 
 mech-equipment-select-popup = {$item} selected
 mech-equipment-select-none-popup = Nothing selected

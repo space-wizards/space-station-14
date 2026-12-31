@@ -14,7 +14,7 @@
         - ShellShotgun
     capacity: 8
     soundRack:
-      path: /Audio/Weapons/Guns/Cock/smg_cock.ogg
+      path: /Audio/Weapons/Guns/MagOut/revolver_magout.ogg
   - type: Item
     size: Small
     inhandVisuals:
