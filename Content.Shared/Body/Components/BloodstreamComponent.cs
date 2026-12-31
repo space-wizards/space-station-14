@@ -57,7 +57,7 @@ public sealed partial class BloodstreamComponent : Component
     /// <remarks>
     /// This generally corresponds to an amount of damage and can't go above 100.
     /// </remarks>
-    [DataField, AutoNetworkedField, Access(typeof(BloodstreamSystem), typeof(DamageModelSystemBase), Other = AccessPermissions.Read)]
+    [DataField, AutoNetworkedField]
     public float BleedAmount;
 
     /// <summary>
