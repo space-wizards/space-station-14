@@ -129,7 +129,9 @@ public abstract partial class SharedEmitSoundSystem : EntitySystem
         if (component.NextSound > Timing.CurTime)
             return;
 
-        TryEmitSound(uid, component, args.User);
+        if (!TryEmitSound(uid, component, args.User))
+            return;
+
         component.NextSound = Timing.CurTime + component.SoundCooldown;
         Dirty(uid, component);
     }
@@ -146,10 +148,10 @@ public abstract partial class SharedEmitSoundSystem : EntitySystem
             TryEmitSound(ent, ent.Comp, args.User);
         }
     }
-    protected void TryEmitSound(EntityUid uid, BaseEmitSoundComponent component, EntityUid? user=null, bool predict=true)
+    protected bool TryEmitSound(EntityUid uid, BaseEmitSoundComponent component, EntityUid? user=null, bool predict=true)
     {
         if (component.Sound == null)
-            return;
+            return false;
 
         if (component.Positional)
         {
@@ -159,6 +161,8 @@ public abstract partial class SharedEmitSoundSystem : EntitySystem
             else if (_netMan.IsServer)
                 // don't predict sounds that client couldn't have played already
                 _audioSystem.PlayPvs(component.Sound, coords);
+            else
+                return false;
         }
         else
         {
@@ -167,7 +171,10 @@ public abstract partial class SharedEmitSoundSystem : EntitySystem
             else if (_netMan.IsServer)
                 // don't predict sounds that client couldn't have played already
                 _audioSystem.PlayPvs(component.Sound, uid);
+            else
+                return false;
         }
+        return true;
     }
 
     private void OnEmitSoundOnCollide(EntityUid uid, EmitSoundOnCollideComponent component, ref StartCollideEvent args)
