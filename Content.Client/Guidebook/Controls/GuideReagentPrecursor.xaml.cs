@@ -38,7 +38,7 @@ public sealed partial class GuideReagentPrecursor : BoxContainer, ISearchableCon
         var amounts = new Dictionary<ProtoId<ReagentPrototype>, FixedPoint2>();
         foreach (var prototype in prototypes)
             foreach (var (product, amount) in prototype.Products)
-                amounts.Add(product, amount);
+                amounts.TryAdd(product, amount);
         SetReagents(amounts, ref container, protoMan);
         // Container productContainer = ProductsContainer;
         // var products = new Dictionary<ProtoId<ReagentPrototype>, FixedPoint2>(prototype.Products);
