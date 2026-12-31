@@ -154,4 +154,3 @@ public enum SiliconRestorationConsoleUiKey
 {
     Key,
 }
-
