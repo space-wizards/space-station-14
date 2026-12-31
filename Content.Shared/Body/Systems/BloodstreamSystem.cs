@@ -58,7 +58,7 @@ public sealed partial class BloodstreamSystem : EntitySystem
             TickBleed((uid, bloodstream));
 
             if (_mobStateSystem.IsDead(uid))
-                return;
+                continue;
 
             TryRegulateBloodLevel(uid, bloodstream.BloodRefreshAmount);
 
