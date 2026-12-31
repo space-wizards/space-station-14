@@ -205,9 +205,7 @@ public abstract partial class FultonSystem : EntitySystem
     #region Events
 
     [Serializable, NetSerializable]
-    private sealed partial class FultonedDoAfterEvent : SimpleDoAfterEvent
-    {
-    }
+    private sealed partial class FultonedDoAfterEvent : SimpleDoAfterEvent;
 
     // Animations aren't really good for networking hence this.
     /// <summary>
