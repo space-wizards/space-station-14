@@ -48,6 +48,7 @@ public sealed partial class ServerThermobathSystem : ThermobathSystem
         UpdateAppearance(ent, args.Thermoregulator);
     }
 
+    /// <inheritdoc/>
     protected override void OnControlChanged(Entity<ThermobathComponent> ent)
     {
         UpdateEnergyLimits(ent);

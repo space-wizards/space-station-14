@@ -92,6 +92,20 @@ public abstract partial class PowerStateSystem : EntitySystem
     }
 
     /// <summary>
+    /// Tries to get operating state out of <see cref="PowerStateComponent"/>,
+    /// returns it if found, returns false if not found.
+    /// Operating state is responsible for displaying if device is powered and turned on at the same time.
+    /// </summary>
+    [PublicAPI]
+    public bool GetOperatingState(Entity<PowerStateComponent?> ent)
+    {
+        if (!_powerStateQuery.Resolve(ent, ref ent.Comp))
+            return false;
+
+        return ent.Comp.IsOperating;
+    }
+
+    /// <summary>
     /// Sets power drain for 'working' state.
     /// </summary>
     public void SetWorkingPowerDraw(Entity<PowerStateComponent?> ent, float workingPowerDrain)
