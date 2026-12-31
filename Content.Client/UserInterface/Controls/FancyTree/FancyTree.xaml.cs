@@ -23,6 +23,7 @@ public sealed partial class FancyTree : Control
     public const string StylePropertyLineWidth = "LineWidth";
     public const string StylePropertyLineColor = "LineColor";
     public const string StylePropertyIconColor = "IconColor";
+    public const string StylePropertyIconNoChildrenColor = "IconNoChildrenColor";
     public const string StylePropertyIconExpanded = "IconExpanded";
     public const string StylePropertyIconCollapsed = "IconCollapsed";
     public const string StylePropertyIconNoChildren = "IconNoChildren";
@@ -46,9 +47,10 @@ public sealed partial class FancyTree : Control
     public Color LineColor = Color.White;
 
     /// <summary>
-    ///     Color used to modulate the icon textures.
+    ///     Colors used to modulate the icon textures.
     /// </summary>
     public Color IconColor = Color.White;
+    public Color IconNoChildrenColor = Color.LightGray;
 
     /// <summary>
     ///     Width of the lines connecting parents & their child entries.
@@ -60,7 +62,7 @@ public sealed partial class FancyTree : Control
 
     public const string DefaultIconExpanded = "/Textures/Interface/Nano/inverted_triangle.svg.png";
     public const string DefaultIconCollapsed = "/Textures/Interface/Nano/triangle_right.png";
-    public const string DefaultIconNoChildren = "/Textures/Interface/Nano/triangle_right_hollow.svg.png";
+    public const string DefaultIconNoChildren = "/Textures/Interface/Nano/square_white.png";
 
     public Texture? IconExpanded;
     public Texture? IconCollapsed;
@@ -95,6 +97,7 @@ public sealed partial class FancyTree : Control
     private void LoadIcons()
     {
         IconColor = TryGetStyleProperty(StylePropertyIconColor, out Color color) ? color : Color.White;
+        IconNoChildrenColor = TryGetStyleProperty(StylePropertyIconNoChildrenColor, out Color noChildrenColor) ? noChildrenColor : Color.LightGray;
 
         if (!TryGetStyleProperty(StylePropertyIconExpanded, out IconExpanded))
             IconExpanded = _resCache.GetTexture(DefaultIconExpanded);
@@ -312,7 +315,7 @@ public sealed partial class FancyTree : Control
     protected override void StylePropertiesChanged()
     {
         LoadIcons();
-        LineColor = TryGetStyleProperty(StylePropertyLineColor, out Color color) ? color: Color.White;
+        LineColor = TryGetStyleProperty(StylePropertyLineColor, out Color color) ? color : Color.White;
         LineWidth = TryGetStyleProperty(StylePropertyLineWidth, out int width) ? width : 2;
         base.StylePropertiesChanged();
     }
