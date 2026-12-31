@@ -14,6 +14,9 @@ public sealed partial class ServerThermobathSystem : ThermobathSystem
     [Dependency] private SharedSolutionContainerSystem _solutionContainer = default!;
     [Dependency] private ThermoregulatorSystem _thermoregulator = default!;
 
+    [Dependency] private EntityQuery<ThermoregulatorComponent> _thermoregulatorQuery;
+
+    /// <summary> Propagates currently set values. </summary>
     [SubscribeLocalEvent]
     private void OnThermoregulatorControl(Entity<ThermobathComponent> ent, ref ThermoregulatorControlEvent args)
     {
@@ -22,25 +25,7 @@ public sealed partial class ServerThermobathSystem : ThermobathSystem
         args.MaxEnergy = ent.Comp.MaxEnergy;
     }
 
-    protected override void OnControlChanged(Entity<ThermobathComponent> ent)
-    {
-        UpdateEnergyLimits(ent);
-        _thermoregulator.RefreshActiveMode(ent.Owner);
-    }
-
-    private void UpdateEnergyLimits(Entity<ThermobathComponent> ent)
-    {
-        ent.Comp.MinEnergy = 0f;
-        ent.Comp.MaxEnergy = 0f;
-
-        if (!TryComp<ThermoregulatorComponent>(ent, out var regulator) || !IsRunning(ent.Owner))
-            return;
-
-        var dt = (float) regulator.UpdateInterval.TotalSeconds;
-        ent.Comp.MinEnergy = -Math.Max(0f, ent.Comp.CoolingPower) * dt;
-        ent.Comp.MaxEnergy = Math.Max(0f, ent.Comp.HeatingPower) * dt;
-    }
-
+    /// <summary> Executes heat conversion form entity to solution inside. </summary>
     [SubscribeLocalEvent]
     private void OnThermoregulatorUpdated(Entity<ThermobathComponent> ent, ref ThermoregulatorUpdatedEvent args)
     {
@@ -58,10 +43,28 @@ public sealed partial class ServerThermobathSystem : ThermobathSystem
     }
 
     [SubscribeLocalEvent]
-    private void OnThermoregulatorActiveModeChanged(
-        Entity<ThermobathComponent> ent,
-        ref ThermoregulatorActiveModeChangedEvent args)
+    private void OnThermoregulatorActiveModeChanged(Entity<ThermobathComponent> ent, ref ThermoregulatorActiveModeChangedEvent args)
     {
         UpdateAppearance(ent, args.Thermoregulator);
+    }
+
+    protected override void OnControlChanged(Entity<ThermobathComponent> ent)
+    {
+        UpdateEnergyLimits(ent);
+        _thermoregulator.RefreshActiveMode(ent.Owner);
+    }
+
+    private void UpdateEnergyLimits(Entity<ThermobathComponent> ent)
+    {
+        if (!_thermoregulatorQuery.TryComp(ent, out var regulator) || !IsRunning(ent.Owner))
+        {
+            ent.Comp.MinEnergy = 0f;
+            ent.Comp.MaxEnergy = 0f;
+            return;
+        }
+
+        var dt = (float) regulator.UpdateInterval.TotalSeconds;
+        ent.Comp.MinEnergy = -Math.Max(0f, ent.Comp.CoolingPower) * dt;
+        ent.Comp.MaxEnergy = Math.Max(0f, ent.Comp.HeatingPower) * dt;
     }
 }
