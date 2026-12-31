@@ -69,10 +69,7 @@ public sealed partial class TraitorCodePaperSystem : EntitySystem
 
         if (!codesMessage.IsEmpty)
         {
-            if (i == 1)
-                traitorCode = Loc.GetString("traitor-codes-message-singular") + codesMessage;
-            else
-                traitorCode = Loc.GetString("traitor-codes-message-plural") + codesMessage;
+            traitorCode = Loc.GetString("traitor-codes-message", ("count", i)) + codesMessage;
         }
         return !codesMessage.IsEmpty;
     }
