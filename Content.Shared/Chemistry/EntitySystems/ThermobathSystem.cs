@@ -19,7 +19,7 @@ public abstract partial class ThermobathSystem : EntitySystem
     [Dependency] private PowerStateSystem _powerState = default!;
     [Dependency] private SharedSolutionContainerSystem _solutionContainer = default!;
 
-    [Dependency] private EntityQuery<ThermobathComponent> _thermobathQuery;
+    [Dependency] protected EntityQuery<ThermobathComponent> ThermobathQuery;
 
     #region Subscriptions
     /// <summary> Forces appearance update. </summary>
@@ -76,15 +76,15 @@ public abstract partial class ThermobathSystem : EntitySystem
     [PublicAPI]
     public void SetSetpoint(Entity<ThermobathComponent?> ent, float setpoint)
     {
-        if (!float.IsFinite(setpoint) || !_thermobathQuery.Resolve(ent, ref ent.Comp))
+        if (!float.IsFinite(setpoint) || !ThermobathQuery.Resolve(ent, ref ent.Comp))
             return;
 
         var clampedSetpoint = Math.Clamp(setpoint, ent.Comp.MinTemperature, ent.Comp.MaxTemperature);
-        if (ent.Comp.Mode == ThermobathMode.Manual && MathHelper.CloseTo(ent.Comp.Setpoint, clampedSetpoint))
+        if (ent.Comp.TemperatureMode == ThermobathMode.Manual && MathHelper.CloseTo(ent.Comp.Setpoint, clampedSetpoint))
             return;
 
         ent.Comp.Setpoint = clampedSetpoint;
-        ent.Comp.Mode = ThermobathMode.Manual;
+        ent.Comp.TemperatureMode = ThermobathMode.Manual;
         Dirty(ent);
 
         OnControlChanged((ent.Owner, ent.Comp));
@@ -100,7 +100,7 @@ public abstract partial class ThermobathSystem : EntitySystem
     [PublicAPI]
     public void SetMode(Entity<ThermobathComponent?> ent, ThermobathMode mode)
     {
-        if (!Enum.IsDefined(mode) || !_thermobathQuery.Resolve(ent, ref ent.Comp))
+        if (!Enum.IsDefined(mode) || !ThermobathQuery.Resolve(ent, ref ent.Comp))
             return;
 
         var setpoint = mode switch
@@ -110,11 +110,11 @@ public abstract partial class ThermobathSystem : EntitySystem
             _ => ent.Comp.Setpoint
         };
 
-        if (ent.Comp.Mode == mode && MathHelper.CloseTo(ent.Comp.Setpoint, setpoint))
+        if (ent.Comp.TemperatureMode == mode && MathHelper.CloseTo(ent.Comp.Setpoint, setpoint))
             return;
 
         ent.Comp.Setpoint = setpoint;
-        ent.Comp.Mode = mode;
+        ent.Comp.TemperatureMode = mode;
         Dirty(ent);
 
         OnControlChanged((ent.Owner, ent.Comp));

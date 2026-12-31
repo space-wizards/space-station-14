@@ -18,7 +18,7 @@ public sealed partial class ThermobathComponent : Component
     /// Selects a temperature preset or manual setpoint control.
     /// </summary>
     [DataField, AutoNetworkedField]
-    public ThermobathMode Mode = ThermobathMode.Manual;
+    public ThermobathMode TemperatureMode = ThermobathMode.Manual;
 
     /// <summary>
     /// Target temperature in kelvin.

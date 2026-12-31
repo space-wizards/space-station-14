@@ -13,26 +13,28 @@ public sealed partial class ClientThermobathSystem : ThermobathSystem
     [Dependency] private SharedSolutionContainerSystem _solutionContainer = default!;
     [Dependency] private SharedUserInterfaceSystem _ui = default!;
 
-    [Dependency] private EntityQuery<ThermobathComponent> _thermobathQuery;
-
+    /// <summary> Updates UI of device if it is open. </summary>
     [SubscribeLocalEvent]
     private void OnThermoregulatorState(Entity<ThermoregulatorComponent> ent, ref AfterAutoHandleStateEvent args)
     {
         TryUpdateUi(ent);
     }
 
+    /// <summary> Updates UI of device if it is open. </summary>
     [SubscribeLocalEvent]
     private void OnPowerState(Entity<PowerStateComponent> ent, ref AfterAutoHandleStateEvent args)
     {
         TryUpdateUi(ent);
     }
 
+    /// <summary> Updates UI of device if it is open. </summary>
     [SubscribeLocalEvent]
     private void OnThermobathState(Entity<ThermobathComponent> ent, ref AfterAutoHandleStateEvent args)
     {
         UpdateUi(ent);
     }
 
+    /// <summary> Updates UI of device if it is open and beaker is inside. </summary>
     [SubscribeLocalEvent]
     private void OnSolutionChanged(Entity<SolutionComponent> ent, ref SolutionChangedEvent args)
     {
@@ -44,15 +46,16 @@ public sealed partial class ClientThermobathSystem : ThermobathSystem
         }
     }
 
-    private void TryUpdateUi(EntityUid uid)
-    {
-        if (_thermobathQuery.TryComp(uid, out var thermobath))
-            UpdateUi((uid, thermobath));
-    }
-
+    /// <inheritdoc/>
     protected override void UpdateUi(Entity<ThermobathComponent> ent)
     {
         if (_ui.TryGetOpenUi(ent.Owner, ThermobathUiKey.Key, out var bui))
             bui.Update();
+    }
+
+    private void TryUpdateUi(EntityUid uid)
+    {
+        if (ThermobathQuery.TryComp(uid, out var thermobath))
+            UpdateUi((uid, thermobath));
     }
 }

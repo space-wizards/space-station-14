@@ -4,10 +4,23 @@ using Robust.Shared.Timing;
 
 namespace Content.Server.Temperature.Systems;
 
+/// <summary>
+/// Handles simple device that regulates temperature by heating or cooling itself to a target temperature.
+/// </summary>
 public sealed partial class ThermoregulatorSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
 
+    [Dependency] private EntityQuery<ThermoregulatorComponent> _thermoregulatorQuery;
+
+    /// <summary> Primes up internal update timer. </summary>
+    [SubscribeLocalEvent]
+    private void OnMapInit(Entity<ThermoregulatorComponent> ent, ref MapInitEvent args)
+    {
+        ent.Comp.NextUpdate = _timing.CurTime + ent.Comp.UpdateInterval;
+    }
+
+    /// <inheritdoc/>>
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
@@ -20,13 +33,41 @@ public sealed partial class ThermoregulatorSystem : EntitySystem
                 continue;
 
             UpdateThermoregulator((uid, comp));
+            comp.NextUpdate += comp.UpdateInterval;
         }
     }
 
-    [SubscribeLocalEvent]
-    private void OnMapInit(Entity<ThermoregulatorComponent> ent, ref MapInitEvent args)
+    /// <summary>
+    /// Conducts heat between the thermoregulator and another heat container.
+    /// </summary>
+    public void ConductHeatWith(
+        Entity<ThermoregulatorComponent?> ent,
+        ref HeatContainer otherHeatContainer
+    )
     {
-        ent.Comp.NextUpdate = _timing.CurTime + ent.Comp.UpdateInterval;
+        if (!_thermoregulatorQuery.Resolve(ent, ref ent.Comp))
+            return;
+
+        HeatContainerHelpers.ConductHeat(
+            ref ent.Comp,
+            ref otherHeatContainer,
+            (float) ent.Comp.UpdateInterval.TotalSeconds,
+            ent.Comp.ThermalConductance
+        );
+    }
+
+    /// <summary>
+    /// Recalculates the active mode after the target or energy limits change.
+    /// </summary>
+    public void RefreshActiveMode(Entity<ThermoregulatorComponent?> ent)
+    {
+        if (!_thermoregulatorQuery.Resolve(ent, ref ent.Comp))
+            return;
+
+        var regulator = (ent.Owner, ent.Comp);
+        var currentControls = GetControl(regulator);
+        var targetMode = GetActiveMode(ent.Comp, currentControls);
+        SetActiveMode(regulator, targetMode);
     }
 
     private void UpdateThermoregulator(Entity<ThermoregulatorComponent> ent)
@@ -37,34 +78,16 @@ public sealed partial class ThermoregulatorSystem : EntitySystem
         RaiseLocalEvent(ent, ref ev);
 
         var control = GetControl(ent);
-        SetActiveMode(ent, GetActiveMode(ent.Comp, control));
+        var targetMode = GetActiveMode(ent.Comp, control);
+        SetActiveMode(ent, targetMode);
 
         var energyToSetpoint = HeatContainerHelpers.ConductHeatToTempQuery(ref ent.Comp, control.TargetTemperature);
         var energy = Math.Clamp(energyToSetpoint, control.MinEnergy, control.MaxEnergy);
 
         HeatContainerHelpers.AddHeat(ref ent.Comp, energy);
 
-        ent.Comp.NextUpdate += ent.Comp.UpdateInterval;
-
         if (!MathHelper.CloseTo(originalTemperature, ent.Comp.Temperature))
             Dirty(ent);
-    }
-
-    private static ThermoregulatorActiveMode GetActiveMode(
-        ThermoregulatorComponent comp,
-        ThermoregulatorControlEvent control)
-    {
-        var difference = control.TargetTemperature - comp.Temperature;
-        var heatingThreshold = comp.ActiveMode == ThermoregulatorActiveMode.Heating ? 0f : comp.TemperatureTolerance;
-        var coolingThreshold = comp.ActiveMode == ThermoregulatorActiveMode.Cooling ? 0f : comp.TemperatureTolerance;
-
-        if (control.MaxEnergy > 0f && difference > heatingThreshold)
-            return ThermoregulatorActiveMode.Heating;
-
-        if (control.MinEnergy < 0f && -difference > coolingThreshold)
-            return ThermoregulatorActiveMode.Cooling;
-
-        return ThermoregulatorActiveMode.Idle;
     }
 
     private void SetActiveMode(Entity<ThermoregulatorComponent> ent, ThermoregulatorActiveMode mode)
@@ -86,33 +109,22 @@ public sealed partial class ThermoregulatorSystem : EntitySystem
         return control;
     }
 
-    /// <summary>
-    /// Recalculates the active mode after the target or energy limits change.
-    /// </summary>
-    public void RefreshActiveMode(Entity<ThermoregulatorComponent?> ent)
+    private static ThermoregulatorActiveMode GetActiveMode(
+        ThermoregulatorComponent comp,
+        ThermoregulatorControlEvent control
+    )
     {
-        if (!Resolve(ent, ref ent.Comp))
-            return;
+        var difference = control.TargetTemperature - comp.Temperature;
+        var heatingThreshold = comp.ActiveMode == ThermoregulatorActiveMode.Heating ? 0f : comp.TemperatureTolerance;
+        var coolingThreshold = comp.ActiveMode == ThermoregulatorActiveMode.Cooling ? 0f : comp.TemperatureTolerance;
 
-        var regulator = (ent.Owner, ent.Comp);
-        SetActiveMode(regulator, GetActiveMode(ent.Comp, GetControl(regulator)));
-    }
+        if (control.MaxEnergy > 0f && difference > heatingThreshold)
+            return ThermoregulatorActiveMode.Heating;
 
-    /// <summary>
-    /// Conducts heat between the thermoregulator and another heat container.
-    /// </summary>
-    public void ConductHeatWith(
-        Entity<ThermoregulatorComponent?> ent,
-        ref HeatContainer otherHeatContainer)
-    {
-        if (!Resolve(ent, ref ent.Comp))
-            return;
+        if (control.MinEnergy < 0f && -difference > coolingThreshold)
+            return ThermoregulatorActiveMode.Cooling;
 
-        HeatContainerHelpers.ConductHeat(
-            ref ent.Comp,
-            ref otherHeatContainer,
-            (float) ent.Comp.UpdateInterval.TotalSeconds,
-            ent.Comp.ThermalConductance);
+        return ThermoregulatorActiveMode.Idle;
     }
 }
 
