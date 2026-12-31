@@ -374,6 +374,9 @@ public sealed partial class BloodstreamSystem : EntitySystem
             }
         }
 
+        _solutionContainer.UpdateChemicals(ent.Comp.BloodSolution.Value);
+
+
         return true;
     }
 
