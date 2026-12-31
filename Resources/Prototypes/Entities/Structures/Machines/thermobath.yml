@@ -51,8 +51,6 @@
       - !type:EmptyContainersBehaviour
         containers:
         - beakerSlot
-      - !type:ChangeConstructionNodeBehavior
-        node: machineFrame
   - type: ApcPowerReceiver
     powerLoad: 5
   - type: PowerState
