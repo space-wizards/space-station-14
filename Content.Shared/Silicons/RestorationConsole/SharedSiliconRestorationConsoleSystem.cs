@@ -337,16 +337,20 @@ public abstract partial class SharedSiliconRestorationConsoleSystem : EntitySyst
                 case SiliconRestorationConsoleAction.Repair:
                     _mobState.ChangeMobState(ent.Comp.ActionTarget.Value, MobState.Alive);
                     break;
+
                 case SiliconRestorationConsoleAction.Purge:
                     if (!TryGetStationAiHolder(ent, out var holder))
                         break;
 
-                    _container.RemoveEntity(holder.Value, ent.Comp.ActionTarget.Value, force: true);
-                    QueueDel(ent.Comp.ActionTarget);
+                    var target = ent.Comp.ActionTarget.Value;
+                    _container.RemoveEntity(holder.Value, target, force: true);
+
+                    QueueDel(target);
 
                     ent.Comp.ActionTarget = null;
                     Dirty(ent);
                     break;
+
                 case SiliconRestorationConsoleAction.LawReset:
                     if (!TryComp<SiliconLawProviderComponent>(ent.Comp.ActionTarget, out var provider))
                         break;
