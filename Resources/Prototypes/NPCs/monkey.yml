@@ -18,7 +18,7 @@
         value: 0.98
     - !type:HTNPrimitiveTask
       operator: !type:MoveToOperator
-      pathfindInPlanning: false
+        pathfindInPlanning: false
     - !type:HTNPrimitiveTask
       operator: !type:StripItemOperator
 
