@@ -142,6 +142,7 @@ public sealed partial class MeleeWeaponComponent : Component
     /// </summary>
     [DataField, AutoNetworkedField]
     public bool ForceAnimationSprite;
+    
     /// <summary>
     /// How far away from the player the animation should be played.
     /// We don't connect it with attack range, because different weapons have different sprites,
