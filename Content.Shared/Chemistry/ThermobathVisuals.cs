@@ -1,3 +1,4 @@
+using JetBrains.Annotations;
 using Robust.Shared.Serialization;
 
 namespace Content.Shared.Chemistry;
@@ -19,6 +20,7 @@ public enum ThermobathLidState : byte
     Cooling
 }
 
+[UsedImplicitly]
 public enum ThermobathVisualLayers : byte
 {
     Activity,
