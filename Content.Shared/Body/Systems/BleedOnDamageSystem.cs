@@ -179,6 +179,8 @@ public sealed partial class BleedOnDamageSystem : DamageModelSystemBase<BleedOnD
 
         var cloneComp = EnsureComp<BleedOnDamageComponent>(args.CloneUid);
         cloneComp.BleedReductionAmount = source.Comp.BleedReductionAmount;
+        cloneComp.DamageContainer = source.Comp.DamageContainer;
+        cloneComp.DamageBleedModifiers = source.Comp.DamageBleedModifiers;
         cloneComp.BloodlossDamage = source.Comp.BloodlossDamage;
         cloneComp.BloodlossHealDamage = source.Comp.BloodlossHealDamage;
         cloneComp.BloodlossThreshold = source.Comp.BloodlossThreshold;

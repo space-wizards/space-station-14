@@ -49,7 +49,7 @@ public sealed partial class BloodstreamSystem : EntitySystem
             if (curTime < bloodstream.NextUpdate)
                 continue;
 
-            bloodstream.NextUpdate = curTime + bloodstream.AdjustedUpdateInterval;
+            bloodstream.NextUpdate += bloodstream.AdjustedUpdateInterval;
             DirtyField(uid, bloodstream, nameof(BloodstreamComponent.NextUpdate)); // needs to be dirtied on the client so it can be rerolled during prediction
 
             if (!_solutionContainer.ResolveSolution(uid, bloodstream.BloodSolutionName, ref bloodstream.BloodSolution))
@@ -444,7 +444,7 @@ public sealed partial class BloodstreamSystem : EntitySystem
                 _alertsSystem.GetSeverityRange(ent.Comp.BleedingAlert))
                 + _alertsSystem.GetMinSeverity(ent.Comp.BleedingAlert));
 
-        if (severity == 0)
+        if (ent.Comp.BleedAmount == 0)
             _alertsSystem.ClearAlert(ent.Owner, ent.Comp.BleedingAlert);
         else
             _alertsSystem.ShowAlert(ent.Owner, ent.Comp.BleedingAlert, severity);
