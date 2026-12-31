@@ -8,12 +8,14 @@ namespace Content.Server.NPC.Systems;
 /// Makes an NPC stop and instantly replan into default behavior (usually idle walk)
 /// when someone tries to strip an item from its hands or inventory.
 /// </summary>
-public sealed partial class NPCStripReactionSystem : EntitySystem
+public sealed partial class NpcStripReactionSystem : EntitySystem
 {
     [Dependency] private NPCPointCommandSystem _pointCommand = default!;
 
     [SubscribeLocalEvent]
-    private void OnStripItemAttemptedEvent(EntityUid uid, StrippableComponent component, ref StripItemAttemptedEvent args)
+    private void OnStripItemAttemptedEvent(EntityUid uid,
+        StrippableComponent component,
+        ref StripItemAttemptedEvent args)
     {
         if (!HasComp<ActiveNPCComponent>(uid))
             return;

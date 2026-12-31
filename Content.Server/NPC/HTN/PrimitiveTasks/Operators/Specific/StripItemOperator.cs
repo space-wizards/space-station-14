@@ -54,7 +54,7 @@ public sealed partial class StripItemOperator : HTNOperator
         // Handle an ongoing strip DoAfter.
         if (blackboard.TryGetValue<DoAfterId>(CurrentDoAfter, out var doAfterId, _entManager))
         {
-            var status = _doAfterSystem.GetStatus(doAfterId, null);
+            var status = _doAfterSystem.GetStatus(doAfterId);
             return status switch
             {
                 DoAfterStatus.Running => HTNOperatorStatus.Continuing,
@@ -72,7 +72,7 @@ public sealed partial class StripItemOperator : HTNOperator
 
         if (_entManager.Deleted(target)
             || !_entManager.HasComponent<TransformComponent>(target)
-            || !_interactionSystem.InRangeUnobstructed(owner, target, SharedInteractionSystem.InteractionRange))
+            || !_interactionSystem.InRangeUnobstructed(owner, target))
         {
             return HTNOperatorStatus.Failed;
         }

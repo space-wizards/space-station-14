@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Content.Server.NPC.Pathfinding;
@@ -70,20 +71,14 @@ public sealed partial class PickStripTargetOperator : HTNOperator
         if (!blackboard.TryGetValue<float>(RangeKey, out var range, _entManager))
             return (false, null);
 
-        foreach (var target in _lookup.GetEntitiesInRange(owner, range, LookupFlags.Uncontained & ~LookupFlags.Sensors))
+        foreach (var target in (from target in
+                         _lookup.GetEntitiesInRange(owner, range, LookupFlags.Uncontained & ~LookupFlags.Sensors)
+                     where target != owner
+                     where _mobState.IsAlive(target)
+                     where _entManager.HasComponent<StrippableComponent>(target)
+                     where !_npcFaction.IsEntityFriendly(owner, target)
+                     select target))
         {
-            if (target == owner)
-                continue;
-
-            if (!_mobState.IsAlive(target))
-                continue;
-
-            if (!_entManager.HasComponent<StrippableComponent>(target))
-                continue;
-
-            if (_npcFaction.IsEntityFriendly(owner, target))
-                continue;
-
             if (!TryFindStealable(owner, target, out var slot, out var isHand))
                 continue;
 
@@ -163,9 +158,6 @@ public sealed partial class PickStripTargetOperator : HTNOperator
                 continue;
 
             if (!_container.CanRemove(item, containerSlot))
-                continue;
-
-            if (!_strippable.CanStripRemoveInventory(user, target, item, containerSlot.ID, popup: false))
                 continue;
 
             slot = containerSlot.ID;

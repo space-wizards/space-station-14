@@ -1,15 +1,13 @@
 using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
+using JetBrains.Annotations;
 
 namespace Content.Server.NPC.HTN.Preconditions;
 
 /// <summary>
 /// Returns true if the NPC has at least one empty hand.
 /// </summary>
-/// <remarks>
-/// Gates actions that put an item into a hand, like picking items up or stripping items from
-/// other mobs.
-/// </remarks>
+[UsedImplicitly]
 public sealed partial class HasFreeHandPrecondition : HTNPrecondition
 {
     [Dependency] private IEntityManager _entManager = default!;
