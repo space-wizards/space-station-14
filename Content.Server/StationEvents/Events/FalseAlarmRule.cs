@@ -41,15 +41,14 @@ public sealed partial class FalseAlarmRule : StationEventSystem<FalseAlarmRuleCo
 
         if (!TryComp<StationEventComponent>(ent, out var stationEvent))
         {
-            base.Added(ent, ref args);
+            ForceEndSelf((ent.Owner, ent.Comp2));
             return;
         }
 
         if (candidatesList.Count <= 0)
         {
             stationEvent.EndAnnouncement = null;
-            stationEvent.Duration = TimeSpan.FromSeconds(1);
-            base.Added(ent, ref args);
+            ForceEndSelf((ent.Owner, ent.Comp2));
             return;
         }
 
