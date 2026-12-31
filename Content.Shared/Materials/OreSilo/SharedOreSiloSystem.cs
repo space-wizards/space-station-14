@@ -1,5 +1,6 @@
 using Content.Shared.Power.EntitySystems;
 using JetBrains.Annotations;
+using Robust.Shared.GameStates;
 using Robust.Shared.Utility;
 
 namespace Content.Shared.Materials.OreSilo;
@@ -8,6 +9,7 @@ public abstract partial class SharedOreSiloSystem : EntitySystem
 {
     [Dependency] private SharedMaterialStorageSystem _materialStorage = default!;
     [Dependency] private SharedPowerReceiverSystem _powerReceiver = default!;
+    [Dependency] private SharedPvsOverrideSystem _pvsOverride = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
 
     [Dependency] private EntityQuery<OreSiloClientComponent> _clientQuery = default!;
@@ -15,6 +17,7 @@ public abstract partial class SharedOreSiloSystem : EntitySystem
     /// <inheritdoc/>
     public override void Initialize()
     {
+        SubscribeLocalEvent<OreSiloComponent, ComponentStartup>(OnSiloStartup);
         SubscribeLocalEvent<OreSiloComponent, ToggleOreSiloClientMessage>(OnToggleOreSiloClient);
         SubscribeLocalEvent<OreSiloComponent, ComponentShutdown>(OnSiloShutdown);
         Subs.BuiEvents<OreSiloComponent>(OreSiloUiKey.Key,
@@ -23,10 +26,24 @@ public abstract partial class SharedOreSiloSystem : EntitySystem
             subs.Event<BoundUIOpenedEvent>(OnBoundUIOpened);
         });
 
-
+        SubscribeLocalEvent<OreSiloClientComponent, ComponentStartup>(OnClientStartup);
         SubscribeLocalEvent<OreSiloClientComponent, GetStoredMaterialsEvent>(OnGetStoredMaterials);
         SubscribeLocalEvent<OreSiloClientComponent, ConsumeStoredMaterialsEvent>(OnConsumeStoredMaterials);
         SubscribeLocalEvent<OreSiloClientComponent, ComponentShutdown>(OnClientShutdown);
+    }
+
+    private void OnSiloStartup(Entity<OreSiloComponent> ent, ref ComponentStartup args)
+    {
+        foreach (var client in ent.Comp.Clients)
+        {
+            _pvsOverride.AddEntityOverride(ent, client);
+        }
+    }
+
+    private void OnClientStartup(Entity<OreSiloClientComponent> ent, ref ComponentStartup args)
+    {
+        if (ent.Comp.Silo is { } silo)
+            _pvsOverride.AddEntityOverride(silo, ent);
     }
 
     private void OnToggleOreSiloClient(Entity<OreSiloComponent> ent, ref ToggleOreSiloClientMessage args)
@@ -42,6 +59,7 @@ public abstract partial class SharedOreSiloSystem : EntitySystem
             Dirty(client, clientComp);
             ent.Comp.Clients.Remove(client);
             Dirty(ent);
+            _pvsOverride.RemoveEntityOverride(ent, client);
 
             UpdateOreSiloUi(ent);
         }
@@ -63,6 +81,7 @@ public abstract partial class SharedOreSiloSystem : EntitySystem
             Dirty(ent);
             clientComp.Silo = ent;
             Dirty(client, clientComp);
+            _pvsOverride.AddEntityOverride(ent, client);
 
             UpdateOreSiloUi(ent);
         }
@@ -77,6 +96,8 @@ public abstract partial class SharedOreSiloSystem : EntitySystem
     {
         foreach (var client in ent.Comp.Clients)
         {
+            _pvsOverride.RemoveEntityOverride(ent, client);
+
             if (!_clientQuery.TryComp(client, out var comp))
                 continue;
 
@@ -135,6 +156,9 @@ public abstract partial class SharedOreSiloSystem : EntitySystem
 
     private void OnClientShutdown(Entity<OreSiloClientComponent> ent, ref ComponentShutdown args)
     {
+        if (ent.Comp.Silo is { } siloUid)
+            _pvsOverride.RemoveEntityOverride(siloUid, ent);
+
         if (!TryComp<OreSiloComponent>(ent.Comp.Silo, out var silo))
             return;
 
