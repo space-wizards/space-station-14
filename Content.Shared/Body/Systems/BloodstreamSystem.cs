@@ -49,21 +49,26 @@ public sealed partial class BloodstreamSystem : EntitySystem
             if (curTime < bloodstream.NextUpdate)
                 continue;
 
-            bloodstream.NextUpdate += bloodstream.AdjustedUpdateInterval;
+            bloodstream.NextUpdate = curTime + bloodstream.AdjustedUpdateInterval;
             DirtyField(uid, bloodstream, nameof(BloodstreamComponent.NextUpdate)); // needs to be dirtied on the client so it can be rerolled during prediction
 
             if (!_solutionContainer.ResolveSolution(uid, bloodstream.BloodSolutionName, ref bloodstream.BloodSolution))
                 continue;
 
-            TickBleed((uid, bloodstream));
+            // Blood level regulation. Must be alive.
+            if (!_mobStateSystem.IsDead(uid))
+            {
+                TryRegulateBloodLevel(uid, bloodstream.BloodRefreshAmount);
 
-            if (_mobStateSystem.IsDead(uid))
-                continue;
+                TickBleed((uid, bloodstream));
 
-            TryRegulateBloodLevel(uid, bloodstream.BloodRefreshAmount);
-
-            var ev = new TickBleedDamage();
-            RaiseLocalEvent(uid, ref ev);
+                var ev = new TickBleedDamage();
+                RaiseLocalEvent(uid, ref ev);
+            }
+            else
+            {
+                TickBleed((uid, bloodstream));
+            }
         }
     }
 
