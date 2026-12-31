@@ -31,13 +31,7 @@
                     <Label Text="{Loc 'microwave-menu-cook-time'}" StyleClasses="LabelHeading"
                            HorizontalAlignment="Center" Margin="10 2" />
                 </controls:StripeBack>
-                <PanelContainer Margin="0 0 0 5">
-                    <PanelContainer.PanelOverride>
-                        <gfx:StyleBoxFlat
-                            BackgroundColor="#0B0B0D"
-                            BorderColor="#25252A"
-                            BorderThickness="2" />
-                    </PanelContainer.PanelOverride>
+                <PanelContainer StyleClasses="PanelInsetDeep" Margin="0 0 0 5">
                     <controls:SegmentDisplay
                         Name="TimerDisplay"
                         InactiveText="88:88"
