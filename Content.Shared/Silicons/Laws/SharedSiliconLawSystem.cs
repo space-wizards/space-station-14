@@ -57,7 +57,7 @@ public abstract partial class SharedSiliconLawSystem : EntitySystem
 
     private void OnLawBoundStartup(Entity<SiliconLawBoundComponent> ent, ref ComponentStartup args)
     {
-        if (ent.Comp.FetchOnInit)
+        if (ent.Comp.FetchOnInit && LifeStage(ent.Owner) >= EntityLifeStage.MapInitialized)
             FetchLawset(ent.AsNullable());
     }
 
