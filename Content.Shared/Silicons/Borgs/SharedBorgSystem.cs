@@ -46,7 +46,6 @@ public abstract partial class SharedBorgSystem : EntitySystem
     [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private ItemSlotsSystem _itemSlots = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
-    [Dependency] private SharedRoleSystem _roles = default!;
     [Dependency] private SharedMindSystem _mind = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -67,7 +66,7 @@ public abstract partial class SharedBorgSystem : EntitySystem
     [Dependency] private SharedAccessSystem _access = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
-    [Dependency] private readonly SharedSiliconLawSystem _siliconLaw = default!;
+    [Dependency] private SharedSiliconLawSystem _siliconLaw = default!;
 
     /// <inheritdoc/>
     public override void Initialize()

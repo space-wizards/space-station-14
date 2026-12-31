@@ -52,7 +52,6 @@
       - XenoborgModuleAdvancedTool
       - XenoborgModuleConstruction
       - XenoborgModuleAccessBreaker
-      - XenoborgModuleFireExtinguisher
   - type: ShowElectrocutionHUD
   - type: ShowHealthBars
     damageContainers:

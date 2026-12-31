@@ -10,11 +10,11 @@ namespace Content.Server.Silicons.RestorationConsole;
 
 public sealed partial class SiliconRestorationConsoleSystem : SharedSiliconRestorationConsoleSystem
 {
-    [Dependency] private readonly EuiManager _eui = default!;
-    [Dependency] private readonly IPlayerManager _player = default!;
-    [Dependency] private readonly MindSystem _mind = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
+    [Dependency] private EuiManager _eui = default!;
+    [Dependency] private IPlayerManager _player = default!;
+    [Dependency] private MindSystem _mind = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
 
     public override void FinalizeAction(Entity<Shared.Silicons.RestorationConsole.SiliconRestorationConsoleComponent> ent)
     {
