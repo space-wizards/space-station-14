@@ -39,9 +39,16 @@ public sealed partial class FalseAlarmRule : StationEventSystem<FalseAlarmRuleCo
                 candidatesList.RemoveAll(p => p.Key.HasComp<VentHordeRuleComponent>(_componentFactory));
         }
 
-        if (candidatesList.Count <= 0
-            || !TryComp<StationEventComponent>(ent, out var stationEvent))
+        if (!TryComp<StationEventComponent>(ent, out var stationEvent))
         {
+            base.Added(ent, ref args);
+            return;
+        }
+
+        if (candidatesList.Count <= 0)
+        {
+            stationEvent.EndAnnouncement = null;
+            stationEvent.Duration = TimeSpan.FromSeconds(1);
             base.Added(ent, ref args);
             return;
         }

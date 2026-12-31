@@ -376,7 +376,10 @@
   components:
   - type: StationEvent
     weight: 6
-    duration: 1
+    duration: 180
+    endAnnouncement: station-event-false-alarm-end-announcement
+    endAudio:
+      path: /Audio/Announcements/attention.ogg
     minimumPlayers: 15
   - type: FalseAlarmRule
     whitelist:
