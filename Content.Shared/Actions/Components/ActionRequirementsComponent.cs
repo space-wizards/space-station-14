@@ -2,7 +2,6 @@ using Content.Shared.EntityConditions;
 using Content.Shared.EntityEffects;
 using Content.Shared.Popups;
 using Robust.Shared.GameStates;
-using Robust.Shared.Serialization;
 
 namespace Content.Shared.Actions.Components;
 
@@ -76,7 +75,7 @@ public enum ActionRequirementTarget : byte
 /// <summary>
 /// An <see cref="EntityCondition"/> paired with the popup shown to the performer if it fails.
 /// </summary>
-[DataDefinition, Serializable, NetSerializable]
+[DataDefinition]
 public sealed partial class ActionRequirementCondition
 {
     /// <summary>

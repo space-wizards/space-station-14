@@ -20,7 +20,6 @@ public struct ChatRecord(string userName, NetUserId userId, IChatEvent storedEve
 /// Notifies that a chat message has been created.
 /// </summary>
 /// <param name="ev"></param>
-[Serializable, NetSerializable]
 public sealed class MessageCreatedEvent(IChatEvent ev) : EntityEventArgs
 {
     public IChatEvent Event = ev;
