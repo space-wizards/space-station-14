@@ -210,6 +210,8 @@
         tableId: AllToyWeaponsTable
       - id: EnergySword # ~1/1001
         weight: 0.001
+      - id: HolyHonkGrenade
+        weight: 0.001
     - !type:GroupSelector # Rarer clown tools
       children:
       - !type:NestedSelector
@@ -223,6 +225,7 @@
         weight: 0.75
       - id: CrazyGlue
       - id: CrazyLube
+      - id: JonkBotEgg
       - !type:NestedSelector
         tableId: RandomBikeHornTable
         weight: 0.75
