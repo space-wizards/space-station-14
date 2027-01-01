@@ -5,6 +5,7 @@ using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Cloning;
 using Content.Shared.Examine;
 using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Labels.Components;
 using Content.Shared.Random;
 using JetBrains.Annotations;
 using Robust.Shared.Map;
@@ -174,6 +175,8 @@ public sealed partial class BotanySystem : EntitySystem
         var name = Loc.GetString(plantData.Name);
         var noun = Loc.GetString(plantData.Noun);
         _metaData.SetEntityName(seedItem, Loc.GetString("botany-seed-packet-name", ("seedName", name), ("seedNoun", noun)));
+        if (TryComp<LabelComponent>(snapshot, out var label))
+            CopyComp(snapshot.Value, seedItem, label);
 
         _hands.TryPickupAnyHand(user, seedItem);
         return seedItem;
