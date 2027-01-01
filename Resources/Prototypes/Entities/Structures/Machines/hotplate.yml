@@ -1,0 +1,72 @@
+- type: entity
+  parent: [ BaseMachinePowered, SmallConstructibleMachine, BaseSmallConstructibleMachineDestructible ]
+  id: ChemistryHotplate
+  name: hotplate
+  description: "The descendent of the microwaves, our newest invention in beaker heating technology: the hotplate!"
+  components:
+  - type: Sprite
+    sprite: Structures/Machines/hotplate.rsi
+    drawdepth: SmallObjects
+    snapCardinals: true
+    layers:
+    - state: icon
+    - state: on
+      map: ["enum.ThermobathVisualLayers.Activity"]
+      shader: unshaded
+    - state: beaker
+      map: [ "enum.ThermobathVisualLayers.Beaker" ]
+      visible: false
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 100
+      behaviors:
+      - !type:EmptyContainersBehaviour
+        containers:
+        - beakerSlot
+  - type: Thermobath
+    heatingPower: 400
+    coolingPower: 0
+    maxTemperature: 550
+    minTemperature: 293.15
+  - type: Thermoregulator
+    heatCapacity: 100
+  - type: ApcPowerReceiver
+    powerLoad: 5
+  - type: PowerState
+    idlePowerDraw: 5
+    workingPowerDraw: 300
+    workingState: on
+    underpoweredState: off
+  - type: ContainerContainer
+    containers:
+      beakerSlot: !type:ContainerSlot
+      machine_board: !type:Container
+      machine_parts: !type:Container
+  - type: ItemSlots
+    slots:
+      beakerSlot:
+        whitelist:
+          components:
+          - FitsInDispenser
+  - type: ActivatableUI
+    key: enum.HotplateUiKey.Key
+    singleUser: true
+    requiresComplex: true
+  - type: UserInterface
+    interfaces:
+      enum.HotplateUiKey.Key:
+        type: HotplateBoundUserInterface
+  - type: Machine
+    board: HotplateMachineCircuitboard
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.ThermobathVisuals.ActiveMode:
+        enum.ThermobathVisualLayers.Activity:
+          False: { visible: false }
+          True: { visible: true }
+      enum.ThermobathVisuals.HasBeaker:
+        enum.ThermobathVisualLayers.Beaker:
+          True: { visible: true }
+          False: { visible: false }

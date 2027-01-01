@@ -95,9 +95,3 @@ public enum ThermobathMode : byte
     Manual = 1,
     Max = 2
 }
-
-[Serializable, NetSerializable]
-public enum ThermobathUiKey : byte
-{
-    Key
-}

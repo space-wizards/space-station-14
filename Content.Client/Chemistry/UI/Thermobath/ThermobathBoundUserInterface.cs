@@ -3,6 +3,7 @@ using Content.Shared.Chemistry.Components;
 using Content.Shared.Power.EntitySystems;
 using JetBrains.Annotations;
 using Robust.Client.UserInterface;
+using Robust.Shared.Serialization;
 
 namespace Content.Client.Chemistry.UI.Thermobath;
 
@@ -34,4 +35,10 @@ public sealed partial class ThermobathBoundUserInterface(EntityUid owner, Enum u
 
         _window.Update(Owner);
     }
+}
+
+[Serializable, NetSerializable]
+public enum ThermobathUiKey : byte
+{
+    Key
 }

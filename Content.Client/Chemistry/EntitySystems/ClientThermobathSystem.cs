@@ -1,3 +1,5 @@
+using Content.Client.Chemistry.UI.Hotplate;
+using Content.Client.Chemistry.UI.Thermobath;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Power.Components;
@@ -49,8 +51,11 @@ public sealed partial class ClientThermobathSystem : ThermobathSystem
     /// <inheritdoc/>
     protected override void UpdateUi(Entity<ThermobathComponent> ent)
     {
-        if (_ui.TryGetOpenUi(ent.Owner, ThermobathUiKey.Key, out var bui))
-            bui.Update();
+        if (_ui.TryGetOpenUi(ent.Owner, ThermobathUiKey.Key, out var thermobathBui))
+            thermobathBui.Update();
+
+        if (_ui.TryGetOpenUi(ent.Owner, HotplateUiKey.Key, out var hotplateBui))
+            hotplateBui.Update();
     }
 
     private void TryUpdateUi(EntityUid uid)
