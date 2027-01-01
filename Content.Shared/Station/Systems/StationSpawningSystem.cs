@@ -74,6 +74,9 @@ public sealed partial class StationSpawningSystem : EntitySystem
         }
 
         EquipRoleName(entity, loadout, roleProto);
+
+        if (TryComp(entity, out MetaDataComponent? metaData))
+            SetPdaAndIdCardData(entity, metaData.EntityName, null, null);        
     }
 
     /// <summary>
@@ -265,7 +268,7 @@ public sealed partial class StationSpawningSystem : EntitySystem
     [PublicAPI]
     public void SetPdaAndIdCardData(EntityUid entity,
         string characterName,
-        JobPrototype jobPrototype,
+        JobPrototype? jobPrototype,
         EntityUid? station)
     {
         if (!_inventory.TryGetSlotEntity(entity, "id", out var idUid))
@@ -279,19 +282,23 @@ public sealed partial class StationSpawningSystem : EntitySystem
             return;
 
         _cardSystem.TryChangeFullName(cardId, characterName, card);
-        _cardSystem.TryChangeJobTitle(cardId, jobPrototype.LocalizedName, card);
 
-        if (ProtoMan.Resolve(jobPrototype.Icon, out var jobIcon))
-            _cardSystem.TryChangeJobIcon(cardId, jobIcon, card);
-
-        var extendedAccess = false;
-        if (station != null)
+        if (jobPrototype != null)
         {
-            var data = Comp<StationJobsComponent>(station.Value);
-            extendedAccess = data.ExtendedAccess;
-        }
+            _cardSystem.TryChangeJobTitle(cardId, jobPrototype.LocalizedName, card);
 
-        _accessSystem.SetAccessToJob(cardId, jobPrototype, extendedAccess);
+            if (ProtoMan.Resolve(jobPrototype.Icon, out var jobIcon))
+                _cardSystem.TryChangeJobIcon(cardId, jobIcon, card);
+
+            var extendedAccess = false;
+            if (station != null)
+            {
+                var data = Comp<StationJobsComponent>(station.Value);
+                extendedAccess = data.ExtendedAccess;
+            }
+
+            _accessSystem.SetAccessToJob(cardId, jobPrototype, extendedAccess);
+        }
 
         if (pdaComponent != null)
             _pdaSystem.SetOwner(idUid.Value, pdaComponent, entity, characterName);
