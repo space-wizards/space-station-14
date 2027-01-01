@@ -4,6 +4,7 @@ using Content.Client.UserInterface.Controls;
 using Content.Shared.Atmos.Components;
 using Content.Shared.Botany;
 using Content.Shared.Botany.Components;
+using Content.Shared.Botany.Items.Components;
 using Content.Shared.Botany.Systems;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.IdentityManagement;
@@ -50,8 +51,9 @@ public sealed partial class PlantAnalyzerWindow : FancyWindow
         PlantSprite.SetEntity(target.Value);
 
         var name = Identity.Name(target.Value, _entityManager);
-        if (plantEntity != target && _entityManager.GetComponentOrNull<LabelComponent>(plantEntity)?.CurrentLabel is { } label)
-            name += "(" + label + ")";
+        if (_entityManager.HasComponent<ProduceComponent>(target.Value)
+            && _entityManager.GetComponentOrNull<LabelComponent>(plantEntity)?.CurrentLabel is { } label)
+            name += " (" + label + ")";
 
         PlantName.SetMessage(name);
         UpdateWarnings(plantEntity, plant);
