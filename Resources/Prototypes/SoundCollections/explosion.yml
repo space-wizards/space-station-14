@@ -6,7 +6,6 @@
   - /Audio/Effects/explosion3.ogg
   - /Audio/Effects/explosion4.ogg
   - /Audio/Effects/explosion5.ogg
-  - /Audio/Effects/explosion6.ogg
 
 - type: soundCollection
   id: ExplosionSmall

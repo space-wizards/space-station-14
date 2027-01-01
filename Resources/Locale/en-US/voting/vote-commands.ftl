@@ -27,6 +27,7 @@ cmd-vote-on-execute-error-invalid-vote-id = Invalid vote ID
 cmd-vote-on-execute-error-invalid-vote-options = Invalid vote options
 cmd-vote-on-execute-error-invalid-vote = Invalid vote
 cmd-vote-on-execute-error-invalid-option = Invalid option
+cmd-vote-on-execute-error-ineligible = You are not eligible to vote in this vote
 
 ## 'listvotes' command
 

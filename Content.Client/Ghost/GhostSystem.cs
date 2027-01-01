@@ -152,9 +152,6 @@ namespace Content.Client.Ghost
 
             if (CheckCanChatWarp(ent, args.Target)) //tag is used on any ghost that shouldn't be teleported to
                 args.Handled = true;
-
-            if (!args.Pure)
-                RaiseNetworkEvent(new GhostChatWarpRequest(GetNetEntity(args.Target)));
         }
 
         [SubscribeNetworkEvent]

@@ -75,7 +75,7 @@ public sealed partial class CargoSystem
             || !TryGetOrderDatabase(station, out var orderDatabase))
             return;
 
-        RemoveOrder(station.Value, args.OrderId, orderDatabase);
+        RemoveOrder(station.Value, args.OrderId, orderDatabase, ent, args.Actor);
     }
 
     [SubscribeLocalEvent]
@@ -178,11 +178,12 @@ public sealed partial class CargoSystem
 
         var cost = product.Cost * order.OrderQuantity;
         var accountBalance = GetBalanceFromAccount((station.Value, bank), order.Account);
+        var missing = cost - accountBalance;
 
         // Not enough balance
-        if (cost > accountBalance)
+        if (missing > 0)
         {
-            _popup.PopupCursor(Loc.GetString("cargo-console-insufficient-funds", ("cost", cost)), args.Actor);
+            _popup.PopupCursor(Loc.GetString("cargo-console-insufficient-funds", ("missing", missing), ("cost", cost)), args.Actor);
             PlayDenySound(ent);
             return;
         }
@@ -199,25 +200,10 @@ public sealed partial class CargoSystem
                 "cargo-console-unlock-approved-order-broadcast",
                 ("productName", Loc.GetString(product.Name)),
                 ("orderAmount", order.OrderQuantity),
-                ("approver", order.Approver ?? string.Empty),
+                ("approver", FormattedMessage.EscapeText(order.Approver ?? string.Empty)),
                 ("cost", cost)
             );
-            if (order.RadioChannel != null)
-                _radio.SendRadioMessage(ent.Owner, message, order.RadioChannel.Value, ent.Owner, escapeMarkup: false);
-
-            if (account.RadioChannel != null && order.RadioChannel != account.RadioChannel)
-                _radio.SendRadioMessage(ent.Owner, message, account.RadioChannel.Value, ent.Owner, escapeMarkup: false);
-
-            if (CargoOrderConsoleComponent.BaseAnnouncementChannel != order.RadioChannel && CargoOrderConsoleComponent.BaseAnnouncementChannel != account.RadioChannel && !account.IsHidden)
-            {
-                _radio.SendRadioMessage(
-                    ent.Owner,
-                    message,
-                    CargoOrderConsoleComponent.BaseAnnouncementChannel,
-                    ent.Owner,
-                    escapeMarkup: false
-                );
-            }
+            SendOrderRadioMessage(ent.Owner, message, order);
         }
 
         // Log order approval
@@ -236,7 +222,9 @@ public sealed partial class CargoSystem
     public void RemoveOrder(
         EntityUid dbUid,
         int index,
-        StationCargoOrderDatabaseComponent orderDb
+        StationCargoOrderDatabaseComponent orderDb,
+        Entity<CargoOrderConsoleComponent>? console = null,
+        EntityUid? actor = null
     )
     {
         // Every OrderId is unique
@@ -256,13 +244,53 @@ public sealed partial class CargoSystem
         // Refund the order if it was canceled after being approved.
         if (order.Approved && ProtoMan.Resolve(order.Product, out var product) && TryComp<StationBankAccountComponent>(dbUid, out var bank))
         {
-            var cost = product.Cost * (order.OrderQuantity - order.NumDispatched);
+            var unfulfilledAmount = order.GetUnfulfilledAmount();
+            var cost = product.Cost * unfulfilledAmount;
             UpdateBankAccount((dbUid, bank), cost, order.Account);
+
+            if (unfulfilledAmount > 0
+                && console != null
+                && actor != null
+                && !_emag.CheckFlag(console.Value.Owner, EmagType.Interaction))
+            {
+                var canceler = _identity.GetIdentityShortInfo(actor.Value, console.Value.Owner);
+                var message = Loc.GetString(
+                    "cargo-console-unlock-canceled-order-broadcast",
+                    ("productName", Loc.GetString(product.Name)),
+                    ("orderAmount", unfulfilledAmount),
+                    ("canceler", FormattedMessage.EscapeText(canceler ?? string.Empty)),
+                    ("cost", cost)
+                );
+                SendOrderRadioMessage(console.Value.Owner, message, order);
+            }
         }
 
         orderDb.Orders.RemoveAt(sequenceIdx);
 
         UpdateOrders(dbUid);
+    }
+
+    private void SendOrderRadioMessage(EntityUid owner, string message, CargoOrderData order)
+    {
+        if (!ProtoMan.Resolve(order.Account, out var account))
+            return;
+
+        if (order.RadioChannel != null)
+            _radio.SendRadioMessage(owner, message, order.RadioChannel.Value, owner, escapeMarkup: false);
+
+        if (account.RadioChannel != null && order.RadioChannel != account.RadioChannel)
+            _radio.SendRadioMessage(owner, message, account.RadioChannel.Value, owner, escapeMarkup: false);
+
+        if (CargoOrderConsoleComponent.BaseAnnouncementChannel != order.RadioChannel && CargoOrderConsoleComponent.BaseAnnouncementChannel != account.RadioChannel && !account.IsHidden)
+        {
+            _radio.SendRadioMessage(
+                owner,
+                message,
+                CargoOrderConsoleComponent.BaseAnnouncementChannel,
+                owner,
+                escapeMarkup: false
+            );
+        }
     }
 
     public void ClearOrders(StationCargoOrderDatabaseComponent component)
@@ -278,7 +306,7 @@ public sealed partial class CargoSystem
         ProtoId<CargoAccountPrototype> account
     )
     {
-        return RelevantOrders(station, account, approved: true, onlyShowThisAccount: true).Sum(order => order.OrderQuantity - order.NumDispatched);
+        return RelevantOrders(station, account, approved: true, onlyShowThisAccount: true).Sum(order => order.GetUnfulfilledAmount());
     }
 
     private bool OnSameMap(EntityUid uid, EntityUid? station)
@@ -469,16 +497,16 @@ public sealed partial class CargoSystem
                 ("unit", product.Cost),
                 ("amount", args.Amount),
                 ("cost", product.Cost * args.Amount),
-                ("orderer", args.Requester),
-                ("reason", args.Reason)
+                ("orderer", FormattedMessage.EscapeText(args.Requester ?? string.Empty)),
+                ("reason", FormattedMessage.EscapeText(args.Reason ?? string.Empty))
             )
         );
         _paperSystem.SetContent((label, paper), msg.ToMarkup());
 
         var slip = EnsureComp<CargoSlipComponent>(label);
         slip.Product = product.ID;
-        slip.Requester = args.Requester;
-        slip.Reason = args.Reason;
+        slip.Requester = args.Requester ?? string.Empty;
+        slip.Reason = args.Reason ?? string.Empty;
         slip.OrderQuantity = args.Amount;
         slip.Account = ent.Comp.Account;
         slip.AnnouncementChannel = ent.Comp.AnnouncementChannel;
@@ -578,12 +606,12 @@ public sealed partial class CargoSystem
                 ("orderNumber", order.OrderId),
                 ("itemName", product.Name),
                 ("orderQuantity", order.OrderQuantity),
-                ("requester", order.Requester),
+                ("requester", FormattedMessage.EscapeText(order.Requester ?? string.Empty)),
                 (
                     "reason",
                     string.IsNullOrWhiteSpace(order.Reason)
                         ? Loc.GetString("cargo-console-paper-reason-default")
-                        : order.Reason
+                        : FormattedMessage.EscapeText(order.Reason)
                 ),
                 ("account", Loc.GetString(accountProto.Name)),
                 ("accountcode", Loc.GetString(accountProto.Code)),
@@ -591,7 +619,7 @@ public sealed partial class CargoSystem
                     "approver",
                     string.IsNullOrWhiteSpace(order.Approver)
                         ? Loc.GetString("cargo-console-paper-approver-default")
-                        : order.Approver
+                        : FormattedMessage.EscapeText(order.Approver)
                 )
             )
         );

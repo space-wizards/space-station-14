@@ -99,6 +99,9 @@ public abstract partial class FlammableSystem : EntitySystem
 
         if (ent.Comp.FireStacks > 0 && !ent.Comp.OnFire)
         {
+            if (!HasOxygen(ent))
+                return;
+
             if (ignitionSourceUser != null)
                 _adminLogger.Add(LogType.Flammable, $"{ToPrettyString(ent):target} set on fire by {ToPrettyString(ignitionSourceUser.Value):actor} with {ToPrettyString(ignitionSource):tool}");
             else
@@ -155,5 +158,14 @@ public abstract partial class FlammableSystem : EntitySystem
         Dirty(clone, cloneComp);
 
         UpdateAppearance((clone, cloneComp, null));
+    }
+
+    /// <summary>
+    /// Whether there is enough oxygen for the entity to burn.
+    /// </summary>
+    protected virtual bool HasOxygen(Entity<FlammableComponent?> ent)
+    {
+        // Only the server can check for oxygen.
+        return true;
     }
 }

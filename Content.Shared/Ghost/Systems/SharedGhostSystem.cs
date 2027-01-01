@@ -23,7 +23,6 @@ public abstract partial class SharedGhostSystem : EntitySystem
 {
     [Dependency] protected IGameTiming GameTiming = default!;
     [Dependency] protected ISharedAdminManager _admin = default!;
-    [Dependency] protected FollowerSystem _follower = default!;
     [Dependency] protected SharedPopupSystem Popup = default!;
     [Dependency] private TagSystem _tag = default!;
 
@@ -131,16 +130,6 @@ public abstract partial class SharedGhostSystem : EntitySystem
     {
         return _admin.IsAdmin(entity) || !_tag.HasTag(warpTarget, FollowerSystem.PreventGhostnadoWarpTag); //tag is used on any ghost that shouldn't be teleported to
     }
-}
-
-/// <summary>
-/// A client to server request to check if the entity is allowed to warp to
-/// the specific entity mentioned.
-/// </summary>
-[Serializable, NetSerializable]
-public sealed class GhostChatWarpRequest(NetEntity warpEntity) : EntityEventArgs
-{
-    public NetEntity WarpEntity { get; } = warpEntity;
 }
 
 /// <summary>

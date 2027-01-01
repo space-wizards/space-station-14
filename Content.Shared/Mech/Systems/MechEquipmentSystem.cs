@@ -34,8 +34,12 @@ public sealed partial class MechEquipmentSystem : BaseMechInstallSystem
         if (args.Handled || args.Cancelled || args.Args.Target == null)
             return;
 
-        _popup.PopupEntity(Loc.GetString("mech-equipment-finish-install", ("item", uid)), args.Args.Target.Value);
-        _mech.InsertEquipment(args.Args.Target.Value, uid);
+        var target = args.Args.Target.Value;
+        if (!TryPrepareInstall(args.Args.User, target, out var mech) ||
+            !_mech.TryInsertEquipment(target, uid, mech, component))
+            return;
+
+        _popup.PopupEntity(Loc.GetString("mech-equipment-finish-install", ("item", uid)), target);
 
         args.Handled = true;
     }

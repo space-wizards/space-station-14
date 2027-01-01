@@ -1,4 +1,4 @@
-﻿[game]
+[game]
 # Straight in-game baby
 lobbyenabled = false
 # Dev map for faster loading & convenience
@@ -30,6 +30,8 @@ auto_call_time = 0
 emergency = false
 arrivals = false
 preload_grids = false
+auto_call_due_to_crew_dead_enabled = false
+emergency_call_unlock = 0
 
 [afk]
 time = 0
