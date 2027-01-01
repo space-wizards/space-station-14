@@ -1,7 +1,7 @@
 # TODO move this to tiles once tile smoothing is supported
 - type: entity
   parent: [ BaseStructure, StructureHealthFurniture ]
-  id: Catwalk
+  id: CatwalkNoIconSmooth
   name: catwalk
   description: A catwalk for easier EVA maneuvering and cable placement.
   placement:
@@ -13,16 +13,11 @@
   - type: Clickable
   - type: Sprite
     sprite: Structures/catwalk.rsi
+    state: catwalk_preview
     drawdepth: FloorTiles
   - type: Icon
     sprite: Structures/catwalk.rsi
     state: catwalk_preview
-  - type: IconSmooth
-    key: catwalk
-    states:
-    - !type:CornerSpriteSmoothing
-      mask: [ catwalk ]
-      base: catwalk_
   - type: FootstepModifier
     footstepSoundCollection:
       collection: FootstepCatwalk
@@ -33,7 +28,7 @@
       - Catwalk
   - type: Construction
     graph: Catwalk
-    node: Catwalk
+    node: CatwalkNoIconSmooth
   - type: Damageable
     damageModifierSet: SteelMod
   - type: Destructible
@@ -67,12 +62,16 @@
         - DoorPassable
 
 - type: entity
-  parent: Catwalk
-  id: CatwalkNoIconSmooth
-  suffix: No IconSmooth
+  parent: CatwalkNoIconSmooth
+  id: Catwalk
+  suffix: IconSmooth
   components:
   - type: IconSmooth
-    enabled: false
+    key: catwalk
+    states:
+    - !type:CornerSpriteSmoothing
+      mask: [ catwalk ]
+      base: catwalk_
   - type: Construction
     graph: Catwalk
-    node: CatwalkNoIconSmooth
+    node: Catwalk
