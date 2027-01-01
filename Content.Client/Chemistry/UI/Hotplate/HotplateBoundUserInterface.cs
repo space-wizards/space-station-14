@@ -1,9 +1,7 @@
 using Content.Client.UserInterface.Controls;
-using Content.Shared.Chemistry.Components;
 using Content.Shared.Power.EntitySystems;
 using JetBrains.Annotations;
 using Robust.Client.UserInterface;
-using Robust.Shared.Serialization;
 
 namespace Content.Client.Chemistry.UI.Hotplate;
 
@@ -22,7 +20,6 @@ public sealed partial class HotplateBoundUserInterface(EntityUid owner, Enum uiK
         _window.SetInfoFromEntity(EntMan, Owner);
 
         _window.OnPowerChanged += enabled => SendPredictedMessage(new PowerStateSetIsTurnedOnMessage(enabled));
-        _window.OnModeChanged += mode => SendPredictedMessage(new ThermobathModeChangedMessage(mode));
 
         Update();
     }

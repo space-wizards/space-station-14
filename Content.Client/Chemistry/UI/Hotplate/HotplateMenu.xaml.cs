@@ -1,6 +1,5 @@
 using System.Globalization;
 using Content.Client.UserInterface.Controls;
-using Content.Shared.Atmos;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Power.EntitySystems;
@@ -15,14 +14,8 @@ namespace Content.Client.Chemistry.UI.Hotplate;
 [GenerateTypedNameReferences]
 public sealed partial class HotplateMenu: FancyWindow
 {
-    private const string NoTemperatureText = "----.-";
-
     private static readonly Color PowerOnColor = Color.FromHex("#00FF00");
-    private static readonly Color HeatingColor = Color.FromHex("#FF6A00");
-    private static readonly Color CoolingColor = Color.FromHex("#00AAFF");
     private static readonly Color DisabledColor = Color.FromHex("#444444");
-
-    private readonly FloatSpinBox _setpointInput; // TODO: move to xaml when https://github.com/space-wizards/RobustToolbox/pull/7377 gets merged
 
     [Dependency] private IEntityManager _ent = default!;
 
@@ -31,8 +24,6 @@ public sealed partial class HotplateMenu: FancyWindow
     private EntityUid _owner;
 
     public event Action<bool>? OnPowerChanged;
-    public event Action<float>? OnSetpointChanged;
-    public event Action<ThermobathMode>? OnModeChanged;
 
     public HotplateMenu()
     {
@@ -41,17 +32,6 @@ public sealed partial class HotplateMenu: FancyWindow
         _thermalTransferMachineSystem = _ent.System<ThermalTransferMachineSystem>();
         _powerState = _ent.System<PowerStateSystem>();
 
-        _setpointInput = new FloatSpinBox(1f, 1)
-        {
-            SetWidth = 145,
-            HorizontalExpand = true
-        };
-        _setpointInput.Value = Atmospherics.T20C;
-        _setpointInput.IsValid = float.IsFinite;
-        SetpointInputContainer.AddChild(_setpointInput);
-
-        Setpoint = 0;
-        SolutionTemperature = null;
         UpdateStatusIndicators();
     }
 
@@ -66,34 +46,6 @@ public sealed partial class HotplateMenu: FancyWindow
 
             field = value;
             UpdateStatusIndicators();
-        }
-    }
-
-    /// <summary> Current target temperature. </summary>
-    public float Setpoint
-    {
-        get;
-        set
-        {
-            if (MathHelper.CloseTo(field, value))
-                return;
-
-            field = value;
-            SetTemperatureDisplay(SetpointDisplay, Setpoint);
-        }
-    }
-
-    /// <summary> Current solution temperature, if beaker with one is present in machine. </summary>
-    public float? SolutionTemperature
-    {
-        get;
-        set
-        {
-            field = value;
-            if (value is { } val)
-                SetTemperatureDisplay(SolutionTemperatureDisplay, val);
-            else
-                SolutionTemperatureDisplay.Text = NoTemperatureText;
         }
     }
 
@@ -122,20 +74,6 @@ public sealed partial class HotplateMenu: FancyWindow
         }
     }
 
-    /// <summary> Temperature mode - state of toggle that enables cracking temperature to min/max allowed by machine. </summary>
-    public ThermobathMode TemperatureMode
-    {
-        get;
-        set
-        {
-            if (field == value)
-                return;
-
-            field = value;
-            ModeSlider.SetValueWithoutEvent((int)value);
-        }
-    }
-
     /// <summary> Updates visuals according ot current state of components on owner-entity. </summary>
     public void Update(EntityUid owner)
     {
@@ -147,15 +85,11 @@ public sealed partial class HotplateMenu: FancyWindow
             return;
         }
 
-        PowerButton.Pressed = _powerState.GetWorkingState(_owner);
+        PowerButtonGriller.PowerButton.Pressed = _powerState.GetWorkingState(_owner);
         IsOperating = _thermalTransferMachineSystem.IsRunning(_owner);
         BeakerStatusLabel.Visible = !_thermalTransferMachineSystem.HasBeaker(_owner);
 
-        Setpoint = thermobath.Setpoint;
         DeviceTemperature = thermoregulator.Temperature;
-        SolutionTemperature = _thermalTransferMachineSystem.TryGetBeakerSolution(_owner, out var soln)
-                ? soln.Value.Comp.Solution.Temperature
-                : null;
 
         ActiveMode = thermoregulator.ActiveMode;
     }
@@ -165,9 +99,7 @@ public sealed partial class HotplateMenu: FancyWindow
     {
         base.EnteredTree();
 
-        PowerButton.OnToggled += OnPowerButtonInputChange;
-        _setpointInput.OnValueChanged += OnSetpointInputChanged;
-        ModeSlider.OnValueChanged += OnModeInputChanged;
+        PowerButtonGriller.PowerButton.OnToggled += OnPowerButtonInputChange;
     }
 
     /// <inheritdoc/>
@@ -175,9 +107,7 @@ public sealed partial class HotplateMenu: FancyWindow
     {
         base.ExitedTree();
 
-        PowerButton.OnToggled -= OnPowerButtonInputChange;
-        _setpointInput.OnValueChanged -= OnSetpointInputChanged;
-        ModeSlider.OnValueChanged -= OnModeInputChanged;
+        PowerButtonGriller.PowerButton.OnToggled -= OnPowerButtonInputChange;
     }
 
     private void OnPowerButtonInputChange(BaseButton.ButtonToggledEventArgs args)
@@ -185,38 +115,15 @@ public sealed partial class HotplateMenu: FancyWindow
         OnPowerChanged?.Invoke(args.Pressed);
     }
 
-    private void OnModeInputChanged(Robust.Client.UserInterface.Controls.Range value)
+    private void UpdateStatusIndicators()
     {
-        var targetMode = (ThermobathMode)value.Value;
-        if (targetMode == ThermobathMode.Manual)
-        {
-            var targetTemperature = _setpointInput.Value;
-            OnSetpointChanged?.Invoke(MathF.Round(targetTemperature, 1));
-        }
-
-        OnModeChanged?.Invoke(targetMode);
-    }
-
-    private void OnSetpointInputChanged(FloatSpinBox.FloatSpinBoxEventArgs args)
-    {
-        if (!(args.Value > 0f))
-            return;
-
-        TemperatureMode = ThermobathMode.Manual;
-        OnSetpointChanged?.Invoke(MathF.Round(args.Value, 1));
+        SetIndicator(PowerIndicator, IsOperating, PowerOnColor);
     }
 
     private static void SetTemperatureDisplay(SegmentDisplay display, float temperature)
     {
         display.Text = temperature.ToString("F1", CultureInfo.InvariantCulture)
                                   .PadLeft(display.InactiveText.Length, '!');
-    }
-
-    private void UpdateStatusIndicators()
-    {
-        SetIndicator(PowerIndicator, IsOperating, PowerOnColor);
-        SetIndicator(CoolingIndicator, IsOperating && ActiveMode == ThermoregulatorActiveMode.Cooling, CoolingColor);
-        SetIndicator(HeatingIndicator, IsOperating && ActiveMode == ThermoregulatorActiveMode.Heating, HeatingColor);
     }
 
     private static void SetIndicator(PanelContainer indicator, bool active, Color color)
