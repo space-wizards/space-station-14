@@ -122,10 +122,6 @@ namespace Content.Shared.Throwing
 
             thrownItem.Landed = true;
 
-            // Assume it's uninteresting if it has no thrower. For now anyway.
-            if (thrownItem.Thrower is not null)
-                _adminLogger.Add(LogType.Landed, LogImpact.Low, $"{ToPrettyString(uid):entity} thrown by {ToPrettyString(thrownItem.Thrower.Value):thrower} landed.");
-
             _broadphase.RegenerateContacts((uid, physics));
             var landEvent = new LandEvent(thrownItem.Thrower, playSound);
             RaiseLocalEvent(uid, ref landEvent);

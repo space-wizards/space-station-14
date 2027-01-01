@@ -14,6 +14,7 @@ using Content.Shared.Whitelist;
 using Robust.Shared.Containers;
 using Robust.Shared.Input.Binding;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 
 namespace Content.Shared.Hands.EntitySystems;
@@ -24,6 +25,7 @@ public abstract partial class SharedHandsSystem
     [Dependency] private ActionBlockerSystem _actionBlocker = default!;
     [Dependency] protected SharedContainerSystem ContainerSystem = default!;
     [Dependency] private SharedInteractionSystem _interactionSystem = default!;
+    [Dependency] private IGameTiming _timing = default!;
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private SharedStorageSystem _storage = default!;
     [Dependency] protected SharedTransformSystem TransformSystem = default!;
@@ -159,7 +161,9 @@ public abstract partial class SharedHandsSystem
 
         OnPlayerRemoveHand?.Invoke((ent, ent.Comp), handName);
 
-        TryDrop(ent, handName, null, false);
+        // The server's state already has the item in its new place.
+        if (!_timing.ApplyingState)
+            TryDrop(ent, handName, null, false);
 
         if (ContainerSystem.TryGetContainer(ent, handName, out var container))
             ContainerSystem.ShutdownContainer(container);

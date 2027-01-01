@@ -334,8 +334,7 @@
     category: Eyes
   - type: Sprite
     layers:
-    - state: eyeball-l
-    - state: eyeball-r
+    - state: eyeballs
   - type: VisualOrgan
     layer: enum.HumanoidVisualLayers.Eyes
     data:
@@ -411,8 +410,7 @@
     - SolutionLungGas
   - type: Sprite
     layers:
-    - state: lung-l
-    - state: lung-r
+    - state: lungs
   - type: Item
     heldPrefix: lungs
 
@@ -512,8 +510,7 @@
     category: Kidneys
   - type: Sprite
     layers:
-      - state: kidney-l
-      - state: kidney-r
+      - state: kidneys
   - type: Item
     heldPrefix: kidneys
   - type: Metabolizer

@@ -115,7 +115,7 @@
     hasLampOnSpawn: LightTube
   - type: AmbientOnPowered
   - type: AmbientSound
-    volume: -15
+    volume: -18
     range: 3
     sound:
       path: /Audio/Ambience/Objects/light_hum.ogg
@@ -138,7 +138,7 @@
     hasLampOnSpawn: LedLightTube
   - type: AmbientOnPowered
   - type: AmbientSound
-    volume: -15
+    volume: -18
     range: 3
     sound:
       path: /Audio/Ambience/Objects/light_hum.ogg
