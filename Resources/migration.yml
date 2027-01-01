@@ -1181,7 +1181,7 @@ AirlockStandardGlass: AirlockGlass
 PlushieArachind: PlushieArachnid
 
 # 2026-11-22
-CargoPallet: Catwalk
+CargoPallet: CatwalkNoIconSmooth
 
 # 2026-11-19
 ShardCrystalRandom: CrystalShardSpawner
