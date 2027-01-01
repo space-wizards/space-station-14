@@ -1,5 +1,6 @@
 <controls:FancyWindow xmlns="https://spacestation14.io"
                       xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
+                      xmlns:ui="clr-namespace:Content.Client.Chemistry.UI"
                       SetSize="700 430"
                       Resizable="False">
     <BoxContainer Orientation="Vertical" VerticalExpand="True">
@@ -160,63 +161,10 @@
 
                 <BoxContainer Orientation="Vertical" VerticalExpand="True">
 
-                    <!-- Purely cosmetic stuff-->
+                    <!-- Power button stuff -->
 
                     <PanelContainer StyleClasses="PanelInsetDeep" VerticalExpand="True">
-                        <GridContainer Columns="3" Rows="3" VerticalExpand="True" HorizontalExpand="True">
-                            <TextureRect TexturePath="/Textures/Interface/Nano/gear.svg.192dpi.png"
-                                         SetSize="14 14"
-                                         CanShrink="True"
-                                         Margin="4"
-                                         Stretch="KeepAspectCentered" />
-                            <Control />
-                            <TextureRect TexturePath="/Textures/Interface/Nano/gear.svg.192dpi.png"
-                                         SetSize="14 14"
-                                         CanShrink="True"
-                                         Margin="4"
-                                         Stretch="KeepAspectCentered" />
-                            <Control />
-                            <BoxContainer Orientation="Horizontal" HorizontalExpand="True" VerticalExpand="True"
-                                          Margin="4">
-                                <BoxContainer Orientation="Vertical" HorizontalExpand="True"
-                                              VerticalAlignment="Center" Margin="7 7 2 7">
-                                    <controls:Separator Orientation="Horizontal" StyleClasses="LowDivider" Margin="0 4 4 4" />
-                                    <controls:Separator Orientation="Horizontal" StyleClasses="LowDivider" Margin="0 4 4 4" />
-                                    <controls:Separator Orientation="Horizontal" StyleClasses="LowDivider" Margin="0 4 4 4" />
-                                    <controls:Separator Orientation="Horizontal" StyleClasses="LowDivider" Margin="0 4 4 4" />
-                                </BoxContainer>
-                                <BoxContainer Orientation="Vertical" HorizontalExpand="True"
-                                              VerticalAlignment="Center" Margin="2 7">
-                                    <controls:Separator Orientation="Horizontal" StyleClasses="LowDivider" Margin="4" />
-                                    <controls:Separator Orientation="Horizontal" StyleClasses="LowDivider" Margin="4" />
-                                    <controls:Separator Orientation="Horizontal" StyleClasses="LowDivider" Margin="4" />
-                                    <controls:Separator Orientation="Horizontal" StyleClasses="LowDivider" Margin="4" />
-                                </BoxContainer>
-                                <BoxContainer Orientation="Vertical" HorizontalExpand="True"
-                                              VerticalAlignment="Center" Margin="2 7 7 7">
-                                    <controls:Separator Orientation="Horizontal" StyleClasses="LowDivider" Margin="4 4 0 4" />
-                                    <controls:Separator Orientation="Horizontal" StyleClasses="LowDivider" Margin="4 4 0 4" />
-                                    <controls:Separator Orientation="Horizontal" StyleClasses="LowDivider" Margin="4 4 0 4" />
-                                    <controls:Separator Orientation="Horizontal" StyleClasses="LowDivider" Margin="4 4 0 4" />
-                                </BoxContainer>
-                                <PanelContainer StyleClasses="PanelInsetDeep" HorizontalAlignment="Right"
-                                                VerticalAlignment="Center" Margin="10 5">
-                                    <controls:SwitchButton Name="PowerButton" Pressed="False" Margin="5" />
-                                </PanelContainer>
-                            </BoxContainer>
-                            <Control />
-                            <TextureRect TexturePath="/Textures/Interface/Nano/gear.svg.192dpi.png"
-                                         SetSize="14 14"
-                                         CanShrink="True"
-                                         Margin="4"
-                                         Stretch="KeepAspectCentered" />
-                            <Control />
-                            <TextureRect TexturePath="/Textures/Interface/Nano/gear.svg.192dpi.png"
-                                         SetSize="14 14"
-                                         CanShrink="True"
-                                         Margin="4"
-                                         Stretch="KeepAspectCentered" />
-                        </GridContainer>
+                        <ui:GrillerWithPowerButton Name="PowerButtonGriller" />
                     </PanelContainer>
 
                 </BoxContainer>

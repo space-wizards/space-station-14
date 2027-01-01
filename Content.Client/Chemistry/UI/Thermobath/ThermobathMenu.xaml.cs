@@ -147,15 +147,19 @@ public sealed partial class ThermobathMenu : FancyWindow
             return;
         }
 
-        PowerButton.Pressed = _powerState.GetWorkingState(_owner);
+        PowerButtonGriller.PowerButton.Pressed = _powerState.GetWorkingState(_owner);
         IsOperating = _thermalTransferMachine.IsRunning(_owner);
-        BeakerStatusLabel.Visible = !_thermalTransferMachine.HasBeaker(_owner);
+
+        var hasBeaker = _thermalTransferMachine.HasBeaker(_owner);
+        var hasSolution = _thermalTransferMachine.TryGetBeakerSolution(_owner, out var soln) && soln.Value.Comp.Solution.Contents.Count != 0;
 
         Setpoint = thermobath.Setpoint;
         DeviceTemperature = thermoregulator.Temperature;
-        SolutionTemperature = _thermalTransferMachine.TryGetBeakerSolution(_owner, out var soln)
-                ? soln.Value.Comp.Solution.Temperature
-                : null;
+        SolutionTemperature = hasBeaker && hasSolution
+            ? soln?.Comp.Solution.Temperature ?? null
+            : null;
+
+        SetBeakerStatus(hasBeaker, hasSolution);
 
         ActiveMode = thermoregulator.ActiveMode;
     }
@@ -165,7 +169,7 @@ public sealed partial class ThermobathMenu : FancyWindow
     {
         base.EnteredTree();
 
-        PowerButton.OnToggled += OnPowerButtonInputChange;
+        PowerButtonGriller.PowerButton.OnToggled += OnPowerButtonInputChange;
         _setpointInput.OnValueChanged += OnSetpointInputChanged;
         ModeSlider.OnValueChanged += OnModeInputChanged;
     }
@@ -175,9 +179,20 @@ public sealed partial class ThermobathMenu : FancyWindow
     {
         base.ExitedTree();
 
-        PowerButton.OnToggled -= OnPowerButtonInputChange;
+        PowerButtonGriller.PowerButton.OnToggled -= OnPowerButtonInputChange;
         _setpointInput.OnValueChanged -= OnSetpointInputChanged;
         ModeSlider.OnValueChanged -= OnModeInputChanged;
+    }
+
+    private void SetBeakerStatus(bool hasBeaker, bool hasSolution)
+    {
+        BeakerStatusLabel.Text = (hasBeaker, hasSolution) switch
+        {
+            (false, false) => Loc.GetString("thermobath-menu-no-beaker"),
+            (true, false) => Loc.GetString("thermobath-menu-beaker-empty"),
+            _ => null
+        };
+        BeakerStatusLabel.Visible = !hasBeaker || !hasSolution;
     }
 
     private void OnPowerButtonInputChange(BaseButton.ButtonToggledEventArgs args)

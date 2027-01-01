@@ -29,6 +29,8 @@
     coolingPower: 0
     maxTemperature: 550
     minTemperature: 293.15
+    temperatureMode: Max
+    setpoint: 550
   - type: Thermoregulator
     heatCapacity: 100
   - type: ApcPowerReceiver
@@ -64,8 +66,8 @@
     visuals:
       enum.ThermobathVisuals.ActiveMode:
         enum.ThermobathVisualLayers.Activity:
-          False: { visible: false }
-          True: { visible: true }
+          Idle: { visible: false }
+          Heating: { visible: true }
       enum.ThermobathVisuals.HasBeaker:
         enum.ThermobathVisualLayers.Beaker:
           True: { visible: true }
