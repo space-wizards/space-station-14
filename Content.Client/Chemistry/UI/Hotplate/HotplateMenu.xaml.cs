@@ -1,6 +1,5 @@
 using System.Globalization;
 using Content.Client.UserInterface.Controls;
-using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Power.EntitySystems;
 using Content.Shared.Temperature.Components;
@@ -36,6 +35,7 @@ public sealed partial class HotplateMenu: FancyWindow
     }
 
     /// <summary> Is machine currently powered and turned ON. </summary>
+    [ViewVariables]
     public bool IsOperating
     {
         get;
@@ -50,6 +50,7 @@ public sealed partial class HotplateMenu: FancyWindow
     }
 
     /// <summary> Current temperature of heating/cooling element inside machine. </summary>
+    [ViewVariables]
     public float DeviceTemperature
     {
         get;
@@ -60,27 +61,12 @@ public sealed partial class HotplateMenu: FancyWindow
         }
     }
 
-    /// <summary> Currently active mode - what machine is currently trying to do. </summary>
-    public ThermoregulatorActiveMode ActiveMode
-    {
-        get;
-        set
-        {
-            if (field == value)
-                return;
-
-            field = value;
-            UpdateStatusIndicators();
-        }
-    }
-
     /// <summary> Updates visuals according ot current state of components on owner-entity. </summary>
     public void Update(EntityUid owner)
     {
         _owner = owner;
 
-        if (!_ent.TryGetComponent(_owner, out ThermalTransferMachineComponent? thermobath)
-            || !_ent.TryGetComponent(_owner, out ThermoregulatorComponent? thermoregulator))
+        if (!_ent.TryGetComponent(_owner, out ThermoregulatorComponent? thermoregulator))
         {
             return;
         }
@@ -90,8 +76,6 @@ public sealed partial class HotplateMenu: FancyWindow
         BeakerStatusLabel.Visible = !_thermalTransferMachineSystem.HasBeaker(_owner);
 
         DeviceTemperature = thermoregulator.Temperature;
-
-        ActiveMode = thermoregulator.ActiveMode;
     }
 
     /// <inheritdoc/>

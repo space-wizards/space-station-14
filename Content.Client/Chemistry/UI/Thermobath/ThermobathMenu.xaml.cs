@@ -56,6 +56,7 @@ public sealed partial class ThermobathMenu : FancyWindow
     }
 
     /// <summary> Is machine currently powered and turned ON. </summary>
+    [ViewVariables]
     public bool IsOperating
     {
         get;
@@ -70,6 +71,7 @@ public sealed partial class ThermobathMenu : FancyWindow
     }
 
     /// <summary> Current target temperature. </summary>
+    [ViewVariables]
     public float Setpoint
     {
         get;
@@ -84,6 +86,7 @@ public sealed partial class ThermobathMenu : FancyWindow
     }
 
     /// <summary> Current solution temperature, if beaker with one is present in machine. </summary>
+    [ViewVariables]
     public float? SolutionTemperature
     {
         get;
@@ -98,6 +101,7 @@ public sealed partial class ThermobathMenu : FancyWindow
     }
 
     /// <summary> Current temperature of heating/cooling element inside machine. </summary>
+    [ViewVariables]
     public float DeviceTemperature
     {
         get;
@@ -109,6 +113,7 @@ public sealed partial class ThermobathMenu : FancyWindow
     }
 
     /// <summary> Currently active mode - what machine is currently trying to do. </summary>
+    [ViewVariables]
     public ThermoregulatorActiveMode ActiveMode
     {
         get;
@@ -123,6 +128,7 @@ public sealed partial class ThermobathMenu : FancyWindow
     }
 
     /// <summary> Temperature mode - state of toggle that enables cracking temperature to min/max allowed by machine. </summary>
+    [ViewVariables]
     public ThermobathMode TemperatureMode
     {
         get;
