@@ -23,9 +23,9 @@
                               HorizontalExpand="True"
                               Margin="6"
                               SeparationOverride="4">
-                    <Label Name="PlantName"
-                           StyleClasses="LabelKeyText"
-                           HorizontalAlignment="Center" />
+                    <RichTextLabel Name="PlantName"
+                                   StyleClasses="LabelKeyText"
+                                   Align="Center" />
                     <SpriteView Name="PlantSprite"
                                 OverrideDirection="South"
                                 Scale="2 2"

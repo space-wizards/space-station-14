@@ -53,7 +53,7 @@ public sealed partial class PlantAnalyzerWindow : FancyWindow
         if (plantEntity != target && _entityManager.GetComponentOrNull<LabelComponent>(plantEntity)?.CurrentLabel is { } label)
             name += "(" + label + ")";
 
-        PlantName.Text = name;
+        PlantName.SetMessage(name);
         UpdateWarnings(plantEntity, plant);
         UpdatePlantStatus(plantEntity, state.PlantProtoId, plant);
         UpdateTraits(plantEntity, state.PlantProtoId, plant);
