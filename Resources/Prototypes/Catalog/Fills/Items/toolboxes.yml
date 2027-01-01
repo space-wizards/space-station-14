@@ -210,7 +210,7 @@
         tableId: AllToyWeaponsTable
       - id: EnergySword # ~1/1001
         weight: 0.001
-      - id: HolyHonkGrenade
+      - id: ClownHolyHandGrenade
         weight: 0.001
     - !type:GroupSelector # Rarer clown tools
       children:
