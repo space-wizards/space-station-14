@@ -338,6 +338,7 @@
     breakOnDamage: true
   - type: EntityTargetAction
     whitelist:
+      requireAll: true
       components:
       - HumanoidProfile
       - MobState
