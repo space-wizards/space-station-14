@@ -477,6 +477,10 @@
     job: StationAi
   - type: DoorRemote
     requireInRangeUnoccluded: false
+    doorWhitelist:
+      tags:
+      - DoorRemoteWhitelist
+      - Firelock
 
 # Hologram projection that the AI's eye tracks.
 - type: entity

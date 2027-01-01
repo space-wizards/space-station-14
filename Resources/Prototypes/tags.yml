@@ -593,6 +593,9 @@
   id: FireHelmet # ConstructionGraph: FireBot
 
 - type: Tag
+  id: Firelock # Door remote whitelist: Ai
+
+- type: Tag
   id: FirelockElectronics # ConstructionGraph: Firelock
 
 - type: Tag

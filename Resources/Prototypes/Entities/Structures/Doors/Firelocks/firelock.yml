@@ -150,6 +150,10 @@
   - type: StructureAlignerPylon
     pylons:
     - Firelock
+  - type: Tag
+    tags:
+    - Structure
+    - Firelock
 
 - type: entity
   id: Firelock

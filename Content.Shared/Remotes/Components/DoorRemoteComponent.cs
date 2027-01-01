@@ -1,7 +1,10 @@
 using Robust.Shared.GameStates;
 using Robust.Shared.Utility;
 using Robust.Shared.Serialization;
+using Content.Shared.Access.Components;
+using Content.Shared.Doors.Components;
 using Content.Shared.Tag;
+using Content.Shared.Whitelist;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared.Remotes.Components;
@@ -12,6 +15,8 @@ namespace Content.Shared.Remotes.Components;
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
 public sealed partial class DoorRemoteComponent : Component
 {
+    private static readonly ProtoId<TagPrototype> DefaultDoorRemoteWhitelistTag = "DoorRemoteWhitelist";
+
     /// <summary>
     /// Currently selected mode. The mode dictates what device would do upon
     /// interaction with door.
@@ -38,16 +43,21 @@ public sealed partial class DoorRemoteComponent : Component
     public bool RequireInRangeUnoccluded = true;
 
     /// <summary>
-    /// If false, allows the remote to work on anything with a Door component; even it doesn't have the TargetTag tag defined below.
+    /// Whitelist of what doors can the remote work on.
     /// </summary>
+    /// <remarks>Regardless of whitelist or blacklist the remote needs the door to have <see cref="DoorComponent"/> and <see cref="AccessReaderComponent"/></remarks>
     [DataField, AutoNetworkedField]
-    public bool RequireTagWhitelist = true;
+    public EntityWhitelist? DoorWhitelist = new ()
+    {
+        Tags = new() { DefaultDoorRemoteWhitelistTag },
+    };
 
     /// <summary>
-    /// The tag to look for to allow usage of door remote.
+    /// Blacklist of doors that the remote can't work on.
     /// </summary>
-    [DataField]
-    public ProtoId<TagPrototype> TargetTag = "DoorRemoteWhitelist";
+    /// <remarks>Regardless of whitelist or blacklist the remote needs the door to have <see cref="DoorComponent"/> and <see cref="AccessReaderComponent"/></remarks>
+    [DataField, AutoNetworkedField]
+    public EntityWhitelist? DoorBlacklist;
 
     /// <summary>
     /// Client-side only field for checking if StatusControl requires update.
