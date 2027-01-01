@@ -26,7 +26,7 @@ public sealed partial class ThermobathMenu : FancyWindow
 
     [Dependency] private IEntityManager _ent = default!;
 
-    private readonly ThermobathSystem _thermobathSystem;
+    private readonly ThermalTransferMachineSystem _thermalTransferMachine;
     private readonly PowerStateSystem _powerState;
     private EntityUid _owner;
 
@@ -38,7 +38,7 @@ public sealed partial class ThermobathMenu : FancyWindow
     {
         RobustXamlLoader.Load(this);
 
-        _thermobathSystem = _ent.System<ThermobathSystem>();
+        _thermalTransferMachine = _ent.System<ThermalTransferMachineSystem>();
         _powerState = _ent.System<PowerStateSystem>();
 
         _setpointInput = new FloatSpinBox(1f, 1)
@@ -141,19 +141,19 @@ public sealed partial class ThermobathMenu : FancyWindow
     {
         _owner = owner;
 
-        if (!_ent.TryGetComponent(_owner, out ThermobathComponent? thermobath)
+        if (!_ent.TryGetComponent(_owner, out ThermalTransferMachineComponent? thermobath)
             || !_ent.TryGetComponent(_owner, out ThermoregulatorComponent? thermoregulator))
         {
             return;
         }
 
         PowerButton.Pressed = _powerState.GetWorkingState(_owner);
-        IsOperating = _thermobathSystem.IsRunning(_owner);
-        BeakerStatusLabel.Visible = !_thermobathSystem.HasBeaker(_owner);
+        IsOperating = _thermalTransferMachine.IsRunning(_owner);
+        BeakerStatusLabel.Visible = !_thermalTransferMachine.HasBeaker(_owner);
 
         Setpoint = thermobath.Setpoint;
         DeviceTemperature = thermoregulator.Temperature;
-        SolutionTemperature = _thermobathSystem.TryGetBeakerSolution(_owner, out var soln)
+        SolutionTemperature = _thermalTransferMachine.TryGetBeakerSolution(_owner, out var soln)
                 ? soln.Value.Comp.Solution.Temperature
                 : null;
 

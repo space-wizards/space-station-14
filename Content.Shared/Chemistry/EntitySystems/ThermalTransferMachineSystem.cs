@@ -12,54 +12,54 @@ namespace Content.Shared.Chemistry.EntitySystems;
 /// <summary>
 /// Handles thermobath settings, UI messages and appearance data.
 /// </summary>
-public abstract partial class ThermobathSystem : EntitySystem
+public abstract partial class ThermalTransferMachineSystem : EntitySystem
 {
     [Dependency] private ItemSlotsSystem _itemSlots = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private PowerStateSystem _powerState = default!;
     [Dependency] private SharedSolutionContainerSystem _solutionContainer = default!;
 
-    [Dependency] protected EntityQuery<ThermobathComponent> ThermobathQuery;
+    [Dependency] protected EntityQuery<ThermalTransferMachineComponent> ThermobathQuery;
 
     #region Subscriptions
     /// <summary> Forces appearance update. </summary>
     [SubscribeLocalEvent]
-    private void OnStartup(Entity<ThermobathComponent> ent, ref ComponentStartup args)
+    private void OnStartup(Entity<ThermalTransferMachineComponent> ent, ref ComponentStartup args)
     {
         UpdateAppearance(ent);
     }
 
     /// <summary> Updates ui/appearance in case changes require it. </summary>
     [SubscribeLocalEvent]
-    private void OnEntInsertedIntoContainer(Entity<ThermobathComponent> ent, ref EntInsertedIntoContainerMessage args)
+    private void OnEntInsertedIntoContainer(Entity<ThermalTransferMachineComponent> ent, ref EntInsertedIntoContainerMessage args)
     {
         OnContainerModified(ent, args);
     }
 
     /// <summary> Updates ui/appearance in case changes require it. </summary>
     [SubscribeLocalEvent]
-    private void OnEntRemovedFromContainer(Entity<ThermobathComponent> ent, ref EntRemovedFromContainerMessage args)
+    private void OnEntRemovedFromContainer(Entity<ThermalTransferMachineComponent> ent, ref EntRemovedFromContainerMessage args)
     {
         OnContainerModified(ent, args);
     }
 
     /// <summary> Forces controls update and ui/appearance update in case changes require it. </summary>
     [SubscribeLocalEvent]
-    private void OnPowerChanged(Entity<ThermobathComponent> ent, ref OperatingStateChanged args)
+    private void OnPowerChanged(Entity<ThermalTransferMachineComponent> ent, ref OperatingStateChanged args)
     {
         OnRunningChanged(ent);
     }
 
     /// <summary> Gets <see cref="ThermobathSetpointChangedMessage.Setpoint"/> set and ui updated. </summary>
     [SubscribeLocalEvent]
-    private void OnSetpointChangeMessage(Entity<ThermobathComponent> ent, ref ThermobathSetpointChangedMessage args)
+    private void OnSetpointChangeMessage(Entity<ThermalTransferMachineComponent> ent, ref ThermobathSetpointChangedMessage args)
     {
         SetSetpoint(ent.AsNullable(), args.Setpoint);
         UpdateUi(ent);
     }
 
     [SubscribeLocalEvent]
-    private void OnModeChangeMessage(Entity<ThermobathComponent> ent, ref ThermobathModeChangedMessage args)
+    private void OnModeChangeMessage(Entity<ThermalTransferMachineComponent> ent, ref ThermobathModeChangedMessage args)
     {
         SetMode(ent.AsNullable(), args.Mode);
         UpdateUi(ent);
@@ -69,12 +69,12 @@ public abstract partial class ThermobathSystem : EntitySystem
     #region Public methods
     /// <summary>
     /// Sets target temperature and forces device to use manual mode.
-    /// Value to set is clamped between <see cref="ThermobathComponent.MinTemperature"/> / <see cref="ThermobathComponent.MaxTemperature"/>.
+    /// Value to set is clamped between <see cref="ThermalTransferMachineComponent.MinTemperature"/> / <see cref="ThermalTransferMachineComponent.MaxTemperature"/>.
     /// </summary>
     /// <param name="ent"> Thermobath entity. </param>
     /// <param name="setpoint"> Target temperature in kelvin. Should be finite. </param>
     [PublicAPI]
-    public void SetSetpoint(Entity<ThermobathComponent?> ent, float setpoint)
+    public void SetSetpoint(Entity<ThermalTransferMachineComponent?> ent, float setpoint)
     {
         if (!float.IsFinite(setpoint) || !ThermobathQuery.Resolve(ent, ref ent.Comp))
             return;
@@ -92,13 +92,13 @@ public abstract partial class ThermobathSystem : EntitySystem
 
     /// <summary>
     /// Sets operating mode of thermobath - it can be <see cref="ThermobathMode.Manual"/> (gets temperature from what user was setting),
-    /// <see cref="ThermobathMode.Min"/> - sets target temperature to <see cref="ThermobathComponent.MinTemperature"/> automatically
-    /// or <see cref="ThermobathMode.Max"/> - sets target temperature to <see cref="ThermobathComponent.MaxTemperature"/>.
+    /// <see cref="ThermobathMode.Min"/> - sets target temperature to <see cref="ThermalTransferMachineComponent.MinTemperature"/> automatically
+    /// or <see cref="ThermobathMode.Max"/> - sets target temperature to <see cref="ThermalTransferMachineComponent.MaxTemperature"/>.
     /// </summary>
     /// <param name="ent"> Thermobath entity. </param>
     /// <param name="mode"> Desired thermobath operating mode. </param>
     [PublicAPI]
-    public void SetMode(Entity<ThermobathComponent?> ent, ThermobathMode mode)
+    public void SetMode(Entity<ThermalTransferMachineComponent?> ent, ThermobathMode mode)
     {
         if (!Enum.IsDefined(mode) || !ThermobathQuery.Resolve(ent, ref ent.Comp))
             return;
@@ -131,7 +131,7 @@ public abstract partial class ThermobathSystem : EntitySystem
     /// <summary> Returns whether a beaker is inserted. </summary>
     public bool HasBeaker(EntityUid uid)
     {
-        return _itemSlots.GetItemOrNull(uid, ThermobathComponent.BeakerSlotId) != null;
+        return _itemSlots.GetItemOrNull(uid, ThermalTransferMachineComponent.BeakerSlotId) != null;
     }
 
     /// <summary>
@@ -139,7 +139,7 @@ public abstract partial class ThermobathSystem : EntitySystem
     /// </summary>
     public bool TryGetBeakerSolution(EntityUid uid, [NotNullWhen(true)] out Entity<SolutionComponent>? soln)
     {
-        var beaker = _itemSlots.GetItemOrNull(uid, ThermobathComponent.BeakerSlotId);
+        var beaker = _itemSlots.GetItemOrNull(uid, ThermalTransferMachineComponent.BeakerSlotId);
         if (beaker != null)
             return _solutionContainer.TryGetFitsInDispenser(beaker.Value, out soln, out _);
 
@@ -150,13 +150,13 @@ public abstract partial class ThermobathSystem : EntitySystem
     #endregion
 
     /// <summary> Executed when user changes thermobath settings. </summary>
-    protected virtual void OnControlChanged(Entity<ThermobathComponent> ent) { }
+    protected virtual void OnControlChanged(Entity<ThermalTransferMachineComponent> ent) { }
 
     /// <summary>
     /// Updates appearance data of thermobath, based on current state of controls and contents.
     /// </summary>
     protected void UpdateAppearance(
-        Entity<ThermobathComponent> ent,
+        Entity<ThermalTransferMachineComponent> ent,
         ThermoregulatorComponent? thermoregulator = null
     )
     {
@@ -185,21 +185,21 @@ public abstract partial class ThermobathSystem : EntitySystem
     }
 
     /// <summary> Forces update of UI controls. </summary>
-    protected virtual void UpdateUi(Entity<ThermobathComponent> ent) { }
+    protected virtual void UpdateUi(Entity<ThermalTransferMachineComponent> ent) { }
 
-    private void OnContainerModified(Entity<ThermobathComponent> ent, ContainerModifiedMessage args)
+    private void OnContainerModified(Entity<ThermalTransferMachineComponent> ent, ContainerModifiedMessage args)
     {
-        if (args.Container.ID == ThermobathComponent.BeakerSlotId)
+        if (args.Container.ID == ThermalTransferMachineComponent.BeakerSlotId)
             UpdateState(ent);
     }
 
-    private void OnRunningChanged(Entity<ThermobathComponent> ent)
+    private void OnRunningChanged(Entity<ThermalTransferMachineComponent> ent)
     {
         OnControlChanged(ent);
         UpdateState(ent);
     }
 
-    private void UpdateState(Entity<ThermobathComponent> ent)
+    private void UpdateState(Entity<ThermalTransferMachineComponent> ent)
     {
         UpdateUi(ent);
         UpdateAppearance(ent);

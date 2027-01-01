@@ -9,7 +9,7 @@ using Robust.Shared.Containers;
 namespace Content.Client.Chemistry.EntitySystems;
 
 /// <inheritdoc/>
-public sealed partial class ClientThermobathSystem : ThermobathSystem
+public sealed partial class ClientThermalTransferMachineSystem : ThermalTransferMachineSystem
 {
     [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private SharedSolutionContainerSystem _solutionContainer = default!;
@@ -31,7 +31,7 @@ public sealed partial class ClientThermobathSystem : ThermobathSystem
 
     /// <summary> Updates UI of device if it is open. </summary>
     [SubscribeLocalEvent]
-    private void OnThermobathState(Entity<ThermobathComponent> ent, ref AfterAutoHandleStateEvent args)
+    private void OnThermobathState(Entity<ThermalTransferMachineComponent> ent, ref AfterAutoHandleStateEvent args)
     {
         UpdateUi(ent);
     }
@@ -42,14 +42,14 @@ public sealed partial class ClientThermobathSystem : ThermobathSystem
     {
         var beaker = _solutionContainer.GetSolutionOwner(ent);
         if (_container.TryGetContainingContainer((beaker, null, null), out var container) &&
-            container.ID == ThermobathComponent.BeakerSlotId)
+            container.ID == ThermalTransferMachineComponent.BeakerSlotId)
         {
             TryUpdateUi(container.Owner);
         }
     }
 
     /// <inheritdoc/>
-    protected override void UpdateUi(Entity<ThermobathComponent> ent)
+    protected override void UpdateUi(Entity<ThermalTransferMachineComponent> ent)
     {
         if (_ui.TryGetOpenUi(ent.Owner, ThermobathUiKey.Key, out var thermobathBui))
             thermobathBui.Update();

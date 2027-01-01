@@ -8,7 +8,7 @@ using Robust.Shared.Prototypes;
 namespace Content.Server.Chemistry.EntitySystems;
 
 /// <inheritdoc/>
-public sealed partial class ServerThermobathSystem : ThermobathSystem
+public sealed partial class ServerThermalTransferMachineSystem : ThermalTransferMachineSystem
 {
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private SharedSolutionContainerSystem _solutionContainer = default!;
@@ -18,7 +18,7 @@ public sealed partial class ServerThermobathSystem : ThermobathSystem
 
     /// <summary> Propagates currently set values. </summary>
     [SubscribeLocalEvent]
-    private void OnThermoregulatorControl(Entity<ThermobathComponent> ent, ref ThermoregulatorControlEvent args)
+    private void OnThermoregulatorControl(Entity<ThermalTransferMachineComponent> ent, ref ThermoregulatorControlEvent args)
     {
         args.TargetTemperature = ent.Comp.Setpoint;
         args.MinEnergy = ent.Comp.MinEnergy;
@@ -27,7 +27,7 @@ public sealed partial class ServerThermobathSystem : ThermobathSystem
 
     /// <summary> Executes heat conversion form entity to solution inside. </summary>
     [SubscribeLocalEvent]
-    private void OnThermoregulatorUpdated(Entity<ThermobathComponent> ent, ref ThermoregulatorUpdatedEvent args)
+    private void OnThermoregulatorUpdated(Entity<ThermalTransferMachineComponent> ent, ref ThermoregulatorUpdatedEvent args)
     {
         if (!TryGetBeakerSolution(ent, out var soln))
             return;
@@ -43,19 +43,19 @@ public sealed partial class ServerThermobathSystem : ThermobathSystem
     }
 
     [SubscribeLocalEvent]
-    private void OnThermoregulatorActiveModeChanged(Entity<ThermobathComponent> ent, ref ThermoregulatorActiveModeChangedEvent args)
+    private void OnThermoregulatorActiveModeChanged(Entity<ThermalTransferMachineComponent> ent, ref ThermoregulatorActiveModeChangedEvent args)
     {
         UpdateAppearance(ent, args.Thermoregulator);
     }
 
     /// <inheritdoc/>
-    protected override void OnControlChanged(Entity<ThermobathComponent> ent)
+    protected override void OnControlChanged(Entity<ThermalTransferMachineComponent> ent)
     {
         UpdateEnergyLimits(ent);
         _thermoregulator.RefreshActiveMode(ent.Owner);
     }
 
-    private void UpdateEnergyLimits(Entity<ThermobathComponent> ent)
+    private void UpdateEnergyLimits(Entity<ThermalTransferMachineComponent> ent)
     {
         if (!_thermoregulatorQuery.TryComp(ent, out var regulator) || !IsRunning(ent.Owner))
         {
