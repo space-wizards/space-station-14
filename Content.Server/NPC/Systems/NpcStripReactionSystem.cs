@@ -1,3 +1,4 @@
+using Content.Server.NPC.Components;
 using Content.Server.NPC.HTN;
 using Content.Shared.NPC;
 using Content.Shared.Strip.Components;
@@ -13,14 +14,13 @@ public sealed partial class NpcStripReactionSystem : EntitySystem
     [Dependency] private NPCPointCommandSystem _pointCommand = default!;
 
     [SubscribeLocalEvent]
-    private void OnStripItemAttemptedEvent(EntityUid uid,
-        StrippableComponent component,
+    private void OnStripItemAttemptedEvent(Entity<NpcStripReactionComponent> ent,
         ref StripItemAttemptedEvent args)
     {
-        if (!HasComp<ActiveNPCComponent>(uid))
+        if (!HasComp<ActiveNPCComponent>(ent))
             return;
 
-        if (!TryComp<HTNComponent>(uid, out var htn) || !htn.Enabled)
+        if (!TryComp<HTNComponent>(ent, out var htn) || !htn.Enabled)
             return;
 
         _pointCommand.ResetPlan(htn);
