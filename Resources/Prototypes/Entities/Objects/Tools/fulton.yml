@@ -48,6 +48,8 @@
           visible: false
         - state: folded_extraction
           map: ["foldedLayer"]
+    - type: NameIdentifier
+      group: FultonBeacons
 
 - type: entity
   parent: [ BaseItem, BaseItemDestructible ]

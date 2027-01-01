@@ -122,6 +122,14 @@
   - type: RatKing
     hungerPerArmyUse: 25
     hungerPerDomainUse: 50
+  - type: ActionGrant
+    actions:
+    - ActionRatKingRaiseArmy
+    - ActionRatKingDomain
+    - ActionRatKingOrderStay
+    - ActionRatKingOrderFollow
+    - ActionRatKingOrderCheeseEm
+    - ActionRatKingOrderLoose
 
 - type: entity
   parent: MobRatKing
@@ -255,7 +263,7 @@
     speechVerb: SmallMob
   - type: Vocal
     emoteSounds: Mouse
-    wilhelmProbability: 0.001
+    specialScreamProbability: 0.001
   - type: Satiation
     satiations:
       Hunger:

@@ -14,9 +14,9 @@
   - type: PhysicalComposition
     materialComposition:
       Paper: 50
-  - type: SpawnItemsOnUse
-    items:
-    - id: NukeCodePaper
+  - type: SpawnTableOnUse
+    table:
+      id: NukeCodePaper
     sound:
       path: /Audio/Effects/packetrip.ogg
   - type: Appearance

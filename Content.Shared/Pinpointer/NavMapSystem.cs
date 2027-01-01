@@ -106,7 +106,7 @@ public abstract partial class NavMapSystem : EntitySystem
         ent.Comp.Enabled = enabled;
         Dirty(ent);
         UpdateBeaconEnabledVisuals((ent.Owner, ent.Comp));
-
+        UpdateNavMapBeaconData(ent.Owner, ent.Comp);
     }
 
     /// <summary>
@@ -235,8 +235,11 @@ public abstract partial class NavMapSystem : EntitySystem
     [PublicAPI]
     public void AddOrUpdateNavMapRegion(EntityUid uid, NavMapComponent component, NetEntity regionOwner, NavMapRegionProperties regionProperties)
     {
-        // Check if a new region has been added or an existing one has been altered
-        var isDirty = !component.RegionProperties.TryGetValue(regionOwner, out var oldProperties) || oldProperties != regionProperties;
+        // Check if a new region has been added or an existing one has been altered.
+        // Callers usually build a new seed set every update, so compare the seeds by contents rather than by reference.
+        var isDirty = !component.RegionProperties.TryGetValue(regionOwner, out var oldProperties)
+                      || oldProperties with { Seeds = regionProperties.Seeds } != regionProperties
+                      || !oldProperties.Seeds.SetEquals(regionProperties.Seeds);
 
         if (isDirty)
         {
@@ -335,6 +338,10 @@ public abstract partial class NavMapSystem : EntitySystem
 
     #endregion
 
+    protected virtual void UpdateNavMapBeaconData(EntityUid uid, NavMapBeaconComponent component, TransformComponent? xform = null)
+    {
+    }
+
     #region: System messages
 
     [Serializable, NetSerializable]
@@ -403,9 +410,19 @@ public abstract partial class NavMapSystem : EntitySystem
                 var newData = chunks[index] = new int[ArraySize];
 
                 if (ModifiedChunks.TryGetValue(index, out var updatedData))
-                    Array.Copy(newData, updatedData, ArraySize);
+                    Array.Copy(updatedData, newData, ArraySize);
                 else
-                    Array.Copy(newData, data, ArraySize);
+                    Array.Copy(data, newData, ArraySize);
+            }
+
+            // Chunks that were added since the full state.
+            foreach (var (index, data) in ModifiedChunks)
+            {
+                if (chunks.ContainsKey(index))
+                    continue;
+
+                var newData = chunks[index] = new int[ArraySize];
+                Array.Copy(data, newData, ArraySize);
             }
 
             return new NavMapState(chunks, new(Beacons), new(Regions));

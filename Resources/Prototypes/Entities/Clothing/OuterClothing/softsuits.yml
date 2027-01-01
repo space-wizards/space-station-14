@@ -125,11 +125,14 @@
     clothingPrototype: ClothingHeadHelmetVoidParamed
   - type: ItemToggleExaminableStatus
   - type: ItemToggle
+    predictable: false # causes issues if this is true.
     onUse: false
     soundActivate:
       path: /Audio/Items/flashlight_on.ogg
     soundDeactivate:
       path: /Audio/Items/flashlight_off.ogg
+    soundFailToActivate:
+      path: /Audio/Machines/button.ogg
   - type: ItemToggleActiveSound
     activeSound:
       path: /Audio/Effects/Vehicle/ambulancesiren.ogg #not the best sound, but after looking through all of current freesound regarding sirens and ambulance, this was the best compromise
@@ -148,6 +151,20 @@
     lightMask: ConeDouble
   - type: RotatingLight
     speed: 360
+  - type: PowerCellSlot
+    cellSlotId: cell_slot
+  - type: ContainerContainer
+    containers:
+      cell_slot: !type:ContainerSlot
+      toggleable-clothing: !type:ContainerSlot
+  - type: ItemSlots
+    slots:
+      cell_slot:
+        name: power-cell-slot-component-slot-name-default
+        startingItem: PowerCellMedium
+  - type: PowerCellDraw
+    drawRate: 8
+  - type: ToggleCellDraw
   - type: Tag
     tags:
     - WhitelistChameleon

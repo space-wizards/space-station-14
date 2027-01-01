@@ -47,8 +47,9 @@
     sound:
       path: /Audio/Effects/teleport_arrival.ogg
   - type: SecretDataAnomaly
-    randomStartSecretMin: 0
-    randomStartSecretMax: 2
+    randomStartSecret:
+      min: 0
+      max: 2
   - type: DamageOnInteract
     damage:
       types:
@@ -58,6 +59,9 @@
     damage:
       types:
         Radiation: 10
+  - type: StatusEffects
+    allowed:
+    - Jitter
 
 - type: entity
   id: AnomalyPyroclastic

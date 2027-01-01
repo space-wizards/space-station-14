@@ -116,6 +116,14 @@ public sealed partial class ActionContainerSystem : EntitySystem
         if (_netMan.IsClient && !IsClientSide(uid))
             return false;
 
+        // Actions should be added on MapInitEvent instead.
+        // I hate the metadata cost but stops callers doing bad things with inadequate tests.
+        if (MetaData(uid).EntityLifeStage < EntityLifeStage.MapInitialized)
+        {
+            Log.Error($"Tried to spawn action {actionPrototypeId} for {ToPrettyString(uid)} before it was map-initialized. Add actions on {nameof(MapInitEvent)} instead.");
+            return false;
+        }
+
         actionId = Spawn(actionPrototypeId);
         if (!_query.TryComp(actionId, out action))
         {
@@ -319,6 +327,9 @@ public sealed partial class ActionContainerSystem : EntitySystem
             DirtyField(action, action.Comp, nameof(ActionComponent.Container));
         }
 
+        var gotEv = new ActionGotAddedEvent(args.Container.Owner, action);
+        RaiseLocalEvent(action, ref gotEv);
+
         var ev = new ActionAddedEvent(args.Entity, action);
         RaiseLocalEvent(uid, ref ev);
     }
@@ -330,6 +341,9 @@ public sealed partial class ActionContainerSystem : EntitySystem
 
         if (_actions.GetAction(args.Entity, false) is not {} action)
             return;
+
+        var gotEv = new ActionGotRemovedEvent(args.Container.Owner, action);
+        RaiseLocalEvent(action, ref gotEv);
 
         var ev = new ActionRemovedEvent(args.Entity, action);
         RaiseLocalEvent(uid, ref ev);
@@ -385,3 +399,15 @@ public readonly struct ActionRemovedEvent
         Component = component;
     }
 }
+
+/// <summary>
+/// Raised directed at an action when it gets inserted into an action container.
+/// </summary>
+[ByRefEvent]
+public record struct ActionGotAddedEvent(EntityUid Container, ActionComponent Component);
+
+/// <summary>
+/// Raised directed at an action when it gets removed from an action container.
+/// </summary>
+[ByRefEvent]
+public record struct ActionGotRemovedEvent(EntityUid Container, ActionComponent Component);

@@ -14,7 +14,7 @@ reagent-name-bicaridine = bicaridine
 reagent-desc-bicaridine = An analgesic which is highly effective at treating brute damage. It's useful for stabilizing people who have been severely beaten, as well as treating less life-threatening injuries.
 
 reagent-name-cryoxadone = cryoxadone
-reagent-desc-cryoxadone = Required for the proper function of cryogenics. Heals all standard types of damage, but only works in temperatures under 213K. It can treat and rejuvenate plants when applied in small doses.
+reagent-desc-cryoxadone = Required for the proper function of cryogenics. Heals all standard types of damage but only works when the body temperature is low enough. It can treat and rejuvenate plants when applied in small doses.
 
 reagent-name-doxarubixadone = doxarubixadone
 reagent-desc-doxarubixadone = A cryogenics chemical. Heals cellular damage caused by dangerous gasses and chemicals.
@@ -166,3 +166,6 @@ reagent-desc-heparin = Commonly used as an anticoagulant medication. Causes bloo
 
 reagent-name-ignisol = ignisol
 reagent-desc-ignisol = A volatile medicinal extract that treats frostbite by rapidly raising body temperature. Highly flammable and can cause overheating when overdosed.
+
+reagent-name-hypersomnolene = hypersomnolene
+reagent-desc-hypersomnolene = A soothing chemical that speeds up metabolization drastically while asleep. Commonly used as an additive in intravenous medicine to aid recovery time.

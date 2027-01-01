@@ -1,4 +1,7 @@
+using Content.Shared.Access.Components;
+using Content.Shared.Access.Systems;
 using Content.Shared.DeviceLinking.Events;
+using Content.Shared.DeviceLinking.Payloads;
 using Content.Shared.Examine;
 using Content.Shared.Interaction;
 using Content.Shared.Lock;
@@ -23,6 +26,7 @@ public abstract partial class NetworkPoweredAmmoProviderSystem : EntitySystem
     [Dependency] protected SharedGunSystem Gun = default!;
     [Dependency] protected PowerStateSystem PowerState = default!;
     [Dependency] private LockSystem _lock = default!;
+    [Dependency] private AccessReaderSystem _accessReader = default!;
 
     /// <summary>
     /// Toggles active for device.
@@ -34,6 +38,12 @@ public abstract partial class NetworkPoweredAmmoProviderSystem : EntitySystem
             return;
 
         if (_lock.IsLocked(ent.Owner))
+        {
+            Popup.PopupEntity(Loc.GetString("gun-access-locked", ("target", ent)), ent, args.User);
+            return;
+        }
+
+        if (!_accessReader.IsAllowed(args.User, ent))
         {
             Popup.PopupEntity(Loc.GetString("gun-access-locked", ("target", ent)), ent, args.User);
             return;
@@ -83,6 +93,12 @@ public abstract partial class NetworkPoweredAmmoProviderSystem : EntitySystem
         }
     }
 
+    [SubscribeLocalEvent]
+    private void OnSignalReceived(Entity<NetworkPoweredAmmoProviderComponent> ent, ref SignalReceivedEvent<LogicStatePayload> args)
+    {
+        SignalReceivedEvent ev = args;
+        OnSignalReceived(ent, ref ev);
+    }
 
     /// <summary>
     /// Push selected ammo type to examine.

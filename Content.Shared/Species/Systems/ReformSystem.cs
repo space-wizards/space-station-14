@@ -1,9 +1,10 @@
-using Content.Shared.Species.Components;
 using Content.Shared.Actions;
 using Content.Shared.DoAfter;
-using Content.Shared.Popups;
-using Content.Shared.Stunnable;
+using Content.Shared.Inventory;
 using Content.Shared.Mind;
+using Content.Shared.Popups;
+using Content.Shared.Species.Components;
+using Content.Shared.Stunnable;
 using Content.Shared.Zombies;
 using Robust.Shared.Network;
 using Robust.Shared.Serialization;
@@ -20,6 +21,7 @@ public sealed partial class ReformSystem : EntitySystem
     [Dependency] private SharedStunSystem _stunSystem = default!;
     [Dependency] private IGameTiming _gameTiming = default!;
     [Dependency] private SharedMindSystem _mindSystem = default!;
+    [Dependency] private InventorySystem _inventorySystem = default!;
 
     public override void Initialize()
     {
@@ -94,6 +96,7 @@ public sealed partial class ReformSystem : EntitySystem
         if (_mindSystem.TryGetMind(uid, out var mindId, out var mind))
             _mindSystem.TransferTo(mindId, child, mind: mind);
 
+        _inventorySystem.DropAllEntitiesInHandOrInventory(uid);
         // Delete the old entity
         QueueDel(uid);
     }
