@@ -260,13 +260,11 @@ public abstract partial class SharedStrippableSystem : EntitySystem
         EntityUid user,
         EntityUid target,
         EntityUid item,
-        string slot,
-        bool popup = true)
+        string slot)
     {
         if (!_inventorySystem.TryGetSlotEntity(target, slot, out var slotItem))
         {
-            if (popup)
-                _popupSystem.PopupCursor(Loc.GetString("strippable-component-item-slot-free-message", ("owner", Identity.Entity(target, EntityManager))), user);
+            _popupSystem.PopupCursor(Loc.GetString("strippable-component-item-slot-free-message", ("owner", Identity.Entity(target, EntityManager))), user);
             return false;
         }
 
@@ -275,8 +273,7 @@ public abstract partial class SharedStrippableSystem : EntitySystem
 
         if (!_inventorySystem.CanUnequip(user, target, slot, out var reason))
         {
-            if (popup)
-                _popupSystem.PopupCursor(Loc.GetString(reason), user);
+            _popupSystem.PopupCursor(Loc.GetString(reason), user);
             return false;
         }
 
