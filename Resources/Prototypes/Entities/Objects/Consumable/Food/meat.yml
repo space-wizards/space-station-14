@@ -578,7 +578,7 @@
   - type: Solution
     solution:
       reagents:
-      - ReagentId: UncookedAnimalProteins
+      - ReagentId: UncookedSnakeProteins
         Quantity: 10
       - ReagentId: Fat
         Quantity: 3

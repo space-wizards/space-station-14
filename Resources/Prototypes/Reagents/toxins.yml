@@ -908,3 +908,57 @@
         delay: 2.5
         walkSpeedModifier: 0.5
         sprintSpeedModifier: 0.5
+
+- type: reagent
+  id: UncookedSnakeProteins
+  name: reagent-name-uncooked-snake-proteins
+  group: Foods
+  desc: reagent-desc-uncooked-snake-proteins
+  physicalDesc: reagent-physical-desc-clumpy
+  flavor: bitter
+  color: "#FFFFE5"
+  metabolisms:
+    Bloodstream:
+      effects:
+      - !type:PopupMessage
+        conditions:
+        - !type:MetabolizerTypeCondition
+          type: [ Animal, Vox, Arachnid ]
+          inverted: true
+        type: Local
+        visualType: MediumCaution
+        messages: [ "generic-reagent-effect-sick" ]
+        probability: 0.5
+      - !type:Vomit
+        probability: 0.1
+        conditions:
+        - !type:MetabolizerTypeCondition
+          type: [ Animal, Vox, Plant, Arachnid ]
+          inverted: true
+      - !type:HealthChange
+        conditions:
+        - !type:MetabolizerTypeCondition
+          type: [ Animal, Vox, Plant, Arachnid ]
+          inverted: true
+        damage:
+          types:
+            Poison: 1
+      - !type:HealthChange
+        conditions:
+        - !type:MetabolizerTypeCondition
+          type: [ Plant ]
+        damage:
+          types:
+            Poison: .25
+      - !type:AdjustReagent
+        conditions:
+        - !type:MetabolizerTypeCondition
+          type: [ Animal, Arachnid ]
+        reagent: Protein
+        amount: 0.5
+      - !type:AdjustReagent
+        conditions:
+        - !type:MetabolizerTypeCondition
+          type: [ Vox ]
+        reagent: Protein
+        amount: 0.25

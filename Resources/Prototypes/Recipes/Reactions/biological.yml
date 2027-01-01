@@ -318,3 +318,16 @@
     dnaOutput: Ragorium
   products:
     Ragorium: 5
+
+- type: reaction
+  id: SnakeProteinBreakdown
+  source: true
+  requiredMixerCategories:
+  - Centrifuge
+  reactants:
+    UncookedSnakeProteins:
+      amount: 10
+  products:
+    Lumisol: 5
+    Protein: 3
+    Fat: 2

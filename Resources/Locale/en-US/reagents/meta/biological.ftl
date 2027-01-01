@@ -36,3 +36,6 @@ reagent-desc-grey-matter = Thought juice, the stuff that leaks out of your ears.
 
 reagent-name-living-tissue = living tissue
 reagent-desc-living-tissue = A mix of visceral matter from an alien species. You can feel it staring at you.
+
+reagent-name-lumisol = lumisol
+reagent-desc-lumisol = A translucent chemical found in snakes that makes you glow.
