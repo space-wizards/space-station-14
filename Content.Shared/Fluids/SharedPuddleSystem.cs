@@ -91,7 +91,7 @@ public abstract partial class SharedPuddleSystem : EntitySystem
             // It's possible to have items in the queue that are already being deleted but threw a
             // SolutionContainerChangedEvent as a part of their shutdown, like during a round restart.
             if (!TerminatingOrDeleted(ent))
-                PredictedDel(ent);
+                Del(ent);
         }
 
         _deletionQueue.Clear();

@@ -181,3 +181,84 @@
     sound:
       path: "/Audio/Weapons/Guns/Gunshots/batrifle.ogg"
     positional: true
+
+- type: entity
+  parent: [HolyHandGrenade, ScatteringGrenadeBase]
+  id: ClownHolyHandGrenade
+  name: holy honk grenade
+  description: "The Honkmother's magnum opus."
+  components:
+  - type: RandomTriggerOnTrigger
+    keysIn:
+    - timer
+    randomKeyOut: HolyHonkOutcomeWeights
+  - type: ExplodeOnTrigger
+    keysIn:
+    - explode
+  - type: Sprite
+    sprite: Objects/Weapons/Grenades/holyhonkgrenade.rsi
+  - type: PointLight
+    color: "#f8fa88" #banana
+    radius: 7
+    energy: 3
+    netsync: false
+  - type: ScatteringGrenade
+    triggerKey: dud
+    capacity: 6
+    triggerContents: false
+    randomDistance: true
+    randomThrowDistanceMax: 12
+  - type: EntityTableContainerFill
+    containers:
+      cluster-payload: !type:GroupSelector
+        children:
+        - id: JonkBotEgg
+          amount: 6
+          weight: 0.05
+        - id: BikeHorn
+          amount: 6
+          weight: 0.5
+        - id: ClownRecorder
+          amount: 6
+          weight: 0.5
+  - type: EmitSoundOnTrigger
+    keysIn:
+    - dud
+    sound:
+      path: "/Audio/Effects/flash_bang.ogg"
+      params:
+        variation: 0.25
+    positional: true
+  - type: SpawnOnTrigger
+    keysIn:
+    - dud
+    proto: GrenadeFlashEffect
+    predicted: true
+  - type: Slippery # The self-appointed magnum-opus of clown items must be slippery
+  - type: StepTrigger
+  - type: CollisionWake
+    enabled: false
+  - type: Physics
+    bodyType: Dynamic
+  - type: Fixtures
+    fixtures:
+      slips:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.4,-0.3,0.4,0.3"
+        hard: false
+        layer:
+          - SlipLayer
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.4,-0.3,0.4,0.3"
+        density: 5
+        mask:
+        - ItemMask
+
+- type: weightedRandom
+  id: HolyHonkOutcomeWeights
+  weights:
+    explode: 1
+    dud: 1

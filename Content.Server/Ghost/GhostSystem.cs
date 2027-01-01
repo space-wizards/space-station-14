@@ -107,7 +107,6 @@ namespace Content.Server.Ghost
             SubscribeNetworkEvent<GhostnadoRequestEvent>(OnGhostnadoRequest);
             SubscribeNetworkEvent<WarpToRandomFollowedRequestEvent>(OnWarpToRandomFollowedRequest);
             SubscribeNetworkEvent<WarpToRandomRequestEvent>(OnWarpToRandomRequest);
-            SubscribeNetworkEvent<GhostChatWarpRequest>(OnGhostChatWarpRequest);
 
             SubscribeLocalEvent<GhostComponent, ToggleGhostHearingActionEvent>(OnGhostHearingAction);
             SubscribeLocalEvent<GhostComponent, InsertIntoEntityStorageAttemptEvent>(OnEntityStorageInsertAttempt);
@@ -116,6 +115,7 @@ namespace Content.Server.Ghost
             SubscribeLocalEvent<ToggleGhostVisibilityToAllEvent>(OnToggleGhostVisibilityToAll);
 
             SubscribeLocalEvent<GhostComponent, GetVisMaskEvent>(OnGhostVis);
+            SubscribeLocalEvent<GhostComponent, ClickEntityLinkEvent>(OnGhostClickEntityLink);
         }
 
         public override void Update(float frameTime)
@@ -299,18 +299,16 @@ namespace Content.Server.Ghost
             return true;
         }
 
-        private void OnGhostChatWarpRequest(GhostChatWarpRequest msg, EntitySessionEventArgs args)
+        // Warping is done here and not on the client as the client may never have been sent the target.
+        private void OnGhostClickEntityLink(Entity<GhostComponent> ent, ref ClickEntityLinkEvent args)
         {
-            var warpEntity = msg.WarpEntity;
-            var warpTarget = GetEntity(warpEntity);
-
-            if (!CanGhostWarp(args.SenderSession, out var player))
+            if (args.Handled || !CheckCanChatWarp(ent, args.Target))
                 return;
 
-            if (!CheckCanChatWarp(player, warpTarget))
-                return;
+            args.Handled = true;
 
-            _follower.StartFollowingEntity(player, warpTarget);
+            if (!args.Pure)
+                _followerSystem.StartFollowingEntity(ent, args.Target);
         }
 
         private void OnGhostWarpsRequest(GhostWarpsRequestEvent msg, EntitySessionEventArgs args)
