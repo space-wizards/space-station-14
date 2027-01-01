@@ -5,6 +5,7 @@ using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Power.Components;
 using Content.Shared.Temperature.Components;
 using Robust.Shared.Containers;
+using Robust.Shared.Serialization;
 
 namespace Content.Client.Chemistry.EntitySystems;
 
@@ -41,8 +42,8 @@ public sealed partial class ClientThermalTransferMachineSystem : ThermalTransfer
     private void OnSolutionChanged(Entity<SolutionComponent> ent, ref SolutionChangedEvent args)
     {
         var beaker = _solutionContainer.GetSolutionOwner(ent);
-        if (_container.TryGetContainingContainer((beaker, null, null), out var container) &&
-            container.ID == ThermalTransferMachineComponent.BeakerSlotId)
+        if (_container.TryGetContainingContainer((beaker, null, null), out var container)
+            && container.ID == ThermalTransferMachineComponent.BeakerSlotId)
         {
             TryUpdateUi(container.Owner);
         }
@@ -51,11 +52,8 @@ public sealed partial class ClientThermalTransferMachineSystem : ThermalTransfer
     /// <inheritdoc/>
     protected override void UpdateUi(Entity<ThermalTransferMachineComponent> ent)
     {
-        if (_ui.TryGetOpenUi(ent.Owner, ThermobathUiKey.Key, out var thermobathBui))
+        if (_ui.TryGetOpenUi(ent.Owner, ThermalTransferMachineUiKey.Key, out var thermobathBui))
             thermobathBui.Update();
-
-        if (_ui.TryGetOpenUi(ent.Owner, HotplateUiKey.Key, out var hotplateBui))
-            hotplateBui.Update();
     }
 
     private void TryUpdateUi(EntityUid uid)

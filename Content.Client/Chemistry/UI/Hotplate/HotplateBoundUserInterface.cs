@@ -35,9 +35,3 @@ public sealed partial class HotplateBoundUserInterface(EntityUid owner, Enum uiK
         _window.Update(Owner);
     }
 }
-
-[Serializable, NetSerializable]
-public enum HotplateUiKey : byte
-{
-    Key
-}

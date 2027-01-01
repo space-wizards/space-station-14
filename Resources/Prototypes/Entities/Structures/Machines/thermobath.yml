@@ -35,7 +35,7 @@
         - TabletopMachineMask
         layer:
         - TabletopMachineLayer
-  - type: Thermobath
+  - type: ThermalTransferMachine
     heatingPower: 1200
     coolingPower: 400
   - type: Thermoregulator
@@ -70,12 +70,12 @@
           components:
           - FitsInDispenser
   - type: ActivatableUI
-    key: enum.ThermobathUiKey.Key
+    key: enum.ThermalTransferMachineUiKey.Key
     singleUser: true
     requiresComplex: true
   - type: UserInterface
     interfaces:
-      enum.ThermobathUiKey.Key:
+      enum.ThermalTransferMachineUiKey.Key:
         type: ThermobathBoundUserInterface
   - type: Machine
     board: ThermobathMachineCircuitboard

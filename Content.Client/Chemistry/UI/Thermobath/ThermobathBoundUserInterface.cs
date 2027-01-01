@@ -36,9 +36,3 @@ public sealed partial class ThermobathBoundUserInterface(EntityUid owner, Enum u
         _window.Update(Owner);
     }
 }
-
-[Serializable, NetSerializable]
-public enum ThermobathUiKey : byte
-{
-    Key
-}

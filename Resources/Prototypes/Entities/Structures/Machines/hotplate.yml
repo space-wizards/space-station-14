@@ -24,7 +24,7 @@
       - !type:EmptyContainersBehaviour
         containers:
         - beakerSlot
-  - type: Thermobath
+  - type: ThermalTransferMachine
     heatingPower: 400
     coolingPower: 0
     maxTemperature: 550
@@ -50,12 +50,12 @@
           components:
           - FitsInDispenser
   - type: ActivatableUI
-    key: enum.HotplateUiKey.Key
+    key: enum.ThermalTransferMachineUiKey.Key
     singleUser: true
     requiresComplex: true
   - type: UserInterface
     interfaces:
-      enum.HotplateUiKey.Key:
+      enum.ThermalTransferMachineUiKey.Key:
         type: HotplateBoundUserInterface
   - type: Machine
     board: HotplateMachineCircuitboard

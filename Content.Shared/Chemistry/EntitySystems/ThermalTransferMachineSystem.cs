@@ -1,4 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Power.Components;
@@ -6,6 +5,8 @@ using Content.Shared.Power.EntitySystems;
 using Content.Shared.Temperature.Components;
 using JetBrains.Annotations;
 using Robust.Shared.Containers;
+using Robust.Shared.Serialization;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Content.Shared.Chemistry.EntitySystems;
 
@@ -204,4 +205,10 @@ public abstract partial class ThermalTransferMachineSystem : EntitySystem
         UpdateUi(ent);
         UpdateAppearance(ent);
     }
+}
+
+[Serializable, NetSerializable]
+public enum ThermalTransferMachineUiKey : byte
+{
+    Key
 }
