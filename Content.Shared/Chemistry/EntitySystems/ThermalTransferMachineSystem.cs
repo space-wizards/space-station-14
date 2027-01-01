@@ -27,6 +27,7 @@ public abstract partial class ThermalTransferMachineSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnStartup(Entity<ThermalTransferMachineComponent> ent, ref ComponentStartup args)
     {
+        EnsureComp<PowerStateComponent>(ent);
         UpdateAppearance(ent);
     }
 
