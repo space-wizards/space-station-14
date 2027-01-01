@@ -1,11 +1,11 @@
 meta:
   format: 7
   category: Grid
-  engineVersion: 299.0.0
+  engineVersion: 299.3.0
   forkId: ""
   forkVersion: ""
-  time: 12/16/2026 19:03:28
-  entityCount: 9852
+  time: 12/29/2026 15:01:05
+  entityCount: 9842
 maps: []
 grids:
 - 1668
@@ -16964,11 +16964,6 @@ entities:
     - type: Transform
       parent: 1668
       pos: -21.5,-7.5
-  - uid: 6675
-    components:
-    - type: Transform
-      parent: 1668
-      pos: 25.5,-1.5
   - uid: 7311
     components:
     - type: Transform
@@ -17105,46 +17100,6 @@ entities:
     - type: Transform
       parent: 1668
       pos: -20.5,3.5
-  - uid: 9781
-    components:
-    - type: Transform
-      parent: 1668
-      pos: 25.5,-0.5
-  - uid: 9782
-    components:
-    - type: Transform
-      parent: 1668
-      pos: 25.5,0.5
-  - uid: 9783
-    components:
-    - type: Transform
-      parent: 1668
-      pos: 26.5,-1.5
-  - uid: 9785
-    components:
-    - type: Transform
-      parent: 1668
-      pos: 26.5,-0.5
-  - uid: 9786
-    components:
-    - type: Transform
-      parent: 1668
-      pos: 26.5,0.5
-  - uid: 9787
-    components:
-    - type: Transform
-      parent: 1668
-      pos: 27.5,-1.5
-  - uid: 9788
-    components:
-    - type: Transform
-      parent: 1668
-      pos: 27.5,-0.5
-  - uid: 9789
-    components:
-    - type: Transform
-      parent: 1668
-      pos: 27.5,0.5
 - proto: CarpetOrange
   entities:
   - uid: 1526
@@ -30120,13 +30075,6 @@ entities:
     - type: Transform
       parent: 1668
       pos: -27.01272,3.9405928
-- proto: FloraTreeChristmas03
-  entities:
-  - uid: 9780
-    components:
-    - type: Transform
-      parent: 1668
-      pos: 26.472904,-0.81258595
 - proto: FoodBakedCookie
   entities:
   - uid: 4386
