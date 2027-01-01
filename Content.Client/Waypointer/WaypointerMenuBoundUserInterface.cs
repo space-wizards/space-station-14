@@ -23,7 +23,8 @@ public sealed partial class WaypointerMenuBoundUserinterface(EntityUid owner, En
 
         // The owner is the action entity - Not the entity that has the waypointer.
         if (!EntMan.TryGetComponent<ActionComponent>(Owner, out var actionComp)
-            || !EntMan.TryGetComponent<ActiveWaypointerComponent>(actionComp.Container, out var waypointer))
+            || actionComp.Container is not { } container
+            || !EntMan.TryGetComponent<ActiveWaypointerComponent>(container, out var waypointer))
             return;
 
         var waypointers = CreateButtons(waypointer);
@@ -34,7 +35,7 @@ public sealed partial class WaypointerMenuBoundUserinterface(EntityUid owner, En
         _menu = this.CreateWindow<SimpleRadialMenu>();
         _menu.SetButtons(waypointers);
 
-        _menu.OpenCentered();
+        _menu.OpenAtPreferredPosition(container);
     }
 
     private IEnumerable<RadialMenuOptionBase>? CreateButtons(ActiveWaypointerComponent waypointer)

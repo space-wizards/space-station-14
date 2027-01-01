@@ -4,8 +4,6 @@ using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Containers.ItemSlots.Components;
 using JetBrains.Annotations;
 using Robust.Client.UserInterface;
-using Robust.Shared.Configuration;
-using Content.Shared.CCVar;
 
 namespace Content.Client.Storage.Interfaces;
 
@@ -16,7 +14,6 @@ namespace Content.Client.Storage.Interfaces;
 public sealed partial class RadialItemSlotMenuBoundUserInterface(EntityUid owner, Enum uiKey) : BoundUserInterface(owner, uiKey)
 {
     [Dependency] private EntityQuery<MetaDataComponent> _metaQuery;
-    [Dependency] private IConfigurationManager _cfg = default!;
 
     private SimpleRadialMenu? _menu;
 
@@ -30,10 +27,8 @@ public sealed partial class RadialItemSlotMenuBoundUserInterface(EntityUid owner
         var selectableEntities = CreateButtons(itemSlots);
 
         _menu = this.CreateWindow<SimpleRadialMenu>();
-        if (!_cfg.GetCVar(CCVars.ControlRadialLocation))
-            _menu.Track(Owner);
         _menu.SetButtons(selectableEntities);
-        _menu.OpenOverMouseScreenPosition();
+        _menu.OpenAtPreferredPosition(Owner);
     }
 
     private IEnumerable<RadialMenuOptionBase> CreateButtons(ItemSlotsComponent itemSlots)

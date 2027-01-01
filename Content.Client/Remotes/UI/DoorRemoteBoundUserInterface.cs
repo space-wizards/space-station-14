@@ -3,16 +3,11 @@ using Content.Client.UserInterface.Controls;
 using Content.Shared.Remotes.Components;
 using Content.Shared.Remotes.EntitySystems;
 using Robust.Client.UserInterface;
-using Robust.Shared.Configuration;
-using Content.Shared.CCVar;
-using Content.Shared.Silicons.StationAi;
 
 namespace Content.Client.Remotes.UI;
 
-public sealed partial class DoorRemoteBoundUserInterface(EntityUid owner, Enum uiKey) : BoundUserInterface(owner, uiKey)
+public sealed class DoorRemoteBoundUserInterface(EntityUid owner, Enum uiKey) : BoundUserInterface(owner, uiKey)
 {
-    [Dependency] private IConfigurationManager _cfg = default!;
-
     private SimpleRadialMenu? _menu;
 
     protected override void Open()
@@ -23,12 +18,10 @@ public sealed partial class DoorRemoteBoundUserInterface(EntityUid owner, Enum u
             return;
 
         _menu = this.CreateWindow<SimpleRadialMenu>();
-        if (!_cfg.GetCVar(CCVars.ControlRadialLocation) && !EntMan.TryGetComponent<StationAiCustomizationComponent>(Owner, out var brain))
-            _menu.Track(Owner);
         var models = CreateButtons(remote.Mode, remote.Options);
         _menu.SetButtons(models);
 
-        _menu.OpenOverMouseScreenPosition();
+        _menu.OpenAtPreferredPosition(Owner);
     }
 
     private IEnumerable<RadialMenuOptionBase> CreateButtons(OperatingMode selectedMode, List<DoorRemoteModeInfo> modeOptions)

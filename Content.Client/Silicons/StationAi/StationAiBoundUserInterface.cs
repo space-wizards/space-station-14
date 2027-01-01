@@ -16,11 +16,10 @@ public sealed class StationAiBoundUserInterface(EntityUid owner, Enum uiKey) : B
         EntMan.EventBus.RaiseLocalEvent(Owner, ref ev);
 
         _menu = this.CreateWindow<SimpleRadialMenu>();
-        _menu.Track(Owner);
         var buttonModels = ConvertToButtons(ev.Actions);
         _menu.SetButtons(buttonModels);
 
-        _menu.Open();
+        _menu.OpenAtPreferredPosition(Owner);
     }
 
     private IEnumerable<RadialMenuOptionBase> ConvertToButtons(IReadOnlyList<StationAiRadial> actions)

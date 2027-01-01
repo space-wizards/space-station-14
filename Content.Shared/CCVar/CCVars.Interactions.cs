@@ -84,7 +84,7 @@ public sealed partial class CCVars
         CVarDef.Create("control.hold_to_attack_ranged", false, CVar.CLIENTONLY | CVar.ARCHIVE);
 
     /// <summary>
-    ///     If enabled, radial menus will open at the mouse location, rather than on the character.
+    ///     Open radial menus at the cursor instead of tracking the entity that owns the menu.
     /// </summary>
     public static readonly CVarDef<bool> ControlRadialLocation =
         CVarDef.Create("control.radial_menu_location", true, CVar.CLIENTONLY | CVar.ARCHIVE);
