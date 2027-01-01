@@ -166,8 +166,8 @@
     lifetime: 240
   - type: AmbientSound
     enabled: true
-    volume: 0
-    range: 7
+    volume: -6
+    range: 3
     sound:
       path: /Audio/Items/Flare/flare_burn.ogg
       params:

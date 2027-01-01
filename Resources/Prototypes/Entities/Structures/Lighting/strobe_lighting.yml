@@ -10,7 +10,7 @@
     - Wallmount
   components:
   - type: AmbientSound
-    volume: -15
+    volume: -18
     range: 2
     sound:
       path: /Audio/Ambience/Objects/light_hum.ogg

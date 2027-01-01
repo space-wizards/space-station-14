@@ -10,6 +10,8 @@
       - MagazineLightRifle
       - MagazineRifleAll
   - type: BallisticAmmoProvider
+    soundRack:
+      path: /Audio/Weapons/Guns/MagOut/revolver_magout.ogg
     mayTransfer: true
     whitelist:
       tags:
@@ -45,6 +47,8 @@
     tags:
       - MagazineLightRifleBox
   - type: BallisticAmmoProvider
+    soundRack:
+      path: /Audio/Weapons/Guns/MagOut/revolver_magout.ogg
     proto: CartridgeLightRifle
     capacity: 100
   - type: Item

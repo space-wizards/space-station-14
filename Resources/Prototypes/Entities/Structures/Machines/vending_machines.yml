@@ -14,7 +14,7 @@
   - type: StationAiWhitelist
   - type: AmbientOnPowered
   - type: AmbientSound
-    volume: -9
+    volume: -16
     range: 3
     enabled: false
     sound:
@@ -135,7 +135,7 @@
   - type: StationAiWhitelist
   - type: AmbientOnPowered
   - type: AmbientSound
-    volume: -9
+    volume: -16
     range: 3
     enabled: false
     sound:

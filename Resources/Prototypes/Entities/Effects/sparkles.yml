@@ -1,0 +1,71 @@
+- type: entity
+  abstract: true
+  id: SparklesEffectBase
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Effects/sparkles.rsi
+    drawdepth: SmallMobs
+    noRot: true
+  - type: AnimationPlayer
+  - type: TimedDespawn
+    lifetime: 2
+  - type: Tag
+    tags:
+    - HideContextMenu
+  - type: EffectVisuals
+
+- type: entity
+  parent: SparklesEffectBase
+  id: SparklesEffectBlue
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    layers:
+    - shader: unshaded
+      map: [ "enum.EffectLayers.Unshaded" ]
+      state: blue
+
+- type: entity
+  parent: SparklesEffectBase
+  id: SparklesEffectGreen
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    layers:
+    - shader: unshaded
+      map: [ "enum.EffectLayers.Unshaded" ]
+      state: green
+
+- type: entity
+  parent: SparklesEffectBase
+  id: SparklesEffectOrange
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    layers:
+    - shader: unshaded
+      map: [ "enum.EffectLayers.Unshaded" ]
+      state: orange
+
+- type: entity
+  parent: SparklesEffectBase
+  id: SparklesEffectPurple
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    layers:
+    - shader: unshaded
+      map: [ "enum.EffectLayers.Unshaded" ]
+      state: purple
+
+- type: entity
+  parent: SparklesEffectBase
+  id: SparklesEffectRed
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    layers:
+    - shader: unshaded
+      map: [ "enum.EffectLayers.Unshaded" ]
+      state: red
