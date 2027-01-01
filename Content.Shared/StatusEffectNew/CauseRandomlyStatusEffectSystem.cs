@@ -7,6 +7,9 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared.StatusEffectNew.Systems;
 
+/// <summary>
+/// Handler for <see cref="CauseRandomlyStatusEffectComponent"/>.
+/// </summary>
 public sealed partial class CauseRandomlyStatusEffectSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
