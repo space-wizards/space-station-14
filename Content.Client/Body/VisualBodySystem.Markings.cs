@@ -42,10 +42,15 @@ public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<Vis
         if (forceUpdate)
             AppearanceSystem.SetData(uid, VisualOrganKeys.ForceUpdate, false);
 
+        // Removes and then adds markings to the organ's sprite
+        RemoveMarkings(uid, uid, clientComp.AppliedMarkingsByTarget);
+        ApplyMarkings(uid, clientComp.AppliedMarkingsByTarget, layer, markings, censorMarkings, displacement);
+
         var bodyEnt = GetEntity(body);
         if (bodyEnt == null || bodyEnt == EntityUid.Invalid)
             return;
 
+        // Removes and then adds markings to the bodies' sprite
         RemoveMarkings(uid, bodyEnt.Value, clientComp.AppliedMarkingsByTarget);
         ApplyMarkings(bodyEnt.Value, clientComp.AppliedMarkingsByTarget, layer, markings, censorMarkings, displacement);
     }

@@ -238,6 +238,9 @@
   - type: Appearance
   - type: EyeBlinking
     eyelidsSprite: /Textures/Mobs/Species/Arachnid/parts.rsi
+  - type: VisualOrgan
+    itemState:
+      sprite: Mobs/Species/Arachnid/organs.rsi
 
 - type: entity
   parent: [ OrganBaseTongue, OrganArachnidInternal ]

@@ -43,6 +43,13 @@ public sealed partial class VisualOrganComponent : Component
     /// </summary>
     [DataField, AutoNetworkedField]
     public ProtoId<DisplacementDataPrototype>? Displacement;
+
+    /// <summary>
+    /// If set, will change the state of the organ sprite when removed from the body.
+    /// Used for things like the skeleton skull having a custom sprite when not on the head.
+    /// </summary>
+    [DataField, AlwaysPushInheritance]
+    public PrototypeLayerData? ItemState;
 }
 
 /// <summary>
@@ -70,4 +77,3 @@ public partial record struct OrganProfileData
     [DataField]
     public Color SkinColor = Color.White;
 }
-
