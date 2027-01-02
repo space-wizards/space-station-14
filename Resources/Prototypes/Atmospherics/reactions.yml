@@ -1,32 +1,45 @@
 - type: gasReaction
   id: PlasmaFire
-  priority: -1
   minimumTemperature: 373.149 # Same as Atmospherics.FireMinimumTemperatureToExist
-  minimumRequirements: # In this case, same as minimum mole count.
-    Oxygen: 0.01
-    Plasma: 0.01
-  effects:
-    - !type:PlasmaFireReaction {}
+  enthalpy: 160000 # methane is 16 kJ/mol, plus plasma's spark of magic
+  reactants: # CH₄ + 2O₂ → CO₂ + 2H₂O
+    Plasma: 1
+    Oxygen: 2
+  products:
+    CarbonDioxide: 1
+    WaterVapor: 2
+
+- type: gasReaction
+  id: PlasmaFireSupersaturation # magical pathway with more oxygen gives tritium
+  minimumTemperature: 373.149
+  enthalpy: 160000
+  reactants:
+    Plasma: 1
+    Oxygen: 5
+  products:
+    CarbonDioxide: 5
+    Tritium: 1
 
 - type: gasReaction
   id: TritiumFire
-  priority: -2
   minimumTemperature: 373.149 # Same as Atmospherics.FireMinimumTemperatureToExist
-  minimumRequirements: # In this case, same as minimum mole count.
-    Oxygen: 0.01
-    Tritium: 0.01
-  effects:
-    - !type:TritiumFireReaction {}
+  enthalpy: 5500000
+  reactants: # 2H₂ + O₂ → 2H₂O
+    Tritium: 2
+    Oxygen: 1
+  products:
+    WaterVapor: 2
 
 - type: gasReaction
   id: FrezonCoolant
   priority: 1
-  minimumTemperature: 23.15
-  minimumRequirements:
-    Nitrogen: 0.01
-    Frezon: 0.01
-  effects:
-  - !type:FrezonCoolantReaction {}
+  minimumTemperature: 110
+  enthalpy: -600000
+  reactants:
+    Frezon: 1
+    Nitrogen: 5
+  products:
+    NitrousOxide: 6
 
 - type: gasReaction
   id: FrezonProduction
@@ -43,20 +56,22 @@
   id: AmmoniaOxygenReaction
   priority: 2
   minimumTemperature: 323.149
-  minimumRequirements:
-    Oxygen: 0.01
-    Ammonia: 0.01
-  effects:
-  - !type:AmmoniaOxygenReaction {}
+  reactants:
+    Ammonia: 2
+    Oxygen: 2
+  products:
+    NitrousOxide: 1
+    WaterVapor: 3
 
 - type: gasReaction
   id: N2ODecomposition
   priority: 0
   minimumTemperature: 850
-  minimumRequirements:
-    NitrousOxide: 0.01
-  effects:
-  - !type:N2ODecompositionReaction {}
+  reactants:
+    NitrousOxide: 2
+  products:
+    Nitrogen: 2
+    Oxygen: 1
 
 #- type: gasReaction
 #  id: WaterVaporPuddle

@@ -48,7 +48,7 @@ public abstract partial class AtmosTest : GameTest
 
     protected TestMapData MapData => Pair.TestMap;
 
-    protected virtual float Moles => 1000.0f;
+    protected virtual float Moles => 2000.0f;
 
     // 5% is a lot, but it can get this bad ATM...
     protected virtual float Tolerance => 0.05f;
