@@ -413,8 +413,9 @@
 - type: microwaveMealRecipe
   id: RecipeBread
   result: FoodBreadPlain
-  time: 10
+  time: 10 # microwave specific time
   group: Breads
+  applianceType: Oven
   solids:
     FoodDough: 1
 
