@@ -1077,6 +1077,37 @@
 
 - type: entity
   parent: VendingMachineSnack
+  id: VendingMachineHSBurger
+  name: Human Services Burgers
+  description: Better humans through technology.
+  components:
+  - type: VendingMachine
+    pack: HSBurgerInventory
+    initialStockQuality: 1
+  - type: VendingMachineVisuals
+    ejectState: eject-unshaded
+    denyState: deny-unshaded
+  - type: DatasetVocalizer
+    dataset: GetmoreChocolateCorpAds
+  - type: SpeakOnUIClosed
+    pack: GetmoreChocolateCorpGoodbyes
+  - type: Sprite
+    sprite: Structures/Machines/VendingMachines/hsburger.rsi
+    layers:
+    - state: "off"
+      map: ["enum.VendingMachineVisualLayers.Base"]
+    - state: "off"
+      map: ["enum.VendingMachineVisualLayers.BaseUnshaded"]
+      shader: unshaded
+    - state: panel
+      map: ["enum.WiresVisualLayers.MaintenancePanel"]
+  - type: PointLight
+    radius: 1.5
+    energy: 3.0
+    color: "#c73434"
+
+- type: entity
+  parent: VendingMachineSnack
   id: VendingMachineSustenance
   name: Sustenance Vendor
   description: A vending machine which vends food, as required by section 47-C of the NT's Prisoner Ethical Treatment Agreement.
