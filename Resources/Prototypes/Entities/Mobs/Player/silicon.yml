@@ -441,6 +441,9 @@
     - Silicon
   - type: Eye
     drawFov: false
+    visMask:
+    - Normal
+    - StationAi
   - type: Examiner
   - type: InputMover
   - type: BlockMovement
@@ -504,7 +507,7 @@
   - type: Eye
     pvsScale: 1.5
   - type: Visibility
-    layer: 2
+    layer: 16
   - type: Sprite
     sprite: Mobs/Silicon/station_ai.rsi
     layers:
