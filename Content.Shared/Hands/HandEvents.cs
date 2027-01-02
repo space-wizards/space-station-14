@@ -348,7 +348,7 @@ namespace Content.Shared.Hands
     }
 
     [ByRefEvent]
-    public sealed class HeldRelayedEvent<TEvent> : EntityEventArgs
+    public struct HeldRelayedEvent<TEvent>
     {
         public TEvent Args;
 
