@@ -5,6 +5,14 @@
     <GuideEntityEmbed Entity="AppearanceHuman" Caption=""/>
   </Box>
 
+  ## Typical Names
+  Humans typically have a first and last name.
+
+  ### Examples
+  - Spacey Chapman
+  - Tom Fisher
+  - Victoria Wilson
+
   ## General Information
 
   Depending on who you ask, humans are either unremarkable or the universal standard to which everything else is compared.

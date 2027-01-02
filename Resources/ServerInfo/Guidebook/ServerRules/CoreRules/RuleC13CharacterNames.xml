@@ -2,10 +2,7 @@
   # Core Rule 13 - Use believable character names
   Character names should be reasonably plausible in-universe. Admin rulings on character names are final. Disputes should be done through the forums, not by refusing to comply with an admin.
 
-  ## General naming rules
-  The following basic rules apply to names for all characters.
-
-  ### Capitalization
+  ## Capitalization
   Names should be capitalized as proper nouns.
   - [color=#449944]Acceptable:[/color] Stanley Martins
   - [color=#994444]Prohibited:[/color] stanley martins
@@ -13,106 +10,56 @@
   - [color=#994444]Prohibited:[/color] STANLEY MARTINS
   - [color=#994444]Prohibited:[/color] sTaNleY mArTiNs
 
-  ### Titles/honorifics
+  ## Titles/honorifics
   Names should not include titles or honorifics.
   - [color=#449944]Acceptable:[/color] Peter Jones
   - [color=#994444]Prohibited:[/color] Dr. Peter Jones
   - [color=#994444]Prohibited:[/color] Peter Jones Esq.
   - [color=#994444]Prohibited:[/color] Peter the Steadfast
 
-  ### Real-world names
+  ## Real-world names
   Names should not be copied from real-world individuals or fictional characters.
-  - [color=#994444]Prohibited:[/color] Walter White
   - [color=#994444]Prohibited:[/color] George Washington
   - [color=#994444]Prohibited:[/color] Joe Biden
+  - [color=#994444]Prohibited:[/color] Spider Man
+  - [color=#994444]Prohibited:[/color] Walter White
 
-  ### Meta names
+  ## Meta names
   "Meta" names (names which attempt to take advantage of some game mechanic or game design choice) are prohibited. For instance, "Urist McHands" is a meta name because it's the default name used for admin-spawned humans, and "Operator Whiskey" is a meta name because it resembles the codenames randomly assigned to nuclear operatives.
   - [color=#994444]Prohibited:[/color] Urist McHands
   - [color=#994444]Prohibited:[/color] Operative Whiskey
   - [color=#994444]Prohibited:[/color] Middle-Aged Man
   - [color=#994444]Prohibited:[/color] Admin
 
-  ### Readability
+  ## Readability
   Names should not be so long, repetitive, or convoluted that that they're difficult to parse.
-  - [color=#994444]Prohibited:[/color] Timtomtatotarnatio Sadomario
   - [color=#994444]Prohibited:[/color] Illinilli Lilillill
+  - [color=#994444]Prohibited:[/color] Timtomtatotarnatio Sadomario
+  - [color=#994444]Prohibited:[/color] Chipikirchitchitchitbecretretrer
 
-  ### Miscellaneous
+  ## Miscellaneous
   Usernames, objects, random characters, very "low effort" names, or otherwise implausible names are prohibited.
-  - [color=#994444]Prohibited:[/color] XxRobustxX
-  - [color=#994444]Prohibited:[/color] SDpksSodjdfk
-  - [color=#994444]Prohibited:[/color] Lkdsoisgoieun
   - [color=#994444]Prohibited:[/color] F4ith H3arth
+  - [color=#994444]Prohibited:[/color] XxRobustxX
+  - [color=#994444]Prohibited:[/color] Lkdsoisgoieun
+  - [color=#994444]Prohibited:[/color] SDpksSodjdfk
+  - [color=#994444]Prohibited:[/color] Joe Mamma
+  - [color=#994444]Prohibited:[/color] Game-Master
   - [color=#994444]Prohibited:[/color] Greytide
   - [color=#994444]Prohibited:[/color] Passenger
-  - [color=#994444]Prohibited:[/color] Game-Master
-  - [color=#994444]Prohibited:[/color] Joe Mamma
+  - [color=#994444]Prohibited:[/color] Bans-the-Admins
 
-  ### Server rules
+  ## Server rules
   Names must comply with all other server rules (e.g no slurs, no sexual language, etc).
   - [color=#994444]Prohibited:[/color] Ben Dover
   - [color=#994444]Prohibited:[/color] Mike Hunt
 
-  ### Exceptions
-  Jobs that have the option of a custom name option in their loadout (e.g. Clown, Mime, Cyborg) are exempt from the prohibition on titles/honorifics, and have loosened restrictions on low-effort and implausible names. Names that are completely fake in-universe, such as the name on a falsified ID card or the name used for a voice mask, do not need to follow any of these rules (though they must still comply with all other server rules).
+  ## Exceptions
+  Jobs that have the option of a custom name option in their loadout (e.g. Clown, Mime, Cyborg) are exempt from the prohibition on titles/honorifics, and have loosened restrictions on low-effort and implausible names.
+
+  Names that are completely fake in-universe, such as the name on a falsified ID card or the name used for a voice mask, do not need to follow any of these rules (though they must still comply with all other server rules).
 
   ## Species naming conventions
-  Characters of a given species typically use the naming conventions described below. Note that these conventions are just what are most typical in-universe; a character with a name atypical for their species is permitted, provided said name otherwise follows the general naming rules listed above.
+  Characters of a given species typically use the naming conventions described in their guidebook page. However, these conventions are just what are most typical in-universe; a character with a name atypical for their species (or typical to a different species than their own) is permitted, provided said name otherwise follows the naming rules listed here.
 
-  ### Humans
-  Humans typically use the Firstname Lastname convention.
-  - [color=#449944]Acceptable:[/color] Tom Fisher
-  - [color=#449944]Acceptable:[/color] Spacey Chapman
-
-  ### Arachnids
-  Arachnids typically use the Firstname Lastname convention, with a preference for Latin names.
-  - [color=#449944]Acceptable:[/color] Argyroneta Reticulatus
-  - [color=#449944]Acceptable:[/color] Loxosceles Domesticus
-  - [color=#994444]Prohibited:[/color] Spider-Man
-
-  ### Diona
-  Diona typically use nature-themed The Noun of Noun style names.
-  - [color=#449944]Acceptable:[/color] The Petal of Tranquility
-  - [color=#449944]Acceptable:[/color] The Garden of Relaxation
-  - [color=#449944]Acceptable:[/color] The Orchid of Envy
-  - [color=#994444]Prohibited:[/color] Tree but Alive
-
-  ### Dwarves
-  Dwarves typically use the Firstname Lastname convention, with a preference for medieval-fantasy-themed names.
-  - [color=#449944]Acceptable:[/color] Ingrid Firebreath
-  - [color=#449944]Acceptable:[/color] Erik Lightningclaw
-
-  ### Moth people
-  Moth people typically use the Firstname Lastname convention, with a preference for Latin or light-themed names.
-  - [color=#449944]Acceptable:[/color] Socrates Temnora
-  - [color=#449944]Acceptable:[/color] Sierra Lightseeker
-  - [color=#449944]Acceptable:[/color] James Nightflitter
-
-  ### Reptilians
-  Reptilians typically use either hyphenated names with harsh-sounding syllables, or descriptive Verb-article-Noun names.
-  - [color=#449944]Acceptable:[/color] Crath-Ocheeva
-  - [color=#449944]Acceptable:[/color] Darasken-Itan
-  - [color=#449944]Acceptable:[/color] Cleans-the-Airlocks
-  - [color=#449944]Acceptable:[/color] Drinks-the-Soda
-  - [color=#994444]Prohibited:[/color] Bans-the-Admins
-
-  ### Slime people
-  Slime people typically use names consisting of liquidy/slimy onomatopoeia. A last name is optional.
-  - [color=#449944]Acceptable:[/color] Foolp
-  - [color=#449944]Acceptable:[/color] Kroot Suub
-  - [color=#994444]Prohibited:[/color] Slime
-
-  ### Vox
-  Vox typically use a single name made of random syllables, often with repeating patterns.
-  - [color=#449944]Acceptable:[/color] Hirixashahre
-  - [color=#449944]Acceptable:[/color] Xapikrikrik
-  - [color=#994444]Prohibited:[/color] Chipikirchitchitchitbecretretrer
-  - [color=#994444]Prohibited:[/color] Trololol
-
-  ### Vulpkanin
-  Vulpkanin typically use the Firstname Lastname convention, with a preference for Slavic names.
-  - [color=#449944]Acceptable:[/color] Edvard Matoskah
-  - [color=#449944]Acceptable:[/color] Matilda Vohkinne
-  - [color=#994444]Prohibited:[/color] Good Boy
 </Document>

@@ -5,6 +5,14 @@
     <GuideEntityEmbed Entity="MobDwarf" Caption=""/>
   </Box>
 
+  ## Typical Names
+  Dwarves typically have a first and last name, with a preference for medieval-fantasy-themed names.
+
+  ### Examples
+  - Erik Lightningclaw
+  - Haarfin Oathcrest
+  - Ingrid Firebreath
+
   ## General Information
 
   Dwarves are physically smaller than most other species, so they're slowed more when dragging objects and slow others less when dragged themselves.
