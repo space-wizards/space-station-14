@@ -8,6 +8,7 @@
   - type: Tag
     tags:
       - MagazineLightRifle
+      - MagazineRifleAll
   - type: BallisticAmmoProvider
     soundRack:
       path: /Audio/Weapons/Guns/MagOut/revolver_magout.ogg
