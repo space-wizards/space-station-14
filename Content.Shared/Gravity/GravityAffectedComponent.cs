@@ -12,13 +12,9 @@ public sealed partial class GravityAffectedComponent : Component
     /// <summary>
     /// If true, this entity will be considered "weightless"
     /// </summary>
+    /// <remarks>
+    /// Almost every entity isn't weightless: anything static (so a good 90+% of entities) or on a grid with gravity.
+    /// </remarks>
     [ViewVariables, AutoNetworkedField]
-    public bool Weightless = true;
-
-    /// <summary>
-    /// If true, the <see cref="Weightless"/> value is currently being provided via the grid through <see cref="SharedGravitySystem.EntityGridOrMapHaveGravity"/>.
-    /// If false, the value is provided by the <see cref="IsWeightlessEvent"/>.
-    /// </summary>
-    [ViewVariables, AutoNetworkedField]
-    public bool GridWeightlessStatus = false;
+    public bool Weightless;
 }

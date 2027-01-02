@@ -3,6 +3,7 @@ using Content.Shared.Inventory;
 using Content.Shared.Throwing;
 using Content.Shared.Weapons.Ranged.Systems;
 using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Events;
@@ -65,28 +66,38 @@ public abstract partial class SharedGravitySystem : EntitySystem
     /// </summary>
     public bool IsWeightlessStatusFromGrid(Entity<GravityAffectedComponent?> entity)
     {
-        return _weightlessQuery.Resolve(entity, ref entity.Comp, false) && entity.Comp.GridWeightlessStatus;
+        if (!_weightlessQuery.Resolve(entity, ref entity.Comp, false) || !CanBeWeightless(entity.Owner))
+            return false;
+
+        var ev = new IsWeightlessEvent();
+        RaiseLocalEvent(entity, ref ev);
+        return !ev.Handled;
     }
 
     /// <summary>
-    /// Gets an entity's weightless status.
+    /// Entities without physics or static / kinematic bodies are never weightless.
     /// </summary>
-    /// <returns>First bool returns true if the entity is weightless. Second bool returns true if the first bool was given via the grid/map gravity, false if from the entity.</returns>
-    private (bool, bool) GetWeightless(Entity<GravityAffectedComponent, PhysicsComponent?> entity)
+    private bool CanBeWeightless(Entity<PhysicsComponent?> entity)
     {
-        if (!_physicsQuery.Resolve(entity, ref entity.Comp2, false))
-            return (false, false);
+        return _physicsQuery.Resolve(entity, ref entity.Comp, false)
+               && entity.Comp.BodyType is not (BodyType.Static or BodyType.Kinematic);
+    }
 
-        if (entity.Comp2.BodyType is BodyType.Static or BodyType.Kinematic)
-            return (false, false);
+    /// <summary>
+    /// Gets whether an entity should currently be weightless.
+    /// </summary>
+    private bool GetWeightless(Entity<GravityAffectedComponent> entity)
+    {
+        if (!CanBeWeightless(entity.Owner))
+            return false;
 
         // Check if something other than the grid or map is overriding our gravity
         var ev = new IsWeightlessEvent();
         RaiseLocalEvent(entity, ref ev);
         if (ev.Handled)
-            return (ev.IsWeightless, false);
+            return ev.IsWeightless;
 
-        return (!EntityGridOrMapHaveGravity(entity.Owner), true);
+        return !EntityGridOrMapHaveGravity(entity.Owner);
     }
 
     /// <summary>
@@ -125,11 +136,10 @@ public abstract partial class SharedGravitySystem : EntitySystem
         var newWeightless = GetWeightless(entity);
 
         // Don't network or raise events if it's not changing
-        if (newWeightless.Item1 == entity.Comp.Weightless && newWeightless.Item2 == entity.Comp.GridWeightlessStatus)
+        if (newWeightless == entity.Comp.Weightless)
             return;
 
-        entity.Comp.Weightless = newWeightless.Item1;
-        entity.Comp.GridWeightlessStatus = newWeightless.Item2;
+        entity.Comp.Weightless = newWeightless;
         Dirty(entity);
 
         var ev = new WeightlessnessChangedEvent(entity.Comp.Weightless);
@@ -151,11 +161,32 @@ public abstract partial class SharedGravitySystem : EntitySystem
 
     private void OnEntParentChanged(Entity<GravityAffectedComponent> entity, ref EntParentChangedMessage args)
     {
-        // If we've moved but are still on the same grid, then don't do anything.
-        if (args.OldParent == args.Transform.GridUid)
+        // Anchored and static entities can't be weightless; becoming dynamic refreshes it in OnBodyTypeChanged.
+        if (!entity.Comp.Weightless && !CanBeWeightless(entity.Owner))
             return;
 
+        // Grid and map gravity are the only things a parent change can affect, so only refresh if either changed.
+        // E.g. going in and out of containers on the same grid doesn't matter.
+        var xform = args.Transform;
+        if (args.OldParent is { } oldParent
+            && args.OldMapId == xform.MapUid
+            && GetGridOrSelf(oldParent) == xform.GridUid)
+        {
+            return;
+        }
+
         RefreshWeightless((entity.Owner, entity.Comp));
+    }
+
+    /// <summary>
+    /// The grid an entity is on, or the entity itself if it is a grid.
+    /// </summary>
+    private EntityUid? GetGridOrSelf(EntityUid uid)
+    {
+        if (HasComp<MapGridComponent>(uid))
+            return uid;
+
+        return TryComp(uid, out TransformComponent? xform) ? xform.GridUid : null;
     }
 
     private void OnBodyTypeChanged(Entity<GravityAffectedComponent> entity, ref PhysicsBodyTypeChangedEvent args)
