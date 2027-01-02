@@ -21,7 +21,7 @@ public sealed partial class ChangelingTransformBoundUserInterface(EntityUid owne
 
         _menu = this.CreateWindow<SimpleRadialMenu>();
         Update();
-        _menu.OpenOverMouseScreenPosition();
+        _menu.OpenAtPreferredPosition(Owner);
     }
 
     public override void Update()

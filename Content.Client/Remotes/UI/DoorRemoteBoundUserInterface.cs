@@ -21,7 +21,7 @@ public sealed class DoorRemoteBoundUserInterface(EntityUid owner, Enum uiKey) : 
         var models = CreateButtons(remote.Mode, remote.Options);
         _menu.SetButtons(models);
 
-        _menu.OpenOverMouseScreenPosition();
+        _menu.OpenAtPreferredPosition(Owner);
     }
 
     private IEnumerable<RadialMenuOptionBase> CreateButtons(OperatingMode selectedMode, List<DoorRemoteModeInfo> modeOptions)

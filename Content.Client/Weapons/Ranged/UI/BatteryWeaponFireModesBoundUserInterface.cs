@@ -42,7 +42,7 @@ public partial class BatteryWeaponFireModesBoundUserInterface(EntityUid owner, E
         _menu = this.CreateWindow<SimpleRadialMenu>();
         _menu.SetButtons(models);
 
-        _menu.OpenOverMouseScreenPosition();
+        _menu.OpenAtPreferredPosition(Owner);
     }
 
     /// <summary>

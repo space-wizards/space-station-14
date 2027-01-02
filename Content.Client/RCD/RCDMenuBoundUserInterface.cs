@@ -42,11 +42,10 @@ public sealed partial class RCDMenuBoundUserInterface(EntityUid owner, Enum uiKe
             return;
 
         _menu = this.CreateWindow<SimpleRadialMenu>();
-        _menu.Track(Owner);
         var models = ConvertToButtons(rcd.ProtoId, rcd.AvailablePrototypes);
         _menu.SetButtons(models);
 
-        _menu.OpenOverMouseScreenPosition();
+        _menu.OpenAtPreferredPosition(Owner);
     }
 
     private IEnumerable<RadialMenuOptionBase> ConvertToButtons(

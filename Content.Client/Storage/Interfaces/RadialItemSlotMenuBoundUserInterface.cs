@@ -27,9 +27,8 @@ public sealed partial class RadialItemSlotMenuBoundUserInterface(EntityUid owner
         var selectableEntities = CreateButtons(itemSlots);
 
         _menu = this.CreateWindow<SimpleRadialMenu>();
-        _menu.Track(Owner);
         _menu.SetButtons(selectableEntities);
-        _menu.Open();
+        _menu.OpenAtPreferredPosition(Owner);
     }
 
     private IEnumerable<RadialMenuOptionBase> CreateButtons(ItemSlotsComponent itemSlots)

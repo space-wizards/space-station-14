@@ -23,6 +23,7 @@ public sealed partial class MechEquipmentRadialBoundUserInterface(EntityUid owne
 
         _menu = this.CreateWindow<SimpleRadialMenu>();
         _menu.SetButtons(ConvertToButtons(mech));
+        _menu.OpenAtPreferredPosition(Owner, personal: true);
     }
 
     private IEnumerable<RadialMenuOptionBase> ConvertToButtons(MechComponent mech)

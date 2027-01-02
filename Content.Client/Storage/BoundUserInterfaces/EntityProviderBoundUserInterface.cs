@@ -33,7 +33,7 @@ public sealed partial class EntityProviderBoundUserInterface(EntityUid owner, En
         _menu = this.CreateWindow<SimpleRadialMenu>();
         _menu.SetButtons(selectableEntities);
 
-        _menu.OpenCentered();
+        _menu.OpenAtPreferredPosition(Owner);
     }
 
     private List<RadialMenuOptionBase> CreateButtons(EntityProviderComponent provider)

@@ -32,7 +32,7 @@ public sealed partial class LightReplacerMenuBoundUserInterface(EntityUid owner,
         _menu = this.CreateWindow<SimpleRadialMenu>();
         _menu.SetButtons(lightTypes);
 
-        _menu.OpenCentered();
+        _menu.OpenAtPreferredPosition(Owner);
     }
 
     private List<RadialMenuOptionBase> CreateButtons(LightReplacerComponent replacer, EntityProviderComponent provider)
