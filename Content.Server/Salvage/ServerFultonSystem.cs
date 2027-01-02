@@ -1,6 +1,7 @@
 using System.Numerics;
+using Content.Shared.Movement.Pulling.Components;
+using Content.Shared.Movement.Pulling.Systems;
 using Content.Shared.Salvage.Fulton;
-using Robust.Shared.Containers;
 using Robust.Shared.Map;
 using Robust.Shared.Random;
 
@@ -9,30 +10,27 @@ namespace Content.Server.Salvage;
 /// <summary>
 /// Transports attached entities to the linked beacon after a timer has elapsed.
 /// </summary>
-public sealed partial class FultonSystem : SharedFultonSystem
+public sealed partial class ServerFultonSystem : FultonSystem
 {
     [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private PullingSystem _pulling = default!;
 
-    public override void Initialize()
+    [SubscribeLocalEvent]
+    private void OnFultonedShutdown(Entity<FultonedComponent> ent, ref ComponentShutdown args)
     {
-        base.Initialize();
-        SubscribeLocalEvent<FultonedComponent, ComponentStartup>(OnFultonedStartup);
-        SubscribeLocalEvent<FultonedComponent, ComponentShutdown>(OnFultonedShutdown);
+        QueueDel(ent.Comp.Effect);
+        ent.Comp.Effect = EntityUid.Invalid;
+        Dirty(ent);
     }
 
-    private void OnFultonedShutdown(EntityUid uid, FultonedComponent component, ref ComponentShutdown args)
+    [SubscribeLocalEvent]
+    private void OnFultonedStartup(Entity<FultonedComponent> ent, ref ComponentStartup args)
     {
-        Del(component.Effect);
-        component.Effect = EntityUid.Invalid;
-    }
-
-    private void OnFultonedStartup(EntityUid uid, FultonedComponent component, ComponentStartup args)
-    {
-        if (Exists(component.Effect))
+        if (Exists(ent.Comp.Effect))
             return;
 
-        component.Effect = Spawn(EffectProto, new EntityCoordinates(uid, EffectOffset));
-        Dirty(uid, component);
+        ent.Comp.Effect = SpawnAttachedTo(EffectProto, new EntityCoordinates(ent, EffectOffset));
+        Dirty(ent);
     }
 
     public override void Update(float frameTime)
@@ -65,6 +63,9 @@ public sealed partial class FultonSystem : SharedFultonSystem
             var localPos = Vector2.Transform(
                     TransformSystem.GetWorldPosition(beaconXform),
                     TransformSystem.GetInvWorldMatrix(beaconXform.ParentUid)) + offset;
+
+            if (TryComp<PullableComponent>(uid, out var pullable))
+                _pulling.TryStopPull(uid, pullable);
 
             TransformSystem.SetCoordinates(uid, new EntityCoordinates(beaconXform.ParentUid, localPos));
 

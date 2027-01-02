@@ -13,29 +13,29 @@ public sealed partial class FultonedComponent : Component
     /// <summary>
     /// Effect entity to delete upon removing the component. Only matters clientside.
     /// </summary>
-    [ViewVariables, DataField("effect"), AutoNetworkedField]
-    public EntityUid Effect { get; set; }
+    [DataField, AutoNetworkedField]
+    public EntityUid Effect;
 
-    [ViewVariables(VVAccess.ReadWrite), DataField("beacon")]
+    [DataField]
     public EntityUid? Beacon;
 
-    [ViewVariables(VVAccess.ReadWrite), DataField("fultonDuration"), AutoNetworkedField]
+    [DataField, AutoNetworkedField]
     public TimeSpan FultonDuration = TimeSpan.FromSeconds(45);
 
     /// <summary>
     /// When the fulton is travelling to the beacon.
     /// </summary>
-    [ViewVariables(VVAccess.ReadWrite), DataField("nextFulton", customTypeSerializer:typeof(TimeOffsetSerializer)), AutoNetworkedField]
+    [DataField(customTypeSerializer:typeof(TimeOffsetSerializer)), AutoNetworkedField]
     [AutoPausedField]
     public TimeSpan NextFulton;
 
-    [ViewVariables(VVAccess.ReadWrite), DataField("sound"), AutoNetworkedField]
+    [DataField, AutoNetworkedField]
     public SoundSpecifier? Sound = new SoundPathSpecifier("/Audio/Items/Mining/fultext_launch.ogg");
 
     // Mainly for admemes.
     /// <summary>
     /// Can the fulton be removed.
     /// </summary>
-    [ViewVariables(VVAccess.ReadWrite), DataField("removeable")]
-    public bool Removeable = true;
+    [DataField]
+    public bool Removable = true;
 }
