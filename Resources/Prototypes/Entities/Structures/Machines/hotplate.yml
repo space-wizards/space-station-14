@@ -1,40 +1,5 @@
-# heats an entity or solution placed on it
 - type: entity
-  abstract: true
   parent: [ BaseMachinePowered, SmallConstructibleMachine, BaseSmallConstructibleMachineDestructible ]
-  id: BaseHeaterMachine
-  components:
-  - type: ItemPlacer
-  - type: Fixtures
-    fixtures:
-      itemcollide:
-        shape:
-          !type:PhysShapeAabb
-          bounds: "-0.14,-0.05,0.15,0.25"
-        layer:
-        - HighImpassable
-        hard: false
-      fix1:
-        shape:
-          !type:PhysShapeAabb
-          bounds: "-0.14,-0.05,0.15,0.25"
-        mask:
-        - TabletopMachineMask
-        layer:
-        - TabletopMachineLayer
-  - type: Destructible
-    thresholds:
-    - trigger: !type:DamageTrigger
-        damage: 100
-      behaviors:
-      - !type:PlaySoundBehavior
-        sound:
-          collection: MetalBreak
-  - type: ApcPowerReceiver
-    powerLoad: 300
-
-- type: entity
-  parent: BaseHeaterMachine
   id: ChemistryHotplate
   name: hotplate
   description: "The descendent of the microwaves, our newest invention in beaker heating technology: the hotplate!"
@@ -46,23 +11,64 @@
     layers:
     - state: icon
     - state: on
-      map: ["enum.SolutionHeaterVisuals.IsOn"]
+      map: ["enum.ThermobathVisualLayers.Activity"]
       shader: unshaded
-  - type: SolutionHeater
-    heatPerSecond: 160
-  - type: ItemPlacer
-    whitelist:
-      components:
-      - FitsInDispenser
-  - type: PlaceableSurface
-    placeCentered: true
-    positionOffset: 0, 0.25
+    - state: beaker
+      map: [ "enum.ThermobathVisualLayers.Beaker" ]
+      visible: false
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 100
+      behaviors:
+      - !type:EmptyContainersBehaviour
+        containers:
+        - beakerSlot
+  - type: ThermalTransferMachine
+    heatingPower: 400
+    coolingPower: 0
+    maxTemperature: 550
+    minTemperature: 293.15
+    temperatureMode: Max
+    setpoint: 550
+  - type: Thermoregulator
+    heatCapacity: 100
+  - type: ApcPowerReceiver
+    powerLoad: 5
+  - type: PowerState
+    idlePowerDraw: 5
+    workingPowerDraw: 300
+    workingState: on
+    underpoweredState: off
+  - type: ContainerContainer
+    containers:
+      beakerSlot: !type:ContainerSlot
+      machine_board: !type:Container
+      machine_parts: !type:Container
+  - type: ItemSlots
+    slots:
+      beakerSlot:
+        whitelist:
+          components:
+          - FitsInDispenser
+  - type: ActivatableUI
+    key: enum.ThermalTransferMachineUiKey.Key
+    singleUser: true
+    requiresComplex: true
+  - type: UserInterface
+    interfaces:
+      enum.ThermalTransferMachineUiKey.Key:
+        type: HotplateBoundUserInterface
   - type: Machine
     board: HotplateMachineCircuitboard
   - type: Appearance
   - type: GenericVisualizer
     visuals:
-      enum.SolutionHeaterVisuals.IsOn:
-        enum.SolutionHeaterVisuals.IsOn:
+      enum.ThermobathVisuals.ActiveMode:
+        enum.ThermobathVisualLayers.Activity:
+          Idle: { visible: false }
+          Heating: { visible: true }
+      enum.ThermobathVisuals.HasBeaker:
+        enum.ThermobathVisualLayers.Beaker:
           True: { visible: true }
           False: { visible: false }

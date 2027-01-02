@@ -1,0 +1,97 @@
+<controls:FancyWindow xmlns="https://spacestation14.io"
+                      xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
+                      xmlns:ui="clr-namespace:Content.Client.Chemistry.UI"
+                      SetSize="900 230"
+                      Resizable="False">
+    <BoxContainer Orientation="Vertical" VerticalExpand="True">
+        <BoxContainer Orientation="Horizontal" VerticalExpand="True" Margin="5">
+
+            <!-- Stats digit displays left panel-->
+
+            <BoxContainer Orientation="Vertical" HorizontalExpand="True"
+                          Margin="0 0 5 0">
+                <controls:StripeBack>
+                    <Label Text="{Loc 'hotplate-menu-current-temperature'}"
+                           StyleClasses="LabelHeading"
+                           HorizontalAlignment="Center"
+                           Margin="8 2" />
+                </controls:StripeBack>
+                <PanelContainer StyleClasses="PanelInsetDeep" Margin="2 4">
+                    <controls:SegmentDisplay Name="TemperatureDisplay"
+                                             InactiveText="8888.8"
+                                             MinSize="170 60"
+                                             MaxHeight="60"
+                                             HorizontalAlignment="Center"
+                                             VerticalAlignment="Center"
+                                             Margin="1" />
+                </PanelContainer>
+            </BoxContainer>
+
+            <controls:Separator StyleClasses="LowDivider" Orientation="Vertical" Margin="0 5" />
+
+            <!-- Status display -->
+
+            <BoxContainer Orientation="Vertical" HorizontalExpand="True"
+                          Margin="5 3 0 0" SetWidth="120">
+                <BoxContainer Orientation="Horizontal" Margin="0 10 0 0">
+                    <BoxContainer Orientation="Vertical" HorizontalExpand="True" Margin="0 0 5 0" MinHeight="98">
+                        <Label Name="BeakerStatusLabel"
+                               Text="{Loc 'thermobath-menu-no-beaker'}"
+                               StyleClasses="LabelHeading negative"
+                               HorizontalAlignment="Center"
+                               Margin="5 2 5 7" />
+                        <PanelContainer StyleClasses="BackgroundPanelDeep"
+                                        Margin="0 0 0 8"
+                                        VerticalExpand="True"
+                                        MaxHeight="60"
+                                        VerticalAlignment="Bottom">
+                            <BoxContainer Orientation="Horizontal" HorizontalAlignment="Center"
+                                          VerticalAlignment="Center" Margin="5">
+                                <BoxContainer Orientation="Vertical" HorizontalAlignment="Center" Margin="8 0">
+                                    <PanelContainer Name="PowerIndicator" SetSize="10 10"
+                                                    HorizontalAlignment="Center" Margin="0 0 0 2" />
+                                    <Label Text="{Loc 'thermobath-menu-status-power'}"
+                                           HorizontalAlignment="Center"
+                                           StyleClasses="FontSmall LabelWeak" />
+                                </BoxContainer>
+                            </BoxContainer>
+                        </PanelContainer>
+                    </BoxContainer>
+                </BoxContainer>
+            </BoxContainer>
+
+            <!-- Power button stuff -->
+
+            <BoxContainer Orientation="Vertical" VerticalExpand="True" SetWidth="500">
+                <BoxContainer Orientation="Vertical" VerticalExpand="True">
+                    <PanelContainer StyleClasses="PanelInsetDeep" VerticalExpand="True">
+                        <ui:GrillerWithPowerButton Name="PowerButtonGriller" />
+                    </PanelContainer>
+                </BoxContainer>
+            </BoxContainer>
+
+        </BoxContainer>
+
+        <!-- Footer -->
+
+        <BoxContainer Orientation="Vertical" VerticalAlignment="Bottom">
+            <controls:Separator StyleClasses="LowDivider" Orientation="Horizontal" Margin="0 3 0 0" />
+            <BoxContainer Orientation="Horizontal" Margin="10 2 5 0" VerticalAlignment="Bottom">
+                <Label Text="{Loc 'hotplate-menu-footer-warning'}"
+                       StyleClasses="WindowFooterText"
+                       FontColorOverride="#FF5555" />
+                <Label Text="{Loc 'thermobath-menu-footer-manufacturer'}"
+                       StyleClasses="WindowFooterText"
+                       HorizontalAlignment="Right"
+                       HorizontalExpand="True"
+                       Margin="0 0 5 0" />
+                <TextureRect StyleClasses="NTLogoDark"
+                             Stretch="KeepAspectCentered"
+                             VerticalAlignment="Center"
+                             HorizontalAlignment="Right"
+                             SetSize="19 19" />
+            </BoxContainer>
+        </BoxContainer>
+
+    </BoxContainer>
+</controls:FancyWindow>

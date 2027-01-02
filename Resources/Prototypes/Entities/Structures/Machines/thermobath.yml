@@ -1,0 +1,99 @@
+- type: entity
+  parent: [ BaseMachinePowered, SmallConstructibleMachine, BaseSmallConstructibleMachineDestructible ]
+  id: MachineThermobath
+  name: thermobath
+  description: A precision-controlled oil bath capable of both heating and cooling beakers.
+  components:
+  - type: Sprite
+    sprite: Structures/Machines/thermobath.rsi
+    drawdepth: SmallObjects
+    snapCardinals: true
+    layers:
+    - state: base
+    - state: off
+      shader: unshaded
+    - state: on
+      map: [ "enum.PowerStateDeviceVisualLayers.Lights" ]
+      shader: unshaded
+      visible: false
+    - state: heating
+      map: [ "enum.ThermobathVisualLayers.Activity" ]
+      shader: unshaded
+      visible: false
+    - state: beaker
+      map: [ "enum.ThermobathVisualLayers.Beaker" ]
+      visible: false
+    - state: open
+      map: [ "enum.ThermobathVisualLayers.Lid" ]
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.14,-0.05,0.15,0.25"
+        mask:
+        - TabletopMachineMask
+        layer:
+        - TabletopMachineLayer
+  - type: ThermalTransferMachine
+    heatingPower: 1200
+    coolingPower: 400
+  - type: Thermoregulator
+    heatCapacity: 100
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 100
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalGlassBreak
+      - !type:EmptyContainersBehaviour
+        containers:
+        - beakerSlot
+  - type: ApcPowerReceiver
+    powerLoad: 5
+  - type: PowerState
+    idlePowerDraw: 5
+    workingPowerDraw: 1200
+    workingState: on
+    underpoweredState: off
+  - type: ContainerContainer
+    containers:
+      beakerSlot: !type:ContainerSlot
+      machine_board: !type:Container
+      machine_parts: !type:Container
+  - type: ItemSlots
+    slots:
+      beakerSlot:
+        whitelist:
+          components:
+          - FitsInDispenser
+  - type: ActivatableUI
+    key: enum.ThermalTransferMachineUiKey.Key
+    singleUser: true
+    requiresComplex: true
+  - type: UserInterface
+    interfaces:
+      enum.ThermalTransferMachineUiKey.Key:
+        type: ThermobathBoundUserInterface
+  - type: Machine
+    board: ThermobathMachineCircuitboard
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.ThermobathVisuals.HasBeaker:
+        enum.ThermobathVisualLayers.Beaker:
+          True: { visible: true }
+          False: { visible: false }
+      enum.ThermobathVisuals.ActiveMode:
+        enum.ThermobathVisualLayers.Activity:
+          Idle: { visible: false }
+          Heating: { state: heating, visible: true }
+          Cooling: { state: cooling, visible: true }
+      enum.ThermobathVisuals.Lid:
+        enum.ThermobathVisualLayers.Lid:
+          Open: { state: open }
+          Idle: { state: lid_none }
+          Heating: { state: lid_hot }
+          Cooling: { state: lid_cold }
