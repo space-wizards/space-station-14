@@ -43,6 +43,7 @@ public partial class ChatBox : UIWidget, IEntityLinkClickHandler
         ChatInput.ChannelSelector.OnChannelSelect += OnChannelSelect;
         ChatInput.FilterButton.Popup.OnChannelFilter += OnChannelFilter;
         ChatInput.FilterButton.Popup.OnNewHighlights += OnNewHighlights;
+        ChatInput.FilterButton.Popup.OnNewFilters += OnNewFilters;
         _controller = UserInterfaceManager.GetUIController<ChatUIController>();
     }
 
@@ -51,6 +52,7 @@ public partial class ChatBox : UIWidget, IEntityLinkClickHandler
         base.EnteredTree();
         _controller.MessageAdded += OnMessageAdded;
         _controller.HighlightsUpdated += OnHighlightsUpdated;
+        _controller.WordFiltersUpdated += OnWordFiltersUpdated;
         _controller.RegisterChat(this);
         OnHighlightsUpdated(_controller.Highlights);
         Repopulate();
@@ -97,6 +99,11 @@ public partial class ChatBox : UIWidget, IEntityLinkClickHandler
     private void OnHighlightsUpdated(string highlights)
     {
         ChatInput.FilterButton.Popup.UpdateHighlights(highlights);
+    }
+
+    private void OnWordFiltersUpdated(string wordFilters)
+    {
+        ChatInput.FilterButton.Popup.UpdateWordFilters(wordFilters);
     }
 
     private void OnChannelSelect(ChatSelectChannel channel)
@@ -150,6 +157,11 @@ public partial class ChatBox : UIWidget, IEntityLinkClickHandler
     private void OnNewHighlights(string highlighs)
     {
         _controller.UpdateHighlights(highlighs);
+    }
+
+    private void OnNewFilters(string wordFilters)
+    {
+        _controller.UpdateWordFilters(wordFilters);
     }
 
     public void AddLine(string message, Color color)
