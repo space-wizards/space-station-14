@@ -80,6 +80,7 @@
   - type: PlacementReplacement
     key: walls
   - type: InteractionPopup
+    interactDelay: 0.35
     interactSuccessString: comp-window-knock
     messagePerceivedByOthers: comp-window-knock
     interactSuccessSound:
@@ -204,6 +205,7 @@
   - type: Sprite
     drawdepth: Mobs
   - type: InteractionPopup
+    interactDelay: 0.35
     interactSuccessString: comp-window-knock
     messagePerceivedByOthers: comp-window-knock
     interactSuccessSound:
