@@ -38,8 +38,7 @@ public sealed partial class DeviceNetworkSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnRoundStart(RoundStartingEvent ev)
     {
-        var manager = Spawn();
-        AddComp<DeviceAddressManagerComponent>(manager);
+        EnsureAddressManager();
     }
 
     [SubscribeLocalEvent]
@@ -76,6 +75,9 @@ public sealed partial class DeviceNetworkSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnMapInit(Entity<DeviceNetworkComponent> ent, ref MapInitEvent args)
     {
+        // Devices can be initialized before the round starts.
+        EnsureAddressManager();
+
         var device = ent.Comp;
         if (device.ReceiveFrequency == null
             && device.ReceiveFrequencyId != null
@@ -175,19 +177,26 @@ public sealed partial class DeviceNetworkSystem : EntitySystem
     }
 
     /// <summary>
+    /// Ensures that a device address manager is available.
+    /// </summary>
+    private void EnsureAddressManager()
+    {
+        if (_net.IsServer && !TrySingle<DeviceAddressManagerComponent>(out _))
+            AddComp<DeviceAddressManagerComponent>(Spawn());
+    }
+
+    /// <summary>
     /// Sends a <see cref="DeviceNetworkPacketEvent{T}"/> event to all currently available and targeted devices.
     /// </summary>
+    /// <param name="network">The network selected for dispatch.</param>
     /// <param name="packet">The event to raise on all receiving devices.</param>
     /// <typeparam name="T">Type of the network payload sent with the packet.</typeparam>
-    private void SendPacket<T>(ref DeviceNetworkPacketEvent<T> packet) where T : INetworkPayload
+    private void SendPacket<T>(Entity<DeviceNetworkManagerComponent> network, ref DeviceNetworkPacketEvent<T> packet) where T : INetworkPayload
     {
-        if (!TryGetNetwork(packet.Sender.AsNullable(), packet.NetId, out var network))
-            return;
-
         if (packet.Address == null)
         {
             // Broadcast to all listening devices
-            if (!network.Value.Comp.ListeningDevices.TryGetValue(packet.Frequency, out var devices)
+            if (!network.Comp.ListeningDevices.TryGetValue(packet.Frequency, out var devices)
                 || !CheckRecipientsList(packet, ref devices))
                 return;
 
@@ -200,12 +209,12 @@ public sealed partial class DeviceNetworkSystem : EntitySystem
             // Send to devices that receive everything, and also the target device address
             var totalDevices = 0;
             var hasTargetedDevice = false;
-            if (network.Value.Comp.ReceiveAllDevices.TryGetValue(packet.Frequency, out var devices))
+            if (network.Comp.ReceiveAllDevices.TryGetValue(packet.Frequency, out var devices))
             {
                 totalDevices += devices.Count;
             }
 
-            if (!TryGetDevice(network.Value, packet.Address.Value, out var device))
+            if (!TryGetDevice(network, packet.Address.Value, out var device))
                 return;
 
             if (!device.Value.ReceiveAll &&

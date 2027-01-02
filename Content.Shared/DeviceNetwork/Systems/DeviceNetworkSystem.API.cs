@@ -11,7 +11,7 @@ public sealed partial class DeviceNetworkSystem
 {
     /// <summary>
     /// Sends the given payload as a device network packet to the entity with the given address and frequency.
-    /// Addresses are given to the DeviceNetworkComponent of an entity when connecting.
+    /// Addresses are assigned during device initialization.
     /// </summary>
     /// <param name="ent">The sending entity</param>
     /// <param name="address">
@@ -31,12 +31,18 @@ public sealed partial class DeviceNetworkSystem
         ProtoId<DeviceNetworkPrototype>? network = null)
         where T : INetworkPayload
     {
-        return SendPacketInternal(ent, address, ref data, frequency, network, null);
+        if (!_deviceQuery.Resolve(ent.Owner, ref ent.Comp, false))
+            return false;
+
+        if (network is { } id)
+            return TrySendPacket(ent!, address, ref data, frequency, id);
+
+        return SendPacketToNetworks(ent, address, ref data, frequency, ent.Comp.DeviceNets);
     }
 
     /// <summary>
     /// Sends the given payload as a device network packet to the entity with the given address and frequency.
-    /// Addresses are given to the DeviceNetworkComponent of an entity when connecting.
+    /// Addresses are assigned during device initialization.
     /// </summary>
     /// <param name="ent">The sending entity</param>
     /// <param name="address">The address of the entity that the packet gets sent to. If null, the message is broadcast to all devices on that frequency (except the sender)</param>
@@ -53,52 +59,40 @@ public sealed partial class DeviceNetworkSystem
         params ProtoId<DeviceNetworkPrototype>[] networks)
         where T : INetworkPayload
     {
-        return SendPacketInternal(ent, address, ref data, frequency, null, networks);
+        if (!_deviceQuery.Resolve(ent.Owner, ref ent.Comp, false))
+            return false;
+
+        var sent = false;
+        foreach (var id in networks)
+        {
+            sent |= TrySendPacket(ent!, address, ref data, frequency, id);
+        }
+
+        return sent;
     }
 
-    private bool SendPacketInternal<T>(
-        Entity<DeviceNetworkComponent?> ent,
+    private bool TrySendPacket<T>(
+        Entity<DeviceNetworkComponent> ent,
         DeviceAddress? address,
         ref T data,
         DeviceFrequency? frequency,
-        ProtoId<DeviceNetworkPrototype>? network,
-        ProtoId<DeviceNetworkPrototype>[]? networks)
+        ProtoId<DeviceNetworkPrototype> id)
         where T : INetworkPayload
     {
-        if (!_deviceQuery.Resolve(ent.Owner, ref ent.Comp, false) || ent.Comp.Address == DeviceAddress.Invalid)
-            return false;
-
         frequency ??= ent.Comp.TransmitFrequency;
-
-        // Unspecified frequency
-        if (frequency == null)
+        if (!ent.Comp.Address.IsValid() || frequency == null)
             return false;
 
-        if (network != null && !ent.Comp.DeviceNets.Contains(network.Value))
+        if (!TryGetNetwork(ent.AsNullable(), id, out var network) || CheckJammedDevice(ent.Owner, id))
             return false;
 
-        ReadOnlySpan<ProtoId<DeviceNetworkPrototype>> targets = network != null
-            ? [network.Value]
-            : networks ?? ent.Comp.DeviceNets;
-        foreach (var net in targets)
-        {
-            if (CheckJammedDevice(ent.Owner, net))
-            {
-                if (network != null)
-                    return false;
-
-                continue;
-            }
-
-            var packet = new DeviceNetworkPacketEvent<T>(net, address, frequency.Value, ent.Comp.Address, ent!, data);
-            SendPacket(ref packet);
-        }
-
+        var packet = new DeviceNetworkPacketEvent<T>(id, address, frequency.Value, ent.Comp.Address, ent, data);
+        SendPacket(network.Value, ref packet);
         return true;
     }
 
     /// <summary>
-    /// Connect an entity with a DeviceNetworkComponent. Note that this will re-use an existing address if the
+    /// Connect an entity with a <see cref="DeviceNetworkComponent"/>. Note that this will re-use an existing address if the
     /// device already had one configured. If there is a clash, the device cannot join the network.
     /// </summary>
     [PublicAPI]
@@ -147,9 +141,11 @@ public sealed partial class DeviceNetworkSystem
 
         var comp = manager.Value.Comp;
 
-        if (comp.OccupiedAddresses.TryGetValue(ent.Comp.Address.AddressId, out var existing)
-            && existing != ent.Owner)
+        if (comp.OccupiedAddresses.TryGetValue(ent.Comp.Address.AddressId, out var existing))
         {
+            if (existing == ent.Owner)
+                return true;
+
             if (TerminatingOrDeleted(existing))
                 comp.OccupiedAddresses.Remove(ent.Comp.Address.AddressId); // Entity was deleted and therefore the address is free
             else
@@ -211,6 +207,9 @@ public sealed partial class DeviceNetworkSystem
     [PublicAPI]
     public void ReconnectDevice(Entity<DeviceNetworkComponent?> ent)
     {
+        if (TerminatingOrDeleted(ent))
+            return;
+
         DisconnectDevice(ent, false);
         ConnectDevice(ent);
     }
@@ -396,7 +395,7 @@ public sealed partial class DeviceNetworkSystem
     [PublicAPI]
     public void SetEnabled(Entity<DeviceNetworkComponent?> ent, bool enabled)
     {
-        if (!_deviceQuery.Resolve(ent.Owner, ref ent.Comp, false))
+        if (!_deviceQuery.Resolve(ent.Owner, ref ent.Comp, false) || ent.Comp.Enabled == enabled)
             return;
 
         if (enabled)
@@ -410,7 +409,6 @@ public sealed partial class DeviceNetworkSystem
             ent.Comp.Enabled = false;
         }
 
-        ent.Comp.Enabled = enabled;
         DirtyField(ent, nameof(DeviceNetworkComponent.Enabled));
     }
 

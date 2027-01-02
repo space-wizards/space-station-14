@@ -186,10 +186,7 @@ public sealed partial class DeviceNetworkSystem
         if (!_deviceQuery.Resolve(ent.Owner, ref ent.Comp))
             return false;
 
-        var deviceComp = ent.Comp;
-        var device = new Device(ent!);
-
-        if (!network.Comp.Devices.Remove(deviceComp.Address))
+        if (!network.Comp.Devices.Remove(ent.Comp.Address, out var device))
             return false; // Not connected to this net
 
         ent.Comp.ConnectedNets.Remove(network.Comp.DeviceNetId.Value);
@@ -204,7 +201,7 @@ public sealed partial class DeviceNetworkSystem
             return true;
         }
 
-        if (deviceComp.ReceiveFrequency is not { } freq)
+        if (device.ReceiveFrequency is not { } freq)
             return true;
 
         if (network.Comp.ListeningDevices.TryGetValue(freq, out var listening))
@@ -214,11 +211,11 @@ public sealed partial class DeviceNetworkSystem
                 network.Comp.ListeningDevices.Remove(freq);
         }
 
-        if (deviceComp.ReceiveAll && network.Comp.ReceiveAllDevices.TryGetValue(freq, out var receiveAll))
+        if (device.ReceiveAll && network.Comp.ReceiveAllDevices.TryGetValue(freq, out var receiveAll))
         {
             receiveAll.Remove(device);
             if (receiveAll.Count == 0)
-                network.Comp.ListeningDevices.Remove(freq);
+                network.Comp.ReceiveAllDevices.Remove(freq);
         }
 
         return true;
