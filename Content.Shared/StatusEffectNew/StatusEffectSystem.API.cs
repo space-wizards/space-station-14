@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using Content.Shared.StatusEffectNew.Components;
+using JetBrains.Annotations;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared.StatusEffectNew;
@@ -92,6 +93,30 @@ public sealed partial class StatusEffectsSystem
     public bool TrySetStatusEffectDuration(EntityUid target, EntProtoId effectProto, TimeSpan? duration = null, TimeSpan? delay = null)
     {
         return TrySetStatusEffectDuration(target, effectProto, out _, duration, delay);
+    }
+
+    /// <summary>
+    /// Sets duration of status effect by <see cref="duration"/>.
+    /// Tries to add status effect on a deferred basis if it is not yet present on entity.
+    /// </summary>
+    /// <param name="target">The target entity to which the effect should be added.</param>
+    /// <param name="effectProto">ProtoId of the status effect entity. Make sure it has StatusEffectComponent on it.</param>
+    /// <param name="duration">Duration of status effect. Leave null and the effect will be permanent until it is removed using <c>TryRemoveStatusEffect</c>.
+    /// If a value of zero/a negative value is given, this method will have no effect, and will return false.</param>
+    /// <param name="delay">The delay of the effect. If a start time already exists, the closest time takes precedence. Leave null for the effect to be instant.
+    /// Default behaviour (leaving delay unspecified) <b>will</b> cause the delay to be overwritten with null (zero delay). Please use <see cref="TrySetDuration"/> instead to preserve delays.</param>
+    /// <returns>On the nature of it being a deferred action, it cannot return a success/failure.</returns>
+    [PublicAPI]
+    public void TrySetStatusEffectDurationDeferred(EntityUid target,
+        EntProtoId effectProto,
+        TimeSpan? duration = null,
+        TimeSpan? delay = null)
+    {
+        if (TrySetDuration(target, effectProto, duration))
+            return;
+
+        var data = new StatusEffectData(effectProto, duration, delay);
+        _deferredAdditions.Add(new DeferredStatusEffectData(target, data));
     }
 
     /// <summary>
@@ -354,7 +379,7 @@ public sealed partial class StatusEffectsSystem
     {
         if (!_containerQuery.TryComp(uid, out var container))
             return false;
-        
+
         foreach (var effect in container.ActiveStatusEffects?.ContainedEntities ?? [])
         {
             var meta = MetaData(effect);
@@ -367,7 +392,7 @@ public sealed partial class StatusEffectsSystem
                 }
                 if (!_effectQuery.TryComp(effect, out var effectComp))
                     continue;
-                
+
                 SetStatusEffectEndTime(effect, effectComp.StartEffectTime + duration.Value);
                 return true;
             }

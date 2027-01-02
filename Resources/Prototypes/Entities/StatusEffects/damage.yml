@@ -19,6 +19,27 @@
   components:
   - type: RejuvenateRemovedStatusEffect
 
+- type: entity
+  abstract: true
+  parent: MobStatusEffectBase
+  id: StatusEffectPassiveDamageBase
+  description: Status effect for dealing passive damage on an entity. You shouldn't be seeing this.
+  components:
+  - type: PassiveDamage
+    allowedStates:
+    - Alive
+    - Critical
+  - type: StatusEffect
+    whitelist:
+      components:
+      - Damageable
+      - MobState
+
+- type: entity
+  abstract: true
+  parent: [ MobStatusEffectDebuff, StatusEffectPassiveDamageBase ]
+  id: StatusEffectPassiveDamageDebuffBase
+
 ## Buff
 
 - type: entity

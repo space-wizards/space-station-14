@@ -11,7 +11,7 @@ using Content.Shared.Mobs.Systems;
 using Content.Shared.Roles;
 using Content.Shared.Roles.Components;
 using Content.Shared.Station.Systems;
-using Content.Shared.Zombies;
+using Content.Shared.Zombies.Components;
 using Robust.Shared.Player;
 
 namespace Content.Shared.GameTicking.Rules;

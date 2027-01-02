@@ -241,3 +241,61 @@
   - type: PointLight
     radius: 6.0
     color: "#fffb00"
+
+- type: entity
+  parent: StatusEffectPassiveDamageDebuffBase
+  id: StatusEffectRomerolInfection
+  name: Romerol Infection
+  components:
+  - type: PassiveDamage
+    stateMultipliers:
+      Critical: 10
+    damage:
+      types:
+        Poison: 0.3
+  - type: ZombifyOnDeath
+  - type: PeriodicEntityEffectStatusEffect
+    chance: 0.0166
+    effects:
+    - !type:PopupMessage
+      type: Local
+      visualType: MediumCaution
+      messages:
+      - zombie-infection-warning
+      - zombie-infection-underway
+
+- type: entity
+  parent: StatusEffectRomerolInfection
+  id: StatusEffectIncurableRomerolInfection
+  name: Initial Infected Romerol Infection
+  components:
+  - type: PassiveDamage
+    initialDelay: 345
+  - type: PeriodicEntityEffectStatusEffect
+    initialDelay: 345
+  - type: IncurableZombie
+
+- type: entity
+  parent: StatusEffectPassiveDamageBase
+  id: StatusEffectZombified
+  name: Zombified
+  components:
+  - type: ClumsyGrabStatusEffect
+    clumsyChance: 1
+  - type: PassiveDamage
+    stateMultipliers:
+      Critical: 2
+    damage:
+      types:
+        Blunt: -0.4
+        Slash: -0.2
+        Piercing: -0.2
+        Heat: -0.02
+        Shock: -0.02
+
+- type: entity
+  parent: MobStatusEffectBase
+  id: StatusEffectRomerolVaccinated
+  name: Vaccinated against Romerol Infections
+  components:
+  - type: ZombieImmune

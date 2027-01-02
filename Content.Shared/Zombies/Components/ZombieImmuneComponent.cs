@@ -1,6 +1,4 @@
-using Robust.Shared.GameStates;
-
-namespace Content.Shared.Zombies;
+namespace Content.Shared.Zombies.Components;
 
 /// <summary>
 /// Entities with this component cannot be zombified.

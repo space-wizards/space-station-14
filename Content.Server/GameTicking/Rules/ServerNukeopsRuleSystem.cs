@@ -32,6 +32,7 @@ using Content.Shared.Store;
 using Content.Shared.Store.Components;
 using Content.Shared.Tag;
 using Content.Shared.Zombies;
+using Content.Shared.Zombies.Events;
 using Robust.Server.Player;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;

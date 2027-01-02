@@ -1,7 +1,7 @@
 using Content.Shared.Inventory;
 using Robust.Shared.GameStates;
 
-namespace Content.Shared.Zombies;
+namespace Content.Shared.Zombies.Components;
 
 /// <summary>
 /// An armor-esque component for clothing that grants "resistance" (lowers the chance) against getting infected.

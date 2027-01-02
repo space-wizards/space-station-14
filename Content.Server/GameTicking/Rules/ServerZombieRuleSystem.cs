@@ -1,11 +1,12 @@
 using Content.Server.Chat.Systems;
 using Content.Server.Popups;
 using Content.Server.RoundEnd;
-using Content.Server.Zombies;
+using Content.Server.Zombies.Systems;
 using Content.Shared.GameTicking.Components;
 using Content.Shared.GameTicking.Rules;
 using Content.Shared.GameTicking.Rules.Components;
-using Content.Shared.Zombies;
+using Content.Shared.Zombies.Components;
+using Content.Shared.Zombies.Events;
 
 namespace Content.Server.GameTicking.Rules;
 
@@ -51,10 +52,8 @@ public sealed partial class ServerZombieRuleSystem : ZombieRuleSystem
     }
 
     [SubscribeLocalEvent]
-    private void OnZombifySelf(EntityUid uid, IncurableZombieComponent component, ZombifySelfActionEvent args)
+    private void OnZombifySelf(Entity<IncurableZombieComponent> initialInfected, ref ZombifySelfActionEvent args)
     {
-        _zombie.ZombifyEntity(uid);
-        if (component.Action != null)
-            Del(component.Action.Value);
+        _zombie.ZombifyEntity(args.Performer);
     }
 }

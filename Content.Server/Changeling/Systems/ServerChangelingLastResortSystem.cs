@@ -8,7 +8,7 @@ using Content.Shared.IdentityManagement;
 using Content.Shared.Mind;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
-using Content.Shared.Zombies;
+using Content.Shared.Zombies.Components;
 using Robust.Shared.Prototypes;
 
 namespace Content.Server.Changeling.Systems;
