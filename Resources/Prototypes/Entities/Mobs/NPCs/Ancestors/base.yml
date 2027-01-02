@@ -112,3 +112,4 @@
     blackboard:
       NavInteract: !type:Bool
         true
+  - type: NpcStripReaction

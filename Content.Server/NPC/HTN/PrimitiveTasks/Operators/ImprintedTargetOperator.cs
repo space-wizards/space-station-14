@@ -74,7 +74,7 @@ public sealed partial class ImprintedTargetOperator : HTNOperator
         else
         {
             effects["Target"] = entity;
-            effects["TargetCoordinates"] = new EntityCoordinates(entity, Vector2.Zero);
+            effects[NPCBlackboard.TargetCoordinates] = new EntityCoordinates(entity, Vector2.Zero);
         }
 
         return Task.FromResult<(bool, Dictionary<string, object>?)>((true, effects));

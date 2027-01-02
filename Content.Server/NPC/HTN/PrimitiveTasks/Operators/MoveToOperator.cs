@@ -41,7 +41,7 @@ public sealed partial class MoveToOperator : HTNOperator, IHtnConditionalShutdow
     /// Target Coordinates to move to. This gets removed after execution.
     /// </summary>
     [DataField("targetKey")]
-    public string TargetKey = "TargetCoordinates";
+    public string TargetKey = NPCBlackboard.TargetCoordinates;
 
     /// <summary>
     /// Where the pathfinding result will be stored (if applicable). This gets removed after execution.

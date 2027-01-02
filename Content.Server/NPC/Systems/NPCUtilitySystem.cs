@@ -22,7 +22,6 @@ using Content.Shared.Stealth.Components;
 using Content.Shared.Storage.Components;
 using Content.Shared.Stunnable;
 using Content.Shared.Temperature.Components;
-using Content.Shared.Tools.Systems;
 using Content.Shared.Turrets;
 using Content.Shared.Weapons.Melee;
 using Content.Shared.Weapons.Ranged.Components;
@@ -50,7 +49,6 @@ public sealed partial class NPCUtilitySystem : EntitySystem
     [Dependency] private PuddleSystem _puddle = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedSolutionContainerSystem _solutions = default!;
-    [Dependency] private WeldableSystem _weldable = default!;
     [Dependency] private ExamineSystemShared _examine = default!;
     [Dependency] private EntityWhitelistSystem _whitelistSystem = default!;
     [Dependency] private TurretTargetSettingsSystem _turretTargetSettings = default!;
@@ -229,7 +227,8 @@ public sealed partial class NPCUtilitySystem : EntitySystem
 
                     if (TryComp<EntityStorageComponent>(container.Owner, out var storageComponent))
                     {
-                        if (storageComponent is { Open: false } && _weldable.IsWelded(container.Owner))
+                        // NPCs cannot open lockers.
+                        if (!storageComponent.Open)
                         {
                             return 0.0f;
                         }

@@ -1,6 +1,52 @@
 - type: htnCompound
   id: MonkeyCompound
   branches:
+  # Grab an item from a nearby mob's hands or inventory.
+  - preconditions:
+    - !type:HasFreeHandPrecondition
+    tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:SetRandomFloatOperator
+        targetKey: PickupRoll
+        minAmount: 0
+        maxAmount: 1
+    - !type:HTNPrimitiveTask
+      operator: !type:PickStripTargetOperator
+      preconditions:
+      - !type:KeyFloatGreaterPrecondition
+        key: PickupRoll
+        value: 0.98
+    - !type:HTNPrimitiveTask
+      operator: !type:MoveToOperator
+        pathfindInPlanning: false
+    - !type:HTNPrimitiveTask
+      operator: !type:StripItemOperator
+
+  # Pick up a nearby item.
+  - preconditions:
+    - !type:HasFreeHandPrecondition
+    tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:SetRandomFloatOperator
+        targetKey: PickupRoll
+        minAmount: 0
+        maxAmount: 1
+    - !type:HTNPrimitiveTask
+      operator: !type:UtilityOperator
+        proto: NearbyPickupItems
+        key: PickupTarget
+        keyCoordinates: PickupTargetCoordinates
+      preconditions:
+      - !type:KeyFloatGreaterPrecondition
+        key: PickupRoll
+        value: 0.98
+    - !type:HTNPrimitiveTask
+      operator: !type:MoveToOperator
+        targetKey: PickupTargetCoordinates
+    - !type:HTNPrimitiveTask
+      operator: !type:EquipOperator
+        target: PickupTarget
+
   - tasks:
     - !type:HTNCompoundTask
       task: DisposalsNearbyCompound
