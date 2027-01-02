@@ -105,6 +105,7 @@
           - id: SpiderSpawnHorde
           - id: VendorMalfunction
           - id: VentClog
+          - id: MultipleStationEvents
         - id: SleeperAgents
           weight: 15
           conditions:
@@ -195,4 +196,3 @@
             min: 20
           - !type:RoundDurationCondition
             min: 2700 # 45 minutes
-

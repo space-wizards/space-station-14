@@ -74,6 +74,34 @@ public sealed partial class EventManagerSystem : EntitySystem
     }
 
     /// <summary>
+    /// Randomly runs multiple events from the provided EntityTableSelector.
+    /// </summary>
+    /// <param name="limitedEventsTables">The selectors containing candidate events.</param>
+    /// <param name="count">The number of events to select.</param>
+    /// <param name="pickWithReplacements">Whether selected events remain eligible for later picks.</param>
+    public void RunRandomEvents(IEnumerable<EntityTableSelector> limitedEventsTables, int count, bool pickWithReplacements = false)
+    {
+        var selectedEvents = limitedEventsTables.SelectMany(table => _entityTable.GetSpawns(table));
+        if (!TryBuildLimitedEvents(selectedEvents, out var limitedEvents))
+        {
+            Log.Warning("Provided event table could not build dict!");
+            return;
+        }
+
+        var remainingEvents = limitedEvents.Value.Events.ToList();
+        for (var i = 0; i < count && remainingEvents.Count > 0; i++)
+        {
+            var totalWeight = remainingEvents.Sum(p => p.Item2);
+            if (FindEvent(new EventTable(remainingEvents.AsReadOnly(), totalWeight)) is not { } randomLimitedEvent)
+                return;
+
+            _gameTicker.AddGameRule(randomLimitedEvent);
+            if (!pickWithReplacements)
+                remainingEvents.RemoveAll(p => p.Item1.ID == randomLimitedEvent);
+        }
+    }
+
+    /// <summary>
     /// Builds a list of all possible events and their probabilities.
     /// </summary>
     public IEnumerable<(EntProtoId, double)> ListLimitedEvents(
