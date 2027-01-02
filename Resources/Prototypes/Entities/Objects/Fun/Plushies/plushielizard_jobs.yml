@@ -806,3 +806,9 @@
   components:
   - type: Sprite
     sprite: Objects/Fun/plushielizard_jobs/multiweh.rsi
+  - type: Clothing
+    clothingVisuals:
+      head:
+      - state: equipped-HELMET
+        sprite: Objects/Fun/Plushies/lizard.rsi
+        offset: "0, 0.03"
