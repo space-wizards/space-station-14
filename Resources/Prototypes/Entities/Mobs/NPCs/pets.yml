@@ -867,7 +867,7 @@
       amount: 1
   - type: Damageable
     damageModifierSet: SlimePet
-  - type: Bloodstream
+  - type: BleedOnDamage
     bloodlossHealDamage:
       types:
         Bloodloss:
@@ -981,4 +981,3 @@
   - type: Tag
     tags:
     - CannotSuicide
-

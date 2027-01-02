@@ -1,0 +1,40 @@
+using Content.Shared.Body.Components;
+
+namespace Content.Shared.Body.Events;
+
+/// <summary>
+/// Raised on an entity before they bleed to modify the amount.
+/// Listeners to this event should only affect it multiplicity.
+/// </summary>
+/// <param name="BleedAmount">The amount of blood the entity will lose.</param>
+/// <param name="BleedReductionAmount">The amount of bleed reduction that will happen.</param>
+[ByRefEvent]
+public record struct BleedModifierEvent(float BleedAmount, float BleedReductionAmount);
+
+/// <summary>
+/// Raised on an entity when ticking bleeding for changing bleed levels.
+/// i.e. each blood tick the amount of bleeding will change by some amount.
+/// </summary>
+/// <param name="BleedReductionAmount"> Modifier with a base of 1 from <see cref="BleedModifierEvent.BleedReductionAmount" /> </param>
+[ByRefEvent]
+public record struct TickModifyBleedEvent(float BleedReductionAmount);
+
+/// <summary>
+/// Raised on an entity when trying to modify bleed amounts.
+/// Some bleeding models may want to may apply reductions in bleeding to specific organs instead of evenly.
+/// </summary>
+/// <param name="Amount"> The change in bleed amount. </param>
+[ByRefEvent]
+public record struct ModifyBleedEvent(float Amount);
+
+/// <summary>
+/// Raised each bleed tick on an entity when damage from bleeding should be applied.
+/// </summary>
+[ByRefEvent]
+public record struct TickBleedDamage();
+
+/// <summary>
+/// Raised on an entity to clear its bleeding.
+/// </summary>
+[ByRefEvent]
+public record struct ClearBleedingEvent();
