@@ -155,28 +155,28 @@ public ref struct LogStringHandler
 
     public void AppendFormatted(ICommonSession? value, [CallerArgumentExpression("value")] string? argument = null)
     {
-        SerializablePlayer? player = value == null ? null : new(value, Logger.EntityManager);
+        SerializablePlayer? player = value == null ? null : new(value);
         AddFormat(null, player, argument);
         _handler.AppendFormatted(value);
     }
 
     public void AppendFormatted(ICommonSession? value, string? format, [CallerArgumentExpression("value")] string? argument = null)
     {
-        SerializablePlayer? player = value == null ? null : new(value, Logger.EntityManager);
+        SerializablePlayer? player = value == null ? null : new(value);
         AddFormat(null, player, argument);
         _handler.AppendFormatted(value, format);
     }
 
     public void AppendFormatted(ICommonSession? value, int alignment, [CallerArgumentExpression("value")] string? argument = null)
     {
-        SerializablePlayer? player = value == null ? null : new(value, Logger.EntityManager);
+        SerializablePlayer? player = value == null ? null : new(value);
         AddFormat(null, player, argument);
         _handler.AppendFormatted(value, alignment);
     }
 
     public void AppendFormatted(ICommonSession? value, int alignment, string? format, [CallerArgumentExpression("value")] string? argument = null)
     {
-        SerializablePlayer? player = value == null ? null : new(value, Logger.EntityManager);
+        SerializablePlayer? player = value == null ? null : new(value);
         AddFormat(null, player, argument);
         _handler.AppendFormatted(value, alignment, format);
     }
@@ -274,15 +274,10 @@ public readonly struct SerializablePlayer
 {
     public readonly Guid UserId;
     public readonly EntityUid? Uid;
-    public readonly string? Name;
 
-    public SerializablePlayer(ICommonSession player, IEntityManager entityManager)
+    public SerializablePlayer(ICommonSession player)
     {
         UserId = player.UserId.UserId;
-        if (player.AttachedEntity is not {} uid)
-            return;
-
-        Uid = uid;
-        Name = entityManager.GetComponentOrNull<MetaDataComponent>(uid)?.EntityName;
+        Uid = player.AttachedEntity;
     }
 }

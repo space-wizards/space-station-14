@@ -17,20 +17,15 @@ public sealed class EntityUidConverter : AdminLogConverter<EntityUid>
 
     public static void Write(Utf8JsonWriter writer, EntityUid value, JsonSerializerOptions options, IEntityManager entities)
     {
+        if (!entities.TryGetComponent(value, out ActorComponent? actor))
+        {
+            writer.WriteNumberValue(value.Id);
+            return;
+        }
+
         writer.WriteStartObject();
-
-        writer.WriteNumber("id", (int) value);
-
-        if (entities.TryGetComponent(value, out MetaDataComponent? metaData))
-        {
-            writer.WriteString("name", metaData.EntityName);
-        }
-
-        if (entities.TryGetComponent(value, out ActorComponent? actor))
-        {
-            writer.WriteString("player", actor.PlayerSession.UserId.UserId);
-        }
-
+        writer.WriteNumber("id", value.Id);
+        writer.WriteString("player", actor.PlayerSession.UserId.UserId);
         writer.WriteEndObject();
     }
 
