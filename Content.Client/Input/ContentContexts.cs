@@ -101,6 +101,7 @@ namespace Content.Client.Input
                 ContentKeyFunctions.RotateObjectClockwise,
                 ContentKeyFunctions.RotateObjectCounterclockwise,
                 ContentKeyFunctions.FlipObject,
+                ContentKeyFunctions.ToggleFlashlight,
                 ContentKeyFunctions.ArcadeUp,
                 ContentKeyFunctions.ArcadeDown,
                 ContentKeyFunctions.ArcadeLeft,

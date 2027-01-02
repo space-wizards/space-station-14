@@ -195,7 +195,7 @@ public sealed partial class SimpleRadialMenu : RadialMenu
         return entProtoView;
     }
 
-    private static Control CreateSpriteView(EntityUid entityForSpriteView)
+    private Control CreateSpriteView(EntityUid entityForSpriteView)
     {
         var entView = new SpriteView
         {
@@ -204,6 +204,13 @@ public sealed partial class SimpleRadialMenu : RadialMenu
             HorizontalAlignment = HAlignment.Center,
             Stretch = SpriteView.StretchMode.Fill,
         };
+        // Equipped items can be invisible in the world, use the inventory-style scaling for these sprites instead.
+        if (_entManager.TryGetComponent<SpriteComponent>(entityForSpriteView, out var sprite) && !sprite.Visible)
+        {
+            entView.Stretch = SpriteView.StretchMode.Fit;
+            entView.Scale = new Vector2(1.5f);
+        }
+
         entView.SetEntity(entityForSpriteView);
         return entView;
     }
