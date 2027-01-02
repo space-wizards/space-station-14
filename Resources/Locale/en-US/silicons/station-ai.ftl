@@ -34,6 +34,9 @@ ai-device-no-access = You have no access to this device
 
 ai-consciousness-download-warning = Your consciousness is being downloaded.
 
+#Upload console
+silicon-law-updater-failed-corrupted-memory-blocks = Upload failed, corrupted memory blocks found.
+
 # UI
 station-ai-customization-menu = AI customization
 station-ai-customization-categories = Categories

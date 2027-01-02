@@ -15,6 +15,16 @@ public abstract partial class SharedSiliconLawSystem
     {
         SubscribeLocalEvent<BorgChassisComponent, GotEmaggedEvent>(OnChassisEmagged);
         SubscribeLocalEvent<BorgBrainComponent, GotEmaggedEvent>(OnBrainEmagged);
+        SubscribeLocalEvent<SiliconLawBoardComponent, GotEmaggedEvent>(OnLawBoardEmagged);
+    }
+
+    private void OnLawBoardEmagged(Entity<SiliconLawBoardComponent> ent, ref GotEmaggedEvent args)
+    {
+        if (!_emag.CompareFlag(args.Type, EmagType.Interaction) || ent.Comp.Emagged)
+            return;
+
+        ent.Comp.Emagged = true;
+        args.Handled = true;
     }
 
     private void OnChassisEmagged(Entity<BorgChassisComponent> ent, ref GotEmaggedEvent args)

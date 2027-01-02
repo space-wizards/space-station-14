@@ -189,6 +189,21 @@ public abstract partial class SharedSiliconLawSystem
     }
 
     /// <summary>
+    /// Sets the full lawset of a law provider, including its authority, and updates all linked lawbound entities.
+    /// </summary>
+    public void SetProviderLawset(Entity<SiliconLawProviderComponent?> ent, SiliconLawset newLawset, bool silent = false, SoundSpecifier? cue = null)
+    {
+        if (!Resolve(ent, ref ent.Comp))
+            return;
+
+        cue ??= ent.Comp.LawUploadSound;
+
+        ent.Comp.Lawset = newLawset.Clone();
+        _adminLogger.Add(LogType.Action, LogImpact.Medium, $"The provider laws {ent} have been set to {ent.Comp.Lawset.LoggingString() ?? "Empty"}.");
+        SyncToLawBound(ent, silent ? null : cue);
+    }
+
+    /// <summary>
     /// Refreshes the laws of an entity based on the linked provider.
     /// Does nothing if no provider is linked.
     /// </summary>

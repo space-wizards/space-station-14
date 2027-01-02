@@ -32,7 +32,6 @@
   - type: StationAiOverlay
   - type: ShowElectrocutionHUD
   - type: ActionGrant
-    removeOnShutdown: false
     actions:
     - ActionJumpToCore
     - ActionAIViewLaws
@@ -92,13 +91,13 @@
     channels:
     - Binary
     - Common
-  - type: ActionGrant
-    actions:
-    - ActionAIViewLaws
   - type: UserInterface
     interfaces:
       enum.SiliconLawsUiKey.Key:
         type: SiliconLawBoundUserInterface
+  - type: ActionGrant
+    actions:
+    - ActionAIViewLaws
   - type: ShowJobIcons
   - type: ShowCrewIcons
 
@@ -425,9 +424,6 @@
   - type: SiliconLawProvider
     laws: Crewsimov
   - type: SiliconLawBound
-  - type: ActionGrant
-    actions:
-    - ActionViewLaws
   - type: UserInterface
     interfaces:
       enum.SiliconLawsUiKey.Key:

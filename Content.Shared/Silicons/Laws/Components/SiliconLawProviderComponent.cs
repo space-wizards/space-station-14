@@ -38,6 +38,12 @@ public sealed partial class SiliconLawProviderComponent : Component
     [DataField, AutoNetworkedField]
     public bool Subverted = false;
 
+    /// <summary>
+    /// Whether this law provider may be uploaded to a subverted silicon without an emagged law board.
+    /// </summary>
+    [DataField]
+    public bool AllowSubvertedUpload;
+
 
     /// <summary>
     /// External lawsets that should be linked when this is set.
