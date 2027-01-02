@@ -59,20 +59,17 @@ public sealed partial class TraitorCodePaperSystem : EntitySystem
         int i = 0;
         foreach (var code in codeList)
         {
-            i++;
-            if (i > component.CodewordAmount && !component.CodewordShowAll)
+            if (i >= component.CodewordAmount && !component.CodewordShowAll)
                 break;
 
+            i++;
             codesMessage.PushNewline();
             codesMessage.AddMarkupOrThrow(code);
         }
 
         if (!codesMessage.IsEmpty)
         {
-            if (i == 1)
-                traitorCode = Loc.GetString("traitor-codes-message-singular") + codesMessage;
-            else
-                traitorCode = Loc.GetString("traitor-codes-message-plural") + codesMessage;
+            traitorCode = Loc.GetString("traitor-codes-message", ("count", i)) + codesMessage;
         }
         return !codesMessage.IsEmpty;
     }
