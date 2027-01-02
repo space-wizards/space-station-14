@@ -48,11 +48,8 @@ public sealed partial class ForensicsSystem : EntitySystem
             return;
 
         var comp = EnsureComp<ForensicsComponent>(ent.Owner);
-        foreach (var dna in soln)
-        {
-            comp.DNAs.Add(dna);
-        }
-        Dirty(ent);
+        if (TryAddRange(comp.DNAs, soln))
+            DirtyField(ent.Owner, comp, nameof(ForensicsComponent.DNAs));
     }
 
     [SubscribeLocalEvent]
@@ -107,12 +104,15 @@ public sealed partial class ForensicsSystem : EntitySystem
             (!args.BaseDamage.DamageDict.TryGetValue("Piercing", out var pierceDamage) || pierceDamage.Value <= 0))
             return;
 
+        var changed = false;
         foreach (var hitEntity in args.HitEntities)
         {
             if (_dnaQuery.TryComp(hitEntity, out var hitEntityComp) && hitEntityComp.DNA != null)
-                weapon.Comp.DNAs.Add(hitEntityComp.DNA);
+                changed |= weapon.Comp.DNAs.Add(hitEntityComp.DNA);
         }
-        Dirty(weapon);
+
+        if (changed)
+            DirtyField(weapon.Owner, weapon.Comp, nameof(ForensicsComponent.DNAs));
     }
 
     [SubscribeLocalEvent]
@@ -131,27 +131,28 @@ public sealed partial class ForensicsSystem : EntitySystem
             return;
 
         var targetComp = EnsureComp<ForensicsComponent>(target);
-        foreach (var dna in src.Comp.DNAs)
-        {
-            targetComp.DNAs.Add(dna);
-        }
+        if (TryAddRange(targetComp.DNAs, src.Comp.DNAs))
+            DirtyField(target, targetComp, nameof(ForensicsComponent.DNAs));
 
-        foreach (var fiber in src.Comp.Fibers)
-        {
-            targetComp.Fibers.Add(fiber);
-        }
+        if (TryAddRange(targetComp.Fibers, src.Comp.Fibers))
+            DirtyField(target, targetComp, nameof(ForensicsComponent.Fibers));
 
-        foreach (var print in src.Comp.Fingerprints)
-        {
-            targetComp.Fingerprints.Add(print);
-        }
+        if (TryAddRange(targetComp.Fingerprints, src.Comp.Fingerprints))
+            DirtyField(target, targetComp, nameof(ForensicsComponent.Fingerprints));
 
-        foreach (var residue in src.Comp.Residues)
-        {
-            targetComp.Residues.Add(residue);
-        }
+        if (TryAddRange(targetComp.Residues, src.Comp.Residues))
+            DirtyField(target, targetComp, nameof(ForensicsComponent.Residues));
+    }
 
-        Dirty(target, targetComp);
+    /// <summary>
+    /// Returns True if any new <paramref name="values"/> were added to <paramref name="set"/>.
+    /// </summary>
+
+    private static bool TryAddRange(HashSet<string> set, IEnumerable<string> values)
+    {
+        var count = set.Count;
+        set.UnionWith(values);
+        return set.Count != count;
     }
 
     public List<string> GetSolutionsDNA(EntityUid uid)
@@ -271,10 +272,10 @@ public sealed partial class ForensicsSystem : EntitySystem
 
         // leave behind evidence it was cleaned
         if (_fiberQuery.TryComp(args.Used, out var fiber))
-            targetComp.Fibers.Add(string.IsNullOrEmpty(fiber.FiberColor) ? Loc.GetString("forensic-fibers", ("material", fiber.FiberMaterial)) : Loc.GetString("forensic-fibers-colored", ("color", fiber.FiberColor), ("material", fiber.FiberMaterial)));
+            targetComp.Fibers.Add(GetFiberText(fiber));
 
         if (_residueQuery.TryComp(args.Used, out var residue))
-            targetComp.Residues.Add(string.IsNullOrEmpty(residue.ResidueColor) ? Loc.GetString("forensic-residue", ("adjective", residue.ResidueAdjective)) : Loc.GetString("forensic-residue-colored", ("color", residue.ResidueColor), ("adjective", residue.ResidueAdjective)));
+            targetComp.Residues.Add(GetResidueText(residue));
 
         Dirty(args.Target.Value, targetComp);
     }
@@ -299,6 +300,22 @@ public sealed partial class ForensicsSystem : EntitySystem
         return dna;
     }
 
+    private string GetFiberText(FiberComponent fiber)
+    {
+        if (string.IsNullOrEmpty(fiber.FiberColor))
+            return Loc.GetString("forensic-fibers", ("material", fiber.FiberMaterial));
+
+        return Loc.GetString("forensic-fibers-colored", ("color", fiber.FiberColor), ("material", fiber.FiberMaterial));
+    }
+
+    private string GetResidueText(ResidueComponent residue)
+    {
+        if (string.IsNullOrEmpty(residue.ResidueColor))
+            return Loc.GetString("forensic-residue", ("adjective", residue.ResidueAdjective));
+
+        return Loc.GetString("forensic-residue-colored", ("color", residue.ResidueColor), ("adjective", residue.ResidueAdjective));
+    }
+
     private void ApplyEvidence(EntityUid user, EntityUid target)
     {
         if (_ignoresFingerprintsQuery.HasComp(target))
@@ -308,13 +325,19 @@ public sealed partial class ForensicsSystem : EntitySystem
         if (_inventory.TryGetSlotEntity(user, "gloves", out var gloves))
         {
             if (_fiberQuery.TryComp(gloves, out var fiber) && !string.IsNullOrEmpty(fiber.FiberMaterial))
-                component.Fibers.Add(string.IsNullOrEmpty(fiber.FiberColor) ? Loc.GetString("forensic-fibers", ("material", fiber.FiberMaterial)) : Loc.GetString("forensic-fibers-colored", ("color", fiber.FiberColor), ("material", fiber.FiberMaterial)));
+            {
+                if (component.Fibers.Add(GetFiberText(fiber)))
+                    DirtyField(target, component, nameof(ForensicsComponent.Fibers));
+            }
         }
 
-        if (_fingerprintQuery.TryComp(user, out var fingerprint) && CanAccessFingerprint(user, out _))
-            component.Fingerprints.Add(fingerprint.Fingerprint ?? "");
-
-        Dirty(target, component);
+        if (_fingerprintQuery.TryComp(user, out var fingerprint)
+            && fingerprint.Fingerprint is not null
+            && CanAccessFingerprint(user, out _))
+        {
+            if (component.Fingerprints.Add(fingerprint.Fingerprint))
+                DirtyField(target, component, nameof(ForensicsComponent.Fingerprints));
+        }
     }
 
     #region PublicAPI
@@ -352,10 +375,10 @@ public sealed partial class ForensicsSystem : EntitySystem
             return;
 
         EnsureComp<ForensicsComponent>(recipient, out var recipientComp);
-        recipientComp.DNAs.Add(donorComp.DNA);
         recipientComp.CanDnaBeCleaned = canDnaBeCleaned;
 
-        Dirty(recipient, recipientComp);
+        if (recipientComp.DNAs.Add(donorComp.DNA))
+            DirtyField(recipient, recipientComp, nameof(ForensicsComponent.DNAs));
     }
 
     /// <summary>
