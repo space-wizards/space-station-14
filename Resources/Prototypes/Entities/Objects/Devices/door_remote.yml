@@ -223,7 +223,7 @@
   - type: DoorRemote
     includeUserAccess: true
     requireInRangeUnoccluded: false
-    requireTagWhitelist: false
+    doorWhitelist: null
   - type: Access
     groups:
     - AllAccess

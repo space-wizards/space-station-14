@@ -10,6 +10,7 @@ using Content.Shared.Popups;
 using Content.Shared.Power.EntitySystems;
 using Content.Shared.Remotes.Components;
 using Content.Shared.Tag;
+using Content.Shared.Whitelist;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Serialization;
 using Robust.Shared.Timing;
@@ -25,6 +26,7 @@ public abstract partial class SharedDoorRemoteSystem : EntitySystem
     [Dependency] private ExamineSystemShared _examine = default!;
     [Dependency] private SharedPowerReceiverSystem _powerReceiver = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private EntityWhitelistSystem _whitelist = default!;
     [Dependency] private ISharedAdminLogManager _adminLogger = default!;
     [Dependency] private TagSystem _tagSystem = default!;
     [Dependency] protected IGameTiming Timing = default!;
@@ -90,9 +92,11 @@ public abstract partial class SharedDoorRemoteSystem : EntitySystem
             accessTarget = user;
         }
 
+        if (!_whitelist.CheckBoth(target, remote.Comp.DoorBlacklist, remote.Comp.DoorWhitelist))
+            return true;
+
         // Only let remote work on doors that have AccessReader; otherwise, it works on anything with a Door component (curtains, fence gates, etc)
-        if (TryComp<AccessReaderComponent>(target, out var accessComponent) &&
-            _tagSystem.HasTag(target, remote.Comp.TargetTag))
+        if (TryComp<AccessReaderComponent>(target, out var accessComponent))
         {
             // Has an access reader component. Check access.
             if (!_doorSystem.HasAccess(target, accessTarget, doorComp, accessComponent))
@@ -104,9 +108,6 @@ public abstract partial class SharedDoorRemoteSystem : EntitySystem
                 return true;
             }
         }
-        // Unless allowed to bypass by the flag on the component.
-        else if (remote.Comp.RequireTagWhitelist)
-            return true;
 
         switch (remote.Comp.Mode)
         {
