@@ -241,3 +241,4 @@
   - type: PointLight
     radius: 6.0
     color: "#fffb00"
+    castShadows: false

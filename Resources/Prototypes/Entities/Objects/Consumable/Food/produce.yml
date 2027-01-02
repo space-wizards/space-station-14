@@ -2968,6 +2968,7 @@
     enabled: false
     color: "#fffb00"
     radius: 5
+    castShadows: false
   - type: Tag
     tags:
     - Flower

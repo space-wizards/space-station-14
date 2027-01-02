@@ -4,6 +4,7 @@ using Content.Shared.Interaction.Events;
 using Content.Shared.Item;
 using Content.Shared.Light.Components;
 using Content.Shared.NameModifier.EntitySystems;
+using Content.Shared.Popups;
 using Content.Shared.Stacks;
 using Content.Shared.Tag;
 using Content.Shared.Verbs;
@@ -25,9 +26,12 @@ public sealed partial class ExpendableLightSystem : EntitySystem
     [Dependency] private NameModifierSystem _nameModifier = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private INetManager _net = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
 
     [Dependency] private EntityQuery<StackComponent> _stackQuery;
     [Dependency] private EntityQuery<AppearanceComponent> _appearanceQuery;
+    [Dependency] private EntityQuery<ExpendableLightComponent> _expendableQuery;
 
     private static readonly ProtoId<TagPrototype> TrashTag = "Trash";
 
@@ -168,6 +172,9 @@ public sealed partial class ExpendableLightSystem : EntitySystem
         if (ent.Comp.CurrentState != ExpendableLightState.Unlit)
             return false;
 
+        if (!CheckProximity(ent, user))
+            return false;
+
         _item.SetHeldPrefix(ent, "lit");
 
         var ignite = new IgnitionEvent(true);
@@ -179,6 +186,29 @@ public sealed partial class ExpendableLightSystem : EntitySystem
         PlayIgniteSound(ent, user);
         UpdateVisualizer(ent);
         Dirty(ent);
+        return true;
+    }
+
+    private bool CheckProximity(Entity<ExpendableLightComponent> ent, EntityUid? user = null)
+    {
+        // performance fallback due to excessive point lights being laggy
+        var lights = _lookup.GetEntitiesInRange<ExpendableLightComponent>(Transform(ent).Coordinates, ent.Comp.MaxLightsRange);
+        var lightNum = 1;
+
+        foreach (var light in lights)
+        {
+            if (_expendableQuery.TryComp(light, out var expendComp)
+            && expendComp.Activated == true)
+                lightNum += 1;
+        }
+
+        if (lightNum >= ent.Comp.MaxLightsRange)
+        {
+            if (user != null)
+                _popup.PopupEntity(Loc.GetString("expendable-max-lights"), user.Value, user.Value);
+            return false;
+        }
+
         return true;
     }
 
