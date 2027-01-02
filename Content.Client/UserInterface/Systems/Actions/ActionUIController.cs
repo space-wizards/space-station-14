@@ -594,6 +594,9 @@ public sealed partial class ActionUIController : UIController, IOnStateChanged<G
 
         args.Handle();
 
+        if (_menuDragHelper.Dragged != button)
+            return;
+
         if (_menuDragHelper.IsDragging)
         {
             DragAction();
@@ -649,6 +652,10 @@ public sealed partial class ActionUIController : UIController, IOnStateChanged<G
 
     private bool OnMenuContinueDrag(float frameTime)
     {
+        // A button that was removed or hidden never receives the mouse-up that would end the drag.
+        if (_menuDragHelper.Dragged is not { Action: not null, VisibleInTree: true })
+            return false;
+
         LayoutContainer.SetPosition(_dragShadow, UIManager.MousePositionScaled.Position - new Vector2(32, 32));
         _dragShadow.Visible = true;
         return true;
@@ -792,6 +799,7 @@ public sealed partial class ActionUIController : UIController, IOnStateChanged<G
 
     private void OnComponentUnlinked()
     {
+        _menuDragHelper.EndDrag();
         _container?.ClearActionData();
         QueueWindowUpdate();
         StopTargeting();
