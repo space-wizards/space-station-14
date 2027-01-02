@@ -23,8 +23,8 @@ injector-component-draw-success-message-self = You draw {$amount}u from yourself
 
 injector-component-target-already-full-message = {CAPITALIZE(THE($target))} is already full!
 injector-component-target-already-full-message-self = You are already full!
-injector-component-target-is-empty-message = {CAPITALIZE(THE($target))} is empty!
-injector-component-target-is-empty-message-self = You are empty!
+injector-component-target-is-empty-message = No reagent to draw from {CAPITALIZE(THE($target))}!
+injector-component-target-is-empty-message-self = No reagent to draw from yourself!
 injector-component-cannot-toggle-draw-message = Too full to draw!
 injector-component-cannot-toggle-inject-message = Nothing to inject!
 injector-component-cannot-toggle-dynamic-message = Can't toggle dynamic!

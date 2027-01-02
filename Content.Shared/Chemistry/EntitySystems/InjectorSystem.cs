@@ -570,11 +570,16 @@ public sealed partial class InjectorSystem : EntitySystem
             applicableTargetSolution.Volume,
             solution.AvailableVolume);
 
+        //At this point this only happens if applicableTargetSolution is empty
         if (realTransferAmount <= 0)
         {
             LocId msg = target.Owner == user ? "injector-component-target-is-empty-message-self" : "injector-component-target-is-empty-message";
             var targetIdentity = Identity.Entity(target, EntityManager);
             _popup.PopupEntity(Loc.GetString(msg, ("target", targetIdentity)), injector.Owner, user);
+
+            // Add back non-whitelisted reagents to the target solution
+            _solutionContainer.TryAddSolution(targetSolution, temporarilyRemovedSolution);
+
             return false;
         }
 
@@ -582,6 +587,10 @@ public sealed partial class InjectorSystem : EntitySystem
         if (target.Comp != null)
         {
             DrawFromBlood(injector, user, (target.Owner, target.Comp), injector.Comp.Solution.Value, realTransferAmount);
+
+            // Add back non-whitelisted reagents to the target solution
+            _solutionContainer.TryAddSolution(targetSolution, temporarilyRemovedSolution);
+
             return true;
         }
 
