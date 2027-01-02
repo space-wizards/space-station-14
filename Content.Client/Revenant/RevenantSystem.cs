@@ -12,6 +12,7 @@ public sealed partial class RevenantSystem : VisualizerSystem<RevenantComponent>
         if (args.Sprite == null)
             return;
 
+        // TODO: fix this when rev is moved to shared.
         if (args.TryGetData<bool>(RevenantVisuals.Harvesting, out var harvesting) && harvesting)
         {
             SpriteSystem.LayerSetRsiState((uid, args.Sprite), 0, component.HarvestingState);
@@ -27,17 +28,5 @@ public sealed partial class RevenantSystem : VisualizerSystem<RevenantComponent>
             else
                 SpriteSystem.LayerSetRsiState((uid, args.Sprite), 0, component.State);
         }
-    }
-
-    [SubscribeLocalEvent]
-    private void OnGetCounterAmount(Entity<RevenantComponent> ent, ref GetGenericAlertCounterAmountEvent args)
-    {
-        if (args.Handled)
-            return;
-
-        if (ent.Comp.EssenceAlert != args.Alert)
-            return;
-
-        args.Amount = ent.Comp.Essence.Int();
     }
 }
