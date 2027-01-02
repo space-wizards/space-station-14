@@ -65,18 +65,22 @@
         - !type:HTNPrimitiveTask
           operator: !type:UtilityOperator
             proto: NearbyGuns
+            # "Target" key is used for targets to attack, so we use a separate "GunTarget" for the gun.
+            key: GunTarget
+            keyCoordinates: GunCoordinates
 
         - !type:HTNPrimitiveTask
           operator: !type:MoveToOperator
+            targetKey: GunCoordinates
 
         - !type:HTNPrimitiveTask
           preconditions:
             - !type:ActiveHandFreePrecondition
             - !type:TargetInRangePrecondition
-              targetKey: Target
+              targetKey: GunTarget
               rangeKey: InteractRange
           operator: !type:InteractWithOperator
-            targetKey: Target
+            targetKey: GunTarget
 
 # TODO: Need a thing to recharge a laser gun
 # TODO: When selecting pickup guns also add chargers or easy container grabs.
