@@ -24,11 +24,13 @@ public sealed partial class GasTileFireOverlay : Overlay
     [Dependency] private IResourceCache _resourceCache = default!;
     [Dependency] private IEntityManager _entManager = default!;
 
-    public override OverlaySpace Space => OverlaySpace.WorldSpaceEntities | OverlaySpace.WorldSpaceBelowWorld;
+    public override OverlaySpace Space => OverlaySpace.WorldSpaceEntities;
     private static readonly ProtoId<ShaderPrototype> UnshadedShader = "unshaded";
 
     private readonly SharedTransformSystem _xformSys;
     private readonly SharedMapSystem _mapSystem = default!;
+    private readonly EntityQuery<TransformComponent> _xformQuery;
+    private readonly EntityQuery<GasTileOverlayComponent> _overlayQuery;
     private readonly ShaderInstance _shader;
 
     private readonly float[] _timer;
@@ -37,6 +39,10 @@ public sealed partial class GasTileFireOverlay : Overlay
 
     // TODO combine textures into a single texture atlas.
     private readonly Texture[][] _frames;
+
+    private List<Entity<MapGridComponent>> _intersectingGrids = new();
+    private readonly List<GasOverlayChunk> _visibleChunks = new();
+    private readonly List<Vector2i>[] _fireDrawBatches;
 
     private const int FireStates = 3;
     private const string FireRsiPath = "/Textures/Effects/fire.rsi";
@@ -48,6 +54,8 @@ public sealed partial class GasTileFireOverlay : Overlay
         IoCManager.InjectDependencies(this);
         _xformSys = _entManager.System<SharedTransformSystem>();
         _mapSystem = _entManager.System<SharedMapSystem>();
+        _xformQuery = _entManager.GetEntityQuery<TransformComponent>();
+        _overlayQuery = _entManager.GetEntityQuery<GasTileOverlayComponent>();
         _shader = _protoMan.Index(UnshadedShader).Instance();
         ZIndex = GasOverlayZIndex;
 
@@ -55,11 +63,14 @@ public sealed partial class GasTileFireOverlay : Overlay
         _frameDelays = new float[FireStates][];
         _frameCounter = new int[FireStates];
         _frames = new Texture[FireStates][];
+        _fireDrawBatches = new List<Vector2i>[FireStates];
 
         var fire = _resourceCache.GetResource<RSIResource>(FireRsiPath).RSI;
 
         for (var i = 0; i < FireStates; i++)
         {
+            _fireDrawBatches[i] = new List<Vector2i>();
+
             if (!fire.TryGetState((i + 1).ToString(), out var state))
                 throw new ArgumentOutOfRangeException($"Fire RSI doesn't have state \"{i}\"!");
 
@@ -95,74 +106,75 @@ public sealed partial class GasTileFireOverlay : Overlay
             return;
 
         var drawHandle = args.WorldHandle;
-        var xformQuery = _entManager.GetEntityQuery<TransformComponent>();
-        var overlayQuery = _entManager.GetEntityQuery<GasTileOverlayComponent>();
-        var gridState = (args.WorldBounds,
-            args.WorldHandle,
-            _frames,
-            _frameCounter,
-            _shader,
-            overlayQuery,
-            xformQuery,
-            _xformSys);
+        _intersectingGrids.Clear();
+        _mapSystem.FindGridsIntersecting(args.MapId, args.WorldAABB, ref _intersectingGrids);
 
-        var mapUid = _mapSystem.GetMapOrInvalid(args.MapId);
-
-        if (args.Space != OverlaySpace.WorldSpaceEntities)
-            return;
-
-        // TODO: WorldBounds callback.
-        _mapSystem.FindGridsIntersecting(args.MapId, args.WorldAABB, ref gridState,
-            static (EntityUid uid, MapGridComponent grid,
-                ref (Box2Rotated WorldBounds,
-                    DrawingHandleWorld drawHandle,
-                    Texture[][] frames,
-                    int[] frameCounter,
-                    ShaderInstance shader,
-                    EntityQuery<GasTileOverlayComponent> overlayQuery,
-                    EntityQuery<TransformComponent> xformQuery,
-                    SharedTransformSystem xformSys) state) =>
+        foreach (var grid in _intersectingGrids)
+        {
+            if (!_overlayQuery.TryGetComponent(grid.Owner, out var comp) ||
+                comp.Chunks.Count == 0 ||
+                !_xformQuery.TryGetComponent(grid.Owner, out var gridXform))
             {
-                if (!state.overlayQuery.TryGetComponent(uid, out var comp) ||
-                    !state.xformQuery.TryGetComponent(uid, out var gridXform))
+                continue;
+            }
+
+            var (_, _, worldMatrix, invMatrix) = _xformSys.GetWorldPositionRotationMatrixWithInv(gridXform);
+            var floatBounds = invMatrix.TransformBox(args.WorldBounds).Enlarged(grid.Comp.TileSize);
+            var localBounds = new Box2i(
+                (int)MathF.Floor(floatBounds.Left),
+                (int)MathF.Floor(floatBounds.Bottom),
+                (int)MathF.Ceiling(floatBounds.Right),
+                (int)MathF.Ceiling(floatBounds.Top));
+
+            _visibleChunks.Clear();
+            GasOverlayChunk.CollectVisibleChunks(comp.Chunks, localBounds, GasOverlayChunkFlags.HasFire, _visibleChunks);
+            if (_visibleChunks.Count == 0)
+                continue;
+
+            var anyFire = false;
+            for (var c = 0; c < _visibleChunks.Count; c++)
+            {
+                var chunk = _visibleChunks[c];
+                var enumerator = new GasChunkEnumerator(chunk);
+
+                while (enumerator.MoveNext(out var gas))
                 {
-                    return true;
+                    if (gas.FireState == 0)
+                        continue;
+
+                    var index = chunk.Origin + (enumerator.X, enumerator.Y);
+                    if (!localBounds.Contains(index))
+                        continue;
+
+                    var fireState = gas.FireState - 1;
+                    if ((uint)fireState >= FireStates)
+                        continue;
+
+                    _fireDrawBatches[fireState].Add(index);
+                    anyFire = true;
+                }
+            }
+
+            if (!anyFire)
+                continue;
+
+            drawHandle.SetTransform(worldMatrix);
+            drawHandle.UseShader(_shader);
+
+            for (var i = 0; i < FireStates; i++)
+            {
+                var batch = _fireDrawBatches[i];
+                if (batch.Count == 0)
+                    continue;
+
+                var texture = _frames[i][_frameCounter[i]];
+                for (var j = 0; j < batch.Count; j++)
+                {
+                    drawHandle.DrawTexture(texture, batch[j]);
                 }
 
-                var (_, _, worldMatrix, invMatrix) = state.xformSys.GetWorldPositionRotationMatrixWithInv(gridXform);
-                state.drawHandle.SetTransform(worldMatrix);
-                var floatBounds = invMatrix.TransformBox(state.WorldBounds).Enlarged(grid.TileSize);
-                var localBounds = new Box2i(
-                    (int)MathF.Floor(floatBounds.Left),
-                    (int)MathF.Floor(floatBounds.Bottom),
-                    (int)MathF.Ceiling(floatBounds.Right),
-                    (int)MathF.Ceiling(floatBounds.Top));
-
-                // Currently it would be faster to group drawing by gas rather than by chunk, but if the textures are
-                // ever moved to a single atlas, that should no longer be the case. So this is just grouping draw calls
-                // by chunk, even though its currently slower.
-
-                state.drawHandle.UseShader(state.shader);
-                foreach (var chunk in comp.Chunks.Values)
-                {
-                    var enumerator = new GasChunkEnumerator(chunk);
-
-                    while (enumerator.MoveNext(out var gas))
-                    {
-                        if (gas.FireState == 0)
-                            continue;
-
-                        var index = chunk.Origin + (enumerator.X, enumerator.Y);
-                        if (!localBounds.Contains(index))
-                            continue;
-
-                        var fireState = gas.FireState - 1;
-                        var texture = state.frames[fireState][state.frameCounter[fireState]];
-                        state.drawHandle.DrawTexture(texture, index);
-                    }
-                }
-
-                return true;
-            });
+                batch.Clear();
+            }
+        }
     }
 }

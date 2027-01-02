@@ -37,10 +37,13 @@ public sealed partial class GasTileVacuumOverlay : Overlay
 
     private readonly SharedMapSystem _maps;
     private readonly SharedTransformSystem _xformSys;
+    private readonly EntityQuery<GasTileOverlayComponent> _overlayQuery;
     private readonly ShaderInstance _unshader;
     private readonly ShaderInstance _shader;
 
     private List<Entity<MapGridComponent>> _intersectingGrids = new();
+    private readonly List<GasOverlayChunk> _activeChunks = new();
+    private readonly List<(Entity<MapGridComponent> Grid, Matrix3x2 Transform, Box2i LocalBounds, int ChunkStart, int ChunkCount)> _activeGrids = new();
     private readonly OverlayResourceCache<CachedResources> _resources = new();
 
     // Overlay settings
@@ -54,6 +57,7 @@ public sealed partial class GasTileVacuumOverlay : Overlay
         ZIndex = ContentZIndex;
         _maps = _entManager.System<SharedMapSystem>();
         _xformSys = _entManager.System<SharedTransformSystem>();
+        _overlayQuery = _entManager.GetEntityQuery<GasTileOverlayComponent>();
 
         _unshader = _proto.Index(UnshadedShader).Instance();
         _shader = _proto.Index(VacuumOverlayShader).InstanceUnique();
@@ -68,11 +72,44 @@ public sealed partial class GasTileVacuumOverlay : Overlay
 
     protected override bool BeforeDraw(in OverlayDrawArgs args)
     {
-        if (args.MapId == MapId.Nullspace)
+        if (args.MapId == MapId.Nullspace || _intensity <= 0f)
+            return false;
+
+        var mapId = args.MapId;
+        var worldAABB = args.WorldAABB;
+        var worldBounds = args.WorldBounds;
+        var worldToViewportLocal = args.Viewport.GetWorldToLocalMatrix();
+
+        _intersectingGrids.Clear();
+        _activeGrids.Clear();
+        _activeChunks.Clear();
+        _maps.FindGridsIntersecting(mapId, worldAABB, ref _intersectingGrids);
+
+        foreach (var grid in _intersectingGrids)
+        {
+            if (!_overlayQuery.TryGetComponent(grid.Owner, out var comp) || comp.Chunks.Count == 0)
+                continue;
+
+            var (_, _, gridEntToWorld, worldToGridLocal) = _xformSys.GetWorldPositionRotationMatrixWithInv(grid.Owner);
+            var floatBounds = worldToGridLocal.TransformBox(worldBounds).Enlarged(grid.Comp.TileSize);
+            var localBounds = new Box2i(
+                (int)MathF.Floor(floatBounds.Left),
+                (int)MathF.Floor(floatBounds.Bottom),
+                (int)MathF.Ceiling(floatBounds.Right),
+                (int)MathF.Ceiling(floatBounds.Top));
+
+            var chunkStart = _activeChunks.Count;
+            GasOverlayChunk.CollectVisibleChunks(comp.Chunks, localBounds, GasOverlayChunkFlags.HasVacuum, _activeChunks);
+            var chunkCount = _activeChunks.Count - chunkStart;
+
+            if (chunkCount > 0)
+                _activeGrids.Add((grid, gridEntToWorld * worldToViewportLocal, localBounds, chunkStart, chunkCount));
+        }
+
+        if (_activeGrids.Count == 0)
             return false;
 
         var res = _resources.GetForViewport(args.Viewport, static _ => new CachedResources());
-
         var target = args.Viewport.RenderTarget;
 
         // Probably the resolution of the game window changed, remake the textures.
@@ -85,48 +122,26 @@ public sealed partial class GasTileVacuumOverlay : Overlay
                 name: $"{nameof(GasTileVacuumOverlay)}-blur");
         }
 
-        var overlayQuery = _entManager.GetEntityQuery<GasTileOverlayComponent>();
-
-        args.WorldHandle.UseShader(_unshader);
-
-        var mapId = args.MapId;
-        var worldAABB = args.WorldAABB;
-        var worldBounds = args.WorldBounds;
         var worldHandle = args.WorldHandle;
-        var worldToViewportLocal = args.Viewport.GetWorldToLocalMatrix();
+        worldHandle.UseShader(_unshader);
 
         // If there is no Vacuum after checking all visible tiles, we can bail early
         var anyVacuum = false;
 
         // We're rendering in the context of the vacuum target texture, which will encode data as to where vacuum effect will be
-        args.WorldHandle.RenderInRenderTarget(res.VacuumTarget,
+        worldHandle.RenderInRenderTarget(res.VacuumTarget,
             () =>
             {
-                _intersectingGrids.Clear();
-                _maps.FindGridsIntersecting(mapId, worldAABB, ref _intersectingGrids);
-                foreach (var grid in _intersectingGrids)
+                foreach (var (grid, gridEntToViewportLocal, localBounds, chunkStart, chunkCount) in _activeGrids)
                 {
-                    if (!overlayQuery.TryGetComponent(grid.Owner, out var comp))
-                        continue;
-
-                    var (_, _, gridEntToWorld, worldToGridLocal) = _xformSys.GetWorldPositionRotationMatrixWithInv(grid.Owner);
-                    var gridEntToViewportLocal = gridEntToWorld * worldToViewportLocal;
-
                     // Draw commands (like DrawRect) will be using grid coordinates from here
                     worldHandle.SetTransform(gridEntToViewportLocal);
 
-                    // We only care about tiles that fit in these bounds
-                    var floatBounds = worldToGridLocal.TransformBox(worldBounds).Enlarged(grid.Comp.TileSize);
-
-                    var localBounds = new Box2i(
-                        (int)MathF.Floor(floatBounds.Left),
-                        (int)MathF.Floor(floatBounds.Bottom),
-                        (int)MathF.Ceiling(floatBounds.Right),
-                        (int)MathF.Ceiling(floatBounds.Top));
-
                     // for each tile and its gas --->
-                    foreach (var chunk in comp.Chunks.Values)
+                    var chunkEnd = chunkStart + chunkCount;
+                    for (var i = chunkStart; i < chunkEnd; i++)
                     {
+                        var chunk = _activeChunks[i];
                         var enumerator = new GasChunkEnumerator(chunk);
 
                         while (enumerator.MoveNext(out var tileGas))
@@ -155,8 +170,8 @@ public sealed partial class GasTileVacuumOverlay : Overlay
         // no distortion, no need to render
         if (!anyVacuum)
         {
-            args.WorldHandle.UseShader(null);
-            args.WorldHandle.SetTransform(Matrix3x2.Identity);
+            worldHandle.UseShader(null);
+            worldHandle.SetTransform(Matrix3x2.Identity);
             return false;
         }
 
