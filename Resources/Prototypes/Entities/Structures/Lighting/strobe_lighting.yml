@@ -9,6 +9,8 @@
     snap:
     - Wallmount
   components:
+  - type: WallMount
+    visibilityOffset: 0, 0.51
   - type: AmbientSound
     volume: -18
     range: 2

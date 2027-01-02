@@ -1,3 +1,4 @@
+using System.Numerics;
 using Robust.Shared.ComponentTrees;
 using Robust.Shared.GameStates;
 using Robust.Shared.Physics;
@@ -31,6 +32,15 @@ public sealed partial class WallMountComponent : Component, IComponentTreeEntry<
     /// </summary>
     [DataField, AutoNetworkedField]
     public bool DirectionalVisibility = true;
+
+    /// <summary>
+    /// Local-space offset (rotated by the entity's rotation) used by the directional visibility
+    /// overlay to sample the wall tile and calculate the viewing angle.
+    /// Required for wall-mounted entities that are anchored on the open tile in front of a wall
+    /// (e.g. lights and cameras), whose own tile is not the wall tile.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public Vector2 VisibilityOffset;
 
     /// <inheritdoc/>
     [ViewVariables]

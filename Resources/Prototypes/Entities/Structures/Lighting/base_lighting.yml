@@ -12,6 +12,8 @@
     snap:
     - Wallmount
   components:
+  - type: WallMount
+    visibilityOffset: 0, 0.51
   - type: MeleeSound
     soundGroups:
       Brute:
