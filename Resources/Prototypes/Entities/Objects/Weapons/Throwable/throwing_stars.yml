@@ -39,6 +39,8 @@
         Piercing: 10
   - type: StaminaDamageOnEmbed
     damage: 40
+  - type: ThrowVelocityModifier
+    velocityMultiplier: 2.0
 
 - type: entity
   parent: ThrowingStar
