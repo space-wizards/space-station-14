@@ -12,9 +12,10 @@ public sealed partial class EntityEffectOnTriggerComponent : BaseXOnTriggerCompo
 {
     /// <summary>
     /// The effects to apply.
+    /// Not networked as entity effects can't be serialized.
     /// </summary>
-    [DataField, AutoNetworkedField]
-    public EntityEffect[] Effects;
+    [DataField]
+    public EntityEffect[] Effects = [];
 
     /// <summary>
     /// Optional scale multiplier for the effects.
