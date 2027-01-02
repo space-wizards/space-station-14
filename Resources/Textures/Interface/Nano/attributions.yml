@@ -7,3 +7,8 @@
   license: "CC-BY-SA-3.0"
   copyright: "Design by anonymous contributor <ic9fywijl@mozmail.com>"
   source: "https://github.com"
+
+- files: ["white_square.png"]
+  license: "CC0-1.0"
+  copyright: "24px white square"
+  source: "https://github.com/GrapesPlace"
