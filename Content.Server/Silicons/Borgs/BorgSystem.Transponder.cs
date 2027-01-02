@@ -43,6 +43,7 @@ public sealed partial class BorgSystem
                 chargeFraction,
                 hpPercent,
                 chassis.ModuleCount,
+                chassis.MaxModules,
                 hasBrain,
                 canDisable);
 
