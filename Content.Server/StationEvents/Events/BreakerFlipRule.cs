@@ -22,13 +22,22 @@ public sealed partial class BreakerFlipRule : StationEventSystem<BreakerFlipRule
 
     protected override void Added(Entity<BreakerFlipRuleComponent, GameRuleComponent> ent, ref GameRuleAddedEvent args)
     {
-        if (!TryComp<StationEventComponent>(ent, out var stationEvent))
+        if (!TryComp<StationEventComponent>(ent, out _))
             return;
 
-        var str = Loc.GetString("station-event-breaker-flip-announcement", ("data", Loc.GetString($"random-sentience-event-data-{RobustRandom.Next(1, 6)}")));
-        stationEvent.StartAnnouncement = str;
+        FormatBreakerFlipAnnouncement(ent.Owner);
 
         base.Added(ent, ref args);
+    }
+
+    public void FormatBreakerFlipAnnouncement(Entity<StationEventComponent?> stationEvent)
+    {
+        if (!Resolve(stationEvent, ref stationEvent.Comp)
+            || stationEvent.Comp.StartAnnouncement is not { } announcement)
+            return;
+
+        stationEvent.Comp.StartAnnouncement = Loc.GetString(announcement,
+            ("data", Loc.GetString($"random-sentience-event-data-{RobustRandom.Next(1, 6)}")));
     }
 
     protected override void Started(Entity<BreakerFlipRuleComponent, GameRuleComponent> ent, ref GameRuleStartedEvent args)

@@ -11,12 +11,6 @@ namespace Content.Server.StationEvents.Components;
 public sealed partial class CargoGiftsRuleComponent : Component
 {
     /// <summary>
-    /// The base announcement string (which then incorporates the strings below)
-    /// </summary>
-    [DataField]
-    public LocId Announce = "cargo-gifts-event-announcement";
-
-    /// <summary>
     /// What is being sent
     /// </summary>
     [DataField]

@@ -9,6 +9,7 @@
     - id: BureaucraticError
     - id: ClericalError
     - id: CockroachMigration
+    - id: FalseAlarm
     - id: GasLeak
     - id: GreytideVirus
     - id: IonStorm # its calm like 90% of the time smh
@@ -120,6 +121,7 @@
   parent: BaseStationEventShortDelay
   components:
   - type: StationEvent
+    startAnnouncement: anomaly-spawn-event-announcement
     startAnnouncementColor: "#18abf5"
     startAudio:
       path: /Audio/Announcements/announce.ogg
@@ -138,6 +140,7 @@
       min:  30
       max:  30
   - type: StationEvent
+    startAnnouncement: bluespace-artifact-event-announcement
     startAnnouncementColor: "#18abf5"
     startAudio:
       path: /Audio/Announcements/announce.ogg
@@ -165,6 +168,7 @@
   id: BreakerFlip
   components:
   - type: StationEvent
+    startAnnouncement: station-event-breaker-flip-announcement
     weight: 7
     duration: 1
     minimumPlayers: 15
@@ -366,15 +370,25 @@
     reoccurrenceDelay: 60
     minimumPlayers: 30
 
-# disabled until event is rewritten to be more interesting
-#- type: entity
-#  id: FalseAlarm
-#  parent: BaseGameRule
-#  components:
-#  - type: StationEvent
-#    weight: 15
-#    duration: 1
-#  - type: FalseAlarmRule
+- type: entity
+  id: FalseAlarm
+  parent: BaseGameRule
+  components:
+  - type: StationEvent
+    weight: 6
+    duration: 180
+    endAnnouncement: station-event-false-alarm-end-announcement
+    endAudio:
+      path: /Audio/Announcements/attention.ogg
+    minimumPlayers: 15
+  - type: FalseAlarmRule
+    whitelist:
+    - RandomCritterHorde
+    - ImmovableRodSpawn
+    - GreytideVirus
+    - SolarFlare
+    - BureaucraticError
+    - ClericalError
 
 - type: entity
   id: GasLeak
@@ -694,6 +708,7 @@
   parent: BaseStationEventShortDelay
   components:
   - type: StationEvent
+    startAnnouncement: station-event-greytide-virus-start-announcement
     startAudio:
       path: /Audio/Announcements/attention.ogg
     weight: 5

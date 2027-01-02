@@ -1,13 +1,10 @@
 using System.Linq;
 using Content.Server.StationEvents.Components;
-using Content.Server.VentHorde.Components;
 using Content.Server.VentHorde.Systems;
 using Content.Shared.EntityTable;
 using Content.Shared.GameTicking.Components;
-using Content.Shared.Pinpointer;
 using Content.Shared.StationEvents.Components;
 using Content.Shared.StationEvents.Events;
-using Robust.Shared.Random;
 using Robust.Shared.Timing;
 
 namespace Content.Server.StationEvents.Events;
@@ -20,9 +17,6 @@ namespace Content.Server.StationEvents.Events;
 /// </remarks>
 public sealed partial class VentHordeRule : StationEventSystem<VentHordeRuleComponent>
 {
-    [Dependency] private IRobustRandom _random = default!;
-    [Dependency] private NavMapSystem _navMap = default!;
-    [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private EntityTableSystem _table = default!;
     [Dependency] private VentHordeSystem _horde = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -31,7 +25,7 @@ public sealed partial class VentHordeRule : StationEventSystem<VentHordeRuleComp
     {
         var ventHorde = ent.Comp1;
         // Choose location and make sure it's not null
-        ventHorde.ChosenVent = ChooseVent();
+        ventHorde.ChosenVent = _horde.ChooseVent();
 
         if (ventHorde.ChosenVent is not { } vent)
         {
@@ -43,16 +37,7 @@ public sealed partial class VentHordeRule : StationEventSystem<VentHordeRuleComp
         // Get the event component so we can format the announcement
         if (TryComp<StationEventComponent>(ent, out var stationEventComp) && stationEventComp.StartAnnouncement != null)
         {
-            // Get the nearest beacon
-            var mapLocation = _transform.ToMapCoordinates(Transform(vent).Coordinates);
-            var nearestBeacon = _navMap.GetNearestBeaconString(mapLocation, onlyName: true);
-
-            // Format the announcement with the location, if the string doesn't have them it'll still work fine
-            // time is not said on purpose to keep the players on their toes.
-            // also because we cannot tell the end time inside of Added().
-            stationEventComp.StartAnnouncement =
-                Loc.GetString(stationEventComp.StartAnnouncement,
-                    ("location", nearestBeacon));
+            _horde.FormatHordeAnnouncement(vent, ent.Owner);
         }
 
         base.Added(ent, ref args);
@@ -86,17 +71,5 @@ public sealed partial class VentHordeRule : StationEventSystem<VentHordeRuleComp
         // The duration is the same as the time until expected gamerule end time, but that is only for convenience.
         // The spawn can happen early in certain circumstances anyway.
         _horde.StartHordeSpawn(ventHorde.ChosenVent.Value, spawns.ToList(), duration);
-    }
-
-    private EntityUid? ChooseVent()
-    {
-        var validLocations = Station.GetEntitiesWithComponentOnStation<VentCritterSpawnLocationComponent>(true);
-        validLocations.RemoveWhere(uid => HasComp<VentHordeSpawnerComponent>(uid));
-
-        // Pick one at random
-        if (validLocations.Count != 0)
-            return _random.Pick(validLocations);
-
-        return null;
     }
 }

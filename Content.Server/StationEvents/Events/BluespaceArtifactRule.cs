@@ -14,14 +14,23 @@ public sealed partial class BluespaceArtifactRule : StationEventSystem<Bluespace
 {
     protected override void Added(Entity<BluespaceArtifactRuleComponent, GameRuleComponent> ent, ref GameRuleAddedEvent args)
     {
-        if (!TryComp<StationEventComponent>(ent, out var stationEvent))
+        if (!TryComp<StationEventComponent>(ent, out _))
             return;
 
-        var str = Loc.GetString("bluespace-artifact-event-announcement",
-            ("sighting", Loc.GetString(RobustRandom.Pick(ent.Comp1.PossibleSightings))));
-        stationEvent.StartAnnouncement = str;
+        FormatBluespaceArtifactAnnouncement(ent.Owner, ent.Comp1);
 
         base.Added(ent, ref args);
+    }
+
+    public void FormatBluespaceArtifactAnnouncement(Entity<StationEventComponent?> stationEvent,
+        BluespaceArtifactRuleComponent artifactComp)
+    {
+        if (!Resolve(stationEvent, ref stationEvent.Comp)
+            || stationEvent.Comp.StartAnnouncement is not { } announcement)
+            return;
+
+        stationEvent.Comp.StartAnnouncement = Loc.GetString(announcement,
+            ("sighting", Loc.GetString(RobustRandom.Pick(artifactComp.PossibleSightings))));
     }
 
     protected override void Started(Entity<BluespaceArtifactRuleComponent, GameRuleComponent> ent, ref GameRuleStartedEvent args)

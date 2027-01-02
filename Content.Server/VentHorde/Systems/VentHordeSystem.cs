@@ -1,6 +1,10 @@
+using Content.Server.StationEvents.Components;
 using Content.Server.VentHorde.Components;
 using Content.Shared.Destructible;
 using Content.Shared.Jittering;
+using Content.Shared.Pinpointer;
+using Content.Shared.Station.Systems;
+using Content.Shared.StationEvents.Components;
 using Content.Shared.Throwing;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Prototypes;
@@ -16,6 +20,9 @@ public sealed partial class VentHordeSystem : EntitySystem
     [Dependency] private ThrowingSystem _throwing = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedJitteringSystem _jitter = default!;
+    [Dependency] private NavMapSystem _navMap = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private StationSystem _station = default!;
 
     public override void Initialize()
     {
@@ -53,6 +60,39 @@ public sealed partial class VentHordeSystem : EntitySystem
 
         // There is no escape.
         EndHordeSpawn(entity);
+    }
+
+    /// <summary>
+    /// Picks a random anchored vent critter spawn location on the station, excluding locations that
+    /// already have a horde spawner.
+    /// </summary>
+    /// <returns>The chosen vent, or null if there are none.</returns>
+    public EntityUid? ChooseVent()
+    {
+        var validLocations = _station.GetEntitiesWithComponentOnStation<VentCritterSpawnLocationComponent>(true);
+        validLocations.RemoveWhere(uid => HasComp<VentHordeSpawnerComponent>(uid));
+
+        if (validLocations.Count == 0)
+            return null;
+
+        return _random.Pick(validLocations);
+    }
+
+    /// <summary>
+    /// Formats <paramref name="stationEvent"/>'s start announcement, replacing its <c>location</c>
+    /// parameter with the beacon closest to <paramref name="vent"/>. If the announcement takes no
+    /// parameters, formatting it still works fine.
+    /// </summary>
+    public void FormatHordeAnnouncement(EntityUid vent, Entity<StationEventComponent?> stationEvent)
+    {
+        if (!Resolve(stationEvent, ref stationEvent.Comp)
+            || stationEvent.Comp.StartAnnouncement is not { } announcement)
+            return;
+
+        var mapLocation = _transform.ToMapCoordinates(Transform(vent).Coordinates);
+        var nearestBeacon = _navMap.GetNearestBeaconString(mapLocation, onlyName: true);
+
+        stationEvent.Comp.StartAnnouncement = Loc.GetString(announcement, ("location", nearestBeacon));
     }
 
     /// <summary>

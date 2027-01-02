@@ -27,7 +27,8 @@
       min: 10
       max: 10
   - type: StationEvent
-    startColor: "#18abf5"
+    startAnnouncement: cargo-gifts-event-announcement
+    startAnnouncementColor: "#18abf5"
     startAudio:
       path: /Audio/Announcements/announce.ogg
   - type: CargoGiftsRule
