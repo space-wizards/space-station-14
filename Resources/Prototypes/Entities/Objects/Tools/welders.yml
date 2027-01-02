@@ -1,7 +1,7 @@
 - type: entity
   abstract: true
   parent: [SolutionWelder, BaseItem]
-  id: BaseWelder
+  id: BaseAbstractWelder
   components:
   - type: Sprite
     layers:
@@ -82,7 +82,6 @@
     useSound:
       collection: Welder
     qualities: [ Welding ]
-  - type: Welder
   - type: PointLight
     enabled: false
     radius: 1.5
@@ -98,6 +97,17 @@
     price: 40
   - type: IgnitionSource
     temperature: 700
+
+- type: entity
+  abstract: true
+  parent: BaseAbstractWelder
+  id: BaseWelder
+  components:
+  - type: Welder
+  - type: SolutionPurge
+    preserve:
+    - WeldingFuel
+    quantity: 10
 
 - type: entity
   parent: [SolutionToolWelder, BaseWelder]
@@ -158,9 +168,9 @@
 
 - type: entity
   name: experimental welding tool
-  parent: [SolutionToolWelderExperimental, BaseWelder]
+  parent: [SolutionToolWelderExperimental, BaseAbstractWelder]
   id: WelderExperimental
-  description: "An experimental welder capable of self-fuel generation and less harmful to the eyes."
+  description: "An experimental welder capable of self-fuel generation and less harmful to the eyes. Can be manually refuelled with liquid plasma."
   components:
   - type: Sprite
     sprite: Objects/Tools/welder_experimental.rsi
@@ -190,6 +200,10 @@
       reagents:
       - ReagentId: Plasma
         Quantity: 1
+  - type: SolutionPurge
+    preserve:
+    - Plasma
+    quantity: 10
 
 - type: entity
   name: emergency welding tool
@@ -202,8 +216,6 @@
   - type: Item
     size: Tiny
     sprite: Objects/Tools/welder_mini.rsi
-  - type: RefillableSolution
-    solution: welder
   - type: Tool
     speedModifier: 0.7
   - type: PointLight
