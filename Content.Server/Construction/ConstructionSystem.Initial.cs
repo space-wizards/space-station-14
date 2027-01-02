@@ -304,17 +304,11 @@ namespace Content.Server.Construction
             // We have step completed steps!
             foreach (var step in steps)
             {
-                foreach (var completed in step.Completed)
-                {
-                    completed.PerformAction(newEntity, user, EntityManager);
-                }
+                PerformActions(newEntity, user, step.Completed);
             }
 
             // And we also have edge completed effects!
-            foreach (var completed in edge.Completed)
-            {
-                completed.PerformAction(newEntity, user, EntityManager);
-            }
+            PerformActions(newEntity, user, edge.Completed);
 
             return newEntity;
         }
