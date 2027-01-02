@@ -28,71 +28,71 @@
     - !type:PrototypeDunGen
       proto: VGRoidFill
       inheritDungeons: All
-    # Ores
+    # Ores, counts are totals for the whole asteroid.
     - !type:OreDunGen
       replacement: IronRock
       entity: IronRockIron
-      count: 50
+      count: 400
       minGroupSize: 10
       maxGroupSize: 15
     - !type:OreDunGen
       replacement: IronRock
       entity: IronRockCoal
-      count: 50
+      count: 255
       minGroupSize: 8
       maxGroupSize: 12
     - !type:OreDunGen
       replacement: IronRock
       entity: IronRockQuartz
-      count: 50
+      count: 200
       minGroupSize: 10
       maxGroupSize: 15
     - !type:OreDunGen
       replacement: IronRock
       entity: IronRockSalt
-      count: 25
+      count: 100
       minGroupSize: 8
       maxGroupSize: 12
     - !type:OreDunGen
       replacement: IronRock
       entity: IronRockGold
-      count: 40
+      count: 160
       minGroupSize: 8
       maxGroupSize: 12
     - !type:OreDunGen
       replacement: IronRock
       entity: IronRockSilver
-      count: 40
+      count: 160
       minGroupSize: 8
       maxGroupSize: 12
     - !type:OreDunGen
       replacement: IronRock
       entity: IronRockPlasma
-      count: 35
+      count: 140
       minGroupSize: 4
       maxGroupSize: 8
     - !type:OreDunGen
       replacement: IronRock
       entity: IronRockUranium
-      count: 35
+      count: 140
       minGroupSize: 4
       maxGroupSize: 8
     - !type:OreDunGen
       replacement: IronRock
       entity: IronRockArtifactFragment
-      count: 25
+      count: 100
       minGroupSize: 1
       maxGroupSize: 3
     - !type:OreDunGen
       replacement: IronRock
       entity: IronRockDiamond
-      count: 15
+      count: 60
       minGroupSize: 1
       maxGroupSize: 2
     - !type:OreDunGen
       replacement: IronRock
       entity: IronRockGibtonite
-      count: 60 # you don't really hit it on purpose so it should be common
+      count: 240 # you don't really hit it on purpose so it should be common
       minGroupSize: 1
       maxGroupSize: 1
 
