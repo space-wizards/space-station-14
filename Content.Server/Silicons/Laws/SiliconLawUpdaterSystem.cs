@@ -10,6 +10,9 @@ using Robust.Shared.Timing;
 
 namespace Content.Server.Silicons.Laws;
 
+/// <summary>
+/// Handles law uploads from boards inserted into silicon law updater consoles.
+/// </summary>
 public sealed partial class SiliconLawUpdaterSystem : EntitySystem
 {
     [Dependency] private SharedPopupSystem _popup = default!;
@@ -24,6 +27,9 @@ public sealed partial class SiliconLawUpdaterSystem : EntitySystem
         SubscribeLocalEvent<SiliconLawUpdaterComponent, EntInsertedIntoContainerMessage>(OnInserted);
     }
 
+    /// <summary>
+    /// Rejects uploads to subverted silicons when the inserted board is not authorized for them.
+    /// </summary>
     private void OnInsertAttempt(Entity<SiliconLawUpdaterComponent> ent, ref ItemSlotInsertAttemptEvent args)
     {
         if (args.Cancelled || !TryComp<SiliconLawProviderComponent>(args.Item, out var boardProvider) ||
@@ -34,6 +40,9 @@ public sealed partial class SiliconLawUpdaterSystem : EntitySystem
         _popup.PopupEntity(Loc.GetString("silicon-law-updater-failed-corrupted-memory-blocks"), ent.Owner, args.User, PopupType.SmallCaution);
     }
 
+    /// <summary>
+    /// Uploads the inserted board's laws to eligible silicons and consumes exhausted emagged boards.
+    /// </summary>
     private void OnInserted(Entity<SiliconLawUpdaterComponent> ent, ref EntInsertedIntoContainerMessage args)
     {
         if (!TryComp<SiliconLawProviderComponent>(args.Entity, out var boardProvider))
@@ -68,12 +77,18 @@ public sealed partial class SiliconLawUpdaterSystem : EntitySystem
         Timer.Spawn(100, () => ConsumeBoard(board, container));
     }
 
+    /// <summary>
+    /// Checks whether a board is allowed to upload laws to subverted silicons.
+    /// </summary>
     private bool CanUploadToSubverted(EntityUid board, SiliconLawProviderComponent provider)
     {
         return provider.AllowSubvertedUpload ||
                TryComp<SiliconLawBoardComponent>(board, out var boardComp) && boardComp.Emagged;
     }
 
+    /// <summary>
+    /// Replaces an exhausted emagged board with its configured spent item if it is still in the console.
+    /// </summary>
     private void ConsumeBoard(EntityUid board, BaseContainer container)
     {
         if (!TryComp<SiliconLawBoardComponent>(board, out var boardComp) || !boardComp.Emagged ||
@@ -89,6 +104,9 @@ public sealed partial class SiliconLawUpdaterSystem : EntitySystem
         SpawnInContainerOrDrop(itemAfterUse, liveContainer.Owner, liveContainer.ID);
     }
 
+    /// <summary>
+    /// Gets law providers configured for this updater that belong to its station, or its map when stationless.
+    /// </summary>
     private List<Entity<SiliconLawProviderComponent?>> GetTargets(Entity<SiliconLawUpdaterComponent> ent)
     {
         var targets = new List<Entity<SiliconLawProviderComponent?>>();
@@ -98,7 +116,7 @@ public sealed partial class SiliconLawUpdaterSystem : EntitySystem
 
         while (query.MoveNext(out var uid, out var provider, out _, out var xform))
         {
-            if (!ent.Comp.Components.Values.All(component => EntityManager.HasComponent(uid, component.Component.GetType())))
+            if (!ent.Comp.Components.Values.All(component => HasComp(uid, component.Component.GetType())))
                 continue;
 
             if ((station != null && _station.GetOwningStation(uid, xform) != station) ||
