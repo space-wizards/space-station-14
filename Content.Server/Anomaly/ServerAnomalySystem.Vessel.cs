@@ -27,18 +27,6 @@ public sealed partial class ServerAnomalySystem
     }
 
     [SubscribeLocalEvent]
-    private void OnVesselShutdown(Entity<AnomalyVesselComponent> ent, ref ComponentShutdown args)
-    {
-        if (ent.Comp.Anomaly is not { } anomaly)
-            return;
-
-        if (!TryComp<AnomalyComponent>(anomaly, out var anomalyComp))
-            return;
-
-        anomalyComp.ConnectedVessel = null;
-    }
-
-    [SubscribeLocalEvent]
     private void OnVesselMapInit(Entity<AnomalyVesselComponent> ent, ref MapInitEvent args)
     {
         UpdateVesselAppearance(ent, ent);
@@ -57,8 +45,8 @@ public sealed partial class ServerAnomalySystem
         if (!TryComp<AnomalyComponent>(anomaly, out var anomalyComponent) || anomalyComponent.ConnectedVessel != null)
             return;
 
-        ent.Comp.Anomaly = scanner.ScannedAnomaly;
-        anomalyComponent.ConnectedVessel = ent;
+        _relations.SetRelation(ent.Owner, ref ent.Comp.Anomaly, anomaly);
+        _relations.SetRelation(anomaly, ref anomalyComponent.ConnectedVessel, ent.Owner);
         _radiation.SetSourceEnabled(ent.Owner, true);
         UpdateVesselAppearance(ent, ent);
         Popup.PopupEntity(Loc.GetString("anomaly-vessel-component-anomaly-assigned"), ent.Owner);
@@ -74,35 +62,22 @@ public sealed partial class ServerAnomalySystem
     }
 
     [SubscribeLocalEvent]
-    private void OnVesselAnomalyShutdown(ref AnomalyShutdownEvent args)
+    private void OnVesselAnomalyShutdown(Entity<AnomalyVesselComponent> ent, ref AnomalyShutdownEvent args)
     {
-        var query = EntityQueryEnumerator<AnomalyVesselComponent>();
-        while (query.MoveNext(out var ent, out var component))
-        {
-            if (args.Anomaly != component.Anomaly)
-                continue;
+        _relations.ClearRelation(ent.Owner, ref ent.Comp.Anomaly);
+        UpdateVesselAppearance(ent.Owner, ent.Comp);
+        _radiation.SetSourceEnabled(ent.Owner, false);
 
-            component.Anomaly = null;
-            UpdateVesselAppearance(ent,  component);
-            _radiation.SetSourceEnabled(ent, false);
+        if (!args.Supercritical)
+            return;
 
-            if (!args.Supercritical)
-                continue;
-            _explosion.TriggerExplosive(ent);
-        }
+        _explosion.TriggerExplosive(ent);
     }
 
     [SubscribeLocalEvent]
-    private void OnVesselAnomalyStabilityChanged(ref AnomalyStabilityChangedEvent args)
+    private void OnVesselAnomalyStabilityChanged(Entity<AnomalyVesselComponent> ent, ref AnomalyStabilityChangedEvent args)
     {
-        var query = EntityQueryEnumerator<AnomalyVesselComponent>();
-        while (query.MoveNext(out var ent, out var component))
-        {
-            if (args.Anomaly != component.Anomaly)
-                continue;
-
-            UpdateVesselAppearance(ent,  component);
-        }
+        UpdateVesselAppearance(ent.Owner, ent.Comp);
     }
 
     /// <summary>

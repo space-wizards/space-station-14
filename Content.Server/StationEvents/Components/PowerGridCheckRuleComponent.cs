@@ -6,6 +6,7 @@ using Robust.Shared.Prototypes;
 namespace Content.Server.StationEvents.Components;
 
 [RegisterComponent, Access(typeof(PowerGridCheckRule))]
+[AutoGenerateEntityRelations]
 public sealed partial class PowerGridCheckRuleComponent : Component
 {
     /// <summary>
@@ -27,19 +28,19 @@ public sealed partial class PowerGridCheckRuleComponent : Component
     /// <summary>
     /// Station affected by the power grid event.
     /// </summary>
-    [DataField]
-    public EntityUid AffectedStation;
+    [DataField, AutoRelationField]
+    public EntityUid? AffectedStation;
 
     /// <summary>
     /// List of APC entities that will be sequentially turned off during the event.
     /// </summary>
-    [DataField]
+    [DataField, AutoRelationField]
     public List<EntityUid> Powered = new();
 
     /// <summary>
     /// List of APC entities that have been turned off.
     /// </summary>
-    [DataField]
+    [DataField, AutoRelationField]
     public List<EntityUid> Unpowered = new();
 
     /// <summary>

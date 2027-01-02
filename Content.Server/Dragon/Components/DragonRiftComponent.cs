@@ -4,13 +4,13 @@ using Content.Shared.EntityTable.EntitySelectors;
 namespace Content.Server.Dragon;
 
 // TODO: replace accumulators with timespan logic
-[RegisterComponent]
+[RegisterComponent, AutoGenerateEntityRelations]
 public sealed partial class DragonRiftComponent : SharedDragonRiftComponent
 {
     /// <summary>
     /// Dragon that spawned this rift.
     /// </summary>
-    [DataField]
+    [DataField, AutoRelationField]
     public EntityUid? Dragon;
 
     /// <summary>
