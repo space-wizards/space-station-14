@@ -32,6 +32,7 @@
         density: 5
         mask:
         - FullTileMask
+  - type: PlacementDirectionIndicator
 
 - type: entity
   abstract: true
