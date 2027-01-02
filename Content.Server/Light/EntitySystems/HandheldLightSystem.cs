@@ -2,7 +2,6 @@ using Content.Server.Actions;
 using Content.Server.Popups;
 using Content.Shared.Actions;
 using Content.Shared.Interaction;
-using Content.Shared.Item;
 using Content.Shared.Light;
 using Content.Shared.Light.Components;
 using Content.Shared.Power.EntitySystems;
@@ -38,6 +37,8 @@ namespace Content.Server.Light.EntitySystems
             SubscribeLocalEvent<HandheldLightComponent, ComponentRemove>(OnRemove);
             SubscribeLocalEvent<HandheldLightComponent, ComponentGetState>(OnGetState);
 
+            SubscribeLocalEvent<HandheldLightComponent, MapInitEvent>(OnMapInit);
+            SubscribeLocalEvent<HandheldLightComponent, ToggleActionEvent>(OnToggleAction);
             SubscribeLocalEvent<HandheldLightComponent, ActivateInWorldEvent>(OnActivate);
 
             SubscribeLocalEvent<HandheldLightComponent, EntInsertedIntoContainerMessage>(OnEntInserted);
@@ -80,8 +81,24 @@ namespace Content.Server.Light.EntitySystems
             return (byte?)ContentHelpers.RoundToNearestLevels(charge.Value / ent.Comp.ChargeAmount * 255, 255, HandheldLightComponent.StatusLevels);
         }
 
+        private void OnMapInit(Entity<HandheldLightComponent> ent, ref MapInitEvent args)
+        {
+            if (ent.Comp.ToggleAction is { } action)
+                _actionContainer.EnsureAction(ent, ref ent.Comp.ToggleActionEntity, action);
+        }
+
+        private void OnToggleAction(Entity<HandheldLightComponent> ent, ref ToggleActionEvent args)
+        {
+            if (args.Handled)
+                return;
+
+            TryToggleLight(ent.AsNullable(), args.Performer);
+            args.Handled = true;
+        }
+
         private void OnRemove(Entity<HandheldLightComponent> ent, ref ComponentRemove args)
         {
+            _actions.RemoveAction(ent.Comp.ToggleActionEntity);
             _activeLights.Remove(ent);
         }
 
@@ -90,17 +107,8 @@ namespace Content.Server.Light.EntitySystems
             if (args.Handled || !args.Complex || !ent.Comp.ToggleOnInteract)
                 return;
 
-            if (ToggleStatus(args.User, ent))
+            if (TryToggleLight(ent.AsNullable(), args.User))
                 args.Handled = true;
-        }
-
-        /// <summary>
-        ///     Illuminates the light if it is not active, extinguishes it if it is active.
-        /// </summary>
-        /// <returns>True if the light's status was toggled, false otherwise.</returns>
-        public bool ToggleStatus(EntityUid user, Entity<HandheldLightComponent> ent)
-        {
-            return ent.Comp.Activated ? TurnOff(ent) : TurnOn(user, ent);
         }
 
         public override void Shutdown()

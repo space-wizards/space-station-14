@@ -47,7 +47,10 @@ public sealed partial class HandheldLightComponent : Component
     public bool AddPrefix = false;
 
     [DataField]
-    public EntProtoId ToggleAction = "ActionToggleLight";
+    public EntProtoId? ToggleAction;
+
+    [DataField]
+    public EntityUid? ToggleActionEntity;
 
     /// <summary>
     /// Whether or not the light can be toggled via standard interactions

@@ -101,6 +101,7 @@ namespace Content.Client.Input
                 ContentKeyFunctions.RotateObjectClockwise,
                 ContentKeyFunctions.RotateObjectCounterclockwise,
                 ContentKeyFunctions.FlipObject,
+                ContentKeyFunctions.ToggleFlashlight,
                 ContentKeyFunctions.ArcadeUp,
                 ContentKeyFunctions.ArcadeDown,
                 ContentKeyFunctions.ArcadeLeft,
@@ -116,7 +117,6 @@ namespace Content.Client.Input
                 aghost.AddFunction(keyFunction);
             }
             human.AddFunction(ContentKeyFunctions.ToggleKnockdown);
-            human.AddFunction(ContentKeyFunctions.ToggleFlashlight);
             human.AddFunction(ContentKeyFunctions.OpenEmotesMenu);
 
             var ghost = contexts.New("ghost", "human");

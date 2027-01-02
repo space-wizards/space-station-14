@@ -1,3 +1,4 @@
+using Content.Shared.Actions;
 using Content.Shared.Clothing.EntitySystems;
 using Content.Shared.Examine;
 using Content.Shared.Item;
@@ -12,6 +13,7 @@ namespace Content.Shared.Light;
 
 public abstract partial class SharedHandheldLightSystem : EntitySystem
 {
+    [Dependency] private SharedActionsSystem _actions = default!;
     [Dependency] private SharedItemSystem _itemSys = default!;
     [Dependency] private ClothingSystem _clothingSys = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
@@ -50,7 +52,8 @@ public abstract partial class SharedHandheldLightSystem : EntitySystem
         args.PushMarkup(component.Activated
             ? Loc.GetString("handheld-light-component-on-examine-is-on-message")
             : Loc.GetString("handheld-light-component-on-examine-is-off-message"));
-        args.PushMarkup(Loc.GetString("flashlight-toggle-examine-keybind"));
+        if (component.ToggleAction == null)
+            args.PushMarkup(Loc.GetString("flashlight-toggle-examine-keybind"));
     }
 
     public void SetActivated(EntityUid uid, bool activated, HandheldLightComponent? component = null, bool makeNoise = true)
@@ -62,6 +65,8 @@ public abstract partial class SharedHandheldLightSystem : EntitySystem
             return;
 
         component.Activated = activated;
+        if (component.ToggleActionEntity is { } action)
+            _actions.SetToggled(action, activated);
 
         if (makeNoise)
         {
@@ -97,8 +102,8 @@ public abstract partial class SharedHandheldLightSystem : EntitySystem
             return false;
 
         return ent.Comp.Activated
-            ? TurnOff((ent, ent.Comp))
-            : TurnOn(user, (ent, ent.Comp));
+            ? TurnOff(ent!)
+            : TurnOn(user, ent!);
     }
 
     private void AddToggleLightVerb(Entity<HandheldLightComponent> ent, ref GetVerbsEvent<ActivationVerb> args)

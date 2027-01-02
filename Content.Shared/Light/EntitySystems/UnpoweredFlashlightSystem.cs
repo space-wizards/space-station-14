@@ -1,7 +1,6 @@
-using Content.Shared.ActionBlocker;
+using Content.Shared.Toggleable;
 using Content.Shared.Emag.Systems;
 using Content.Shared.Examine;
-using Content.Shared.Interaction;
 using Content.Shared.Light.Components;
 using Content.Shared.Verbs;
 using Robust.Shared.Audio.Systems;
@@ -19,9 +18,6 @@ public sealed partial class UnpoweredFlashlightSystem : EntitySystem
     [Dependency] private SharedAudioSystem _audioSystem = default!;
     [Dependency] private SharedPointLightSystem _light = default!;
     [Dependency] private EmagSystem _emag = default!;
-    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
-    [Dependency] private SharedHandheldLightSystem _handheldLight = default!;
-    [Dependency] private SharedInteractionSystem _interaction = default!;
 
     public override void Initialize()
     {
@@ -30,22 +26,16 @@ public sealed partial class UnpoweredFlashlightSystem : EntitySystem
         SubscribeLocalEvent<UnpoweredFlashlightComponent, ExaminedEvent>(OnExamine);
         SubscribeLocalEvent<UnpoweredFlashlightComponent, GetVerbsEvent<ActivationVerb>>(AddToggleLightVerbs);
         SubscribeLocalEvent<UnpoweredFlashlightComponent, GotEmaggedEvent>(OnGotEmagged);
-
-        SubscribeAllEvent<ToggleFlashlightEvent>(OnToggleFlashlight);
+        SubscribeLocalEvent<UnpoweredFlashlightComponent, ToggleActionEvent>(OnToggleAction);
     }
 
-    private void OnToggleFlashlight(ToggleFlashlightEvent msg, EntitySessionEventArgs args)
+    private void OnToggleAction(Entity<UnpoweredFlashlightComponent> ent, ref ToggleActionEvent args)
     {
-        if (args.SenderSession.AttachedEntity is not { } ent ||
-            !TryGetEntity(msg.Flashlight, out var flashlight))
+        if (args.Handled)
             return;
 
-        if (!_interaction.IsAccessible(ent, flashlight.Value) ||
-            !_actionBlocker.CanInteract(ent, flashlight.Value))
-            return;
-
-        TryToggleLight(flashlight.Value, ent);
-        _handheldLight.TryToggleLight(flashlight.Value, ent);
+        TryToggleLight(ent.AsNullable(), args.Performer);
+        args.Handled = true;
     }
 
     private void OnExamine(Entity<UnpoweredFlashlightComponent> ent, ref ExaminedEvent args)

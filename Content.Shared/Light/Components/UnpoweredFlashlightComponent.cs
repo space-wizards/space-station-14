@@ -7,7 +7,7 @@ namespace Content.Shared.Light.Components;
 
 /// <summary>
 /// This is simplified version of <see cref="HandheldLightComponent"/>.
-/// It doesn't consume any power and can be toggle only by verb.
+/// It does not consume power.
 /// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class UnpoweredFlashlightComponent : Component

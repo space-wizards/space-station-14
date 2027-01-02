@@ -1,6 +1,8 @@
 using System.Linq;
 using System.Numerics;
 using System.Threading;
+using Content.Client.Guidebook.Richtext;
+using Content.Client.RichText;
 using Content.Client.Verbs;
 using Content.Shared.Examine;
 using Content.Shared.IdentityManagement;
@@ -31,6 +33,9 @@ namespace Content.Client.Examine
         [Dependency] private IEyeManager _eyeManager = default!;
         [Dependency] private VerbSystem _verbSystem = default!;
         [Dependency] private SpriteSystem _sprite = default!;
+
+        // Show the player's current key bindings without enabling arbitrary markup in examine text.
+        private static readonly Type[] ExamineTags = [.. UserFormattableTags.BaseAllowedTags, typeof(KeyBindTag)];
 
         private List<Verb> _verbList = new();
 
@@ -279,7 +284,7 @@ namespace Content.Client.Examine
                     continue;
 
                 var richLabel = new RichTextLabel() { Margin = new Thickness(4, 4, 0, 4)};
-                richLabel.SetMessage(message, tagsAllowed: null);
+                richLabel.SetMessage(message, ExamineTags);
                 vBox.AddChild(richLabel);
                 break;
             }

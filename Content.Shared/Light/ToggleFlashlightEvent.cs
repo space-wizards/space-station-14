@@ -2,13 +2,11 @@ using Robust.Shared.Serialization;
 
 namespace Content.Shared.Light;
 
+/// <summary>
+/// Raised when a player presses the flashlight keybind.
+/// </summary>
 [Serializable, NetSerializable]
-public sealed class ToggleFlashlightEvent : EntityEventArgs
+public sealed class ToggleFlashlightEvent(NetEntity flashlight) : EntityEventArgs
 {
-    public NetEntity Flashlight;
-
-    public ToggleFlashlightEvent(NetEntity flashlight)
-    {
-        Flashlight = flashlight;
-    }
+    public NetEntity Flashlight = flashlight;
 }
