@@ -1,10 +1,10 @@
 meta:
   format: 7
   category: Map
-  engineVersion: 299.3.0
+  engineVersion: 300.0.1
   forkId: ""
   forkVersion: ""
-  time: 12/29/2026 15:13:36
+  time: 01/01/2027 21:36:30
   entityCount: 26381
 maps:
 - 943
@@ -71795,13 +71795,6 @@ entities:
     - type: Transform
       parent: 60
       pos: -16.5,-29.5
-- proto: DefaultStationBeacon
-  entities:
-  - uid: 20983
-    components:
-    - type: Transform
-      parent: 60
-      pos: 35.5,16.5
 - proto: DefaultStationBeaconAICore
   entities:
   - uid: 18703
@@ -72082,6 +72075,13 @@ entities:
     - type: Transform
       parent: 60
       pos: -43.5,5.5
+- proto: DefaultStationBeaconReporter
+  entities:
+  - uid: 20983
+    components:
+    - type: Transform
+      parent: 60
+      pos: 35.5,16.5
 - proto: DefaultStationBeaconRND
   entities:
   - uid: 23710
