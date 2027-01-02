@@ -290,5 +290,5 @@
 - files: ["glass_knock.ogg"]
   copyright: "Original sound taken from Goonstation"
   license: "CC-BY-NC-SA-3.0"
-  source: https://github.com/goonstation/goonstation at commit d413bd22594d4b70656038017cd89cf4271b188f
+  source: https://github.com/goonstation/goonstation
 
