@@ -114,7 +114,7 @@ public sealed partial class OpenableSystem : EntitySystem
                 Text = Loc.GetString(comp.OpenVerbText),
                 Icon = new SpriteSpecifier.Texture(new("/Textures/Interface/VerbIcons/open.svg.192dpi.png")),
                 Act = () => TryOpen(args.Target, comp, args.User),
-                Priority = 3
+                Priority = _lock.IsLocked(uid) ? 3 : 0,
             };
         }
         args.Verbs.Add(verb);
