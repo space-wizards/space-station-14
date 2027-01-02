@@ -888,3 +888,75 @@
       shimmerFrequency: 0.05
       passiveVisibilityRate: -0.10
       movementVisibilityRate: 0.10
+
+- type: entity
+  parent: CrateSecure
+  id: CrateChameleon
+  name: chameleon crate
+  components:
+  - type: GenericVisualizer #ensure all type of crates work, including lockboxes which have additional visuals
+    visuals:
+      enum.PaperLabelVisuals.HasLabel:
+        enum.PaperLabelVisuals.Layer:
+          True: { visible: true }
+          False: { visible: false }
+      enum.PaperLabelVisuals.LabelType:
+        enum.PaperLabelVisuals.Layer:
+          Paper: { state: paper }
+          Bounty: { state: bounty }
+          CaptainsPaper: { state: captains_paper }
+          Invoice: { state: invoice }
+      enum.StorageVisuals.Open:
+        lid_overlay:
+          True: { visible: false }
+          False: { visible: true }
+  - type: ChameleonItem
+    slot: [PREVENTEQUIP]
+    copyTarget: CrateSecure
+    whitelist:
+      tags:
+        - WhitelistChameleonCrate
+    canBeSetByController: false
+  - type: ChameleonItemEMP
+  - type: UserInterface
+    interfaces:
+      enum.ChameleonUiKey.Key:
+        type: ChameleonBoundUserInterface
+  - type: WhitelistChameleon
+    valid: false
+
+- type: entity # this crate is randomly chameleoned on spawn, and also transfers access of that initialised crate to appear as it
+  parent: CrateChameleon
+  id: CrateChameleonRandom
+  name: chameleon crate
+  suffix: Random, Inherits Access
+  components:
+  - type: ChameleonItem
+    showVerb: false
+  - type: ChameleonItemEMP
+    affectedByEmp: false
+  - type: ChameleonItemInitialise
+    initialiseList:
+    - CrateEngineeringFoamGrenade
+    - CrateParticleDecelerators
+    - CrateEngineeringSingularityContainment
+    - CrateHydroponicsSeedsExotic
+    - CrateHydroponicsSeedsMedicinal
+    - CrateChemistryP
+    - CrateChemistryS
+    - CrateChemistryD
+    - CrateVirologyBiosuit
+    - CrateMaterialPlasma
+    - CrateScienceBiosuit
+    - CrateCrewMonitoring
+    - CrateEvaKit
+    - CrateVendingMachineRestockEngineeringFilled
+    - CrateVendingMachineRestockMedicalFilled
+    - CrateVendingMachineRestockChemVendFilled
+    - CrateVendingMachineRestockNutriMaxFilled
+    - CrateVendingMachineRestockSeedsFilled
+    - CrateVendingMachineRestockRoboticsFilled
+  - type: ChameleonItemAccessReader
+    oneTime: true
+    retainedAccess: [["SyndicateAgent", "NuclearOperative"]]
+  - type: AccessReader

@@ -8,7 +8,7 @@ using Content.Client.UserInterface.Controls;
 using Content.Client.UserInterface.Systems.Hands.Controls;
 using Content.Client.Verbs.UI;
 using Content.Shared.CCVar;
-using Content.Shared.Clothing.Components;
+using Content.Shared.Chameleon.Components;
 using Content.Shared.Contraband;
 using Content.Shared.Cuffs;
 using Content.Shared.Ensnaring;
@@ -341,7 +341,7 @@ namespace Content.Client.Inventory
             if (_admin.IsAdmin() && _isAdminView)
             {
                 // overlay for chameleon clothing
-                if (EntMan.HasComponent<ChameleonClothingComponent>(entity))
+                if (EntMan.HasComponent<ChameleonItemComponent>(entity))
                 {
                     button.AddAdminOverlay(_chameleonClothingTexturePath, _chameleonColor);
                 }

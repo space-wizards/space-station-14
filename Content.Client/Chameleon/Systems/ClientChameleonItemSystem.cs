@@ -1,18 +1,17 @@
 using Content.Client.PDA;
-using Content.Shared.Clothing.Components;
-using Content.Shared.Clothing.EntitySystems;
+using Content.Shared.Chameleon.Components;
+using Content.Shared.Chameleon.Systems;
 using Robust.Client.GameObjects;
 using Robust.Shared.Prototypes;
 
-namespace Content.Client.Clothing.Systems;
+namespace Content.Client.Chameleon.Systems;
 
 // All valid items for chameleon are calculated on client startup and stored in dictionary.
-public sealed partial class ChameleonClothingSystem : SharedChameleonClothingSystem
+public sealed partial class ClientChameleonItemSystem : SharedChameleonItemSystem
 {
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<ChameleonClothingComponent, AfterAutoHandleStateEvent>(HandleState);
 
         PrepareAllVariants();
         SubscribeLocalEvent<PrototypesReloadedEventArgs>(OnProtoReloaded);
@@ -24,9 +23,10 @@ public sealed partial class ChameleonClothingSystem : SharedChameleonClothingSys
             PrepareAllVariants();
     }
 
-    private void HandleState(EntityUid uid, ChameleonClothingComponent component, ref AfterAutoHandleStateEvent args)
+    [SubscribeLocalEvent]
+    private void HandleState(Entity<ChameleonItemComponent> ent, ref AfterAutoHandleStateEvent args)
     {
-        UpdateVisuals(uid, component);
+        UpdateVisuals(ent);
     }
 
     protected override void UpdateSprite(EntityUid uid, EntityPrototype proto)

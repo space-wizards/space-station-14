@@ -714,6 +714,26 @@ public sealed partial class AccessReaderSystem : EntitySystem
         return !ev.Cancelled;
     }
 
+    /// <summary>
+    /// Retcon the AccessReader's original access with something else
+    /// </summary>
+    /// <param name="ent"></param>
+    /// <param name="access"></param>
+    public void SetOriginalAccesses(Entity<AccessReaderComponent> ent, List<HashSet<ProtoId<AccessLevelPrototype>>> accesses)
+    {
+        if (ent.Comp.AccessListsOriginal == null)
+            return;
+
+        ent.Comp.AccessListsOriginal.Clear();
+
+        foreach (var access in accesses)
+        {
+            ent.Comp.AccessListsOriginal.Add(access);
+        }
+
+        Dirty(ent);
+    }
+
     #endregion
 
     #region: AccessKeys API

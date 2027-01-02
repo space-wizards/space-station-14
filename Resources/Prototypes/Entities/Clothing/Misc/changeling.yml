@@ -19,8 +19,7 @@
     examineWearer: changeling-flesh-clothing-examine-wearer
     examineOthers: null # stealthy unless stripped
   - type: ChangelingFleshClothing
-  - type: ChameleonClothing # has the component, but not the BUI, so that it cannot be set manually
-    affectedByEmp: false
+  - type: ChameleonItem # has the component, but not the BUI, so that it cannot be set manually
     canBeSetByController: false
     showVerb: false
   - type: FlavorProfile
@@ -42,8 +41,7 @@
   - type: Clothing
     slots:
     - back
-  - type: ChameleonClothing
-    default: ChangelingFleshClothingBack
+  - type: ChameleonItem
     slot:
     - back
   # does not have storage, it's just a visual replacement for stealth purposes
@@ -61,8 +59,7 @@
   - type: Clothing
     slots:
     - belt
-  - type: ChameleonClothing
-    default: ChangelingFleshClothingBelt
+  - type: ChameleonItem
     slot:
     - belt
   - type: StaticPrice # same as ClothingBeltBase
@@ -82,8 +79,7 @@
   - type: Clothing
     slots:
     - ears
-  - type: ChameleonClothing
-    default: ChangelingFleshClothingEars
+  - type: ChameleonItem
     slot:
     - ears
   # not functional, it's just a visual replacement for stealth purposes
@@ -102,8 +98,7 @@
   - type: Clothing
     slots:
     - eyes
-  - type: ChameleonClothing
-    default: ChangelingFleshClothingEyes
+  - type: ChameleonItem
     slot:
     - eyes
 
@@ -123,8 +118,7 @@
   - type: Clothing
     slots:
     - gloves
-  - type: ChameleonClothing
-    default: ChangelingFleshClothingGloves
+  - type: ChameleonItem
     slot:
     - gloves
 
@@ -142,8 +136,7 @@
   - type: Clothing
     slots:
     - head
-  - type: ChameleonClothing
-    default: ChangelingFleshClothingHead
+  - type: ChameleonItem
     slot:
     - head
 
@@ -160,13 +153,12 @@
   - type: Clothing
     slots:
     - mask
-  - type: ChameleonClothing
-    default: ChangelingFleshClothingMask
+  - type: ChameleonItem
     slot:
     - mask
   - type: StaticPrice # same as ClothingMaskBase
     price: 25
-  # identity blockers are dynamically added by ChameleonClothingSystem
+  # identity blockers are dynamically added by ChameleonItemSystem
   # TODO: check if we need to do the same for HideLayerClothingComponent
 
 - type: entity
@@ -182,8 +174,7 @@
   - type: Clothing
     slots:
     - neck
-  - type: ChameleonClothing
-    default: ChangelingFleshClothingNeck
+  - type: ChameleonItem
     slot:
     - neck
 
@@ -203,8 +194,7 @@
   - type: Clothing
     slots:
     - innerclothing
-  - type: ChameleonClothing
-    default: ChangelingFleshClothingInner
+  - type: ChameleonItem
     slot:
     - innerclothing
 
@@ -221,8 +211,7 @@
   - type: Clothing
     slots:
     - outerClothing
-  - type: ChameleonClothing
-    default: ChangelingFleshClothingOuter
+  - type: ChameleonItem
     slot:
     - outerClothing
 
@@ -241,8 +230,7 @@
   - type: Clothing
     slots:
     - feet
-  - type: ChameleonClothing
-    default: ChangelingFleshClothingFeet
+  - type: ChameleonItem
     slot:
     - feet
   # not functional, it's just a visual replacement for stealth purposes
@@ -262,8 +250,7 @@
     sprite: Objects/Tanks/generic.rsi
     slots:
     - suitStorage
-  - type: ChameleonClothing
-    default: ChangelingFleshClothingSuitStorage
+  - type: ChameleonItem
     slot:
     - suitStorage
   # not functional, it's just a visual replacement for stealth purposes
