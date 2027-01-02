@@ -13,7 +13,7 @@ public sealed partial class CardinalCornerSpriteSmoothing : CornerSpriteSmoothin
     [DataField(required:true)]
     public HashSet<string> AltMask { get; set; }
 
-    public override IEnumerable<SpriteLayer> EnumerateStates(HashSet<string>?[] layers, Entity<SpriteComponent> entity, SpriteSystem sprite)
+    public override IEnumerable<SpriteLayer> EnumerateStates(HashSet<string>?[] layers, Direction facing, Entity<SpriteComponent> entity, SpriteSystem sprite)
     {
         var match = Direction8Flag.None;
         var altMatch = Direction8Flag.None;

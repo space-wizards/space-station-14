@@ -44,7 +44,7 @@ public partial class CornerSpriteSmoothing : ISpriteSmoothState
         sprite.LayerSetDirOffset(entity.AsNullable(), key, offset);
     }
 
-    public virtual IEnumerable<SpriteLayer> EnumerateStates(HashSet<string>?[] layers, Entity<SpriteComponent> entity, SpriteSystem sprite)
+    public virtual IEnumerable<SpriteLayer> EnumerateStates(HashSet<string>?[] layers, Direction facing, Entity<SpriteComponent> entity, SpriteSystem sprite)
     {
         var match = Direction8Flag.None;
         byte seen = 0;

@@ -30,7 +30,7 @@ public sealed partial class DirectionSpriteSmoothing : ISpriteSmoothState
         sprite.LayerMapSet(entity.AsNullable(), LayerKey, sprite.AddRsiLayer(entity.AsNullable(), Base + 0, index: Index));
     }
 
-    public IEnumerable<SpriteLayer> EnumerateStates(HashSet<string>?[] layers, Entity<SpriteComponent> entity, SpriteSystem sprite)
+    public IEnumerable<SpriteLayer> EnumerateStates(HashSet<string>?[] layers, Direction facing, Entity<SpriteComponent> entity, SpriteSystem sprite)
     {
         var match = DirectionFlag.None;
         for (byte i = 0; 2 * i < IconSmoothSystem.Directions; i++)

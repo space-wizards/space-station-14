@@ -26,6 +26,13 @@ public sealed partial class IconSmoothComponent : Component
     public string Key { get; private set; }
 
     /// <summary>
+    /// If true, the direction this entity is facing gets appended to its <see cref="Key"/>,
+    /// so that an <see cref="ISpriteSmoothState"/> can tell how its neighbors are rotated.
+    /// </summary>
+    [DataField]
+    public bool Directional { get; private set; }
+
+    /// <summary>
     /// Array of <see cref="ISpriteSmoothState"/> which each apply custom smoothing for individual sprite layers.
     /// </summary>
     [DataField]

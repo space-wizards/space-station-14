@@ -1,0 +1,58 @@
+- type: entity
+  abstract: true
+  parent: [ SeatBase, StructureHealthFurniture ]
+  id: SofaBase
+  name: sofa
+  description: Looks comfy.
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+  - type: Physics
+    bodyType: Static
+  - type: Anchorable
+  - type: Rotatable
+  - type: Sprite
+    noRot: false
+  - type: Icon
+    state: state0
+  - type: IconSmooth
+    key: sofa
+    directional: true
+    states:
+    - !type:SnakeSpriteSmoothing
+      base: state
+      mask: [ sofa ]
+  - type: PlacementReplacement
+    key: sofa
+
+- type: entity
+  parent: SofaBase
+  id: SofaDark
+  name: dark sofa
+  components:
+  - type: Sprite
+    sprite: Structures/Furniture/Sofas/dark.rsi
+  - type: Icon
+    sprite: Structures/Furniture/Sofas/dark.rsi
+
+- type: entity
+  parent: SofaBase
+  id: SofaWhite
+  name: white sofa
+  components:
+  - type: Sprite
+    sprite: Structures/Furniture/Sofas/white.rsi
+  - type: Icon
+    sprite: Structures/Furniture/Sofas/white.rsi
+
+- type: entity
+  parent: SofaBase
+  id: SofaWooden
+  name: wooden sofa
+  components:
+  - type: Sprite
+    sprite: Structures/Furniture/Sofas/wooden.rsi
+  - type: Icon
+    sprite: Structures/Furniture/Sofas/wooden.rsi
