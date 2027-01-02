@@ -1,8 +1,6 @@
 using System.Threading;
 using System.Threading.Tasks;
 using Content.Server.Decals;
-using Content.Server.NPC.HTN;
-using Content.Server.NPC.Systems;
 using Content.Server.Shuttles.Systems;
 using Content.Shared.Construction.EntitySystems;
 using Content.Shared.EntityTable;
@@ -13,13 +11,13 @@ using Content.Shared.Procedural.DungeonLayers;
 using Content.Shared.Procedural.PostGeneration;
 using Content.Shared.Tag;
 using JetBrains.Annotations;
-using Robust.Server.Physics;
 using Robust.Shared.CPUJob.JobQueues;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
+using Robust.Shared.Serialization.Manager;
 using IDunGenLayer = Content.Shared.Procedural.IDunGenLayer;
 
 namespace Content.Server.Procedural.DungeonJob;
@@ -28,22 +26,23 @@ public sealed partial class DungeonJob : Job<List<Dungeon>>
 {
     public bool TimeSlice = true;
 
-    private readonly IEntityManager _entManager;
-    private readonly IPrototypeManager _prototype;
-    private readonly ITileDefinitionManager _tileDefManager;
+    [Dependency] private IEntityManager _entManager = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private ISerializationManager _serManager = default!;
+    [Dependency] private ITileDefinitionManager _tileDefManager = default!;
 
-    private readonly AnchorableSystem _anchorable;
-    private readonly DecalSystem _decals;
-    private readonly DungeonSystem _dungeon;
-    private readonly EntityLookupSystem _lookup;
-    private readonly EntityTableSystem _entTable;
-    private readonly TileSystem _tile;
-    private readonly TurfSystem _turf;
-    private readonly SharedMapSystem _maps;
-    private readonly SharedTransformSystem _transform;
+    [Dependency] private AnchorableSystem _anchorable = default!;
+    [Dependency] private DecalSystem _decals = default!;
+    [Dependency] private DungeonSystem _dungeon = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private EntityTableSystem _entTable = default!;
+    [Dependency] private TileSystem _tile = default!;
+    [Dependency] private TurfSystem _turf = default!;
+    [Dependency] private SharedMapSystem _maps = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
 
-    private EntityQuery<PhysicsComponent> _physicsQuery;
-    private EntityQuery<TransformComponent> _xformQuery;
+    [Dependency] private EntityQuery<PhysicsComponent> _physicsQuery;
+    [Dependency] private EntityQuery<TransformComponent> _xformQuery;
 
     private readonly DungeonConfig _gen;
     private readonly int _seed;
@@ -59,16 +58,7 @@ public sealed partial class DungeonJob : Job<List<Dungeon>>
     public DungeonJob(
         ISawmill sawmill,
         double maxTime,
-        IEntityManager entManager,
-        IPrototypeManager prototype,
-        ITileDefinitionManager tileDefManager,
-        AnchorableSystem anchorable,
-        DecalSystem decals,
-        DungeonSystem dungeon,
-        EntityLookupSystem lookup,
-        TileSystem tile,
-        TurfSystem turf,
-        SharedTransformSystem transform,
+        IDependencyCollection deps,
         DungeonConfig gen,
         MapGridComponent grid,
         EntityUid gridUid,
@@ -77,24 +67,9 @@ public sealed partial class DungeonJob : Job<List<Dungeon>>
         EntityCoordinates? targetCoordinates = null,
         CancellationToken cancellation = default) : base(maxTime, cancellation)
     {
+        deps.InjectDependencies(this);
+
         _sawmill = sawmill;
-        _entManager = entManager;
-        _prototype = prototype;
-        _tileDefManager = tileDefManager;
-
-        _anchorable = anchorable;
-        _decals = decals;
-        _dungeon = dungeon;
-        _lookup = lookup;
-        _tile = tile;
-        _turf = turf;
-        _maps = _entManager.System<SharedMapSystem>();
-        _entTable = _entManager.System<EntityTableSystem>();
-        _transform = transform;
-
-        _physicsQuery = _entManager.GetEntityQuery<PhysicsComponent>();
-        _xformQuery = _entManager.GetEntityQuery<TransformComponent>();
-
         _gen = gen;
         _grid = grid;
         _gridUid = gridUid;
@@ -135,6 +110,9 @@ public sealed partial class DungeonJob : Job<List<Dungeon>>
                 var dungCount = dungeons.Count;
                 await RunLayer(dungeons, position, layer, reservedTiles, seed, random);
 
+                if (_roomFillQueued)
+                    await FlushSpawns();
+
                 if (config.ReserveTiles)
                 {
                     // Reserve tiles on any new dungeons.
@@ -156,8 +134,21 @@ public sealed partial class DungeonJob : Job<List<Dungeon>>
 
     protected override async Task<List<Dungeon>?> Process()
     {
+        _dungeon.StartGenerating((_gridUid, _grid));
+
+        try
+        {
+            return await Generate();
+        }
+        finally
+        {
+            _dungeon.StopGenerating((_gridUid, _grid));
+        }
+    }
+
+    private async Task<List<Dungeon>> Generate()
+    {
         _sawmill.Info($"Generating dungeon {_gen} with seed {_seed} on {_entManager.ToPrettyString(_gridUid)}");
-        _grid.CanSplit = false;
         var random = new RobustRandom() as IRobustRandom;
         random.SetSeed(_seed);
         var position = (_position + random.NextVector2(_gen.MinOffset, _gen.MaxOffset)).Floored();
@@ -166,6 +157,11 @@ public sealed partial class DungeonJob : Job<List<Dungeon>>
         var reservedTiles = new HashSet<Vector2i>();
 
         var dungeons = await GetDungeons(position, _gen, _gen.Layers, reservedTiles, _seed, random);
+        await FlushSpawns();
+
+        if (!ValidateResume())
+            return new List<Dungeon>();
+
         // To make it slightly more deterministic treat this RNG as separate ig.
 
         // Post-processing after finishing loading.
@@ -174,19 +170,6 @@ public sealed partial class DungeonJob : Job<List<Dungeon>>
             var oldMap = _xformQuery.Comp(_gridUid).MapUid;
             _entManager.System<ShuttleSystem>().TryFTLProximity(_gridUid, _targetCoordinates.Value);
             _entManager.DeleteEntity(oldMap);
-        }
-
-        // Defer splitting so they don't get spammed and so we don't have to worry about tracking the grid along the way.
-        _grid.CanSplit = true;
-        _entManager.System<GridFixtureSystem>().CheckSplits(_gridUid);
-        var npcSystem = _entManager.System<NPCSystem>();
-        var npcs = new HashSet<Entity<HTNComponent>>();
-
-        _lookup.GetChildEntities(_gridUid, npcs);
-
-        foreach (var npc in npcs)
-        {
-            npcSystem.WakeNPC(npc.Owner, npc.Comp);
         }
 
         _sawmill.Info($"Finished generating dungeon {_gen} with seed {_seed}");
@@ -202,6 +185,10 @@ public sealed partial class DungeonJob : Job<List<Dungeon>>
         IRobustRandom random)
     {
         _sawmill.Debug($"Doing postgen {layer.GetType()} for {_gen} with seed {_seed}");
+
+        // These use the grid directly instead of going through the queue.
+        if (layer is BiomeDunGen or BiomeMarkerLayerDunGen)
+            await FlushSpawns();
 
         // If there's a way to just call the methods directly for the love of god tell me.
         // Some of these don't care about reservedtiles because they only operate on dungeon tiles (which should
@@ -297,7 +284,7 @@ public sealed partial class DungeonJob : Job<List<Dungeon>>
 
                 break;
             case ReplaceTileDunGen replace:
-                await GenerateTileReplacementDunGen(replace, dungeons, reservedTiles, random);
+                dungeons.Add(await GenerateTileReplacementDunGen(replace, dungeons, reservedTiles, seed, random));
                 break;
             case RoomEntranceDunGen rEntrance:
                 await PostGen(rEntrance, dungeons[^1], reservedTiles, random);

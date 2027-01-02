@@ -19,16 +19,14 @@ public sealed partial class DungeonJob
             if (reservedTiles.Contains(tile))
                 continue;
 
-            var blocked = _anchorable.TileFree((_gridUid, _grid), tile, DungeonSystem.CollisionLayer, DungeonSystem.CollisionMask);
-
-            if (blocked)
+            if (!IsTileFree(tile))
                 continue;
 
             // If at least 2 adjacent tiles are blocked consider it a corner
             for (var i = 0; i < 4; i++)
             {
                 var dir = (Direction) (i * 2);
-                blocked = HasWall(tile + dir.ToIntVec());
+                var blocked = HasWall(tile + dir.ToIntVec());
 
                 if (!blocked)
                     continue;
@@ -41,9 +39,7 @@ public sealed partial class DungeonJob
 
                 if (random.Prob(gen.Chance))
                 {
-                    var coords = _maps.GridTileToLocal(_gridUid, _grid, tile);
-                    var protos = _entTable.GetSpawns(contentsTable, random);
-                    _entManager.SpawnEntitiesAttachedTo(coords, protos);
+                    QueueSpawns(tile, _entTable.GetSpawns(contentsTable, random));
                 }
 
                 break;

@@ -47,7 +47,7 @@ public sealed partial class DungeonJob
                 break;
 
             // Room tile / already used.
-            if (!_anchorable.TileFree((_gridUid, _grid), tile, DungeonSystem.CollisionLayer, DungeonSystem.CollisionMask) ||
+            if (!IsTileFree(tile) ||
                 takenTiles.Contains(tile))
             {
                 continue;
@@ -67,7 +67,7 @@ public sealed partial class DungeonJob
 
                     if (!allExterior.Contains(neighbor) ||
                         takenTiles.Contains(neighbor) ||
-                        !_anchorable.TileFree((_gridUid, _grid), neighbor, DungeonSystem.CollisionLayer, DungeonSystem.CollisionMask))
+                        !IsTileFree(neighbor))
                     {
                         isValid = false;
                         break;
@@ -82,7 +82,7 @@ public sealed partial class DungeonJob
 
                         if (allExterior.Contains(perpTile) ||
                             takenTiles.Contains(neighbor) ||
-                            !_anchorable.TileFree((_gridUid, _grid), perpTile, DungeonSystem.CollisionLayer, DungeonSystem.CollisionMask))
+                            !IsTileFree(perpTile))
                         {
                             isValid = false;
                             break;
@@ -115,9 +115,7 @@ public sealed partial class DungeonJob
 
         foreach (var tile in tiles)
         {
-            var gridPos = _maps.GridTileToLocal(_gridUid, _grid, tile.Item1);
-
-            _entManager.SpawnEntitiesAttachedTo(gridPos, _entTable.GetSpawns(contents, random));
+            QueueSpawns(tile.Item1, _entTable.GetSpawns(contents, random));
             await SuspendDungeon();
 
             if (!ValidateResume())

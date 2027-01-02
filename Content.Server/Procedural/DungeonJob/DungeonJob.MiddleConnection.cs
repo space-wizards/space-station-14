@@ -41,7 +41,7 @@ public sealed partial class DungeonJob
                         if (dungeon.RoomTiles.Contains(neighbor))
                             continue;
 
-                        if (!_anchorable.TileFree((_gridUid, _grid), neighbor, DungeonSystem.CollisionLayer, DungeonSystem.CollisionMask))
+                        if (!IsTileFree(neighbor))
                             continue;
 
                         roomEdges.Add(neighbor);
@@ -102,8 +102,7 @@ public sealed partial class DungeonJob
                 for (var i = 0; i < nodeDistances.Count; i++)
                 {
                     var node = nodeDistances[i].Node;
-                    var gridPos = _maps.GridTileToLocal(_gridUid, _grid, node);
-                    if (!_anchorable.TileFree((_gridUid, _grid), node, DungeonSystem.CollisionLayer, DungeonSystem.CollisionMask))
+                    if (!IsTileFree(node))
                         continue;
 
                     width--;
@@ -111,14 +110,14 @@ public sealed partial class DungeonJob
 
                     if (flankContents != null && nodeDistances.Count - i <= 2)
                     {
-                        _entManager.SpawnEntitiesAttachedTo(gridPos, _entTable.GetSpawns(flankContents, random));
+                        QueueSpawns(node, _entTable.GetSpawns(flankContents, random));
                     }
                     else
                     {
                         // Iterate neighbors and check for blockers, if so bulldoze
                         ClearDoor(dungeon, _grid, node);
 
-                        _entManager.SpawnEntitiesAttachedTo(gridPos, _entTable.GetSpawns(contents, random));
+                        QueueSpawns(node, _entTable.GetSpawns(contents, random));
                     }
 
                     if (width == 0)

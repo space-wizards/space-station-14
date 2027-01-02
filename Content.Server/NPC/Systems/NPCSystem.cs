@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using Content.Server.NPC.Components;
 using Content.Server.NPC.HTN;
+using Content.Server.Procedural;
 using Content.Shared.CCVar;
 using Content.Shared.Mind;
 using Content.Shared.Mind.Components;
@@ -28,6 +29,8 @@ namespace Content.Server.NPC.Systems
         [Dependency] private HTNSystem _htn = default!;
         [Dependency] private MobStateSystem _mobState = default!;
 
+        [Dependency] private EntityQuery<GeneratingDungeonComponent> _genDunQuery;
+
         /// <summary>
         /// Whether any NPCs are allowed to run at all.
         /// </summary>
@@ -53,14 +56,20 @@ namespace Content.Server.NPC.Systems
 
         public void OnPlayerNPCDetach(EntityUid uid, HTNComponent component, PlayerDetachedEvent args)
         {
+            if (CanWake(uid))
+                WakeNPC(uid, component);
+        }
+
+        /// <summary>
+        /// Whether the NPC is alive and doesn't have a mind.
+        /// </summary>
+        public bool CanWake(EntityUid uid)
+        {
             if (_mobState.IsIncapacitated(uid) || TerminatingOrDeleted(uid))
-                return;
+                return false;
 
             // This NPC has an attached mind, so it should not wake up.
-            if (TryComp<MindContainerComponent>(uid, out var mindContainer) && mindContainer.HasMind)
-                return;
-
-            WakeNPC(uid, component);
+            return !TryComp<MindContainerComponent>(uid, out var mindContainer) || !mindContainer.HasMind;
         }
 
         public void OnNPCStartup(EntityUid uid, HTNComponent component, ComponentStartup args)
@@ -114,6 +123,10 @@ namespace Content.Server.NPC.Systems
             {
                 return;
             }
+
+            // They get woken once the dungeon's done.
+            if (_genDunQuery.HasComp(Transform(uid).GridUid))
+                return;
 
             Log.Debug($"Waking {ToPrettyString(uid)}");
             EnsureComp<ActiveNPCComponent>(uid);

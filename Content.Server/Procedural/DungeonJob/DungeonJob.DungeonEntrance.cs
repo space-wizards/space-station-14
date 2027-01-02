@@ -55,13 +55,13 @@ public sealed partial class DungeonJob
                     }
 
                     // Check if exterior spot free.
-                    if (!_anchorable.TileFree((_gridUid, _grid), tile, DungeonSystem.CollisionLayer, DungeonSystem.CollisionMask))
+                    if (!IsTileFree(tile))
                     {
                         continue;
                     }
 
                     // Check if interior spot free (no guarantees on exterior but ClearDoor should handle it)
-                    if (!_anchorable.TileFree((_gridUid, _grid), dirVec, DungeonSystem.CollisionLayer, DungeonSystem.CollisionMask))
+                    if (!IsTileFree(dirVec))
                     {
                         continue;
                     }
@@ -75,10 +75,7 @@ public sealed partial class DungeonJob
                     var gridCoords = _maps.GridTileToLocal(_gridUid, _grid, tile);
                     // Need to offset the spawn to avoid spawning in the room.
 
-                    foreach (var ent in _entTable.GetSpawns(contents, random))
-                    {
-                        _entManager.SpawnAtPosition(ent, gridCoords);
-                    }
+                    QueueSpawns(tile, _entTable.GetSpawns(contents, random));
 
                     // Clear out any biome tiles nearby to avoid blocking it
                     foreach (var nearTile in _maps.GetLocalTilesIntersecting(_gridUid, _grid, new Circle(gridCoords.Position, 1.5f), false))

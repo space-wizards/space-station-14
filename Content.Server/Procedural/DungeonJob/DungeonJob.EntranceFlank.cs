@@ -45,7 +45,7 @@ public sealed partial class DungeonJob
 
         foreach (var entrance in spawnPositions)
         {
-            _entManager.SpawnEntitiesAttachedTo(_maps.GridTileToLocal(_gridUid, _grid, entrance), _entTable.GetSpawns(contents, random));
+            QueueSpawns(entrance, _entTable.GetSpawns(contents, random));
         }
     }
 }

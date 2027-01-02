@@ -24,11 +24,10 @@ public sealed partial class DungeonJob
                 if (fill.AllowedTiles != null && !fill.AllowedTiles.Contains(tileDef.ID))
                     continue;
 
-                if (!_anchorable.TileFree((_gridUid, _grid), tile, DungeonSystem.CollisionLayer, DungeonSystem.CollisionMask))
+                if (!IsTileFree(tile))
                     continue;
 
-                var gridPos = _maps.GridTileToLocal(_gridUid, _grid, tile);
-                _entManager.SpawnEntity(fill.Entity, gridPos);
+                QueueSpawn(tile, fill.Entity);
 
                 await SuspendDungeon();
                 if (!ValidateResume())

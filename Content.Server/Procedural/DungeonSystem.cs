@@ -3,19 +3,22 @@ using System.Threading.Tasks;
 using Robust.Shared.CPUJob.JobQueues.Queues;
 using Content.Server.Decals;
 using Content.Server.GameTicking.Events;
+using Content.Server.NPC.HTN;
+using Content.Server.NPC.Systems;
 using Content.Shared.CCVar;
-using Content.Shared.Construction.EntitySystems;
 using Content.Shared.GameTicking;
 using Content.Shared.GameTicking.Events;
 using Content.Shared.Maps;
 using Content.Shared.Physics;
 using Content.Shared.Procedural;
+using Robust.Server.Physics;
 using Robust.Shared.Configuration;
 using Robust.Shared.Console;
 using Robust.Shared.EntitySerialization;
 using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Utility;
@@ -28,11 +31,11 @@ public sealed partial class DungeonSystem : SharedDungeonSystem
     [Dependency] private IConsoleHost _console = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private ITileDefinitionManager _tileDefManager = default!;
-    [Dependency] private AnchorableSystem _anchorable = default!;
     [Dependency] private DecalSystem _decals = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private GridFixtureSystem _gridFixture = default!;
+    [Dependency] private NPCSystem _npc = default!;
     [Dependency] private TileSystem _tile = default!;
-    [Dependency] private TurfSystem _turf = default!;
     [Dependency] private MapLoaderSystem _loader = default!;
     [Dependency] private SharedMapSystem _maps = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -99,6 +102,33 @@ public sealed partial class DungeonSystem : SharedDungeonSystem
         {
             GetOrCreateTemplate(room);
         }
+    }
+
+    internal void StartGenerating(Entity<MapGridComponent> grid)
+    {
+        EnsureComp<GeneratingDungeonComponent>(grid).Jobs++;
+
+        // Defer splitting so they don't get spammed and so we don't have to worry about tracking the grid along the way.
+        grid.Comp.CanSplit = false;
+    }
+
+    internal void StopGenerating(Entity<MapGridComponent> grid)
+    {
+        if (!TryComp(grid, out GeneratingDungeonComponent? generating) || --generating.Jobs > 0)
+            return;
+
+        RemComp(grid, generating);
+
+        var query = AllEntityQuery<HTNComponent, TransformComponent>();
+
+        while (query.MoveNext(out var uid, out var htn, out var xform))
+        {
+            if (xform.GridUid == grid.Owner && !HasComp<ActorComponent>(uid) && _npc.CanWake(uid))
+                _npc.WakeNPC(uid, htn);
+        }
+
+        grid.Comp.CanSplit = true;
+        _gridFixture.CheckSplits(grid);
     }
 
     public override void Shutdown()
@@ -200,16 +230,7 @@ public sealed partial class DungeonSystem : SharedDungeonSystem
         var job = new DungeonJob.DungeonJob(
             Log,
             DungeonJobTime,
-            EntityManager,
-            ProtoMan,
-            _tileDefManager,
-            _anchorable,
-            _decals,
-            this,
-            _lookup,
-            _tile,
-            _turf,
-            _transform,
+            EntityManager.EntitySysManager.DependencyCollection,
             gen,
             grid,
             gridUid,
@@ -233,16 +254,7 @@ public sealed partial class DungeonSystem : SharedDungeonSystem
         var job = new DungeonJob.DungeonJob(
             Log,
             DungeonJobTime,
-            EntityManager,
-            ProtoMan,
-            _tileDefManager,
-            _anchorable,
-            _decals,
-            this,
-            _lookup,
-            _tile,
-            _turf,
-            _transform,
+            EntityManager.EntitySysManager.DependencyCollection,
             gen,
             grid,
             gridUid,

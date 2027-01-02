@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Numerics;
 using System.Threading.Tasks;
 using Content.Shared.Maps;
@@ -24,10 +25,7 @@ public sealed partial class DungeonJob
         var tiles = new List<(Vector2i, Tile)>();
         var matrix = Matrix3Helpers.CreateTranslation(position);
 
-        foreach (var layer in dungen.Layers)
-        {
-            layer.Noise.SetSeed(seed);
-        }
+        var noises = GetSeededNoise(dungen.Layers.Select(x => x.Noise), seed);
 
         // First we have to find a seed tile, then floodfill from there until we get to noise
         // at which point we floodfill the entire noise.
@@ -79,9 +77,10 @@ public sealed partial class DungeonJob
             {
                 var foundNoise = false;
 
-                foreach (var layer in dungen.Layers)
+                for (var layerIndex = 0; layerIndex < dungen.Layers.Count; layerIndex++)
                 {
-                    var value = layer.Noise.GetNoise(node.X, node.Y);
+                    var layer = dungen.Layers[layerIndex];
+                    var value = noises[layerIndex].GetNoise(node.X, node.Y);
 
                     if (value < layer.Threshold)
                         continue;

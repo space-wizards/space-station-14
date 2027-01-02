@@ -22,7 +22,7 @@ public sealed partial class DungeonJob
         foreach (var neighbor in allExterior)
         {
             // Occupado
-            if (dungeon.RoomTiles.Contains(neighbor) || checkedTiles.Contains(neighbor) || !_anchorable.TileFree((_gridUid, _grid), neighbor, DungeonSystem.CollisionLayer, DungeonSystem.CollisionMask))
+            if (dungeon.RoomTiles.Contains(neighbor) || checkedTiles.Contains(neighbor) || !IsTileFree(neighbor))
                 continue;
 
             if (!random.Prob(gen.Prob) || !checkedTiles.Add(neighbor))
@@ -32,10 +32,7 @@ public sealed partial class DungeonJob
                 continue;
 
             _maps.SetTile(_gridUid, _grid, neighbor, _tile.GetVariantTile(tileDef, random));
-            var gridPos = _maps.GridTileToLocal(_gridUid, _grid, neighbor);
-            var protoNames = _entTable.GetSpawns(contents, random);
-
-            _entManager.SpawnEntitiesAttachedTo(gridPos, protoNames);
+            QueueSpawns(neighbor, _entTable.GetSpawns(contents, random));
 
             await SuspendDungeon();
             if (!ValidateResume())
