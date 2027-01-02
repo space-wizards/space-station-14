@@ -83,6 +83,78 @@
         - !type:HTNCompoundTask
           task: MeleeAttackTargetCompound
 
+# variant of MeleeCombatCompound which doesn't attempt to pick up weapons,
+# and will not 'ignore' mobs which are otherwise ignored by FactionExceptionComponent
+- type: htnCompound
+  id: MeleeCombatCompoundZombie
+  branches:
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:UtilityOperator
+            proto: NearbyMeleeTargetsZombie
+        - !type:HTNCompoundTask
+          task: BeforeMeleeAttackTargetCompoundZombie
+
+# variant of BeforeMeleeAttackTargetCompound which doesn't attempt to pick up weapons
+- type: htnCompound
+  id: BeforeMeleeAttackTargetCompoundZombie
+  branches:
+    - preconditions:
+        - !type:BuckledPrecondition
+          isBuckled: true
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:UnbuckleOperator
+            shutdownState: TaskFinished
+
+    - preconditions:
+        - !type:PulledPrecondition
+          isPulled: true
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:UnPullOperator
+            shutdownState: TaskFinished
+
+    - preconditions:
+        - !type:InContainerPrecondition
+          isInContainer: true
+      tasks:
+        - !type:HTNCompoundTask
+          task: EscapeCompound
+
+    # Wield melee weapon
+    - preconditions:
+        - !type:ActiveHandComponentPrecondition
+          components:
+            - type: MeleeWeapon
+              damage:
+                types:
+                  Blunt: 0
+        - !type:WieldedPrecondition
+          wielded: false
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:WieldOperator
+
+    # Activate toggleable weapons
+    - preconditions:
+        - !type:ActiveHandComponentPrecondition
+          components:
+            - type: MeleeWeapon
+              damage:
+                types:
+                  Blunt: 0
+        - !type:ItemTogglePrecondition
+          activated: false
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:UseItemInHandOperator
+
+    # Melee combat (unarmed or otherwise, zombie version)
+    - tasks:
+        - !type:HTNCompoundTask
+          task: MeleeAttackTargetCompoundZombie
+
 - type: htnCompound
   id: RatServantCombatCompound
   branches:
@@ -157,6 +229,40 @@
             - !type:UtilityService
               id: MeleeService
               proto: NearbyMeleeTargets
+              key: Target
+
+# Tries to melee attack our target (zombie version, using zombie target query)
+- type: htnCompound
+  id: MeleeAttackTargetCompoundZombie
+  branches:
+    - preconditions:
+        - !type:KeyExistsPrecondition
+          key: Target
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            shutdownState: PlanFinished
+            pathfindInPlanning: true
+            removeKeyOnFinish: false
+            targetKey: TargetCoordinates
+            pathfindKey: TargetPathfind
+            rangeKey: MeleeRange
+        - !type:HTNPrimitiveTask
+          operator: !type:JukeOperator
+            jukeType: Away
+        - !type:HTNPrimitiveTask
+          operator: !type:MeleeOperator
+            targetKey: Target
+          preconditions:
+            - !type:KeyExistsPrecondition
+              key: Target
+            - !type:TargetInRangePrecondition
+              targetKey: Target
+              rangeKey: MeleeRange
+          services:
+            - !type:UtilityService
+              id: MeleeService
+              proto: NearbyMeleeTargetsZombie
               key: Target
 
 - type: htnCompound
