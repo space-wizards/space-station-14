@@ -55,20 +55,15 @@ public sealed partial class BloodstreamSystem : EntitySystem
             if (!_solutionContainer.ResolveSolution(uid, bloodstream.BloodSolutionName, ref bloodstream.BloodSolution))
                 continue;
 
-            // Blood level regulation. Must be alive.
-            if (!_mobStateSystem.IsDead(uid))
-            {
-                TryRegulateBloodLevel(uid, bloodstream.BloodRefreshAmount);
+            TickBleed((uid, bloodstream));
 
-                TickBleed((uid, bloodstream));
+            if (_mobStateSystem.IsDead(uid))
+                continue;
 
-                var ev = new TickBleedDamage();
-                RaiseLocalEvent(uid, ref ev);
-            }
-            else
-            {
-                TickBleed((uid, bloodstream));
-            }
+            TryRegulateBloodLevel(uid, bloodstream.BloodRefreshAmount);
+
+            var ev = new TickBleedDamage();
+            RaiseLocalEvent(uid, ref ev);
         }
     }
 
