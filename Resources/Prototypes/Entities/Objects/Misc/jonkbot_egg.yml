@@ -1,4 +1,4 @@
-- type: entity ##TODO: put jonk bot eggs in clown foolbox lootpool ???
+- type: entity
   parent: BaseItem
   id: JonkBotEgg
   name: jonkbot egg
