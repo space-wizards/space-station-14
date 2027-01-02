@@ -1,5 +1,6 @@
 using Content.Shared.Database;
 using Content.Shared.EntityConditions;
+using Content.Shared.EntityEffects.Context;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared.EntityEffects;
@@ -17,7 +18,8 @@ public abstract partial class EntityEffect
     /// <param name="raiser">The type of effect raising the event.</param>
     /// <param name="scale">Optional scale multiplier for the effect.</param>
     /// <param name="user">The entity causing the effect.</param>
-    public abstract void RaiseEvent(EntityUid target, IEntityEffectRaiser raiser, float scale, EntityUid? user);
+    /// <param name="context">Context to pass information to other entity effects.</param>
+    public abstract void RaiseEvent(EntityUid target, IEntityEffectRaiser raiser, float scale, EntityUid? user, IEntityEffectContext context);
 
     /// <summary>
     /// Conditions for this effect to happen.
@@ -71,11 +73,11 @@ public abstract partial class EntityEffect
 /// <typeparam name="T">The Condition wer are raising.</typeparam>
 public abstract partial class EntityEffectBase<T> : EntityEffect where T : EntityEffectBase<T>
 {
-    public override void RaiseEvent(EntityUid target, IEntityEffectRaiser raiser, float scale, EntityUid? user)
+    public override void RaiseEvent(EntityUid target, IEntityEffectRaiser raiser, float scale, EntityUid? user, IEntityEffectContext context)
     {
         if (this is not T type)
             return;
 
-        raiser.RaiseEffectEvent(target, type, scale, user);
+        raiser.RaiseEffectEvent(target, type, scale, user, context);
     }
 }

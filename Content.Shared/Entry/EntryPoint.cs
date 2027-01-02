@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
+using Content.Shared.EntityEffects.Context;
 using Content.Shared.Humanoid.Markings;
 using Robust.Shared;
 using Robust.Shared.Configuration;
@@ -38,6 +39,7 @@ namespace Content.Shared.Entry
             base.PostInit();
 
             Dependencies.Resolve<MarkingManager>().Initialize();
+            Dependencies.Resolve<EntityEffectContextManager>().Initialize();
 
 #if DEBUG
             _configurationManager.OverrideDefault(CVars.NetFakeLagMin, 0.075f);

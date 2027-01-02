@@ -21,20 +21,30 @@ public sealed partial class SpawnEntityInContainerEntityEffectSystem : EntityEff
 
         if (args.Effect.Predicted)
         {
+            var span = args.Effect.SpawnedKeyOut != null ? args.Context.AllocateCollection(args.Effect.SpawnedKeyOut).Span : null;
+
             for (var i = 0; i < quantity; i++)
             {
                 // Stop trying to spawn if it fails
-                if (!PredictedTrySpawnInContainer(proto, entity, container, out _, entity.Comp))
-                    return;
+                if (!PredictedTrySpawnInContainer(proto, entity, container, out var spawned, entity.Comp))
+                    break;
+
+                if (args.Effect.SpawnedKeyOut != null)
+                    span[i] = spawned.Value;
             }
         }
         else if (_net.IsServer)
         {
+            var span = args.Effect.SpawnedKeyOut != null ? args.Context.AllocateCollection(args.Effect.SpawnedKeyOut).Span : null;
+
             for (var i = 0; i < quantity; i++)
             {
                 // Stop trying to spawn if it fails
-                if (!TrySpawnInContainer(proto, entity, container, out _, entity.Comp))
-                    return;
+                if (!TrySpawnInContainer(proto, entity, container, out var spawned, entity.Comp))
+                    break;
+
+                if (args.Effect.SpawnedKeyOut != null)
+                    span[i] = spawned.Value;
             }
         }
     }
