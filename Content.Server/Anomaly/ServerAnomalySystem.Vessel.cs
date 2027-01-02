@@ -57,6 +57,9 @@ public sealed partial class ServerAnomalySystem
         if (!TryComp<AnomalyComponent>(anomaly, out var anomalyComponent) || anomalyComponent.ConnectedVessel != null)
             return;
 
+        if (Transform(anomaly).GridUid != Transform(ent).GridUid)
+            return;
+
         ent.Comp.Anomaly = scanner.ScannedAnomaly;
         anomalyComponent.ConnectedVessel = ent;
         _radiation.SetSourceEnabled(ent.Owner, true);
@@ -67,7 +70,9 @@ public sealed partial class ServerAnomalySystem
     [SubscribeLocalEvent]
     private void OnVesselGetPointsPerSecond(Entity<AnomalyVesselComponent> ent, ref ResearchServerGetPointsPerSecondEvent args)
     {
-        if (!this.IsPowered(ent, EntityManager) || ent.Comp.Anomaly is not {} anomaly)
+        if (!this.IsPowered(ent, EntityManager) ||
+            ent.Comp.Anomaly is not {} anomaly ||
+            Transform(anomaly).GridUid != Transform(ent).GridUid)
             return;
 
         args.Points += (int) (GetAnomalyPointValue(anomaly) * ent.Comp.PointMultiplier);
