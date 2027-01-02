@@ -39,8 +39,10 @@ public static class IPIntelTest
 
         cfg = MockInterfaces.MakeConfigurationManager(gameTiming, logManager, loadCvarsFromTypes: [typeof(CCVars)]);
 
+        var api = new FakeIPIntelApi(apiResponse);
         ipIntel = new IPIntel(
-            new FakeIPIntelApi(apiResponse),
+            api,
+            api,
             dbManager.Object,
             cfg,
             logManager,
@@ -231,6 +233,49 @@ public static class IPIntelTest
     public static bool TestIsReservedIpv6(string ipAddress)
     {
         return IPIntel.IsAddressReservedIpv6(IPAddress.Parse(ipAddress));
+    }
+
+    [TestCase("""{"ip":"192.0.2.1","is_vpn":true,"is_tor":false}""", ExpectedResult = 1f)]
+    [TestCase("""{"ip":"192.0.2.1","is_vpn":false,"is_tor":true}""", ExpectedResult = 1f)]
+    [TestCase("""{"ip":"192.0.2.1","is_vpn":false,"is_tor":false}""", ExpectedResult = 0f)]
+    public static async Task<float> TestVpnDetectionSuccess(string body)
+    {
+        CreateIPIntel(
+            out var ipIntel,
+            out var cfg,
+            () => RespondJson(HttpStatusCode.OK, body));
+
+        cfg.SetCVar(CCVars.GameIPIntelProvider, "vpndetection");
+
+        var result = await ipIntel.QueryIPIntelRateLimited(TestIp);
+        Assert.That(result.Code, Is.EqualTo(IPIntel.IPIntelResultCode.Success));
+        return result.Score;
+    }
+
+    // A missing or null VPN flag is no answer, so it must take the unknown path, never pass as clean.
+    [TestCase(HttpStatusCode.OK, """{"ip":"192.0.2.1","is_tor":false}""")]
+    [TestCase(HttpStatusCode.OK, """{"ip":"192.0.2.1","is_vpn":null,"is_tor":false}""")]
+    [TestCase(HttpStatusCode.OK, "not json")]
+    [TestCase(HttpStatusCode.Unauthorized, """{"error":"invalid key"}""")]
+    public static async Task TestVpnDetectionUnknown(HttpStatusCode status, string body)
+    {
+        CreateIPIntel(
+            out var ipIntel,
+            out var cfg,
+            () => RespondJson(status, body));
+
+        cfg.SetCVar(CCVars.GameIPIntelProvider, "vpndetection");
+
+        var result = await ipIntel.QueryIPIntelRateLimited(TestIp);
+        Assert.That(result.Code, Is.EqualTo(IPIntel.IPIntelResultCode.Errored));
+    }
+
+    private static HttpResponseMessage RespondJson(HttpStatusCode status, string body)
+    {
+        return new HttpResponseMessage(status)
+        {
+            Content = new StringContent(body),
+        };
     }
 
     private static HttpResponseMessage RespondSuccess()
