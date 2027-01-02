@@ -2,8 +2,8 @@ using Content.Server.Chat.Systems;
 using Content.Server.Explosion.EntitySystems;
 using Content.Server.Popups;
 using Content.Server.Station.Systems;
-using Content.Shared.AlertLevel;
 using Content.Shared.Audio;
+using Content.Shared.AlertLevel;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Coordinates.Helpers;
 using Content.Shared.DoAfter;
@@ -144,6 +144,7 @@ public sealed partial class NukeSystem : EntitySystem
     private void OnRemove(EntityUid uid, NukeComponent component, ComponentRemove args)
     {
         _itemSlots.RemoveItemSlot(uid, component.DiskSlot);
+        RaiseLocalEvent(new NukeRemovedEvent(uid));
     }
 
     private void OnItemSlotChanged(EntityUid uid, NukeComponent component, ContainerModifiedMessage args)
@@ -291,9 +292,6 @@ public sealed partial class NukeSystem : EntitySystem
 
         DisarmBomb(uid, component);
 
-        var ev = new NukeDisarmSuccessEvent();
-        RaiseLocalEvent(ev);
-
         args.Handled = true;
     }
     #endregion
@@ -308,7 +306,8 @@ public sealed partial class NukeSystem : EntitySystem
         {
             // reset nuke to default state
             nuke.CooldownTime = 0;
-            nuke.Status = NukeStatus.AWAIT_ARM;
+            // Only restore a previously authorized bomb (forced arming can bypass the keypad)
+            nuke.Status = nuke.CodeAccepted ? NukeStatus.AWAIT_ARM : NukeStatus.AWAIT_DISK;
             UpdateStatus(uid, nuke);
         }
 
@@ -370,6 +369,7 @@ public sealed partial class NukeSystem : EntitySystem
 
                 if (component.EnteredCode == component.Code)
                 {
+                    component.CodeAccepted = true;
                     component.Status = NukeStatus.AWAIT_ARM;
                     var modifier = CompOrNull<NukeDiskComponent>(component.DiskSlot.Item)?.TimeModifier ?? TimeSpan.Zero;
                     component.RemainingTime = MathF.Max(component.Timer + (float)modifier.TotalSeconds, component.MinimumTime);
@@ -386,8 +386,11 @@ public sealed partial class NukeSystem : EntitySystem
                 // do nothing, wait for arm button to be pressed
                 break;
             case NukeStatus.ARMED:
-                // handling case of wizard recalling disk out of armed Nuke
-                if (!component.DiskSlot.HasItem)
+                if (component.DiskSlot.HasItem)
+                {
+                    _itemSlots.SetLock(uid, component.DiskSlot, true);
+                }
+                else // handling case of wizard recalling disk out of armed Nuke
                 {
                     DisarmBomb(uid, component);
                 }
@@ -513,13 +516,18 @@ public sealed partial class NukeSystem : EntitySystem
         // enable the navmap beacon for people to find it
         _navMap.SetBeaconEnabled(uid, true);
 
-        _itemSlots.SetLock(uid, component.DiskSlot, true);
+        if (component.DiskSlot.HasItem)
+        {
+            _itemSlots.SetLock(uid, component.DiskSlot, true);
+        }
+
         if (!nukeXform.Anchored)
         {
             // Admin command shenanigans, just make sure.
             _transform.AnchorEntity(uid, nukeXform);
         }
 
+        component.EnteredCode = "";
         component.Status = NukeStatus.ARMED;
         UpdateUserInterface(uid, component);
         UpdateAppearance(uid, component);
@@ -568,6 +576,8 @@ public sealed partial class NukeSystem : EntitySystem
 
         UpdateUserInterface(uid, component);
         UpdateAppearance(uid, component);
+
+        RaiseLocalEvent(new NukeDisarmSuccessEvent(uid));
     }
 
     /// <summary>
@@ -604,10 +614,7 @@ public sealed partial class NukeSystem : EntitySystem
             component.IntensitySlope,
             component.MaxIntensity);
 
-        RaiseLocalEvent(new NukeExplodedEvent()
-        {
-            OwningStation = transform.GridUid,
-        });
+        RaiseLocalEvent(new NukeExplodedEvent(uid, transform.GridUid));
 
         _sound.StopStationEventMusic(uid, StationEventMusicType.Nuke);
         Del(uid);
@@ -676,17 +683,25 @@ public sealed partial class NukeSystem : EntitySystem
     }
 }
 
-public sealed class NukeExplodedEvent : EntityEventArgs
+public sealed class NukeExplodedEvent(EntityUid explodedNuke, EntityUid? owningStation) : EntityEventArgs
 {
-    public EntityUid? OwningStation;
+    public readonly EntityUid ExplodedNuke = explodedNuke;
+    public readonly EntityUid? OwningStation = owningStation;
 }
 
 /// <summary>
-///     Raised directed on the nuke when its disarm doafter is successful.
+///     Raised when the nuke is disarmed.
 ///     So the game knows not to end.
 /// </summary>
-public sealed class NukeDisarmSuccessEvent : EntityEventArgs
+public sealed class NukeDisarmSuccessEvent(EntityUid disarmedNuke) : EntityEventArgs
 {
-
+    public readonly EntityUid DisarmedNuke = disarmedNuke;
 }
 
+/// <summary>
+///     Raised when a nuke is removed.
+/// </summary>
+public sealed class NukeRemovedEvent(EntityUid removedNuke) : EntityEventArgs
+{
+    public readonly EntityUid RemovedNuke = removedNuke;
+}
