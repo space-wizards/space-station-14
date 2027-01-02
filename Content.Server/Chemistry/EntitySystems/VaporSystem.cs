@@ -39,8 +39,8 @@ namespace Content.Server.Chemistry.EntitySystems
             var solution = Comp<SolutionComponent>(entity).Solution;
             _reactive.DoEntityReaction(args.OtherEntity, solution, ReactionMethod.Touch);
 
-            // Check for collision with a impassable object (e.g. wall) and stop
-            if ((args.OtherFixture.CollisionLayer & (int)CollisionGroup.Impassable) != 0 && args.OtherFixture.Hard)
+            // Check for collision with a impassable object (e.g. wall) or high impassable object (e.g. airlock) and stop
+            if ((args.OtherFixture.CollisionLayer & ((int)CollisionGroup.Impassable | (int)CollisionGroup.HighImpassable)) != 0 && args.OtherFixture.Hard)
             {
                 QueueDel(entity);
             }

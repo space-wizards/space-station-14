@@ -113,3 +113,7 @@
   license: "CC0-1.0"
   source: https://freesound.org/people/Crinkem/sounds/492027/
 
+- files: ["nuketoy.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Taken from /tg/station, modified by Carrionamita"
+  source: "https://github.com/tgstation/tgstation/commit/bd586cb15675009706045b44a2fc0b88fc32def1"
