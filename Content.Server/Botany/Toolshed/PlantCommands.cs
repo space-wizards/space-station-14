@@ -161,21 +161,27 @@ public sealed partial class PlantCommand : ToolshedCommand
 
         var table = _prototypeManager.Index(tableId);
         var mutation = table.Mutations.FirstOrDefault(candidate =>
-            string.Equals(candidate.Name, mutationName, StringComparison.OrdinalIgnoreCase));
+            string.Equals(GetMutationName(candidate, _prototypeManager), mutationName, StringComparison.OrdinalIgnoreCase));
 
         // This shouldn't ever happen because the parser *should* catch it
         if (mutation == null)
             return null;
 
+        var resolved = PlantMutationSystem.ResolveMutation(mutation.Mutation, plant, _prototypeManager);
         _mutationSystem ??= GetSys<PlantMutationSystem>();
-        if (!_mutationSystem.TryAddMutation((input, plant), mutation))
+        if (!_mutationSystem.TryAddMutation((input, plant), resolved))
         {
             ctx.ReportError(new PlantCommandError(
-                $"Mutation '{mutation.Name}' is already present on entity {input}."));
+                $"Mutation '{resolved.Name}' could not be applied to entity {input}."));
             return null;
         }
 
         return input;
+    }
+
+    private static string GetMutationName(RandomPlantMutationEntry entry, IPrototypeManager prototypes)
+    {
+        return entry.Mutation.Name ?? prototypes.Index(entry.Mutation.Prototype).Name;
     }
 
     private Entity<PlantComponent>? SpawnPlant(
@@ -353,7 +359,7 @@ public sealed partial class PlantCommand : ToolshedCommand
             var foundMutation = _prototypeManager.Index(table)
                                                  .Mutations
                                                  .Any(mutation => string.Equals(
-                                                     mutation.Name,
+                                                     GetMutationName(mutation, _prototypeManager),
                                                      name,
                                                      StringComparison.OrdinalIgnoreCase)
                                                  );
@@ -378,7 +384,7 @@ public sealed partial class PlantCommand : ToolshedCommand
                 );
             }
             var options = _prototypeManager.Index(tableId)
-                                           .Mutations.Select(mutation => mutation.Name)
+                                           .Mutations.Select(mutation => GetMutationName(mutation, _prototypeManager))
                                            .Distinct(StringComparer.OrdinalIgnoreCase)
                                            .OrderBy(name => name)
                                            .Select(name => new CompletionOption(
