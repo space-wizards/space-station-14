@@ -22,3 +22,10 @@ repos:
   - id: trailing-whitespace # Cleans up newlines and spaces
     args: [--markdown-linebreak-ext=md] # Ensures double space breaks don't get clobbered
   - id: fix-byte-order-marker # Ensures no BOMs
+
+- repo: https://github.com/oxipng/oxipng
+  rev: v10.2.1
+  hooks:
+  - id: oxipng
+    args: ["-o", "max"]
+    types: [png]
