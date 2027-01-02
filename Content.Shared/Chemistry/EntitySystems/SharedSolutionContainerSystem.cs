@@ -447,6 +447,10 @@ public abstract partial class SharedSolutionContainerSystem : EntitySystem
         var solution = comp.Solution;
 
         var splitSol = solution.SplitSolution(quantity);
+
+        if (splitSol.Volume == FixedPoint2.Zero)
+            return splitSol;
+
         UpdateChemicals(soln);
         return splitSol;
     }
@@ -456,8 +460,13 @@ public abstract partial class SharedSolutionContainerSystem : EntitySystem
         var (uid, comp) = soln;
         var solution = comp.Solution;
 
+        var oldVolume = solution.Volume;
         var splitSol = solution.SplitSolution(quantity / stackCount);
         solution.SplitSolution(quantity - splitSol.Volume);
+
+        if (solution.Volume == oldVolume)
+            return splitSol;
+
         UpdateChemicals(soln);
         return splitSol;
     }
@@ -469,6 +478,10 @@ public abstract partial class SharedSolutionContainerSystem : EntitySystem
     {
         var (uid, comp) = soln;
         var solution = comp.Solution;
+
+        // Checked up front as splitting removes and re-adds the excluded reagents, which can reorder them.
+        if (quantity <= FixedPoint2.Zero || solution.Volume == FixedPoint2.Zero)
+            return new Solution();
 
         var splitSol = solution.SplitSolutionWithout(quantity, reagents);
         UpdateChemicals(soln);
