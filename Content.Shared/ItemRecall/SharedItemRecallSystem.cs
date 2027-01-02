@@ -6,7 +6,6 @@ using Content.Shared.IdentityManagement;
 using Content.Shared.Popups;
 using Content.Shared.Projectiles;
 using Robust.Shared.GameStates;
-using Robust.Shared.Player;
 
 namespace Content.Shared.ItemRecall;
 
@@ -15,7 +14,6 @@ namespace Content.Shared.ItemRecall;
 /// </summary>
 public abstract partial class SharedItemRecallSystem : EntitySystem
 {
-    [Dependency] private ISharedPlayerManager _player = default!;
     [Dependency] private SharedPvsOverrideSystem _pvs = default!;
     [Dependency] private SharedActionsSystem _actions = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
@@ -27,10 +25,24 @@ public abstract partial class SharedItemRecallSystem : EntitySystem
     {
         base.Initialize();
 
+        SubscribeLocalEvent<ItemRecallComponent, ComponentStartup>(OnStartup);
+        SubscribeLocalEvent<ItemRecallComponent, ComponentShutdown>(OnShutdown);
         SubscribeLocalEvent<ItemRecallComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<ItemRecallComponent, OnItemRecallActionEvent>(OnItemRecallActionUse);
 
         SubscribeLocalEvent<RecallMarkerComponent, ComponentShutdown>(OnRecallMarkerShutdown);
+    }
+
+    private void OnStartup(Entity<ItemRecallComponent> ent, ref ComponentStartup args)
+    {
+        if (ent.Comp.MarkedEntity is { } marked)
+            _pvs.AddEntityOverride(marked, ent.Owner);
+    }
+
+    private void OnShutdown(Entity<ItemRecallComponent> ent, ref ComponentShutdown args)
+    {
+        if (ent.Comp.MarkedEntity is { } marked)
+            _pvs.RemoveEntityOverride(marked, ent.Owner);
     }
 
     private void OnMapInit(Entity<ItemRecallComponent> ent, ref MapInitEvent args)
@@ -101,10 +113,10 @@ public abstract partial class SharedItemRecallSystem : EntitySystem
         if (_actions.GetAction(ent.Owner) is not {} action)
             return;
 
-        if (action.Comp.AttachedEntity is not {} user)
+        if (action.Comp.AttachedEntity == null)
             return;
 
-        AddToPvsOverride(item, user);
+        _pvs.AddEntityOverride(item, ent.Owner);
 
         ent.Comp.MarkedEntity = item;
         Dirty(ent);
@@ -126,14 +138,13 @@ public abstract partial class SharedItemRecallSystem : EntitySystem
 
         if (TryComp<ItemRecallComponent>(action, out var itemRecall))
         {
+            _pvs.RemoveEntityOverride(item, action.Owner);
+
             // For some reason client thinks the station grid owns the action on client and this doesn't work.
             // I don't have the heart to move this code to server because of this small thing.
             // This line will only do something once that is fixed.
             if (action.Comp.AttachedEntity is { } user)
-            {
                 _popups.PopupEntity(Loc.GetString("item-recall-item-unmark", ("item", item)), user, user, PopupType.MediumCaution);
-                RemoveFromPvsOverride(item, user);
-            }
 
             itemRecall.MarkedEntity = null;
             UpdateActionAppearance((action, action, itemRecall));
@@ -163,21 +174,5 @@ public abstract partial class SharedItemRecallSystem : EntitySystem
                 _metaData.SetEntityDescription(action, desc);
             _actions.SetEntityIcon((action, action), null);
         }
-    }
-
-    private void AddToPvsOverride(EntityUid uid, EntityUid user)
-    {
-        if (!_player.TryGetSessionByEntity(user, out var mindSession))
-            return;
-
-        _pvs.AddSessionOverride(uid, mindSession);
-    }
-
-    private void RemoveFromPvsOverride(EntityUid uid, EntityUid user)
-    {
-        if (!_player.TryGetSessionByEntity(user, out var mindSession))
-            return;
-
-        _pvs.RemoveSessionOverride(uid, mindSession);
     }
 }

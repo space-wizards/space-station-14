@@ -559,9 +559,6 @@ public sealed partial class HolopadSystem : SharedHolopadSystem
             entity.Comp.User = user.Value;
         }
 
-        // Add the new user to PVS and sync their appearance with any
-        // holopads connected to the one they are using
-        _pvs.AddGlobalOverride(user.Value);
         SyncHolopadHologramAppearanceWithTarget(entity, userEnt);
     }
 
@@ -579,9 +576,9 @@ public sealed partial class HolopadSystem : SharedHolopadSystem
             user.Value.Comp.LifeStage >= ComponentLifeStage.Stopping)
             return;
 
-        _pvs.RemoveGlobalOverride(user.Value);
         RemComp<HolopadUserComponent>(user.Value);
     }
+
     private void SyncHolopadHologramAppearanceWithTarget(Entity<HolopadComponent> entity, Entity<HolopadUserComponent>? user)
     {
         foreach (var linkedHolopad in GetLinkedHolopads(entity))
@@ -589,11 +586,23 @@ public sealed partial class HolopadSystem : SharedHolopadSystem
             if (!TryComp<HolopadHologramComponent>(linkedHolopad.Comp.Hologram, out var holopadHologram))
                 continue;
 
-            if (user is null)
-                _appearance.SetData(linkedHolopad.Comp.Hologram.Value, TypingIndicatorVisuals.State, false);
+            var hologramUid = linkedHolopad.Comp.Hologram.Value;
 
-            holopadHologram.LinkedEntity = user;
-            Dirty(linkedHolopad.Comp.Hologram.Value, holopadHologram);
+            if (user is null)
+                _appearance.SetData(hologramUid, TypingIndicatorVisuals.State, false);
+
+            var newLinked = user?.Owner;
+            if (holopadHologram.LinkedEntity == newLinked)
+                continue;
+
+            if (holopadHologram.LinkedEntity is { } oldLinked)
+                _pvs.RemoveEntityOverride(oldLinked, hologramUid);
+
+            if (newLinked is { } linked)
+                _pvs.AddEntityOverride(linked, hologramUid);
+
+            holopadHologram.LinkedEntity = newLinked;
+            Dirty(hologramUid, holopadHologram);
         }
     }
 

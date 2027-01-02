@@ -8,6 +8,7 @@ using Content.Shared.Power;
 using Content.Shared.Power.EntitySystems;
 using Content.Shared.Verbs;
 using Robust.Shared.Audio.Systems;
+using Robust.Shared.GameStates;
 using Robust.Shared.Timing;
 
 namespace Content.Shared.Anomaly;
@@ -24,12 +25,15 @@ public sealed partial class AnomalySynchronizerSystem : EntitySystem
     [Dependency] private DeviceLinkSystem _deviceLink = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedPowerReceiverSystem _power = default!;
+    [Dependency] private SharedPvsOverrideSystem _pvsOverride = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
 
     public override void Initialize()
     {
         base.Initialize();
 
+        SubscribeLocalEvent<AnomalySynchronizerComponent, ComponentStartup>(OnStartup);
+        SubscribeLocalEvent<AnomalySynchronizerComponent, ComponentShutdown>(OnShutdown);
         SubscribeLocalEvent<AnomalySynchronizerComponent, InteractHandEvent>(OnInteractHand);
         SubscribeLocalEvent<AnomalySynchronizerComponent, PowerChangedEvent>(OnPowerChanged);
         SubscribeLocalEvent<AnomalySynchronizerComponent, ExaminedEvent>(OnExamined);
@@ -38,6 +42,18 @@ public sealed partial class AnomalySynchronizerSystem : EntitySystem
         SubscribeLocalEvent<AnomalyPulseEvent>(OnAnomalyPulse);
         SubscribeLocalEvent<AnomalySeverityChangedEvent>(OnAnomalySeverityChanged);
         SubscribeLocalEvent<AnomalyStabilityChangedEvent>(OnAnomalyStabilityChanged);
+    }
+
+    private void OnStartup(Entity<AnomalySynchronizerComponent> ent, ref ComponentStartup args)
+    {
+        if (ent.Comp.ConnectedAnomaly is { } anomaly)
+            _pvsOverride.AddEntityOverride(anomaly, ent.Owner);
+    }
+
+    private void OnShutdown(Entity<AnomalySynchronizerComponent> ent, ref ComponentShutdown args)
+    {
+        if (ent.Comp.ConnectedAnomaly is { } anomaly)
+            _pvsOverride.RemoveEntityOverride(anomaly, ent.Owner);
     }
 
     public override void Update(float frameTime)
@@ -159,7 +175,11 @@ public sealed partial class AnomalySynchronizerSystem : EntitySystem
         if (ent.Comp.ConnectedAnomaly == anomaly)
             return;
 
+        if (ent.Comp.ConnectedAnomaly is { } oldAnomaly)
+            _pvsOverride.RemoveEntityOverride(oldAnomaly, ent.Owner);
+
         ent.Comp.ConnectedAnomaly = anomaly;
+        _pvsOverride.AddEntityOverride(anomaly, ent.Owner);
         Dirty(ent);
         //move the anomaly to the center of the synchronizer, for aesthetics.
         var targetXform = _transform.GetWorldPosition(ent);
@@ -187,6 +207,7 @@ public sealed partial class AnomalySynchronizerSystem : EntitySystem
         _popup.PopupEntity(Loc.GetString("anomaly-sync-disconnected"), ent, PopupType.Large);
         _audio.PlayPredicted(ent.Comp.DisconnectedSound, ent, user);
 
+        _pvsOverride.RemoveEntityOverride(ent.Comp.ConnectedAnomaly.Value, ent.Owner);
         ent.Comp.ConnectedAnomaly = null;
         Dirty(ent);
     }

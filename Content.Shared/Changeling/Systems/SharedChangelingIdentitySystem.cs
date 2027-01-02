@@ -3,6 +3,7 @@ using System.Linq;
 using Content.Shared.Changeling.Components;
 using Content.Shared.Cloning;
 using Content.Shared.Mind;
+using Content.Shared.Mind.Components;
 using Content.Shared.Mobs;
 using Content.Shared.Roles.Jobs;
 using Robust.Shared.GameStates;
@@ -31,8 +32,8 @@ public abstract partial class SharedChangelingIdentitySystem : EntitySystem
 
         SubscribeLocalEvent<ChangelingIdentityComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<ChangelingIdentityComponent, ComponentShutdown>(OnShutdown);
-        SubscribeLocalEvent<ChangelingIdentityComponent, PlayerAttachedEvent>(OnPlayerAttached);
-        SubscribeLocalEvent<ChangelingIdentityComponent, PlayerDetachedEvent>(OnPlayerDetached);
+        SubscribeLocalEvent<ChangelingIdentityComponent, MindAddedMessage>(OnMindAdded);
+        SubscribeLocalEvent<ChangelingIdentityComponent, MindRemovedMessage>(OnMindRemoved);
         SubscribeLocalEvent<ChangelingIdentityComponent, ChangelingDevouredEvent>(OnDevouredEntity);
         SubscribeLocalEvent<ChangelingStoredIdentityComponent, ComponentRemove>(OnStoredRemove);
 
@@ -53,14 +54,22 @@ public abstract partial class SharedChangelingIdentitySystem : EntitySystem
         }
     }
 
-    private void OnPlayerAttached(Entity<ChangelingIdentityComponent> ent, ref PlayerAttachedEvent args)
+    private void OnMindAdded(Entity<ChangelingIdentityComponent> ent, ref MindAddedMessage args)
     {
-        HandOverPvsOverride(ent, args.Player);
+        foreach (var identity in ent.Comp.ConsumedIdentities)
+        {
+            if (identity.Identity is { } id)
+                _pvsOverrideSystem.AddEntityOverride(id, args.Mind);
+        }
     }
 
-    private void OnPlayerDetached(Entity<ChangelingIdentityComponent> ent, ref PlayerDetachedEvent args)
+    private void OnMindRemoved(Entity<ChangelingIdentityComponent> ent, ref MindRemovedMessage args)
     {
-        CleanupPvsOverride(ent, args.Player);
+        foreach (var identity in ent.Comp.ConsumedIdentities)
+        {
+            if (identity.Identity is { } id)
+                _pvsOverrideSystem.RemoveEntityOverride(id, args.Mind);
+        }
     }
 
     private void OnMapInit(Entity<ChangelingIdentityComponent> ent, ref MapInitEvent args)
@@ -76,8 +85,14 @@ public abstract partial class SharedChangelingIdentitySystem : EntitySystem
 
     private void OnShutdown(Entity<ChangelingIdentityComponent> ent, ref ComponentShutdown args)
     {
-        if (TryComp<ActorComponent>(ent, out var actor))
-            CleanupPvsOverride(ent, actor.PlayerSession);
+        if (_mind.TryGetMind(ent.Owner, out var mindId, out _))
+        {
+            foreach (var identity in ent.Comp.ConsumedIdentities)
+            {
+                if (identity.Identity is { } id)
+                    _pvsOverrideSystem.RemoveEntityOverride(id, mindId);
+            }
+        }
 
         CleanupChangelingNullspaceIdentities(ent);
         CleanupDevouredReferences(ent);
@@ -232,8 +247,8 @@ public abstract partial class SharedChangelingIdentitySystem : EntitySystem
         var ev = new ChangelingGainedOrUpdatedIdentityEvent(ent, newIdentity, isNew);
         RaiseLocalEvent(ent, ref ev, true); // Broadcast it to allow the mind tracker to update.
 
-        if (clone != null)
-            HandlePvsOverride(ent, clone.Value);
+        if (clone != null && _mind.TryGetMind(ent.Owner, out var mindId, out _))
+            _pvsOverrideSystem.AddEntityOverride(clone.Value, mindId);
         Dirty(ent);
 
         return clone;
@@ -313,51 +328,6 @@ public abstract partial class SharedChangelingIdentitySystem : EntitySystem
         if (toDrop.Count > 0)
         {
             Dirty(ent);
-        }
-    }
-
-    /// <summary>
-    /// Simple helper to add a PVS override to a nullspace identity.
-    /// </summary>
-    /// <param name="uid">The actor that should get the override.</param>
-    /// <param name="identity">The identity stored in nullspace.</param>
-    private void HandlePvsOverride(EntityUid uid, EntityUid identity)
-    {
-        if (!TryComp<ActorComponent>(uid, out var actor))
-            return;
-
-        _pvsOverrideSystem.AddSessionOverride(identity, actor.PlayerSession);
-    }
-
-    /// <summary>
-    /// Cleanup all PVS overrides for the owner of the ChangelingIdentity
-    /// </summary>
-    /// <param name="ent">The changeling storing the identities.</param>
-    /// <param name="session">The session you wish to remove the overrides from.</param>
-    private void CleanupPvsOverride(Entity<ChangelingIdentityComponent> ent, ICommonSession session)
-    {
-        foreach (var identity in ent.Comp.ConsumedIdentities)
-        {
-            if (identity.Identity == null)
-                continue;
-
-            _pvsOverrideSystem.RemoveSessionOverride(identity.Identity.Value, session);
-        }
-    }
-
-    /// <summary>
-    /// Inform another session of the entities stored for transformation.
-    /// </summary>
-    /// <param name="ent">The changeling storing the identities.</param>
-    /// <param name="session">The session you wish to inform.</param>
-    public void HandOverPvsOverride(Entity<ChangelingIdentityComponent> ent, ICommonSession session)
-    {
-        foreach (var identity in ent.Comp.ConsumedIdentities)
-        {
-            if (identity.Identity == null)
-                continue;
-
-            _pvsOverrideSystem.AddSessionOverride(identity.Identity.Value, session);
         }
     }
 
