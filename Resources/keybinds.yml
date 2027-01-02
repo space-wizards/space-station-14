@@ -299,6 +299,9 @@ binds:
 - function: FlipObject
   type: State
   key: F
+- function: ToggleOpenStorage
+  type: State
+  key: N
 - function: TextCursorLeft
   type: State
   key: Left
