@@ -47,9 +47,11 @@ public static class StyleClass
 
     public const string BackgroundPanel = "BackgroundPanel"; // replaces `AngleRect`
     public const string BackgroundPanelDark = "BackgroundPanelDark"; // replaces `Inset`
+    public const string BackgroundPanelDeep = "BackgroundPanelDeep";
     public const string BackgroundPanelOpenLeft = "BackgroundPanelOpenLeft"; // replaces `BackgroundOpenLeft`
     public const string BackgroundPanelOpenRight = "BackgroundPanelOpenRight"; // replaces `BackgroundOpenRight`
 
+    public const string Panel = "Panel";
     public const string PanelDark = "PanelDark";
     public const string PanelDeep = "PanelDeep";
     public const string PanelLight = "PanelLight";

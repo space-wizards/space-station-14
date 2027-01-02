@@ -21,7 +21,7 @@ public abstract partial class SharedCardboardBoxSystem : EntitySystem
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedEntityStorageSystem _storage = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
-    [Dependency] private SharedStealthSystem _stealth = default!;
+    [Dependency] private StealthSystem _stealth = default!;
     [Dependency] private VehicleSystem _vehicle = default!;
 
     [SubscribeLocalEvent]
@@ -80,8 +80,8 @@ public abstract partial class SharedCardboardBoxSystem : EntitySystem
         if (!TryComp<StealthComponent>(ent, out var stealth))
             return;
 
-        _stealth.SetVisibility(ent, stealth.MaxVisibility, stealth);
         _stealth.SetEnabled(ent, true, stealth);
+        _stealth.SetVisibility(ent, stealth.Data.MaxVisibility);
     }
 
     [SubscribeLocalEvent]

@@ -15,7 +15,7 @@
     Sensivity: 1
   #Hard
     Fast: 0.5
-    Strenght: 0.5
+    Strength: 0.5
     Inconstancy: 0.5
     InconstancyParticle: 0.5
     FullUnknown: 0.5
@@ -62,7 +62,7 @@
   description: anomaly-behavior-delayed-force
   pulseFrequencyModifier: 2
   pulsePowerModifier: 2
-  
+
 - type: anomalyBehavior
   id: Rapid
   earnPointModifier: 1.15
@@ -76,8 +76,9 @@
   description: anomaly-behavior-secret
   components:
   - type: SecretDataAnomaly
-    randomStartSecretMin: 2
-    randomStartSecretMax: 3
+    randomStartSecret:
+      min: 2
+      max: 3
 
 - type: anomalyBehavior
   id: Reflect
@@ -95,7 +96,7 @@
   earnPointModifier: 0.8
   particleSensivity: 0.5
   description: anomaly-behavior-nonsensivity
-  
+
 - type: anomalyBehavior
   id: Sensivity
   earnPointModifier: 1.2
@@ -111,10 +112,10 @@
   description: anomaly-behavior-fast
 
 - type: anomalyBehavior
-  id: Strenght
+  id: Strength
   pulsePowerModifier: 1.5
   earnPointModifier: 1.4
-  description: anomaly-behavior-strenght
+  description: anomaly-behavior-strength
 
 - type: anomalyBehavior
   id: Inconstancy
@@ -152,8 +153,9 @@
   description: anomaly-behavior-secret
   components:
   - type: SecretDataAnomaly
-    randomStartSecretMin: 4
-    randomStartSecretMax: 6
+    randomStartSecret:
+      min: 4
+      max: 6
 
 - type: anomalyBehavior
   id: Invisibility
@@ -161,10 +163,10 @@
   description: anomaly-behavior-invisibility
   components:
   - type: Stealth
-    maxVisibility: 1.2
-  - type: StealthOnMove
-    passiveVisibilityRate: -0.37
-    movementVisibilityRate: 0.20
+    data:
+      maxVisibility: 1.2
+      passiveVisibilityRate: -0.37
+      movementVisibilityRate: 0.20
 
 # Complex Effects
 
@@ -180,8 +182,9 @@
     rangeMax: 1
     effect: PuddleSparkle
   - type: SecretDataAnomaly
-    randomStartSecretMin: 3
-    randomStartSecretMax: 5
+    randomStartSecret:
+      min: 3
+      max: 5
 
 - type: anomalyBehavior
   id: FastUnknown
@@ -190,8 +193,9 @@
   description: anomaly-behavior-fast
   components:
   - type: SecretDataAnomaly
-    randomStartSecretMin: 3
-    randomStartSecretMax: 5
+    randomStartSecret:
+      min: 3
+      max: 5
 
 - type: anomalyBehavior
   id: InconstancyParticleUnknown
@@ -202,8 +206,9 @@
     shuffleOnParticleHit: true
     prob: 0.5
   - type: SecretDataAnomaly
-    randomStartSecretMin: 3
-    randomStartSecretMax: 5
+    randomStartSecret:
+      min: 3
+      max: 5
 
 - type: anomalyBehavior
   id: InvisibilityJumping
@@ -217,7 +222,24 @@
     rangeMax: 1
     effect: PuddleSparkle
   - type: Stealth
-    maxVisibility: 1.2
-  - type: StealthOnMove
-    passiveVisibilityRate: -0.37
-    movementVisibilityRate: 0.20
+    data:
+      maxVisibility: 1.2
+      passiveVisibilityRate: -0.37
+      movementVisibilityRate: 0.20
+
+- type: anomalyBehavior
+  id: CriticalInstability
+  earnPointModifier: 0.1 # we want to draw attention!!
+  description: anomaly-behavior-critical-instability
+  components:
+  - type: ShuffleParticlesAnomaly
+    shuffleOnAdd: true
+    prob: 1
+  - type: AnomalyCriticalInstability
+    announcementText: anomaly-behavior-critical-instability-announcement
+  - type: SecretDataAnomaly
+    secret:
+    - ParticleTransformation
+    - ParticleContainment
+    - ParticleUnstable
+    - ParticleDanger

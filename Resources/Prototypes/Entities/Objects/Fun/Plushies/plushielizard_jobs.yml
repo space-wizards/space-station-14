@@ -235,12 +235,22 @@
   - type: EmitSoundOnUse
     sound:
       collection: BikeHorn
+  - type: EmitSoundOnLand
+    sound:
+      collection: BikeHorn
   - type: EmitSoundOnActivate
     sound:
       collection: BikeHorn
   - type: EmitSoundOnTrigger
     sound:
       collection: BikeHorn
+  - type: Edible
+    useSound:
+      collection: BikeHorn
+  - type: MeleeWeapon
+    soundHit:
+      collection: BikeHorn
+
   - type: Item
     sprite: Objects/Fun/plushielizard_jobs/clown.rsi
   - type: Clothing
@@ -796,3 +806,9 @@
   components:
   - type: Sprite
     sprite: Objects/Fun/plushielizard_jobs/multiweh.rsi
+  - type: Clothing
+    clothingVisuals:
+      head:
+      - state: equipped-HELMET
+        sprite: Objects/Fun/Plushies/lizard.rsi
+        offset: "0, 0.03"

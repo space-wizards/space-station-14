@@ -20,7 +20,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: FerrochromicAcid
-        Quantity: 75 #we don't want the map to become pools of blood
+        Quantity: 150 #we don't want the map to become pools of blood
     bloodlossDamage:
       types:
         Bloodloss:

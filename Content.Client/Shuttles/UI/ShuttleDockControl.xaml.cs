@@ -129,11 +129,11 @@ public sealed partial class ShuttleDockControl : BaseShuttleControl
 
         if (viewedDockPos != null)
         {
-            viewedDockPos = viewedDockPos.Value + _angle.Value.RotateVec(new Vector2(0f,-0.6f) * MinimapScale);
+            viewedDockPos = viewedDockPos.Value + _angle.Value.RotateVec(new Vector2(0f, -0.6f) * MinimapScale);
         }
 
         var canDockChange = _timing.CurTime > _nextDockChange;
-        var lineOffset = (float) _timing.RealTime.TotalSeconds * 30f;
+        var lineOffset = (float)_timing.RealTime.TotalSeconds * 30f;
 
         foreach (var grid in _grids)
         {
@@ -190,7 +190,7 @@ public sealed partial class ShuttleDockControl : BaseShuttleControl
 
                 var collisionCenter = verts[0] + verts[1] + verts[3] + verts[5];
 
-                var otherDockConnection = Color.ToSrgb(Color.Pink);
+                var otherDockConnection = Color.Pink;
                 handle.DrawPrimitives(DrawPrimitiveTopology.TriangleFan, verts, otherDockConnection.WithAlpha(0.2f));
                 handle.DrawPrimitives(DrawPrimitiveTopology.LineList, verts, otherDockConnection);
 
@@ -216,11 +216,11 @@ public sealed partial class ShuttleDockControl : BaseShuttleControl
 
                 if (HighlightedDock == dock.Entity)
                 {
-                    otherDockColor = Color.ToSrgb(dock.HighlightedColor);
+                    otherDockColor = dock.HighlightedColor;
                 }
                 else
                 {
-                    otherDockColor = Color.ToSrgb(dock.Color);
+                    otherDockColor = dock.Color;
                 }
 
                 /*
@@ -343,12 +343,12 @@ public sealed partial class ShuttleDockControl : BaseShuttleControl
 
         foreach (var btn in _dockButtons.Values)
         {
-            btn.Dispose();
+            btn.Orphan();
         }
 
         foreach (var container in _dockContainers.Values)
         {
-            container.Dispose();
+            container.Orphan();
         }
 
         _dockButtons.Clear();

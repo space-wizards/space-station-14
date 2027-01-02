@@ -24,10 +24,10 @@ public sealed partial class BlindableComponent : Component
     [ViewVariables(VVAccess.ReadWrite), DataField("EyeDamage"), AutoNetworkedField]
     public int EyeDamage = 0;
 
-    [ViewVariables(VVAccess.ReadOnly), DataField]
+    [ViewVariables(VVAccess.ReadOnly), DataField, AutoNetworkedField]
     public int MaxDamage = 9;
 
-    [ViewVariables(VVAccess.ReadOnly), DataField]
+    [ViewVariables(VVAccess.ReadOnly), DataField, AutoNetworkedField]
     public int MinDamage = 0;
 
     /// <description>

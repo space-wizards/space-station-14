@@ -14,7 +14,7 @@ reagent-name-bicaridine = bicaridine
 reagent-desc-bicaridine = An analgesic which is highly effective at treating brute damage. It's useful for stabilizing people who have been severely beaten, as well as treating less life-threatening injuries.
 
 reagent-name-cryoxadone = cryoxadone
-reagent-desc-cryoxadone = Required for the proper function of cryogenics. Heals all standard types of damage, but only works in temperatures under 213K. It can treat and rejuvenate plants when applied in small doses.
+reagent-desc-cryoxadone = Required for the proper function of cryogenics. Heals all standard types of damage but only works when the body temperature is low enough. It can treat and rejuvenate plants when applied in small doses.
 
 reagent-name-doxarubixadone = doxarubixadone
 reagent-desc-doxarubixadone = A cryogenics chemical. Heals cellular damage caused by dangerous gasses and chemicals.
@@ -90,6 +90,12 @@ reagent-desc-lipozine = A chemical that accelerates metabolism, causing the user
 reagent-name-omnizine = omnizine
 reagent-desc-omnizine = A soothing milky liquid with an iridescent gleam. A well known conspiracy theory says that its origins remain a mystery because revealing the secrets of its production would render most commercial pharmaceuticals obsolete.
 
+reagent-name-apotheosotic-enzymes = apotheosotic enzymes
+reagent-desc-apotheosotic-enzymes = An abrasive sickly-white extract, though it can shut any wound, it's indiscriminate in what it "fixes" attacking even the genetic coding of the body.
+
+reagent-name-apotheosotic-extract = apotheosotic extract
+reagent-desc-apotheosotic-extract = A clumpy powder synthesized from apotheosotic enzymes, highly useful in manufacturing advanced medicines.
+
 reagent-name-ultravasculine = ultravasculine
 reagent-desc-ultravasculine = A complicated anti-toxin solution that quickly flushes out toxin while causing minor stress on the body. Reacts with histamine, duplicating itself while flushing it out. Overdose causes extreme pain.
 
@@ -125,7 +131,7 @@ reagent-name-bruizine = bruizine
 reagent-desc-bruizine = Originally developed as a cough medicine, it turns out this chemical is wildly effective at treating blunt force trauma.
 
 reagent-name-holywater = holy water
-reagent-desc-holywater = The cleanest and purest of waters straight from the hands of god, is known to magically heal wounds.
+reagent-desc-holywater = Water that has been blessed and purified by divine power. Able to cleanse the body, heal minor injuries, and harm unholy creatures.
 
 reagent-name-pyrazine = pyrazine
 reagent-name-pyrazine-dermaline = pyrazine & dermaline
@@ -157,3 +163,6 @@ reagent-desc-haloperidol = Removes most stimulating and hallucinogenic drugs. Re
 
 reagent-name-heparin = heparin
 reagent-desc-heparin = Commonly used as an anticoagulant medication. Causes blood to have difficulty forming clots. Can cause internal bleeding when overdosed.
+
+reagent-name-ignisol = ignisol
+reagent-desc-ignisol = A volatile medicinal extract that treats frostbite by rapidly raising body temperature. Highly flammable and can cause overheating when overdosed.

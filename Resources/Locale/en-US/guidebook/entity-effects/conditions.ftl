@@ -59,13 +59,13 @@ entity-condition-guidebook-solution-temperature =
     }
 
 entity-condition-guidebook-body-temperature =
-    the body's temperature is { $max ->
+    the body's temperature is [bold][color=white]{ $max ->
             [2147483648] at least {NATURALFIXED($min, 2)}k
             *[other] { $min ->
                         [0] at most {NATURALFIXED($max, 2)}k
                         *[other] between {NATURALFIXED($min, 2)}k and {NATURALFIXED($max, 2)}k
                      }
-    }
+    }[/color][/bold]
 
 entity-condition-guidebook-organ-type =
     the metabolizing organ { $shouldhave ->
@@ -95,3 +95,18 @@ entity-condition-guidebook-internals =
 
 entity-condition-guidebook-mouth-uncovered-condition =
     the mob has an uncovered mouth
+
+entity-condition-guidebook-bloodlevel =
+    { $max ->
+        [2147483648] the target has at least {NATURALFIXED($min, 2)}% total blood
+        *[other] { $min ->
+                    [0] the target has at most {NATURALFIXED($max, 2)}% total blood
+                    *[other] the target has between {NATURALFIXED($min, 2)}% and {NATURALFIXED($max, 2)}% total blood
+                 }
+    }
+
+entity-condition-guidebook-on-fire-condition =
+    the mob is { $inverted ->
+                    [true] not on fire
+                    *[false] on fire
+                   }

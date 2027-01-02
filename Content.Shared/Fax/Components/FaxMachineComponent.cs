@@ -1,4 +1,5 @@
 using Content.Shared.Containers.ItemSlots;
+using Content.Shared.DeviceNetwork;
 using Content.Shared.Paper;
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
@@ -26,7 +27,7 @@ public sealed partial class FaxMachineComponent : Component
     /// Device address of fax in network to which data will be send
     /// </summary>
     [DataField("destinationAddress")]
-    public string? DestinationFaxAddress { get; set; }
+    public DeviceAddress? DestinationFaxAddress { get; set; }
 
     /// <summary>
     /// Name of fax in network to which data will be send
@@ -75,7 +76,7 @@ public sealed partial class FaxMachineComponent : Component
     /// Known faxes in network by address with fax names
     /// </summary>
     [ViewVariables]
-    public Dictionary<string, string> KnownFaxes { get; } = new();
+    public Dictionary<DeviceAddress, string> KnownFaxes { get; } = new();
 
     /// <summary>
     /// Print queue of the incoming message
@@ -153,14 +154,14 @@ public sealed partial class FaxMachineComponent : Component
 [Serializable, NetSerializable]
 public sealed partial class FaxPrintout
 {
-    [DataField(required: true)]
-    public string Name { get; private set; } = default!;
+    [DataField]
+    public string? Name { get; private set; }
 
     [DataField]
     public string? Label { get; private set; }
 
-    [DataField(required: true)]
-    public string Content { get; private set; } = default!;
+    [DataField]
+    public string? Content { get; private set; }
 
     [DataField(required: true)]
     public EntProtoId PrototypeId { get; private set; } = default!;
@@ -181,7 +182,7 @@ public sealed partial class FaxPrintout
     {
     }
 
-    public FaxPrintout(string content, string name, string? label = null, string? prototypeId = null, string? stampState = null, List<StampDisplayInfo>? stampedBy = null, bool locked = false, string? senderFaxName = null)
+    public FaxPrintout(string? content, string? name, string? label = null, string? prototypeId = null, string? stampState = null, List<StampDisplayInfo>? stampedBy = null, bool locked = false, string? senderFaxName = null)
     {
         Content = content;
         Name = name;

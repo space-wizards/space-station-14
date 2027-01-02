@@ -126,7 +126,7 @@
   - type: DeviceNetwork
     deviceNetId: Wireless
     receiveFrequencyId: SmartLight
-  - type: WirelessNetworkConnection
+  - type: WirelessNetwork
     range: 200
   - type: DeviceLinkSink
     ports:
@@ -162,7 +162,7 @@
     hasLampOnSpawn: LightTube
   - type: AmbientOnPowered
   - type: AmbientSound
-    volume: -15
+    volume: -18
     range: 2
     sound:
       path: /Audio/Ambience/Objects/light_hum.ogg
@@ -261,7 +261,7 @@
   description: "An always powered light."
   components:
     - type: AmbientSound
-      volume: -15
+      volume: -18
       range: 2
       sound:
         path: /Audio/Ambience/Objects/light_hum.ogg
@@ -324,7 +324,7 @@
   - type: DeviceNetwork
     deviceNetId: Wireless
     receiveFrequencyId: SmartLight
-  - type: WirelessNetworkConnection
+  - type: WirelessNetwork
     range: 200
   - type: Appearance
   - type: PoweredLightVisuals

@@ -1,7 +1,7 @@
 {
     "version": 1,
     "license": "CC-BY-SA-3.0",
-    "copyright": "Originally from Paradise station, updated and edited for SS14 by MissKay1994 (github)",
+    "copyright": "Originally from Paradise station, updated and edited for SS14 by MissKay1994 (github), brain by JackTheDragon (github)",
     "size": {
         "x": 32,
         "y": 32
@@ -20,6 +20,9 @@
         },
         {
             "name": "eyeball-r"
+        },
+        {
+            "name": "eyeballs"
         },
         {
             "name": "heart-inhand-left",
@@ -54,6 +57,9 @@
             "name": "kidney-r"
         },
         {
+            "name": "kidneys"
+        },
+        {
             "name": "liver"
         },
         {
@@ -79,6 +85,9 @@
             "name": "lung-r"
         },
         {
+            "name": "lungs"
+        },
+        {
             "name": "stomach"
         },
         {
@@ -91,6 +100,15 @@
         },
         {
             "name": "tongue"
+        },
+        {
+            "name": "brain"
+        },
+        {
+            "name": "appendix"
+        },
+        {
+            "name": "ears"
         }
     ]
 }

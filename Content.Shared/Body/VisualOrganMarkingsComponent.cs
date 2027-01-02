@@ -29,27 +29,21 @@ public sealed partial class VisualOrganMarkingsComponent : Component
     /// <summary>
     /// Layers that are eligible for hiding based on e.g. clothing
     /// </summary>
-    [DataField, AutoNetworkedField]
-    public HashSet<Enum> HideableLayers = new();
+    [DataField, AutoNetworkedField, AlwaysPushInheritance]
+    public HashSet<HumanoidVisualLayers> HideableLayers = new();
 
     /// <summary>
-    /// A dictionary of layers to other layers that visually depend on them for hiding, e.g. SnoutCover depends on Snout
+    /// Hidden Layers
     /// </summary>
-    [DataField, AutoNetworkedField]
-    public Dictionary<Enum, HashSet<Enum>> DependentHidingLayers = new();
+    [DataField, AlwaysPushInheritance]
+    public HashSet<HumanoidVisualLayers> HiddenLayers = new();
 
     /// <summary>
     /// Optional displacement data for this organ to apply to markings.
     /// Only applies to markings which support displacement data.
     /// </summary>
     [DataField, AutoNetworkedField]
-    public Dictionary<HumanoidVisualLayers, DisplacementData> MarkingsDisplacement = new();
-
-    /// <summary>
-    /// Client only - the last markings applied by this component
-    /// </summary>
-    [ViewVariables]
-    public List<Marking> AppliedMarkings = new();
+    public Dictionary<HumanoidVisualLayers, ProtoId<DisplacementDataPrototype>> MarkingsDisplacement = new();
 }
 
 /// <summary>
@@ -59,7 +53,7 @@ public sealed partial class VisualOrganMarkingsComponent : Component
 [Serializable, NetSerializable]
 public partial record struct OrganMarkingData
 {
-    [DataField(required: true)]
+    [DataField(required: true), AlwaysPushInheritance]
     public HashSet<HumanoidVisualLayers> Layers = default!;
 
     /// <summary>

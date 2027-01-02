@@ -21,6 +21,7 @@
   parent: BaseItem
   components:
   - type: Organ
+  - type: Appearance
 
 - type: entity
   id: OrganBaseOrganic
@@ -37,6 +38,8 @@
       reagents:
       - ReagentId: UncookedAnimalProteins
         Quantity: 20
+  - type: StaticPrice
+    price: 50
   - type: Tag # I am nearing my limit of tolerance for TagComponent.
     tags:
     - Raw
@@ -89,7 +92,7 @@
       state: head
   - type: VisualOrganMarkings
     hideableLayers:
-    - enum.HumanoidVisualLayers.Hair
+    - Hair
     markingData:
       layers:
       - Head
@@ -331,8 +334,7 @@
     category: Eyes
   - type: Sprite
     layers:
-    - state: eyeball-l
-    - state: eyeball-r
+    - state: eyeballs
   - type: VisualOrgan
     layer: enum.HumanoidVisualLayers.Eyes
     data:
@@ -408,8 +410,7 @@
     - SolutionLungGas
   - type: Sprite
     layers:
-    - state: lung-l
-    - state: lung-r
+    - state: lungs
   - type: Item
     heldPrefix: lungs
 
@@ -509,8 +510,7 @@
     category: Kidneys
   - type: Sprite
     layers:
-      - state: kidney-l
-      - state: kidney-r
+      - state: kidneys
   - type: Item
     heldPrefix: kidneys
   - type: Metabolizer
