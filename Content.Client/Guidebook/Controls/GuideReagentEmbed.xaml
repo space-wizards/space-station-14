@@ -17,7 +17,6 @@
                         <GridContainer Name="RecipesDescriptionContainer"
                                       Margin="10 0 10 0"
                                       Columns="1"
-                                      HSeparationOverride="0"
                                       HorizontalAlignment="Stretch"
                                       HorizontalExpand="True"/>
                     </CollapsibleBody>
@@ -30,7 +29,18 @@
                         <GridContainer Name="SourcesDescriptionContainer"
                                        Margin="10 0 10 0"
                                        Columns="1"
-                                       HSeparationOverride="5"
+                                       HorizontalAlignment="Stretch"
+                                       HorizontalExpand="True"/>
+                    </CollapsibleBody>
+                </Collapsible>
+            </BoxContainer>
+            <BoxContainer Name="PrecursorContainer" HorizontalExpand="True">
+                <Collapsible HorizontalExpand="True">
+                    <CollapsibleHeading Title="{Loc 'guidebook-reagent-precursor-header'}"/>
+                    <CollapsibleBody>
+                        <GridContainer Name="PrecursorDescriptionContainer"
+                                       Margin="10 0 10 0"
+                                       Columns="1"
                                        HorizontalAlignment="Stretch"
                                        HorizontalExpand="True"/>
                     </CollapsibleBody>

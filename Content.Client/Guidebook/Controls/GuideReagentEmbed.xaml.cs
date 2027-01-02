@@ -125,6 +125,27 @@ public sealed partial class GuideReagentEmbed : BoxContainer, IDocumentTag, ISea
         }
         #endregion
 
+        #region Precursor
+        var precursors = _prototype.EnumeratePrototypes<ReactionPrototype>()
+            .Where(p => p.Reactants.ContainsKey(reagent.ID))
+            .OrderBy(p => p.Priority)
+            .ThenBy(p => p.Products.Count)
+            .ToList();
+
+        if (precursors.Any())
+        {
+            // foreach (var reactionPrototype in precursors)
+            // {
+            //     PrecursorDescriptionContainer.AddChild(new GuideReagentPrecursor(reactionPrototype, _prototype, _systemManager));
+            // }
+            PrecursorDescriptionContainer.AddChild(new GuideReagentPrecursor(precursors, _prototype, _systemManager));
+        }
+        else
+        {
+            PrecursorContainer.Visible = false;
+        }
+        #endregion
+
         #region Effects
         if (_chemistryGuideData.ReagentGuideRegistry.TryGetValue(reagent.ID, out var guideEntryRegistry) &&
             guideEntryRegistry.GuideEntries != null &&
