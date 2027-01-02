@@ -1,14 +1,14 @@
-using Content.Shared.Silicons.StationAi;
 using Content.Server.EUI;
 using Content.Server.Ghost;
 using Content.Server.Mind;
-using Robust.Shared.Audio.Systems;
-using Robust.Server.Player;
 using Content.Shared.Popups;
+using Content.Shared.Silicons.RestorationConsole;
+using Robust.Server.Player;
+using Robust.Shared.Audio.Systems;
 
-namespace Content.Server.Silicons.StationAi;
+namespace Content.Server.Silicons.RestorationConsole;
 
-public sealed partial class StationAiFixerConsoleSystem : SharedStationAiFixerConsoleSystem
+public sealed partial class SiliconRestorationConsoleSystem : SharedSiliconRestorationConsoleSystem
 {
     [Dependency] private EuiManager _eui = default!;
     [Dependency] private IPlayerManager _player = default!;
@@ -16,13 +16,13 @@ public sealed partial class StationAiFixerConsoleSystem : SharedStationAiFixerCo
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
 
-    protected override void FinalizeAction(Entity<StationAiFixerConsoleComponent> ent)
+    public override void FinalizeAction(Entity<Shared.Silicons.RestorationConsole.SiliconRestorationConsoleComponent> ent)
     {
         if (IsActionInProgress(ent) && ent.Comp.ActionTarget != null)
         {
             switch (ent.Comp.ActionType)
             {
-                case StationAiFixerConsoleAction.Repair:
+                case SiliconRestorationConsoleAction.Repair:
 
                     // Send message to disembodied player that they are being revived
                     if (_mind.TryGetMind(ent.Comp.ActionTarget.Value, out _, out var mind) &&
@@ -30,11 +30,11 @@ public sealed partial class StationAiFixerConsoleSystem : SharedStationAiFixerCo
                         _player.TryGetSessionById(mind.UserId, out var session))
                     {
                         _eui.OpenEui(new ReturnToBodyEui(mind, _mind, _player), session);
-                        _popup.PopupEntity(Loc.GetString("station-ai-fixer-console-repair-finished"), ent);
+                        _popup.PopupEntity(Loc.GetString("silicon-restoration-console-repair-finished"), ent);
                     }
                     else
                     {
-                        _popup.PopupEntity(Loc.GetString("station-ai-fixer-console-repair-successful"), ent);
+                        _popup.PopupEntity(Loc.GetString("silicon-restoration-console-repair-successful"), ent);
                     }
 
                     // TODO: make predicted once a user is not required
@@ -45,14 +45,24 @@ public sealed partial class StationAiFixerConsoleSystem : SharedStationAiFixerCo
 
                     break;
 
-                case StationAiFixerConsoleAction.Purge:
+                case SiliconRestorationConsoleAction.Purge:
 
-                    _popup.PopupEntity(Loc.GetString("station-ai-fixer-console-purge-successful"), ent);
+                    _popup.PopupEntity(Loc.GetString("silicon-restoration-console-purge-successful"), ent);
 
                     // TODO: make predicted once a user is not required
                     if (ent.Comp.PurgeFinishedSound != null)
                     {
                         _audio.PlayPvs(ent.Comp.PurgeFinishedSound, ent);
+                    }
+
+                    break;
+
+                case SiliconRestorationConsoleAction.LawReset:
+                    _popup.PopupEntity(Loc.GetString("silicon-restoration-console-law-reset-successful"), ent);
+
+                    if (ent.Comp.LawResetFinishedSound != null)
+                    {
+                        _audio.PlayPvs(ent.Comp.LawResetFinishedSound, ent);
                     }
 
                     break;

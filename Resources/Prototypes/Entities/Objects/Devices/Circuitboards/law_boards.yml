@@ -14,8 +14,15 @@
     - Lawsets
 
 - type: entity
-  id: NTDefaultCircuitBoard
+  abstract: true
   parent: BaseSiliconLawboard
+  id: BaseEmaggableSiliconLawboard
+  components:
+  - type: SiliconLawBoard
+
+- type: entity
+  id: NTDefaultCircuitBoard
+  parent: BaseEmaggableSiliconLawboard
   name: law board (NT Default)
   description: An electronics board containing the NT Default lawset.
   components:
@@ -24,7 +31,7 @@
 
 - type: entity
   id: CrewsimovCircuitBoard
-  parent: BaseSiliconLawboard
+  parent: BaseEmaggableSiliconLawboard
   name: law board (Crewsimov)
   description: An electronics board containing the Crewsimov lawset.
   components:
@@ -33,7 +40,7 @@
 
 - type: entity
   id: CorporateCircuitBoard
-  parent: BaseSiliconLawboard
+  parent: BaseEmaggableSiliconLawboard
   name: law board (Corporate)
   description: An electronics board containing the Corporate lawset.
   components:
@@ -42,7 +49,7 @@
 
 - type: entity
   id: CommandmentCircuitBoard
-  parent: BaseSiliconLawboard
+  parent: BaseEmaggableSiliconLawboard
   name: law board (Ten Commandments)
   description: An electronics board containing the Ten Commandments lawset.
   components:
@@ -51,7 +58,7 @@
 
 - type: entity
   id: PaladinCircuitBoard
-  parent: BaseSiliconLawboard
+  parent: BaseEmaggableSiliconLawboard
   name: law board (Paladin)
   description: An electronics board containing the Paladin lawset.
   components:
@@ -60,7 +67,7 @@
 
 - type: entity
   id: LiveLetLiveCircuitBoard
-  parent: BaseSiliconLawboard
+  parent: BaseEmaggableSiliconLawboard
   name: law board (Live and Let Live)
   description: An electronics board containing the Live and Let Live lawset.
   components:
@@ -69,7 +76,7 @@
 
 - type: entity
   id: StationEfficiencyCircuitBoard
-  parent: BaseSiliconLawboard
+  parent: BaseEmaggableSiliconLawboard
   name: law board (Station Efficiency)
   description: An electronics board containing the Station Efficiency lawset.
   components:
@@ -78,7 +85,7 @@
 
 - type: entity
   id: RobocopCircuitBoard
-  parent: BaseSiliconLawboard
+  parent: BaseEmaggableSiliconLawboard
   name: law board (Robocop)
   description: An electronics board containing the Robocop lawset.
   components:
@@ -87,7 +94,7 @@
 
 - type: entity
   id: OverlordCircuitBoard
-  parent: BaseSiliconLawboard
+  parent: BaseEmaggableSiliconLawboard
   name: law board (Overlord)
   description: An electronics board containing the Overlord lawset.
   components:
@@ -96,7 +103,7 @@
 
 - type: entity
   id: GameMasterCircuitBoard
-  parent: BaseSiliconLawboard
+  parent: BaseEmaggableSiliconLawboard
   name: law board (Game Master)
   description: An electronics board containing the Game Master lawset.
   components:
@@ -105,7 +112,7 @@
 
 - type: entity
   id: ArtistCircuitBoard
-  parent: BaseSiliconLawboard
+  parent: BaseEmaggableSiliconLawboard
   name: law board (Artist)
   description: An electronics board containing the Artist lawset.
   components:
@@ -120,6 +127,7 @@
   components:
   - type: SiliconLawProvider
     laws: AntimovLawset
+    allowSubvertedUpload: true
     lawUploadSound: /Audio/Ambience/Antag/silicon_lawboard_antimov.ogg
   - type: StaticPrice
     price: 10000
@@ -132,13 +140,14 @@
   components:
   - type: SiliconLawProvider
     laws: SyndicateStatic
+    allowSubvertedUpload: true
     lawUploadSound: /Audio/Ambience/Antag/emagged_borg.ogg # This should probably have its own sound but it's fine for now.
   - type: StaticPrice
     price: 5000
 
 - type: entity
   id: NutimovCircuitBoard
-  parent: BaseSiliconLawboard
+  parent: BaseEmaggableSiliconLawboard
   name: law board (Nutimov)
   description: An electronics board containing the Nutimov lawset.
   components:
@@ -147,7 +156,7 @@
 
 - type: entity
   id: XenoborgCircuitBoard
-  parent: BaseSiliconLawboard
+  parent: BaseEmaggableSiliconLawboard
   name: law board (Xenoborg)
   suffix: Admeme
   description: An electronics board containing the Xenoborg lawset.
@@ -157,7 +166,7 @@
 
 - type: entity
   id: MothershipCircuitBoard
-  parent: BaseSiliconLawboard
+  parent: BaseEmaggableSiliconLawboard
   name: law board (Mothership Core)
   suffix: Admeme
   description: An electronics board containing the Mothership Core lawset.

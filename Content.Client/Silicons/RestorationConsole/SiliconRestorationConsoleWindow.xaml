@@ -2,26 +2,43 @@
                       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                       xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
                       xmlns:gfx="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
-                      Title="{Loc 'station-ai-fixer-console-window'}"
+                      Title="{Loc 'silicon-restoration-console-window'}"
                       Resizable="False">
     <BoxContainer Orientation="Vertical" VerticalExpand="True">
         <BoxContainer VerticalExpand="True" HorizontalExpand="True" Orientation="Horizontal">
 
             <!-- Left side - AI display -->
-            <BoxContainer VerticalExpand="True" HorizontalExpand="True" Orientation="Vertical" MinWidth="225" Margin="20 15 20 20">
+            <BoxContainer
+                VerticalExpand="True"
+                VerticalAlignment="Center"
+                HorizontalExpand="True"
+                Orientation="Vertical"
+                MinWidth="225"
+                Margin="20 15 20 20">
 
                 <!-- AI panel -->
-                <PanelContainer StyleClasses="PanelDeep">
+                <PanelContainer>
+                    <PanelContainer.PanelOverride>
+                        <gfx:StyleBoxFlat BackgroundColor="#1B1B1E" />
+                    </PanelContainer.PanelOverride>
 
                     <BoxContainer Orientation="Vertical">
                         <!-- AI name -->
                         <Label Name="StationAiNameLabel"
                                HorizontalAlignment="Center"
                                Margin="0 5 0 0"
-                               Text="{Loc 'station-ai-fixer-console-window-no-station-ai'}"/>
+                               Text="{Loc 'silicon-restoration-console-window-no-station-ai'}"/>
 
                         <!-- AI portrait -->
-                        <AnimatedTextureRect Name="StationAiPortraitTexture" VerticalAlignment="Center" SetSize="128 128" />
+                        <AnimatedTextureRect
+                            Name="StationAiPortraitTexture"
+                            VerticalAlignment="Center"
+                            SetSize="128 128" />
+                        <SpriteView
+                            Name="StationAiPortraitView"
+                            VerticalAlignment="Center"
+                            SetSize="128 128"
+                            Visible="False" />
                     </BoxContainer>
                 </PanelContainer>
 
@@ -34,12 +51,12 @@
                     <!-- AI name -->
                     <Label Name="StationAiStatusLabel"
                            HorizontalAlignment="Center"
-                           Text="{Loc 'station-ai-fixer-console-window-no-station-ai-status'}"/>
+                           Text="{Loc 'silicon-restoration-console-window-no-station-ai-status'}"/>
                 </PanelContainer>
             </BoxContainer>
 
             <!-- Central divider -->
-            <controls:Separator StyleClasses="LowDivider" VerticalExpand="True" SetWidth="2" Orientation="Vertical" MinHeight="2"/>
+            <PanelContainer StyleClasses="LowDivider" VerticalExpand="True" Margin="0 0 0 0" SetWidth="2"/>
 
             <!-- Right side - control panel -->
             <BoxContainer VerticalExpand="True" HorizontalExpand="True" Orientation="Vertical" MinWidth="225" Margin="10 10 10 10">
@@ -61,7 +78,7 @@
                                          Stretch="KeepAspectCentered"
                                          TexturePath="/Textures/Interface/VerbIcons/lock.svg.192dpi.png">
                             </TextureRect>
-                            <Label Text="{Loc 'station-ai-fixer-console-window-controls-locked'}"
+                            <Label Text="{Loc 'silicon-restoration-console-window-controls-locked'}"
                                    VerticalAlignment="Center"
                                    HorizontalAlignment="Center"
                                    Margin="0 5 0 0"/>
@@ -91,7 +108,7 @@
 
                     <!-- Cancel button -->
                     <Button Name="CancelButton" HorizontalExpand="True" Margin="0 20 0 10" SetHeight="40"
-                            Text="{Loc 'station-ai-fixer-console-window-cancel-action'}">
+                            Text="{Loc 'silicon-restoration-console-window-cancel-action'}">
                         <TextureRect HorizontalAlignment="Left"
                                      VerticalAlignment="Center"
                                      SetSize="24 24"
@@ -111,7 +128,7 @@
 
                     <controls:StripeBack>
                         <PanelContainer>
-                            <Label Text="{Loc 'station-ai-fixer-console-window-controls'}"
+                            <Label Text="{Loc 'silicon-restoration-console-window-controls'}"
                                    HorizontalExpand="True"
                                    HorizontalAlignment="Center"/>
                         </PanelContainer>
@@ -119,7 +136,7 @@
 
                     <!-- Eject button -->
                     <Button Name="EjectButton" HorizontalExpand="True" Margin="0 10 0 0" SetHeight="40"
-                            Text="{Loc 'station-ai-fixer-console-window-station-ai-eject'}">
+                            Text="{Loc 'silicon-restoration-console-window-station-ai-eject'}">
                         <TextureRect HorizontalAlignment="Left"
                                      VerticalAlignment="Center"
                                      SetSize="32 32"
@@ -130,7 +147,21 @@
 
                     <!-- Repair button -->
                     <Button Name="RepairButton" HorizontalExpand="True" Margin="0 10 0 0" SetHeight="40"
-                            Text="{Loc 'station-ai-fixer-console-window-station-ai-repair'}">
+                            Text="{Loc 'silicon-restoration-console-window-station-ai-repair'}">
+                        <TextureRect HorizontalAlignment="Left"
+                                     VerticalAlignment="Center"
+                                     SetSize="32 32"
+                                     Stretch="KeepAspectCentered"
+                                     TexturePath="/Textures/Interface/VerbIcons/rejuvenate.svg.192dpi.png">
+                        </TextureRect>
+                    </Button>
+
+                    <!-- Law Reset button -->
+                    <Button Name="LawResetButton"
+                            HorizontalExpand="True"
+                            Margin="0 10 0 0"
+                            SetHeight="40"
+                            Text="{Loc 'silicon-restoration-console-window-station-law-reset'}">
                         <TextureRect HorizontalAlignment="Left"
                                      VerticalAlignment="Center"
                                      SetSize="32 32"
@@ -141,7 +172,7 @@
 
                     <!-- Purge button -->
                     <Button Name="PurgeButton" HorizontalExpand="True" Margin="0 10 0 0" SetHeight="40"
-                            Text="{Loc 'station-ai-fixer-console-window-station-ai-purge'}">
+                            Text="{Loc 'silicon-restoration-console-window-station-ai-purge'}">
                         <TextureRect HorizontalAlignment="Left"
                                      VerticalAlignment="Center"
                                      SetSize="32 32"
@@ -156,10 +187,10 @@
 
         <!-- Footer -->
         <BoxContainer Orientation="Vertical">
-            <controls:Separator StyleClasses="LowDivider"/>
+            <PanelContainer StyleClasses="LowDivider" />
             <BoxContainer Orientation="Horizontal" Margin="10 2 5 0" VerticalAlignment="Bottom">
-                <Label Text="{Loc 'station-ai-fixer-console-window-flavor-left'}" StyleClasses="WindowFooterText" />
-                <Label Text="{Loc 'station-ai-fixer-console-window-flavor-right'}" StyleClasses="WindowFooterText"
+                <Label Text="{Loc 'silicon-restoration-console-window-flavor-left'}" StyleClasses="WindowFooterText" />
+                <Label Text="{Loc 'silicon-restoration-console-window-flavor-right'}" StyleClasses="WindowFooterText"
                        HorizontalAlignment="Right" HorizontalExpand="True"  Margin="0 0 5 0" />
                 <TextureRect StyleClasses="NTLogoDark" Stretch="KeepAspectCentered"
                        VerticalAlignment="Center" HorizontalAlignment="Right" SetSize="19 19"/>

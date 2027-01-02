@@ -32,7 +32,6 @@
   - type: StationAiOverlay
   - type: ShowElectrocutionHUD
   - type: ActionGrant
-    removeOnShutdown: false
     actions:
     - ActionJumpToCore
     - ActionAIViewLaws
@@ -92,13 +91,13 @@
     channels:
     - Binary
     - Common
-  - type: ActionGrant
-    actions:
-    - ActionAIViewLaws
   - type: UserInterface
     interfaces:
       enum.SiliconLawsUiKey.Key:
         type: SiliconLawBoundUserInterface
+  - type: ActionGrant
+    actions:
+    - ActionAIViewLaws
   - type: ShowJobIcons
   - type: ShowCrewIcons
 
@@ -416,7 +415,7 @@
 # The actual brain inside the core
 - type: entity
   id: StationAiBrain
-  parent: [ PositronicBrain, DoorRemoteOptionsBase, DoorRemoteOptionsCanElectrifyDoors ]
+  parent: [ PositronicBrain, DoorRemoteOptionsBase, DoorRemoteOptionsCanElectrifyDoors ] # You can always card the AI and restore it to crewsimov.
   categories: [ HideSpawnMenu, DoNotMap ]
   components:
   - type: Sprite
@@ -425,9 +424,6 @@
   - type: SiliconLawProvider
     laws: Crewsimov
   - type: SiliconLawBound
-  - type: ActionGrant
-    actions:
-    - ActionViewLaws
   - type: UserInterface
     interfaces:
       enum.SiliconLawsUiKey.Key:
@@ -562,7 +558,7 @@
   - type: ContainerFill
     containers:
       borg_brain:
-        - PositronicBrain
+        - PositronicBrainSyndicate
       borg_module:
         - BorgModuleOperative
         - BorgModuleL6C
@@ -646,7 +642,7 @@
   - type: ContainerFill
     containers:
       borg_brain:
-      - PositronicBrain
+      - PositronicBrainIonStormed
       borg_module:
       - BorgModulePrying
       - BorgModuleTool
@@ -685,7 +681,7 @@
   - type: ContainerFill
     containers:
       borg_brain:
-        - PositronicBrain
+        - PositronicBrainIonStormed
       borg_module:
         - BorgModulePrying
         - BorgModuleTool
@@ -721,7 +717,7 @@
   - type: ContainerFill
     containers:
       borg_brain:
-      - PositronicBrain
+      - PositronicBrainIonStormed
       borg_module:
       - BorgModulePrying
       - BorgModuleTool
@@ -759,7 +755,7 @@
   - type: ContainerFill
     containers:
       borg_brain:
-      - PositronicBrain
+      - PositronicBrainIonStormed
       borg_module:
       - BorgModulePrying
       - BorgModuleTool
@@ -798,7 +794,7 @@
   - type: ContainerFill
     containers:
       borg_brain:
-      - PositronicBrain
+      - PositronicBrainIonStormed
       borg_module:
       - BorgModulePrying
       - BorgModuleTool #No fire extinguisher, traversal is better
@@ -836,7 +832,7 @@
   - type: ContainerFill
     containers:
       borg_brain:
-      - PositronicBrain
+      - PositronicBrainSyndicateIonStormed
       borg_module:
       - BorgModuleOperative
       - BorgModuleC20r
