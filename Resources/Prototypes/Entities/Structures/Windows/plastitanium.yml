@@ -31,6 +31,8 @@
     messagePerceivedByOthers: comp-window-knock
     interactSuccessSound:
       path: /Audio/Effects/glass_knock.ogg
+      params:
+        variation: 0.05
   - type: Appearance
   - type: StaticPrice
     price: 100

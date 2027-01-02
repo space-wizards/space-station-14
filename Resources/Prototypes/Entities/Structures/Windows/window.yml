@@ -85,6 +85,8 @@
     messagePerceivedByOthers: comp-window-knock
     interactSuccessSound:
       path: /Audio/Effects/glass_knock.ogg
+      params:
+        variation: 0.05
   - type: Construction
     graph: Window
     node: window
@@ -210,6 +212,8 @@
     messagePerceivedByOthers: comp-window-knock
     interactSuccessSound:
       path: /Audio/Effects/glass_knock.ogg
+      params:
+        variation: 0.250
   - type: Physics
   - type: Fixtures
     fixtures:

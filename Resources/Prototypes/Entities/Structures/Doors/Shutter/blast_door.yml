@@ -60,6 +60,8 @@
     messagePerceivedByOthers: comp-window-knock
     interactSuccessSound:
       path: /Audio/Effects/glass_knock.ogg
+      params:
+        variation: 0.05
   - type: IconSmooth
     key: doors
   - type: PlacementReplacement
