@@ -2,7 +2,7 @@
   id: gear
   mapName: 'Gear'
   mapPath: /Maps/gear.yml
-  minPlayers: 40
+  minPlayers: 55
   maxPlayers: 80 #big map
   stations:
     gear:
