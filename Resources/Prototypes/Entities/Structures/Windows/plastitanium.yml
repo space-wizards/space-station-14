@@ -26,7 +26,7 @@
   - type: ExaminableDamage
     messages: WindowMessages
   - type: InteractionPopup
-    interactDelay: 0.35
+    interactDelay: 0.5
     interactSuccessString: comp-window-knock
     messagePerceivedByOthers: comp-window-knock
     interactSuccessSound:
