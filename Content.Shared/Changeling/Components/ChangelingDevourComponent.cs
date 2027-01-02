@@ -2,6 +2,7 @@ using Content.Shared.Changeling.Systems;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
+using Content.Shared.EntityEffects;
 using Content.Shared.FixedPoint;
 using Content.Shared.Store;
 using Content.Shared.Whitelist;
@@ -154,6 +155,11 @@ public sealed partial class ChangelingDevourComponent : Component
     [DataField]
     public LocId? DevourExamine = "changeling-devour-doafter";
 
+    /// <summary>
+    /// Entity effects applied to the devourer after devouring
+    /// </summary>
+    [DataField]
+    public EntityEffect[]? DevourEffects;
     public override bool SendOnlyToOwner => true;
 }
 
