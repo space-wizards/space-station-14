@@ -318,7 +318,7 @@
   suffix: White, 3 papers
 
 - type: entity
-  parent: BoxFolderBaseEmpty
+  parent: [BoxFolderBaseEmpty, BaseCentcommContraband]
   id: BoxFolderCentComEmpty
   categories: [ DoNotMap ]
   name: CentComm folder
@@ -450,7 +450,7 @@
   id: BoxFolderPlasticClipboardThreePapers
 
 - type: entity
-  parent: BoxFolderClipboardEmpty
+  parent: [BoxFolderClipboardEmpty, BaseCentcommContraband]
   id: BoxFolderCentComClipboardEmpty
   name: CentComm clipboard
   description: A luxurious clipboard upholstered with green velvet. Often seen carried by CentComm officials, seldom seen actually used.
