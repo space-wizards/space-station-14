@@ -310,7 +310,10 @@ public abstract partial class SharedMobCollisionSystem : EntitySystem
     /// <summary>
     /// Raised from client -> server indicating mob push direction OR server -> server for NPC mob pushes.
     /// </summary>
-    [Serializable, NetSerializable]
+    /// <remarks>
+    /// Redundant because it's movement-related and really need it to be accurate.
+    /// </remarks>
+    [Serializable, NetSerializable, RedundantPredictiveEvent]
     protected sealed class MobCollisionMessage : EntityEventArgs
     {
         public Vector2 Direction;
