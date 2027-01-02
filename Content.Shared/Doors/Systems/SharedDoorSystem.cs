@@ -63,6 +63,7 @@ public abstract partial class SharedDoorSystem : EntitySystem
     ///     A set of doors that are currently opening, closing, or just queued to open/close after some delay.
     /// </summary>
     private readonly HashSet<Entity<DoorComponent>> _activeDoors = new();
+    private readonly List<Entity<DoorComponent>> _activeDoorsSnapshot = new();
 
     public override void Initialize()
     {
@@ -805,9 +806,14 @@ public abstract partial class SharedDoorSystem : EntitySystem
     /// </summary>
     public override void Update(float frameTime)
     {
+        _activeDoorsSnapshot.Clear();
+        if (_activeDoors.Count == 0)
+            return;
+
         var time = GameTiming.CurTime;
 
-        foreach (var ent in _activeDoors.ToList())
+        _activeDoorsSnapshot.AddRange(_activeDoors);
+        foreach (var ent in _activeDoorsSnapshot)
         {
             var door = ent.Comp;
             if (door.Deleted || door.NextStateChange == null)
@@ -815,6 +821,9 @@ public abstract partial class SharedDoorSystem : EntitySystem
                 _activeDoors.Remove(ent);
                 continue;
             }
+
+            if (door.NextStateChange.Value >= time && door.State != DoorState.Closed)
+                continue;
 
             if (Paused(ent))
                 continue;
