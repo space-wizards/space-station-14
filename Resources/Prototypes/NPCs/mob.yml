@@ -31,7 +31,7 @@
     - tasks:
         - !type:HTNCompoundTask
           task: IdleCompound
-          
+
 - type: htnCompound
   id: MoproachCompound
   branches:
@@ -103,6 +103,16 @@
     - tasks:
         - !type:HTNCompoundTask
           task: FollowCompound
+    - tasks:
+        - !type:HTNCompoundTask
+          task: IdleCompound
+
+- type: htnCompound
+  id: ZombieCompound
+  branches:
+    - tasks:
+        - !type:HTNCompoundTask
+          task: MeleeCombatCompoundZombie
     - tasks:
         - !type:HTNCompoundTask
           task: IdleCompound
