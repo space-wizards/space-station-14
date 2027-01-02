@@ -254,6 +254,18 @@ public abstract partial class SharedIdCardSystem : EntitySystem
         return true;
     }
 
+    public bool TryChangeJobPrototype(EntityUid uid, JobPrototype job, IdCardComponent? id = null)
+    {
+        if (!Resolve(uid, ref id))
+            return false;
+
+        id.JobPrototype = job;
+
+        Dirty(uid, id);
+
+        return true;
+    }
+
     /// <summary>
     /// Attempts to change the full name of a card.
     /// Returns true/false.
