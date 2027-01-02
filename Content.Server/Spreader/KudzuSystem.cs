@@ -15,6 +15,7 @@ public sealed partial class KudzuSystem : EntitySystem
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private OccluderSystem _occluder = default!;
 
     [Dependency] private EntityQuery<AppearanceComponent> _appearanceQuery = default!;
     [Dependency] private EntityQuery<KudzuComponent> _kudzuQuery = default!;
@@ -26,15 +27,21 @@ public sealed partial class KudzuSystem : EntitySystem
     private void OnDamageChanged(Entity<KudzuComponent> ent, ref DamageChangedEvent args)
     {
         // Every time we take any damage, we reduce growth depending on all damage over the growth impact
-        //   So the kudzu gets slower growing the more it is hurt.
+        // so the kudzu gets slower growing the more it is hurt.
         var growthDamage = (int)(_damageable.GetTotalDamage((ent, args.Damageable)) / ent.Comp.GrowthHealth);
         if (growthDamage > 0)
         {
             if (!EnsureComp<GrowingKudzuComponent>(ent, out _))
                 ent.Comp.GrowthLevel = 3;
 
+            var oldLevel = ent.Comp.GrowthLevel;
             ent.Comp.GrowthLevel = Math.Max(1, ent.Comp.GrowthLevel - growthDamage);
-            _appearance.SetData(ent, KudzuVisuals.GrowthLevel, ent.Comp.GrowthLevel);
+
+            if (oldLevel != ent.Comp.GrowthLevel)
+            {
+                _appearance.SetData(ent, KudzuVisuals.GrowthLevel, ent.Comp.GrowthLevel);
+                UpdateOcclusion(ent);
+            }
         }
     }
 
@@ -81,6 +88,21 @@ public sealed partial class KudzuSystem : EntitySystem
 
         _appearance.SetData(ent, KudzuVisuals.Variant, _robustRandom.Next(1, ent.Comp.SpriteVariants), appearance);
         _appearance.SetData(ent, KudzuVisuals.GrowthLevel, 1, appearance);
+
+        UpdateOcclusion(ent);
+    }
+
+    private void UpdateOcclusion(Entity<KudzuComponent> ent)
+    {
+        var comp = ent.Comp;
+        if (!comp.BlockVisionAtLevel.HasValue)
+            return;
+
+        if (!TryComp<OccluderComponent>(ent, out var occluder))
+            return;
+
+        var shouldBlock = comp.GrowthLevel >= comp.BlockVisionAtLevel.Value;
+        _occluder.SetEnabled(ent, shouldBlock, occluder);
     }
 
     /// <inheritdoc/>
@@ -114,7 +136,7 @@ public sealed partial class KudzuSystem : EntitySystem
                 {
                     if (kudzu.DamageRecovery != null)
                     {
-                        // This kudzu features healing, so Gradually heal
+                        // This kudzu features healing, so gradually heal
                         _damageable.TryChangeDamage(uid, kudzu.DamageRecovery, true);
                     }
                     if (totalDamage >= kudzu.GrowthBlock)
@@ -137,6 +159,7 @@ public sealed partial class KudzuSystem : EntitySystem
             }
 
             _appearance.SetData(uid, KudzuVisuals.GrowthLevel, kudzu.GrowthLevel);
+            UpdateOcclusion((uid, kudzu));
         }
     }
 }
