@@ -48,6 +48,11 @@ public abstract partial class SharedMobCollisionSystem : EntitySystem
 
     private float _massDiffCap;
 
+    /// <summary>
+    /// <see cref="CCVars.MovementPushMassThreshold"/>
+    /// </summary>
+    private float _massThreshold;
+
     public override void Initialize()
     {
         base.Initialize();
@@ -63,6 +68,7 @@ public abstract partial class SharedMobCollisionSystem : EntitySystem
                 _pushingDotProduct = value;
             }, true);
         Subs.CVar(CfgManager, CCVars.MovementPushMassCap, val => _massDiffCap = val, true);
+        Subs.CVar(CfgManager, CCVars.MovementPushMassThreshold, val => _massThreshold = val, true);
 
         SubscribeAllEvent<MobCollisionMessage>(OnCollision);
         SubscribeLocalEvent<MobCollisionComponent, RefreshMovementSpeedModifiersEvent>(OnMoveModifier);
@@ -247,6 +253,12 @@ public abstract partial class SharedMobCollisionSystem : EntitySystem
                 continue;
             }
 
+            var massRatio = ourMass > 0f ? otherPhysics.FixturesMass / ourMass : float.MaxValue;
+
+            // Mobs much lighter than us can't budge us at all (e.g. a mouse running into a person).
+            if (massRatio < _massThreshold)
+                continue;
+
             var targetEv = new AttemptMobTargetCollideEvent();
             RaiseLocalEvent(other, ref targetEv);
 
@@ -274,10 +286,7 @@ public abstract partial class SharedMobCollisionSystem : EntitySystem
             // Big mob push smaller mob, needs fine-tuning and potentially another co-efficient.
             if (_massDiffCap > 0f)
             {
-                var modifier = Math.Clamp(
-                    otherPhysics.FixturesMass / ourMass,
-                    1f / _massDiffCap,
-                    _massDiffCap);
+                var modifier = MathF.Min(massRatio, _massDiffCap);
 
                 mobMovement *= modifier;
 

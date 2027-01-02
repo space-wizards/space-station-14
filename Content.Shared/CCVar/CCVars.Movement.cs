@@ -58,6 +58,14 @@ public sealed partial class CCVars
         CVarDef.Create("movement.push_mass_cap", 1.75f, CVar.SERVER | CVar.REPLICATED);
 
     /// <summary>
+    /// If the other mob's mass relative to ours (other / ours) is below this then it can't push us at all.
+    /// Below <see cref="MovementPushMassCap"/> the push scales linearly with the mass ratio.
+    /// </summary>
+    [CVarControl(AdminFlags.VarEdit)]
+    public static readonly CVarDef<float> MovementPushMassThreshold =
+        CVarDef.Create("movement.push_mass_threshold", 0.2f, CVar.SERVER | CVar.REPLICATED);
+
+    /// <summary>
     /// Is crawling enabled
     /// </summary>
     [CVarControl(AdminFlags.VarEdit)]
