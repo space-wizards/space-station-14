@@ -11,16 +11,26 @@
     - ChangelingRole
 
 - type: entity
-  parent: [BaseChangelingObjective, BaseSurviveObjective]
+  parent: BaseChangelingObjective
   id: ChangelingSurviveObjective
-  name: Survive.
-  description: We must stay alive at all cost.
+  name: Eliminate competition and Survive.
+  description: We must ensure we are the last Changeling standing. We cannot let others interfere in our plans.
   components:
   - type: Objective
     difficulty: 0.5
     icon:
       sprite: Mobs/Species/Human/organs.rsi
       state: heart-on
+  - type: MultipleAntagsRequirement
+    antags:
+    - Changeling
+    # - SpaceChangeling Don't count elder slugs on purpose, it might be unfun for one to suddenly spawn and ruin your progress. Probably. Maybe.
+  - type: MultipleAntagsSurviveCondition
+    antags:
+    - Changeling
+    # - SpaceChangeling Don't count elder slugs on purpose, it might be unfun for one to suddenly spawn and ruin your progress. Probably. Maybe.
+    minAmount: 1
+    maxAmount: 1
 
 - type: entity
   parent: BaseChangelingObjective
