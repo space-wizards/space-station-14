@@ -11,7 +11,7 @@
       fix1:
         shape: !type:PhysShapeCircle
           radius: 0.2
-        density: 100
+        density: 10
         mask:
         - SmallMobMask
         layer:

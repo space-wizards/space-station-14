@@ -1239,7 +1239,7 @@
         shape:
           !type:PhysShapeCircle
           radius: 0.35
-        density: 15
+        density: 20
         mask:
         - MobMask
         layer:
@@ -1436,6 +1436,17 @@
     layers:
     - map: ["enum.DamageStateVisualLayers.Base"]
       state: kitten
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.3
+        density: 20
+        mask:
+        - MobMask
+        layer:
+        - MobLayer
   - type: DamageStateVisuals
     states:
       Alive:
