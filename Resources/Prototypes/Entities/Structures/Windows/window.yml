@@ -80,10 +80,13 @@
   - type: PlacementReplacement
     key: walls
   - type: InteractionPopup
+    interactDelay: 0.5
     interactSuccessString: comp-window-knock
     messagePerceivedByOthers: comp-window-knock
     interactSuccessSound:
       path: /Audio/Effects/glass_knock.ogg
+      params:
+        variation: 0.05
   - type: Construction
     graph: Window
     node: window
@@ -204,10 +207,13 @@
   - type: Sprite
     drawdepth: Mobs
   - type: InteractionPopup
+    interactDelay: 0.5
     interactSuccessString: comp-window-knock
     messagePerceivedByOthers: comp-window-knock
     interactSuccessSound:
       path: /Audio/Effects/glass_knock.ogg
+      params:
+        variation: 0.05
   - type: Physics
   - type: Fixtures
     fixtures:
