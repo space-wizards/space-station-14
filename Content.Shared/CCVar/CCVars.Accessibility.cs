@@ -18,6 +18,16 @@ public sealed partial class CCVars
             "Toggles displaying names with individual colors.");
 
     /// <summary>
+    ///     Enables name coloring in more chat channels, including OOC, LOOC, dead chat, emotes, radio, and admin chat.
+    ///     Requires <see cref="ChatEnableColorName"/> to be enabled as well.
+    /// </summary>
+    public static readonly CVarDef<bool> ChatEnableColorNameMoreChannels =
+        CVarDef.Create("accessibility.enable_color_name_more_channels",
+            false,
+            CVar.CLIENTONLY | CVar.ARCHIVE,
+            "Toggles displaying names with individual colors in more chat channels.");
+
+    /// <summary>
     ///     Screen shake intensity slider, controlling the intensity of the CameraRecoilSystem.
     ///     Goes from 0 (no recoil at all) to 1 (regular amounts of recoil)
     /// </summary>
