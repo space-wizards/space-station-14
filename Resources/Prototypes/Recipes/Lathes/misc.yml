@@ -317,3 +317,44 @@
   completetime: 1
   materials:
     Plastic: 50
+
+- type: latheRecipe
+  id: FloppyDiskBox
+  result: FloppyDiskBox
+  completetime: 2
+  materials:
+    Plastic: 200
+
+## Floppy Disc
+
+- type: latheRecipe
+  id: DiskComputerVirusDisco
+  result: DiskComputerVirusDisco
+  completetime: 2
+  materials:
+    Plastic: 200
+    Silver: 100
+
+- type: latheRecipe
+  id: DiskComputerVirusSentient
+  result: DiskComputerVirusSentient
+  completetime: 2
+  materials:
+    Plastic: 200
+    Silver: 100
+
+- type: latheRecipe
+  id: DiskComputerVirusClownKeyboard
+  result: DiskComputerVirusClownKeyboard
+  completetime: 2
+  materials:
+    Plastic: 200
+    Silver: 100
+
+- type: latheRecipe
+  id: DiskComputerAntivirusProtection
+  result: DiskComputerAntivirusProtection
+  completetime: 2
+  materials:
+    Plastic: 200
+    Silver: 100

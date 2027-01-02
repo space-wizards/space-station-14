@@ -62,3 +62,10 @@ thief-backpack-category-smuggler-description =
     Don't forget to link your fulton.
     Includes: Fulton beacon, 10 fultons, 3 smoke grenades,
     and an invisible crate to hide valuable loot.
+
+thief-backpack-category-hacker-name = Hacker Kit
+thief-backpack-category-hacker-description =
+    The station’s systems are unreliable.
+    With the right virus at the right time, you can achieve a great deal.
+    Includes: 1 box of floppy discs containing viruses, 2 boxes of blank
+    floppy discs, a hand labeler and a power monitoring computer board.

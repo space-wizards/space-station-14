@@ -1,0 +1,123 @@
+- type: entity
+  parent: BaseGameRule
+  id: VirusBreakerFlip
+  components:
+  - type: StationEvent
+    duration: 1
+    minimumPlayers: 0
+    startAudio:
+      path: /Audio/Announcements/announce.ogg
+  - type: BreakerFlipRule
+    affectedQuantity:
+      min: 15
+      max: 20
+
+- type: entity
+  parent: BaseGameRule
+  id: VirusClericalError
+  components:
+  - type: StationEvent
+    startAnnouncement: station-event-clerical-error-announcement
+    minimumPlayers: 0
+    duration: 1
+  - type: ClericalErrorRule
+    minToRemove: 0.2
+    maxToRemove: 0.5
+
+- type: entity
+  parent: BaseStationEventShortDelay
+  id: VirusGasLeak
+  components:
+  - type: StationEvent
+    startAnnouncement: station-event-gas-leak-start-announcement
+    startAudio:
+      path: /Audio/Announcements/attention.ogg
+    endAnnouncement: station-event-gas-leak-end-announcement
+  - type: GasLeakRule
+    minimumMolesPerSecond: 200
+    maximumMolesPerSecond: 300
+    minimumGas: 3000
+    maximumGas: 4500
+    sparkChance: 0.1
+
+- type: entity
+  parent: BaseStationEventShortDelay
+  id: VirusPowerGridCheck
+  components:
+  - type: StationEvent
+    startAnnouncement: station-event-power-grid-check-start-announcement
+    endAnnouncement: station-event-power-grid-check-end-announcement
+    startAudio:
+      path: /Audio/Announcements/power_off.ogg
+      params:
+        volume: -4
+    duration: 120
+    maxDuration: 180
+  - type: PowerGridCheckRule
+
+- type: entity
+  parent: BaseStationEventShortDelay
+  id: VirusVentClog
+  components:
+  - type: StationEvent
+    startAnnouncement: station-event-vent-clog-start-announcement
+    startAudio:
+      path: /Audio/Announcements/attention.ogg
+    minimumPlayers: 0
+    earliestStart: 0
+    duration: 20
+  - type: VentClogRule
+    ventClogChance: 0.5
+    reagentQuantity: 200
+    weakReagentQuantity: 100
+    weakSpread: 5
+
+- type: entity
+  id: BaseVirusGreytideVirus
+  parent: BaseStationEventShortDelay
+  abstract: true
+  components:
+  - type: StationEvent
+    minimumPlayers: 0
+    earliestStart: 0
+    startAudio:
+      path: /Audio/Announcements/attention.ogg
+  - type: GreytideVirusRule
+    accessGroups:
+    - Cargo
+    - Command
+    - Engineering
+    - Research
+    - Security
+    - Service
+    blacklist:
+    - External # don't space everything
+
+- type: entity
+  id: VirusGreytideVirusLow
+  parent: BaseVirusGreytideVirus
+  components:
+  - type: GreytideVirusRule
+    severity: 1
+
+- type: entity
+  id: VirusGreytideVirusMedium
+  parent: BaseVirusGreytideVirus
+  components:
+  - type: GreytideVirusRule
+    severity: 2
+
+- type: entity
+  id: VirusGreytideVirusHigh
+  parent: BaseVirusGreytideVirus
+  components:
+  - type: GreytideVirusRule
+    severity: 3
+
+- type: entity
+  id: VirusGreytideVirusNukeOps
+  parent: BaseVirusGreytideVirus
+  components:
+  - type: GreytideVirusRule
+    severity: 3
+    blacklist: [] # In this scenario, we want there to be problems with space

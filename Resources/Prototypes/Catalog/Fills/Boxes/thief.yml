@@ -1,0 +1,13 @@
+- type: entity
+  parent: FloppyDiskBox
+  id: FloppyDiskBoxDiskThief
+  suffix: Set Disks, Thief
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: DiskComputerVirusBreakerFlip
+        - id: DiskComputerVirusPowerGridCheck
+        - id: DiskComputerVirusGreytideVirusLow
+        - id: DiskComputerVirusElectrify

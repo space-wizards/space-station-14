@@ -184,6 +184,18 @@
     - AdvancedMineralScannerEmpty
     - BorgModuleAdvancedMining
 
+- type: technology
+  id: SecuritySoftware
+  name: research-technology-security-software
+  icon:
+    sprite: Objects/Misc/module.rsi
+    state: datadisk_nt_icon
+  discipline: Industrial
+  tier: 2
+  cost: 5000
+  recipeUnlocks:
+    - DiskComputerAntivirusProtection
+
 # Tier 3
 
 - type: technology
