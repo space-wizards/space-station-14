@@ -18,6 +18,20 @@
     - Botanist
 
 - type: listing
+  id: UplinkSyndicateSeedPack
+  name: uplink-syndicate-seed-pack-name
+  description: uplink-syndicate-seed-pack-desc
+  productEntity: SyndicateSeedPack
+  cost:
+    Telecrystal: 6
+  categories:
+  - UplinkJob
+  conditions:
+  - !type:BuyerJobCondition
+    whitelist:
+    - Botanist
+
+- type: listing
   id: UplinkHolyHandGrenade
   name: uplink-holy-hand-grenade-name
   description: uplink-holy-hand-grenade-desc

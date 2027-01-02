@@ -3,6 +3,9 @@
 uplink-gatfruit-seeds-name = Packet Of Gatfruit Seeds
 uplink-gatfruit-seeds-desc = And who says guns don't grow on trees?
 
+uplink-syndicate-seed-pack-name = Syndicate Seed Pack
+uplink-syndicate-seed-pack-desc = Two packets each of plasma glasstle, eutrophic koibean, and badgo seeds.
+
 uplink-holy-hand-grenade-name = Holy Hand Grenade
 uplink-holy-hand-grenade-desc = O Lord, bless this thy hand grenade, that with it thou mayst blow thine enemies to tiny bits, in thy mercy.
 

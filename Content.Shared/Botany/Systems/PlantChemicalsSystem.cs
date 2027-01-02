@@ -52,6 +52,8 @@ public sealed partial class PlantChemicalsSystem : EntitySystem
 
         if (TryGetChemical(ent, chemicalId, out var value))
         {
+            seedChemQuantity.PollinationProtected = value.PollinationProtected;
+
             // If the value already exists, take the max of the two mins,
             // then add the amount to the old max
             seedChemQuantity.Min = FixedPoint2.Max(value.Min, min);

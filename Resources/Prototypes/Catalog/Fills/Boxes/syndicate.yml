@@ -1,4 +1,24 @@
 - type: entity
+  id: SyndicateSeedPack
+  parent: [BoxCardboard, BaseSyndicateContraband]
+  name: syndicate seed pack
+  description: Contains two packets each of plasma glasstle, eutrophic koibean, and badgo seeds.
+  components:
+  - type: Sprite
+    layers:
+    - state: box_of_doom
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: PlasmaGlasstleSeeds
+          amount: 2
+        - id: EutrophicKoibeanSeeds
+          amount: 2
+        - id: BadgoSeeds
+          amount: 2
+
+- type: entity
   id: ElectricalDisruptionKit
   parent: [BoxCardboard, BaseSyndicateContraband]
   name: electrical disruption kit
@@ -117,4 +137,3 @@
         children:
         - id: SyndimovCircuitBoard
         - id: SyndicateIDCardAdaptive
-

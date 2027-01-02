@@ -1174,6 +1174,26 @@
   tags:
   - Fruit
 
+# Plasma Glasstle
+
+- type: foodSequenceElement
+  id: PlasmaGlasstle
+  name: food-sequence-content-plasma-glasstle
+  sprites:
+  - sprite: Objects/Specific/Hydroponics/plasma_glasstle.rsi
+    state: produce
+  tags:
+  - Fruit
+
+- type: foodSequenceElement
+  id: PlasmaGlasstleBurger
+  name: food-sequence-burger-content-plasma-glasstle
+  sprites:
+  - sprite: Objects/Specific/Hydroponics/plasma_glasstle.rsi
+    state: produce
+  tags:
+  - Fruit
+
 # FlyAmanita
 
 - type: foodSequenceElement
@@ -1283,6 +1303,26 @@
   tags:
   - Fruit
 
+# Eutrophic Koibean
+
+- type: foodSequenceElement
+  id: EutrophicKoibean
+  name: food-sequence-content-eutrophic-koibean
+  sprites:
+  - sprite: Objects/Specific/Hydroponics/eutrophic_koibean.rsi
+    state: produce
+  tags:
+  - Fruit
+
+- type: foodSequenceElement
+  id: EutrophicKoibeanBurger
+  name: food-sequence-burger-content-eutrophic-koibean
+  sprites:
+  - sprite: Objects/Specific/Hydroponics/eutrophic_koibean.rsi
+    state: produce
+  tags:
+  - Fruit
+
 # Galaxythistle
 
 - type: foodSequenceElement
@@ -1310,6 +1350,17 @@
   name: food-sequence-content-bungo
   sprites:
   - sprite: Objects/Specific/Hydroponics/bungo.rsi
+    state: produce
+  tags:
+  - Fruit
+
+# badgo
+
+- type: foodSequenceElement
+  id: Badgo
+  name: food-sequence-content-badgo
+  sprites:
+  - sprite: Objects/Specific/Hydroponics/badgo.rsi
     state: produce
   tags:
   - Fruit
