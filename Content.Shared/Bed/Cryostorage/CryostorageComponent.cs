@@ -71,6 +71,11 @@ public record struct CryostorageContainedPlayerData()
     /// A dictionary relating a hand ID to the hand name and the name of the item being held.
     /// </summary>
     public Dictionary<string, string> HeldItems = new();
+
+    /// <summary>
+    /// A list containing names of items found inside a storage component.
+    /// </summary>
+    public List<string> StoredItems = new();
 }
 
 [Serializable, NetSerializable]
@@ -96,7 +101,8 @@ public sealed class CryostorageRemoveItemBuiMessage : BoundUserInterfaceMessage
     public enum RemovalType : byte
     {
         Hand,
-        Inventory
+        Inventory,
+        Storage
     }
 
     public CryostorageRemoveItemBuiMessage(NetEntity storedEntity, string key, RemovalType type)

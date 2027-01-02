@@ -29,6 +29,11 @@ public sealed class CryostorageBoundUserInterface : BoundUserInterface
         {
             SendMessage(new CryostorageRemoveItemBuiMessage(ent, hand, CryostorageRemoveItemBuiMessage.RemovalType.Hand));
         };
+
+        _menu.StorageRemoveButtonPressed += (ent, name) =>
+        {
+            SendMessage(new CryostorageRemoveItemBuiMessage(ent, name, CryostorageRemoveItemBuiMessage.RemovalType.Storage));
+        };
     }
 
     protected override void UpdateState(BoundUserInterfaceState state)

@@ -19,6 +19,7 @@ using Content.Shared.Station.Systems;
 using Content.Shared.StationRecords;
 using Content.Shared.StationRecords.Components;
 using Content.Shared.StationRecords.Systems;
+using Content.Shared.Storage;
 using Content.Shared.UserInterface;
 using Robust.Server.Player;
 using Robust.Shared.Audio.Systems;
@@ -98,10 +99,19 @@ public sealed partial class CryostorageSystem : SharedCryostorageSystem
         {
             entity = _hands.GetHeldItem(cryoContained, args.Key);
         }
-        else
+        else if (args.Type == CryostorageRemoveItemBuiMessage.RemovalType.Inventory)
         {
             if (_inventory.TryGetSlotContainer(cryoContained, args.Key, out var slot, out _))
                 entity = slot.ContainedEntity;
+        }
+        else
+        {
+            if (TryComp<StorageComponent>(cryoContained, out var storage))
+            {
+                foreach (var item in storage.StoredItems.Keys)
+                    if (Name(item) == args.Key)
+                        entity = item;
+            }
         }
 
         if (entity == null)
@@ -325,6 +335,12 @@ public sealed partial class CryostorageSystem : SharedCryostorageSystem
                 continue;
 
             data.HeldItems.Add(hand, Name(heldEntity.Value));
+        }
+
+        if (TryComp<StorageComponent>(uid, out var storage))
+        {
+            foreach (var item in storage.StoredItems.Keys)
+                data.StoredItems.Add(Name(item));
         }
 
         return data;
