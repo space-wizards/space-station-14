@@ -3,20 +3,19 @@ using Content.Server.Objectives.Components;
 using Content.Server.Objectives.Systems;
 using Content.Server.Popups;
 using Content.Shared.Actions;
+using Content.Shared.Actions.Components;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Dragon;
 using Content.Shared.Gibbing;
-using Content.Shared.Maps;
 using Content.Shared.Mind;
 using Content.Shared.Mobs;
-using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Systems;
 using Content.Shared.NPC.Systems;
 using Content.Shared.StatusEffectNew;
 using Content.Shared.Zombies;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Map;
-using Robust.Shared.Map.Components;
+using Robust.Shared.Timing;
 
 namespace Content.Server.Dragon;
 
@@ -27,168 +26,173 @@ public sealed partial class DragonSystem : EntitySystem
     [Dependency] private MovementModStatusSystem _movementMod = default!;
     [Dependency] private NpcFactionSystem _faction = default!;
     [Dependency] private PopupSystem _popup = default!;
-    [Dependency] private SharedActionsSystem _actions = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
-    [Dependency] private SharedMapSystem _map = default!;
-    [Dependency] private MobStateSystem _mobState = default!;
-    [Dependency] private TurfSystem _turf = default!;
     [Dependency] private GibbingSystem _gibbing = default!;
     [Dependency] private SmokeSystem _smoke = default!;
     [Dependency] private StatusEffectsSystem _status = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     [Dependency] private EntityQuery<CarpRiftsConditionComponent> _carpRiftsConditionQuery = default!;
-
-    /// <summary>
-    /// Minimum distance between 2 rifts allowed.
-    /// </summary>
-    private const int RiftRange = 15;
-
-    /// <summary>
-    /// Radius of tiles
-    /// </summary>
-    private const int RiftTileRadius = 2;
-
-    private const int RiftsAllowed = 3;
 
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
 
-        var query = EntityQueryEnumerator<DragonComponent>();
+        var query = EntityQueryEnumerator<DragonSpawnRiftAbilityComponent>();
         while (query.MoveNext(out var uid, out var comp))
         {
             // At max rifts
-            if (comp.Rifts.Count >= RiftsAllowed)
+            if (comp.Rifts.Count >= comp.MaximumRifts)
                 continue;
 
             // If there's an active rift don't accumulate.
-            if (comp.Rifts.Count > 0)
-            {
-                var lastRift = comp.Rifts[^1];
+            if (_timing.CurTime < comp.TimeToSpawnNextRiftBy)
+                continue;
 
-                if (TryComp<DragonRiftComponent>(lastRift, out var rift) && rift.State != DragonRiftState.Finished)
-                {
-                    comp.RiftAccumulator = 0f;
-                    continue;
-                }
-            }
+            // This should only trigger on the final tick, maybe the tick before if the two timer are slightly out of sync.
+            if (TryComp<DragonRiftComponent>(comp.Rifts[^1], out var rift) && rift.State != DragonRiftState.Finished)
+                continue;
 
-            if (!_mobState.IsDead(uid))
-                comp.RiftAccumulator += frameTime;
+            if (!TryComp<ActionComponent>(uid, out var actionComp)
+                || actionComp.AttachedEntity == null)
+                continue;
 
-            // Gib it, naughty dragon!
-            if (comp.RiftAccumulator >= comp.RiftMaxAccumulator)
-            {
-                Roar(uid, comp, Transform(uid).Coordinates);
-                var smoke = Spawn(comp.SmokePrototype, Transform(uid).Coordinates);
-                if (TryComp<SmokeComponent>(smoke, out var smokeComp))
-                    _smoke.StartSmoke(smoke, comp.SmokeSolution, smokeComp.Duration, smokeComp.SpreadAmount, smokeComp);
-                _gibbing.Gib(uid);
-            }
+            if (TryComp<DragonComponent>(actionComp.AttachedEntity, out var dragonComp))
+                Roar((actionComp.AttachedEntity.Value, dragonComp), Transform(actionComp.AttachedEntity.Value).Coordinates);
+
+            var smoke = SpawnAtPosition(comp.SmokePrototype, Transform(actionComp.AttachedEntity.Value).Coordinates);
+            if (TryComp<SmokeComponent>(smoke, out var smokeComp))
+                _smoke.StartSmoke(smoke, comp.SmokeSolution, smokeComp.Duration, smokeComp.SpreadAmount, smokeComp);
+
+            _gibbing.Gib(actionComp.AttachedEntity.Value);
         }
     }
 
     [SubscribeLocalEvent]
-    private void OnInit(EntityUid uid, DragonComponent component, MapInitEvent args)
+    private void OnMapInit(Entity<DragonSpawnRiftAbilityComponent> ent, ref MapInitEvent args)
     {
-        Roar(uid, component);
-        _actions.AddAction(uid, ref component.SpawnRiftActionEntity, component.SpawnRiftAction);
+        ent.Comp.TimeToSpawnNextRiftBy = _timing.CurTime + ent.Comp.TimeToFinishRift;
+        if (!TryComp<ActionComponent>(ent, out var actionComp)
+            || actionComp.AttachedEntity == null)
+            return;
     }
 
     [SubscribeLocalEvent]
-    private void OnShutdown(EntityUid uid, DragonComponent component, ref ComponentShutdown args)
+    private void OnMapInit(Entity<DragonComponent> ent, ref MapInitEvent args)
     {
-        DeleteRifts(uid, false, component);
+        Roar(ent);
     }
 
     [SubscribeLocalEvent]
-    private void OnSpawnRift(EntityUid uid, DragonComponent component, DragonSpawnRiftActionEvent args)
+    private void OnShutdown(Entity<DragonSpawnRiftAbilityComponent> ent, ref ComponentShutdown args)
     {
-        if (_status.HasStatusEffect(uid, MovementModStatusSystem.StatusEffectWeakened))
+        if (!TryComp<ActionComponent>(ent, out var actionComp) || actionComp.AttachedEntity == null)
+            return;
+
+        if (HasComp<DragonHasRiftsComponent>(actionComp.AttachedEntity.Value))
         {
-            _popup.PopupEntity(Loc.GetString("carp-rift-weakened"), uid, uid);
+            DeleteRifts(actionComp.AttachedEntity.Value, false);
+            RemComp<DragonHasRiftsComponent>(actionComp.AttachedEntity.Value);
+        }
+    }
+
+    [SubscribeLocalEvent]
+    private void OnSpawnRift(Entity<DragonSpawnRiftAbilityComponent> ent, ref DragonSpawnRiftActionEvent args)
+    {
+        if (!TryComp<ActionComponent>(ent, out var actionComp)
+            || actionComp.AttachedEntity == null)
+            return;
+
+        var dragon = actionComp.AttachedEntity.Value;
+
+        if (_status.HasStatusEffect(dragon, MovementModStatusSystem.StatusEffectWeakened))
+        {
+            _popup.PopupEntity(Loc.GetString("carp-rift-weakened"), dragon, dragon);
             return;
         }
 
-        if (component.Rifts.Count >= RiftsAllowed)
+        if (ent.Comp.Rifts.Count >= ent.Comp.MaximumRifts)
         {
-            _popup.PopupEntity(Loc.GetString("carp-rift-max"), uid, uid);
+            _popup.PopupEntity(Loc.GetString("carp-rift-max"), dragon, dragon);
             return;
         }
 
-        if (component.Rifts.Count > 0 && TryComp<DragonRiftComponent>(component.Rifts[^1], out var rift) && rift.State != DragonRiftState.Finished)
+        if (ent.Comp.Rifts.Count > 0 && TryComp<DragonRiftComponent>(ent.Comp.Rifts[^1], out var rift) && rift.State != DragonRiftState.Finished)
         {
-            _popup.PopupEntity(Loc.GetString("carp-rift-duplicate"), uid, uid);
+            _popup.PopupEntity(Loc.GetString("carp-rift-duplicate"), dragon, dragon);
             return;
         }
 
-        var xform = Transform(uid);
+        var xform = Transform(dragon);
 
-        // Have to be on a grid fam
-        if (!TryComp<MapGridComponent>(xform.GridUid, out var grid))
-        {
-            _popup.PopupEntity(Loc.GetString("carp-rift-anchor"), uid, uid);
-            return;
-        }
-
-        // cant stack rifts near eachother
-        foreach (var (_, riftXform) in EntityQuery<DragonRiftComponent, TransformComponent>(true))
-        {
-            if (_transform.InRange(riftXform.Coordinates, xform.Coordinates, RiftRange))
-            {
-                _popup.PopupEntity(Loc.GetString("carp-rift-proximity", ("proximity", RiftRange)), uid, uid);
-                return;
-            }
-        }
+        // assuming the rift fully finishes this should be when the dragon would gib.
+        // if the rift is destroyed it will change the time to earlier.
+        ent.Comp.TimeToSpawnNextRiftBy = _timing.CurTime + ent.Comp.TimeToPlaceRift + ent.Comp.TimeToFinishRift;
 
         var position = _transform.GetWorldPosition(xform);
 
-        // cant put a rift on solars
-        foreach (var tile in _map.GetTilesIntersecting(xform.GridUid.Value, grid, new Circle(position, RiftTileRadius), false))
-        {
-            if (!_turf.IsSpace(tile))
-                continue;
-
-            _popup.PopupEntity(Loc.GetString("carp-rift-space-proximity", ("proximity", RiftTileRadius)), uid, uid);
+        // no loc as checked in action
+        if (xform.GridUid == null)
             return;
-        }
 
-        var carpUid = Spawn(component.RiftPrototype, new MapCoordinates(position, xform.MapID), rotation: Transform(xform.GridUid.Value).LocalRotation);
+        var comp = EnsureComp<DragonHasRiftsComponent>(actionComp.AttachedEntity.Value);
+        comp.ActionEntity = ent.Owner;
 
-        component.Rifts.Add(carpUid);
-        Comp<DragonRiftComponent>(carpUid).Dragon = uid;
+        _faction.AddFaction(actionComp.AttachedEntity.Value, ent.Comp.Faction);
+
+        var carpUid = Spawn(ent.Comp.RiftPrototype, new MapCoordinates(position, xform.MapID), rotation: Transform(xform.GridUid.Value).LocalRotation);
+
+        ent.Comp.Rifts.Add(carpUid);
+        var riftComp = EnsureComp<DragonRiftComponent>(carpUid);
+        riftComp.Dragon = dragon;
+        riftComp.FinishTime = _timing.CurTime + ent.Comp.TimeToFinishRift;
+        riftComp.TimeToFinish = ent.Comp.TimeToFinishRift;
+        riftComp.NextSpawn = _timing.CurTime + ent.Comp.SpawnCooldown;
+        riftComp.SpawnCooldown = ent.Comp.SpawnCooldown;
+        riftComp.Spawn = ent.Comp.Spawn ?? riftComp.Spawn;
+        riftComp.AnnouncementSound = ent.Comp.AnnouncementSound;
     }
 
     [SubscribeLocalEvent]
-    private void OnMobStateChanged(EntityUid uid, DragonComponent component, MobStateChangedEvent args)
+    private void OnMobStateChanged(Entity<DragonHasRiftsComponent> ent, ref MobStateChangedEvent args)
     {
         // Deletes all rifts after dying
         if (args.NewMobState != MobState.Dead)
             return;
 
-        if (component.SoundDeath != null)
-            _audio.PlayPvs(component.SoundDeath, uid);
-
         // objective is explicitly not reset so that it will show how many you got before dying in round end text
-        DeleteRifts(uid, false, component);
+        DeleteRifts(ent.AsNullable(), false);
     }
 
     [SubscribeLocalEvent]
-    private void OnZombified(Entity<DragonComponent> ent, ref EntityZombifiedEvent args)
+    private void OnMobStateChanged(Entity<DragonComponent> ent, ref MobStateChangedEvent args)
     {
-        // prevent carp attacking zombie dragon
-        _faction.AddFaction(ent.Owner, ent.Comp.Faction);
+        if (args.NewMobState != MobState.Dead)
+            return;
+
+        if (ent.Comp.SoundDeath != null)
+            _audio.PlayPvs(ent.Comp.SoundDeath, ent.Owner);
     }
 
-    private void Roar(EntityUid uid, DragonComponent comp, EntityCoordinates? coords = null)
+    [SubscribeLocalEvent]
+    private void OnZombified(Entity<DragonSpawnRiftAbilityComponent> ent, ref EntityZombifiedEvent args)
     {
-        if (comp.SoundRoar != null)
+        if (!TryComp<ActionComponent>(ent, out var actionComp) || actionComp.AttachedEntity == null)
+            return;
+
+        // prevent carp attacking zombie dragon
+        _faction.AddFaction(actionComp.AttachedEntity.Value, ent.Comp.Faction);
+    }
+
+    private void Roar(Entity<DragonComponent> ent, EntityCoordinates? coords = null)
+    {
+        if (ent.Comp.SoundRoar != null)
         {
             if (coords != null)
-                _audio.PlayPvs(comp.SoundRoar, coords.Value);
+                _audio.PlayPvs(ent.Comp.SoundRoar, coords.Value);
             else
-                _audio.PlayPvs(comp.SoundRoar, uid);
+                _audio.PlayPvs(ent.Comp.SoundRoar, ent);
         }
     }
 
@@ -198,9 +202,15 @@ public sealed partial class DragonSystem : EntitySystem
     /// <param name="uid">Entity id of the dragon</param>
     /// <param name="resetRole">If true, the role's rift count will be reset too</param>
     /// <param name="comp">The dragon component</param>
-    public void DeleteRifts(EntityUid uid, bool resetRole, DragonComponent? comp = null)
+    public void DeleteRifts(Entity<DragonHasRiftsComponent?> ent, bool resetRole)
     {
-        if (!Resolve(uid, ref comp))
+        if (!Resolve(ent.Owner, ref ent.Comp))
+            return;
+
+        if (ent.Comp.ActionEntity == null)
+            return;
+
+        if (!TryComp<DragonSpawnRiftAbilityComponent>(ent.Comp.ActionEntity, out var comp))
             return;
 
         foreach (var rift in comp.Rifts)
@@ -211,7 +221,7 @@ public sealed partial class DragonSystem : EntitySystem
         comp.Rifts.Clear();
 
         // stop here if not trying to reset the objective's rift count
-        if (!resetRole || !_mind.TryGetMind(uid, out _, out var mind))
+        if (!resetRole || !_mind.TryGetMind(ent.Owner, out _, out var mind))
             return;
 
         foreach (var objId in mind.Objectives)
@@ -227,12 +237,20 @@ public sealed partial class DragonSystem : EntitySystem
     /// <summary>
     /// Increment the dragon role's charged rift count.
     /// </summary>
-    public void RiftCharged(EntityUid uid, DragonComponent? comp = null)
+    public void RiftCharged(Entity<DragonHasRiftsComponent?> ent)
     {
-        if (!Resolve(uid, ref comp))
+        if (!Resolve(ent.Owner, ref ent.Comp))
             return;
 
-        if (!_mind.TryGetMind(uid, out _, out var mind))
+        if (ent.Comp.ActionEntity == null)
+            return;
+
+        if (!TryComp<DragonSpawnRiftAbilityComponent>(ent.Comp.ActionEntity, out var comp))
+            return;
+
+        comp.TimeToSpawnNextRiftBy = _timing.CurTime + comp.TimeToFinishRift;
+
+        if (!_mind.TryGetMind(ent.Owner, out _, out var mind))
             return;
 
         foreach (var objId in mind.Objectives)
@@ -248,15 +266,23 @@ public sealed partial class DragonSystem : EntitySystem
     /// <summary>
     /// Do everything that needs to happen when a rift gets destroyed by the crew.
     /// </summary>
-    public void RiftDestroyed(EntityUid uid, DragonComponent? comp = null)
+    public void RiftDestroyed(Entity<DragonHasRiftsComponent?> ent)
     {
-        if (!Resolve(uid, ref comp))
+        if (!Resolve(ent.Owner, ref ent.Comp))
             return;
 
-        if (_status.HasStatusEffect(uid, MovementModStatusSystem.StatusEffectWeakened))
+        if (ent.Comp.ActionEntity == null)
             return;
 
-        _movementMod.TryUpdateMovementSpeedModDuration(uid, MovementModStatusSystem.StatusEffectWeakened, TimeSpan.FromSeconds(comp.WeakenedDuration), comp.WeakenedSlowdown);
-        _popup.PopupEntity(Loc.GetString("carp-rift-destroyed"), uid, uid);
+        if (!TryComp<DragonSpawnRiftAbilityComponent>(ent.Comp.ActionEntity, out var comp))
+            return;
+
+        comp.TimeToSpawnNextRiftBy = _timing.CurTime + comp.TimeToFinishRift;
+
+        if (_status.HasStatusEffect(ent.Owner, MovementModStatusSystem.StatusEffectWeakened))
+            return;
+
+        _movementMod.TryUpdateMovementSpeedModDuration(ent.Owner, MovementModStatusSystem.StatusEffectWeakened, comp.WeakenedDuration, comp.WeakenedSlowdown);
+        _popup.PopupEntity(Loc.GetString("carp-rift-destroyed"), ent.Owner, ent.Owner);
     }
 }
