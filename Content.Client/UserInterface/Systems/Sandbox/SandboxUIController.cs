@@ -1,5 +1,4 @@
 using System.Numerics;
-using Content.Client.Administration.Managers;
 using Content.Client.Gameplay;
 using Content.Client.Sandbox;
 using Content.Client.UserInterface.Controls;
@@ -27,7 +26,6 @@ public sealed partial class SandboxUIController : UIController, IOnStateChanged<
 {
     [Dependency] private IConsoleHost _console = default!;
     [Dependency] private IInputManager _input = default!;
-    [Dependency] private IClientAdminManager _admin = default!;
     [Dependency] private IPlayerManager _player = default!;
 
     [UISystemDependency] private readonly SandboxSystem _sandbox = default!;
@@ -51,7 +49,7 @@ public sealed partial class SandboxUIController : UIController, IOnStateChanged<
         _input.SetInputCommand(ContentKeyFunctions.OpenEntitySpawnWindow,
             InputCmdHandler.FromDelegate(_ =>
             {
-                if (!_admin.CanAdminPlace())
+                if (!_sandbox.SandboxAllowed)
                     return;
                 EntitySpawningController.ToggleWindow();
             }));
@@ -60,14 +58,14 @@ public sealed partial class SandboxUIController : UIController, IOnStateChanged<
         _input.SetInputCommand(ContentKeyFunctions.OpenTileSpawnWindow,
             InputCmdHandler.FromDelegate(_ =>
             {
-                if (!_admin.CanAdminPlace())
+                if (!_sandbox.SandboxAllowed)
                     return;
                 TileSpawningController.ToggleWindow();
             }));
         _input.SetInputCommand(ContentKeyFunctions.OpenDecalSpawnWindow,
             InputCmdHandler.FromDelegate(_ =>
             {
-                if (!_admin.CanAdminPlace())
+                if (!_sandbox.SandboxAllowed)
                     return;
                 DecalPlacerController.ToggleWindow();
             }));
