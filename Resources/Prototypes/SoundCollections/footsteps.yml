@@ -225,21 +225,36 @@
   id: FootstepBorg
   files:
   - /Audio/Effects/Footsteps/borgwalk1.ogg
+  - /Audio/Effects/Footsteps/borgwalk2.ogg
+  - /Audio/Effects/Footsteps/borgwalk3.ogg
+
+- type: soundCollection
+  id: TreadBorg
+  files:
+  - /Audio/Effects/Footsteps/borgtread1.ogg
+  - /Audio/Effects/Footsteps/borgtread2.ogg
+  - /Audio/Effects/Footsteps/borgtread3.ogg
+
+- type: soundCollection
+  id: MopBorg
+  files:
+  - /Audio/Effects/Footsteps/borgmop1.ogg
+  - /Audio/Effects/Footsteps/borgmop2.ogg
 
 - type: soundCollection
   id: FootstepXenoborg
   files:
-  - /Audio/Effects/Footsteps/borgwalk3.ogg
+  - /Audio/Effects/Footsteps/xenoborgwalk.ogg
 
 - type: soundCollection
   id: FootstepHoverBorg
   files:
-  - /Audio/Effects/Footsteps/borgwalk2.ogg
+  - /Audio/Effects/Footsteps/borghover.ogg
 
 - type: soundCollection
   id: FootstepHoverXenoborg
   files:
-  - /Audio/Effects/Footsteps/borgwalk4.ogg
+  - /Audio/Effects/Footsteps/borghover2.ogg
 
 - type: soundCollection
   id: FootstepHighHeels

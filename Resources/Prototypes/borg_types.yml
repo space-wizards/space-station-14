@@ -110,6 +110,10 @@
   petSuccessString: petting-success-salvage-cyborg
   petFailureString: petting-failure-salvage-cyborg
 
+  # Sounds
+  footstepCollection:
+    collection: TreadBorg
+
 
 # Janitor borg
 - type: borgType
@@ -146,6 +150,10 @@
   # Pet
   petSuccessString: petting-success-janitor-cyborg
   petFailureString: petting-failure-janitor-cyborg
+
+  # Sounds
+  footstepCollection:
+    collection: MopBorg
 
 
 # Medical borg
@@ -233,3 +241,7 @@
   # Pet
   petSuccessString: petting-success-service-cyborg
   petFailureString: petting-failure-service-cyborg
+
+  # Sounds
+  footstepCollection:
+    collection: FootstepHighHeels #type shit
