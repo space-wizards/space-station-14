@@ -1,6 +1,7 @@
 #nullable enable
 using System.Linq;
 using Content.IntegrationTests.Fixtures;
+using Content.IntegrationTests.Fixtures.Attributes;
 using Content.Server.PDA.Ringer;
 using Content.Server.Traitor.Uplink;
 using Content.Shared.FixedPoint;
@@ -16,6 +17,10 @@ namespace Content.IntegrationTests.Tests;
 
 public sealed class StoreTests : GameTest
 {
+    [SidedDependency(Side.Server)] private readonly UplinkSystem _uplink = default!;
+    [SidedDependency(Side.Server)] private readonly RingerSystem _ringer = default!;
+    [SidedDependency(Side.Server)] private readonly InventorySystem _inventory = default!;
+    [SidedDependency(Side.Server)] private readonly SharedMindSystem _mind = default!;
 
     [TestPrototypes]
     private const string Prototypes = @"
@@ -40,41 +45,30 @@ public sealed class StoreTests : GameTest
         var serverRandom = Server.ResolveDependency<IRobustRandom>();
         serverRandom.SetSeed(534);
 
-        var mapSystem = Server.System<SharedMapSystem>();
+        EntityUid human;
+        EntityUid uniform;
+        EntityUid pda;
 
-        Assume.That(mapSystem.IsInitialized(TestMap.MapId));
-
-        EntityUid human = default;
-        EntityUid uniform = default;
-        EntityUid pda = default;
-
-        var uplinkSystem = Server.System<UplinkSystem>();
-        var ringerSystem = Server.System<RingerSystem>();
-
-        var listingPrototypes = SProtoMan.EnumeratePrototypes<ListingPrototype>()
-                                         .ToArray();
-
+        var listingPrototypes = SProtoMan.EnumeratePrototypes<ListingPrototype>().ToArray();
         var coordinates = TestMap.GridCoords;
+
         await Server.WaitAssertion(() =>
         {
-            var invSystem = Server.System<InventorySystem>();
-            var mindSystem = Server.System<SharedMindSystem>();
-
             human = SSpawnAtPosition("MobHuman", coordinates);
             uniform = SSpawnAtPosition("UniformDummy", coordinates);
             pda = SSpawnAtPosition("InventoryPdaDummy", coordinates);
 
-            Assume.That(invSystem.TryEquip(human, uniform, "jumpsuit"));
-            Assume.That(invSystem.TryEquip(human, pda, "id"));
+            Assume.That(_inventory.TryEquip(human, uniform, "jumpsuit"));
+            Assume.That(_inventory.TryEquip(human, pda, "id"));
 
-            var mind = mindSystem.CreateMind(null);
-            mindSystem.TransferTo(mind, human, mind: mind);
+            var mind = _mind.CreateMind(null);
+            _mind.TransferTo(mind, human, mind: mind);
 
             FixedPoint2 originalBalance = 20;
-            uplinkSystem.AddUplink(human, originalBalance, out var notes, pda, true);
+            _uplink.AddUplink(human, originalBalance, out var notes, pda, true);
 
-            Assert.That(notes != null);
-            ringerSystem.TryMatchRingtoneToStore(notes!, out var storeEnt);
+            Assert.That(notes, Is.Not.Null);
+            _ringer.TryMatchRingtoneToStore(notes!, out var storeEnt);
             Assert.That(storeEnt.HasValue);
             var storeComponent = SEntMan.GetComponent<StoreComponent>(storeEnt.Value);
             var discountComponent = SEntMan.GetComponent<StoreDiscountComponent>(storeEnt.Value);
@@ -82,46 +76,51 @@ public sealed class StoreTests : GameTest
                 discountComponent.Discounts,
                 Has.Exactly(6).Items,
                 $"After applying discount total discounted items count was expected to be '6' "
-                + $"but was actually {discountComponent.Discounts.Count}- this can be due to discount "
+                + $"but was actually {discountComponent.Discounts.Count} - this can be due to discount "
                 + $"categories settings (maxItems, weight) not being realistically set, or default "
                 + $"discounted count being changed from '6' in StoreDiscountSystem.InitializeDiscounts."
             );
-            var discountedListingItems = storeComponent.FullListingsCatalog
+            var discountedListingItems = storeComponent.ModifiedListings.Values
                                                        .Where(x => x.IsCostModified)
-                                                       .OrderBy(x => x.ID);
+                                                       .OrderBy(x => x.ListingId.Id)
+                                                       .ToArray();
             Assert.That(discountComponent.Discounts
-                                         .Select(x => x.ListingId.Id),
-                Is.EquivalentTo(discountedListingItems.Select(x => x.ID)),
-                $"{nameof(StoreComponent)}.{nameof(StoreComponent.FullListingsCatalog)} does not contain all "
-                + $"items that are marked as discounted, or they don't have flag '{nameof(ListingDataWithCostModifiers.IsCostModified)}'"
+                                         .Select(x => x.ListingId),
+                Is.EquivalentTo(discountedListingItems.Select(x => x.ListingId)),
+                $"{nameof(StoreComponent)}.{nameof(StoreComponent.ModifiedListings)} does not contain all "
+                + $"items that are marked as discounted, or they don't have flag '{nameof(StoreListing.IsCostModified)}'"
                 + $"flag as 'true'. This marks the fact that cost modifier of discount is not applied properly!"
             );
 
             // The storeComponent returns discounted items with conditions randomly, so we remove these to sanitize the data.
-            foreach (var discountedItem in discountedListingItems)
-                discountedItem.Conditions = null;
+            for (int i = 0; i < discountedListingItems.Length; i++)
+            {
+                discountedListingItems[i].Data.Conditions = null;
+            }
 
             // Refund action requests re-generation of listing items so we will be re-acquiring items from component a lot of times.
-            var itemIds = discountedListingItems.Select(x => x.ID);
+            var itemIds = discountedListingItems.Select(x => x.ListingId);
             foreach (var itemId in itemIds)
             {
-                Assert.Multiple(() =>
+                using (Assert.EnterMultipleScope())
                 {
                     storeComponent.RefundAllowed = true;
 
-                    var discountedListingItem = storeComponent.FullListingsCatalog.First(x => x.ID == itemId);
+                    var discountedListingItem = storeComponent.ModifiedListings[itemId];
                     var plainDiscountedCost = discountedListingItem.Cost[UplinkSystem.TelecrystalCurrencyPrototype];
 
-                    var prototype = listingPrototypes.First(x => x.ID == discountedListingItem.ID);
+                    var prototype = listingPrototypes.First(x => x.ListingId == discountedListingItem.ListingId);
 
-                    var prototypeCost = prototype.Cost[UplinkSystem.TelecrystalCurrencyPrototype];
-                    var discountDownTo = prototype.DiscountDownTo[UplinkSystem.TelecrystalCurrencyPrototype];
+                    var prototypeCost = prototype.Data.Cost[UplinkSystem.TelecrystalCurrencyPrototype];
+                    var discountDownTo = prototype.Data.DiscountDownTo[UplinkSystem.TelecrystalCurrencyPrototype];
                     Assert.That(plainDiscountedCost.Value, Is.GreaterThanOrEqualTo(discountDownTo.Value), "Expected discounted cost to be greater then DiscountDownTo value.");
                     Assert.That(plainDiscountedCost.Value, Is.LessThan(prototypeCost.Value), "Expected discounted cost to be lower then prototype cost.");
 
-
-                    var buyMsg = new StoreBuyListingMessage(discountedListingItem.ID, null) { Actor = human };
+                    var buyMsg = new StoreBuyListingMessage(discountedListingItem.ListingId, null) { Actor = human };
                     SEntMan.EventBus.RaiseLocalEvent(storeEnt.Value, buyMsg);
+
+                    // Reassign because the value type was changed
+                    discountedListingItem = storeComponent.ModifiedListings[itemId];
 
                     var newBalance = storeComponent.Balance[UplinkSystem.TelecrystalCurrencyPrototype];
                     Assert.That(newBalance.Value, Is.EqualTo((originalBalance - plainDiscountedCost).Value), "Expected to have balance reduced by discounted cost");
@@ -137,16 +136,16 @@ public sealed class StoreTests : GameTest
                     SEntMan.EventBus.RaiseLocalEvent(storeEnt.Value, refundMsg);
 
                     // get refreshed item after refund re-generated items
-                    discountedListingItem = storeComponent.FullListingsCatalog.First(x => x.ID == itemId);
+                    discountedListingItem = storeComponent.ModifiedListings[itemId];
 
                     // The storeComponent can give a discounted item a condition at random, so we remove it to sanitize the data.
-                    discountedListingItem.Conditions = null;
+                    discountedListingItem.Data.Conditions = null;
 
                     var afterRefundBalance = storeComponent.Balance[UplinkSystem.TelecrystalCurrencyPrototype];
                     Assert.That(afterRefundBalance.Value, Is.EqualTo(originalBalance.Value), "Expected refund to return all discounted cost value.");
                     Assert.That(
-                        discountComponent.Discounts.First(x => x.ListingId == discountedListingItem.ID).Count,
-                        Is.EqualTo(0),
+                        discountComponent.Discounts.First(x => x.ListingId == discountedListingItem.ListingId).Count,
+                        Is.Zero,
                         "Discounted count should still be zero even after refund."
                     );
 
@@ -157,7 +156,7 @@ public sealed class StoreTests : GameTest
                     );
                     var costAfterRefund = discountedListingItem.Cost[UplinkSystem.TelecrystalCurrencyPrototype];
                     Assert.That(costAfterRefund.Value, Is.EqualTo(prototypeCost.Value), "Expected cost after discount refund to be equal to prototype cost.");
-                });
+                }
             }
 
         });

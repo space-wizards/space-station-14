@@ -48,8 +48,10 @@
   categories:
   - UplinkPointless
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store
 
 - type: listing
   id: UplinkCatEars
@@ -61,10 +63,12 @@
   categories:
   - UplinkPointless
   conditions:
-  - !type:BuyerWhitelistCondition
-    blacklist:
-      components:
-      - SurplusBundle
+  - check:
+      !type:WhitelistCondition
+      blacklist:
+        components:
+        - SurplusBundle
+    target: Buyer
 
 - type: listing
   id: UplinkOutlawHat
@@ -74,8 +78,10 @@
   categories:
   - UplinkPointless
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store
 
 - type: listing
   id: UplinkOutlawGlasses
@@ -125,8 +131,10 @@
   categories:
   - UplinkPointless
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store
 
 - type: listing
   id: UplinkOperativeSkirt
@@ -136,8 +144,10 @@
   categories:
   - UplinkPointless
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store
 
 - type: listing
   id: UplinkBalloon
@@ -149,10 +159,12 @@
   categories:
   - UplinkPointless
   conditions:
-  - !type:BuyerWhitelistCondition
-    blacklist:
-      components:
-      - SurplusBundle
+  - check:
+      !type:WhitelistCondition
+      blacklist:
+        components:
+        - SurplusBundle
+    target: Buyer
 
 - type: listing
   id: UplinkScarfSyndieRed
@@ -162,8 +174,10 @@
   categories:
   - UplinkPointless
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store
 
 - type: listing
   id: UplinkScarfSyndieGreen
@@ -173,8 +187,10 @@
   categories:
     - UplinkPointless
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store
 
 - type: listing
   id: UplinkSyndicateBusinessCard
@@ -184,8 +200,10 @@
   categories:
     - UplinkPointless
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 3
+  - check:
+      !type:StockCondition
+      stock: 3
+    target: Store
 
 - type: listing
   id: UplinkDecoyKit

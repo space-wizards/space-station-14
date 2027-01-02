@@ -23,7 +23,7 @@ public sealed partial class StoreMenu : DefaultWindow
     private StoreWithdrawWindow? _withdrawWindow;
 
     public event EventHandler<string>? SearchTextUpdated;
-    public event Action<BaseButton.ButtonEventArgs, ListingDataWithCostModifiers>? OnListingButtonPressed;
+    public event Action<BaseButton.ButtonEventArgs, StoreListing>? OnListingButtonPressed;
     public event Action<BaseButton.ButtonEventArgs, string>? OnCategoryButtonPressed;
     public event Action<BaseButton.ButtonEventArgs, string, int>? OnWithdrawAttempt;
     public event Action<BaseButton.ButtonEventArgs>? OnRefundAttempt;
@@ -31,7 +31,7 @@ public sealed partial class StoreMenu : DefaultWindow
     public Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2> Balance = new();
     public string CurrentCategory = string.Empty;
 
-    private List<ListingDataWithCostModifiers> _cachedListings = new();
+    private List<StoreListing> _cachedListings = new();
 
     public StoreMenu()
     {
@@ -72,7 +72,7 @@ public sealed partial class StoreMenu : DefaultWindow
         WithdrawButton.Disabled = disabled;
     }
 
-    public void UpdateListing(List<ListingDataWithCostModifiers> listings)
+    public void UpdateListing(List<StoreListing> listings)
     {
         _cachedListings = listings;
 
@@ -81,7 +81,7 @@ public sealed partial class StoreMenu : DefaultWindow
 
     public void UpdateListing()
     {
-        var sorted = _cachedListings.OrderBy(l => l.Priority)
+        var sorted = _cachedListings.OrderBy(l => l.Data.Priority)
                                     .ThenBy(l => l.Cost.Values.Sum());
 
         // should probably chunk these out instead. to-do if this clogs the internet tubes.
@@ -120,12 +120,13 @@ public sealed partial class StoreMenu : DefaultWindow
         OnRefundAttempt?.Invoke(args);
     }
 
-    private void AddListingGui(ListingDataWithCostModifiers listing)
+    private void AddListingGui(StoreListing storeListingMods)
     {
-        if (!listing.Categories.Contains(CurrentCategory))
+        var listing = storeListingMods.Data;
+        if (!storeListingMods.HasCategory(CurrentCategory))
             return;
 
-        var hasBalance = listing.CanBuyWith(Balance);
+        var hasBalance = storeListingMods.CanBuyWith(Balance);
 
         var spriteSys = _entityManager.EntitySysManager.GetEntitySystem<SpriteSystem>();
 
@@ -145,25 +146,25 @@ public sealed partial class StoreMenu : DefaultWindow
                 texture = actionSprite.Icon?.GetFrame(RsiDirection.South, 0);
         }
 
-        var listingInStock = GetListingPriceString(listing);
-        var discount = GetDiscountString(listing);
+        var listingInStock = GetListingPriceString(storeListingMods);
+        var discount = GetDiscountString(storeListingMods);
 
-        var newListing = new StoreListingControl(listing, listingInStock, discount, hasBalance, texture);
+        var newListing = new StoreListingControl(storeListingMods, listingInStock, discount, hasBalance, texture);
         newListing.StoreItemBuyButton.OnButtonDown += args
-            => OnListingButtonPressed?.Invoke(args, listing);
+            => OnListingButtonPressed?.Invoke(args, storeListingMods);
 
         StoreListingsContainer.AddChild(newListing);
     }
 
-    private string GetListingPriceString(ListingDataWithCostModifiers listing)
+    private string GetListingPriceString(StoreListing storeListing)
     {
         var text = string.Empty;
 
-        if (listing.Cost.Count < 1)
+        if (storeListing.Cost.Count < 1)
             text = Loc.GetString("store-currency-free");
         else
         {
-            foreach (var (type, amount) in listing.Cost)
+            foreach (var (type, amount) in storeListing.Cost)
             {
                 var currency = _prototypeManager.Index(type);
 
@@ -178,16 +179,16 @@ public sealed partial class StoreMenu : DefaultWindow
         return text.TrimEnd();
     }
 
-    private string GetDiscountString(ListingDataWithCostModifiers listingDataWithCostModifiers)
+    private string GetDiscountString(StoreListing storeListing)
     {
         string discountMessage;
 
-        if (!listingDataWithCostModifiers.IsCostModified)
+        if (!storeListing.IsCostModified)
         {
             return string.Empty;
         }
 
-        var relativeModifiersSummary = listingDataWithCostModifiers.GetModifiersSummaryRelative();
+        var relativeModifiersSummary = storeListing.GetModifiersSummaryRelative();
         if (relativeModifiersSummary.Count > 1)
         {
             var sb = new StringBuilder();
@@ -231,12 +232,12 @@ public sealed partial class StoreMenu : DefaultWindow
         StoreListingsContainer.Children.Clear();
     }
 
-    public void PopulateStoreCategoryButtons(HashSet<ListingDataWithCostModifiers> listings)
+    public void PopulateStoreCategoryButtons(HashSet<StoreListing> listings)
     {
         var allCategories = new List<StoreCategoryPrototype>();
         foreach (var listing in listings)
         {
-            foreach (var cat in listing.Categories)
+            foreach (var cat in listing.GetCategories())
             {
                 var proto = _prototypeManager.Index(cat);
                 if (!allCategories.Contains(proto))

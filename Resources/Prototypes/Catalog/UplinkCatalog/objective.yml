@@ -8,16 +8,22 @@
   categories:
     - UplinkObjective
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
-  - !type:BuyerObjectiveWhitelistCondition
-    whitelist:
-      components:
-      - HijackTradeStationCondition
-  - !type:BuyerWhitelistCondition
-    blacklist:
-      components:
-      - SurplusBundle
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store
+  - check:
+      !type:ObjectiveCondition
+      whitelist:
+        components:
+        - HijackTradeStationCondition
+    target: Mind
+  - check:
+      !type:WhitelistCondition
+      blacklist:
+        components:
+        - SurplusBundle
+    target: Buyer
 
 - type: listing
   id: uplinkCHIMP
@@ -32,14 +38,18 @@
   categories:
   - UplinkObjective
   conditions:
-  - !type:BuyerObjectiveWhitelistCondition
-    whitelist:
-      components:
-      - SupercriticalAnomaliesCondition
-  - !type:BuyerWhitelistCondition
-    blacklist:
-      components:
-      - SurplusBundle
+  - check:
+      !type:ObjectiveCondition
+      whitelist:
+        components:
+        - SupercriticalAnomaliesCondition
+    target: Mind
+  - check:
+      !type:WhitelistCondition
+      blacklist:
+        components:
+        - SurplusBundle
+    target: Buyer
 
 - type: listing
   id: UplinkMacroBombImplanterDie
@@ -52,14 +62,18 @@
   categories:
   - UplinkObjective
   conditions:
-  - !type:BuyerObjectiveWhitelistCondition
-    whitelist:
-      components:
-      - DieCondition
-  - !type:BuyerWhitelistCondition
-    blacklist:
-      components:
-      - SurplusBundle
+  - check:
+      !type:ObjectiveCondition
+      whitelist:
+        components:
+        - DieCondition
+    target: Mind
+  - check:
+      !type:WhitelistCondition
+      blacklist:
+        components:
+        - SurplusBundle
+    target: Buyer
 
 - type: listing
   id: UplinkSingarityBeaconDie
@@ -71,11 +85,15 @@
   categories:
   - UplinkObjective
   conditions:
-  - !type:BuyerObjectiveWhitelistCondition
-    whitelist:
-      components:
-      - DieCondition
-  - !type:BuyerWhitelistCondition
-    blacklist:
-      components:
-      - SurplusBundle
+  - check:
+      !type:ObjectiveCondition
+      whitelist:
+        components:
+        - DieCondition
+    target: Mind
+  - check:
+      !type:WhitelistCondition
+      blacklist:
+        components:
+        - SurplusBundle
+    target: Buyer

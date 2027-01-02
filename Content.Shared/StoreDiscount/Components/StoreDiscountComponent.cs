@@ -1,6 +1,5 @@
 using Content.Shared.FixedPoint;
 using Content.Shared.Store;
-using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 
@@ -28,8 +27,8 @@ public sealed partial class StoreDiscountData
     /// <summary>
     /// Id of listing item to be discounted.
     /// </summary>
-    [DataField(required: true)]
-    public ProtoId<ListingPrototype> ListingId;
+    [DataField]
+    public ListingId ListingId;
 
     /// <summary>
     /// Amount of discounted items. Each buy will decrement this counter.

@@ -17,12 +17,12 @@ public sealed partial class StoreListingControl : Control
     [Dependency] private IGameTiming _timing = default!;
     private readonly GameTicker _ticker;
 
-    private readonly ListingDataWithCostModifiers _data;
+    private readonly StoreListing _data;
 
     private readonly bool _hasBalance;
     private readonly string _price;
     private readonly string _discount;
-    public StoreListingControl(ListingDataWithCostModifiers data, string price, string discount, bool hasBalance, Texture? texture = null)
+    public StoreListingControl(StoreListing data, string price, string discount, bool hasBalance, Texture? texture = null)
     {
         IoCManager.InjectDependencies(this);
         RobustXamlLoader.Load(this);
@@ -34,8 +34,8 @@ public sealed partial class StoreListingControl : Control
         _price = price;
         _discount = discount;
 
-        StoreItemName.Text = ListingLocalisationHelpers.GetLocalisedNameOrEntityName(_data, _prototype);
-        StoreItemDescription.SetMessage(ListingLocalisationHelpers.GetLocalisedDescriptionOrEntityDescription(_data, _prototype));
+        StoreItemName.Text = ListingLocalisationHelpers.GetLocalisedNameOrEntityName(_data.Data, _prototype);
+        StoreItemDescription.SetMessage(ListingLocalisationHelpers.GetLocalisedDescriptionOrEntityDescription(_data.Data, _prototype));
 
         UpdateBuyButtonText();
         StoreItemBuyButton.Disabled = !CanBuy();
@@ -49,7 +49,7 @@ public sealed partial class StoreListingControl : Control
             return false;
 
         var stationTime = _timing.CurTime.Subtract(_ticker.RoundStartTimeSpan);
-        if (_data.RestockTime > stationTime)
+        if (_data.Data.RestockTime > stationTime)
             return false;
 
         if (_data.Locked)
@@ -61,9 +61,9 @@ public sealed partial class StoreListingControl : Control
     private void UpdateBuyButtonText()
     {
         var stationTime = _timing.CurTime.Subtract(_ticker.RoundStartTimeSpan);
-        if (_data.RestockTime > stationTime)
+        if (_data.Data.RestockTime > stationTime)
         {
-            var timeLeftToBuy = stationTime - _data.RestockTime;
+            var timeLeftToBuy = stationTime - _data.Data.RestockTime;
             StoreItemBuyButton.Text =  timeLeftToBuy.Duration().ToString(@"mm\:ss");
         }
         else if (_data.Locked)
@@ -79,10 +79,10 @@ public sealed partial class StoreListingControl : Control
 
     private void UpdateName()
     {
-        var name = ListingLocalisationHelpers.GetLocalisedNameOrEntityName(_data, _prototype);
+        var name = ListingLocalisationHelpers.GetLocalisedNameOrEntityName(_data.Data, _prototype);
 
         var stationTime = _timing.CurTime.Subtract(_ticker.RoundStartTimeSpan);
-        if (_data.RestockTime > stationTime)
+        if (_data.Data.RestockTime > stationTime)
         {
             name += Loc.GetString("store-ui-button-out-of-stock");
         }

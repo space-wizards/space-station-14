@@ -78,10 +78,12 @@
   categories:
   - UplinkDisruption
   conditions:
-  - !type:StoreWhitelistCondition
-    blacklist:
-      tags:
-      - NukeOpsUplink
+  - check:
+      !type:WhitelistCondition
+      blacklist:
+        tags:
+        - NukeOpsUplink
+    target: Store
 
 - type: listing
   id: UplinkSyndicateMartyrModule
@@ -172,10 +174,12 @@
   categories:
   - UplinkDisruption
   conditions:
-  - !type:StoreWhitelistCondition
-     blacklist:
-       tags:
-       - NukeOpsUplink
+  - check:
+      !type:WhitelistCondition
+      blacklist:
+        tags:
+        - NukeOpsUplink
+    target: Store
 
 - type: listing
   id: UplinkAntimovCircuitBoard
@@ -190,10 +194,12 @@
   categories:
   - UplinkDisruption
   conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - NukeOpsUplink
+  - check:
+      !type:WhitelistCondition
+      whitelist:
+        tags:
+        - NukeOpsUplink
+    target: Store
 
 - type: listing
   id: UplinkSurplusBundle
@@ -205,14 +211,18 @@
   categories:
   - UplinkDisruption
   conditions:
-  - !type:StoreWhitelistCondition
-    blacklist:
-      tags:
-      - NukeOpsUplink
-  - !type:BuyerWhitelistCondition
-    blacklist:
-      components:
-      - SurplusBundle
+  - check:
+      !type:WhitelistCondition
+      blacklist:
+        tags:
+        - NukeOpsUplink
+    target: Store
+  - check:
+      !type:WhitelistCondition
+      blacklist:
+        components:
+        - SurplusBundle
+    target: Buyer
 
 - type: listing
   id: UplinkStarterKit
@@ -224,14 +234,18 @@
   categories:
   - UplinkDisruption
   conditions:
-    - !type:StoreWhitelistCondition
+  - check:
+      !type:WhitelistCondition
       whitelist:
         tags:
         - NukeOpsUplink
-    - !type:BuyerWhitelistCondition
+    target: Store
+  - check:
+      !type:WhitelistCondition
       blacklist:
         components:
         - SurplusBundle
+    target: Buyer
 
 - type: listing
   id: UplinkSingarityBeacon
@@ -246,14 +260,18 @@
   categories:
     - UplinkDisruption
   conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - NukeOpsUplink
-  - !type:BuyerWhitelistCondition
-    blacklist:
-      components:
-      - SurplusBundle
+  - check:
+      !type:WhitelistCondition
+      whitelist:
+        tags:
+        - NukeOpsUplink
+    target: Store
+  - check:
+      !type:WhitelistCondition
+      blacklist:
+        components:
+        - SurplusBundle
+    target: Buyer
 
 - type: listing
   id: UplinkCameraBug

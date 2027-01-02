@@ -1,21 +1,23 @@
 using System.Linq;
+using Content.Shared.EntityConditions;
+using Content.Shared.EntityEffects;
 using Content.Shared.FixedPoint;
 using Content.Shared.Store.Components;
 using Content.Shared.StoreDiscount.Components;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 using Robust.Shared.Utility;
+// ReSharper disable NonReadonlyMemberInGetHashCode
 
 namespace Content.Shared.Store;
 
 /// <summary>
-///     This is the data object for a store listing which is passed around in code.
-///     this allows for prices and features of listings to be dynamically changed in code
-///     without having to modify the prototypes.
+///     Data object for a store listing.
+///     Contains static data about how either a listing from a prototype,
+///     or a custom listing which was added explicitly to a store.
 /// </summary>
-[Serializable, NetSerializable]
-[Virtual, DataDefinition]
-public partial class ListingData : IEquatable<ListingData>
+[DataDefinition, Serializable, NetSerializable]
+public sealed partial class ListingData : IRobustCloneable<ListingData>
 {
     public ListingData()
     {
@@ -29,99 +31,82 @@ public partial class ListingData : IEquatable<ListingData>
         other.Icon,
         other.Priority,
         other.ProductEntity,
-        other.ProductComponents,
         other.ProductAction,
         other.ProductUpgradeId,
-        other.ProductActionEntity,
-        other.ProductEvent,
-        other.RaiseProductEventOnUser,
-        other.PurchaseAmount,
-        other.ID,
-        other.Categories,
-        other.OriginalCost,
+        other.DefaultCategories,
+        other.Cost,
         other.RestockTime,
         other.DiscountDownTo,
-        other.DisableRefund,
-        other.ApplyToMob
+        other.ApplyToMob,
+        other.Effects
     )
     {
 
     }
 
     public ListingData(
-        string? name,
+        LocId? name,
         ProtoId<DiscountCategoryPrototype>? discountCategory,
-        string? description,
-        List<ListingCondition>? conditions,
+        LocId? description,
+        ListingConditionEntry[]? conditions,
         SpriteSpecifier? icon,
         int priority,
         EntProtoId? productEntity,
-        EntProtoId? productComponents,
         EntProtoId? productAction,
         ProtoId<ListingPrototype>? productUpgradeId,
-        EntityUid? productActionEntity,
-        object? productEvent,
-        bool raiseProductEventOnUser,
-        int purchaseAmount,
-        string id,
-        HashSet<ProtoId<StoreCategoryPrototype>> categories,
+        IReadOnlySet<ProtoId<StoreCategoryPrototype>> categories,
         IReadOnlyDictionary<ProtoId<CurrencyPrototype>, FixedPoint2> originalCost,
         TimeSpan restockTime,
         Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2> dataDiscountDownTo,
-        bool disableRefund,
-        bool applyToMob
+        bool applyToMob,
+        ListingEffectEntry[]? effects
     )
     {
         Name = name;
         DiscountCategory = discountCategory;
         Description = description;
-        Conditions = conditions?.ToList();
+        Conditions = conditions?.ToArray();
         Icon = icon;
         Priority = priority;
         ProductEntity = productEntity;
-        ProductComponents = productComponents;
         ProductAction = productAction;
         ProductUpgradeId = productUpgradeId;
-        ProductActionEntity = productActionEntity;
-        ProductEvent = productEvent;
-        RaiseProductEventOnUser = raiseProductEventOnUser;
-        PurchaseAmount = purchaseAmount;
-        ID = id;
-        Categories = categories.ToHashSet();
-        OriginalCost = originalCost;
+        Categories = new HashSet<ProtoId<StoreCategoryPrototype>>(categories);
+        Cost = originalCost;
         RestockTime = restockTime;
         DiscountDownTo = new Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2>(dataDiscountDownTo);
-        DisableRefund = disableRefund;
         ApplyToMob = applyToMob;
+        Effects = effects;
     }
-
-    [ViewVariables]
-    [IdDataField]
-    public string ID { get; private set; } = default!;
 
     /// <summary>
     /// The name of the listing. If empty, uses the entity's name (if present)
     /// </summary>
     [DataField]
-    public string? Name;
+    public LocId? Name { get; private set; }
 
     /// <summary>
     /// Discount category for listing item. This marker describes chance of how often will item be discounted.
     /// </summary>
     [DataField]
-    public ProtoId<DiscountCategoryPrototype>? DiscountCategory;
+    public ProtoId<DiscountCategoryPrototype>? DiscountCategory { get; private set; }
 
     /// <summary>
     /// The description of the listing. If empty, uses the entity's description (if present)
     /// </summary>
     [DataField]
-    public string? Description;
+    public LocId? Description { get; private set; }
 
     /// <summary>
-    /// The categories that this listing applies to. Used for filtering a listing for a store.
+    /// The default categories that this listing applies to. Used for filtering a listing for a store.
     /// </summary>
+    [ViewVariables]
+    [Access(typeof(StoreListing), Other = AccessPermissions.None)]
+    public IReadOnlySet<ProtoId<StoreCategoryPrototype>> DefaultCategories => Categories;
+
     [DataField]
-    public HashSet<ProtoId<StoreCategoryPrototype>> Categories = new();
+    // ReSharper disable once InconsistentNaming
+    private HashSet<ProtoId<StoreCategoryPrototype>> Categories = new();
 
     /// <summary>
     /// The original cost of the listing. FixedPoint2 represents the amount of that currency.
@@ -129,54 +114,156 @@ public partial class ListingData : IEquatable<ListingData>
     /// cost modifiers (due to discounts or surplus). Use Cost property on derived class instead.
     /// </summary>
     [DataField]
-    public IReadOnlyDictionary<ProtoId<CurrencyPrototype>, FixedPoint2> OriginalCost = new Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2>();
+    public IReadOnlyDictionary<ProtoId<CurrencyPrototype>, FixedPoint2> Cost { get; private set; } = new Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2>();
 
     /// <summary>
     /// Specific customizable conditions that determine whether or not the listing can be purchased.
     /// </summary>
     [NonSerialized]
     [DataField(serverOnly: true)]
-    public List<ListingCondition>? Conditions;
+    public ListingConditionEntry[]? Conditions;
 
     /// <summary>
     /// The icon for the listing. If null, uses the icon for the entity or action.
     /// </summary>
     [DataField]
-    public SpriteSpecifier? Icon;
+    public SpriteSpecifier? Icon { get; private set; }
 
     /// <summary>
     /// The priority for what order the listings will show up in on the menu.
     /// </summary>
     [DataField]
-    public int Priority;
+    public int Priority { get; private set; }
 
-    /// <summary>
-    /// A dummy entity containing the components to be added to the buyer if the listing is bought.
-    /// </summary>
-    /// <remarks>
-    /// We use an EntProtoId rather than a ComponentRegistry to keep ListingData equatable.
-    /// </remarks>
-    [DataField]
-    public EntProtoId? ProductComponents;
+    // TODO when EntityEffects will have their own context for variables available,
+    // refunds, actions and product entity here should be refactored to be Entity effects instead.
+    // Currently there's too much boilerplate logic which is annoying.
 
     /// <summary>
     /// The entity that is given when the listing is purchased.
     /// </summary>
     [DataField]
-    public EntProtoId? ProductEntity;
+    public EntProtoId? ProductEntity { get; private set; }
 
     /// <summary>
     /// The action that is given when the listing is purchased.
     /// </summary>
     [DataField]
-    public EntProtoId? ProductAction;
+    public EntProtoId? ProductAction { get; private set; }
 
     /// <summary>
     /// The listing ID of the related upgrade listing. Can be used to link a <see cref="ProductAction"/> to an
     /// upgrade or to use standalone as an upgrade
     /// </summary>
     [DataField]
-    public ProtoId<ListingPrototype>? ProductUpgradeId;
+    public ProtoId<ListingPrototype>? ProductUpgradeId { get; private set; }
+
+    /// <summary>
+    /// Used to delay purchase of some items.
+    /// </summary>
+    [DataField]
+    public TimeSpan RestockTime { get; private set; } = TimeSpan.Zero;
+
+    /// <summary>
+    /// Options for discount - from max amount down to how much item costs can be cut by discount, absolute value.
+    /// </summary>
+    [DataField]
+    public Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2> DiscountDownTo { get; private set; } = new();
+
+    /// <summary>
+    /// Whether to apply the store listing's added actions to the player mob rather than the player mind.
+    /// </summary>
+    [DataField]
+    public bool ApplyToMob { get; private set; }
+
+    /// <summary>
+    /// Effects to apply when the listing is bought.
+    /// </summary>
+    [NonSerialized]
+    [DataField(serverOnly: true)]
+    public ListingEffectEntry[]? Effects;
+
+    // TODO ideally cloning the whole listing during serialization should not happen as it's too slow,
+    // but it requires nested delta states which aren't in RT yet. Yeah.
+    public ListingData Clone()
+    {
+        return new ListingData(Name,
+            DiscountCategory,
+            Description,
+            Conditions,
+            Icon,
+            Priority,
+            ProductEntity,
+            ProductAction,
+            ProductUpgradeId,
+            DefaultCategories,
+            Cost,
+            RestockTime,
+            DiscountDownTo,
+            ApplyToMob,
+            Effects);
+    }
+}
+
+/// <summary>
+///     Defines a set item listing that is available in a store.
+/// </summary>
+[Prototype]
+public sealed partial class ListingPrototype : IPrototype
+{
+    [IdDataField]
+    public string ID { get; private set; }
+
+    [IncludeDataField]
+    public ListingData Data;
+
+    [ViewVariables]
+    public ListingId ListingId;
+
+    public void AssignId(int id)
+    {
+        ListingId = new ListingId(id);
+    }
+}
+
+/// <summary>
+/// Wrapper around <see cref="ListingData"/> that enables controller and centralized cost modification.
+/// Contains dynamic data that can be modified at any time.
+/// </summary>
+[DataDefinition, Serializable, NetSerializable]
+public partial struct StoreListing : IEquatable<StoreListing>, IRobustCloneable<StoreListing>
+{
+    /// <summary>
+    /// ID linked to the listing.
+    /// </summary>
+    [DataField]
+    public ListingId ListingId { get; private set; }
+
+    /// <summary>
+    /// Custom data assigned to the listing.
+    /// Null if the listing was created from a prototype.
+    /// </summary>
+    [DataField]
+    public ListingData? CustomData;
+
+    /// <summary>
+    /// Prototype ID of the listing if it was based of a prototype.
+    /// Null if this is a custom listing.
+    /// </summary>
+    [DataField]
+    public ProtoId<ListingPrototype>? ListingProtoId;
+
+    /// <summary>
+    /// Cached listing data obtained either from a prototype or from custom data.
+    /// </summary>
+    [ViewVariables]
+    public ListingData Data = default!;
+
+    /// <summary>
+    /// Tracks how many times this listing was purchased.
+    /// </summary>
+    [DataField]
+    public int PurchaseAmount;
 
     /// <summary>
     /// Keeps track of the current action entity this is tied to, for action upgrades
@@ -186,110 +273,15 @@ public partial class ListingData : IEquatable<ListingData>
     public EntityUid? ProductActionEntity;
 
     /// <summary>
-    /// The event that is broadcast when the listing is purchased.
+    /// A set of custom categories applied to this listing.
     /// </summary>
     [DataField]
-    public object? ProductEvent;
-
-    [DataField]
-    public bool RaiseProductEventOnUser;
+    public HashSet<ProtoId<StoreCategoryPrototype>>? CustomCategories;
 
     /// <summary>
-    /// used internally for tracking how many times an item was purchased.
+    /// Cached cost of the listing.
     /// </summary>
-    [DataField]
-    public int PurchaseAmount;
-
-    /// <summary>
-    /// Used to delay purchase of some items.
-    /// </summary>
-    [DataField]
-    public TimeSpan RestockTime = TimeSpan.Zero;
-
-    /// <summary>
-    /// Options for discount - from max amount down to how much item costs can be cut by discount, absolute value.
-    /// </summary>
-    [DataField]
-    public Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2> DiscountDownTo = new();
-
-    /// <summary>
-    /// Whether or not to disable refunding for the store when the listing is purchased from it.
-    /// </summary>
-    [DataField]
-    public bool DisableRefund = false;
-
-    /// <summary>
-    /// Whether or not to apply the store listing to the player mob rather than the player mind.
-    /// </summary>
-    [DataField]
-    public bool ApplyToMob = false;
-
-    public bool Equals(ListingData? listing)
-    {
-        if (listing == null)
-            return false;
-
-        //simple conditions
-        if (Priority != listing.Priority ||
-            Name != listing.Name ||
-            Description != listing.Description ||
-            ProductEntity != listing.ProductEntity ||
-            ProductComponents != listing.ProductComponents ||
-            ProductAction != listing.ProductAction ||
-            ProductEvent?.GetType() != listing.ProductEvent?.GetType() ||
-            RestockTime != listing.RestockTime ||
-            DisableRefund != listing.DisableRefund ||
-            ApplyToMob != listing.ApplyToMob)
-            return false;
-
-        if (Icon != null && !Icon.Equals(listing.Icon))
-            return false;
-
-        // more complicated conditions that eat perf. these don't really matter
-        // as much because you will very rarely have to check these.
-        if (!Categories.OrderBy(x => x).SequenceEqual(listing.Categories.OrderBy(x => x)))
-            return false;
-
-        if (!OriginalCost.OrderBy(x => x).SequenceEqual(listing.OriginalCost.OrderBy(x => x)))
-            return false;
-
-        if ((Conditions != null && listing.Conditions != null) &&
-            !Conditions.OrderBy(x => x).SequenceEqual(listing.Conditions.OrderBy(x => x)))
-            return false;
-
-        return true;
-    }
-
-}
-
-/// <summary>
-///     Defines a set item listing that is available in a store
-/// </summary>
-[Prototype]
-[DataDefinition]
-public sealed partial class ListingPrototype : ListingData, IPrototype
-{
-    /// <summary> Setter/getter for item cost from prototype. </summary>
-    [DataField]
-    public IReadOnlyDictionary<ProtoId<CurrencyPrototype>, FixedPoint2> Cost
-    {
-        get => OriginalCost;
-        set => OriginalCost = value;
-    }
-}
-
-/// <summary> Wrapper around <see cref="ListingData"/> that enables controller and centralized cost modification. </summary>
-/// <remarks>
-/// Server lifecycle of those objects is bound to <see cref="StoreComponent.FullListingsCatalog"/>, which is their local cache. To fix
-/// cost changes after server side change (for example, when all items with set discount are bought up) <see cref="ApplyAllModifiers"/> is called
-/// on changes.
-/// Client side lifecycle is possible due to modifiers and original cost being transferred fields and cost being calculated when needed. Modifiers changes
-/// should not (are not expected) be happening on client.
-/// </remarks>
-[Serializable, NetSerializable, DataDefinition]
-public sealed partial class ListingDataWithCostModifiers : ListingData
-{
-    private IReadOnlyDictionary<ProtoId<CurrencyPrototype>, FixedPoint2>? _costModified;
+    private Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2>? _costModified;
 
     /// <summary>
     /// Map of values, by which calculated cost should be modified, with modification sourceId.
@@ -300,37 +292,49 @@ public sealed partial class ListingDataWithCostModifiers : ListingData
     public Dictionary<string, Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2>> CostModifiersBySourceId = new();
 
     /// <summary>
-    /// If true, then this entry was locked.
+    /// If true, this entry is visible in a store, but isn't available for purchasing.
     /// </summary>
     [DataField]
     public bool Locked = false;
 
-    /// <inheritdoc />
-    public ListingDataWithCostModifiers(ListingData listingData)
-        : base(
-            listingData.Name,
-            listingData.DiscountCategory,
-            listingData.Description,
-            listingData.Conditions,
-            listingData.Icon,
-            listingData.Priority,
-            listingData.ProductEntity,
-            listingData.ProductComponents,
-            listingData.ProductAction,
-            listingData.ProductUpgradeId,
-            listingData.ProductActionEntity,
-            listingData.ProductEvent,
-            listingData.RaiseProductEventOnUser,
-            listingData.PurchaseAmount,
-            listingData.ID,
-            listingData.Categories,
-            listingData.OriginalCost,
-            listingData.RestockTime,
-            listingData.DiscountDownTo,
-            listingData.DisableRefund,
-            listingData.ApplyToMob
-        )
+    public StoreListing(ListingPrototype proto)
     {
+        ListingId = proto.ListingId;
+        ListingProtoId = proto.ID;
+        Data = proto.Data;
+    }
+
+    public StoreListing(ListingId listingId, ListingData customData)
+    {
+        DebugTools.Assert(listingId.IsCustom, "Tried to create a custom store listing with an ID that is reserved for prototypes (a positive integer).");
+        ListingId = listingId;
+        CustomData = customData.Clone();
+        Data = customData;
+    }
+
+    public StoreListing(
+        ListingId listingId,
+        ProtoId<ListingPrototype>? id,
+        ListingData? customData,
+        ListingData data,
+        EntityUid? productActionEntity,
+        int purchaseAmount,
+        Dictionary<string, Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2>> costModifiersBySourceId)
+    {
+        ListingId = listingId;
+        ListingProtoId = id;
+        CustomData = customData;
+        Data = data;
+        ProductActionEntity = productActionEntity;
+        PurchaseAmount = purchaseAmount;
+        CostModifiersBySourceId = costModifiersBySourceId;
+    }
+
+    public StoreListing Clone()
+    {
+        var listing = new StoreListing(ListingId, ListingProtoId, CustomData, Data, ProductActionEntity, PurchaseAmount, CostModifiersBySourceId);
+        listing.EnsureModifiers();
+        return listing;
     }
 
     /// <summary> Marker, if cost of listing item have any modifiers. </summary>
@@ -341,9 +345,15 @@ public sealed partial class ListingDataWithCostModifiers : ListingData
     {
         get
         {
-            return _costModified ??= CostModifiersBySourceId.Count == 0
-                ? new Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2>(OriginalCost)
-                : ApplyAllModifiers();
+            if (!IsCostModified)
+                return Data.Cost;
+
+            if (_costModified != null)
+                return _costModified;
+
+            _costModified = new Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2>();
+            ApplyAllModifiers(_costModified);
+            return _costModified;
         }
     }
 
@@ -353,9 +363,8 @@ public sealed partial class ListingDataWithCostModifiers : ListingData
     public void AddCostModifier(string modifierSourceId, Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2> modifiers)
     {
         CostModifiersBySourceId.TryAdd(modifierSourceId, modifiers);
-
-        if (_costModified != null)
-            _costModified = ApplyAllModifiers();
+        _costModified ??= new Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2>();
+        ApplyAllModifiers(_costModified);
     }
 
     /// <summary> Remove cost modifier with passed sourceId. </summary>
@@ -364,7 +373,7 @@ public sealed partial class ListingDataWithCostModifiers : ListingData
         CostModifiersBySourceId.Remove(modifierSourceId);
         if (_costModified != null)
         {
-            _costModified = ApplyAllModifiers();
+            ApplyAllModifiers(_costModified);
         }
     }
 
@@ -373,10 +382,10 @@ public sealed partial class ListingDataWithCostModifiers : ListingData
     {
         foreach (var (currency, amount) in Cost)
         {
-            if (!balance.ContainsKey(currency))
+            if (!balance.TryGetValue(currency, out var value))
                 return false;
 
-            if (balance[currency] < amount)
+            if (value < amount)
                 return false;
         }
 
@@ -384,7 +393,7 @@ public sealed partial class ListingDataWithCostModifiers : ListingData
     }
 
     /// <summary>
-    /// Gets percent of reduced/increased cost that modifiers give respective to <see cref="ListingData.OriginalCost"/>.
+    /// Gets percent of reduced/increased cost that modifiers give respective to <see cref="ListingData.Cost"/>.
     /// Percent values are numbers between 0 and 1.
     /// </summary>
     public IReadOnlyDictionary<ProtoId<CurrencyPrototype>, float> GetModifiersSummaryRelative()
@@ -405,7 +414,7 @@ public sealed partial class ListingDataWithCostModifiers : ListingData
         var relativeModifiedPercent = new Dictionary<ProtoId<CurrencyPrototype>, float>();
         foreach (var (currency, discountAmount) in modifiersSummaryAbsoluteValues)
         {
-            if (OriginalCost.TryGetValue(currency, out var originalAmount))
+            if (Data.Cost.TryGetValue(currency, out var originalAmount))
             {
                 var discountPercent = (float)discountAmount.Value / originalAmount.Value;
                 relativeModifiedPercent.Add(currency, discountPercent);
@@ -416,15 +425,28 @@ public sealed partial class ListingDataWithCostModifiers : ListingData
 
     }
 
-    private Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2> ApplyAllModifiers()
+    private void ApplyAllModifiers(Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2> dict)
     {
-        var dictionary = new Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2>(OriginalCost);
-        foreach (var (_, modifier) in CostModifiersBySourceId)
+        dict.Clear();
+
+        foreach (var (id, cost) in Data.Cost)
         {
-            ApplyModifier(dictionary, modifier);
+            dict.Add(id, cost);
         }
 
-        return dictionary;
+        foreach (var (_, modifier) in CostModifiersBySourceId)
+        {
+            ApplyModifier(dict, modifier);
+        }
+    }
+
+    private void EnsureModifiers()
+    {
+        if (!IsCostModified)
+            return;
+
+        _costModified ??= new Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2>();
+        ApplyAllModifiers(_costModified);
     }
 
     private void ApplyModifier(
@@ -434,23 +456,99 @@ public sealed partial class ListingDataWithCostModifiers : ListingData
     {
         foreach (var (currency, modifyBy) in modifier)
         {
-            if (applyTo.TryGetValue(currency, out var currentAmount))
+            if (!applyTo.TryGetValue(currency, out var currentAmount))
+                continue;
+
+            var modifiedAmount = currentAmount + modifyBy;
+            if (modifiedAmount < 0)
             {
-                var modifiedAmount = currentAmount + modifyBy;
-                if (modifiedAmount < 0)
-                {
-                    modifiedAmount = 0;
-                    // no negative cost allowed
-                }
-                applyTo[currency] = modifiedAmount;
+                modifiedAmount = 0;
+                // no negative cost allowed
             }
+            applyTo[currency] = modifiedAmount;
         }
+    }
+
+    /// <summary>
+    /// Adds the category to the custom categories set.
+    /// </summary>
+    /// <param name="category">The category to add.</param>
+    /// <returns>True if the category was added successfully, false if it was already applied.</returns>
+    public bool TryAddCategory(ProtoId<StoreCategoryPrototype> category)
+    {
+        CustomCategories ??= [];
+        return CustomCategories.Add(category);
+    }
+
+    /// <summary>
+    /// Removes the category from the custom categories set.
+    /// Doesn't affect the prototype-added categories.
+    /// </summary>
+    /// <param name="category">The category to remove.</param>
+    /// <returns>True if the category was removed successfully.</returns>
+    public bool TryRemoveCategory(ProtoId<StoreCategoryPrototype> category)
+    {
+        return CustomCategories != null && CustomCategories.Remove(category);
+    }
+
+    /// <summary>
+    /// Checks that the listing is in a certain category.
+    /// </summary>
+    /// <param name="category">The category to check.</param>
+    /// <returns>True if the category is contained either by the prototype or in the custom set, otherwise false.</returns>
+    public bool HasCategory(ProtoId<StoreCategoryPrototype> category)
+    {
+        return Data.DefaultCategories.Contains(category) || CustomCategories != null && CustomCategories.Contains(category);
+    }
+
+    /// <summary>
+    /// Returns all categories of this listing, both prototype and custom ones.
+    /// </summary>
+    public IEnumerable<ProtoId<StoreCategoryPrototype>> GetCategories()
+    {
+        foreach (var category in Data.DefaultCategories)
+        {
+            yield return category;
+        }
+
+        if (CustomCategories == null)
+            yield break;
+
+        foreach (var category in CustomCategories)
+        {
+            yield return category;
+        }
+    }
+
+    public bool Equals(StoreListing other)
+    {
+        return Data.Equals(other.Data);
+    }
+
+    public override bool Equals(object? obj)
+    {
+        return obj is StoreListing listing && Equals(listing);
+    }
+
+    public override int GetHashCode()
+    {
+        return HashCode.Combine(Data, PurchaseAmount, ProductActionEntity, _costModified, CostModifiersBySourceId, Locked);
     }
 
     // Makes the listings readable via VV
     public override string ToString()
     {
-        return $"{ID} - {Name}";
+        return $"{ListingId} - {Data.Name}";
+    }
+
+    public static bool operator ==(StoreListing left, StoreListing right)
+    {
+        return left.Equals(right);
+    }
+
+    public static bool operator !=(StoreListing left, StoreListing right)
+    {
+        return !(left == right);
     }
 }
 
@@ -459,10 +557,8 @@ public sealed partial class ListingDataWithCostModifiers : ListingData
 ///     how <see cref="StoreDiscountComponent"/> will be filled by respective system.
 /// </summary>
 [Prototype]
-[DataDefinition]
 public sealed partial class DiscountCategoryPrototype : IPrototype
 {
-    [ViewVariables]
     [IdDataField]
     public string ID { get; private set; } = default!;
 
@@ -477,4 +573,83 @@ public sealed partial class DiscountCategoryPrototype : IPrototype
     /// </summary>
     [DataField]
     public int? MaxItems { get; private set; }
+}
+
+/// <summary>
+/// An entry of the listing condition checks.
+/// </summary>
+[DataDefinition]
+public readonly partial record struct ListingConditionEntry
+{
+    /// <summary>
+    /// The condition to check on the target entity.
+    /// </summary>
+    [DataField(required: true)]
+    public readonly EntityCondition Check;
+
+    /// <summary>
+    /// A target to run the check on.
+    /// </summary>
+    [DataField(required: true)] // Marked as required for prototype clarity
+    public readonly ListingConditionTarget Target;
+
+    /// <summary>
+    /// If true, then this condition will cause the listing to be locked
+    /// instead of disappearing from the shop UI.
+    /// </summary>
+    [DataField]
+    public readonly bool Lock;
+}
+
+public enum ListingConditionTarget : byte
+{
+    Buyer,
+    Mind,
+    Store,
+}
+
+/// <summary>
+/// An entry of the listing effects.
+/// </summary>
+[DataDefinition]
+public readonly partial record struct ListingEffectEntry
+{
+    /// <summary>
+    /// The effect to apply to the target entity.
+    /// </summary>
+    [DataField(required: true)]
+    public readonly EntityEffect Effect;
+
+    /// <summary>
+    /// A target to apply the effect to.
+    /// </summary>
+    [DataField(required: true)] // Marked as required for prototype clarity
+    public readonly ListingConditionTarget Target;
+}
+
+/// <summary>
+/// An <see cref="EntityCondition"/> that checks over a specific listing prototype.
+/// Set automatically during <see cref="StoreComponent"/> condition checking if null.
+/// </summary>
+/// <remarks>
+/// This exists just to reduce YAML boilerplate at a very small runtime performance cost.
+/// </remarks>
+public interface IListingCondition
+{
+    /// <summary>
+    /// ID of the listing to check.
+    /// </summary>
+    ListingId? Id { get; set; }
+}
+
+/// <summary>
+/// Represents a listing stored in a <see cref="StoreComponent"/>.
+/// Positive values are for prototypes, negative values are for custom listings.
+/// Allows for faster dictionary indexing and prevents custom listings
+/// from overlapping with prototypes.
+/// </summary>
+[DataRecord, Serializable, NetSerializable]
+public readonly partial record struct ListingId(int Id)
+{
+    public bool IsCustom => Id < 0;
 }

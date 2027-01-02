@@ -7,8 +7,10 @@ using Content.Server.Stack;
 using Content.Server.Store.Components;
 using Content.Shared.Actions;
 using Content.Shared.Database;
+using Content.Shared.EntityEffects;
 using Content.Shared.FixedPoint;
 using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Mind;
 using Content.Shared.NPC.Systems;
 using Content.Shared.Store;
 using Content.Shared.Store.Components;
@@ -28,6 +30,7 @@ public sealed partial class StoreSystem
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private StackSystem _stack = default!;
     [Dependency] private MindShieldSystem _mindShield = default!;
+    [Dependency] private SharedEntityEffectsSystem _effects = default!;
 
     private void InitializeUi()
     {
@@ -53,9 +56,9 @@ public sealed partial class StoreSystem
         ent.Comp.BoughtEntities.Remove(args.Uid);
     }
 
-    private void RemoteStoreRelay(Entity<RemoteStoreComponent> entity, object ev)
+    private void RemoteStoreRelay<T>(Entity<RemoteStoreComponent> entity, T ev) where T : notnull
     {
-        if (entity.Comp.Store == null || !TryComp<StoreComponent>(entity.Comp.Store, out var store))
+        if (entity.Comp.Store == null)
             return;
 
         RaiseLocalEvent(entity.Comp.Store.Value, ev);
@@ -76,14 +79,14 @@ public sealed partial class StoreSystem
     /// </summary>
     private void OnBuyRequest(EntityUid uid, StoreComponent component, StoreBuyListingMessage msg)
     {
-        var listing = component.FullListingsCatalog.FirstOrDefault(x => x.ID.Equals(msg.Listing.Id));
-
-        if (listing == null) //make sure this listing actually exists
+        if (!TryEnsureListing((uid, component), msg.Listing, out var ensuredListing))
         {
-            Log.Debug("listing does not exist");
+            Log.Debug($"Received a request for a listing with ID {msg.Listing.Id} that wasn't available in {ToPrettyString(uid)}.");
             return;
         }
 
+        var listingInfo = ensuredListing.Value.Data;
+        var listing = ensuredListing.Value;
         var buyer = msg.Actor;
 
         //verify that we can actually buy this listing and it wasn't added
@@ -91,12 +94,11 @@ public sealed partial class StoreSystem
             return;
 
         //condition checking because why not
-        if (listing.Conditions != null)
+        if (listingInfo.Conditions != null)
         {
-            var args = new ListingConditionArgs(component.AccountOwner ?? GetBuyerMind(buyer), uid, listing, EntityManager);
-            var conditionsMet = listing.Conditions.All(condition => condition.Condition(args));
+            TryComp<MindComponent>(component.AccountOwner, out var mindComp);
 
-            if (!conditionsMet)
+            if (!CheckListing(mindComp?.OwnedEntity ?? buyer, uid, listing.ListingId, listingInfo.Conditions, out _))
                 return;
         }
 
@@ -127,17 +129,10 @@ public sealed partial class StoreSystem
             RaiseLocalEvent(uid, ev);
         }
 
-        //apply components
-        if (listing.ProductComponents != null)
-        {
-            if (ProtoMan.Resolve(listing.ProductComponents, out var productComponentsEntity))
-                EntityManager.AddComponents(buyer, productComponentsEntity.Components);
-        }
-
         //spawn entity
-        if (listing.ProductEntity != null)
+        if (listingInfo.ProductEntity != null)
         {
-            var product = Spawn(listing.ProductEntity, Transform(buyer).Coordinates);
+            var product = SpawnAtPosition(listingInfo.ProductEntity, Transform(buyer).Coordinates);
             _hands.PickupOrDrop(buyer, product);
 
             HandleRefundComp(uid, component, product);
@@ -155,15 +150,15 @@ public sealed partial class StoreSystem
         }
 
         //give action
-        if (!string.IsNullOrWhiteSpace(listing.ProductAction))
+        if (!string.IsNullOrWhiteSpace(listingInfo.ProductAction))
         {
             EntityUid? actionId;
             // I guess we just allow duplicate actions?
             // Allow duplicate actions and just have a single list buy for the buy-once ones.
-            if (listing.ApplyToMob || !Mind.TryGetMind(buyer, out var mind, out _))
-                actionId = _actions.AddAction(buyer, listing.ProductAction);
+            if (listingInfo.ApplyToMob || !Mind.TryGetMind(buyer, out var mind, out _))
+                actionId = _actions.AddAction(buyer, listingInfo.ProductAction);
             else
-                actionId = _actionContainer.AddAction(mind, listing.ProductAction);
+                actionId = _actionContainer.AddAction(mind, listingInfo.ProductAction);
 
             // Add the newly bought action entity to the list of bought entities
             // And then add that action entity to the relevant product upgrade listing, if applicable
@@ -171,21 +166,16 @@ public sealed partial class StoreSystem
             {
                 HandleRefundComp(uid, component, actionId.Value);
 
-                if (listing.ProductUpgradeId != null)
+                if (listingInfo.ProductUpgradeId != null
+                    && TryEnsureListing((uid, component), listingInfo.ProductUpgradeId.Value, out var upgradeListing))
                 {
-                    foreach (var upgradeListing in component.FullListingsCatalog)
-                    {
-                        if (upgradeListing.ID == listing.ProductUpgradeId)
-                        {
-                            upgradeListing.ProductActionEntity = actionId.Value;
-                            break;
-                        }
-                    }
+                    upgradeListing = upgradeListing.Value with { ProductActionEntity = actionId.Value };
+                    component.ModifiedListings[upgradeListing.Value.ListingId] = upgradeListing.Value;
                 }
             }
         }
 
-        if (listing is { ProductUpgradeId: not null, ProductActionEntity: not null })
+        if (listingInfo is { ProductUpgradeId: not null })
         {
             if (listing.ProductActionEntity != null)
             {
@@ -201,15 +191,13 @@ public sealed partial class StoreSystem
             }
 
             // Make sure any upgrades further in the chain have the correct action entity to upgrade.
-            if (listing.ProductUpgradeId != null)
+            if (listing.Data.ProductUpgradeId != null
+                && TryGetListing(listingInfo.ProductUpgradeId.Value, out var listingId)
+                && component.ModifiedListings.TryGetValue(listingId.Value, out var upgradeListing)
+                && upgradeListing.ProductActionEntity == null)
             {
-                foreach (var nextUpgrade in component.FullListingsCatalog)
-                {
-                    if (listing.ProductUpgradeId == nextUpgrade.ID && nextUpgrade.ProductActionEntity == null)
-                    {
-                        nextUpgrade.ProductActionEntity = upgradeActionId;
-                    }
-                }
+                upgradeListing.ProductActionEntity = upgradeActionId;
+                component.ModifiedListings[listingId.Value] = upgradeListing;
             }
 
             listing.ProductActionEntity = upgradeActionId;
@@ -218,19 +206,17 @@ public sealed partial class StoreSystem
                 HandleRefundComp(uid, component, upgradeActionId.Value);
         }
 
-        if (listing.ProductEvent != null)
+        if (listingInfo.Effects != null)
         {
-            if (!listing.RaiseProductEventOnUser)
-                RaiseLocalEvent(listing.ProductEvent);
-            else
-                RaiseLocalEvent(buyer, listing.ProductEvent);
+            foreach (var entry in listingInfo.Effects)
+            {
+                var target = GetTarget(entry.Target, buyer, uid);
+                if (target != null)
+                    _effects.TryApplyEffect(target.Value, entry.Effect, user: buyer);
+            }
         }
 
-        if (listing.DisableRefund)
-        {
-            component.RefundAllowed = false;
-        }
-
+        //log dat shit.
         var logImpact = LogImpact.Low;
         var logExtraInfo = "";
         if (GetExtraLogInfo((uid, component), buyer, out var extraInfo, out var extraLogImpact))
@@ -241,19 +227,15 @@ public sealed partial class StoreSystem
 
         _admin.Add(LogType.StorePurchase,
             logImpact,
-            $"{ToPrettyString(buyer):player} purchased listing \"{ListingLocalisationHelpers.GetLocalisedNameOrEntityName(listing, ProtoMan)}\" from {ToPrettyString(uid)}{logExtraInfo}.");
+            $"{ToPrettyString(buyer):player} purchased listing \"{ListingLocalisationHelpers.GetLocalisedNameOrEntityName(listingInfo, ProtoMan)}\" from {ToPrettyString(uid)}{logExtraInfo}.");
 
         listing.PurchaseAmount++; //track how many times something has been purchased
         if (msg.SoundSource != null && GetEntity(msg.SoundSource) != null)
             _audio.PlayEntity(component.BuySuccessSound, msg.Actor, GetEntity(msg.SoundSource.Value)); //cha-ching!
 
-        var buyFinished = new StoreBuyFinishedEvent
-        {
-            PurchasedItem = listing,
-            StoreUid = uid
-        };
+        var buyFinished = new StoreBuyFinishedEvent(uid, listing);
         RaiseLocalEvent(ref buyFinished);
-
+        component.ModifiedListings[msg.Listing] = buyFinished.PurchasedItem;
         UpdateUserInterface(buyer, uid, component);
     }
 
@@ -385,7 +367,6 @@ public sealed partial class StoreSystem
         }
 
         // Reset store back to its original state
-        RefreshAllListings(component);
         component.BalanceSpent = new();
         UpdateUserInterface(buyer, uid, component);
     }
@@ -404,16 +385,7 @@ public sealed partial class StoreSystem
         return component.StartingMap == xform.MapUid;
     }
 
-    /// <summary>
-    ///     Disables refunds for this store
-    /// </summary>
-    public void DisableRefund(EntityUid store, StoreComponent? component = null)
-    {
-        if (!Resolve(store, ref component))
-            return;
 
-        component.RefundAllowed = false;
-    }
 }
 
 /// <summary>
@@ -422,7 +394,7 @@ public sealed partial class StoreSystem
 /// <param name="StoreUid">EntityUid on which store is placed.</param>
 /// <param name="PurchasedItem">ListingItem that was purchased.</param>
 [ByRefEvent]
-public readonly record struct StoreBuyFinishedEvent(
+public record struct StoreBuyFinishedEvent(
     EntityUid StoreUid,
-    ListingDataWithCostModifiers PurchasedItem
+    StoreListing PurchasedItem
 );

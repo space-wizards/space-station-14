@@ -42,7 +42,8 @@ public sealed partial class JobCondition : EntityConditionBase<JobCondition>
     /// <summary>
     /// Jobs required to fulfill this condition (only needs single match).
     /// </summary>
-    [DataField(required: true)] public ProtoId<JobPrototype>[] Jobs = [];
+    [DataField(required: true)]
+    public ProtoId<JobPrototype>[] Jobs = [];
 
     public override string EntityConditionGuidebookText(IPrototypeManager prototype)
     {

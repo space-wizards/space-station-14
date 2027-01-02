@@ -14,10 +14,12 @@
   categories:
   - UplinkAllies
   conditions:
-  - !type:StoreWhitelistCondition
-    blacklist:
-      tags:
-      - NukeOpsUplink
+  - check:
+      !type:WhitelistCondition
+      blacklist:
+        tags:
+        - NukeOpsUplink
+    target: Store
 
 - type: listing
   id: UplinkReinforcementRadioSyndicate
@@ -33,12 +35,16 @@
   categories:
   - UplinkAllies
   conditions:
-  - !type:StoreWhitelistCondition
-    blacklist:
-      tags:
-        - NukeOpsUplink
-  - !type:ListingLimitedStockCondition
-    stock: 2
+  - check:
+      !type:WhitelistCondition
+      blacklist:
+        tags:
+          - NukeOpsUplink
+    target: Store
+  - check:
+      !type:StockCondition
+      stock: 2
+    target: Store
 
 - type: listing
   id: UplinkReinforcementRadioSyndicateNukeops # Version for Nukeops that spawns another nuclear operative without the uplink.
@@ -51,10 +57,12 @@
   categories:
   - UplinkAllies
   conditions:
-    - !type:StoreWhitelistCondition
+  - check:
+      !type:WhitelistCondition
       whitelist:
         tags:
           - NukeOpsUplink
+    target: Store
 
 - type: listing
   id: UplinkReinforcementRadioSyndicateCyborgAssault
@@ -67,10 +75,12 @@
   categories:
     - UplinkAllies
   conditions:
-    - !type:StoreWhitelistCondition
+  - check:
+      !type:WhitelistCondition
       whitelist:
         tags:
-          - NukeOpsUplink
+        - NukeOpsUplink
+    target: Store
 
 - type: listing
   id: UplinkReinforcementRadioSyndicateAncestor
@@ -86,12 +96,16 @@
   categories:
   - UplinkAllies
   conditions:
-  - !type:StoreWhitelistCondition
-    blacklist:
-      tags:
-        - NukeOpsUplink
-  - !type:ListingLimitedStockCondition
-    stock: 3
+  - check:
+      !type:WhitelistCondition
+      blacklist:
+        tags:
+          - NukeOpsUplink
+    target: Store
+  - check:
+      !type:StockCondition
+      stock: 3
+    target: Store
 
 - type: listing
   id: UplinkReinforcementRadioSyndicateAncestorNukeops # Version for Nukeops that spawns a syndicate monkey with the NukeOperative component.
@@ -107,10 +121,12 @@
   categories:
   - UplinkAllies
   conditions:
-    - !type:StoreWhitelistCondition
+  - check:
+      !type:WhitelistCondition
       whitelist:
         tags:
-          - NukeOpsUplink
+        - NukeOpsUplink
+    target: Store
 
 - type: listing
   id: UplinkCarpDehydrated
@@ -122,10 +138,12 @@
   categories:
   - UplinkAllies
   conditions:
-  - !type:StoreWhitelistCondition
-    blacklist:
-      tags:
-      - NukeOpsUplink
+  - check:
+      !type:WhitelistCondition
+      blacklist:
+        tags:
+        - NukeOpsUplink
+    target: Store
 
 - type: listing
   id: UplinkMobCatMicrobomb
@@ -152,5 +170,7 @@
   categories:
     - UplinkAllies
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store

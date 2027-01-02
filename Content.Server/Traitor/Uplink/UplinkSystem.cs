@@ -1,4 +1,3 @@
-using System.Linq;
 using Content.Server.PDA.Ringer;
 using Content.Server.Store.Systems;
 using Content.Server.StoreDiscount.Systems;
@@ -149,10 +148,8 @@ public sealed partial class UplinkSystem : EntitySystem
 
         var uplinkInitializedEvent = new StoreInitializedEvent(
             TargetUser: mind,
-            Store: store,
-            UseDiscounts: giveDiscounts,
-            Listings: _store.GetAvailableListings(mind, store, storeComp)
-                .ToArray());
+            Store: (store, storeComp),
+            UseDiscounts: giveDiscounts);
         RaiseLocalEvent(ref uplinkInitializedEvent);
     }
 
@@ -164,7 +161,7 @@ public sealed partial class UplinkSystem : EntitySystem
         if (!ProtoMan.Resolve(FallbackUplinkCatalog, out var catalog))
             return false;
 
-        if (!catalog.Cost.TryGetValue(TelecrystalCurrencyPrototype, out var cost))
+        if (!catalog.Data.Cost.TryGetValue(TelecrystalCurrencyPrototype, out var cost))
             return false;
 
         if (balance < cost) // Can't use Math functions on FixedPoint2
