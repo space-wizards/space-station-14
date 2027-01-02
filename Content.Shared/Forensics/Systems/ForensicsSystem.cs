@@ -369,7 +369,7 @@ public sealed partial class ForensicsSystem : EntitySystem
 
         RaiseLocalEvent(target, ev);
         if (!ev.Cancelled && _inventoryQuery.TryComp(target, out var inv))
-            _inventory.RelayEvent((target, inv), ev);
+            _inventory.RelayEvent((target, inv), ref ev);
 
         blocker = ev.Blocker;
         return !ev.Cancelled;

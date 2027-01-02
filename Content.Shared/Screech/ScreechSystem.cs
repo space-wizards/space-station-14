@@ -118,7 +118,6 @@ public sealed partial class ScreechSystem : EntitySystem
 [ByRefEvent]
 public record struct ScreechEffectAttemptEvent(EntityUid Source, bool Cancelled = false) : IInventoryRelayEvent
 {
-
     public SlotFlags TargetSlots => SlotFlags.HEAD | SlotFlags.EARS | SlotFlags.EYES;
 }
 

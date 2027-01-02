@@ -11,5 +11,5 @@ public record struct WaypointerChangedEvent() : IInventoryRelayEvent
 {
     public HashSet<ProtoId<WaypointerPrototype>> Waypointers = [];
 
-    SlotFlags IInventoryRelayEvent.TargetSlots => SlotFlags.WITHOUT_POCKET;
+    public SlotFlags TargetSlots => SlotFlags.WITHOUT_POCKET;
 }

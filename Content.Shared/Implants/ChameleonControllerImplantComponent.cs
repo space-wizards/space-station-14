@@ -54,5 +54,5 @@ public record struct ChameleonControllerOutfitSelectedEvent(
     StartingGearPrototype? StartingGearPrototype
 ) : IInventoryRelayEvent
 {
-    SlotFlags IInventoryRelayEvent.TargetSlots => SlotFlags.WITHOUT_POCKET;
+    public SlotFlags TargetSlots => SlotFlags.WITHOUT_POCKET;
 }

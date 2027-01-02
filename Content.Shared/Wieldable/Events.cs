@@ -27,7 +27,7 @@ public record struct WieldAttemptEvent(EntityUid User, EntityUid Wielded, bool C
     /// </summary>
     public string? Message;
 
-    SlotFlags IInventoryRelayEvent.TargetSlots => SlotFlags.WITHOUT_POCKET;
+    public SlotFlags TargetSlots => SlotFlags.WITHOUT_POCKET;
     public void Cancel()
     {
         Cancelled = true;
@@ -49,7 +49,7 @@ public record struct UnwieldAttemptEvent(EntityUid User, EntityUid Wielded, bool
     /// </summary>
     public string? Message;
 
-    SlotFlags IInventoryRelayEvent.TargetSlots => SlotFlags.WITHOUT_POCKET;
+    public SlotFlags TargetSlots => SlotFlags.WITHOUT_POCKET;
     public void Cancel()
     {
         Cancelled = true;
