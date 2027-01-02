@@ -1,26 +1,47 @@
 - type: htnCompound
   id: MedibotCompound
   branches:
-  # Observe for targets
   - tasks:
+    # Find a target
+    - !type:HTNCompoundTask
+      task: MedibotTargetQuery
+    # Target confirmed
     - !type:HTNPrimitiveTask
-      operator: !type:UtilityOperator
-        proto: MedibotInjectable
-        returnType: EnumerableDescending
-    - !type:HTNPrimitiveTask
-      operator: !type:PickNearbyInjectableOperator
-        targetKey: Target
-        targetMoveKey: TargetCoordinates
-
+      operator: !type:SpeakOperator
+        speech: !type:SingleSpeakOperatorSpeech
+          line: medibot-start-inject
+        hidden: true
+        cooldownID: medibot-start-inject
+        cooldown: 5
+    # Going in for the kill
     - !type:HTNCompoundTask
       task: MedibotGetInRange
     - !type:HTNCompoundTask
       task: MedibotInject
 
-  # Idle when targets not found
+  # Idle when no target is found
   - tasks:
     - !type:HTNCompoundTask
       task: IdleCompound
+
+# Uses separate tasks from a compound branch so that only one utility operation is done
+# This should be the only place the branch fails and falls to the idling branch
+- type: htnCompound
+  id: MedibotTargetQuery
+  branches:
+  - preconditions:
+    - !type:AnchoredPrecondition
+      isAnchored: true
+    tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:UtilityOperator
+        proto: MedibotInjectableNear
+
+  # Assumed unanchored so no need for a precondition
+  - tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:UtilityOperator
+        proto: MedibotInjectableFar
 
 - type: htnCompound
   id: MedibotGetInRange
@@ -33,21 +54,17 @@
       rangeKey: InteractRange
     tasks:
     - !type:HTNPrimitiveTask
-      operator: !type:SpeakOperator
-        speech: !type:SingleSpeakOperatorSpeech
-          line: medibot-start-inject
-        hidden: true
-        cooldownID: medibot-start-inject
-        cooldown: 5
-    - !type:HTNPrimitiveTask
       operator: !type:MoveToOperator
         pathfindInPlanning: false
+        removeKeyOnFinish: false
 
+  # Succeed by doing nothing if already in range
+  # Without this we fail the precondition and fail the compound, failing the branch
   - tasks:
     - !type:HTNPrimitiveTask
       operator: !type:NoOperator
 
-# Should be called only when in range
+# We're in range, stab 'em
 - type: htnCompound
   id: MedibotInject
   branches:
@@ -56,6 +73,7 @@
       operator: !type:InteractWithOperator
         expectDoAfter: true
         targetKey: Target
+    # Graciously pause for the DoAfter to finish
     - !type:HTNPrimitiveTask
       operator: !type:EnsureComponentOperator
         targetKey: Target

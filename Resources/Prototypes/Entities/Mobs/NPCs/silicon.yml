@@ -323,6 +323,9 @@
   - type: HTN
     rootTask:
       task: MedibotCompound
+    blackboard:
+      InjectSearchRange: !type:Single
+        4
   - type: Construction
     graph: MediBot
     node: bot

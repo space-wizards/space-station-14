@@ -207,27 +207,39 @@
       curve: !type:BoolCurve
 
 - type: utilityQuery
-  id: MedibotInjectable
-  query:
-    - !type:ComponentQuery
-      components:
-        - type: InjectableSolution
-        - type: Damageable
-        - type: MobState
-    - !type:ComponentFilter
-      components:
-        - type: NPCRecentlyInjected
-      retainWithComp: false
+  id: MedibotInjectableFar
+  query: &MedibotInjectableQuery
+  - !type:ComponentQuery
+    components:
+    - type: InjectableSolution
+    - type: Damageable
+    - type: MobState
+  - !type:ComponentFilter
+    components:
+    - type: NPCRecentlyInjected
+    retainWithComp: false
   considerations:
-    - !type:TargetIsCritCon
-      curve: !type:QuadraticCurve
-        slope: 1
-        exponent: 1
-        yOffset: 0.1
-        xOffset: 0
-    - !type:TargetDistanceCon
-      curve: !type:PresetCurve
-        preset: TargetDistance
+  - !type:TargetIsDeadCon # Ignore dead targets
+    curve: !type:InverseBoolCurve
+  - !type:TargetInRangeCon # Ignore targets too far
+    rangeKey: InjectSearchRange
+    curve: !type:BoolCurve
+  - !type:TargetHealthCon # prefer lower health
+    curve: !type:PresetCurve
+      preset: InvertScore
+
+- type: utilityQuery
+  id: MedibotInjectableNear
+  query: *MedibotInjectableQuery
+  considerations:
+  - !type:TargetIsDeadCon
+    curve: !type:InverseBoolCurve
+  - !type:TargetInRangeCon
+    rangeKey: InteractRange # The part that's different
+    curve: !type:BoolCurve
+  - !type:TargetHealthCon
+    curve: !type:PresetCurve
+      preset: InvertScore
 
 - type: utilityQuery
   id: NearbyGunTargets
@@ -268,8 +280,18 @@
 #    - !type:TargetAccessibleCon
 #      curve: !type:BoolCurve
 
-
 # Presets
+
+# Simple inversion of a consideration score
+- type: utilityCurvePreset
+  id: InvertScore
+  curve: !type:QuadraticCurve
+    slope: -1
+    exponent: 1
+    yOffset: 1
+
+# Yes, this is exactly the same as InvertScore
+# Make closer targets more preferable when used with TargetDistanceCon
 - type: utilityCurvePreset
   id: TargetDistance
   curve: !type:QuadraticCurve
@@ -278,9 +300,10 @@
     yOffset: 1
     xOffset: 0
 
+# Flattens the score so the difference between high health and low health is less dramatic
 - type: utilityCurvePreset
   id: TargetHealth
   curve: !type:QuadraticCurve
     slope: 1.0
     exponent: 0.4
-    xOffset: -0.02
+    xOffset: -0.02 # Targets an inch away from death are excluded??
