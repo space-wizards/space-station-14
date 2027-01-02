@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Threading.Tasks;
 using Content.Shared.Procedural;
 using Content.Shared.Wall;
 using Robust.Shared.Collections;
@@ -8,6 +9,18 @@ namespace Content.Server.Procedural.DungeonJob;
 
 public sealed partial class DungeonJob
 {
+    /// <summary>
+    /// Waits for a room's atlas without blocking the main thread if it's still being read.
+    /// </summary>
+    private async Task WaitForAtlas(DungeonRoomPrototype room)
+    {
+        var atlas = _dungeon.GetAtlasAsync(room.AtlasPath);
+        if (atlas.IsCompleted)
+            return;
+
+        await WaitAsyncTask(atlas);
+    }
+
     // Various helper methods.
 
     private bool HasWall(Vector2i tile)
