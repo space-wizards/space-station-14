@@ -21,13 +21,13 @@ public sealed partial class AdminFaxEui : BaseEui
     [Dependency] private IAdminManager _adminManager = default!;
     [Dependency] private IAdminLogManager _adminLogger = default!;
     [Dependency] private IPrototypeManager _prototypeManager = default!;
-    private readonly FaxSystem _faxSystem;
+    private readonly ServerFaxSystem _faxSystem;
     private readonly FollowerSystem _followerSystem;
 
     public AdminFaxEui()
     {
         IoCManager.InjectDependencies(this);
-        _faxSystem = IoCManager.Resolve<IEntitySystemManager>().GetEntitySystem<FaxSystem>();
+        _faxSystem = IoCManager.Resolve<IEntitySystemManager>().GetEntitySystem<ServerFaxSystem>();
         _followerSystem = IoCManager.Resolve<IEntitySystemManager>().GetEntitySystem<FollowerSystem>();
     }
 
@@ -42,7 +42,7 @@ public sealed partial class AdminFaxEui : BaseEui
         var entries = new List<AdminFaxEntry>();
         while (faxes.MoveNext(out var uid, out var fax, out var device))
         {
-            entries.Add(new AdminFaxEntry(_entityManager.GetNetEntity(uid), fax.FaxName, DeviceLocalizationHelpers.GetAddressFromId(device)));
+            entries.Add(new AdminFaxEntry(_entityManager.GetNetEntity(uid), fax.Name, DeviceLocalizationHelpers.GetAddressFromId(device)));
         }
         return new AdminFaxEuiState(entries);
     }
@@ -93,13 +93,14 @@ public sealed partial class AdminFaxEui : BaseEui
                 var printout = new FaxPrintout(content, title, null, prototypeId, sendData.StampState,
                         new() { new StampDisplayInfo { StampedName = sendData.From, StampedColor = sendData.StampColor } },
                         locked: sendData.Locked);
-                _faxSystem.Receive(target, printout);
+                var payload = _faxSystem.GetPayload(printout, prototypeId ?? FaxSystem.PaperId);
+                _faxSystem.Receive(target, payload);
 
                 if (prototypeId != null && _entityManager.TryGetComponent<FaxMachineComponent>(target, out var fax))
                 {
                     _adminLogger.Add(LogType.EntitySpawn,
                         LogImpact.Medium,
-                        $"{Player:actor} sent admin fax with entity prototype {prototypeId} to \"{fax.FaxName}\" {_entityManager.ToPrettyString(target):tool}");
+                        $"{Player:actor} sent admin fax with entity prototype {prototypeId} to \"{fax.Name}\" {_entityManager.ToPrettyString(target):tool}");
                 }
 
                 break;
