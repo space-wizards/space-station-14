@@ -776,3 +776,11 @@
       collection: MaleGasp
     DefaultDeathgasp:
       collection: WawaDeath
+
+- type: emoteSounds
+  id: SecDeath
+  params:
+    variation: 0.125
+  sounds:
+    DefaultDeathgasp:
+      path: /Audio/Effects/Gasp/sec_death.ogg

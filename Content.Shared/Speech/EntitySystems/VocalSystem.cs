@@ -59,6 +59,13 @@ public sealed partial class VocalSystem : EntitySystem
         if (ent.Comp.EmoteSounds is not { } sounds)
             return;
 
+        // raise BeforeEmoteSoundEvent to allow for modifications to emote sounds.
+        var ev = new BeforeEmoteSoundEvent(args.Emote);
+        RaiseLocalEvent(ent, ref ev);
+
+        if (ev.ReplacementEmote != null)
+            sounds = ev.ReplacementEmote.Value;
+
         // just play regular sound based on emote proto
         args.Handled = _chat.TryPlayEmoteSound(ent.Owner, ProtoMan.Index(sounds), args.Emote);
     }
