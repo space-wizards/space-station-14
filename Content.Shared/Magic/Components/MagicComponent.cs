@@ -21,13 +21,6 @@ public sealed partial class MagicComponent : Component
     //    Spell takes up an inhand slot
     //      May be an action toggle or something
 
-    // TODO: List requirements in action desc
-    /// <summary>
-    ///     Does this spell require Wizard Robes & Hat?
-    /// </summary>
-    [DataField, ViewVariables(VVAccess.ReadWrite)]
-    public bool RequiresClothes;
-
     /// <summary>
     ///     Does this spell require the user to speak?
     /// </summary>
