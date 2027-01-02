@@ -144,8 +144,6 @@ public sealed partial class NukeSystem : EntitySystem
     private void OnRemove(EntityUid uid, NukeComponent component, ComponentRemove args)
     {
         _itemSlots.RemoveItemSlot(uid, component.DiskSlot);
-
-        RaiseLocalEvent(new NukeRemovedEvent(uid));
     }
 
     private void OnItemSlotChanged(EntityUid uid, NukeComponent component, ContainerModifiedMessage args)
@@ -307,7 +305,8 @@ public sealed partial class NukeSystem : EntitySystem
         {
             // reset nuke to default state
             nuke.CooldownTime = 0;
-            nuke.Status = NukeStatus.AWAIT_ARM;
+            // Only restore a previously authorized bomb (forced arming can bypass the keypad)
+            nuke.Status = nuke.CodeAccepted ? NukeStatus.AWAIT_ARM : NukeStatus.AWAIT_DISK;
             UpdateStatus(uid, nuke);
         }
 
@@ -369,6 +368,7 @@ public sealed partial class NukeSystem : EntitySystem
 
                 if (component.EnteredCode == component.Code)
                 {
+                    component.CodeAccepted = true;
                     component.Status = NukeStatus.AWAIT_ARM;
                     var modifier = CompOrNull<NukeDiskComponent>(component.DiskSlot.Item)?.TimeModifier ?? TimeSpan.Zero;
                     component.RemainingTime = MathF.Max(component.Timer + (float)modifier.TotalSeconds, component.MinimumTime);
@@ -526,6 +526,7 @@ public sealed partial class NukeSystem : EntitySystem
             _transform.AnchorEntity(uid, nukeXform);
         }
 
+        component.EnteredCode = "";
         component.Status = NukeStatus.ARMED;
         UpdateUserInterface(uid, component);
         UpdateAppearance(uid, component);
@@ -612,11 +613,7 @@ public sealed partial class NukeSystem : EntitySystem
             component.IntensitySlope,
             component.MaxIntensity);
 
-        RaiseLocalEvent(new NukeExplodedEvent()
-        {
-            OwningStation = transform.GridUid,
-            ExplodedNuke = uid,
-        });
+        RaiseLocalEvent(new NukeExplodedEvent(uid, transform.GridUid));
 
         _sound.StopStationEventMusic(uid, StationEventMusicType.Nuke);
         Del(uid);
@@ -685,10 +682,10 @@ public sealed partial class NukeSystem : EntitySystem
     }
 }
 
-public sealed class NukeExplodedEvent : EntityEventArgs
+public sealed class NukeExplodedEvent(EntityUid explodedNuke, EntityUid? owningStation) : EntityEventArgs
 {
-    public EntityUid? OwningStation;
-    public EntityUid ExplodedNuke;
+    public readonly EntityUid ExplodedNuke = explodedNuke;
+    public readonly EntityUid? OwningStation = owningStation;
 }
 
 /// <summary>
@@ -697,7 +694,7 @@ public sealed class NukeExplodedEvent : EntityEventArgs
 /// </summary>
 public sealed class NukeDisarmSuccessEvent(EntityUid disarmedNuke) : EntityEventArgs
 {
-    public EntityUid DisarmedNuke = disarmedNuke;
+    public readonly EntityUid DisarmedNuke = disarmedNuke;
 }
 
 /// <summary>
@@ -705,5 +702,5 @@ public sealed class NukeDisarmSuccessEvent(EntityUid disarmedNuke) : EntityEvent
 /// </summary>
 public sealed class NukeRemovedEvent(EntityUid removedNuke) : EntityEventArgs
 {
-    public EntityUid RemovedNuke = removedNuke;
+    public readonly EntityUid RemovedNuke = removedNuke;
 }

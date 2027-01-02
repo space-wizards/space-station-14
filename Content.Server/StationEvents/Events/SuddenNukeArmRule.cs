@@ -6,6 +6,7 @@ using Content.Shared.GameTicking;
 using Content.Shared.GameTicking.Components;
 using Content.Shared.Nuke;
 using Content.Shared.StationEvents.Events;
+using Robust.Shared.Random;
 
 namespace Content.Server.StationEvents.Events;
 
@@ -20,52 +21,34 @@ public sealed partial class SuddenNukeArmRule : StationEventSystem<SuddenNukeArm
     {
         base.Started(rule, ref args);
 
-        var nukes = _stationSystem.GetEntitiesWithComponentOnStation<NukeComponent>(false);
-
-        foreach (var nuke in nukes)
+        var nukes = _stationSystem.GetEntitiesWithComponentOnStation<NukeComponent>(false, out var station);
+        if (station == null)
         {
-            if (nuke.Comp.Status == NukeStatus.ARMED)
-                continue;
-
-            // If nuke was already armed by other causes and then disarmed,
-            // start counter from beginning again to give leeway.
-            _nukeSystem.SetRemainingTime(nuke.Owner, nuke.Comp.Timer, nuke.Comp);
-
-            _nukeSystem.ArmBomb(nuke.Owner, nuke.Comp);
-
-            rule.Comp1.PickedNuke = nuke.Owner;
+            ForceEndSelf((rule.Owner, rule.Comp2));
             return;
         }
-    }
 
-    protected override void ActiveTick(EntityUid uid, SuddenNukeArmRuleComponent component, GameRuleComponent gameRule, float frameTime)
-    {
-        base.ActiveTick(uid, component, gameRule, frameTime);
+        nukes.RemoveWhere(nuke => nuke.Comp.OriginStation != station.Value.Owner ||
+            nuke.Comp.Status is NukeStatus.ARMED or NukeStatus.COOLDOWN);
+        if (nukes.Count == 0)
+        {
+            ForceEndSelf((rule.Owner, rule.Comp2));
+            return;
+        }
 
-        if (component.PickedNuke is null)
-            ForceEndSelf((uid, gameRule));
+        var picked = RobustRandom.Pick(nukes);
+        rule.Comp1.PickedNuke = picked.Owner;
+
+        // If nuke was already armed by other causes and then disarmed,
+        // start counter from beginning again to give leeway.
+        _nukeSystem.SetRemainingTime(picked.Owner, picked.Comp.Timer, picked.Comp);
+        _nukeSystem.ArmBomb(picked.Owner, picked.Comp);
     }
 
     [SubscribeLocalEvent]
     private void OnNukeExploded(NukeExplodedEvent ev)
     {
-        var detonated = false;
-
-        var query = QueryAllRules();
-        while (query.MoveNext(out var uid, out var component, out var gameRule))
-        {
-            if (component.PickedNuke != ev.ExplodedNuke)
-                continue;
-
-            component.Detonated = true;
-            component.PickedNuke = null;
-            detonated = true;
-
-            ForceEndSelf((uid, gameRule));
-        }
-
-        if (detonated)
-            _roundEndSystem.EndRound();
+        EndRuleForNuke(ev.ExplodedNuke, true);
     }
 
     [SubscribeLocalEvent]
@@ -80,17 +63,22 @@ public sealed partial class SuddenNukeArmRule : StationEventSystem<SuddenNukeArm
         EndRuleForNuke(ev.RemovedNuke);
     }
 
-    private void EndRuleForNuke(EntityUid nuke)
+    private void EndRuleForNuke(EntityUid nuke, bool detonated = false)
     {
-        var query = QueryAllRules();
-        while (query.MoveNext(out var uid, out var component, out var gameRule))
+        var matched = false;
+        var query = QueryActiveRules();
+        while (query.MoveNext(out var uid, out var component, out _, out var gameRule))
         {
             if (component.PickedNuke != nuke)
                 continue;
 
-            component.PickedNuke = null;
+            component.Detonated = detonated;
+            matched = true;
             ForceEndSelf((uid, gameRule));
         }
+
+        if (matched && detonated)
+            _roundEndSystem.EndRound();
     }
 
     protected override void AppendRoundEndText(Entity<SuddenNukeArmRuleComponent> rule,

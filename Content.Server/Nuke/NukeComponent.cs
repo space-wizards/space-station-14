@@ -68,6 +68,12 @@ namespace Content.Server.Nuke
         /// </summary>
         public int LastPlayedKeypadSemitones = 0;
 
+        /// <summary>
+        ///     Whether the keypad authorized rearming after cooldown.
+        /// </summary>
+        [ViewVariables]
+        public bool CodeAccepted;
+
         [DataField("keypadPressSound")]
         public SoundSpecifier KeypadPressSound = new SoundPathSpecifier("/Audio/Machines/Nuke/general_beep.ogg");
 
