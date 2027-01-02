@@ -188,6 +188,7 @@
 - type: cloningSettings
   id: PlantClone
   components:
+  - Label
   - Plant
   - PlantHarvest
   - PlantChemicals

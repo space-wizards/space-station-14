@@ -66,6 +66,8 @@ public sealed partial class BotanySeedSystem : EntitySystem
 
         var plantUid = PredictedSpawnAtPosition(args.Seed.Comp.PlantProtoId, Transform(ent.Owner).Coordinates);
         _botany.ApplyPlantSnapshotData(args.Seed.Comp.PlantData, plantUid);
+        if (TryComp<LabelComponent>(args.Seed, out var label))
+            CopyComp(args.Seed, plantUid, label);
 
         if (!_dataQuery.TryComp(plantUid, out var plantData))
             return;

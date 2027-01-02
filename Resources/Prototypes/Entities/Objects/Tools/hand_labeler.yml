@@ -23,6 +23,7 @@
       whitelist:
         components:
           - Item
+          - Plant
         tags:
           - Structure
     - type: PhysicalComposition
