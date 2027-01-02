@@ -81,8 +81,8 @@
   - type: PointLight
     color: "#793a80dd"
   - type: AmbientSound
-    range: 6
-    volume: -3
+    range: 2
+    volume: -6
     sound:
       path: /Audio/Ambience/anomaly_scary.ogg
 

@@ -9,6 +9,10 @@ namespace Content.Shared.Construction.Steps
 
         public override bool EntityValid(EntityUid uid, IEntityManager entityManager, IComponentFactory compFactory)
         {
+            // If base isn't valid this isn't
+            if (!base.EntityValid(uid, entityManager, compFactory))
+                return false;
+
             foreach (var component in entityManager.GetComponents(uid))
             {
                 if (compFactory.GetComponentName(component.GetType()) == Component)

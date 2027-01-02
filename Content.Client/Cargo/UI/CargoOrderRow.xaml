@@ -66,13 +66,11 @@
             <BoxContainer Margin="6">
                 <Button Name="Approve"
                         Access="Public"
-                        Text="{Loc 'cargo-console-menu-order-row-button-approve'}"
                         StyleClasses="OpenRight"
-                        HorizontalExpand="True"/>
+                        HorizontalExpand="True" />
 
                 <Button Name="Cancel"
                         Access="Public"
-                        Text="{Loc 'cargo-console-menu-order-row-button-cancel'}"
                         StyleClasses="OpenLeft"
                         HorizontalExpand="True" />
             </BoxContainer>

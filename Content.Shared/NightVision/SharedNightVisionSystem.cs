@@ -27,7 +27,9 @@ public abstract partial class SharedNightVisionSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnRefreshStatusEffect(Entity<NightVisionComponent> ent, ref StatusEffectRelayedEvent<RefreshNightVisionEvent> args)
     {
-        if (!ent.Comp.Enabled)
+        // Do not add if disabled or the component is shutting down.
+        // Shutting down components still pick up events, so when it gets shutdown it would not correctly update the overlay.
+        if (!ent.Comp.Enabled || ent.Comp.LifeStage > ComponentLifeStage.Running)
             return;
 
         args.Args.Entities.Add(ent);
@@ -71,7 +73,9 @@ public abstract partial class SharedNightVisionSystem : EntitySystem
     [SubscribeLocalEvent]
     protected virtual void OnRefreshComponentHud(Entity<NightVisionComponent> ent, ref RefreshNightVisionEvent args)
     {
-        if (!ent.Comp.Enabled)
+        // Do not add if disabled or the component is shutting down.
+        // Shutting down components still pick up events, so when it gets shutdown it would not correctly update the overlay.
+        if (!ent.Comp.Enabled || ent.Comp.LifeStage > ComponentLifeStage.Running)
             return;
 
         args.Entities.Add(ent);

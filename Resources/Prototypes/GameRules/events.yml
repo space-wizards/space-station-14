@@ -302,6 +302,7 @@
     - TerrorObjective
     - MassArrestObjective
     - NinjaSurviveObjective
+    - NinjaKillLimitObjective
   - type: AntagSelection
     agentName: ninja-round-end-agent-name
     antags:
@@ -671,6 +672,22 @@
   - type: IonStormRule
   - type: DynamicRuleCost
     cost: 25
+
+- type: entity
+  parent: BaseGameRule
+  id: AnomalyCriticalDestabilization
+  components:
+  - type: StationEvent
+    weight: 1
+    reoccurrenceDelay: 10
+    occursDuringRoundEnd: false
+    earliestStart: 25
+    minimumPlayers: 15
+  - type: DynamicRuleCost
+    cost: 75
+  - type: AnomalyForceBehaviourRule
+    anomalyCount: 1
+    behaviourToSet: CriticalInstability
 
 - type: entity
   id: GreytideVirus

@@ -17,6 +17,7 @@ namespace Content.Server.Disposal.Holder;
 public sealed partial class DisposalHolderSystem : SharedDisposalHolderSystem
 {
     [Dependency] private AtmosphereSystem _atmos = default!;
+    [Dependency] private ContainerAirSystem _containerAir = default!;
     [Dependency] private SharedTransformSystem _xform = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private ThrowingSystem _throwing = default!;
@@ -43,17 +44,21 @@ public sealed partial class DisposalHolderSystem : SharedDisposalHolderSystem
     /// <inheritdoc/>
     public override void TransferAtmos(Entity<DisposalHolderComponent> ent, Entity<DisposalUnitComponent> unit)
     {
-        _atmos.Merge(ent.Comp.Air, unit.Comp.Air);
+        if (!_containerAir.TryGetAir(ent.Owner, out var air))
+            return;
+
+        _atmos.Merge(air, unit.Comp.Air);
         unit.Comp.Air.Clear();
     }
 
     /// <inheritdoc/>
     protected override void ExpelAtmos(Entity<DisposalHolderComponent> ent)
     {
-        if (_atmos.GetContainingMixture(ent.Owner, false, true) is { } environment)
+        if (_containerAir.TryGetAir(ent.Owner, out var air) &&
+            _atmos.GetContainingMixture(ent.Owner, false, true) is { } environment)
         {
-            _atmos.Merge(environment, ent.Comp.Air);
-            ent.Comp.Air.Clear();
+            _atmos.Merge(environment, air);
+            air.Clear();
         }
     }
 

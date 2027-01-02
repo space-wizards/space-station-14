@@ -530,3 +530,14 @@
     Steel: 150
     Plastic: 100
     Glass: 20
+
+- type: latheRecipe
+  id: GrenadeFrag
+  result: GrenadeFrag
+  categories:
+  - Ammo
+  completetime: 3
+  materials:
+    Steel: 450
+    Plastic: 100
+    Gold: 150
