@@ -97,5 +97,6 @@ anomaly-behavior-strength = [color=crimson]The pulsation power is significantly 
 anomaly-behavior-moving = [color=crimson]Coordinate instability was detected.[/color]
 anomaly-behavior-critical-instability = [color=crimson]Supercritical state on next pulse! Change its behavior IMMEDIATELY![/color]
 anomaly-secret-admin = [color=red](ERROR)[/color]
+anomaly-sabotage-admin = [color=forestgreen](Stable)[/color]
 
 anomaly-behavior-critical-instability-announcement = Detecting anomaly entering critical instability state. Anomaly location: {$location}
