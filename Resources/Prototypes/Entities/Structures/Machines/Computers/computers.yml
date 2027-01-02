@@ -770,6 +770,13 @@
   components:
   - type: ComputerVisuals
     stateScreen: request
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.CargoRequestComputerVisuals.ComputerLayerScreen:
+        enum.ComputerVisualLayers.Screen:
+          False: { state: request }
+          True: { state: request-pending }
   - type: CargoOrderConsole
     removeLimitAccess: [ "Quartermaster" ]
     acquisitionSlip: PaperAcquisitionSlipCargo
