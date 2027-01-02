@@ -56,3 +56,4 @@
       - HideContextMenu
   - type: PlacementReplacement
     key: tileOverlay
+  - type: PuddleBlocker
