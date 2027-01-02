@@ -464,6 +464,7 @@ public enum LogType
     /// Logs related to botany, such as planting and harvesting crops
     /// </summary>
     Botany = 100,
+
     /// <summary>
     /// Artifact node got activated.
     /// </summary>
@@ -493,4 +494,9 @@ public enum LogType
     /// A player has withdrawn from a store
     /// </summary>
     StoreWithdrawal = 106,
+
+    /// <summary>
+    /// For anything relating to bug reports.
+    /// </summary>
+    BugReport = 107,
 }
