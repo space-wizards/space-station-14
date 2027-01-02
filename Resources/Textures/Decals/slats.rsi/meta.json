@@ -1,7 +1,7 @@
 {
-  "version": 1,
+  "version": 2,
   "license": "CC0-1.0",
-  "copyright": "SeaWyrm",
+  "copyright": "SeaWyrm. Resprited by HyperB1 (GitHub) based on basic tile sprites by AftrLite (GitHub)",
   "size": {
     "x": 32,
     "y": 32
