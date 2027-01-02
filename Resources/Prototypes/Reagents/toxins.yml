@@ -36,12 +36,23 @@
   - !type:PlantAdjustHealth
     amount: -5
   metabolisms:
-    Bloodstream:
+    Digestion:
       effects:
       - !type:HealthChange
         damage:
           types:
             Poison: 4
+      - !type:PopupMessage
+        type: Local
+        visualType: MediumCaution
+        messages: [ "generic-reagent-effect-burning-insides" ]
+        probability: 0.33
+    Bloodstream:
+      effects:
+      - !type:HealthChange
+        damage:
+          types:
+            Caustic: 4
       - !type:PopupMessage
         type: Local
         visualType: MediumCaution
@@ -432,7 +443,7 @@
   contrabandSeverity: Major
   color: "#D6CE7B"
   metabolisms:
-    Bloodstream:
+    Digestion:
       metabolismRate: 0.2
       effects:
       - !type:HealthChange
@@ -613,7 +624,7 @@
       - !type:HealthChange
         damage:
           types:
-            Poison: 1.8
+            Poison: 3
 
 - type: reagent
   id: Vestine
