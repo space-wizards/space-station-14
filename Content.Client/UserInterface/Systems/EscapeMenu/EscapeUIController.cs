@@ -1,5 +1,6 @@
 using Content.Client.FeedbackPopup;
 using Content.Client.Gameplay;
+using Content.Client.Mapping;
 using Content.Client.UserInterface.Controls;
 using Content.Client.UserInterface.Systems.Guidebook;
 using Content.Client.UserInterface.Systems.Info;
@@ -17,7 +18,7 @@ using static Robust.Client.UserInterface.Controls.BaseButton;
 namespace Content.Client.UserInterface.Systems.EscapeMenu;
 
 [UsedImplicitly]
-public sealed partial class EscapeUIController : UIController, IOnStateEntered<GameplayState>, IOnStateExited<GameplayState>
+public sealed partial class EscapeUIController : UIController, IOnStateEntered<GameplayState>, IOnStateExited<GameplayState>, IOnStateChanged<MappingState>
 {
     [Dependency] private IClientConsoleHost _console = default!;
     [Dependency] private IUriOpener _uri = default!;
@@ -57,14 +58,27 @@ public sealed partial class EscapeUIController : UIController, IOnStateEntered<G
     private void ActivateButton() => EscapeButton!.SetClickPressed(true);
     private void DeactivateButton() => EscapeButton!.SetClickPressed(false);
 
-    public void OnStateEntered(GameplayState state)
+    public void HandleStateEntered()
     {
         DebugTools.Assert(_escapeWindow == null);
 
         _escapeWindow = UIManager.CreateWindow<Options.UI.EscapeMenu>();
 
-        _escapeWindow.OnClose += DeactivateButton;
-        _escapeWindow.OnOpen += ActivateButton;
+        _escapeWindow.OnClose += () =>
+        {
+            if (EscapeButton != null)
+            {
+                DeactivateButton();
+            }
+        };
+
+        _escapeWindow.OnOpen += () =>
+        {
+            if (EscapeButton != null)
+            {
+                ActivateButton();
+            }
+        };
 
         _escapeWindow.FeedbackButton.OnPressed += _ =>
         {
@@ -129,7 +143,7 @@ public sealed partial class EscapeUIController : UIController, IOnStateEntered<G
             .Register<EscapeUIController>();
     }
 
-    public void OnStateExited(GameplayState state)
+    public void HandleStateExited()
     {
         _cfg.UnsubValueChanged(CCVars.SeeOwnNotes, OnSeeOwnNotesChanged);
 
@@ -140,6 +154,26 @@ public sealed partial class EscapeUIController : UIController, IOnStateEntered<G
         }
 
         CommandBinds.Unregister<EscapeUIController>();
+    }
+
+    public void OnStateEntered(GameplayState state)
+    {
+        HandleStateEntered();
+    }
+
+    public void OnStateExited(GameplayState state)
+    {
+        HandleStateExited();
+    }
+
+    public void OnStateEntered(MappingState state)
+    {
+        HandleStateEntered();
+    }
+
+    public void OnStateExited(MappingState state)
+    {
+        HandleStateExited();
     }
 
     private void OnSeeOwnNotesChanged(bool seeOwnNotes)
@@ -174,12 +208,19 @@ public sealed partial class EscapeUIController : UIController, IOnStateEntered<G
         if (_escapeWindow.IsOpen)
         {
             CloseEscapeWindow();
-            EscapeButton!.Pressed = false;
+
+            if (EscapeButton != null)
+            {
+                EscapeButton.Pressed = false;
+            }
         }
         else
         {
             _escapeWindow.OpenCentered();
-            EscapeButton!.Pressed = true;
+            if (EscapeButton != null)
+            {
+                EscapeButton.Pressed = true;
+            }
         }
     }
 }

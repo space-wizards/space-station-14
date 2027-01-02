@@ -3,6 +3,7 @@ using Content.Client.Gameplay;
 using Content.Client.Guidebook;
 using Content.Client.Guidebook.Controls;
 using Content.Client.Lobby;
+using Content.Client.Mapping;
 using Content.Client.Players.PlayTimeTracking;
 using Content.Client.UserInterface.Controls;
 using Content.Shared.CCVar;
@@ -19,7 +20,7 @@ using Robust.Shared.Utility;
 
 namespace Content.Client.UserInterface.Systems.Guidebook;
 
-public sealed partial class GuidebookUIController : UIController, IOnStateEntered<LobbyState>, IOnStateEntered<GameplayState>, IOnStateExited<LobbyState>, IOnStateExited<GameplayState>, IOnSystemChanged<GuidebookSystem>
+public sealed partial class GuidebookUIController : UIController, IOnStateEntered<LobbyState>, IOnStateEntered<GameplayState>, IOnStateExited<LobbyState>, IOnStateExited<GameplayState>, IOnStateChanged<MappingState>, IOnSystemChanged<GuidebookSystem>
 {
     [UISystemDependency] private readonly GuidebookSystem _guidebookSystem = default!;
     [Dependency] private IPrototypeManager _prototypeManager = default!;
@@ -37,6 +38,11 @@ public sealed partial class GuidebookUIController : UIController, IOnStateEntere
     }
 
     public void OnStateEntered(GameplayState state)
+    {
+        HandleStateEntered(state);
+    }
+
+    public void OnStateEntered(MappingState state)
     {
         HandleStateEntered(state);
     }
@@ -71,6 +77,11 @@ public sealed partial class GuidebookUIController : UIController, IOnStateEntere
     }
 
     public void OnStateExited(GameplayState state)
+    {
+        HandleStateExited();
+    }
+
+    public void OnStateExited(MappingState state)
     {
         HandleStateExited();
     }

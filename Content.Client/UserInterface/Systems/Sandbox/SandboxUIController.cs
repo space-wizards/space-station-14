@@ -1,6 +1,7 @@
 using System.Numerics;
 using Content.Client.Administration.Managers;
 using Content.Client.Gameplay;
+using Content.Client.Mapping;
 using Content.Client.Sandbox;
 using Content.Client.UserInterface.Controls;
 using Content.Client.UserInterface.Systems.DecalPlacer;
@@ -23,7 +24,7 @@ namespace Content.Client.UserInterface.Systems.Sandbox;
 
 // TODO hud refactor should part of this be in engine?
 [UsedImplicitly]
-public sealed partial class SandboxUIController : UIController, IOnStateChanged<GameplayState>, IOnSystemChanged<SandboxSystem>
+public sealed partial class SandboxUIController : UIController, IOnStateChanged<GameplayState>, IOnStateChanged<MappingState>, IOnSystemChanged<SandboxSystem>
 {
     [Dependency] private IConsoleHost _console = default!;
     [Dependency] private IInputManager _input = default!;
@@ -41,7 +42,7 @@ public sealed partial class SandboxUIController : UIController, IOnStateChanged<
 
     private MenuButton? SandboxButton => UIManager.GetActiveUIWidgetOrNull<MenuBar.Widgets.GameTopMenuBar>()?.SandboxButton;
 
-    public void OnStateEntered(GameplayState state)
+    public void HandleStateEntered()
     {
         DebugTools.Assert(_window == null);
         EnsureWindow();
@@ -106,8 +107,21 @@ public sealed partial class SandboxUIController : UIController, IOnStateChanged<
         _window.OpenCentered();
         _window.Close();
 
-        _window.OnOpen += () => { SandboxButton!.Pressed = true; };
-        _window.OnClose += () => { SandboxButton!.Pressed = false; };
+        _window.OnOpen += () =>
+        {
+            if (SandboxButton != null)
+            {
+                SandboxButton.Pressed = true;
+            }
+        };
+
+        _window.OnClose += () =>
+        {
+            if (SandboxButton != null)
+            {
+                SandboxButton.Pressed = false;
+            }
+        };
 
         _window.AiOverlayButton.OnPressed += args =>
         {
@@ -148,7 +162,7 @@ public sealed partial class SandboxUIController : UIController, IOnStateChanged<
         SandboxButton.Visible = _sandbox.SandboxAllowed;
     }
 
-    public void OnStateExited(GameplayState state)
+    public void HandleStateExited()
     {
         if (_window != null)
         {
@@ -157,6 +171,26 @@ public sealed partial class SandboxUIController : UIController, IOnStateChanged<
         }
 
         CommandBinds.Unregister<SandboxSystem>();
+    }
+
+    public void OnStateEntered(GameplayState state)
+    {
+        HandleStateEntered();
+    }
+
+    public void OnStateExited(GameplayState state)
+    {
+        HandleStateExited();
+    }
+
+    public void OnStateEntered(MappingState state)
+    {
+        HandleStateEntered();
+    }
+
+    public void OnStateExited(MappingState state)
+    {
+        HandleStateExited();
     }
 
     public void OnSystemLoaded(SandboxSystem system)
