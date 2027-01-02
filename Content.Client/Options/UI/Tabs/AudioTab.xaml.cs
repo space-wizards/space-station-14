@@ -1,3 +1,4 @@
+using System.Linq;
 using Content.Client.Administration.Managers;
 using Content.Client.Audio;
 using Content.Shared.CCVar;
@@ -17,12 +18,14 @@ public sealed partial class AudioTab : Control
     [Dependency] private IClientAdminManager _admin = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
 
+    private readonly OptionDropDownCVar<string> _audioDeviceOption;
+
     public AudioTab()
     {
         RobustXamlLoader.Load(this);
         IoCManager.InjectDependencies(this);
 
-        Control.AddOptionDropDown(CVars.AudioDevice, DropDownAudioDevice, BuildAudioDeviceOptions());
+        _audioDeviceOption = Control.AddOptionDropDown(CVars.AudioDevice, DropDownAudioDevice, BuildAudioDeviceOptions());
 
         var masterVolume = Control.AddOptionPercentSlider(
             CVars.AudioMasterVolume,
@@ -77,14 +80,24 @@ public sealed partial class AudioTab : Control
         base.EnteredTree();
         _admin.AdminStatusUpdated += UpdateAdminButtonsVisibility;
         UpdateAdminButtonsVisibility();
+
+        // Devices may have changed while the menu was closed.
+        _audio.AudioDevicesChanged += UpdateAudioDevices;
+        UpdateAudioDevices();
+        Control.ReloadValues();
     }
 
     protected override void ExitedTree()
     {
         base.ExitedTree();
         _admin.AdminStatusUpdated -= UpdateAdminButtonsVisibility;
+        _audio.AudioDevicesChanged -= UpdateAudioDevices;
     }
 
+    private void UpdateAudioDevices()
+    {
+        _audioDeviceOption.SetOptions(BuildAudioDeviceOptions());
+    }
 
     private void UpdateAdminButtonsVisibility()
     {
@@ -106,9 +119,19 @@ public sealed partial class AudioTab : Control
             string.Empty,
             Loc.GetString("ui-options-audio-device-default")));
 
-        foreach (var device in _audio.GetAudioDevices())
+        var devices = _audio.GetAudioDevices();
+        foreach (var device in devices)
         {
             options.Add(new OptionDropDownCVar<string>.ValueOption(device, FormatAudioDeviceLabel(device)));
+        }
+
+        // Keep showing the saved device while it's disconnected, so that applying other settings doesn't clear it.
+        var saved = _cfg.GetCVar(CVars.AudioDevice);
+        if (!string.IsNullOrEmpty(saved) && !devices.Contains(saved))
+        {
+            options.Add(new OptionDropDownCVar<string>.ValueOption(
+                saved,
+                Loc.GetString("ui-options-audio-device-disconnected", ("device", FormatAudioDeviceLabel(saved)))));
         }
 
         return options;

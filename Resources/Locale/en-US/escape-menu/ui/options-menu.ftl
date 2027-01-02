@@ -42,6 +42,7 @@ ui-options-bwoink-sound = Play AHelp Notification Sound
 ui-options-mute-unfocused = Mute audio when unfocused
 ui-options-audio-device = Output device:
 ui-options-audio-device-default = System default
+ui-options-audio-device-disconnected = { $device } (disconnected)
 ui-options-audio-hrtf = Enable HRTF Audio Processing (Requires Restart)
 ui-options-volume-label = Volume
 
