@@ -1,0 +1,88 @@
+- type: entity
+  parent: MarkerBase
+  id: SpawnRandomEntity
+  name: random entity spawner
+  components:
+  - type: Sprite
+    layers:
+    - state: green
+    - state: ai
+  - type: EntityTableSpawner
+    table: !type:RandomEntitySelector
+      entityType: Any
+
+- type: entity
+  parent: MarkerBase
+  id: SpawnRandomEntitySafe
+  name: random entity spawner
+  description: Spawns a random entity, excluding extremely destructive entities like the singularity.
+  suffix: safe
+  components:
+  - type: Sprite
+    layers:
+    - state: green
+    - state: ai
+  - type: EntityTableSpawner
+    table: !type:RandomEntitySelector
+      entityType: Any
+      excludeComponents:
+      - EventHorizon
+      - ImmovableRod
+
+- type: entity
+  parent: MarkerBase
+  id: SpawnRandomItem
+  name: random item spawner
+  components:
+  - type: Sprite
+    layers:
+    - state: green
+    - state: ai
+  - type: EntityTableSpawner
+    table: !type:RandomEntitySelector
+      entityType: Item
+
+- type: entity
+  parent: MarkerBase
+  id: SpawnRandomMob
+  name: random mob spawner
+  components:
+  - type: Sprite
+    layers:
+    - state: green
+    - state: ai
+  - type: EntityTableSpawner
+    table: !type:RandomEntitySelector
+      entityType: Mob
+      requireComponents:
+      - HTN # Skip catatonic mobs.
+
+- type: entity
+  parent: MarkerBase
+  id: SpawnRandomAngryMob
+  name: random angry mob spawner
+  components:
+  - type: Sprite
+    layers:
+    - state: green
+    - state: ai
+  - type: EntityTableSpawner
+    table: !type:RandomEntitySelector
+      entityType: AngryMob
+      requireComponents:
+      - HTN
+
+- type: entity
+  parent: MarkerBase
+  id: SpawnRandomPet
+  name: random pet spawner
+  components:
+  - type: Sprite
+    layers:
+    - state: green
+    - state: ai
+  - type: EntityTableSpawner
+    table: !type:RandomEntitySelector
+      entityType: Pet
+      requireComponents:
+      - HTN
