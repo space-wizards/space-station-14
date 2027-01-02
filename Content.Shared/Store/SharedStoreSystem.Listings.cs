@@ -100,13 +100,13 @@ public abstract partial class SharedStoreSystem
     /// <param name="buyer">Either the account owner, user, or an inanimate object (e.g., surplus bundle)</param>
     /// <param name="listings">All of the listings that are available. If null, will just get all listings from the prototypes.</param>
     /// <param name="categories">What categories to filter by.</param>
-    /// <param name="storeEntity">The physial entity of the store. Can be null.</param>
+    /// <param name="storeEntity">The physial entity of the store.</param>
     /// <returns>The available listings.</returns>
     public IEnumerable<ListingDataWithCostModifiers> GetAvailableListings(
         EntityUid buyer,
         IReadOnlyCollection<ListingDataWithCostModifiers>? listings,
         HashSet<ProtoId<StoreCategoryPrototype>> categories,
-        EntityUid? storeEntity = null
+        EntityUid storeEntity
     )
     {
         listings ??= GetAllListings();
@@ -116,33 +116,64 @@ public abstract partial class SharedStoreSystem
             if (!ListingHasCategory(listing, categories))
                 continue;
 
-            if (listing.Conditions != null)
-            {
-                var args = new ListingConditionArgs(GetBuyerMind(buyer), storeEntity, listing, EntityManager);
-                var locked = false;
-                var failed = false;
+            var locked = false;
 
-                foreach (var condition in listing.Conditions)
-                {
-                    if (!condition.Condition(args))
-                    {
-                        if (condition.Lock)
-                            locked = true;
-                        else
-                            failed = true;
+            if (listing.Conditions != null
+                && !CheckListing(buyer, storeEntity, listing.ID, listing.Conditions, out locked))
+                continue;
 
-                        break;
-                    }
-                }
-
-                listing.Locked = locked && !failed;
-
-                if (failed)
-                    continue;
-            }
-
+            listing.Locked = locked;
             yield return listing;
         }
+    }
+
+    /// <summary>
+    /// Checks that a store listing can be bought by a user in a store.
+    /// </summary>
+    /// <param name="buyer">The user to check the listings against.</param>
+    /// <param name="store">The store that owns the listings.</param>
+    /// <param name="listingId">ID of the target listing.</param>
+    /// <param name="conditions">Conditions that will be checked.</param>
+    /// <param name="locked">
+    /// If true, the listing shouldn't be available for sale,
+    /// but can be seen by the user if the method returns true.
+    /// </param>
+    /// <returns>True if the listing can be seen in the store.</returns>
+    public bool CheckListing(
+        EntityUid buyer,
+        EntityUid store,
+        ProtoId<ListingPrototype> listingId,
+        ListingConditionEntry[] conditions,
+        out bool locked)
+    {
+        locked = false;
+        var failed = false;
+
+        foreach (var condition in conditions)
+        {
+            if (condition.Check is IListingCondition { Id: null } listingCondition)
+                listingCondition.Id = listingId;
+
+            var target = condition.Target switch
+            {
+                ListingConditionTarget.Buyer => buyer,
+                ListingConditionTarget.Mind => GetBuyerMind(buyer),
+                ListingConditionTarget.Store => store,
+                _ => throw new ArgumentOutOfRangeException(),
+            };
+
+            if (_conditions.TryCondition(target, condition.Check))
+                continue;
+
+            if (condition.Lock)
+                locked = true;
+            else
+                failed = true;
+
+            break;
+        }
+
+        return !failed;
     }
 
     /// <summary>

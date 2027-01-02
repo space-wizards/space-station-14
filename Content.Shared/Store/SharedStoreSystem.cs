@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using Content.Shared.EntityConditions;
 using Content.Shared.FixedPoint;
 using Content.Shared.Implants;
 using Content.Shared.Interaction;
@@ -22,6 +23,7 @@ public abstract partial class SharedStoreSystem : EntitySystem
     [Dependency] protected SharedPopupSystem Popup = default!;
     [Dependency] protected SharedStackSystem Stack = default!;
     [Dependency] protected SharedUserInterfaceSystem UI = default!;
+    [Dependency] private SharedEntityConditionsSystem _conditions = default!;
 
     [Dependency] protected EntityQuery<StoreComponent> StoreQuery = default!;
     [Dependency] protected EntityQuery<RemoteStoreComponent> RemoteStoreQuery = default!;

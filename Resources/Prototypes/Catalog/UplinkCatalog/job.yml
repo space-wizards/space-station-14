@@ -13,9 +13,11 @@
   categories:
   - UplinkJob
   conditions:
-  - !type:BuyerJobCondition
-    whitelist:
-    - Botanist
+  - check:
+      !type:JobCondition
+      jobs:
+      - Botanist
+    target: Mind
 
 - type: listing
   id: UplinkHolyHandGrenade
@@ -30,9 +32,11 @@
   categories:
   - UplinkJob
   conditions:
-  - !type:BuyerJobCondition
-    whitelist:
-    - Chaplain
+  - check:
+      !type:JobCondition
+      jobs:
+      - Chaplain
+    target: Mind
 
 - type: listing
   id: UplinkHolyHonkGrenade
@@ -64,10 +68,12 @@
   categories:
   - UplinkJob
   conditions:
-  - !type:BuyerJobCondition
-    whitelist:
-    - Mime
-    - Clown
+  - check:
+      !type:JobCondition
+      jobs:
+      - Mime
+      - Clown
+    target: Mind
 
 - type: listing
   id: UplinkClusterBananaPeel
@@ -82,9 +88,11 @@
   categories:
   - UplinkJob
   conditions:
-  - !type:BuyerJobCondition
-    whitelist:
-    - Clown
+  - check:
+      !type:JobCondition
+      jobs:
+      - Clown
+    target: Mind
 
 - type: listing
   id: UplinkHoloclownKit
@@ -100,9 +108,11 @@
   categories:
   - UplinkJob
   conditions:
-  - !type:BuyerJobCondition
-    whitelist:
-    - Clown
+  - check:
+      !type:JobCondition
+      jobs:
+      - Clown
+    target: Mind
 
 - type: listing
   id: UplinkHotPotato
@@ -117,12 +127,14 @@
   categories:
   - UplinkJob
   conditions:
-  - !type:BuyerJobCondition
-    whitelist:
-    - Chef
-    - Botanist
-    - Clown
-    - Mime
+  - check:
+      !type:JobCondition
+      jobs:
+      - Chef
+      - Botanist
+      - Clown
+      - Mime
+    target: Mind
 
 - type: listing
   id: UplinkChimpUpgradeKit
@@ -137,9 +149,11 @@
   categories:
   - UplinkJob
   conditions:
-    - !type:BuyerDepartmentCondition
-      whitelist:
-      - Science
+    - check:
+        !type:MindDepartmentCondition
+        whitelist:
+        - Science
+      target: Mind
 
 - type: listing
   id: UplinkProximityMine
@@ -154,13 +168,17 @@
   categories:
   - UplinkJob
   conditions:
-  - !type:BuyerJobCondition
-    whitelist:
-    - Janitor
-  - !type:BuyerWhitelistCondition
-    blacklist:
-      components:
-      - SurplusBundle
+  - check:
+      !type:JobCondition
+      jobs:
+      - Janitor
+    target: Mind
+  - check:
+      !type:WhitelistCondition
+      blacklist:
+        components:
+        - SurplusBundle
+    target: Buyer
 
 - type: listing
   id: UplinkSyndicateSpongeBox
@@ -176,11 +194,13 @@
   categories:
   - UplinkJob
   conditions:
-  - !type:BuyerJobCondition # We can't use BuyerDepartmentCondition here since Chef can also get this
-    whitelist:
-    - Scientist
-    - ResearchDirector
-    - Chef
+  - check:
+      !type:JobCondition # We can't use BuyerDepartmentCondition here since Chef can also get this
+      jobs:
+      - Scientist
+      - ResearchDirector
+      - Chef
+    target: Mind
 
 - type: listing
   id: UplinkCaneBlade
@@ -196,9 +216,11 @@
   categories:
   - UplinkJob
   conditions:
-  - !type:BuyerJobCondition
-    whitelist:
-    - Librarian
+  - check:
+      !type:JobCondition
+      jobs:
+      - Librarian
+    target: Mind
 
 - type: listing
   id: UplinkCombatBakery
@@ -214,10 +236,12 @@
   categories:
   - UplinkJob
   conditions:
-  - !type:BuyerJobCondition
-    whitelist:
-    - Chef
-    - Mime
+  - check:
+      !type:JobCondition
+      jobs:
+      - Chef
+      - Mime
+    target: Mind
 
 - type: listing
   id: UplinkAcolyteArmor
@@ -233,9 +257,11 @@
   categories:
   - UplinkJob
   conditions:
-  - !type:BuyerJobCondition
-    whitelist:
-    - Chaplain
+  - check:
+      !type:JobCondition
+      jobs:
+      - Chaplain
+    target: Mind
 
 - type: listing
   id: UplinkSawAdvanced
@@ -251,9 +277,11 @@
   categories:
   - UplinkJob
   conditions:
-  - !type:BuyerJobCondition
-    whitelist:
-    - MedicalDoctor
+  - check:
+      !type:JobCondition
+      jobs:
+      - MedicalDoctor
+    target: Mind
 
 - type: listing
   id: UplinkBriefcaseGun
@@ -268,6 +296,8 @@
   categories:
   - UplinkJob
   conditions:
-  - !type:BuyerJobCondition
-    whitelist:
-    - Lawyer
+  - check:
+      !type:JobCondition
+      jobs:
+      - Lawyer
+    target: Mind

@@ -13,10 +13,12 @@
   categories:
   - UplinkExplosives
   conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - NukeOpsUplink
+  - check:
+      !type:WhitelistCondition
+      whitelist:
+        tags:
+        - NukeOpsUplink
+    target: Store
 
 - type: listing
   id: UplinkSmokeGrenade
@@ -54,10 +56,12 @@
   categories:
     - UplinkExplosives
   conditions:
-  - !type:BuyerWhitelistCondition
-    blacklist:
-      components:
-      - SurplusBundle
+  - check:
+      !type:WhitelistCondition
+      blacklist:
+        components:
+        - SurplusBundle
+    target: Buyer
 
 - type: listing
   id: UplinkC4
@@ -85,10 +89,12 @@
   categories:
   - UplinkExplosives
   conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - NukeOpsUplink
+  - check:
+      !type:WhitelistCondition
+      whitelist:
+        tags:
+        - NukeOpsUplink
+    target: Store
 
 - type: listing
   id: UplinkC4Bundle
@@ -141,10 +147,12 @@
     - UplinkExplosives
   restockTime: 1800
   conditions:
-  - !type:StoreWhitelistCondition
-    blacklist:
-      tags:
-      - NukeOpsUplink
+  - check:
+      !type:WhitelistCondition
+      blacklist:
+        tags:
+        - NukeOpsUplink
+    target: Store
 
 - type: listing
   id: UplinkSyndicateBombNukie
@@ -156,10 +164,12 @@
   categories:
     - UplinkExplosives
   conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - NukeOpsUplink
+  - check:
+      !type:WhitelistCondition
+      whitelist:
+        tags:
+        - NukeOpsUplink
+    target: Store
 
 - type: listing
   id: UplinkGrenadeShrapnel

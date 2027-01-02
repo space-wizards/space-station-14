@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Shared.EntityConditions;
 using Content.Shared.FixedPoint;
 using Content.Shared.Store.Components;
 using Content.Shared.StoreDiscount.Components;
@@ -52,7 +53,7 @@ public partial class ListingData : IEquatable<ListingData>
         string? name,
         ProtoId<DiscountCategoryPrototype>? discountCategory,
         string? description,
-        List<ListingCondition>? conditions,
+        ListingConditionEntry[]? conditions,
         SpriteSpecifier? icon,
         int priority,
         EntProtoId? productEntity,
@@ -75,7 +76,7 @@ public partial class ListingData : IEquatable<ListingData>
         Name = name;
         DiscountCategory = discountCategory;
         Description = description;
-        Conditions = conditions?.ToList();
+        Conditions = conditions?.ToArray();
         Icon = icon;
         Priority = priority;
         ProductEntity = productEntity;
@@ -136,7 +137,7 @@ public partial class ListingData : IEquatable<ListingData>
     /// </summary>
     [NonSerialized]
     [DataField(serverOnly: true)]
-    public List<ListingCondition>? Conditions;
+    public ListingConditionEntry[]? Conditions;
 
     /// <summary>
     /// The icon for the listing. If null, uses the icon for the entity or action.
@@ -253,8 +254,8 @@ public partial class ListingData : IEquatable<ListingData>
         if (!OriginalCost.OrderBy(x => x).SequenceEqual(listing.OriginalCost.OrderBy(x => x)))
             return false;
 
-        if ((Conditions != null && listing.Conditions != null) &&
-            !Conditions.OrderBy(x => x).SequenceEqual(listing.Conditions.OrderBy(x => x)))
+        if (Conditions != null && listing.Conditions != null &&
+            Conditions.SequenceEqual(listing.Conditions))
             return false;
 
         return true;
@@ -477,4 +478,52 @@ public sealed partial class DiscountCategoryPrototype : IPrototype
     /// </summary>
     [DataField]
     public int? MaxItems { get; private set; }
+}
+
+/// <summary>
+/// An entry of the <see cref="ListingConditions"/> checks.
+/// </summary>
+[DataDefinition]
+public readonly partial record struct ListingConditionEntry
+{
+    /// <summary>
+    /// The condition to check on the target entity.
+    /// </summary>
+    [DataField(required: true)]
+    public readonly EntityCondition Check;
+
+    /// <summary>
+    /// A target to run the check on.
+    /// </summary>
+    [DataField(required: true)] // Marked as required for prototype clarity
+    public readonly ListingConditionTarget Target;
+
+    /// <summary>
+    /// If true, then this condition will cause the listing to be locked
+    /// instead of disappearing from the shop UI.
+    /// </summary>
+    [DataField]
+    public readonly bool Lock;
+}
+
+public enum ListingConditionTarget : byte
+{
+    Buyer,
+    Mind,
+    Store,
+}
+
+/// <summary>
+/// An <see cref="EntityCondition"/> that checks over a specific listing prototype.
+/// Set automatically during <see cref="StoreComponent"/> condition checking if null.
+/// </summary>
+/// <remarks>
+/// This exists just to reduce YAML boilerplate at a very small runtime performance cost.
+/// </remarks>
+public interface IListingCondition
+{
+    /// <summary>
+    /// ID of the listing to check.
+    /// </summary>
+    ProtoId<ListingPrototype>? Id { get; set; }
 }

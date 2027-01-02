@@ -9,8 +9,10 @@
   categories:
   - ChangelingStoreCombat
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store
   productAction: ActionRetractableItemArmblade
 
 # Horror Form
@@ -25,11 +27,15 @@
   categories:
   - ChangelingStoreCombat
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
-  - !type:BuyerChangelingIdentityCountCondition
-    requireDevour: true
-    count: 3
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store
+  - check:
+      !type:ChangelingIdentityCountCondition
+      requireDevour: true
+      count: 3
     lock: true
+    target: Buyer
   productEvent: !type:ChangelingUnlockHorrorEvent
   raiseProductEventOnUser: true

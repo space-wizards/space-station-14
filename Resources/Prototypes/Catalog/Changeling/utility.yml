@@ -10,8 +10,10 @@
   categories:
   - ChangelingStoreUtility
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store
   productAction: ActionChangelingBiodegrade
 
 # Last Resort
@@ -25,12 +27,16 @@
   categories:
   - ChangelingStoreUtility
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
-  - !type:BuyerChangelingIdentityCountCondition
-    requireDevour: true
-    count: 1
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store
+  - check:
+      !type:ChangelingIdentityCountCondition
+      requireDevour: true
+      count: 1
     lock: true
+    target: Buyer
   productAction: ActionChangelingLastResort
 
 # Night Vision
@@ -45,8 +51,10 @@
   categories:
   - ChangelingStoreUtility
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store
   productComponents: ChangelingNightVisionDummy
 
 # Fleshtomb
@@ -60,8 +68,10 @@
   categories:
   - ChangelingStoreUtility
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store
   productAction: ActionChangelingFleshtomb
 
 # Rapid Recovery
@@ -75,8 +85,10 @@
   categories:
   - ChangelingStoreUtility
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store
   productAction: ActionChangelingRapidRecovery
   productUpgradeId: ChangelingRapidRecoveryII
 
@@ -91,11 +103,15 @@
   categories:
   - ChangelingStoreUtility
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
-  - !type:BuyBeforeCondition
-    whitelist:
-    - ChangelingRapidRecovery
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store
+  - check:
+      !type:BuyBeforeCondition
+      whitelist:
+      - ChangelingRapidRecovery
+    target: Store
   productUpgradeId: ChangelingRapidRecoveryIII
 
 - type: listing
@@ -109,11 +125,15 @@
   categories:
   - ChangelingStoreUtility
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
-  - !type:BuyBeforeCondition
-    whitelist:
-    - ChangelingRapidRecoveryII
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store
+  - check:
+      !type:BuyBeforeCondition
+      whitelist:
+      - ChangelingRapidRecoveryII
+    target: Store
   productUpgradeId: ChangelingRapidRecoveryIII
 
 # Health Sense
@@ -128,6 +148,8 @@
   categories:
   - ChangelingStoreUtility
   conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
+  - check:
+      !type:StockCondition
+      stock: 1
+    target: Store
   productComponents: ChangelingHealthSenseDummy

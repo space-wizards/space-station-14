@@ -53,14 +53,18 @@
   categories:
   - UplinkChemicals
   conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - NukeOpsUplink
-  - !type:BuyerWhitelistCondition
-    blacklist:
-      components:
-      - SurplusBundle
+  - check:
+      !type:WhitelistCondition
+      whitelist:
+        tags:
+        - NukeOpsUplink
+    target: Store
+  - check:
+      !type:WhitelistCondition
+      blacklist:
+        components:
+        - SurplusBundle
+    target: Buyer
 
 - type: listing
   id: UplinkNocturineChemistryBottle
@@ -150,11 +154,15 @@
   categories:
   - UplinkChemicals
   conditions:
-    - !type:StoreWhitelistCondition
+  - check:
+      !type:WhitelistCondition
       whitelist:
         tags:
-          - NukeOpsUplink
-    - !type:BuyerWhitelistCondition
+        - NukeOpsUplink
+    target: Store
+  - check:
+      !type:WhitelistCondition
       blacklist:
         components:
-          - SurplusBundle
+        - SurplusBundle
+    target: Buyer
